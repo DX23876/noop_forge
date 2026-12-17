@@ -32,6 +32,15 @@ final class NotificationVoicesCoreTests: XCTestCase {
             store: store))
         XCTAssertEqual(sync["channel"] as? String, "forge_voice_quiet")
         XCTAssertEqual(sync["sound"] as? Bool, false)
+        // A message speaks for its topic with its own priority: an urgent one passes even "quiet".
+        _ = await CoreConversation.run("conversation.setPreference", args: ["key": "level", "value": "quiet"], store: store)
+        let critical = try object(await CoreConversation.run(
+            "conversation.voice", args: ["message": "battery-critical", "id": "m1", "today": today], store: store))
+        XCTAssertEqual(critical["speak"] as? Bool, true)
+        XCTAssertEqual(critical["importance"] as? Int, 4)
+        let low = try object(await CoreConversation.run(
+            "conversation.voice", args: ["message": "battery-low", "id": "m2", "today": today], store: store))
+        XCTAssertEqual(low["speak"] as? Bool, false)
         let unknown = try object(await CoreConversation.run("conversation.voice", args: ["voice": "nope", "id": "x"],
                                                             store: store))
         XCTAssertEqual(unknown["speak"] as? Bool, false)

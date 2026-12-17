@@ -21,6 +21,10 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
     case coachCheckIn = "coach-checkin"
     case coachNote = "coach-note"
     case coachMessage = "coach-message"
+    /// Android's morning summary of Charge and Rest and its summary after a workout (`ScheduledReportNotifier`); the
+    /// iPhone has no sender for them yet.
+    case morningReport = "morning-report"
+    case workoutSummary = "workout-summary"
     // Reminders the wearer timed.
     case windDown = "wind-down"
     case journal = "journal"
@@ -68,6 +72,8 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
         // A coach note after a workout or in the evening: its moment is the caller's (`candidate(moment:)`).
         case .coachNote: return P(topic: "coach", moment: .day, priority: .progress, sort: .glance)
         case .coachMessage: return P(topic: "coach", moment: .day, priority: .progress, sort: .news)
+        case .morningReport: return P(topic: "night", moment: .morning, priority: .progress, sort: .glance)
+        case .workoutSummary: return P(topic: "training", moment: .afterWorkout, priority: .info, sort: .glance)
         // A reminder the wearer set to a time is a task: it passes "important only" and no other voice takes its
         // moment, but "quiet", a pause and its own switch still hold it.
         case .windDown: return P(topic: "sleep", moment: .evening, priority: .important, sort: .task)
@@ -134,8 +140,9 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
 
     public var delivery: Delivery { Self.delivery(profile.priority) }
 
-    /// Android's notification channels, one per stage, with the importance the stage maps to
-    /// (`NotificationManager.IMPORTANCE_LOW` 2, `IMPORTANCE_DEFAULT` 3, `IMPORTANCE_HIGH` 4).
+    /// The stages as Android channel classes, with the importance each maps to (`NotificationManager.IMPORTANCE_LOW` 2,
+    /// `IMPORTANCE_DEFAULT` 3, `IMPORTANCE_HIGH` 4). A sender keeps its own channel (the strap's wrist alerts are
+    /// chosen per channel) and creates it with its stage's importance; the ids name the stage.
     public enum Channel: String, CaseIterable, Sendable {
         case quiet, normal, urgent
         public var id: String { "forge_voice_\(rawValue)" }
@@ -151,9 +158,9 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
     // MARK: - One voice in the morning
 
     /// The voices that all say "your day today", in the order they own the morning: the letter, then the brief, the
-    /// check-in that only announces a brief, the training advice and last the coach's note.
+    /// check-in that only announces a brief, the training advice, Android's morning summary and last the coach's note.
     public static let morningOrder: [NotificationVoice] = [.morningLetter, .coachBrief, .coachCheckIn, .morningAdvice,
-                                                           .coachNote]
+                                                           .morningReport, .coachNote]
 
     /// Which switched-on morning voice holds the morning when `voice` would speak: nil when `voice` itself does (or is
     /// no morning voice). A scheduled voice that yields is not scheduled, so two notifications never say the same

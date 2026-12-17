@@ -27,16 +27,24 @@ enum CoreConversation {
             // One notification of a voice (`NotificationVoice`): `mode` `ask` records it when it may speak, `peek`
             // only answers, `plan` answers for a notification planned for `fireDay`/`fireAt` and `arrived` records
             // one that was planned and has arrived. The answer carries the delivery (channel, sound) of its stage.
-            guard let voice = (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)),
+            // `message`: a kind from the app's one list instead of a voice, which speaks for its topic with its own
+            // priority, as the iPhone's `AppMessageNotifier.voiceOf`.
+            let message = (args["message"] as? String).flatMap(AppMessageKind.init(rawValue:))
+            guard let voice = message.map({ NotificationVoice.forMessage(kind: $0.rawValue, topic: $0.topic) })
+                    ?? (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)),
                   let id = args["id"] as? String else { return #"{"speak":false,"silence":"invalid"}"# }
+            let priority = message.map { NotificationVoice.priority(message: $0.priority.rawValue) }
+                ?? (args["priority"] as? Int).flatMap(ConversationLedger.Priority.init(rawValue:))
             let c = voice.candidate(id: id, momentKey: args["momentKey"] as? String,
                                     moment: (args["moment"] as? String).flatMap(ConversationLedger.Moment.init(rawValue:)),
-                                    priority: (args["priority"] as? Int).flatMap(ConversationLedger.Priority.init(rawValue:)),
-                                    factKey: args["factKey"] as? String)
+                                    priority: priority, factKey: args["factKey"] as? String)
             let delivery = NotificationVoice.delivery(c.priority)
             let speak: Bool
             var silence: String?
             switch args["mode"] as? String ?? "ask" {
+            case "profile":
+                // Only the stage's delivery (a channel's importance when a sender creates it); the ledger is not read.
+                speak = true
             case "peek":
                 let v = await book.peek(c, today: today, now: now)
                 speak = v.speaks; silence = verdict(v).silence
@@ -50,8 +58,11 @@ enum CoreConversation {
                 let v = await book.ask(c, today: today, now: now)
                 speak = v.speaks; silence = verdict(v).silence
             }
+            let importance = NotificationVoice.Channel(rawValue: String(delivery.channel.dropFirst("forge_voice_".count)))?
+                .importance ?? 3
             return CoreRead.json(VoiceVerdict(speak: speak, silence: silence, channel: delivery.channel,
-                                              sound: delivery.sound, interruption: delivery.interruption.rawValue))
+                                              sound: delivery.sound, interruption: delivery.interruption.rawValue,
+                                              importance: importance, switchable: voice.switchable))
         case "conversation.morningOwner":
             // Which switched-on morning voice holds the morning over `voice` (`NotificationVoice.morningOwner`).
             guard let voice = (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)) else { return "{}" }
@@ -110,6 +121,9 @@ enum CoreConversation {
         let channel: String
         let sound: Bool
         let interruption: String
+        /// The Android channel importance of the stage (2 low, 3 default, 4 high).
+        let importance: Int
+        let switchable: Bool
     }
     struct MorningOwner: Encodable { let owner: String? }
     struct ChannelRow: Encodable {

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.notif.stage
 import kotlinx.coroutines.launch
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -481,13 +482,17 @@ class FoodReminderWorker(context: Context, parameters: WorkerParameters) : Corou
                 gap.vegetablePortions?.let { l.getString(R.string.food_evening_vegetables, gramsText(it)) },
             ).joinToString(" ")
         }
+        // The dial, a pause and the meal reminders' own switch (decision 3, `ConversationGate`), asked when it fires.
+        val answer = com.noop.notif.ConversationGate.voice("food", "food.${if (morning) "morning" else "evening"}.$today")
+        if (!answer.speak) return
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, l.getString(R.string.food_reminder_channel), NotificationManager.IMPORTANCE_DEFAULT))
         val pending = PendingIntent.getActivity(context, 0, appLaunchIntent(context),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         com.noop.notif.WristNotifications.post(context, CHANNEL, if (morning) 4201 else 4202, NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_heart).setContentTitle(title).setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).build())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true)
+            .stage(answer).build())
     }
 
     internal companion object { const val CHANNEL = "noop_food" }

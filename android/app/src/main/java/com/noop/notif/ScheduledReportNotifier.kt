@@ -158,8 +158,16 @@ object ScheduledReportNotifier {
         val copy = ScheduledReportPolicy.morningCopy(chargePct, restPct, NotifText.of(context)) ?: return
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            // One voice says the morning, and the dial governs it (decision 3, `ConversationGate`): a morning the
+            // letter, the brief or the advice holds is done for the summary.
+            val answer = if (ConversationGate.holdsTheMorning(context, "morning-report"))
+                ConversationGate.voice("morning-report", "morning-report.$reportDay") else null
+            if (answer == null || !answer.speak) {
+                NoopPrefs.setReportMorningDay(context, reportDay)
+                return
+            }
             ensureChannel(context)
-            post(context, MORNING_NOTIF_ID, copy.first, copy.second)
+            post(context, MORNING_NOTIF_ID, copy.first, copy.second, answer)
             // Mark fired only after a successful post, so a notifications-disabled night still notifies
             // once they're re-enabled while the same night's row is showing.
             NoopPrefs.setReportMorningDay(context, reportDay)
@@ -186,8 +194,15 @@ object ScheduledReportNotifier {
         ) return
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            // After a workout one voice speaks (decision 3): the rating question or this summary.
+            val key = newestWorkoutTs?.toString()
+            val answer = ConversationGate.voice("workout-summary", "workout-summary.${key ?: "x"}", momentKey = key)
+            if (!answer.speak) {
+                newestWorkoutTs?.let { NoopPrefs.setReportLastWorkoutTs(context, it) }
+                return
+            }
             ensureChannel(context)
-            post(context, WORKOUT_NOTIF_ID, title, body)
+            post(context, WORKOUT_NOTIF_ID, title, body, answer)
             newestWorkoutTs?.let { NoopPrefs.setReportLastWorkoutTs(context, it) }
         }
     }
@@ -204,7 +219,7 @@ object ScheduledReportNotifier {
     }
 
     @SuppressLint("MissingPermission")
-    private fun post(context: Context, id: Int, title: String, body: String) {
+    private fun post(context: Context, id: Int, title: String, body: String, answer: ConversationGate.Answer) {
         val openApp = PendingIntent.getActivity(
             context, 3,
             appLaunchIntent(context),
@@ -218,7 +233,7 @@ object ScheduledReportNotifier {
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .stage(answer)
             .build()
         WristNotifications.post(context, id, n)
     }

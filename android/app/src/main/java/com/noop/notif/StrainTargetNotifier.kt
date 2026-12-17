@@ -83,12 +83,19 @@ object StrainTargetNotifier {
             if (decision.settles) NoopPrefs.setReportStrainTargetDay(context, day)
             return
         }
+        // The dial and the day's one budget across every voice (decision 3, `ConversationGate`): a target reached on a
+        // day the wearer asked for quiet is not said, and not asked again that day.
+        val answer = ConversationGate.voice("strain-target", id)
+        if (!answer.speak) {
+            NoopPrefs.setReportStrainTargetDay(context, day)
+            return
+        }
         // Non-null: shouldNotify above required target != null before returning true.
         val copy = StrainTargetPolicy.copy(target21!!, NotifText.of(context))
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
-            post(context, STRAIN_TARGET_NOTIF_ID, copy.first, copy.second, id)
+            post(context, STRAIN_TARGET_NOTIF_ID, copy.first, copy.second, id, answer)
             // Mark fired only after a successful post, so a notifications-disabled day still notifies once
             // they're re-enabled while the same day still shows the reached target.
             NoopPrefs.setReportStrainTargetDay(context, day)
@@ -96,7 +103,8 @@ object StrainTargetNotifier {
     }
 
     @SuppressLint("MissingPermission")
-    private fun post(context: Context, id: Int, title: String, body: String, ledgerId: String) {
+    private fun post(context: Context, id: Int, title: String, body: String, ledgerId: String,
+                     answer: ConversationGate.Answer) {
         val openApp = PendingIntent.getActivity(
             context, 3,
             TrainingNotificationOpen.intent(context, ledgerId),
@@ -110,7 +118,7 @@ object StrainTargetNotifier {
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .stage(answer)
             .build()
         WristNotifications.post(context, id, n)
     }
