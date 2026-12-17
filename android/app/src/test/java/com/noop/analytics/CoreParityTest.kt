@@ -375,7 +375,44 @@ class CoreParityTest {
         "PushWire.failureCodes" to { i -> com.noop.push.PushFailureCode.valueOf(i.getString("code")).name },
         "PushWire.endpointProblems" to { i -> com.noop.push.PushEndpointPolicy.Problem.valueOf(i.getString("problem")).name },
         "PushWire.transport" to { i -> pushTransport(i) },
+        // The wrist alerts' rules live in the core (`CoreWristParityOracleTests.swift`); the JVM tests drive the timers
+        // and the listener with hand-written copies of them, which must give the core's answers.
+        "CoreWrist.decide" to { i -> obj("decision" to com.noop.notif.FakeWristDecider(wristFacts(i))) },
+        "CoreWrist.plan" to { i ->
+            val pattern = com.noop.notif.BuzzPattern(com.noop.notif.BuzzType.valueOf(i.getString("kind")),
+                i.getInt("loops"), i.getInt("delay"), i.getInt("timeout"), i.getBoolean("dismiss"))
+            val source = com.noop.notif.AlertSource.values().single { it.name.lowercase() == i.getString("source") }
+            val p = com.noop.notif.FakeRepeatRules.plan(pattern, source, i.getBoolean("fresh"))
+            obj("plan" to obj("pulses" to p.pulses, "repeats" to p.repeats, "intervalMs" to p.intervalMs,
+                              "timeoutMs" to p.timeoutMs, "stopsOnTap" to p.stopOnTap, "dismissesOnTap" to p.dismissOnTap),
+                "tap" to obj("stop" to p.stopOnTap, "dismiss" to p.dismissOnTap),
+                "remembersSilence" to p.remembersSilence)
+        },
+        "CoreWrist.step" to { i ->
+            when (val s = com.noop.notif.FakeRepeatRules.step(i.getLong("dueMs"), i.getLong("nowMs"),
+                                                              i.getLong("remainingMs"), i.getLong("intervalMs"),
+                                                              i.getBoolean("valid"))) {
+                is com.noop.core.CoreWrist.Step.Buzz -> obj("step" to "buzz", "nextDueMs" to s.nextDueMs)
+                com.noop.core.CoreWrist.Step.TimedOut -> obj("step" to "timedOut")
+                com.noop.core.CoreWrist.Step.Gone -> obj("step" to "gone")
+            }
+        },
     )
+
+    /** An oracle's `wrist.decide` arguments as the facts Kotlin hands the core (`CoreWrist.decide`). */
+    private fun wristFacts(i: JSONObject): com.noop.core.CoreWrist.Facts {
+        val post = i.optJSONObject("post")?.let {
+            com.noop.core.CoreWrist.Post(it.optBoolean("update"), it.optBoolean("groupSummary"), it.optBoolean("ongoing"),
+                                          it.optBoolean("onlyAlertOnce"))
+        }
+        return com.noop.core.CoreWrist.Facts(
+            master = i.optBoolean("master"), channelEnabled = i.optBoolean("channelEnabled"),
+            strapReady = i.optBoolean("strapReady"), worn = i.optBoolean("worn"),
+            onlyWhenWorn = i.optBoolean("onlyWhenWorn", true), quiet = i.optBoolean("quiet"),
+            cue = if (i.has("cue")) i.getString("cue") else null, test = i.optBoolean("test"),
+            hidden = i.optBoolean("hidden"), post = post,
+        )
+    }
 
     /** Sends [i]'s batch through Android's transport and reports what the receiver would see, decompressed. */
     private fun pushTransport(i: JSONObject): Any? {
