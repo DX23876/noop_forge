@@ -1699,19 +1699,6 @@ struct ForgeMeasureWidget: View {
     }
 
     /// The preferred source first, then any other source of the same measure that has data.
-    /// Time asleep with its latest night taken from the same resolver the Sleep tab, the timeline and the
-    /// Last night card read (`ForgeRecentSleep`), so the tile cannot print another figure for that night. The
-    /// daily row can hold a different total (another source, a nap folded in); older days keep the series.
-    private static func withLatestNight(_ series: [(day: String, value: Double)],
-                                        repo: Repository) async -> [(day: String, value: Double)] {
-        guard let night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max(by: { $0.end < $1.end })
-        else { return series }
-        let wakeDay = Repository.localDayKey(night.end)
-        var out = series.filter { $0.day != wakeDay && $0.day < wakeDay }
-        out.append((day: wakeDay, value: night.asleepMinutes))
-        return out + series.filter { $0.day > wakeDay }
-    }
-
     private func load() async {
         // One door for every measure (`StoreReader.tileHistory`), and Android reads through the same one:
         // the step resolver for steps, one skin-temperature scale, the gallery's source then any other
@@ -1725,7 +1712,7 @@ struct ForgeMeasureWidget: View {
         if key == "sleep_total_min" {
             // The latest night from the resolver the Sleep tab, the timeline and the Last night card read,
             // so the tile cannot print another figure for the night they all show.
-            let s = await Self.withLatestNight(history.points.map { (day: $0.day, value: $0.value) }, repo: repo)
+            let s = await ForgeRecentSleep.withLatestNight(history.points.map { (day: $0.day, value: $0.value) }, repo: repo)
             storedValues = s.map(\.value)
             storedPoints = s.map { .init(day: $0.day, value: $0.value) }
             return

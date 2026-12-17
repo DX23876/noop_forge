@@ -1641,7 +1641,15 @@ struct MetricDetailView: View {
             resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
         } else {
             // Preserve the generic explorer's established value path and load order.
-            loadedSeries = await repo.exploreSeries(key: metric.key, source: metric.source)
+            var plain = await repo.exploreSeries(key: metric.key, source: metric.source)
+            #if os(iOS)
+            if metric.key == "sleep_total_min" {
+                // The newest night as the time-asleep tile states it (`ForgeRecentSleep`), so the page that tile
+                // opens cannot show another figure for that night.
+                plain = await ForgeRecentSleep.withLatestNight(plain, repo: repo)
+            }
+            #endif
+            loadedSeries = plain
             resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
         }
         // A range tap changes the task identity. Do not let a cancelled bounded read overwrite a newer
