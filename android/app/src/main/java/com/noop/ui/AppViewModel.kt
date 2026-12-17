@@ -2570,11 +2570,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * protocol, so the UI shows an indeterminate indicator + live.syncChunksThisSession, never a percent. */
     fun syncNow() = ble.syncNow()
 
-    /** The not-ready Fitness Age card's refresh button. The Kotlin recompute it ran is gone (decisions
-     *  2026-12-17) and the core writes Fitness Age in its own pass, so this reports false on the main thread,
-     *  as it did whenever the core was loaded. */
+    /** The not-ready Fitness Age card's refresh button: runs the core's pass now (the Kotlin recompute it once ran
+     *  is gone, decisions 2026-12-17) and reports whether a Fitness Age is stored afterwards, so the card's
+     *  "updated" or "not enough wear" is the store's answer, not a guess. */
     fun refreshFitnessAgeNow(onResult: (Boolean) -> Unit) {
-        viewModelScope.launch { onResult(false) }
+        viewModelScope.launch {
+            runCatching { rescoreAfterEdit() }
+                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
+            val stored = withContext(Dispatchers.IO) {
+                runCatching { repository.latestMetricComputedUnion(activeStrapId, "fitness_age") != null }
+                    .getOrDefault(false)
+            }
+            onResult(stored)
+        }
     }
 
     // --- Smart alarm (persisted; arms the strap's firmware alarm). Port of macOS BehaviorStore +

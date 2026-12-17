@@ -73,6 +73,23 @@ private fun Classic(content: @Composable () -> Unit) {
 private fun latest(days: List<DailyMetric>, pick: (DailyMetric) -> Any?): DailyMetric? = days.lastOrNull { pick(it) != null }
 
 /**
+ * The night Today's Charge ring carries from, as the core resolves it (`TodayScores`, `TodaySnapshot`): none while
+ * calibrating, never one from before a recalibration, so a tile cannot carry a Charge the ring above it refuses.
+ * Today's own row when it scored; null without a core.
+ */
+@Composable
+private fun carriedChargeDay(days: List<DailyMetric>): DailyMetric? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val carried by androidx.compose.runtime.produceState<String?>(null, revision, days) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.noop.ui.TodayScores.current(context)?.chargeCarriedDay }.getOrNull()
+        }
+    }
+    return carried?.let { day -> days.lastOrNull { it.day == day } }
+}
+
+/**
  * Opens a session on its own sheet, with the same actions the Workouts page offers (edit, copy, remove). The sheets
  * belong to the composable that asked.
  */
@@ -112,7 +129,7 @@ internal fun TodayRecoveryVitalsForge(viewModel: AppViewModel, onOpenMetric: (St
     val days by viewModel.recentDays.collectAsState()
     val today = com.noop.ui.logicalDayKeyNow()
     Classic {
-        com.noop.ui.HeroMetricRows(day = days.lastOrNull { it.day == today }, carriedDay = latest(days) { it.recovery },
+        com.noop.ui.HeroMetricRows(day = days.lastOrNull { it.day == today }, carriedDay = carriedChargeDay(days),
                                    vitalsDay = latest(days) { it.avgHrv }, onOpenMetric = onOpenMetric)
     }
 }
@@ -142,7 +159,7 @@ internal fun TodayYourCardsForge(viewModel: AppViewModel, onOpenMetric: (String)
         com.noop.ui.YourCardsSection(
             cards = cards,
             stepsAverage30 = (steps.takeIf { it.isNotEmpty() }?.average()) to steps.size,
-            day = day, carriedDay = latest(days) { it.recovery }, vitalsDay = latest(days) { it.avgHrv },
+            day = day, carriedDay = carriedChargeDay(days), vitalsDay = latest(days) { it.avgHrv },
             spo2Day = latest(days) { it.spo2Pct }, skinTempDay = latest(days) { it.skinTempC ?: it.skinTempDevC },
             hrvDay = latest(days) { it.avgHrv }, rhrDay = latest(days) { it.restingHr }, respDay = latest(days) { it.respRateBpm },
             stress = viewModel.todayStressCache, fitnessAge = viewModel.todayFitnessAgeCache,
