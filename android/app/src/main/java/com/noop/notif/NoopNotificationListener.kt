@@ -21,6 +21,8 @@ class NoopNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         WristNotifications.listenerConnected(true)
+        // Posts already on screen count as shown, so their next update in place is not taken for a first post.
+        runCatching { activeNotifications?.forEach { shownKeys.add(it.key) } }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
