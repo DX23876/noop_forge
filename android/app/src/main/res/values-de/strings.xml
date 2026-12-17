@@ -93,7 +93,7 @@
     <string name="trends_effort">Strain</string>
     <string name="trends_rest">Sleep</string>
     <string name="trends_hrv_full">Herzfrequenzvariabilität</string>
-    <string name="trends_resting_hr_full">Ruheherzfrequenz</string>
+    <string name="trends_resting_hr_full">Ruhepuls</string>
     <string name="trends_no_readings_this_week">Keine Messwerte diese Woche</string>
     <string name="trends_no_readings_body">Wechsle mit den Pfeilen oben zu einer anderen Woche, um ihren Rückblick zu sehen.</string>
     <string name="trends_this_week">Diese Woche</string>
@@ -112,7 +112,7 @@
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
     <string name="trends_calendar_footnote">Jeder Balken ist der Recovery-Wert eines Tages, von niedrig bis hoch. Das 53-Wochen-Kalendergitter ist Teil der Desktop-App.</string>
-    <string name="trends_not_enough_data">Nicht genug Daten für diesen Zeitraum.</string>
+    <string name="trends_not_enough_data">In diesem Zeitraum gibt es noch zu wenige Tage. Wähle einen längeren Zeitraum oder trag den Strap weiter.</string>
     <string name="trends_empty_title">Trends brauchen Verlauf zum Zeichnen</string>
     <string name="trends_empty_body">Trends brauchen Verlauf zum Zeichnen. Importiere deinen WHOOP-Export in den Datenquellen, um Wochen, Monate und Jahre sofort zu sehen.</string>
 
@@ -274,11 +274,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Verbinde deinen Strap. „Beruhige mich“ ist ein spürbarer Rhythmus am Handgelenk und braucht daher eine gekoppelte Verbindung.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Verbinde deinen Strap für haptische Führung. Du spürst einen Impuls beim Einatmen, zwei beim Ausatmen, sodass du mit geschlossenen Augen atmen kannst.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Schätzung aus PPG-abgeleiteten R-R: Entspannungsführung, keine klinische Messung. Dein Tempo driftet, daher datieren wir es, und du kannst jederzeit neu messen.</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Nur eine Schätzung: Ein höherer RMSSD während des Taktens bedeutet meist, dass dein parasympathischer „Ruhe“-Zweig anspringt. Es ist keine klinische Messung; Trends über eine Sitzung zählen mehr als jede einzelne Zahl.</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Nur eine Schätzung: Eine höhere HRV beim langsamen Atmen heißt meist, dass dein Körper auf Ruhe umschaltet. Das ist kein medizinischer Wert; der Verlauf über eine Sitzung zählt mehr als eine einzelne Zahl.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Jeder Mensch hat ein Atemtempo (meist zwischen 4,5 und 7 Atemzügen pro Minute), bei dem der Herzrhythmus mit jedem Atemzug am stärksten schwingt. Wir takten dich durch ein paar Kandidaten-Tempi, messen, wie deine HRV reagiert, und fixieren das, das bei dir am besten resoniert.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Voller Durchlauf · ~13 Min.</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Herzfrequenz</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Gesperrtes %1$s · Tempos driften, jederzeit neu messen.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Gesperrt %1$s. Wechsle zu Atmen, um es zu verwenden, oder miss oben erneut.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">Nicht genug saubere Schlagdaten, um heute ein Tempo zu fixieren. Versuch es ausgeruht erneut, still sitzend mit eng anliegendem Strap. Vorerst takten wir dich mit 5,5 AZ/min (Kohärenz).</string>
@@ -296,7 +296,7 @@
     <string name="l10n_breathe_screen_that_s_normal_a_paced_breath_72e2d011">Das ist normal. Ein getakteter Atemzug beruhigt oft, wo ein Metronom allein es nicht tut.</string>
     <string name="l10n_breathe_screen_the_strap_buzzes_a_gentle_rhythm_eb5c6a65">Der Strap vibriert einen sanften Rhythmus knapp unter deiner aktuellen Herzfrequenz, ein spürbares Metronom zum Entspannen. Er führt dein Herz nach unten, statt es zu zerren, und stoppt von selbst.</string>
     <string name="l10n_breathe_screen_turn_off_8807c2b3">Ausschalten</string>
-    <string name="l10n_breathe_screen_waiting_for_a_resting_heart_rate_980cedbf">Warte auf eine Ruheherzfrequenz. Starte zuerst eine Live-Messung oder komm zurück, wenn du still bist.</string>
+    <string name="l10n_breathe_screen_waiting_for_a_resting_heart_rate_980cedbf">Warte auf einen Ruhepuls. Starte zuerst eine Live-Messung oder komm zurück, wenn du still bist.</string>
     <string name="l10n_breathe_screen_your_hrv_dipped_while_you_were_231d3c7a">Deine HRV ist gesunken, während du still warst. Eine Minute zum Atmen?</string>
     <string name="l10n_breathe_screen_session_length_a1b2c3d4">Sitzungsdauer</string>
     <string name="l10n_breathe_screen_session_open_e5f6a7b8">Offen</string>
@@ -527,7 +527,7 @@
     <string name="l10n_health_screen_one_reading_so_far_your_trend_eaad57f2">Bisher ein Messwert. Dein Trenddiagramm füllt sich hier, sobald ein zweiter hinzukommt.</string>
     <string name="l10n_health_screen_out_of_100_da0953a8">von 100</string>
     <string name="l10n_health_screen_respiratory_1cd8c175">Atmung</string>
-    <string name="l10n_health_screen_resting_hr_26677094">Ruhe-HF</string>
+    <string name="l10n_health_screen_resting_hr_26677094">Ruhepuls</string>
     <string name="l10n_health_screen_sleep_3cac34e6">Schlaf</string>
     <string name="l10n_health_screen_source_6da13add">Quelle</string>
     <string name="l10n_health_screen_title_subtitle_8d9004e8">%1$s. %2$s</string>
@@ -545,7 +545,7 @@
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Schläge</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">Mittlere HF</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Nicht genug saubere Schläge. Sitz still und versuch es noch einmal. %1$s von %2$s Schlägen haben die Filterung überstanden (nötig sind %3$s).</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Ein einfaches Ziel, das sich deiner Anstrengung anpasst. Allgemeine Wellness-Orientierung, kein medizinischer Rat.</string>
     <string name="l10n_hydration_screen_bottle_3b8ac6c7">Flasche</string>
@@ -577,7 +577,7 @@
     <string name="l10n_insights_hub_screen_tomorrow_s_card_outcomename_ad70b7f9">Das morgige %1$s</string>
     <string name="l10n_insights_hub_screen_with_564f8c6e">Mit</string>
     <string name="l10n_insights_hub_screen_without_cb735356">Ohne</string>
-    <string name="l10n_insights_screen_baseline_e6ab7982">Basislinie</string>
+    <string name="l10n_insights_screen_baseline_e6ab7982">Normalwert</string>
     <string name="l10n_insights_screen_bounce_back_be2d66a4">Erholung danach</string>
     <string name="l10n_insights_screen_change_64fbd995">Ändern</string>
     <string name="l10n_insights_screen_compliance_68f0ae49">Einhaltung</string>
@@ -594,7 +594,7 @@
     <string name="l10n_insights_screen_not_enough_overlapping_history_to_correlate_a552dbd4">Noch nicht genug überlappender Verlauf, um deine Metriken zu korrelieren.</string>
     <string name="l10n_insights_screen_pick_one_behaviour_you_log_one_bd34090e">Wähle ein Verhalten, das du festhältst, ein Ergebnis und ein kurzes Fenster. NOOP vergleicht die Tage, an denen du das Verhalten festhältst, mit deinen Tagen ohne es davor.</string>
     <string name="l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39">Eingestuft, mit Zeitversatz: welche deiner Gewohnheiten deine Recovery wirklich bewegen, plus deine persönliche Alkohol-/Koffein-Dosis-Wirkung.</string>
-    <string name="l10n_insights_screen_rest_baseline_b3ac52a5">Sleep-Basislinie</string>
+    <string name="l10n_insights_screen_rest_baseline_b3ac52a5">Sleep-Normalwert</string>
     <string name="l10n_insights_screen_run_a_clean_personal_test_4da69781">Führe einen sauberen persönlichen Test durch</string>
     <string name="l10n_insights_screen_sessions_e11e37a9">Sitzungen</string>
     <string name="l10n_insights_screen_skip_3da47453">Überspringen</string>
@@ -661,7 +661,7 @@
     <string name="l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df">Was das Laborbuch ist (und was nicht)</string>
     <string name="l10n_live_screen_manage_devices_e5c277ff">Geräte verwalten</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">Max. HF</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s ms</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">Scannen und verbinden, um einen live-stream zu starten.</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">Signalvertrauen</string>
@@ -904,13 +904,13 @@
     <string name="l10n_stress_screen_calm_time_fa546d52">Ruhezeit</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sh</string>
     <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Keine Stress-Geschichte noch</string>
-    <string name="l10n_stress_screen_reading_your_heart_rate_variability_and_c0249246">Deine Herzfrequenzvariabilität und Ruheherzfrequenz werden gelesen…</string>
+    <string name="l10n_stress_screen_reading_your_heart_rate_variability_and_c0249246">Deine Herzfrequenzvariabilität und dein Ruhepuls werden gelesen…</string>
     <string name="l10n_stress_screen_reading_today_s_heart_rate_7491835a">Deine Herzfrequenz von heute wird gelesen…</string>
-    <string name="l10n_stress_screen_resting_hr_26677094">Ruhe-HF</string>
+    <string name="l10n_stress_screen_resting_hr_26677094">Ruhepuls</string>
     <string name="l10n_stress_screen_start_a_breathe_session_9619e5c0">Atemsitzung starten</string>
     <string name="l10n_stress_screen_stress_bad33342">Stress</string>
     <string name="l10n_stress_screen_your_last_day_sustainedrun_hours_have_194825dd">Deine letzten %1$s Stunden lagen durchgehend im hohen Bereich. Ein paar Minuten ruhiges, geführtes Atmen können dein Nervensystem herunterfahren.</string>
-    <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">7-Nacht-Basislinie %1$s ms, normal %2$s zu %3$s ms%4$s</string>
+    <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">Normalwert aus 7 Nächten %1$s ms, normal %2$s bis %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Schreibe auch das Strap-Protokoll in das Systemprotokoll (Logcat) für die Entwicklung über adb. Standardmäßig ausgeschaltet.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android läuft dies über WorkManager (Doze kann es verzögern).</string>
     <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Kalibrierung (%1$s/%2$s Nächte)</string>
@@ -932,8 +932,8 @@
     <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV-Reife (experimentell): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV-Bereitschaft (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Neu kalibrieren</string>
-    <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Basislinie der Erholung neu kalibrieren</string>
-    <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846">Deine Basislinie der Erholung neu kalibrieren?</string>
+    <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Normalwert der Recovery neu kalibrieren</string>
+    <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846">Normalwert deiner Recovery neu kalibrieren?</string>
     <string name="l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49">Fehler mit meinem Log melden</string>
     <string name="l10n_test_centre_screen_report_ee45c303">Bericht</string>
     <string name="l10n_test_centre_screen_review_before_sharing_d7050383">Vor dem Teilen prüfen</string>
@@ -942,7 +942,7 @@
     <string name="l10n_test_centre_screen_test_centre_37b36828">Testzentrum</string>
     <string name="l10n_test_centre_screen_test_modes_e21f1d3c">Testmodi</string>
     <string name="l10n_test_centre_screen_this_is_exactly_what_your_report_77278bdd">Genau das wird dein Bericht enthalten. Nichts verlässt dieses Telefon, bis du auf Teilen tippst.</string>
-    <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Das startet den etwa 4-nächtigen Aufbau der Basislinie der Erholung und deiner HRV-Basislinie neu. Dein Verlauf bleibt.</string>
+    <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Das startet den etwa 4-nächtigen Aufbau für Recovery und deinen HRV-Normalwert neu. Dein Verlauf bleibt.</string>
     <string name="l10n_today_screen_arrange_today_6b699147">Heute anordnen</string>
     <string name="l10n_today_screen_calibrating_37c2c9bd">Kalibrierung</string>
     <string name="l10n_today_screen_choose_which_cards_show_on_today_f79942e1">Wähle, welche Karten auf Heute angezeigt werden, und ordne sie mit den Pfeilen neu an.</string>
@@ -969,7 +969,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">Neu</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">Neue Release Notes und frische Daten landen hier.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">In „Heute“ wiederherstellen</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Updates</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Postfach</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">Du bist auf dem neuesten Stand.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">Diese Woche noch keine Messwerte</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Wochenrückblick</string>
@@ -1364,7 +1364,7 @@
     <string name="l10n_health_screen_resp_rate_1c48dbd8">Atemfreq.</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Atemfrequenz</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
-    <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Ruheherzfrequenz</string>
+    <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Ruhepuls</string>
     <string name="l10n_health_screen_skin_temp_a4affc5a">Hauttemperatur</string>
     <string name="l10n_health_screen_skin_temperature_f59127f6">Hauttemperatur</string>
     <string name="l10n_health_screen_spo_respiratory_rate_and_skin_temperature_0ae0ad8f">SpO₂, Atemfrequenz und Hauttemperatur sind Mittelwerte aus dem Schlaffenster deines zuletzt importierten Tages, Ruhepuls und HRV kommen täglich neu. Sobald NOOP 14 Nächte Verlauf hat, vergleicht „im Bereich“ jeden Wert mit deinem eigenen Normalwert (ungefähr, kein ärztlicher Rat), bis dahin gelten übliche Bereiche für Erwachsene.</string>
@@ -1468,14 +1468,14 @@
     <string name="l10n_settings_screen_profile_ff4fc027">Profil</string>
     <string name="l10n_settings_screen_project_home_source_994627c1">Projekt-Zuhause &amp; Quellcode</string>
     <string name="l10n_settings_screen_recalibrate_aaa989ea">Neu kalibrieren</string>
-    <string name="l10n_settings_screen_recalibrate_charge_baseline_52a05a26">Basislinie der Erholung neu kalibrieren</string>
-    <string name="l10n_settings_screen_recalibrate_your_charge_baseline_018e3846">Deine Basislinie der Erholung neu kalibrieren?</string>
+    <string name="l10n_settings_screen_recalibrate_charge_baseline_52a05a26">Normalwert der Recovery neu kalibrieren</string>
+    <string name="l10n_settings_screen_recalibrate_your_charge_baseline_018e3846">Normalwert deiner Recovery neu kalibrieren?</string>
     <string name="l10n_settings_screen_record_5_mg_raw_capture_9354fe89">Rekord 5/MG Rohabfang</string>
     <string name="l10n_settings_screen_record_5_mg_raw_capture_research_1d966bbf">Rekord 5/MG Rohabscheidung (Forschung)</string>
     <string name="l10n_settings_screen_records_the_raw_frames_of_each_98a284df">Zeichnet die rohen Frames jeder 5/MG-Historie auf, die mit einer Datei auf diesem Telefon synchronisiert wird, so dass du sie teilen kannst und NOOP dabei helfen kannst, 5/MG-Schlaf, Erholung und Belastung zu entschlüsseln. Die Datei enthält rohe biometrische Frames (Herzfrequenz, R-R, Hauttemperatur, Bewegung) und den eigenen Diagnosetext des Straps. Nichts verlässt das Telefon, es sei denn, du teilst es. Standardmäßig ausgeschaltet.</string>
     <string name="l10n_settings_screen_remove_photo_c8f5eda8">Foto entfernen</string>
     <string name="l10n_settings_screen_rename_d3f4cb89">Umbenennen</string>
-    <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Startet den etwa 4-nächtigen Aufbau der Basislinie der Erholung und deiner HRV-Basislinie ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deine Basislinie verzerrt hat. Dein Verlauf bleibt.</string>
+    <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Startet den etwa 4-nächtigen Aufbau für Recovery und deinen HRV-Normalwert ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deinen Normalwert verzerrt hat. Dein Verlauf bleibt.</string>
     <string name="l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea">Prüft jeden als Wachphase bewerteten Block auf echte Zeichen des Aufstehens (Schrittfolge, eine andere Körperlage) statt nur auf einen Anstieg der Herzfrequenz. Eine Wachphase ohne Gehen und mit ruhiger Lage, etwa eine heiße Nacht oder kurzes Umdrehen, wird wieder zu leichtem Schlaf. Ein echtes Aufstehen bleibt stehen. Es prüft selbst, wie genau dein Strap die Bewegung aufgezeichnet hat, und bleibt in einer Nacht aus, die dafür zu dünn ist (meist ältere Firmware des WHOOP 4.0). Standardmäßig aus, wirkt ab den nächsten eingeteilten Nächten.</string>
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">Rhythmus (experimentell)</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">Speichert die letzten 24 Stunden dekodierter Sensorproben (Herzfrequenz, R-R, Bewegung, Schritte und alle 5 / MG tiefen Ströme, die du freigeschaltet hast) als einen CSV, den du teilen kannst, um mit deinen eigenen Daten zu basteln. Nichts verlässt das Telefon, es sei denn, du teilst es.</string>
@@ -1494,7 +1494,7 @@
     <string name="l10n_settings_screen_temperature_0a9062a9">Temperatur</string>
     <string name="l10n_settings_screen_theme_a797e309">Design</string>
     <string name="l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d">Das ist ein einfaches, unverschlüsseltes Archiv — wer die Datei bekommt, kann sie mit jedem Zip-Programm öffnen. Bewahre sie an einem Ort auf, dem du vertraust.</string>
-    <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Das startet den etwa 4-nächtigen Aufbau der Basislinie der Erholung und deiner HRV-Basislinie neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deine Basislinie verzerrt hat.</string>
+    <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Das startet den etwa 4-nächtigen Aufbau für Recovery und deinen HRV-Normalwert neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deinen Normalwert verzerrt hat.</string>
     <string name="l10n_settings_screen_units_12748281">Einheiten</string>
     <string name="l10n_settings_screen_waist_optional_d5356703">Taille (optional)</string>
     <string name="l10n_settings_screen_weight_69c0b815">Gewicht</string>
@@ -1551,17 +1551,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">Phasen-Aufschlüsselung</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Dies bewegt die Nacht zu einer Zeit ohne aufgezeichnete Daten. Stufen können dort nicht abgeleitet werden, so dass sie als leer angezeigt werden können, bis die Daten sie abdecken.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Deine nachtdaten sind in. Protokolliere, wie du dich gefühlt hast, hilft NOOP zu lernen, was deine beste Genesung antreibt.</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Autonome Balance (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Wach oder in Ruhe</string>
+    <string name="stress_caption_alert_or_rest">Ob dein Körper eher auf Anspannung oder auf Ruhe steht, gelesen aus deinem Herzrhythmus. Höher heißt eher Anspannung. Genaue Methode: LF/HF-Verhältnis.</string>
     <string name="l10n_stress_screen_avg_a178769d">Ø</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Baevsky-Stressindex</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Rhythmus-Anspannung</string>
+    <string name="stress_caption_rhythm_tension">Wie starr dein Herzrhythmus ist. Höher heißt angespannter, gestresster. Genaue Methode: Baevsky-Stressindex.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Täglich 0-3 Proxy</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">HF-Leistung</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Ruhesignal</string>
+    <string name="stress_caption_rest_signal">Der Teil deines Herzrhythmus, der wächst, wenn dein Körper ruht. Genaue Methode: HF-Leistung.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Noch nicht genug Tage für einen Verlauf. Trag deinen Strap weiter, dann füllt er sich.</string>
     <string name="l10n_stress_screen_of_3_46203495">von 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">auf Abruf · heutige R-R</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">auf Abruf · heutige Herzschläge</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">auf der Skala 0-3 autonome Last</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">Die Linie zeichnet deine vegetative Belastung über den wachen Tag, gemessen an deinen eigenen ruhigen Stunden von heute (derselbe Wert von 0 bis 3 wie oben, Stunde für Stunde gelesen). Stunden ohne genug Daten bleiben aus.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Das sind zusätzliche HRV-Blickwinkel auf Abruf, berechnet aus den heutigen R-R-Intervallen. Sie sind informativ und ändern den Stresswert oben nicht.</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Diese zusätzlichen Werte stammen aus dem Takt deiner heutigen Herzschläge. Sie dienen nur zur Information und ändern den Stresswert oben nicht.</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">Wir vergleichen deinen heutigen Ruhepuls und deine HRV mit deinem eigenen Normalwert aus 30 Tagen. Ein höherer Ruhepuls als sonst und eine niedrigere HRV als sonst schieben den Wert beide nach oben, klassische Zeichen dafür, dass der Körper auf Anspannung steht. Die Verschiebung zusammen landet auf einer Skala von 0 bis 3: 0 ist ruhig, 1,5 liegt auf deinem Normalwert, 3 ist stark angespannt.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Fehlerbericht</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Anordnung</string>
@@ -1587,8 +1590,8 @@
         <item quantity="other">%1$d Seiten Rückstand bei Verbindungsaufbau</item>
     </plurals>
     <string name="l10n_today_screen_respiratory_1cd8c175">Atmung</string>
-    <string name="l10n_today_screen_resting_heart_rate_348928d6">Ruheherzfrequenz</string>
-    <string name="l10n_today_screen_resting_hr_26677094">Ruhe-HF</string>
+    <string name="l10n_today_screen_resting_heart_rate_348928d6">Ruhepuls</string>
+    <string name="l10n_today_screen_resting_hr_26677094">Ruhepuls</string>
     <string name="l10n_today_screen_show_item_metric_title_81803daf">%1$s anzeigen</string>
     <string name="l10n_today_screen_sleep_3cac34e6">Schlaf</string>
     <string name="l10n_today_screen_squarer_tiles_with_a_trend_graph_3c297dec">Squarer-Kacheln mit einem Trendgraphen unter der Bar.</string>
@@ -1598,7 +1601,7 @@
     <string name="l10n_trends_explore_screen_charge_d4e1aee4">Recovery</string>
     <string name="l10n_trends_explore_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_trends_explore_screen_respiratory_rate_3fbb532f">Atemfrequenz</string>
-    <string name="l10n_trends_explore_screen_resting_hr_26677094">Ruhe-HF</string>
+    <string name="l10n_trends_explore_screen_resting_hr_26677094">Ruhepuls</string>
     <string name="l10n_trends_explore_screen_sleep_3cac34e6">Schlaf</string>
     <string name="l10n_trends_explore_screen_sleep_efficiency_b4b5c293">Schlafeffizienz</string>
     <string name="l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889">Ein aufgeräumtes PDF auf einer Seite zum Weitergeben, mit deiner Erholung, deinem Schlaf, deiner HRV, deinem Ruhepuls und deiner Belastung über einen Zeitraum. Es entsteht auf deinem Telefon und bleibt dort, nichts verlässt das Gerät.</string>
@@ -1619,7 +1622,7 @@
     <string name="today_load_ratio">Belastung %1$s</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <string name="timeline_metric_heart_rate">Herzfrequenz</string>
-    <string name="timeline_metric_rmssd">rMSSD (5 Min.)</string>
+    <string name="timeline_metric_rmssd">HRV (5 min)</string>
     <string name="timeline_metric_spo2">SpO₂</string>
     <string name="timeline_metric_skin_temp">Hauttemperatur</string>
     <string name="timeline_metric_respiration">Atmung</string>
@@ -1640,7 +1643,7 @@
     <string name="explore_metric_carbs">Kohlenhydrate</string>
     <string name="explore_metric_fat">Fett</string>
     <string name="explore_metric_mood">Stimmung</string>
-    <string name="explore_description_charge">Wie erholt du bist, angeführt von der HRV gegenüber deiner persönlichen Basislinie.</string>
+    <string name="explore_description_charge">Wie erholt du bist, angeführt von der HRV gegenüber deinem persönlichen Normalwert.</string>
     <string name="explore_description_effort">Herz-Kreislauf-Belastung für den Tag auf einer Skala von 0–100 (zuvor 0–21).</string>
     <string name="explore_description_rest">Wie erholsam dein Schlaf war: Dauer, Effizienz, Tief- und REM-Schlaf sowie Timing.</string>
     <string name="l10n_workouts_screen_heart_rate_recovery_516">Herzfrequenzerholung</string>
@@ -1714,7 +1717,7 @@
 
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
-    <string name="illness_alert_title">Frühwarnung: Nimm es locker</string>
+    <string name="illness_alert_title">Frühwarnung: Heute locker</string>
     <string name="illness_alert_disclaimer">Schätzung auf dem Gerät (ungefähr), keine Diagnose.</string>
     <string name="illness_alert_window">Nächte: %1$s, %2$s</string>
     <string name="inactivity_title">Bewegungserinnerung</string>
@@ -1804,7 +1807,7 @@
     <string name="l10n_stress_glance_widget_resumes_in_the_morning_a640b49f">Wird morgens fortgesetzt</string>
     <string name="stress_screen_subtitle">Autonome Belastung im Verlauf deines wachen Tages</string>
     <string name="stress_timeline_caption_day">Die Linie zeigt den 0–3-Näherungswert jeder Wachstunde, bewertet anhand deiner eigenen ruhigen Stunden heute. Der Balken darunter teilt deinen Tag in ruhige, mäßige und hohe Stresszeiten.</string>
-    <string name="stress_timeline_caption_personal">Die Linie zeigt den 0–3-Näherungswert jeder Wachstunde, bewertet anhand deiner persönlichen Tages-Baseline (wie deine Tage normalerweise verlaufen). Der Balken darunter teilt deinen Tag in ruhige, mäßige und hohe Stresszeiten.</string>
+    <string name="stress_timeline_caption_personal">Die Linie zeigt den Stresswert von 0 bis 3 für jede wache Stunde, gemessen an deinem Normalwert am Tag (wie deine Tage sonst laufen). Der Balken darunter teilt deinen Tag in ruhige, mittlere und stressige Zeit.</string>
     <plurals name="stress_hours_excluded_moving">
         <item quantity="one">%1$d Stunde ausgeschlossen — du warst in Bewegung.</item>
         <item quantity="other">%1$d Stunden ausgeschlossen — du warst in Bewegung.</item>
@@ -1816,8 +1819,8 @@
     <string name="score_state_detail_carried_fresh">Der Wert für heute Nacht kommt, nachdem du mit dem Strap geschlafen hast.</string>
     <string name="score_state_detail_carried_stale">Das ist deine letzte bewertete Sitzung. Trage den Strap über Nacht für einen frischen Wert.</string>
     <plurals name="score_state_detail_calibrating">
-        <item quantity="one">Deine Basislinie wird aufgebaut. Noch etwa %1$d Nacht, bis deine Werte persönlich sind.</item>
-        <item quantity="other">Deine Basislinie wird aufgebaut. Noch etwa %1$d Nächte, bis deine Werte persönlich sind.</item>
+        <item quantity="one">Dein Normalwert wird aufgebaut. Noch etwa %1$d Nacht, bis deine Werte persönlich sind.</item>
+        <item quantity="other">Dein Normalwert wird aufgebaut. Noch etwa %1$d Nächte, bis deine Werte persönlich sind.</item>
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">Widgets erfinden keine Zahlen mehr, Nickerchen zählen für die Schlafschuld, und die Android-Statusanzeigen sprechen deine Sprache</string>
     <string name="l10n_sleep_screen_may_be_incomplete_7230dc27">Möglicherweise unvollständig</string>
@@ -2105,13 +2108,13 @@
     <string name="today_readiness_load_spiking">Spitze (akut:chronisch %1$s) - höheres Verletzungsrisiko</string>
     <string name="today_readiness_more_nights">Mit einigen weiteren Datennächten wird deine Bereitschaftseinschätzung genauer.</string>
     <string name="today_readiness_run_down">Erschöpft</string>
-    <string name="today_readiness_run_down_summary">Mehrere Signale sind gleichzeitig schwach. Nutze den Tag zur Erholung: leichte Bewegung und heute Nacht richtig schlafen.</string>
+    <string name="today_readiness_run_down_summary">Mehrere Werte sind gleichzeitig gesunken. Ruh dich heute aus: leichte Bewegung, heute Nacht genug Schlaf.</string>
     <string name="today_readiness_strained">Beansprucht</string>
-    <string name="today_readiness_strained_summary">Eines deiner Signale fällt auf. Du kannst trainieren, aber halte es kontrolliert und sichere dir Erholung.</string>
+    <string name="today_readiness_strained_summary">Einer deiner Werte ist auffällig. Training geht, aber mach locker.</string>
     <string name="today_readiness_primed">Bereit</string>
-    <string name="today_readiness_primed_summary">Deine Signale sind im Einklang und deine Last ist gut gestützt. Eine härtere Einheit ist heute gut abgesichert.</string>
+    <string name="today_readiness_primed_summary">Deine Werte passen zusammen und deine Belastung ist gedeckt. Eine härtere Einheit passt heute.</string>
     <string name="today_readiness_balanced">Ausgeglichen</string>
-    <string name="today_readiness_balanced_summary">Kein Signal fällt auf. Trainiere nach Gefühl - dein Körper bleibt stabil.</string>
+    <string name="today_readiness_balanced_summary">Nichts ist auffällig. Trainiere nach Gefühl, dein Körper ist stabil.</string>
     <string name="today_action_how_charge">So wird Recovery berechnet</string>
     <string name="today_action_show_workout">Workout-Details anzeigen</string>
     <string name="today_contributors">Einflussfaktoren</string>
@@ -2188,7 +2191,7 @@
     <string name="today_driver_above_too_small">über dem Basiswert, zu gering, um Recovery zu verändern</string>
     <string name="today_driver_below_too_small">unter dem Basiswert, zu gering, um Recovery zu verändern</string>
     <string name="today_driver_at_baseline">auf dem Basiswert</string>
-    <string name="today_driver_hrv_saturation">unter dem Basiswert, begrenzt die Erholung; der niedrige Ruhepuls deutet jedoch eher auf parasympathische Sättigung als auf Ermüdung hin</string>
+    <string name="today_driver_hrv_saturation">unter deinem Normalwert, bremst die Recovery; dein niedriger Ruhepuls spricht aber eher für tiefe Ruhe als für Erschöpfung</string>
     <string name="today_driver_strong_night">eine starke Nacht, unterstützt die Erholung</string>
     <string name="today_driver_below_good_night">unter dem Niveau einer guten Nacht, begrenzt die Erholung</string>
     <string name="today_driver_typical_night">eine typische Nacht</string>
@@ -2200,8 +2203,8 @@
     <string name="scoring_guide_three_scores">Die drei Werte</string>
     <string name="scoring_guide_intro_body">NOOP gibt dir drei Tageswerte: Recovery, Strain und Sleep, jeweils von 0 bis 100. Sie werden auf deinem Gerät aus den Signalen des Straps und veröffentlichter Sportwissenschaft berechnet. Es sind eigenständige Näherungswerte, nicht WHOOPs private Werte. Daher kann die Entwicklung ähnlich sein, während die Zahlen abweichen.</string>
     <string name="scoring_guide_charge_headline">Recovery: Wie gut bist du erholt?</string>
-    <string name="scoring_guide_charge_body">Maßgeblich ist deine HRV im Vergleich zur persönlichen Basislinie. Hinzu kommen Ruheherzfrequenz, der Sleep-Wert der letzten Nacht, Atemfrequenz und Hauttemperatur. Eine höhere HRV bedeutet mehr Recovery. NOOP benötigt einige Nächte, um deine Basislinie zu lernen; bis dahin wird „Kalibrierung“ angezeigt.</string>
-    <string name="scoring_guide_charge_vs_whoop" formatted="false">Die Idee ähnelt WHOOPs Recovery-Wert. Unsere Gewichtung und Berechnung der Basislinie sind jedoch eigenständig und offen dokumentiert.</string>
+    <string name="scoring_guide_charge_body">Maßgeblich ist deine HRV im Vergleich zu deinem persönlichen Normalwert. Hinzu kommen Ruhepuls, der Sleep-Wert der letzten Nacht, Atemfrequenz und Hauttemperatur. Eine höhere HRV bedeutet mehr Recovery. NOOP braucht einige Nächte, um deinen Normalwert zu lernen; bis dahin steht dort „Kalibrierung“.</string>
+    <string name="scoring_guide_charge_vs_whoop" formatted="false">Die Idee ähnelt WHOOPs Recovery-Wert. Unsere Gewichtung und die Berechnung der Normalwerte sind jedoch eigenständig und offen dokumentiert.</string>
     <string name="scoring_guide_effort_headline">Strain: Wie stark hat dein Herz gearbeitet?</string>
     <string name="scoring_guide_effort_body">Deine Herz-Kreislauf-Belastung. Jede Minute Herzfrequenz zählt umso mehr, je näher sie an deinem Maximum liegt, gemessen an deiner Herzfrequenzreserve (Karvonen) zwischen deinem Ruhepuls in der Nacht und dem Maximum, das NOOP aus deinen Workouts lernt (oder dem, das du einträgst). Die Last des Tages landet auf einer 0-100-Kurve mit weicher Obergrenze, angepasst an 3.760 Workouts, sodass leichte Tage niedrig bleiben und 100 unerreichbar bleibt. Herzfrequenz unter der Hälfte deiner Reserve zählt nicht für den Tag, damit stundenlanges Stehen und Herumlaufen keinen harten Tag ergibt. Ein Workout zählt seine leichteren Minuten weiterhin; der Tag liegt nie unter seinem stärksten Workout.</string>
     <string name="scoring_guide_effort_vs_whoop">Dieselbe Idee der Herz-Kreislauf-Belastung wie WHOOPs Day Strain (0–21). Die Kurve ist an WHOOPs eigenem Strain für 3.760 geteilte Workouts angepasst, und ihr oberes Ende ist von 21 auf 100 skaliert, damit alle drei Werte eine Skala teilen.</string>
@@ -2210,7 +2213,7 @@
     <string name="scoring_guide_rest_vs_whoop" formatted="false">Die Idee ähnelt WHOOPs Sleep Performance; unsere Berechnung ist jedoch eigenständig.</string>
     <string name="scoring_guide_solid">Stabil</string>
     <string name="scoring_guide_building">Im Aufbau</string>
-    <string name="scoring_guide_confidence_body">Jeder Wert zeigt seine Verlässlichkeit. „Kalibrierung“ bedeutet, dass NOOP deine Basislinie noch lernt oder mehr Daten benötigt. „Im Aufbau“ bedeutet, dass genügend, aber noch wenige Daten vorliegen. „Stabil“ bedeutet, dass alle Eingaben vorhanden sind. Ist keine verlässliche Berechnung möglich, zeigt NOOP lieber keinen Wert als eine Schätzung.</string>
+    <string name="scoring_guide_confidence_body">Jeder Wert zeigt seine Verlässlichkeit. „Kalibrierung“ bedeutet, dass NOOP deinen Normalwert noch lernt oder mehr Daten braucht. „Im Aufbau“ bedeutet, dass genug, aber noch wenige Daten vorliegen. „Stabil“ bedeutet, dass alle Eingaben vorhanden sind. Ist keine verlässliche Berechnung möglich, zeigt NOOP lieber keinen Wert als eine Schätzung.</string>
     <string name="trends_training_load">Trainingslast</string>
     <string name="trends_tl_legend_ctl">CTL · Kondition</string>
     <string name="trends_tl_legend_atl">ATL · Ermüdung</string>
@@ -2406,7 +2409,7 @@
     <string name="raw_diag_share">Passive Rohaufzeichnung teilen</string>
     <string name="raw_diag_export_log">Passive Aufzeichnung und Strap-Protokoll exportieren</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Automatisch prüfen</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Einmal täglich fragt NOOP bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in Updates ab, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Einmal täglich fragt NOOP bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in dein Postfach, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s ist verfügbar</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">Du nutzt %1$s. Öffne die Einstellungen und tippe auf „Nach Updates suchen“, um die Neuerungen zu sehen und %2$s herunterzuladen.</string>
     <string name="crash_recovery_title">NOOP wurde unerwartet beendet</string>
@@ -2430,7 +2433,7 @@
     <string name="l10n_settings_screen_skin_temperature_fc103030">Hauttemperatur</string>
     <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">Für diese Nächte liegt keine gemessene Temperatur vor — angezeigt wird die Abweichung von deinem Basiswert. Eine Synchronisierung bewertet die letzten Nächte neu und ergänzt sie.</string>
     <string name="l10n_health_screen_only_nights_with_a_measured_temperature_are_shown_the_others_b6f7c45b">Es werden nur Nächte mit gemessener Temperatur angezeigt; für die übrigen wurde nur eine Abweichung vom Basiswert erfasst.</string>
-    <string name="l10n_today_screen_this_night_was_staged_from_heart_rate_4d0f1f9b">Diese Nacht wurde allein anhand der Herzfrequenz ausgewertet, ohne aufgezeichnete Bewegung, daher konnten Herzfrequenzvariabilität und Ruheherzfrequenz nicht gemessen werden. Ein nicht vollständig gekoppelter Strap ist die übliche Ursache.</string>
+    <string name="l10n_today_screen_this_night_was_staged_from_heart_rate_4d0f1f9b">Diese Nacht wurde allein anhand der Herzfrequenz ausgewertet, ohne aufgezeichnete Bewegung, daher konnten HRV und Ruhepuls nicht gemessen werden. Meist ist der Strap nicht vollständig gekoppelt.</string>
 
     <!-- Coach screen -->
     <string name="coach_clear_conversation_confirm">Unterhaltung löschen?</string>
@@ -2489,7 +2492,7 @@
     <string name="coach_key_rejected_hint">Füge den korrigierten Schlüssel ein. Deine Unterhaltung bleibt erhalten.</string>
     <string name="coach_key_rejected_placeholder">%1$s-Schlüssel einfügen</string>
     <string name="coach_key_rejected_action">Schlüssel aktualisieren</string>
-    <string name="coach_consent_on">An: Charge, Erholung, HRV und Workouts gehen an den Anbieter, jedes Workout mit Sportart, Dauer, Distanz und Herzfrequenz.</string>
+    <string name="coach_consent_on">An: Recovery, Sleep, HRV und Workouts gehen an den Anbieter, jedes Workout mit Sportart, Dauer, Distanz und Herzfrequenz.</string>
     <string name="coach_consent_off">Aus: Der Coach antwortet allgemein und sendet keine deiner Werte.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Ein Heute-Bildschirm, den du selbst zusammenstellst, Stress auf dem Homescreen und Backups, die sich selbst prüfen</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Bewertet bis %1$s. Spätere Stunden brauchen mehr Herzfrequenz-Messwerte.</string>
@@ -2552,7 +2555,7 @@
     <string name="forge_rest">Sleep</string>
     <string name="forge_key_metrics">Kernmetriken</string>
     <string name="forge_hrv">HRV</string>
-    <string name="forge_resting_hr">Ruhe-HF</string>
+    <string name="forge_resting_hr">Ruhepuls</string>
     <string name="forge_blood_oxygen">SpO₂</string>
     <string name="forge_breathing">Atmung</string>
     <string name="forge_sleep">Schlaf</string>
@@ -2594,7 +2597,7 @@
     <string name="forge_days_30">30 Tage</string>
     <string name="forge_days_90">90 Tage</string>
     <string name="forge_hrv_long">Herzfrequenzvariabilität</string>
-    <string name="forge_rhr_long">Ruheherzfrequenz</string>
+    <string name="forge_rhr_long">Ruhepuls</string>
     <string name="forge_average_value">Durchschnitt %1$s</string>
     <string name="forge_vs_previous">%1$s gegenüber den %2$d Tagen davor</string>
     <string name="forge_not_enough_days">Noch zu wenige Tage für einen Verlauf.</string>
@@ -2616,7 +2619,7 @@
     <string name="forge_backup_damaged">Die Backup-Datei ist beschädigt. Deine Daten bleiben unverändert.</string>
     <string name="forge_backup_failed">Das hat nicht geklappt (%1$s). Deine Daten bleiben unverändert.</string>
     <string name="forge_settings_detail">Profil, Einheiten, Darstellung und Updates</string>
-    <string name="forge_settings_profile_detail">Daraus ergeben sich deine Pulszonen, Energieschätzungen und Ausgangswerte. Halte sie aktuell.</string>
+    <string name="forge_settings_profile_detail">Daraus ergeben sich deine Pulszonen, Energieschätzungen und Normalwerte. Halte sie aktuell.</string>
     <string name="forge_settings_weight_health_connect">Aus Health Connect; ändere es dort oder in den klassischen Einstellungen.</string>
     <string name="forge_settings_hr_auto">Auto · %1$d bpm</string>
     <string name="forge_settings_hr_use_auto">Automatischen Wert verwenden</string>
@@ -2701,7 +2704,7 @@
     <string name="forge_settings_hrv_night">Ganze Nacht</string>
     <string name="forge_settings_hrv_deep">Tiefschlaf</string>
     <string name="forge_settings_hrv_rescoring">Deine letzten Nächte werden neu bewertet. Recovery aktualisiert sich danach.</string>
-    <string name="forge_settings_charge_detail">Basislinie der Erholung neu kalibrieren</string>
+    <string name="forge_settings_charge_detail">Normalwert der Recovery neu kalibrieren</string>
     <string name="forge_settings_icon_titanium">Titan</string>
     <string name="forge_settings_icon_blue">Blaues Titan</string>
     <string name="forge_settings_auto_backup_detail">Täglich eine datierte Sicherung in einen Ordner</string>
@@ -2986,7 +2989,7 @@
     <string name="forge_tl_recovery_strained">Die Erholungssignale waren in %1$d von %2$d gemessenen Nächten auffällig.</string>
     <string name="forge_tl_recovery_unknown">Noch zu wenige Nächte mit Erholungsdaten für ein Urteil.</string>
     <string name="forge_tl_rests_on">Worauf es beruht</string>
-    <string name="forge_tl_rhr">Ruhe-HF</string>
+    <string name="forge_tl_rhr">Ruhepuls</string>
     <string name="forge_tl_rising">Steigend</string>
     <string name="forge_tl_room_above">Bis zu %1$s %2$s mehr bleiben in deiner üblichen Woche.</string>
     <string name="forge_tl_room_both">Bis zu %1$s %2$s mehr bleiben in deiner üblichen Woche; %3$s bis deutlich über üblich.</string>
@@ -3039,7 +3042,7 @@
     <string name="forge_tl_too_few_in_window">Noch weniger als 3 Einheiten im Vergleichszeitraum</string>
     <string name="forge_tl_too_few_sessions">Zu wenige Einheiten</string>
     <string name="forge_tl_transparent">Bewusst transparent</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d Cardio-Punkte</string>
     <string name="forge_tl_unclear">Unklar</string>
     <string name="forge_tl_unproductive">Kein Fortschritt sichtbar</string>
     <string name="forge_tl_very_high">Sehr hoch</string>
@@ -3126,7 +3129,7 @@
     <string name="forge_report_heart_cost_method">Herzkosten sind die Schläge pro Kilometer — durchschnittliche Herzfrequenz × Minuten, geteilt durch Kilometer. Der Wert sinkt, wenn dieselbe Distanz dein Herz weniger kostet, und er bewegt sich auch mit Hitze, Steigungen, Wind und Schlaf. Lies deshalb die Richtung über Wochen, nie zwei Einheiten gegeneinander.</string>
     <string name="forge_report_invalid_effort">Gib RIR zwischen 0 und 4 oder RPE zwischen 6 und 10 ein.</string>
     <string name="forge_report_invalid_sets">Wähle 1 bis 20 Arbeitssätze pro Übung.</string>
-    <string name="forge_report_load_failed">Die Trainingsdaten konnten nicht geladen werden.</string>
+    <string name="forge_report_load_failed">Das Training konnte gerade nicht geladen werden. Deine Einheiten sind weiter gespeichert; öffne die Seite erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_report_load_share">Cardio-Last nach Sportart</string>
     <string name="forge_report_long">Lang</string>
     <string name="forge_report_manual">Manuell</string>
@@ -3168,7 +3171,7 @@
     <string name="forge_report_volume_coverage">Volumen aus %1$d von %2$d Arbeitssätzen</string>
     <string name="forge_report_duration_coverage">Die Dauer liegt für %1$d von %2$d Einheiten vor.</string>
     <string name="forge_library_add">Hinzufügen</string>
-    <string name="forge_library_add_failed">Die Übung konnte nicht zur laufenden Sitzung hinzugefügt werden.</string>
+    <string name="forge_library_add_failed">Die Übung konnte nicht zum Workout hinzugefügt werden. Das Workout ist unverändert; versuch es noch einmal.</string>
     <string name="forge_library_add_workout">Zum Workout hinzufügen</string>
     <string name="forge_library_all_exercises">Alle Übungen</string>
     <string name="forge_library_also_involved">Ebenfalls beteiligt</string>
@@ -3259,7 +3262,7 @@
     <string name="forge_library_tracking">Erfassung</string>
     <string name="forge_library_try_another">Versuche eine andere Suche oder füge eine eigene Übung hinzu.</string>
     <string name="forge_library_type">Art</string>
-    <string name="forge_library_unavailable">Die Übungsbibliothek konnte nicht geladen werden.</string>
+    <string name="forge_library_unavailable">Die Übungsbibliothek konnte nicht geladen werden. Deine Workouts sind davon nicht betroffen; öffne die Bibliothek erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_library_unfavorite">Aus Favoriten entfernen</string>
     <string name="forge_library_unilateral">Links und rechts getrennt erfassen</string>
     <string name="forge_library_user_source">Lokal mit deinen Trainingsdaten gespeichert.</string>
@@ -3297,7 +3300,7 @@
         <item quantity="other">%1$d Tage nicht gemessen</item>
     </plurals>
     <string name="forge_history_all">Alle</string>
-    <string name="forge_history_unavailable">Der Trainingsverlauf konnte nicht geladen werden.</string>
+    <string name="forge_history_unavailable">Der Trainingsverlauf konnte nicht geladen werden. Deine Einheiten sind weiter gespeichert; öffne die Seite erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_session_body_response">Was dein Körper gemacht hat</string>
     <string name="forge_session_bodyweight">Körpergewicht</string>
     <string name="forge_session_bodyweight_unpriced">%1$d Körpergewichtssätze haben keinen Volumenwert — es gibt keine Wägung nahe dieser Einheit, um sie zu bewerten.</string>
@@ -3354,20 +3357,20 @@
     <string name="forge_hevy_remove_confirm">Alles entfernen</string>
     <string name="forge_hevy_routines">Hevy-Routinen importieren</string>
     <string name="forge_hevy_routines_empty">In Hevy wurden keine Routinen gefunden.</string>
-    <string name="forge_hevy_routines_failed">Die Hevy-Routinen konnten nicht geladen werden.</string>
+    <string name="forge_hevy_routines_failed">Die Hevy-Routinen konnten nicht geladen werden. Auf diesem Telefon wurde nichts geändert; prüf die Verbindung und versuch es erneut.</string>
     <string name="forge_hevy_not_connected">Verbinde Hevy zuerst mit deinem API-Schlüssel.</string>
     <string name="forge_hevy_bad_key">Hevy hat den API-Schlüssel abgelehnt. Überprüfe ihn unter hevy.com/settings?developer und gib ihn erneut ein.</string>
     <string name="forge_hevy_not_pro">Die API von Hevy ist nur für Hevy Pro-Konten verfügbar. Dein Schlüssel ist gültig, aber dieses Konto kann ihn nicht verwenden.</string>
     <string name="forge_hevy_rate_limited">Hevy begrenzt gerade die Anfragen. Versuche es später erneut.</string>
     <string name="forge_hevy_unreadable">Die Antwort von Hevy konnte nicht gelesen werden.</string>
-    <string name="forge_hevy_store_failed">Lokaler Speicher konnte nicht geöffnet werden.</string>
+    <string name="forge_hevy_store_failed">Die Daten auf diesem Telefon konnten nicht geöffnet werden. Es wurde nichts geändert, versuche es gleich noch einmal.</string>
     <string name="forge_hevy_catalogue">Das Training-Listen-Laden…</string>
     <string name="forge_hevy_history">Das Training-Verlauf wird geladen…</string>
     <string name="forge_hevy_updates">Nach neuen Sessions prüfen…</string>
     <string name="forge_hevy_loading_routines">Das Laden deiner Routinen…</string>
     <string name="forge_hevy_retry">Erneut versuchen</string>
     <string name="forge_hevy_network_failed">Hevy ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
-    <string name="forge_hevy_credentials_failed">Der API-Schlüssel konnte nicht sicher gespeichert werden.</string>
+    <string name="forge_hevy_credentials_failed">Der API-Schlüssel konnte nicht sicher gespeichert werden. Er wurde nicht übernommen, füge ihn erneut ein.</string>
     <string name="forge_hevy_routines_note">Wähle die Routinen aus. Ein erneuter Import aktualisiert die zuvor aus Hevy importierten Kopien.</string>
     <string name="forge_hevy_counts">Gespeichert: %1$d · aktualisiert: %2$d · entfernt: %3$d · übersprungen: %4$d</string>
     <plurals name="forge_hevy_stored">
@@ -3457,7 +3460,7 @@
     <string name="forge_goals_title">Meine Ziele</string>
     <string name="forge_goals_new">Neues Ziel</string>
     <string name="forge_goals_loading">Ziele werden geladen…</string>
-    <string name="forge_goals_unavailable">Ziele sind gerade nicht verfügbar.</string>
+    <string name="forge_goals_unavailable">Die Ziele konnten gerade nicht geladen werden. Deine Ziele sind weiter gespeichert; öffne die Seite erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_goals_today">Heute</string>
     <string name="forge_goals_long_term">Langfristig</string>
     <string name="forge_goals_weekly">Wöchentlich</string>
@@ -3777,7 +3780,7 @@
     <string name="forge_momentum_quiet">Die Dynamik bleibt ruhig, wenn nichts Wertes passiert. Trage den Strap und protokolliere deinen Tag, dann wird alles aufgezeichnet.</string>
     <string name="forge_momentum_hide">Diese Meldung für heute ausblenden</string>
     <string name="forge_momentum_swipe_hint">Nach links wischen blendet das für heute aus.</string>
-    <string name="forge_momentum_unavailable">Momentum ist gerade nicht verfügbar.</string>
+    <string name="forge_momentum_unavailable">Momentum konnte gerade nicht geladen werden. Es ist nichts verloren; öffne Heute erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_momentum_hide_failed">Die Nachricht konnte nicht ausgeblendet werden. Versuche es erneut.</string>
     <string name="forge_backup_inputs_unavailable">Es wurde keine Sicherung erstellt, weil deine Einträge nicht vollständig gelesen werden konnten. Bitte versuche es erneut.</string>
     <string name="forge_goals_habit_which">Welche Gewohnheit?</string>
@@ -3898,14 +3901,14 @@
     <string name="forge_energy_rmr_use">Übernehmen</string>
     <string name="forge_energy_rmr_check">Nochmal prüfen</string>
     <string name="energy_scale_title">Deine Waage</string>
-    <string name="energy_scale_proposal">Deine Waage sagt %1$s kcal am Tag, der Strap %2$s. Den Strap an deine Waage anpassen?</string>
+    <string name="energy_scale_proposal">Deine Wiegungen sagen %1$s kcal am Tag, der Strap %2$s. Den Strap an deine Wiegungen anpassen?</string>
     <string name="energy_scale_accept">Anpassen</string>
     <string name="energy_scale_decline">Nicht jetzt</string>
-    <string name="energy_scale_active">An deine Waage angepasst seit %1$s: %2$s.</string>
+    <string name="energy_scale_active">An deine Wiegungen angepasst seit %1$s: %2$s.</string>
     <string name="energy_scale_off">Ausschalten</string>
     <string name="energy_scale_on">Wieder einschalten</string>
     <string name="energy_scale_offstate">Aus. Die Tage zeigen, was der Strap gemessen hat.</string>
-    <string name="energy_scale_missing">Deine Waage kann den Strap nach sechs Wochen prüfen: %1$d von 21 komplett geloggten Tagen, %2$d von 10 Wiegungen.</string>
+    <string name="energy_scale_missing">Deine Wiegungen können die Kalorienzahl des Straps nach sechs Wochen prüfen: %1$d von 21 komplett eingetragenen Tagen, %2$d von 10 Wiegungen.</string>
     <string name="energy_scale_uncertain">Deine Wiegungen schwanken noch zu stark für einen verlässlichen Wert.</string>
     <string name="energy_scale_holding">Ein paar Wochen Pause: Gerade hat sich etwas an deinem Wasserhaushalt geändert.</string>
     <string name="energy_scale_bell_title">Deine Waage kann deinen Verbrauch anpassen</string>
@@ -4159,7 +4162,7 @@
     <string name="forge_ecg_first_short">Diese</string>
     <string name="forge_ecg_second_short">Sonstiges</string>
     <string name="forge_ecg_compare_note">Beide Schläge sind im selben Maßstab gezeichnet. Puls und die Schwankung zwischen den Schlägen ändern sich von Moment zu Moment. Die anderen Zeilen sollten nah beieinander liegen, wenn beide Messungen gut sind.</string>
-    <string name="forge_ecg_delete_failed">Die Messung konnte nicht gelöscht werden.</string>
+    <string name="forge_ecg_delete_failed">Die Messung konnte nicht gelöscht werden. Sie ist weiter gespeichert; versuch es noch einmal.</string>
     <string name="forge_ecg_report_note">NOOP ist kein Medizinprodukt. Diese Zahlen sind Schätzungen und keine Diagnose.</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d s</string>
@@ -4445,7 +4448,7 @@
     <string name="forge_tr_all_lower">gesamter Verlauf</string>
     <string name="forge_tr_daily_signals">Tägliche Signale</string>
     <string name="forge_tr_hrv">Herzfrequenzvariabilität</string>
-    <string name="forge_tr_rhr">Ruheherzfrequenz</string>
+    <string name="forge_tr_rhr">Ruhepuls</string>
     <string name="forge_tr_trend">Trend</string>
     <string name="forge_tr_no_change">Keine echte Veränderung. Gleichbleibend ist gut, wenn der Wert dort liegt, wo du ihn haben willst.</string>
     <string name="forge_tr_steady_word">stabil</string>
@@ -4662,8 +4665,8 @@
     <string name="forge_cb_zero">0 Pkt.</string>
     <string name="forge_cb_skin">Hauttemperatur</string>
     <string name="forge_cb_vs_normal">%1$s gegenüber deinem Normalwert</string>
-    <string name="forge_cb_warmer">Wärmer als deine Basislinie</string>
-    <string name="forge_cb_cooler">Kühler als deine Basislinie</string>
+    <string name="forge_cb_warmer">Wärmer als dein Normalwert</string>
+    <string name="forge_cb_cooler">Kühler als dein Normalwert</string>
     <string name="forge_cb_typical">Typisch für dich</string>
     <plurals name="forge_cb_pts">
         <item quantity="one">%1$d Pkt.</item>
@@ -4707,7 +4710,7 @@
     <string name="forge_db_no_score">Keine Punktzahl noch</string>
     <string name="forge_db_recovered">Erholt und bereit zum Training.</string>
     <string name="forge_db_moderate_training">Moderates Training passt heute gut.</string>
-    <string name="forge_db_easy_day">Wähle einen einfachen Tag.</string>
+    <string name="forge_db_easy_day">Mach heute locker.</string>
     <string name="forge_db_w_light">Leicht</string>
     <string name="forge_db_w_moderate">Moderat</string>
     <string name="forge_db_w_high">Hoch</string>
@@ -4781,7 +4784,7 @@
     <string name="forge_gn_tick">Abhaken</string>
     <string name="forge_gn_snooze">In 1 Stunde erinnern</string>
     <string name="forge_db_swipe">Wischen, um den Tag zu wechseln</string>
-    <string name="forge_db_updates">Updates</string>
+    <string name="forge_db_updates">Postfach</string>
     <string name="forge_profile_edit">Bearbeiten</string>
     <string name="forge_profile_done">Fertig</string>
     <string name="forge_profile_birthday">Geburtsdatum</string>
@@ -4805,7 +4808,7 @@
     <string name="forge_library_back_body">Körperrückseite</string>
     <string name="forge_library_region">Körperregion</string>
     <string name="forge_library_any_region">Beliebige Körperregion</string>
-    <string name="forge_tile_rest_hr">Ruhe-HF</string>
+    <string name="forge_tile_rest_hr">Ruhepuls</string>
     <string name="forge_lab_strength_effort">Kraft im Strain</string>
     <string name="forge_lab_strength_effort_detail">Krafteinheiten, die du nach dem Training bewertest, erhöhen den Strain über deinen Puls hinaus, stärker bei härterer Bewertung und längerer Einheit. Unbewertete Einheiten zählen nicht. An WHOOP abgestimmt, mit einer angenommenen Strain von 7 von 10.</string>
     <string name="forge_data_update_title">Deine Daten werden übernommen</string>
@@ -4869,7 +4872,7 @@
     <string name="forge_h_off_label">Außerhalb deines üblichen Bereichs</string>
     <string name="forge_h_off_title">%1$s liegt außerhalb deines üblichen Bereichs</string>
     <string name="forge_h_off_last_night">Letzte Nacht %1$s %2$s. %3$s.</string>
-    <string name="forge_h_off_baseline">Abseits der Basislinie</string>
+    <string name="forge_h_off_baseline">Abseits deines Normalwerts</string>
     <string name="forge_h_off_typical">Außerhalb des Bereichs</string>
     <string name="forge_health_trends_sub">Recovery, Strain und Sleep über Monate</string>
     <string name="forge_health_all_metrics_sub">Jeder Messwert, frei vergleichbar</string>
@@ -5593,7 +5596,7 @@
     <string name="forge_sp_rest_how_text">Sleep wägt ab, wie lange du im Vergleich zu deinem Bedarf geschlafen hast, wie gut du geschlafen hast, wie regelmäßig deine Zeiten waren und wie viel Tief- und REM-Schlaf du hattest.</string>
     <string name="forge_sp_not_enough">Noch nicht genug Tage.</string>
     <string name="forge_fm_vo2">VO₂max (geschätzt)</string>
-    <string name="forge_fm_rhr">Ruheherzfrequenz</string>
+    <string name="forge_fm_rhr">Ruhepuls</string>
     <string name="forge_fm_zones">HR-Zonen 1-3</string>
     <string name="forge_fm_strength">Krafttrainings-Aktivitätszeit</string>
     <string name="forge_fm_steps">Schritte</string>
@@ -5893,7 +5896,7 @@
     <string name="forge_cy_your_last_cycles">Deine letzten Zyklen</string>
     <string name="forge_cy_your_nightly_temperature_has_started">Deine Nachttemperatur hat begonnen zu steigen. Das ist die Verschiebung, die NOOP aus deinen Nächten liest.</string>
     <string name="forge_cy_your_nights_cool_back_to">Deine Nächte kühlen auf deinen unteren Bereich ab. Ruhepuls und HRV kehren zu den üblichen Werten deiner ersten Zyklushälfte zurück.</string>
-    <string name="forge_cy_your_nights_run_at_your">Deine Nächte liegen bei deiner üblichen niedrigen Temperatur. Ruhepuls und HRV liegen auf deinem Grundwert.</string>
+    <string name="forge_cy_your_nights_run_at_your">Deine Nächte liegen bei deiner üblichen niedrigen Temperatur. Ruhepuls und HRV liegen auf deinem Normalwert.</string>
     <string name="forge_cy_your_nights_run_warmer_and">Deine Nächte sind wärmer, dein Herz arbeitet in Ruhe etwas mehr. Das ist die übliche Verschiebung dieser Phase, kein Zeichen von Krankheit.</string>
     <string name="forge_cy_your_nights_this_cycle">Deine Nächte in diesem Zyklus</string>
     <string name="forge_cy_your_sessions_in_this_phase">Deine Einheiten fühlen sich in dieser Phase meist leichter an als in der anderen Hälfte.</string>
@@ -6225,7 +6228,7 @@
     <string name="forge_mc_rem_sleep">REM-Schlaf</string>
     <string name="forge_mc_respiratory_rate">Atemfrequenz</string>
     <string name="forge_mc_rest">Sleep</string>
-    <string name="forge_mc_resting_heart_rate">Ruheherzfrequenz</string>
+    <string name="forge_mc_resting_heart_rate">Ruhepuls</string>
     <string name="forge_mc_restorative_sleep">Erholsamer Schlaf</string>
     <string name="forge_mc_skin_temperature">Hauttemperatur</string>
     <string name="forge_mc_sleep_consistency">Schlafkonsistenz</string>
@@ -6291,7 +6294,7 @@
     <string name="forge_dir_lowers">senkt</string>
     <string name="forge_dir_neutral">neutral</string>
     <string name="forge_ex_in_hrv">HRV</string>
-    <string name="forge_ex_in_rhr">Ruheherzfrequenz</string>
+    <string name="forge_ex_in_rhr">Ruhepuls</string>
     <string name="forge_ex_in_sleep">Schlaf</string>
     <string name="forge_ex_in_breathing">Atmung</string>
     <string name="forge_ex_in_skin">Hauttemperatur</string>
@@ -6309,7 +6312,7 @@
     <string name="forge_ch_improve">Was kann ich verbessern?</string>
     <string name="forge_ch_improve_prompt">Schau dir an, was meine Recovery heute geprägt hat, und nenn mir die eine Sache, die ich verbessern könnte.</string>
     <string name="forge_ch_how">So entsteht Recovery</string>
-    <string name="forge_ch_how_text">Recovery vergleicht Herzfrequenzvariabilität, Ruheherzfrequenz, Atmung, Hauttemperatur und Schlaf der letzten Nacht mit deinen üblichen Werten.</string>
+    <string name="forge_ch_how_text">Recovery vergleicht Herzfrequenzvariabilität, Ruhepuls, Atmung, Hauttemperatur und Schlaf der letzten Nacht mit deinen üblichen Werten.</string>
     <string name="forge_ch_usually">üblich %1$s</string>
     <string name="forge_ch_span">%1$s bis %2$s</string>
     <string name="forge_cband_depleted">Erschöpft</string>
@@ -6851,7 +6854,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_keep_routine_detail">Was du gemacht hast wird die Vorgabe: dieselben Übungen, Sätze, Gewichte und Wiederholungen. Nicht beendete Sätze bleiben draußen.</string>
     <string name="forge_keep_routine_save">Als Routine speichern</string>
     <string name="forge_keep_routine_saved">Als Routine gespeichert</string>
-    <string name="forge_keep_routine_failed">Die Routine konnte nicht gespeichert werden.</string>
+    <string name="forge_keep_routine_failed">Die Routine konnte nicht gespeichert werden. Es wurde nichts geändert; versuch es noch einmal.</string>
     <string name="forge_plan_more_findings">%1$d weitere, die einen Blick wert sind.</string>
     <string name="forge_cardio_measured_in">Herzfrequenz in %1$d von %2$d Einheiten aufgezeichnet</string>
     <string name="forge_cardio_nothing_to_compare">Nichts zum Vergleichen</string>
@@ -7368,7 +7371,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsw2_lim_no">nein</string>
     <string name="fsw2_lim_a11y_mg">%1$s: WHOOP 4.0 %2$s, 5.0 %3$s, MG %4$s</string>
     <string name="fsw2_lim_col_mg">MG</string>
-    <string name="fsp1_profile_blurb">Diese steuern deine Herzfrequenzzonen, Kalorienschätzungen und Erholungs-Basislinien. Halte sie genau.</string>
+    <string name="fsp1_profile_blurb">Diese steuern deine Herzfrequenzzonen, Kalorienschätzungen und Recovery-Normalwerte. Halte sie genau.</string>
     <string name="fsp1_sex_nonbinary">Nichtbinär</string>
     <string name="fsp1_body_formula">Körperzusammensetzungs-Formel</string>
     <string name="fsp1_formula_male">Männliche Gleichung</string>
@@ -7544,7 +7547,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_in_to">bis</string>
     <string name="fsp3_in_start_a11y">Beginn der aktiven Stunden</string>
     <string name="fsp3_in_end_a11y">Ende der aktiven Stunden</string>
-    <string name="fsp3_il_blurb">Beobachtet deine Ruhe-HF, HRV, Hauttemperatur und Atmung gegen deine eigene 28-Tage-Basislinie. Auf dem Gerät und ungefähr: nur zur Information, keine Diagnose.</string>
+    <string name="fsp3_il_blurb">Beobachtet deinen Ruhepuls, deine HRV, Hauttemperatur und Atmung gegen deinen eigenen Normalwert aus 28 Tagen. Auf dem Gerät und ungefähr: nur zur Information, keine Diagnose.</string>
     <string name="fsp3_il_toggle_help">Nach 14 Tagen mit Daten höchstens einmal täglich ein Banner und eine Mitteilung anzeigen, wenn sich mindestens zwei Signale gemeinsam verändern.</string>
     <string name="fsp3_hi_blurb">Gesundheitshinweise beruhen auf deinen Daten auf diesem Gerät und dienen der Orientierung.</string>
     <string name="fsp3_hi_show_help">Zeigt die Zyklus-Karte auf „Heute“ und in „Gesundheit“. Schalte sie aus, um sie ganz auszublenden – eine private Entscheidung, nie auf Basis deines Alters. Du kannst sie hier jederzeit wieder einschalten.</string>
@@ -7595,7 +7598,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp5_repair_recalculating">Die letzten 21 Tage werden neu berechnet …</string>
     <string name="fsp5_repair_refreshing">Heutige Aktivität wird aktualisiert …</string>
     <string name="fsp5_repair_no_activity">Für heute waren keine Aktivitätsdaten verfügbar.</string>
-    <string name="fsp5_repair_preparing">Verlauf wird gelesen und Basislinien werden berechnet …</string>
+    <string name="fsp5_repair_preparing">Verlauf wird gelesen, Normalwerte werden berechnet…</string>
     <string name="fsp5_repair_saving">Werte werden gespeichert …</string>
     <string name="fsp5_repair_saving_reused">Werte werden gespeichert — %1$d von %2$d Tagen neu berechnet</string>
     <string name="fsp5_repair_day">Tag %1$d von %2$d</string>
@@ -7609,13 +7612,13 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp5_repair_refresh_today">Heute aktualisieren</string>
     <string name="fsp5_repair_recalculate">Die letzten 21 Tage neu berechnen</string>
     <string name="fsp5_repair_recalculate_note">Dabei werden nur berechnete Werte aktualisiert. Rohdaten sowie deine Schlaf- und Trainingskorrekturen bleiben unverändert.</string>
-    <string name="fsp5_repair_reset">Basislinie der Erholung zurücksetzen</string>
-    <string name="fsp5_repair_reset_note">Startet den Aufbau der Basislinie der Erholung und deiner HRV-Basislinie ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, die Basislinie verzogen hat. Dein Verlauf bleibt.</string>
+    <string name="fsp5_repair_reset">Normalwert der Recovery zurücksetzen</string>
+    <string name="fsp5_repair_reset_note">Startet den Aufbau von Recovery und HRV-Normalwert ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, den Normalwert verzogen hat. Dein Verlauf bleibt.</string>
     <string name="fsp5_repair_confirm_title">Die letzten 21 Tage neu berechnen?</string>
     <string name="fsp5_repair_confirm_body">Das kann mehrere Minuten dauern. NOOP behält alle Rohdaten und manuellen Korrekturen und berechnet nur abgeleitete Werte neu.</string>
     <string name="fsp5_repair_confirm_action">Neu berechnen</string>
-    <string name="fsp5_repair_reset_done_title">Basislinie der Erholung wird neu kalibriert</string>
-    <string name="fsp5_repair_reset_done_body">NOOP lernt deine Basislinie der Erholung ab den Daten von heute Nacht neu. Dein Verlauf bleibt erhalten, und es braucht ein paar Nächte, bis es sich einpendelt.</string>
+    <string name="fsp5_repair_reset_done_title">Normalwert der Recovery wird neu kalibriert</string>
+    <string name="fsp5_repair_reset_done_body">NOOP lernt deinen Normalwert ab den Daten von heute Nacht neu. Dein Verlauf bleibt erhalten, und es braucht ein paar Nächte, bis es sich einpendelt.</string>
     <string name="fsp5_storage_title">Speicher</string>
     <string name="fsp5_storage_subtitle">Wohin der Speicherplatz von NOOP auf dem Gerät geht, und ein Aufräumen mit einem Tipp.</string>
     <string name="fsp5_storage_measuring">Wird gemessen…</string>
@@ -7881,7 +7884,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_tg_push">Gas geben</string>
     <string name="forge_tg_steady">Normal</string>
     <string name="forge_tg_easy">Locker</string>
-    <string name="forge_tg_rest">Schonen</string>
+    <string name="forge_tg_rest">Heute ausruhen</string>
     <string name="forge_tg_reason_waiting">Wartet auf die Nacht. Der Rat folgt, sobald deine Recovery da ist.</string>
     <string name="forge_tg_reason_illness">Du bist krank oder ein Gesundheitssignal ist aktiv. Schone dich heute.</string>
     <string name="forge_tg_reason_strained">Deine Erholung ist angespannt, dein Training liegt deutlich über üblich. Schone dich heute.</string>
@@ -7979,7 +7982,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fw_desc_sleep">Letzte Nacht im Vergleich zu deinem Schlafbedarf, mit Phasen und der vergangenen Woche.</string>
     <string name="fw_name_hrv">HRV</string>
     <string name="fw_desc_hrv">Die heutige Herzratenvariabilität im Vergleich zu deinem üblichen Bereich.</string>
-    <string name="fw_name_rhr">Ruhe-HF</string>
+    <string name="fw_name_rhr">Ruhepuls</string>
     <string name="fw_desc_rhr">Der heutige Ruhepuls im Vergleich zu deinem üblichen Bereich.</string>
     <string name="fw_name_charge_week">Energie-Woche</string>
     <string name="fw_desc_charge_week">Die heutige Energie und die letzten sieben Tage auf einen Blick.</string>
@@ -8573,7 +8576,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="one">%1$d Antwort</item>
         <item quantity="other">%1$d Antworten</item>
     </plurals>
-    <string name="messages_section_title">Meldungen</string>
+    <string name="messages_section_title">Nachrichten</string>
+    <string name="letters_section_title">Briefe vom Coach</string>
     <string name="messages_put_away">Ausblenden</string>
     <string name="messages_group_new">Neu</string>
     <string name="messages_group_week">Diese Woche</string>
@@ -8702,7 +8706,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="chatgpt_welcome_title">Du nutzt jetzt dein ChatGPT-Abo</string>
     <string name="chatgpt_welcome_message">Der Coach läuft jetzt über dein ChatGPT-Abo. Seine Antworten zählen auf die Limits deines Abos. Unter Nutzung verwalten kannst du NOOP eine Grenze setzen.</string>
     <string name="chatgpt_welcome_ok">Verstanden</string>
-    <string name="inbox_overline">EINGANG</string>
     <string name="inbox_unread">%1$d ungelesen</string>
     <string name="inbox_all_caught_up">Alles erledigt</string>
     <string name="inbox_empty_subtitle">Neues in der App und deinen Daten</string>
@@ -8728,16 +8731,16 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_tr_strength_plan">Kraftplan</string>
     <string name="forge_tr_strength_plan_pitch">Übungen, Sätze und Steigerung, passend zu deinen Tagen</string>
     <string name="forge_tr_week_link">Woche</string>
-    <string name="stress_expl_high_both">Die Ruhe-HF ist erhöht und die HRV liegt unter deiner Basislinie, beides klassische Zeichen hoher Aktivierung. Priorisiere Ruhe, Flüssigkeit und einen lockeren Tag.</string>
-    <string name="stress_expl_high_hrv">Die HRV ist deutlich unter deine Basislinie gefallen, was auf erhöhten Stress oder Müdigkeit hindeutet. Tritt kürzer und gib deinem Körper Zeit zum Erholen.</string>
-    <string name="stress_expl_high_rhr">Die Ruheherzfrequenz läuft hoch gegenüber deiner Norm. Dein Körper steht heute unter Last. Halte die Belastung leicht.</string>
+    <string name="stress_expl_high_both">Dein Ruhepuls ist erhöht und deine HRV liegt unter deinem Normalwert, beides typische Zeichen hoher Anspannung. Mach heute locker und trink genug.</string>
+    <string name="stress_expl_high_hrv">Deine HRV ist deutlich unter deinen Normalwert gefallen, ein Hinweis auf Stress oder Müdigkeit. Mach heute locker und gib deinem Körper Zeit.</string>
+    <string name="stress_expl_high_rhr">Dein Ruhepuls liegt über deinem Normalwert. Dein Körper steht heute unter Last. Mach heute locker.</string>
     <string name="stress_expl_high_other">Deine autonomen Marker neigen heute Richtung Stress. Behandle es als Tag mit Fokus auf Erholung.</string>
-    <string name="stress_expl_mid_rhr">Leicht abseits der Basislinie (die Ruhe-HF ist eine Spur hoch), du bist also moderat aktiviert. Nichts Alarmierendes; übernimm dich nur nicht.</string>
-    <string name="stress_expl_mid_hrv">Leicht abseits der Basislinie (die HRV ist etwas niedrig), du bist also moderat aktiviert. Nichts Alarmierendes; übernimm dich nur nicht.</string>
-    <string name="stress_expl_mid_other">Du liegst um deine typische autonome Basislinie: moderater Stress, ein normaler, ausgeglichener Tag.</string>
-    <string name="stress_expl_low_both">Die Ruheherzfrequenz ist niedrig und die HRV ist oben. Dein Nervensystem wirkt gut erholt und ruhig. Ein großartiger Tag, um Gas zu geben, wenn du willst.</string>
-    <string name="stress_expl_low_hrv">Die HRV liegt über der Basislinie, ein Zeichen für ein entspanntes, gut erholtes Nervensystem. Der Stress ist niedrig.</string>
-    <string name="stress_expl_low_other">Ruheherzfrequenz und HRV liegen auf oder unter der Basislinie: geringer physiologischer Stress. Du bist in einem ruhigen, erholten Zustand.</string>
+    <string name="stress_expl_mid_rhr">Leicht abseits deines Normalwerts (der Ruhepuls ist eine Spur hoch), du bist also mäßig angespannt. Nichts Alarmierendes; übernimm dich nur nicht.</string>
+    <string name="stress_expl_mid_hrv">Leicht abseits deines Normalwerts (die HRV ist etwas niedrig), du bist also mäßig angespannt. Nichts Alarmierendes; übernimm dich nur nicht.</string>
+    <string name="stress_expl_mid_other">Du liegst um deinen üblichen Normalwert: mäßiger Stress, ein normaler, ausgeglichener Tag.</string>
+    <string name="stress_expl_low_both">Dein Ruhepuls ist niedrig und die HRV ist hoch. Dein Nervensystem wirkt gut erholt und ruhig. Ein guter Tag, um Gas zu geben, wenn du willst.</string>
+    <string name="stress_expl_low_hrv">Die HRV liegt über deinem Normalwert, ein Zeichen für ein entspanntes, gut erholtes Nervensystem. Der Stress ist niedrig.</string>
+    <string name="stress_expl_low_other">Ruhepuls und HRV liegen auf oder unter deinem Normalwert: geringer körperlicher Stress. Du bist in einem ruhigen, erholten Zustand.</string>
     <string name="stress_expl_stale">Das ist deine letzte Messung, nicht die von heute. Trag den Strap heute Nacht, dann gibt es eine aktuelle.</string>
     <string name="coach_setup_provider">Anbieter</string>
     <string name="coach_setup_model">Modell</string>
@@ -8915,7 +8918,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_load_unmeasured">Nicht gemessen</string>
     <string name="forge_load_no_recorded">Noch keine Einheiten aufgezeichnet</string>
     <string name="forge_load_empty_day">An diesem Tag keine Einheiten aufgezeichnet</string>
-    <string name="forge_load_unavailable">Trainingsdaten nicht verfügbar</string>
+    <string name="forge_load_unavailable">Das Training konnte gerade nicht geladen werden. Deine Einheiten sind weiter gespeichert; öffne die Seite erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_load_training_options">Trainingsoptionen</string>
     <string name="forge_load_cardio_amount">%s Cardio-Punkte</string>
     <string name="forge_load_cardio_unit">Cardio-Punkte</string>

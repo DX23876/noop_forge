@@ -112,11 +112,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connectez votre bracelet. Apaisez-moi est un rythme ressenti au poignet, cela nécessite donc une connexion associée.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Connectez votre bracelet pour un guidage haptique. Vous sentirez une impulsion à l\'inspiration, deux à l\'expiration, pour pouvoir respirer les yeux fermés.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Estimation à partir des intervalles R-R dérivés du PPG : un guide de relaxation, pas une mesure clinique. Votre rythme dérive, donc nous la datons et vous pouvez la remesurer à tout moment.</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Simple estimation : un RMSSD plus élevé pendant la respiration guidée signifie généralement que votre branche parasympathique « repos » s\'active. Ce n\'est pas une mesure clinique ; les tendances sur une séance comptent plus qu\'un chiffre isolé.</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Estimation seulement : une VFC plus élevée quand tu respires lentement signifie souvent que ton corps passe au repos. Ce n’est pas une mesure clinique ; la tendance sur la séance compte plus qu’un seul chiffre.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Tout le monde a un rythme respiratoire (généralement entre 4,5 et 7 respirations par minute) où le rythme cardiaque oscille le plus à chaque respiration. Nous vous guidons à travers quelques rythmes candidats, mesurons comment votre VFC réagit, et fixons celui qui résonne le mieux pour vous.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Balayage complet · ~13 min</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Fréquence cardiaque</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">VFC (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">VFC</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Verrouillé %1$s · pas dérive, re-mesure à tout moment.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Verrouillé %1$s. Passez à Respirer pour l\'utiliser, ou re-mesurez ci-dessus.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">Pas assez de battements propres pour fixer un rythme aujourd\'hui. Réessayez reposé, assis immobile avec le bracelet bien ajusté. Pour l\'instant, nous vous cadencerons à 5,5 resp/min (cohérence).</string>
@@ -383,7 +383,7 @@
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Battements</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">FC moyenne</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Pas assez de beats propres - restez assis et essayez à nouveau. %1$s de %2$s beats survived filtering (need %3$s).</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">VFC</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">DERN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Un objectif simple qui s\'adapte à votre effort. Une orientation générale de bien-être, pas un avis médical.</string>
     <string name="l10n_hydration_screen_bottle_3b8ac6c7">Bouteille</string>
@@ -499,7 +499,7 @@
     <string name="l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df">Ce qu\'est le Carnet de laboratoire (et ce qu\'il n\'est pas)</string>
     <string name="l10n_live_screen_manage_devices_e5c277ff">Gérer les appareils</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">FC max</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">VFC</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s ms</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">Scanner et se connecter pour démarrer un flux en direct.</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">Confiance du signal</string>
@@ -807,7 +807,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">Nouveau</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">Les nouvelles notes de version et les données récentes arriveront ici.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">Restaurer à Aujourd\'hui</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Nouveautés</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Boîte de réception</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">Vous êtes à jour.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">Aucune lecture pour l\'instant cette semaine</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Résumé de la semaine</string>
@@ -1280,7 +1280,7 @@
     <string name="l10n_settings_screen_diagnostics_3af2279f">Diagnostics</string>
     <string name="l10n_settings_screen_disconnect_ed28e068">Déconnecter</string>
     <string name="l10n_settings_screen_download_a479c9c3">Télécharger</string>
-    <string name="l10n_settings_screen_effort_scale_81afa9ef">Échelle d\'effort</string>
+    <string name="l10n_settings_screen_effort_scale_81afa9ef">Échelle du Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Exportation brute + log (paire correspondante)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Exporter les données brutes du capteur (CSV)</string>
     <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Sentez l\'heure actuelle comme une séquence de buzzs (#460). Ne fait rien sauf si votre bracelet est connecté.</string>
@@ -1389,17 +1389,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">Répartition des stades</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Cela déplace la nuit à une heure sans données enregistrées. Les étapes ne peuvent pas être dérivées là, donc il peut apparaître comme vide jusqu\'à ce que les données le couvrent.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Vos données de nuit sont dedans. L\'exploitation de vos sentiments aide NOOP à apprendre ce qui motive votre meilleure récupération.</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Équilibre autonome (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">En alerte ou au repos</string>
+    <string name="stress_caption_alert_or_rest">Si ton corps penche vers l’alerte ou vers le repos, d’après ton rythme cardiaque. Plus haut penche vers l’alerte. Méthode exacte : rapport LF/HF.</string>
     <string name="l10n_stress_screen_avg_a178769d">Avg</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Indice de stress de Baevsky</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Tension du rythme</string>
+    <string name="stress_caption_rhythm_tension">La rigidité de ton rythme cardiaque. Plus haut signifie un rythme plus tendu, plus stressé. Méthode exacte : indice de stress de Baevsky.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Proxy quotidien 0-3</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Puissance HF</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Signal de repos</string>
+    <string name="stress_caption_rest_signal">La part de ton rythme cardiaque qui augmente quand ton corps se repose. Méthode exacte : puissance HF.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Pas assez de jours récents pour tracer une tendance encore. Continuez à porter votre bracelet pour la peupler.</string>
     <string name="l10n_stress_screen_of_3_46203495">sur 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">à la demande · R-R du jour</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">à la demande · battements du jour</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">sur l\'échelle de charge autonome 0-3</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">La ligne trace votre charge autonome tout au long de la journée de réveil, marqué against your own calm hours today (the same 0-3 proxy as the score above, read hour by hour). Hours without enough data are skipped.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Ce sont des angles d\'analyse VFC supplémentaires, à la demande, calculés à partir des intervalles R-R d\'aujourd\'hui. Ils sont informatifs et ne modifient pas le score de stress ci-dessus.</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Ces mesures supplémentaires viennent du rythme de tes battements d’aujourd’hui. Elles sont informatives et ne changent pas le score de stress ci-dessus.</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">Nous comparons la fréquence cardiaque au repos d\'aujourd\'hui à votre propre 30 jours baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Rapport de bug</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Régler</string>
@@ -1550,7 +1553,7 @@
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
     <string name="trends_calendar_footnote">Chaque barre est un jour\'s Recovery score, faible à élevé. La grille de chauffage du calendrier de 53 semaines fait partie de l\'application de bureau.</string>
-    <string name="trends_not_enough_data">Pas assez de données pour cette fenêtre.</string>
+    <string name="trends_not_enough_data">Pas encore assez de jours sur cette période. Choisis une période plus longue ou continue de porter le bracelet.</string>
     <string name="trends_empty_title">L\'histoire des tendances</string>
     <string name="trends_empty_body">Les tendances ont besoin d\'historique pour s\'afficher. Importez votre export WHOOP dans Sources de données pour voir semaines, mois et années instantanément.</string>
     <string name="explore_subtitle">Chaque signal, à un tap.</string>
@@ -1607,7 +1610,7 @@
     <string name="power_saving_hrv_pause_desc">Quand la batterie de votre bracelet est basse, arrêtez le flux de VFC en arrière-plan, ce qui sollicite le plus votre bracelet. Un écran Live affiche toujours la fréquence cardiaque, et il recommence automatiquement une fois le bracelet chargé.</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <string name="timeline_metric_heart_rate">Fréquence cardiaque</string>
-    <string name="timeline_metric_rmssd">rMSSD (5 min)</string>
+    <string name="timeline_metric_rmssd">VFC (5 min)</string>
     <string name="timeline_metric_spo2">SpO₂</string>
     <string name="timeline_metric_skin_temp">Temp. cutanée</string>
     <string name="timeline_metric_respiration">Respiration</string>
@@ -1708,7 +1711,7 @@
 
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
-    <string name="illness_alert_title">Alerte précoce : allez-y doucement</string>
+    <string name="illness_alert_title">Alerte précoce : aujourd’hui, en douceur</string>
     <string name="illness_alert_disclaimer">Estimation sur l\'appareil (approximative), pas un diagnostic.</string>
     <string name="illness_alert_window">Nuits : %1$s, %2$s</string>
     <string name="inactivity_title">Rappel de mouvement</string>
@@ -2190,7 +2193,7 @@
     <string name="today_driver_above_too_small">au-dessus de la référence, écart trop faible pour modifier la Recovery</string>
     <string name="today_driver_below_too_small">sous la référence, écart trop faible pour modifier la Recovery</string>
     <string name="today_driver_at_baseline">au niveau de la référence</string>
-    <string name="today_driver_hrv_saturation">sous la référence, limite la récupération ; la faible FC au repos suggère toutefois une saturation parasympathique plutôt que de la fatigue</string>
+    <string name="today_driver_hrv_saturation">sous ta référence, limite la Recovery, mais ta fréquence cardiaque au repos basse indique plutôt un repos profond que de la fatigue</string>
     <string name="today_driver_strong_night">une bonne nuit, favorise la récupération</string>
     <string name="today_driver_below_good_night">sous le niveau d’une bonne nuit, limite la récupération</string>
     <string name="today_driver_typical_night">une nuit habituelle</string>
@@ -2408,7 +2411,7 @@
     <string name="raw_diag_export_log">Exporter la trace passive et le journal du bracelet</string>
     <string name="ground_truth_marker_times">Repère %1$s · Maintenant %2$s</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Vérifier automatiquement</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Une fois par jour, NOOP demande à GitHub le numéro de la dernière version et dépose une note dans Mises à jour s’il en existe une plus récente. Aucune donnée vous concernant n’est envoyée, et rien n’est jamais installé.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Une fois par jour, NOOP demande à GitHub le numéro de la dernière version et dépose une note dans ta boîte de réception s\'il en existe une plus récente. Rien sur toi n\'est envoyé, et rien n\'est jamais installé.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s est disponible</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">Vous utilisez la version %1$s. Ouvrez les Réglages et utilisez Rechercher des mises à jour pour voir les nouveautés et télécharger la %2$s.</string>
     <string name="crash_recovery_title">NOOP s’est arrêté inopinément</string>
@@ -2491,7 +2494,7 @@
     <string name="coach_key_rejected_hint">Collez la clé corrigée. Votre conversation est conservée.</string>
     <string name="coach_key_rejected_placeholder">Collez votre clé %1$s</string>
     <string name="coach_key_rejected_action">Mettre à jour la clé</string>
-    <string name="coach_consent_on">Activé : votre charge, repos, VFC et entraînements sont envoyés au fournisseur, chaque entraînement avec son sport, sa durée, sa distance et sa fréquence cardiaque.</string>
+    <string name="coach_consent_on">Activé : ta Recovery, ton Sleep, ta VFC et tes entraînements sont envoyés au fournisseur, chaque entraînement avec son sport, sa durée, sa distance et sa fréquence cardiaque.</string>
     <string name="coach_consent_off">Désactivé : le coach répond de façon générale et n\'envoie aucune de vos données.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Un écran Aujourd\'hui que vous composez vous-même, le stress sur l\'écran d\'accueil, et des sauvegardes qui se vérifient elles-mêmes</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Évalué jusqu\'à %1$s. Les heures suivantes nécessitent plus de mesures de fréquence cardiaque.</string>
@@ -3044,7 +3047,7 @@
     <string name="forge_tl_too_few_in_window">Encore moins de 3 séances dans la période de comparaison</string>
     <string name="forge_tl_too_few_sessions">Trop peu de séances</string>
     <string name="forge_tl_transparent">Transparent par conception</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d points cardio</string>
     <string name="forge_tl_unclear">Incertain</string>
     <string name="forge_tl_unproductive">Pas de progrès visible</string>
     <string name="forge_tl_very_high">Très élevé</string>
@@ -3131,7 +3134,7 @@
     <string name="forge_report_heart_cost_method">Le coût cardiaque, ce sont les battements par kilomètre — fréquence cardiaque moyenne × minutes, divisée par les kilomètres. Il baisse quand la même distance coûte moins à votre cœur, et il varie aussi avec la chaleur, le dénivelé, le vent et le sommeil : lisez donc la tendance sur des semaines, jamais deux séances l\'une contre l\'autre.</string>
     <string name="forge_report_invalid_effort">Saisissez un RIR entre 0 et 4, ou un RPE entre 6 et 10.</string>
     <string name="forge_report_invalid_sets">Saisissez entre 1 et 20 séries par exercice.</string>
-    <string name="forge_report_load_failed">Impossible de charger les données d’entraînement.</string>
+    <string name="forge_report_load_failed">L’entraînement n’a pas pu être chargé. Tes séances sont toujours enregistrées ; rouvre cette page pour réessayer.</string>
     <string name="forge_report_load_share">Charge cardio par sport</string>
     <string name="forge_report_long">Long</string>
     <string name="forge_report_manual">Manuel</string>
@@ -3173,7 +3176,7 @@
     <string name="forge_report_volume_coverage">Volume de %1$d séries de travail sur %2$d</string>
     <string name="forge_report_duration_coverage">La durée est disponible pour %1$d séances sur %2$d.</string>
     <string name="forge_library_add">Ajouter</string>
-    <string name="forge_library_add_failed">Impossible d’ajouter l’exercice à la séance en cours.</string>
+    <string name="forge_library_add_failed">L’exercice n’a pas pu être ajouté à l’entraînement. L’entraînement n’a pas changé ; réessaie.</string>
     <string name="forge_library_add_workout">Ajouter à la séance</string>
     <string name="forge_library_all_exercises">Tous les exercices</string>
     <string name="forge_library_also_involved">Également sollicités</string>
@@ -3265,7 +3268,7 @@
     <string name="forge_library_tracking">Suivi</string>
     <string name="forge_library_try_another">Essayez une autre recherche ou ajoutez votre propre exercice.</string>
     <string name="forge_library_type">Type</string>
-    <string name="forge_library_unavailable">Impossible de charger la bibliothèque d’exercices.</string>
+    <string name="forge_library_unavailable">La bibliothèque d’exercices n’a pas pu être chargée. Tes entraînements ne sont pas touchés ; rouvre-la pour réessayer.</string>
     <string name="forge_library_unfavorite">Retirer des favoris</string>
     <string name="forge_library_unilateral">Suivre la gauche et la droite séparément</string>
     <string name="forge_library_user_source">Stocké localement avec vos données d\'entraînement.</string>
@@ -3304,7 +3307,7 @@
         <item quantity="other">%1$d jours non mesurés</item>
     </plurals>
     <string name="forge_history_all">Tout</string>
-    <string name="forge_history_unavailable">Impossible de charger l’historique d’entraînement.</string>
+    <string name="forge_history_unavailable">L’historique d’entraînement n’a pas pu être chargé. Tes séances sont toujours enregistrées ; rouvre cette page pour réessayer.</string>
     <string name="forge_session_body_response">Ce que votre corps a fait</string>
     <string name="forge_session_bodyweight">poids du corps</string>
     <string name="forge_session_bodyweight_unpriced">%1$d séries au poids du corps n\'ont pas de volume — aucune pesée proche de cette séance ne permet de les chiffrer.</string>
@@ -3361,20 +3364,20 @@
     <string name="forge_hevy_remove_confirm">Supprimer tout.</string>
     <string name="forge_hevy_routines">Importer les routines Hevy</string>
     <string name="forge_hevy_routines_empty">Aucune routine trouvée dans Hevy.</string>
-    <string name="forge_hevy_routines_failed">Impossible de charger les routines Hevy.</string>
+    <string name="forge_hevy_routines_failed">Les routines Hevy n’ont pas pu être chargées. Rien n’a changé sur ce téléphone ; vérifie la connexion et réessaie.</string>
     <string name="forge_hevy_not_connected">Connectez d’abord Hevy avec votre clé API.</string>
     <string name="forge_hevy_bad_key">Hevy a rejeté le jeton API. Vérifiez-le à hevy.com/settings?developer et réessayez.</string>
     <string name="forge_hevy_not_pro">L’API de Hevy est réservée aux comptes Hevy Pro. Votre clé est valide, mais ce compte ne peut pas l’utiliser.</string>
     <string name="forge_hevy_rate_limited">Hevy limite les requêtes. Réessayez plus tard.</string>
     <string name="forge_hevy_unreadable">Impossible de lire la réponse de Hevy.</string>
-    <string name="forge_hevy_store_failed">Impossible d\'ouvrir le stockage local.</string>
+    <string name="forge_hevy_store_failed">Impossible d’ouvrir les données de ce téléphone. Rien n’a été modifié ; réessaie dans un instant.</string>
     <string name="forge_hevy_catalogue">Chargement de la liste d’exercices…</string>
     <string name="forge_hevy_history">Chargement de votre historique d’entraînement…</string>
     <string name="forge_hevy_updates">Vérification des nouvelles sessions…</string>
     <string name="forge_hevy_loading_routines">Chargement de vos routines…</string>
     <string name="forge_hevy_retry">Réessayer</string>
     <string name="forge_hevy_network_failed">Impossible de joindre Hevy. Vérifiez la connexion et réessayez.</string>
-    <string name="forge_hevy_credentials_failed">Impossible de stocker la clé API en toute sécurité.</string>
+    <string name="forge_hevy_credentials_failed">Impossible d’enregistrer la clé API en toute sécurité. Elle n’a pas été stockée ; colle-la à nouveau.</string>
     <string name="forge_hevy_routines_note">Choisissez les routines à ajouter. Une nouvelle importation met à jour les copies déjà importées de Hevy.</string>
     <string name="forge_hevy_counts">Stockées : %1$d · mises à jour : %2$d · supprimées : %3$d · ignorées : %4$d</string>
     <plurals name="forge_hevy_stored">
@@ -3465,7 +3468,7 @@
     <string name="forge_goals_title">Mes objectifs</string>
     <string name="forge_goals_new">Nouvel objectif</string>
     <string name="forge_goals_loading">Chargement de vos objectifs…</string>
-    <string name="forge_goals_unavailable">Les objectifs ne sont pas disponibles pour le moment.</string>
+    <string name="forge_goals_unavailable">Les objectifs n’ont pas pu être chargés. Tes objectifs sont toujours enregistrés ; rouvre cette page pour réessayer.</string>
     <string name="forge_goals_today">Aujourd\'hui</string>
     <string name="forge_goals_long_term">À long terme</string>
     <string name="forge_goals_weekly">Hebdomadaire</string>
@@ -3793,7 +3796,7 @@
     <string name="forge_momentum_quiet">Momentum reste silencieux lorsque rien n’est à faire. Portez la montre et enregistrez votre journée, et elle s’adaptera.</string>
     <string name="forge_momentum_hide">Masquer ce message pour aujourd’hui.</string>
     <string name="forge_momentum_swipe_hint">Balayez vers la gauche pour le masquer aujourd’hui.</string>
-    <string name="forge_momentum_unavailable">Momentum n’est pas disponible pour le moment.</string>
+    <string name="forge_momentum_unavailable">Momentum n’a pas pu être chargé. Rien n’est perdu ; rouvre Aujourd’hui pour réessayer.</string>
     <string name="forge_momentum_hide_failed">Impossible de masquer ce message. Réessayez.</string>
     <string name="forge_backup_inputs_unavailable">Aucune sauvegarde créée, car vos entrées ne peuvent pas être lues intégralement. Veuillez réessayer.</string>
     <string name="forge_goals_habit_which">Quelle habitude ?</string>
@@ -3914,14 +3917,14 @@
     <string name="forge_energy_rmr_use">L\'utiliser</string>
     <string name="forge_energy_rmr_check">Vérifier</string>
     <string name="energy_scale_title">Ta balance</string>
-    <string name="energy_scale_proposal">Ta balance indique %1$s kcal par jour, le strap %2$s. Ajuster le strap à ta balance ?</string>
+    <string name="energy_scale_proposal">Tes pesées indiquent %1$s kcal par jour, le bracelet %2$s. Ajuster le bracelet à tes pesées ?</string>
     <string name="energy_scale_accept">Ajuster</string>
     <string name="energy_scale_decline">Pas maintenant</string>
-    <string name="energy_scale_active">Ajusté à ta balance depuis le %1$s : %2$s.</string>
+    <string name="energy_scale_active">Ajusté à tes pesées depuis le %1$s : %2$s.</string>
     <string name="energy_scale_off">Désactiver</string>
     <string name="energy_scale_on">Réactiver</string>
     <string name="energy_scale_offstate">Désactivé. Les jours montrent ce que le strap a mesuré.</string>
-    <string name="energy_scale_missing">Ta balance peut vérifier le strap après six semaines : %1$d sur 21 jours entièrement saisis, %2$d sur 10 pesées.</string>
+    <string name="energy_scale_missing">Tes pesées pourront vérifier le chiffre de calories du bracelet après six semaines : %1$d sur 21 jours entièrement saisis, %2$d sur 10 pesées.</string>
     <string name="energy_scale_uncertain">Tes pesées varient encore trop pour un chiffre fiable.</string>
     <string name="energy_scale_holding">En pause quelques semaines : quelque chose vient de changer ton équilibre hydrique.</string>
     <string name="energy_scale_bell_title">Ta balance peut ajuster ta dépense</string>
@@ -4175,7 +4178,7 @@
     <string name="forge_ecg_first_short">Celle-ci</string>
     <string name="forge_ecg_second_short">Autre</string>
     <string name="forge_ecg_compare_note">Les deux battements sont tracés à la même échelle. La fréquence cardiaque et la variation entre les battements changent d\'un instant à l\'autre. Les autres lignes devraient être proches si les deux mesures sont bonnes.</string>
-    <string name="forge_ecg_delete_failed">La mesure n\'a pas pu être supprimée.</string>
+    <string name="forge_ecg_delete_failed">La mesure n’a pas pu être supprimée. Elle est toujours enregistrée ; réessaie.</string>
     <string name="forge_ecg_report_note">NOOP n\'est pas un dispositif médical. Ces chiffres sont des estimations et non un diagnostic.</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d s</string>
@@ -4727,7 +4730,7 @@
     <string name="forge_db_no_score">Aucune note.</string>
     <string name="forge_db_recovered">Récupéré et prêt à performer.</string>
     <string name="forge_db_moderate_training">Un entraînement modéré convient aujourd’hui.</string>
-    <string name="forge_db_easy_day">Privilégiez une journée facile.</string>
+    <string name="forge_db_easy_day">Aujourd’hui, en douceur.</string>
     <string name="forge_db_w_light">Léger</string>
     <string name="forge_db_w_moderate">Modéré</string>
     <string name="forge_db_w_high">Élevé</string>
@@ -4801,7 +4804,7 @@
     <string name="forge_gn_tick">Cocher</string>
     <string name="forge_gn_snooze">Me le rappeler dans 1 heure</string>
     <string name="forge_db_swipe">Balayez pour changer de jour</string>
-    <string name="forge_db_updates">Nouveautés</string>
+    <string name="forge_db_updates">Boîte de réception</string>
     <string name="forge_profile_edit">Modifier</string>
     <string name="forge_profile_done">Terminé</string>
     <string name="forge_profile_birthday">Date de naissance</string>
@@ -6877,7 +6880,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_keep_routine_detail">Ce que vous avez fait devient la consigne : mêmes exercices, séries, charges et répétitions. Les séries non terminées sont écartées.</string>
     <string name="forge_keep_routine_save">Enregistrer comme routine</string>
     <string name="forge_keep_routine_saved">Enregistrée comme routine</string>
-    <string name="forge_keep_routine_failed">La routine n\'a pas pu être enregistrée.</string>
+    <string name="forge_keep_routine_failed">La routine n’a pas pu être enregistrée. Rien n’a été modifié ; réessaie.</string>
     <string name="forge_plan_more_findings">%1$d autres à regarder.</string>
     <string name="forge_cardio_measured_in">Fréquence cardiaque enregistrée sur %1$d séances sur %2$d</string>
     <string name="forge_cardio_nothing_to_compare">Rien à comparer</string>
@@ -7924,7 +7927,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tg_push">On accélère</string>
     <string name="forge_tg_steady">Journée normale</string>
     <string name="forge_tg_easy">Tranquille aujourd’hui</string>
-    <string name="forge_tg_rest">Repos aujourd’hui</string>
+    <string name="forge_tg_rest">Aujourd’hui, repos</string>
     <string name="forge_tg_reason_waiting">En attente de la nuit. Le conseil suit dès que ta Recovery est là.</string>
     <string name="forge_tg_reason_illness">Tu es malade ou un signal de santé est actif. Repose-toi aujourd’hui.</string>
     <string name="forge_tg_reason_strained">Ta récupération est tendue et ton entraînement bien au-dessus de l’habitude. Repose-toi aujourd’hui.</string>
@@ -8630,6 +8633,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="other">%1$d réponses</item>
     </plurals>
     <string name="messages_section_title">Messages</string>
+    <string name="letters_section_title">Lettres du coach</string>
     <string name="messages_put_away">Masquer</string>
     <string name="messages_group_new">Nouveau</string>
     <string name="messages_group_week">Cette semaine</string>
@@ -8768,7 +8772,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="chatgpt_welcome_title">Tu utilises ton abonnement ChatGPT</string>
     <string name="chatgpt_welcome_message">Le coach fonctionne maintenant avec ton abonnement ChatGPT. Ses réponses comptent dans les limites de ton abonnement, et tu peux fixer un plafond pour NOOP dans Gérer l’utilisation.</string>
     <string name="chatgpt_welcome_ok">Compris</string>
-    <string name="inbox_overline">BOÎTE DE RÉCEPTION</string>
     <string name="inbox_unread">%1$d non lues</string>
     <string name="inbox_all_caught_up">Tout est à jour</string>
     <string name="inbox_empty_subtitle">Nouveautés de l\'application et de vos données</string>
@@ -8990,7 +8993,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_load_unmeasured">Non mesuré</string>
     <string name="forge_load_no_recorded">Aucune séance enregistrée pour le moment</string>
     <string name="forge_load_empty_day">Aucune séance enregistrée ce jour</string>
-    <string name="forge_load_unavailable">Données d’entraînement indisponibles</string>
+    <string name="forge_load_unavailable">L’entraînement n’a pas pu être chargé. Tes séances sont toujours enregistrées ; rouvre cette page pour réessayer.</string>
     <string name="forge_load_training_options">Options d’entraînement</string>
     <string name="forge_load_cardio_amount">%s points cardio</string>
     <string name="forge_load_cardio_unit">points cardio</string>

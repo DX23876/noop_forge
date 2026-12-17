@@ -116,7 +116,7 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
             })
         Notice.Exported -> AlertDialog(
             onDismissRequest = onDismiss, text = { Text(stringResource(R.string.forge_backup_exported)) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } })
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
         Notice.Imported -> AlertDialog(
             onDismissRequest = {}, title = { Text(stringResource(R.string.forge_backup_imported_title)) },
             text = { Text(stringResource(R.string.forge_backup_imported_body)) },
@@ -127,7 +127,7 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) } })
         is Notice.Failed -> AlertDialog(
             onDismissRequest = onDismiss, text = { Text(failureText(notice.why)) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } })
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
     }
 }
 

@@ -178,7 +178,8 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                     val line = when {
                         s.holding -> stringResource(R.string.energy_scale_holding)
                         s.tooUncertain -> stringResource(R.string.energy_scale_uncertain)
-                        else -> stringResource(R.string.energy_scale_missing, s.completeDays, s.weighIns)
+                        // Counters stop at their target, as on iOS: "28 of 21" read as a mistake.
+                        else -> stringResource(R.string.energy_scale_missing, minOf(s.completeDays, 21), minOf(s.weighIns, 10))
                     }
                     Text(line, style = Forge.type.body, color = colors.textSecondary)
                     val direction = s.earlyDirection

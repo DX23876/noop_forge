@@ -717,7 +717,7 @@ struct StressView: View {
                 HStack {
                     Text("Advanced HRV").strandOverline()
                     Spacer()
-                    Text("on demand · today's R-R")
+                    Text("on demand · today's heartbeats")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -730,9 +730,9 @@ struct StressView: View {
                     // Baevsky Stress Index, a whole number; higher means a more rigid, stressed rhythm.
                     if let si = stressIndex {
                         StatTile(
-                            label: "Baevsky Stress Index",
+                            label: "Rhythm tension",
                             value: "\(Int(si.si.rounded()))",
-                            caption: String(localized: "Autonomic rigidity from your heart-rate rhythm. Higher means a more rigid, stressed rhythm."),
+                            caption: String(localized: "How rigid your heart rhythm is. Higher means a tenser, more stressed rhythm. Exact method: Baevsky stress index."),
                             accent: StressRamp.tense
                         )
                     }
@@ -742,23 +742,23 @@ struct StressView: View {
                     if let f = freqHRV {
                         if let ratio = f.lfhf {
                             StatTile(
-                                label: "Autonomic balance (LF/HF)",
+                                label: "Alert or at rest",
                                 value: StressTrace.formatRatio(ratio),
-                                caption: String(localized: "Sympathetic vs parasympathetic tone from frequency-domain HRV. Higher leans sympathetic (stress-ward)."),
+                                caption: String(localized: "Whether your body leans to alert or to rest, read from your heart rhythm. Higher leans to alert. Exact method: LF/HF ratio."),
                                 accent: StressRamp.steady
                             )
                         } else if f.hf > 0 {
                             StatTile(
-                                label: "HF power",
+                                label: "Rest signal",
                                 value: "\(Int(f.hf.rounded()))",
-                                caption: String(localized: "Parasympathetic (rest) band of your HRV."),
+                                caption: String(localized: "The part of your heart rhythm that grows when your body rests. Exact method: HF power."),
                                 accent: StressRamp.steady
                             )
                         }
                     }
                 }
 
-                Text("These are extra, on-demand HRV lenses computed from today's R-R intervals. They are informational and do not change the stress score above.")
+                Text("These extra readings come from the timing of today's heartbeats. They are for information and do not change the stress score above.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -97,7 +97,7 @@
     <string name="trends_min">最小</string>
     <string name="trends_max">最大</string>
     <string name="trends_calendar_footnote">每根柱子代表一天的充能得分，从低到高排列。53周完整的年度热力图可在桌面版应用中查看。</string>
-    <string name="trends_not_enough_data">该时间段数据不足。</string>
+    <string name="trends_not_enough_data">这个时间范围内的天数还不够。请选择更长的范围，或继续佩戴手环。</string>
     <string name="trends_empty_title">趋势图需要历史数据</string>
     <string name="trends_empty_body">趋势图需要历史数据才能生成。在“数据源”中导入您的 WHOOP 导出数据，即可瞬间解锁以周、月、年为单位的宏观视图。</string>
     <string name="explore_subtitle">每一个体征指标，一触即达。</string>
@@ -253,11 +253,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">请连接您的手环。此呼吸功能依赖手腕上的震动节拍，因此需要与手环保持连接。</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">请连接手环以启用震动引导。吸气时手环会震动一下，呼气时震动两下，这样您闭着眼睛也能跟着呼吸。</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">基于光电容积脉搏波(PPG)推算的 R-R 间期估值：仅供放松引导，非医学诊断标准。您的最佳节奏会发生漂移，因此我们标记了测量日期，您可以随时重新测量。</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">仅供参考：跟着节奏呼吸时，如果 RMSSD 数值升高，通常意味着负责“休息与消化”的副交感神经正在起主导作用。这并非医学指标；单次练习期间的数值变化趋势比具体的数值本身更有意义。</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">仅为估算：慢慢呼吸时 HRV 升高，通常说明身体正在转入放松。这不是临床读数；整个练习的趋势比单个数字更重要。</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">每个人都有一个最契合的呼吸频率（通常在每分钟 4.5 到 7 次之间），在这个频率下，心脏的节律会随着每一次呼吸产生最大的共振。我们会引导您测试几个候选频率，测量您的 HRV 反应，并为您锁定那个最能引起共振的专属节奏。</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">全面扫描 · 约 13 分钟</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">心率</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">锁定于 %1$s · 最佳节奏会随时间推移漂移，请随时重新测量。</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">锁定于 %1$s。切换到“呼吸放松”以使用它，或在上方重新测量。</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">今天没有足够干净的心跳数据来锁定呼吸节奏。请在休息、静坐且手环佩戴紧密时再试一次。目前，我们将以 5.5 次/分钟（相干呼吸法）的默认节奏引导您。</string>
@@ -491,7 +491,7 @@
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">心跳数</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">平均心率</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">干净的心跳信号不足 — 请保持静坐并重试。已收集 %1$s / %2$s beats survived filtering (need %3$s).</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">一个会根据您的运动负荷动态调整的简单补水目标。仅为常规健康指导，非医疗建议。</string>
     <string name="l10n_hydration_screen_bottle_3b8ac6c7">水壶</string>
@@ -607,7 +607,7 @@
     <string name="l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df">实验室是什么（以及不是什么）</string>
     <string name="l10n_live_screen_manage_devices_e5c277ff">管理设备</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">最大心率</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s 毫秒</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">扫描并连接设备，即可开始实时数据流传输。</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">信号可信度</string>
@@ -911,7 +911,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">最新消息</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">版本更新说明和最新的数据分析洞察都会出现在这里。</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">恢复到“今日”面板</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">消息与更新</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">收件箱</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">您已看完了所有最新消息。</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">本周暂无读数</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">本周回顾</string>
@@ -1381,7 +1381,7 @@
     <string name="l10n_settings_screen_diagnostics_3af2279f">诊断信息</string>
     <string name="l10n_settings_screen_disconnect_ed28e068">断开连接</string>
     <string name="l10n_settings_screen_download_a479c9c3">下载</string>
-    <string name="l10n_settings_screen_effort_scale_81afa9ef">负荷算法规则</string>
+    <string name="l10n_settings_screen_effort_scale_81afa9ef">Strain 刻度</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">导出原始数据 + 日志 (配对打包)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">导出传感器原始数据 (CSV)</string>
     <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">通过一阵连续的震动组合来“感知”当前时间 (#460)。仅在手环保持连接时有效。</string>
@@ -1490,17 +1490,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">各睡眠阶段拆解</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">这会将该晚睡眠强行移动到一个没有任何原始记录数据的时间段。由于缺失基础数据，NOOP 无法推导出睡眠分期，因此它会一直显示为空，直到您同步了补全该时段的手环数据。</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">您的夜间数据已就绪。每天记录下您的主观感受，能帮助 NOOP 分析出什么样的习惯最能促进您的身体恢复。</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">自主神经平衡状态 (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">警觉还是放松</string>
+    <string name="stress_caption_alert_or_rest">从心律看你的身体偏向警觉还是放松。越高越偏向警觉。具体方法：LF/HF 比值。</string>
     <string name="l10n_stress_screen_avg_a178769d">平均值</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">巴耶夫斯基压力指数 (Baevsky Stress Index)</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">心律紧张度</string>
+    <string name="stress_caption_rhythm_tension">你的心律有多僵硬。越高表示心律越紧张、压力越大。具体方法：Baevsky 压力指数。</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">全天 0-3 估值</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">高频功率 (HF)</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">放松信号</string>
+    <string name="stress_caption_rest_signal">身体休息时会增强的那部分心律。具体方法：HF 功率。</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">最近积攒的有效天数还不够画出趋势图。请继续佩戴手环来填充数据。</string>
     <string name="l10n_stress_screen_of_3_46203495">/ 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">按需测量 · 今日的 R-R 间期分析</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">按需 · 今天的心跳</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">在 0-3 自主神经负荷量表上</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">折线追踪着您清醒状态下的自主神经负荷变化，按 against your own calm hours today (the same 0-3 proxy as the score above, read hour by hour). Hours without enough data are skipped.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">这些是根据今天的 R-R 间期计算的额外、按需的 HRV 视角。它们仅供参考，不会改变上方的压力评分。</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">这些额外读数来自你今天心跳的间隔。仅供参考，不会改变上方的压力分数。</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">我们会将今天的静息心率和 HRV 与您过去 30 天的 baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Bug 报告</string>
     <string name="l10n_today_screen_arrange_cfdd099c">整理</string>
@@ -1554,7 +1557,7 @@
     <string name="stress_peak_summary">峰值 %1$s · %2$s</string>
     <string name="today_load_ratio">心肺负荷量 %1$s</string>
     <string name="timeline_metric_heart_rate">心率</string>
-    <string name="timeline_metric_rmssd">rMSSD (5分钟)</string>
+    <string name="timeline_metric_rmssd">HRV（5 分钟）</string>
     <string name="timeline_metric_spo2">血氧(SpO₂)</string>
     <string name="timeline_metric_skin_temp">皮肤体温</string>
     <string name="timeline_metric_respiration">呼吸</string>
@@ -1608,7 +1611,7 @@
 
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
-    <string name="illness_alert_title">早期预警：放轻松</string>
+    <string name="illness_alert_title">早期预警：今天放轻松</string>
     <string name="illness_alert_disclaimer">设备端估算（近似值），不是诊断。</string>
     <string name="illness_alert_window">夜晚：%1$s、%2$s</string>
     <string name="inactivity_title">活动提醒</string>
@@ -2093,7 +2096,7 @@
     <string name="today_driver_above_too_small">高于基线，但差异太小，无法改变充能(Recovery)</string>
     <string name="today_driver_below_too_small">低于基线，但差异太小，无法改变充能(Recovery)</string>
     <string name="today_driver_at_baseline">处于基线</string>
-    <string name="today_driver_hrv_saturation">低于基线，限制恢复；但较低的静息心率提示这可能是副交感神经饱和，而非疲劳</string>
+    <string name="today_driver_hrv_saturation">低于你的基线，拉低 Recovery；不过你较低的静息心率更像是深度休息，而不是疲劳</string>
     <string name="today_driver_strong_night">状态良好的一晚，有利于恢复</string>
     <string name="today_driver_below_good_night">低于良好夜晚水平，限制恢复</string>
     <string name="today_driver_typical_night">典型的一晚</string>
@@ -2303,7 +2306,7 @@
     <string name="raw_diag_export_log">导出被动记录和手环日志</string>
     <string name="ground_truth_marker_times">标记 %1$s · 当前 %2$s</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">自动检查</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">NOOP 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在「更新」中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">NOOP 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在你的收件箱中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s 可用</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">你当前使用 %1$s。打开「设置」并使用「检查更新」查看新增内容并下载 %2$s。</string>
     <string name="crash_recovery_title">NOOP 意外停止</string>
@@ -2390,7 +2393,7 @@
     <string name="coach_key_rejected_hint">粘贴更正后的密钥。你的对话会保留。</string>
     <string name="coach_key_rejected_placeholder">粘贴你的 %1$s 密钥</string>
     <string name="coach_key_rejected_action">更新密钥</string>
-    <string name="coach_consent_on">开启：你的充能、休息、HRV 和训练会发送给服务商，每次训练包含运动类型、时长、距离和心率。</string>
+    <string name="coach_consent_on">开启：你的 Recovery、Sleep、HRV 和训练会发送给服务商，每次训练包含运动类型、时长、距离和心率。</string>
     <string name="coach_consent_off">关闭：教练只作一般性回答，不发送你的任何数据。</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">可自行编排的「今天」页面、主屏幕上的压力曲线，以及会自我校验的备份</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">已评分至 %1$s。较晚的时段需要更多心率采样。</string>
@@ -2996,7 +2999,7 @@
     <string name="forge_tl_too_few_in_window">对比期内的训练仍少于 3 次</string>
     <string name="forge_tl_too_few_sessions">训练次数太少</string>
     <string name="forge_tl_transparent">设计即透明</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d 有氧分</string>
     <string name="forge_tl_unclear">不明确</string>
     <string name="forge_tl_unproductive">看不到进步</string>
     <string name="forge_tl_very_high">极高</string>
@@ -3083,7 +3086,7 @@
     <string name="forge_report_heart_cost_method">心脏成本是每公里消耗的心跳次数 — 平均心率 × 分钟，以公里为单位。当相同的距离花费你的心脏更少时，它就会下降，并且它也会随着炎热、山丘、风和睡眠而移动，所以在几周内阅读方向，而不是两个疗程相互对抗。</string>
     <string name="forge_report_invalid_effort">请输入 0 到 4 的 RIR，或 6 到 10 的 RPE。</string>
     <string name="forge_report_invalid_sets">每个动作请输入 1 到 20 个工作组。</string>
-    <string name="forge_report_load_failed">无法加载训练数据。</string>
+    <string name="forge_report_load_failed">暂时无法加载训练。你的训练记录仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_report_load_share">各运动心肺负荷</string>
     <string name="forge_report_long">长</string>
     <string name="forge_report_manual">手动</string>
@@ -3125,7 +3128,7 @@
     <string name="forge_report_volume_coverage">训练量来自 %2$d 个工作组中的 %1$d 组</string>
     <string name="forge_report_duration_coverage">在 %1$d / %2$d 次训练中可获得时长。</string>
     <string name="forge_library_add">添加</string>
-    <string name="forge_library_add_failed">无法将动作添加到当前训练。</string>
+    <string name="forge_library_add_failed">无法把这个动作加入训练。训练没有变化；请重试。</string>
     <string name="forge_library_add_workout">添加到训练</string>
     <string name="forge_library_all_exercises">所有练习</string>
     <string name="forge_library_also_involved">同时参与</string>
@@ -3215,7 +3218,7 @@
     <string name="forge_library_tracking">记录方式</string>
     <string name="forge_library_try_another">尝试其他搜索或添加您自己的练习。</string>
     <string name="forge_library_type">类型</string>
-    <string name="forge_library_unavailable">无法加载动作库。</string>
+    <string name="forge_library_unavailable">无法加载动作库。你的训练不受影响；重新打开动作库即可重试。</string>
     <string name="forge_library_unfavorite">从收藏中移除</string>
     <string name="forge_library_unilateral">分别记录左右两侧</string>
     <string name="forge_library_user_source">与您的训练数据一起存储在本地。</string>
@@ -3252,7 +3255,7 @@
         <item quantity="other">%1$d 天未测量</item>
     </plurals>
     <string name="forge_history_all">全部</string>
-    <string name="forge_history_unavailable">无法加载训练历史。</string>
+    <string name="forge_history_unavailable">无法加载训练历史。你的训练记录仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_session_body_response">你的身体做了什么</string>
     <string name="forge_session_bodyweight">体重</string>
     <string name="forge_session_bodyweight_unpriced">%1$d 体重组没有体积数据——本次交易时段附近没有称重数据来为其定价。</string>
@@ -3309,20 +3312,20 @@
     <string name="forge_hevy_remove_confirm">删除所有内容。</string>
     <string name="forge_hevy_routines">导入 Hevy 例程</string>
     <string name="forge_hevy_routines_empty">在 Hevy 中未找到例程。</string>
-    <string name="forge_hevy_routines_failed">无法加载 Hevy 例程。</string>
+    <string name="forge_hevy_routines_failed">无法加载 Hevy 训练计划。此手机上没有任何更改；请检查网络后重试。</string>
     <string name="forge_hevy_not_connected">请先使用 API 密钥连接 Hevy。</string>
     <string name="forge_hevy_bad_key">Hevy拒绝了API密钥。请查看hevy.com/settings?developer，并再次粘贴。</string>
     <string name="forge_hevy_not_pro">Hevy的API仅适用于Hevy Pro账户。您的密钥有效，但此账户无法使用。</string>
     <string name="forge_hevy_rate_limited">Hevy 正在限制请求频率。请稍后重试。</string>
     <string name="forge_hevy_unreadable">无法读取 Hevy 的响应。</string>
-    <string name="forge_hevy_store_failed">无法打开本地存储。</string>
+    <string name="forge_hevy_store_failed">无法打开此手机上的数据。没有任何更改，请稍后再试。</string>
     <string name="forge_hevy_catalogue">正在加载训练列表…</string>
     <string name="forge_hevy_history">导入训练历史…</string>
     <string name="forge_hevy_updates">正在检查新训练组…</string>
     <string name="forge_hevy_loading_routines">正在加载您的例行…</string>
     <string name="forge_hevy_retry">重试</string>
     <string name="forge_hevy_network_failed">无法连接 Hevy。请检查网络连接后重试。</string>
-    <string name="forge_hevy_credentials_failed">无法安全保存 API 密钥。</string>
+    <string name="forge_hevy_credentials_failed">无法安全保存 API 密钥。密钥未保存，请重新粘贴。</string>
     <string name="forge_hevy_routines_note">选择要添加的训练计划。再次导入会更新之前从 Hevy 导入的副本。</string>
     <string name="forge_hevy_counts">已保存：%1$d · 已更新：%2$d · 已移除：%3$d · 已跳过：%4$d</string>
     <plurals name="forge_hevy_stored">
@@ -3411,7 +3414,7 @@
     <string name="forge_goals_title">我的目标</string>
     <string name="forge_goals_new">新目标</string>
     <string name="forge_goals_loading">正在加载你的目标…</string>
-    <string name="forge_goals_unavailable">目标暂时不可用。</string>
+    <string name="forge_goals_unavailable">暂时无法加载目标。你的目标仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_goals_today">今天</string>
     <string name="forge_goals_long_term">长期</string>
     <string name="forge_goals_weekly">每周</string>
@@ -3723,7 +3726,7 @@
     <string name="forge_momentum_quiet">动能在无需行动的信号下保持安静。佩戴带子并记录您的一天，它会自动补充。</string>
     <string name="forge_momentum_hide">今天隐藏此消息</string>
     <string name="forge_momentum_swipe_hint">向左滑动即可今天隐藏。</string>
-    <string name="forge_momentum_unavailable">Momentum 目前不可用。</string>
+    <string name="forge_momentum_unavailable">暂时无法加载 Momentum。没有丢失任何内容；重新打开“今天”即可重试。</string>
     <string name="forge_momentum_hide_failed">无法隐藏此消息。请重试。</string>
     <string name="forge_backup_inputs_unavailable">无法完整读取你的记录，因此未创建备份。请重试。</string>
     <string name="forge_goals_habit_which">哪个习惯？</string>
@@ -3844,14 +3847,14 @@
     <string name="forge_energy_rmr_use">使用</string>
     <string name="forge_energy_rmr_check">再检查</string>
     <string name="energy_scale_title">你的体重秤</string>
-    <string name="energy_scale_proposal">体重秤显示每天 %1$s 千卡，strap 显示 %2$s。按体重秤校准 strap？</string>
+    <string name="energy_scale_proposal">按你的称重记录是每天 %1$s 千卡，手环是 %2$s。要按称重记录校准手环吗？</string>
     <string name="energy_scale_accept">校准</string>
     <string name="energy_scale_decline">暂不</string>
-    <string name="energy_scale_active">自 %1$s 起按体重秤校准：%2$s。</string>
+    <string name="energy_scale_active">自 %1$s 起按称重记录校准：%2$s。</string>
     <string name="energy_scale_off">关闭</string>
     <string name="energy_scale_on">重新开启</string>
     <string name="energy_scale_offstate">已关闭。每天显示 strap 测得的数值。</string>
-    <string name="energy_scale_missing">六周后体重秤可以校验 strap：已有 21 个完整记录日中的 %1$d 个，10 次称重中的 %2$d 次。</string>
+    <string name="energy_scale_missing">六周后，你的称重记录就能校验手环的热量数字：完整记录日 %1$d/21，称重 %2$d/10。</string>
     <string name="energy_scale_uncertain">你的称重波动仍然太大，无法得出可靠数值。</string>
     <string name="energy_scale_holding">暂停几周：你的水分平衡刚刚发生了变化。</string>
     <string name="energy_scale_bell_title">体重秤可以校准你的消耗</string>
@@ -4105,7 +4108,7 @@
     <string name="forge_ecg_first_short">本次</string>
     <string name="forge_ecg_second_short">其他</string>
     <string name="forge_ecg_compare_note">两次心跳按相同比例绘制。心率和心跳间的波动随时变化。如果两次测量都良好，其他各行应当接近。</string>
-    <string name="forge_ecg_delete_failed">无法删除该测量。</string>
+    <string name="forge_ecg_delete_failed">无法删除这次测量。它仍然保存着；请重试。</string>
     <string name="forge_ecg_report_note">NOOP 不是医疗器械。这些数值是估算，并非诊断。</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d 秒</string>
@@ -4649,7 +4652,7 @@
     <string name="forge_db_no_score">尚无分数</string>
     <string name="forge_db_recovered">恢复并准备好训练。</string>
     <string name="forge_db_moderate_training">今天适度的训练。</string>
-    <string name="forge_db_easy_day">选择轻松的一天</string>
+    <string name="forge_db_easy_day">今天放轻松。</string>
     <string name="forge_db_w_light">浅睡</string>
     <string name="forge_db_w_moderate">中等</string>
     <string name="forge_db_w_high">高</string>
@@ -4723,7 +4726,7 @@
     <string name="forge_gn_tick">勾选</string>
     <string name="forge_gn_snooze">1 小时后提醒我</string>
     <string name="forge_db_swipe">轻扫以切换日期</string>
-    <string name="forge_db_updates">更新</string>
+    <string name="forge_db_updates">收件箱</string>
     <string name="forge_profile_edit">编辑</string>
     <string name="forge_profile_done">完成</string>
     <string name="forge_profile_birthday">出生日期</string>
@@ -6782,7 +6785,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_keep_routine_detail">你做过的内容成为计划：相同的动作、组数、重量和次数。未完成的组不计入。</string>
     <string name="forge_keep_routine_save">保存为训练流程</string>
     <string name="forge_keep_routine_saved">已保存为训练流程</string>
-    <string name="forge_keep_routine_failed">无法保存训练流程。</string>
+    <string name="forge_keep_routine_failed">无法保存这个训练计划。没有任何更改；请重试。</string>
     <string name="forge_plan_more_findings">还有 %1$d 条值得一看。</string>
     <string name="forge_cardio_measured_in">%2$d 次训练中有 %1$d 次记录了心率</string>
     <string name="forge_cardio_nothing_to_compare">暂无可比较的数据</string>
@@ -8479,6 +8482,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
         <item quantity="other">%1$d 个回答</item>
     </plurals>
     <string name="messages_section_title">消息</string>
+    <string name="letters_section_title">教练的来信</string>
     <string name="messages_put_away">隐藏</string>
     <string name="messages_group_new">新消息</string>
     <string name="messages_group_week">本周</string>
@@ -8597,7 +8601,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="chatgpt_welcome_title">你正在使用 ChatGPT 套餐</string>
     <string name="chatgpt_welcome_message">教练现在使用你的 ChatGPT 套餐运行。它的回复会计入套餐额度，你可以在“管理用量”中为 NOOP 设置上限。</string>
     <string name="chatgpt_welcome_ok">知道了</string>
-    <string name="inbox_overline">收件箱</string>
     <string name="inbox_unread">%1$d 条未读</string>
     <string name="inbox_all_caught_up">已全部同步</string>
     <string name="inbox_empty_subtitle">应用和你的数据的最新动态</string>
@@ -8801,7 +8804,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_load_unmeasured">未测量</string>
     <string name="forge_load_no_recorded">尚未记录训练</string>
     <string name="forge_load_empty_day">当天没有训练记录</string>
-    <string name="forge_load_unavailable">训练数据不可用</string>
+    <string name="forge_load_unavailable">暂时无法加载训练。你的训练记录仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_load_training_options">训练选项</string>
     <string name="forge_load_cardio_amount">%s 心肺负荷点</string>
     <string name="forge_load_cardio_unit">有氧分</string>

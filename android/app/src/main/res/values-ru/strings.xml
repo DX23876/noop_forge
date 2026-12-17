@@ -186,7 +186,7 @@
     <string name="trends_min">Мин.</string>
     <string name="trends_max">Макс.</string>
     <string name="trends_calendar_footnote">Каждый столбец — Recovery за один день, от низкого к высокому. 53-недельная календарная тепловая сетка есть в настольном приложении.</string>
-    <string name="trends_not_enough_data">Недостаточно данных за выбранный период.</string>
+    <string name="trends_not_enough_data">В этом периоде пока мало дней. Выбери период подлиннее или продолжай носить браслет.</string>
     <string name="trends_empty_title">Для трендов нужна история</string>
     <string name="trends_empty_body">Для построения трендов нужна история. Импортируйте данные WHOOP в разделе «Источники данных», чтобы сразу увидеть данные за недели, месяцы и годы.</string>
     <string name="explore_subtitle">Каждый показатель, в одном касании.</string>
@@ -336,11 +336,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Подключите браслет. Функция «Успокоить меня» — это тактильный ритм на запястье, поэтому нужно привязанное соединение.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Подключите браслет для тактильных подсказок. Вы почувствуете один импульс на вдохе и два на выдохе, чтобы дышать с закрытыми глазами.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Оценка на основе R-R, полученных из PPG: подсказка для расслабления, а не клиническое измерение. Ваш темп меняется, поэтому мы указываем дату, и вы можете измерить заново в любой момент.</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Только оценка: более высокий RMSSD при заданном темпе обычно означает включение парасимпатической ветви «отдыха». Это не клиническое измерение; динамика на протяжении сессии важнее любого отдельного числа.</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Только оценка: более высокая ВСР при медленном дыхании обычно значит, что тело переключается на отдых. Это не клинический показатель; важнее динамика за сессию, чем одно число.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">У каждого есть темп дыхания (обычно от 4,5 до 7 вдохов в минуту), при котором ритм сердца сильнее всего колеблется с каждым вдохом. Мы проведём вас через несколько вариантов темпа, измерим отклик ВСР и зафиксируем тот, который резонирует лучше всего именно у вас.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Полный проход · ~13 мин</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Пульс</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">ВСР (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">ВСР</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Зафиксировано %1$s · темп меняется, измеряйте заново в любое время.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Зафиксировано %1$s. Перейдите в «Дыхание», чтобы использовать, или измерьте заново выше.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">Недостаточно чистых данных о пульсе, чтобы зафиксировать темп сегодня. Попробуйте отдохнувшим, сидя неподвижно и плотно надев браслет. Пока будем задавать темп 5,5 вд/мин (когерентность).</string>
@@ -985,7 +985,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">НОВОЕ</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">Здесь появятся заметки о новых версиях и свежие данные.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">Вернуться к «Сегодня»</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Обновления</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Входящие</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">Вы всё просмотрели.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">На этой неделе показаний пока нет</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Итоги недели</string>
@@ -1503,7 +1503,7 @@
     <string name="l10n_settings_screen_diagnostics_3af2279f">Диагностика</string>
     <string name="l10n_settings_screen_disconnect_ed28e068">Отключить</string>
     <string name="l10n_settings_screen_download_a479c9c3">Скачать</string>
-    <string name="l10n_settings_screen_effort_scale_81afa9ef">Шкала усилия</string>
+    <string name="l10n_settings_screen_effort_scale_81afa9ef">Шкала Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Экспорт сырых данных + журнала (парный набор)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Экспортировать необработанные данные датчиков (CSV)</string>
     <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Почувствуйте текущее время как последовательность вибраций (#460). Ничего не делает, если браслет не подключён.</string>
@@ -1611,17 +1611,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">Структура стадий</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Это перенесёт ночь на время, где нет записанных данных. Стадии там вывести нельзя, поэтому она может отображаться пустой, пока данные её не покроют.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Данные за ночь получены. Отметка о самочувствии помогает NOOP понять, что даёт вам лучшее восстановление.</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Баланс автономной нервной системы (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Тревога или покой</string>
+    <string name="stress_caption_alert_or_rest">Куда склоняется твоё тело, к напряжению или к покою, по ритму сердца. Выше значит ближе к напряжению. Точный метод: соотношение LF/HF.</string>
     <string name="l10n_stress_screen_avg_a178769d">СРЕД</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Индекс напряжения Баевского</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Напряжение ритма</string>
+    <string name="stress_caption_rhythm_tension">Насколько жёсткий у тебя сердечный ритм. Выше значит более напряжённый, стрессовый ритм. Точный метод: стресс-индекс Баевского.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Суточный показатель-заменитель 0–3</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Мощность HF</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Сигнал покоя</string>
+    <string name="stress_caption_rest_signal">Часть сердечного ритма, которая растёт, когда тело отдыхает. Точный метод: мощность HF.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Пока недостаточно недавних дней, чтобы построить тренд. Продолжайте носить браслет, чтобы заполнить его.</string>
     <string name="l10n_stress_screen_of_3_46203495">из 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">по запросу · сегодняшние R-R</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">по запросу · сегодняшние удары сердца</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">по шкале вегетативной нагрузки 0–3</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">Линия показывает вашу вегетативную нагрузку в течение дня бодрствования, оценённую against your own calm hours today (the same 0-3 proxy as the score above, read hour by hour). Hours without enough data are skipped.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Это дополнительные измерения ВСР по запросу, вычисленные по сегодняшним интервалам R-R. Они информационные и не меняют оценку стресса выше.</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Эти дополнительные показатели взяты из ритма сегодняшних ударов сердца. Они только для информации и не меняют оценку стресса выше.</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">Мы сравниваем сегодняшние пульс в покое и ВСР с вашей собственной 30-дневной baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Отчёт об ошибке</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Расположение</string>
@@ -1679,7 +1682,7 @@
     <string name="stress_peak_summary">пик %1$s · %2$s</string>
     <string name="today_load_ratio">нагрузка %1$s</string>
     <string name="timeline_metric_heart_rate">Пульс</string>
-    <string name="timeline_metric_rmssd">rMSSD (5 мин)</string>
+    <string name="timeline_metric_rmssd">ВСР (5 мин)</string>
     <string name="timeline_metric_skin_temp">Темп. кожи</string>
     <string name="timeline_metric_respiration">Дыхание</string>
     <string name="timeline_metric_motion">Движение</string>
@@ -1734,7 +1737,7 @@
     <string name="fgs_action_disconnect">Отключить</string>
     <string name="fgs_channel_name">Подключение браслета</string>
     <string name="fgs_channel_desc">Показывается, пока NOOP поддерживает подключение вашего WHOOP в фоне.</string>
-    <string name="illness_alert_title">Раннее предупреждение: не перенапрягайтесь</string>
+    <string name="illness_alert_title">Раннее предупреждение: сегодня полегче</string>
     <string name="illness_alert_disclaimer">Оценка на устройстве (приблизительная), не диагноз.</string>
     <string name="illness_alert_window">Ночи: %1$s, %2$s</string>
     <string name="inactivity_title">Напоминание о движении</string>
@@ -2159,7 +2162,7 @@
     <string name="today_driver_above_too_small">выше нормы, разница слишком мала, чтобы изменить Recovery</string>
     <string name="today_driver_below_too_small">ниже нормы, разница слишком мала, чтобы изменить Recovery</string>
     <string name="today_driver_at_baseline">на уровне нормы</string>
-    <string name="today_driver_hrv_saturation">ниже нормы, ограничивает восстановление, однако низкий пульс в покое указывает, что причиной может быть парасимпатическое насыщение, а не усталость</string>
+    <string name="today_driver_hrv_saturation">ниже твоей нормы, сдерживает Recovery, хотя низкий пульс в покое говорит скорее о глубоком отдыхе, чем об усталости</string>
     <string name="today_driver_strong_night">сильная ночь, поддерживающая восстановление</string>
     <string name="today_driver_below_good_night">ниже хорошей ночи, ограничивает восстановление</string>
     <string name="today_driver_typical_night">типичная ночь</string>
@@ -2288,7 +2291,7 @@
     <string name="raw_diag_share">Поделиться пассивной сырой трассировкой</string>
     <string name="raw_diag_export_log">Экспорт пассивной трассировки + журнала браслета</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Проверять автоматически</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Раз в день NOOP запрашивает у GitHub номер последней версии и оставляет заметку в «Обновлениях», если появилась более новая. Ничего о вас не отправляется, и ничего никогда не устанавливается.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Раз в день NOOP запрашивает у GitHub номер последней версии и оставляет заметку во «Входящих», если появилась более новая. Ничего о тебе не отправляется, и ничего никогда не устанавливается.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">Доступен NOOP %1$s</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">У вас %1$s. Откройте Настройки и воспользуйтесь проверкой обновлений, чтобы увидеть, что нового, и скачать %2$s.</string>
     <string name="crash_recovery_title">NOOP неожиданно остановился</string>
@@ -2418,7 +2421,7 @@
     <string name="coach_key_rejected_hint">Вставьте исправленный ключ. Ваш разговор сохранится.</string>
     <string name="coach_key_rejected_placeholder">Вставьте ключ %1$s</string>
     <string name="coach_key_rejected_action">Обновить ключ</string>
-    <string name="coach_consent_on">Включено: заряд, отдых, ВСР и тренировки отправляются провайдеру, каждая тренировка с видом спорта, длительностью, дистанцией и пульсом.</string>
+    <string name="coach_consent_on">Включено: Recovery, Sleep, ВСР и тренировки отправляются провайдеру, каждая тренировка с видом спорта, длительностью, дистанцией и пульсом.</string>
     <string name="coach_consent_off">Выключено: коуч отвечает в общем виде и не отправляет ваши показатели.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Экран «Сегодня», который вы составляете сами, стресс на главном экране и резервные копии, которые проверяют себя сами</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Оценено до %1$s. Для более поздних часов нужно больше измерений пульса.</string>
@@ -2974,7 +2977,7 @@
     <string name="forge_tl_too_few_in_window">Пока меньше 3 тренировок в периоде сравнения</string>
     <string name="forge_tl_too_few_sessions">Слишком мало тренировок</string>
     <string name="forge_tl_transparent">Прозрачно по замыслу</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d кардиобаллов</string>
     <string name="forge_tl_unclear">Неясно</string>
     <string name="forge_tl_unproductive">Прогресса не видно</string>
     <string name="forge_tl_very_high">Очень высокая</string>
@@ -3061,7 +3064,7 @@
     <string name="forge_report_heart_cost_method">Стоимость сердца — это число ударов на километр — средняя частота сердечных сокращений × минуты за километры. Он падает, когда то же расстояние обходится вашему сердцу дешевле, а также движется с жарой, холмами, ветром и сном, поэтому читайте направление в течение нескольких недель, а не двух сессий друг против друга.</string>
     <string name="forge_report_invalid_effort">Укажите RIR от 0 до 4 или RPE от 6 до 10.</string>
     <string name="forge_report_invalid_sets">Укажите от 1 до 20 рабочих подходов на упражнение.</string>
-    <string name="forge_report_load_failed">Не удалось загрузить данные тренировок.</string>
+    <string name="forge_report_load_failed">Не удалось загрузить тренировки. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_report_load_share">Кардионагрузка по видам спорта</string>
     <string name="forge_report_long">Длинный</string>
     <string name="forge_report_manual">Вручную</string>
@@ -3103,7 +3106,7 @@
     <string name="forge_report_volume_coverage">Объём по %1$d из %2$d рабочих подходов</string>
     <string name="forge_report_duration_coverage">Длительность известна для %1$d из %2$d тренировок.</string>
     <string name="forge_library_add">Добавить</string>
-    <string name="forge_library_add_failed">Не удалось добавить упражнение в текущую тренировку.</string>
+    <string name="forge_library_add_failed">Не удалось добавить упражнение в тренировку. Тренировка не изменилась; попробуй ещё раз.</string>
     <string name="forge_library_add_workout">Добавить в тренировку</string>
     <string name="forge_library_all_exercises">Все упражнения</string>
     <string name="forge_library_also_involved">Также задействованы</string>
@@ -3196,7 +3199,7 @@
     <string name="forge_library_tracking">Отслеживание</string>
     <string name="forge_library_try_another">Попробуйте другой поиск или добавьте свое собственное упражнение.</string>
     <string name="forge_library_type">Тип</string>
-    <string name="forge_library_unavailable">Не удалось загрузить библиотеку упражнений.</string>
+    <string name="forge_library_unavailable">Не удалось загрузить библиотеку упражнений. Твои тренировки не затронуты; открой библиотеку ещё раз, чтобы повторить.</string>
     <string name="forge_library_unfavorite">Удалить из избранного</string>
     <string name="forge_library_unilateral">Записывать левую и правую стороны отдельно</string>
     <string name="forge_library_user_source">Хранится локально вместе с вашими тренировочными данными.</string>
@@ -3236,7 +3239,7 @@
         <item quantity="other">%1$d дн. без измерений</item>
     </plurals>
     <string name="forge_history_all">Все</string>
-    <string name="forge_history_unavailable">Не удалось загрузить историю тренировок.</string>
+    <string name="forge_history_unavailable">Не удалось загрузить историю тренировок. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_session_body_response">Что сделало твое тело</string>
     <string name="forge_session_bodyweight">вес тела</string>
     <string name="forge_session_bodyweight_unpriced">Наборы веса %1$d не имеют значения объема — вблизи этой сессии не будет взвешивания, на котором можно было бы оценить их.</string>
@@ -3293,20 +3296,20 @@
     <string name="forge_hevy_remove_confirm">Удалить все…</string>
     <string name="forge_hevy_routines">Импортировать распорядки из Hevy</string>
     <string name="forge_hevy_routines_empty">В Hevy не найдено распорядков.</string>
-    <string name="forge_hevy_routines_failed">Не удалось загрузить распорядки Hevy.</string>
+    <string name="forge_hevy_routines_failed">Не удалось загрузить программы Hevy. На этом телефоне ничего не изменилось; проверь подключение и попробуй ещё раз.</string>
     <string name="forge_hevy_not_connected">Сначала подключите Hevy с помощью ключа API.</string>
     <string name="forge_hevy_bad_key">Hevy отклонил ключ API. Проверьте его на hevy.com/settings?developer и повторно вставьте.</string>
     <string name="forge_hevy_not_pro">API Hevy доступен только для аккаунтов Hevy Pro. Ваш ключ действителен, но этот счетчик не поддерживает его.</string>
     <string name="forge_hevy_rate_limited">Hevy ограничивает число запросов. Повторите попытку позже.</string>
     <string name="forge_hevy_unreadable">Не удалось прочитать ответ от HEAVY.</string>
-    <string name="forge_hevy_store_failed">Не удалось открыть локальное хранилище.</string>
+    <string name="forge_hevy_store_failed">Не удалось открыть данные на этом телефоне. Ничего не изменилось, попробуй ещё раз чуть позже.</string>
     <string name="forge_hevy_catalogue">Загрузка списка упражнений…</string>
     <string name="forge_hevy_history">Импорт истории тренировок…</string>
     <string name="forge_hevy_updates">Проверка новых сессий…</string>
     <string name="forge_hevy_loading_routines">Загрузка ваших графиков…</string>
     <string name="forge_hevy_retry">Повторить</string>
     <string name="forge_hevy_network_failed">Не удалось связаться с Hevy. Проверьте подключение и повторите попытку.</string>
-    <string name="forge_hevy_credentials_failed">Не удалось безопасно сохранить ключ API.</string>
+    <string name="forge_hevy_credentials_failed">Не удалось безопасно сохранить ключ API. Он не сохранён, вставь его ещё раз.</string>
     <string name="forge_hevy_routines_note">Выберите программы для добавления. Повторный импорт обновляет ранее импортированные из Hevy копии.</string>
     <string name="forge_hevy_counts">Сохранено: %1$d · обновлено: %2$d · удалено: %3$d · пропущено: %4$d</string>
     <plurals name="forge_hevy_stored">
@@ -3398,7 +3401,7 @@
     <string name="forge_goals_title">Мои цели</string>
     <string name="forge_goals_new">Новая цель</string>
     <string name="forge_goals_loading">Загрузка целей…</string>
-    <string name="forge_goals_unavailable">Цели сейчас недоступны.</string>
+    <string name="forge_goals_unavailable">Не удалось загрузить цели. Твои цели сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_goals_today">Сегодня</string>
     <string name="forge_goals_long_term">Долгосрочные</string>
     <string name="forge_goals_weekly">Еженедельно</string>
@@ -3734,7 +3737,7 @@
     <string name="forge_momentum_quiet">Момент стабильности проявляется только при наличии значимых действий. Носите ремешок и фиксируйте свой день — это уже будет отражено.</string>
     <string name="forge_momentum_hide">Скрыть это сообщение сегодня</string>
     <string name="forge_momentum_swipe_hint">Смахните влево, чтобы скрыть это на сегодня.</string>
-    <string name="forge_momentum_unavailable">Momentum сейчас недоступен.</string>
+    <string name="forge_momentum_unavailable">Не удалось загрузить Momentum. Ничего не потеряно; открой «Сегодня» ещё раз, чтобы повторить.</string>
     <string name="forge_momentum_hide_failed">Не удалось скрыть это сообщение. Попробуйте ещё раз.</string>
     <string name="forge_backup_inputs_unavailable">Резервная копия не создана: не удалось полностью прочитать ваши записи. Попробуйте ещё раз.</string>
     <string name="forge_goals_habit_which">Какая привычка?</string>
@@ -3855,14 +3858,14 @@
     <string name="forge_energy_rmr_use">Использовать</string>
     <string name="forge_energy_rmr_check">Проверить</string>
     <string name="energy_scale_title">Весы</string>
-    <string name="energy_scale_proposal">Весы показывают %1$s ккал в день, strap — %2$s. Подстроить strap под весы?</string>
+    <string name="energy_scale_proposal">По взвешиваниям выходит %1$s ккал в день, по браслету %2$s. Подстроить браслет под взвешивания?</string>
     <string name="energy_scale_accept">Подстроить</string>
     <string name="energy_scale_decline">Не сейчас</string>
-    <string name="energy_scale_active">Подстроено под весы с %1$s: %2$s.</string>
+    <string name="energy_scale_active">Подстроено под взвешивания с %1$s: %2$s.</string>
     <string name="energy_scale_off">Выключить</string>
     <string name="energy_scale_on">Включить снова</string>
     <string name="energy_scale_offstate">Выключено. Дни показывают то, что измерил strap.</string>
-    <string name="energy_scale_missing">Весы смогут проверить strap через шесть недель: %1$d из 21 полностью записанных дней, %2$d из 10 взвешиваний.</string>
+    <string name="energy_scale_missing">Твои взвешивания смогут проверить калории браслета через шесть недель: %1$d из 21 полностью записанного дня, %2$d из 10 взвешиваний.</string>
     <string name="energy_scale_uncertain">Взвешивания пока слишком скачут для надёжной оценки.</string>
     <string name="energy_scale_holding">Пауза на несколько недель: что-то только что изменило водный баланс.</string>
     <string name="energy_scale_bell_title">Весы могут подстроить расход</string>
@@ -4116,7 +4119,7 @@
     <string name="forge_ecg_first_short">Это</string>
     <string name="forge_ecg_second_short">Другое</string>
     <string name="forge_ecg_compare_note">Оба удара показаны в одном масштабе. Пульс и разброс между ударами меняются от момента к моменту. Остальные строки должны быть близки, если оба измерения хорошие.</string>
-    <string name="forge_ecg_delete_failed">Не удалось удалить измерение.</string>
+    <string name="forge_ecg_delete_failed">Не удалось удалить запись. Она сохранена; попробуй ещё раз.</string>
     <string name="forge_ecg_report_note">NOOP не является медицинским изделием. Эти числа — оценки, а не диагноз.</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d с</string>
@@ -4672,7 +4675,7 @@
     <string name="forge_db_no_score">Нет результата</string>
     <string name="forge_db_recovered">Восстановился и готов к тренировке.</string>
     <string name="forge_db_moderate_training">Умеренные тренировки подходят сегодня.</string>
-    <string name="forge_db_easy_day">Предпочтительный режим «легкий день».</string>
+    <string name="forge_db_easy_day">Сегодня полегче.</string>
     <string name="forge_db_w_light">Лёгкий</string>
     <string name="forge_db_w_moderate">Умеренный</string>
     <string name="forge_db_w_high">Высокий</string>
@@ -4746,7 +4749,7 @@
     <string name="forge_gn_tick">Отметить</string>
     <string name="forge_gn_snooze">Напомнить через 1 час</string>
     <string name="forge_db_swipe">Смахните, чтобы сменить день</string>
-    <string name="forge_db_updates">Обновления</string>
+    <string name="forge_db_updates">Входящие</string>
     <string name="forge_profile_edit">Изменить</string>
     <string name="forge_profile_done">Готово</string>
     <string name="forge_profile_birthday">Дата рождения</string>
@@ -4948,14 +4951,14 @@
     <string name="l10n_health_screen_item_label_item_detail_5985e927">%1$s: %2$s</string>
     <string name="l10n_health_screen_title_subtitle_8d9004e8">%1$s. %2$s</string>
     <string name="l10n_how_noop_works_screen_section_title_section_body_efb1a999">%1$s. %2$s</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">ВСР</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_intelligence_screen_band_ec8a8993">± %1$s</string>
     <string name="l10n_intervals_screen_timestring_elapsed_timestring_totalplanned_7b68f8d7">%1$s / %2$s</string>
     <string name="l10n_journal_log_items_size_f76ab912">%1$s</string>
     <string name="l10n_lab_book_screen_markername_signal_title_e9c07909">%1$s ↔ %2$s</string>
     <string name="l10n_lab_book_screen_r_signedr_r_fb21be90">r = %1$s</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">ВСР</string>
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
     <string name="l10n_marker_editor_screen_def_displayname_def_canonicalunit_e86ef8de">%1$s, %2$s</string>
     <string name="l10n_mind_section_line_title_sentence_6d3418f9">%1$s: %2$s</string>
@@ -6890,7 +6893,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_keep_routine_detail">Сделанное становится предписанием: те же упражнения, подходы, веса и повторения. Незавершённые подходы не учитываются.</string>
     <string name="forge_keep_routine_save">Сохранить как программу</string>
     <string name="forge_keep_routine_saved">Сохранено как программа</string>
-    <string name="forge_keep_routine_failed">Не удалось сохранить программу.</string>
+    <string name="forge_keep_routine_failed">Не удалось сохранить программу. Ничего не изменилось; попробуй ещё раз.</string>
     <string name="forge_plan_more_findings">Ещё %1$d стоит посмотреть.</string>
     <string name="forge_cardio_measured_in">Пульс записан в %1$d из %2$d тренировок</string>
     <string name="forge_cardio_nothing_to_compare">Нечего сравнивать</string>
@@ -8673,6 +8676,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="other">%1$d ответа</item>
     </plurals>
     <string name="messages_section_title">Сообщения</string>
+    <string name="letters_section_title">Письма от коуча</string>
     <string name="messages_put_away">Скрыть</string>
     <string name="messages_group_new">Новые</string>
     <string name="messages_group_week">На этой неделе</string>
@@ -8821,7 +8825,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="chatgpt_welcome_title">Вы используете свой план ChatGPT</string>
     <string name="chatgpt_welcome_message">Коуч теперь работает на вашем плане ChatGPT. Его ответы расходуют лимиты плана, а в разделе «Управлять использованием» можно задать предел для NOOP.</string>
     <string name="chatgpt_welcome_ok">Понятно</string>
-    <string name="inbox_overline">ВХОДЯЩИЕ</string>
     <string name="inbox_unread">%1$d непрочитанных</string>
     <string name="inbox_all_caught_up">Всё актуально</string>
     <string name="inbox_empty_subtitle">Что нового в приложении и ваших данных</string>
@@ -9059,7 +9062,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_load_unmeasured">Нет измерения</string>
     <string name="forge_load_no_recorded">Тренировок пока нет</string>
     <string name="forge_load_empty_day">В этот день тренировки не записаны</string>
-    <string name="forge_load_unavailable">Данные тренировок недоступны</string>
+    <string name="forge_load_unavailable">Не удалось загрузить тренировки. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_load_training_options">Параметры тренировок</string>
     <string name="forge_load_cardio_amount">%s кардиобаллов</string>
     <string name="forge_load_cardio_unit">кардиобаллы</string>

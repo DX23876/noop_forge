@@ -1091,7 +1091,7 @@ private struct ForgeLiveProof: View {
                         Text(verbatim: "ms")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
-                        Text("RMSSD")
+                        Text("HRV")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
@@ -1355,7 +1355,7 @@ private struct LivePhysiology: View {
                 Spacer()
                 if let rmssd = rollingRMSSD {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("RMSSD")
+                        Text("HRV")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                         Text("\(Int(rmssd.rounded())) ms")
@@ -1363,7 +1363,7 @@ private struct LivePhysiology: View {
                             .foregroundStyle(StrandPalette.metricCyan)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Rolling RMSSD \(Int(rmssd.rounded())) milliseconds")
+                    .accessibilityLabel("Rolling HRV \(Int(rmssd.rounded())) milliseconds")
                 }
             }
             rrTrace

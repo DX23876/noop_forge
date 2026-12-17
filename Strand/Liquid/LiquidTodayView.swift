@@ -3511,7 +3511,7 @@ private struct LiquidWordmark: View {
         .task(id: pulsePeriod) { restartPulse() }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Updates")
+        .accessibilityLabel("Inbox")
         .accessibilityValue(updateStore.unreadCount > 0 ? Text("\(updateStore.unreadCount) unread") : Text(""))
         .accessibilityAction { onOpen() }
     }

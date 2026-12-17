@@ -149,7 +149,7 @@ internal fun ScoreRepairSection(viewModel: AppViewModel) {
             onDismissRequest = { resetDone = false },
             title = { Text(stringResource(R.string.fsp5_repair_reset_done_title)) },
             text = { Text(stringResource(R.string.fsp5_repair_reset_done_body)) },
-            confirmButton = { TextButton(onClick = { resetDone = false }) { Text(stringResource(android.R.string.ok)) } })
+            confirmButton = { TextButton(onClick = { resetDone = false }) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
     }
 }
 
