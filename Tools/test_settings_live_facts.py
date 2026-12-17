@@ -15,12 +15,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAGE = REPO_ROOT / "Strand/Screens/SettingsView.swift"
 # The WHOOP 5 / MG card is drawn inside the page and runs again with it, so its reads count as the page's.
+# Every `SettingsView+<Part>.swift` is an extension of the page, so a card split out later is read too.
 PAGE_PARTS = [PAGE, REPO_ROOT / "Strand/Screens/FiveMGSettingsCard.swift",
-              REPO_ROOT / "Strand/Screens/SettingsView+Profile.swift",
-              REPO_ROOT / "Strand/Screens/SettingsView+About.swift",
-              REPO_ROOT / "Strand/Screens/SettingsView+Strap.swift",
-              REPO_ROOT / "Strand/Screens/SettingsView+Today.swift",
-              REPO_ROOT / "Strand/Screens/SettingsView+Device.swift"]
+              *sorted((REPO_ROOT / "Strand/Screens").glob("SettingsView+*.swift"))]
 FACTS = REPO_ROOT / "Strand/Screens/SettingsLiveFacts.swift"
 TEST_CENTRE = REPO_ROOT / "Strand/Screens/TestCentreView.swift"
 
