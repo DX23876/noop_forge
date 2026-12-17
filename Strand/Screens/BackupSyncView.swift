@@ -165,6 +165,8 @@ struct BackupSyncView: View {
     private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             forgeStateCard
+            // A sideloaded build near the end of its signing: back up before installing it again (package E).
+            ReinstallReminderLine()
             if let offer = undoOffer {
                 undoGroup(offer)
             }

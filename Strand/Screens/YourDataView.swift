@@ -23,6 +23,8 @@ struct YourDataView: View {
                 recordsGroup
                 whereGroup
                 exitsGroup
+                // A sideloaded build near the end of its signing: back up before installing it again (package E).
+                ReinstallReminderLine()
                 keepGroup
                 notGroup
             }
