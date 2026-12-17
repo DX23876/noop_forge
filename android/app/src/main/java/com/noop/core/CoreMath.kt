@@ -7,9 +7,9 @@ import org.json.JSONObject
 
 /**
  * Fork (DX23876), Android without Room (`docs/fork/android/CORE-ONLY-PLAN.md`, decision 6): Android's screens ask the
- * shared Swift code for the computations they used to run as Kotlin copies (`math.*`, the Swift `CoreMath`). Each
- * Kotlin copy calls in first and keeps its own body only for a build without the core: [enabled] is off until
- * `NoopApplication` turns it on, so the pure-JVM tests keep exercising the Kotlin copy as before.
+ * shared Swift code for the computations they used to run as Kotlin copies (`math.*`, the Swift `CoreMath`). The
+ * Kotlin copies are gone (decisions 2026-12-17): without an answer from the core a caller has no value. [enabled]
+ * is off until `NoopApplication` turns it on, so in the pure-JVM tests every call here answers null.
  */
 object CoreMath {
     /** Whether the core answers; `NoopApplication` points it at the loaded library. */

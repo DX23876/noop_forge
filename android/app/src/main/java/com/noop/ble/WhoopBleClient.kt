@@ -73,14 +73,11 @@ import com.noop.protocol.WhoopGattServiceFamily
 import com.noop.protocol.whoopGattScanDecision
 import com.noop.protocol.toHexLower
 import com.noop.core.CoreBle
-import com.noop.analytics.Baselines
 import com.noop.analytics.BatterySocLine
 import com.noop.analytics.ConnectionReadout
-import com.noop.analytics.IntelligenceEngine
 import com.noop.analytics.NapDetector
 import com.noop.analytics.NapPrefs
 import com.noop.analytics.NapVerdict
-import com.noop.analytics.RegistryDayOwnerSource
 import com.noop.analytics.SedentaryDetector
 import com.noop.analytics.StressOnsetDetector
 import com.noop.analytics.WorkoutDetector
@@ -92,13 +89,11 @@ import com.noop.notif.WristAlertRepeater
 import com.noop.notif.AlertKey
 import com.noop.notif.AlertSource
 import com.noop.ui.BiofeedbackPrefs
-import com.noop.ui.HrvWindow
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.StressNudgeCenter
 import com.noop.ui.StressStateStore
-import com.noop.ui.UnitPrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -3517,105 +3512,9 @@ class WhoopBleClient(
                         com.noop.core.CoreShadow.today()?.let { log("Core shadow analysis: $it") }
                     }
                 }
-                if (newData) runCatching {
-                    // #1816: set the motion sink so a fresh strap's first backfill flips the Today caption
-                    // from "No motion synced yet" to the phone-step-days countdown as soon as it lands.
-                    IntelligenceEngine.stepsHasMotionSink = { hasMotion ->
-                        profileStore.stepsHasBankedMotion = hasMotion
-                    }
-                    IntelligenceEngine.analyzeRecent(
-                        repo = repository,
-                        profile = profile,
-                        importedDeviceId = deviceId,
-                        // #1567: resolve the day's owner from the registry on THIS pass too. Until now the
-                        // post-backfill pass was the documented exception ("a null ownerSource ... skips
-                        // resolution entirely"), which was harmless while the parameter only chose a day's
-                        // owner — a single-WHOOP install resolves to importedDeviceId either way, byte for
-                        // byte. #938 then made the skin-temp raw->C SCALE read the same source, and that is
-                        // not byte-identical: with no owner source every day falls back to WHOOP5, so a
-                        // WHOOP 4.0's raw ADC (~772) is read as centidegrees (7.7 C), missing the 28-42 C
-                        // worn gate entirely. The sync pass would persist that, and the next UI pass would
-                        // silently correct it — so the stored value depended on which pass wrote last.
-                        ownerSource = (context.applicationContext as? NoopApplication)
-                            ?.deviceRegistry?.let { RegistryDayOwnerSource(it) },
-                        maxHROverride = profileStore.hrMaxOverride.takeIf { it > 0 }?.toDouble(),
-                        // Steps-estimate calibration: honor the user's manual override and persist the fit
-                        // after a backfill too, so the Settings/Steps screen reflects the latest data.
-                        manualStepCoefficient = profileStore.stepsManualOverride,
-                        persistStepsCalibration = { cal ->
-                            profileStore.stepsCalibrationCoefficient = cal.coefficient
-                            profileStore.stepsCalibrationSampleDays = cal.sampleDays
-                            profileStore.stepsCalibrationConfidence = cal.confidence
-                            profileStore.stepsCalibrationManual = cal.manual
-                        },
-                        // Persisted steps-calibration motion folds. The analytics layer is Context-free, so
-                        // the payload is read and written here; without it the sixty-day fold is re-paid in
-                        // full after every relaunch. A derived cache — a missing or unreadable payload just
-                        // re-folds (see StepsMotionCache).
-                        stepsMotionCacheGet = { NoopPrefs.stepsMotionCache(context) },
-                        stepsMotionCacheSet = { NoopPrefs.setStepsMotionCache(context, it) },
-                        // Manual "Recalibrate baseline" anchor (noop.hrvBaselineEpoch, whole seconds in a
-                        // Long). The analytics layer is Context-free, so read it here and thread it down so
-                        // the post-backfill scoring pass honours the recalibration too — not just the UI's
-                        // 15-min loop. 0 = no recalibration.
-                        baselineEpoch = NoopPrefs.of(context)
-                            .getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble(),
-                        recoveryEpoch = NoopPrefs.of(context)
-                            .getLong(Baselines.recoveryBaselineEpochKey, 0L).toDouble(),
-                        // #195/#141: nightly HRV over deep-sleep windows only when the user picked WHOOP-style.
-                        // Read here (the analytics layer is Context-free) and thread it down, exactly like
-                        // baselineEpoch above — otherwise this post-backfill pass would recompute + persist every
-                        // night's HRV over the WHOLE night, silently overwriting the deep-window value the UI
-                        // loop just wrote (the "deep sleep window changes nothing" bug).
-                        deepHrvWindow = UnitPrefs.hrvWindow(context) == HrvWindow.DEEP_SLEEP,
-                        // #691: route the engine's per-day diagnostics (incl. the new RHR floor-vs-mean
-                        // line) into THIS sync's strap log, so a "NOOP RHR reads lower than my sleeping-HR
-                        // app" report carries the proof — the floor (NOOP's WHOOP-style resting HR) beside
-                        // the night MEAN (the other app's number) — from the post-backfill scoring pass, not
-                        // only the UI's 15-min loop. log() PII-scrubs at the sink. Best-effort + logging only.
-                        diag = { s -> log(s) },
-                        // Experimental sleep staging (V2): stage this post-backfill pass with the same
-                        // engine the user chose in Settings, read off SharedPreferences here (the analytics
-                        // layer is Context-free). The stored preference is default TRUE
-                        // (getBoolean(KEY, true)), so this normally passes V2 — turning the Settings toggle
-                        // off is what falls back to V1. (V7 Pillar 3b)
-                        useExperimentalSleepV2 = PuffinExperiment.from(context).experimentalSleepV2,
-                        // Opt-in motion-aware wake refinement (#364 follow-up) — same Context-free threading.
-                        useMotionAwareWake = PuffinExperiment.from(context).motionAwareWake,
-                        // Sleep & Rest test mode (Test Centre E5): when the SLEEP domain is on, route this
-                        // post-backfill pass's per-day sleep gate trace into the .sleep-tagged strap log, so a
-                        // shared report carries the staging proof from THIS scoring pass too, not only the UI
-                        // 15-min loop. Zero-cost when off (the gate is one SharedPreferences bool read and the
-                        // sink stays null → analyzeDay's byte-identical untraced path). log() PII-scrubs.
-                        sleepTraceSink =
-                            if (testCentre.active(com.noop.testcentre.TestDomain.SLEEP))
-                                { s -> log(s, com.noop.testcentre.TestDomain.SLEEP) }
-                            else null,
-                        // Recovery (Charge) test mode (Test Centre Group G): when the RECOVERY domain is on,
-                        // route this post-backfill pass's per-night Charge term-breakdown into the
-                        // .recovery-tagged strap log too, not only the UI 15-min loop. Zero-cost when off
-                        // (the gate is one SharedPreferences bool read and the sink stays null → the Charge
-                        // score path is byte-identical). log() PII-scrubs.
-                        recoveryTraceSink =
-                            if (testCentre.active(com.noop.testcentre.TestDomain.RECOVERY))
-                                { s -> log(s, com.noop.testcentre.TestDomain.RECOVERY) }
-                            else null,
-                        // Steps test mode (Test Centre): when the STEPS domain is on, route this post-backfill
-                        // pass's per-day 5/MG raw-counter trace + WHOOP-4 calibration trace into the
-                        // .steps-tagged strap log too, not only the UI 15-min loop. Zero-cost when off (the
-                        // gate is one SharedPreferences bool read and the sink stays null, so the steps total
-                        // path is byte-identical). log() PII-scrubs.
-                        stepsTraceSink =
-                            if (testCentre.active(com.noop.testcentre.TestDomain.STEPS))
-                                { s -> log(s, com.noop.testcentre.TestDomain.STEPS) }
-                            else null,
-                        // #103: SpO₂ candidate @82 display toggle — when ON, the engine computes and
-                        // persists the nightly @82 mean as "spo2_candidate" in metricSeries.
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(context),
-                        effortMethod = NoopPrefs.effortMethod(context),
-                        dayCycleMode = NoopPrefs.dayCycleMode(context),
-                    )
-                }.onSuccess {
+                // The core's pass above does the scoring; the watermark, the stamp and the lines below still
+                // record this post-offload trigger.
+                if (newData) {
                     // Advance the shared watermark so the next 15-min tick sees no change and skips (#836).
                     NoopPrefs.setAnalyzeWatermark(context, analyzeFp)
                     // #1735: stamp the post-sync pass too, not just the idle one in AppViewModel. This is
@@ -3637,14 +3536,7 @@ class WhoopBleClient(
                         val present = if (merged.any { it.day == todayKey }) "present" else "MISSING"
                         log("Backfill: ${merged.size} day(s) banked; newest=$newest, dashboard-today=$todayKey ($present)")
                     }
-                }.onFailure {
-                    // The scoring pass now hops to Dispatchers.Default; shutdown() cancels it, which is
-                    // not a scoring failure — rethrow so the cancellation isn't swallowed/mis-logged. (#125)
-                    if (it is kotlin.coroutines.cancellation.CancellationException) throw it
-                    log("Backfill: post-sync scoring failed: ${it.message}")
                 }
-                // #1816: clear the motion sink after the post-backfill pass completes.
-                IntelligenceEngine.stepsHasMotionSink = null
                 // Keep the opt-in Health Connect writeback fresh in background-only operation too.
                 if (NoopPrefs.hcWriteback(context)) {
                     // #660: log the count AND any PII-safe failure categories (the writer also persists

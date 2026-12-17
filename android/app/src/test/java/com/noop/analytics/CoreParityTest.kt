@@ -12,7 +12,8 @@ import java.io.File
 
 /**
  * Fork (DX23876), Android without Room (`docs/fork/android/CORE-ONLY-PLAN.md`): the Kotlin copies Android's screens
- * still run, checked against the Swift code iOS runs. `CoreParityOracleTests.swift` writes generated inputs with the
+ * still run, checked against the Swift code iOS runs (answers only the core gives are listed in [retiredAnswers]).
+ * `CoreParityOracleTests.swift` writes generated inputs with the
  * Swift answers to `core_parity/`; this runs the Kotlin copy over the same inputs. Every oracle on disk needs a
  * runner here, so a new one cannot be skipped.
  */
@@ -91,17 +92,10 @@ class CoreParityTest {
                                                d("rmssd"), d("rnorm"), d("steps"))
             obj("norm" to VitalityEngine.rmssdNorm(i.getDouble("age")),
                 "consistency" to VitalityEngine.sleepConsistency(doubles(i.getJSONArray("nightly"))),
-                "contributions" to VitalityEngine.contributions(inputs).map { obj("key" to it.key, "label" to it.label, "lnHazard" to it.lnHazard) },
-                "result" to VitalityEngine.compute(inputs)?.let {
-                    obj("vitality" to it.vitality, "bodyAge" to it.bodyAge, "deltaYears" to it.deltaYears, "bandYears" to it.bandYears)
-                })
+                "contributions" to VitalityEngine.contributions(inputs).map { obj("key" to it.key, "label" to it.label, "lnHazard" to it.lnHazard) })
         },
         "FitnessAgeEngine" to { i ->
-            val age = i.getDouble("age"); val sex = i.getString("sex"); val rhr = i.getDouble("rhr")
-            val pa = FitnessAgeEngine.physicalActivityIndexFromStrain(i.getInt("days"), i.getDouble("strain"))
-            obj("bmi" to FitnessAgeEngine.bmi(i.getDouble("weight"), i.getDouble("height")), "pa" to pa,
-                "vo2" to FitnessAgeEngine.estimateVO2max(age, sex, i.getDouble("waist"), rhr, pa),
-                "fitnessAge" to FitnessAgeEngine.fitnessAge(age, sex, rhr, pa),
+            obj("bmi" to FitnessAgeEngine.bmi(i.getDouble("weight"), i.getDouble("height")),
                 "nightsUntilReady" to FitnessAgeEngine.nightsUntilReady(i.getInt("rhrDays")))
         },
         "HRZones" to { i ->
@@ -414,6 +408,16 @@ class CoreParityTest {
         )
     }
 
+    /**
+     * Answers in an oracle that no Kotlin copy gives any more: the Kotlin scoring left Android (decisions 2026-12-17)
+     * and only the core computes these, so there is nothing on this side to compare. Each name must still be in its
+     * oracle, so a renamed or dropped answer shows up here instead of staying listed.
+     */
+    private val retiredAnswers: Map<String, Set<String>> = mapOf(
+        "VitalityEngine" to setOf("result"),
+        "FitnessAgeEngine" to setOf("pa", "vo2", "fitnessAge"),
+    )
+
     /** Sends [i]'s batch through Android's transport and reports what the receiver would see, decompressed. */
     private fun pushTransport(i: JSONObject): Any? {
         val coreHeaders = i.getJSONObject("headers").let { h -> h.keys().asSequence().associateWith { h.getString(it) } }
@@ -473,7 +477,13 @@ class CoreParityTest {
                     failures += "$name case $k threw ${thrown.javaClass.simpleName}: ${thrown.message}"
                     continue
                 }
-                val diff = differ(c.opt("output"), result.getOrNull(), "")
+                val retired = retiredAnswers[name].orEmpty()
+                val expected = c.opt("output")
+                if (retired.isNotEmpty() && expected is JSONObject) {
+                    retired.filterNot { expected.has(it) }.forEach { failures += "$name case $k: retired answer $it is not in the oracle" }
+                    retired.forEach { expected.remove(it) }
+                }
+                val diff = differ(expected, result.getOrNull(), "")
                 if (diff != null) failures += "$name case $k: $diff"
             }
         }

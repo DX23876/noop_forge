@@ -20,12 +20,9 @@ import com.noop.analytics.AnalyticsEngine
 import com.noop.analytics.Baselines
 import com.noop.analytics.ChargeBaselines
 import com.noop.analytics.IllnessSignalEngine
-import com.noop.analytics.IntelligenceEngine
-import com.noop.analytics.IntelligencePersistence
 import com.noop.analytics.DayCycleIntelligenceIntegration
 import com.noop.analytics.CircadianEngine
 import com.noop.analytics.V5HealthSignals
-import com.noop.analytics.RegistryDayOwnerSource
 import com.noop.analytics.RestScorer
 import com.noop.analytics.RouteMath
 import com.noop.analytics.SleepMark
@@ -1393,32 +1390,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     NoopPrefs.setTsHealPending(appContext, false)
                 }
             }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
-            // One-shot shared Effort and sleep-wear repair: recompute strain from source across the FULL
-            // history and replay pre-fix sleep once. Either pending flag triggers one pass; both flags
-            // are set only after persistence returns. Cached-only days are preserved, changing Effort's
-            // old broad-window write behavior. Cancellation/failure retries next launch.
-            runCatching {
-                IntelligenceEngine.runEffortRescoreIfNeeded(
-                    repo = repository,
-                    profile = currentProfile(),
-                    importedDeviceId = deviceId,
-                    maxHROverride = profileStore.hrMaxOverride.takeIf { it > 0 }?.toDouble(),
-                    flagGet = {
-                        !IntelligencePersistence.historyRepairIsPending(
-                            effortDone = NoopPrefs.effortRescoreDone(appContext),
-                            sleepWearDone = NoopPrefs.sleepWearRescoreDone(appContext),
-                        )
-                    },
-                    flagSet = {
-                        NoopPrefs.setEffortRescoreDone(appContext)
-                        NoopPrefs.setSleepWearRescoreDone(appContext)
-                    },
-                    // #1567: this rewrites the FULL history once, so a missing owner source would bake the
-                    // WHOOP5 skin-temp scale into every day of it.
-                    ownerSource = RegistryDayOwnerSource(noopApp.deviceRegistry),
-                    preserveUnscoredHistory = true,
-                )
-            }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
             while (isActive) {
                 // #547 RE-POLLUTION: a sync since the last tick may have flagged a re-heal (its ingest gate
                 // dropped bad-clock records). Re-run the purge BEFORE this tick's rescore so the affected days
@@ -1451,125 +1422,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // read could straddle a concurrent write from a completing pass.
                 val analyzeHasNewData = analyzeFp != NoopPrefs.analyzeWatermark(appContext)
                 if (analyzeHasNewData) ble.externalLog("re-score: trigger=idle newData=yes")
-                if (analyzeHasNewData) runCatching {
-                    // #1816: set the motion sink before the pass so the Today tile can name the right
-                    // missing half (motion, not phone steps) when none has arrived yet. Cleared after.
-                    IntelligenceEngine.stepsHasMotionSink = { hasMotion ->
-                        profileStore.stepsHasBankedMotion = hasMotion
-                    }
-                    IntelligenceEngine.analyzeRecent(
-                        repo = repository,
-                        profile = currentProfile(),
-                        importedDeviceId = deviceId,
-                        maxHROverride = profileStore.hrMaxOverride
-                            .takeIf { it > 0 }?.toDouble(),
-                        // I2 read-through (Phase 1B-4): resolve the single owning device per day from the
-                        // registry. A single-WHOOP install resolves to [deviceId] for every day, so the
-                        // reads stay byte-identical; multi-source installs score each day from one source.
-                        ownerSource = RegistryDayOwnerSource(noopApp.deviceRegistry),
-                        // Steps-estimate calibration: feed the user's manual override in (null = auto-fit),
-                        // and mirror the fitted/manual model back into ProfileStore so the Settings/Steps
-                        // screen can show + adjust it. Mirrors the macOS engine writing into ProfileStore.
-                        manualStepCoefficient = profileStore.stepsManualOverride,
-                        persistStepsCalibration = { cal ->
-                            profileStore.stepsCalibrationCoefficient = cal.coefficient
-                            profileStore.stepsCalibrationSampleDays = cal.sampleDays
-                            profileStore.stepsCalibrationConfidence = cal.confidence
-                            profileStore.stepsCalibrationManual = cal.manual
-                        },
-                        // Persisted steps-calibration motion folds. The analytics layer is Context-free, so
-                        // the payload is read and written here; without it the sixty-day fold is re-paid in
-                        // full after every relaunch. A derived cache — a missing or unreadable payload just
-                        // re-folds (see StepsMotionCache).
-                        stepsMotionCacheGet = { NoopPrefs.stepsMotionCache(appContext) },
-                        stepsMotionCacheSet = { NoopPrefs.setStepsMotionCache(appContext, it) },
-                        // Manual "Recalibrate baseline" anchor (Settings → Charge advanced). The analytics
-                        // layer is Context-free, so read the epoch (whole seconds, written as a Long by the
-                        // button) here and thread it down — foldHistory drops every HRV night before it.
-                        baselineEpoch = NoopPrefs.of(appContext)
-                            .getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble(),
-                        recoveryEpoch = NoopPrefs.of(appContext)
-                            .getLong(Baselines.recoveryBaselineEpochKey, 0L).toDouble(),
-                        // Route the engine's per-day scoring diagnostic into the SAME shareable strap log
-                        // every other subsystem writes to (ble.externalLog PII-scrubs each line), so a bug
-                        // report ships proof of what was computed per day. Mirrors the macOS sink wired to
-                        // live.append(log:). (Sleep overhaul §2.5.)
-                        diag = { line -> ble.externalLog(line) },
-                        // Experimental sleep staging (V2) — read off SharedPreferences here (the analytics
-                        // layer is Context-free) and thread it into the sleep self-heal. The preference is
-                        // default TRUE, so this normally passes V2. (V7 3b)
-                        useExperimentalSleepV2 = PuffinExperiment.from(appContext).experimentalSleepV2,
-                        // Opt-in motion-aware wake refinement (#364 follow-up) — same Context-free threading.
-                        useMotionAwareWake = PuffinExperiment.from(appContext).motionAwareWake,
-                        // Sleep & Rest test mode (Test Centre E5): when the SLEEP domain is on, route the
-                        // per-day sleep gate trace into the SAME shareable strap log, tagged .sleep so it
-                        // lands under the profile in the export. Zero-cost when off: the gate is one
-                        // SharedPreferences bool read here and the sink stays null, so analyzeDay runs its
-                        // byte-identical untraced path. Mirrors the macOS sleepTraceActive wiring.
-                        sleepTraceSink =
-                            if (com.noop.testcentre.TestCentre.from(appContext)
-                                    .active(com.noop.testcentre.TestDomain.SLEEP))
-                                { line -> ble.externalLog(line, com.noop.testcentre.TestDomain.SLEEP) }
-                            else null,
-                        // Recovery (Charge) test mode (Test Centre Group G): when the RECOVERY domain is on,
-                        // route each night's Charge term-breakdown into the .recovery-tagged strap log so a
-                        // "Charge looks wrong" report shows which term moved it (and which was nil). Zero-cost
-                        // when off: one SharedPreferences bool read and the sink stays null, so the Charge
-                        // score path is byte-identical. Mirrors the macOS recoveryTraceActive wiring.
-                        recoveryTraceSink =
-                            if (com.noop.testcentre.TestCentre.from(appContext)
-                                    .active(com.noop.testcentre.TestDomain.RECOVERY))
-                                { line -> ble.externalLog(line, com.noop.testcentre.TestDomain.RECOVERY) }
-                            else null,
-                        // Steps test mode (Test Centre): when the STEPS domain is on, route the per-day 5/MG
-                        // raw-counter trace + the WHOOP-4 calibration trace into the .steps-tagged strap log so
-                        // a "steps look off" report shows the wrap-aware deltas and the calibration state.
-                        // Zero-cost when off: one SharedPreferences bool read and the sink stays null, so the
-                        // steps total path is byte-identical. Mirrors the macOS stepsTraceActive wiring.
-                        stepsTraceSink =
-                            if (com.noop.testcentre.TestCentre.from(appContext)
-                                    .active(com.noop.testcentre.TestDomain.STEPS))
-                                { line -> ble.externalLog(line, com.noop.testcentre.TestDomain.STEPS) }
-                            else null,
-                        // CAPTURE-B universal diagnostic (Test Centre, domain .universal): when ANY test
-                        // mode is on, stamp each scored day's `dayOwner …` line into the .universal-tagged
-                        // strap log so EVERY export self-diagnoses the read-vs-write identity + provenance.
-                        // active(UNIVERSAL) returns true whenever any non-universal mode is on, so the
-                        // universal line rides whatever domain the user enabled. Zero-cost when all off.
-                        universalSink =
-                            if (com.noop.testcentre.TestCentre.from(appContext)
-                                    .active(com.noop.testcentre.TestDomain.UNIVERSAL))
-                                { line -> ble.externalLog(line, com.noop.testcentre.TestDomain.UNIVERSAL) }
-                            else null,
-                        // Workouts & GPS test mode (#975/#2187): when the WORKOUTS domain is on, route each
-                        // analytics-only/backfill decision into the .workouts-tagged strap log. Zero-cost when
-                        // off: one SharedPreferences bool read and the sink stays null, so normal analytics are
-                        // byte-identical. Mirrors macOS.
-                        workoutsTraceSink =
-                            if (com.noop.testcentre.TestCentre.from(appContext)
-                                    .active(com.noop.testcentre.TestDomain.WORKOUTS))
-                                { line -> ble.externalLog(line, com.noop.testcentre.TestDomain.WORKOUTS) }
-                            else null,
-                        // HRV & Autonomic test mode (#141): when on, route the nightly per-window RMSSD (by
-                        // sleep stage) + the whole-night/deep-only/last-SWS summary to the .hrv-tagged strap
-                        // log, so an "HRV reads high vs WHOOP" report shows which stages lift the average.
-                        hrvTraceSink =
-                            if (com.noop.testcentre.TestCentre.from(appContext)
-                                    .active(com.noop.testcentre.TestDomain.HRV))
-                                { line -> ble.externalLog(line, com.noop.testcentre.TestDomain.HRV) }
-                            else null,
-                        // #141: nightly HRV over deep-sleep windows only when the user picked WHOOP-style.
-                        deepHrvWindow = UnitPrefs.hrvWindow(appContext) == HrvWindow.DEEP_SLEEP,
-                        // #103: SpO₂ candidate @82 display toggle — when ON, the engine computes and
-                        // persists the nightly @82 mean as "spo2_candidate" in metricSeries.
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
-                        effortMethod = NoopPrefs.effortMethod(appContext),
-                        dayCycleMode = NoopPrefs.dayCycleMode(appContext),
-                    )
-                    // analyzeRecent now hops to Dispatchers.Default; a scope cancellation surfaces as a
-                    // CancellationException that runCatching would otherwise swallow, breaking the loop's
-                    // own cancellation — rethrow it so onCleared() actually stops the loop. (#125)
-                }.onSuccess {
+                // The core scores the days in its own pass (CoreShadow); the watermark and the stamp below still
+                // record that this tick saw the raw inputs move.
+                if (analyzeHasNewData) {
                     NoopPrefs.setAnalyzeWatermark(appContext, analyzeFp)
                     // #1735: the watermark says WHAT was scored, never WHEN. "re-score: done" goes only to
                     // the live log, so hours later the rolling buffer has dropped it and an export cannot
@@ -1580,10 +1435,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             .putLong("score.lastPassAt", System.currentTimeMillis() / 1000).apply()
                     }
                 }
-                    .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
-                // #1816: clear the motion sink after the pass completes (success or failure) so a stale
-                // callback is never left behind. The next pass sets its own before calling analyzeRecent.
-                IntelligenceEngine.stepsHasMotionSink = null
                 // Opt-in writeback: push the freshly computed nights into Health Connect so other
                 // apps see them. Idempotent (clientRecordId per metric+day), so re-running every
                 // cycle just upserts. Never let an HC hiccup (perm revoked mid-flight, provider
@@ -2719,17 +2570,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * protocol, so the UI shows an indeterminate indicator + live.syncChunksThisSession, never a percent. */
     fun syncNow() = ble.syncNow()
 
-    /** Force an immediate Fitness Age recompute from stored history , the not-ready card's refresh button.
-     *  Light (no raw-HR rescoring), so it returns fast and works even when the strap is offline. Applies the
-     *  SAME gate as the recompute pass (IntelligenceEngine.fitnessAgeRows). Calls back on the main thread
-     *  with whether a value landed, so the card can re-read + confirm. */
+    /** The not-ready Fitness Age card's refresh button. The Kotlin recompute it ran is gone (decisions
+     *  2026-12-17) and the core writes Fitness Age in its own pass, so this reports false on the main thread,
+     *  as it did whenever the core was loaded. */
     fun refreshFitnessAgeNow(onResult: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            val wrote = runCatching {
-                IntelligenceEngine.recomputeFitnessAgeOnly(repository, currentProfile(), deviceId)
-            }.getOrDefault(false)
-            onResult(wrote)
-        }
+        viewModelScope.launch { onResult(false) }
     }
 
     // --- Smart alarm (persisted; arms the strap's firmware alarm). Port of macOS BehaviorStore +
