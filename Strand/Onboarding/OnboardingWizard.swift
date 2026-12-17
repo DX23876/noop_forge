@@ -288,6 +288,7 @@ public struct OnboardingWizard: View {
                 ForgeDesignPrefs.applyStoredProfile()
             }
             #endif
+            FirstWeekLine.markStart(todayKey: LogicalDay.key(Date()))
             onFinished()
         } else {
             advance()
@@ -323,7 +324,13 @@ public struct OnboardingWizard: View {
     private func advanceStep() {
         if step == .tiles { applyTiles() }
         let flow = Step.flow
-        guard step.index + 1 < flow.count else { ambience.finish(); onFinished(); return }
+        guard step.index + 1 < flow.count else {
+            ambience.finish()
+            // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
+            FirstWeekLine.markStart(todayKey: LogicalDay.key(Date()))
+            onFinished()
+            return
+        }
         withAnimation(StrandMotion.gentle) { step = flow[step.index + 1] }
     }
 
@@ -416,9 +423,87 @@ private struct WelcomeStep: View {
                 WelcomeSoundInvite()
                     .opacity(appear ? 1 : 0)
                 Spacer()
+                // A new phone with a backup from the old one starts from that backup instead of from nothing
+                // (package E).
+                WelcomeRestore()
+                    .opacity(appear ? 1 : 0)
             }
         }
         .onAppear { withAnimation(StrandMotion.hero) { appear = true } }
+    }
+}
+
+/// "Restore from a backup" on the first page (package E, decision 4 of 2026-12-17): a new phone picks the backup file
+/// from the old one, NOOP restores it and starts again, and setup is skipped because the backup brings the history
+/// and the settings. A new install has nothing to protect, so no safety copy is written first.
+private struct WelcomeRestore: View {
+    @State private var busy = false
+    @State private var restored = false
+    @State private var problem: String?
+    @State private var oversize: String?
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Button { run(allowOversize: false) } label: {
+                if busy {
+                    ProgressView()
+                } else {
+                    Label(String(localized: "Restore from a backup"), systemImage: "arrow.counterclockwise")
+                        .font(StrandFont.subhead)
+                }
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(StrandPalette.textSecondary)
+            .disabled(busy)
+            Text("Moving to a new device? Pick the backup file you made on the old one.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textTertiary)
+                .multilineTextAlignment(.center)
+        }
+        .alert(String(localized: "Backup restored"), isPresented: $restored) {
+            Button { finish(); AppRestart.now() } label: { AppRestart.buttonTitle }
+            Button("Later", role: .cancel) { finish() }
+        } message: {
+            AppRestart.explanation
+        }
+        .alert(String(localized: "Backup problem"), isPresented: Binding(
+            get: { problem != nil }, set: { if !$0 { problem = nil } }
+        )) {
+            Button("OK", role: .cancel) { problem = nil }
+        } message: { Text(problem ?? "") }
+        .alert(String(localized: "Backup problem"), isPresented: Binding(
+            get: { oversize != nil }, set: { if !$0 { oversize = nil } }
+        )) {
+            Button("Restore") { oversize = nil; run(allowOversize: true) }
+            Button("Cancel", role: .cancel) { oversize = nil }
+        } message: { Text(oversize ?? "") }
+    }
+
+    private func run(allowOversize: Bool) {
+        busy = true
+        Task {
+            let result = await DataBackup.runImport(allowOversize: allowOversize)
+            busy = false
+            switch result {
+            case .imported:
+                restored = true
+            case .cancelled:
+                break
+            case .failure(let message):
+                problem = message
+            case .restoreTooLarge(let name, let limit):
+                let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
+                oversize = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
+            case .exported, .exportedOversize:
+                break
+            }
+        }
+    }
+
+    /// The backup brought the history and the settings: setup is done, and What's New does not follow it.
+    private func finish() {
+        UserDefaults.standard.set(true, forKey: "noop.onboarded")
+        UserDefaults.standard.set(AppChangelog.currentVersion, forKey: "noop.lastSeenChangelogVersion")
     }
 }
 
@@ -1848,6 +1933,11 @@ private struct BackupStep: View {
                 InfoCard(icon: "externaldrive.fill.badge.icloud", role: "blue",
                          title: String(localized: "A folder you choose"),
                          message: String(localized: "iCloud Drive, a cloud folder or one on this phone. NOOP writes a backup there each day and keeps the last few."))
+                // Said once, plainly (package E): the app is the only place the data lives.
+                Text("Deleting NOOP deletes everything it holds. Without a backup, a lost phone or a removed app means your history is gone.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .multilineTextAlignment(.center)
                 Button { open = true } label: {
                     Label(String(localized: "Choose a backup folder"), systemImage: "folder.badge.plus")
                         .font(StrandFont.headline)

@@ -19,7 +19,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTraining*.kt", "android/app/src/main/java/com/noop/ui/forge/studio/*.kt"]
     },
     "today": {
-      "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "StrandiOS/Forge/StrapSyncWarningCard.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
+      "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "StrandiOS/Forge/StrapSyncWarningCard.swift", "StrandiOS/Forge/ForgeFirstSyncLine.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt", "android/app/src/main/java/com/noop/ui/forge/StrapSyncWarningCard.kt"]
     },
     "sleep": {
@@ -117,6 +117,14 @@
     "project-pages": {
       "ios": ["Strand/Screens/RoadmapView.swift", "Strand/Screens/RawDonationView.swift", "Strand/Screens/ProjectPages.swift", "Strand/Screens/ProjectReportViews.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRoadmap.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRawDonation.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeProject*.kt"]
+    },
+    "your-data": {
+      "ios": ["Strand/Screens/YourDataView.swift", "Strand/Screens/ExportEverythingView.swift", "Strand/Screens/DeleteEverythingView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYourData.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExportEverything.kt"]
+    },
+    "onboarding": {
+      "ios": ["Strand/Onboarding/OnboardingWizard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/OnboardingScreen.kt"]
     },
     "help": {
       "ios": ["StrandiOS/Forge/ForgeHelpView.swift"],

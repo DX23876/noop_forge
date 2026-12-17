@@ -320,8 +320,11 @@ enum DataBackup {
     /// to a side file, then copy the backup over the live database path (removing the `-wal`/`-shm`
     /// siblings). The store stays open, so the swapped-in file only takes effect after a relaunch —
     /// the caller informs the user.
+    /// `safetyCheckpoint`, when given, writes the safety copy of the current data after the file is picked and
+    /// before anything is replaced (`RestoreSafetyCopy`, package E); a copy that cannot be written stops the import.
     @MainActor
-    static func runImport(allowOversize: Bool = false) async -> BackupResult {
+    static func runImport(allowOversize: Bool = false,
+                          safetyCheckpoint: (() async -> Bool)? = nil) async -> BackupResult {
         let dbPath: String
         do { dbPath = try StorePaths.defaultDatabasePath() }
         catch { return .failure(String(localized: "Couldn't locate the NOOP database. \(error.localizedDescription)")) }
@@ -345,6 +348,11 @@ enum DataBackup {
         guard let pickedSource = await DocumentPicker.importFile(backupContentTypes()) else { return .cancelled }
         #endif
 
+        if let safetyCheckpoint,
+           case .failed(let why) = await RestoreSafetyCopy.write(checkpoint: safetyCheckpoint) {
+            return .failure(RestoreSafetyCopy.stoppedText(why))
+        }
+
         // Hand the chosen file to the same hardened restore core the folder (Backup & Sync) path uses,
         // so the unzip / magic-byte / GRDB-origin / sidecar-snapshot / rollback logic lives in one place.
         // The restore does heavy synchronous file work (unzip, copy the whole DB, scan sqlite_master,
@@ -365,11 +373,11 @@ enum DataBackup {
     /// validation, GRDB-origin rejection (a foreign-but-valid SQLite is refused), a timestamped
     /// sidecar snapshot of the current store, and rollback-on-failure so a failed restore leaves the
     /// live database untouched.
-    static func restore(from pickedSource: URL) -> BackupResult {
+    static func restore(from pickedSource: URL, allowOversize: Bool = false) -> BackupResult {
         let dbPath: String
         do { dbPath = try StorePaths.defaultDatabasePath() }
         catch { return .failure(String(localized: "Couldn't locate the NOOP database. \(error.localizedDescription)")) }
-        return restore(from: pickedSource, toDatabaseAt: dbPath)
+        return restore(from: pickedSource, toDatabaseAt: dbPath, allowOversize: allowOversize)
     }
 
     /// The hardened restore core (`BackupArchive.restore`), with the destination database path injected so it is
@@ -402,6 +410,8 @@ enum DataBackup {
             // #57 debug: record when a restore swapped the DB, so the export can correlate a restore with a
             // later write stall (a restore not followed by a relaunch is the #57 failure).
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "backup.lastRestoreAt")
+            // "Undo restore" is offered from the safety copy written just before (package E).
+            if LiveStoreReplacement.isLiveStore(dbPath) { RestoreSafetyCopy.restoreLanded() }
             return .imported(sidecar: sidecar)
         case .tooLarge(let name):
             return .restoreTooLarge(name: name, limit: maxBackupSQLiteBytes)

@@ -23,6 +23,9 @@ struct YourDataView: View {
                 recordsGroup
                 whereGroup
                 exitsGroup
+                // A sideloaded build near the end of its signing: back up before installing it again (package E).
+                ReinstallReminderLine()
+                keepGroup
                 notGroup
             }
         }
@@ -111,8 +114,8 @@ struct YourDataView: View {
         case .hevy: link(label) { DataSourcesView() }
         case .projectSharing: link(label) { SettingsPageDestination(page: .roadmap, belowDeclaringScreen: true) }
         case .updateCheck: link(label) { SettingsPageDestination(page: .about, belowDeclaringScreen: true) }
-        // The exports by hand sit on the page this one was opened from.
-        case .manualExport: label
+        // The readable export of everything; the backup file itself sits on the Backup page.
+        case .manualExport: link(label) { ExportEverythingView() }
         }
     }
 
@@ -170,6 +173,29 @@ struct YourDataView: View {
         case .expert: level = Text("Expert")
         }
         return Text("Only with your own key, and only what you allow. Privacy level: \(level).")
+    }
+
+    // MARK: - Take it with you, or start over
+
+    /// The two things a person may want to do with all of it at once: take it along as readable files, or
+    /// remove it from this device (package E, decision 4 of 2026-12-17).
+    private var keepGroup: some View {
+        SettingsListGroup(title: "All of it at once") {
+            NavigationLink(destination: ExportEverythingView()) {
+                SettingsLinkLabel(icon: SettingsIcon("doc.zipper"), title: Text("Export everything"),
+                                  info: Text("Every kind of record as a file you can open, in one ZIP."))
+            }
+            .buttonStyle(.plain)
+            #if os(iOS)
+            NavigationLink(destination: DeleteEverythingView()) {
+                SettingsLinkLabel(icon: SettingsIcon("trash"),
+                                  title: Text("Delete everything on \(Platform.deviceNounPhrase)")
+                                      .foregroundColor(StrandPalette.statusCritical),
+                                  info: Text("Strap data, logs, coach and settings. NOOP starts again with setup."))
+            }
+            .buttonStyle(.plain)
+            #endif
+        }
     }
 
     // MARK: - What NOOP does not do

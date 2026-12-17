@@ -56,14 +56,14 @@ enum CoreHelp {
 
     /// The first-week line for Today (`today.firstWeek`): the same days the Momentum feed reads, through
     /// `FirstWeekLine`.
-    static func firstWeek(reader: StoreReader, now: Date = Date()) async -> [String: String] {
+    static func firstWeek(reader: StoreReader, now: Date = Date(), loading: Int?? = nil) async -> [String: String] {
         let todayKey = LogicalDay.key(now)
         let from = StoreReader.localDayKey(now.addingTimeInterval(-30 * 86_400))
         let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
         let imported = await reader.unionDailyMetrics(from: from, to: to)
         let computed = await reader.unionComputedDailyMetrics(from: from, to: to)
         let days = StoreReader.mergeDaily(imported: imported, computed: computed)
-        let line = FirstWeekLine.line(days: days, todayKey: todayKey)
+        let line = FirstWeekLine.line(days: days, todayKey: todayKey, loading: loading)
         return ["line": line?.text ?? "", "dismissible": line?.dismissible == true ? "1" : ""]
     }
 

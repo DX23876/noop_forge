@@ -34,6 +34,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Restore
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -173,6 +174,8 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
         viewModel.promoteBackgroundConnectionIfActive()
         // The tour on Today starts as the onboarding ends (round 7), as on iOS.
         com.noop.core.CoreHelpTour.start()
+        // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
+        com.noop.core.CoreHelp.markFirstWeekStart()
         // Someone who chose no look gets Daylight, as on iOS.
         if (!context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
                 .contains(com.noop.ui.forge.ForgeColorProfile.KEY)) {
@@ -516,7 +519,94 @@ private fun WelcomeStep() {
                 Text((if (on) labels["soundIsOn"] else labels["withSound"]).orEmpty(), style = NoopType.subhead,
                      color = if (on) ember else Palette.textSecondary)
             }
+            // A new phone with a backup from the old one starts from that backup instead of from nothing (iOS
+            // `WelcomeRestore`, package E).
+            Spacer(Modifier.height(28.dp))
+            WelcomeRestore()
         }
+    }
+}
+
+/**
+ * "Restore from a backup" on the first page (package E): the backup file from the old phone is restored, setup is
+ * marked done because the backup brings the history and the settings, and NOOP starts again. A new install has
+ * nothing to protect, so no safety copy is written first.
+ */
+@Composable
+private fun WelcomeRestore() {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    var oversize by remember { mutableStateOf<android.net.Uri?>(null) }
+
+    fun run(uri: android.net.Uri, allowOversize: Boolean) {
+        busy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                com.noop.data.DataBackup.importFrom(context, uri, allowOversize = allowOversize, withSafetyCopy = false)
+            }
+            busy = false
+            when (r) {
+                is com.noop.data.DataBackup.ImportResult.NeedsRestart -> {
+                    context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE).edit()
+                        .putBoolean(NoopPrefs.KEY_ONBOARDED, true)
+                        .putString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, AppChangelog.CURRENT_VERSION)
+                        .commit()
+                    android.widget.Toast.makeText(context, uiString(R.string.fsw2_bk_restored),
+                                                  android.widget.Toast.LENGTH_LONG).show()
+                    com.noop.ui.forge.ForgeUi.restart(context)
+                }
+                is com.noop.data.DataBackup.ImportResult.TooLarge -> oversize = uri
+                is com.noop.data.DataBackup.ImportResult.Failed -> problem = r.message
+            }
+        }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) run(uri, allowOversize = false)
+    }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.clip(CircleShape)
+                .clickable(enabled = !busy, role = androidx.compose.ui.semantics.Role.Button) { pick.launch(arrayOf("*/*")) }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (busy) {
+                androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Filled.Restore, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
+            }
+            Text(uiString(R.string.e_onboarding_restore), style = NoopType.subhead, color = Palette.textSecondary)
+        }
+        Text(uiString(R.string.e_onboarding_restore_note), style = NoopType.footnote, color = Palette.textTertiary,
+             textAlign = TextAlign.Center)
+    }
+
+    problem?.let { message ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { problem = null },
+            text = { Text(message) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { problem = null }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) }
+            },
+        )
+    }
+    oversize?.let { uri ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { oversize = null },
+            text = { Text(uiString(R.string.forge_backup_too_large)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { oversize = null; run(uri, allowOversize = true) }) {
+                    Text(uiString(R.string.forge_backup_import_anyway))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { oversize = null }) { Text(uiString(R.string.forge_cancel)) }
+            },
+        )
     }
 }
 
@@ -1632,6 +1722,9 @@ private fun BackupStep() {
                verticalArrangement = Arrangement.spacedBy(18.dp)) {
             InfoCard(icon = Icons.Filled.Folder, role = "blue",
                      title = labels["backupCardTitle"].orEmpty(), message = labels["backupCardMessage"].orEmpty())
+            // Said once, plainly (package E, as on iOS): the app is the only place the data lives.
+            Text(uiString(R.string.e_onboarding_backup_warning), style = NoopType.footnote, color = Palette.textSecondary,
+                 textAlign = TextAlign.Center)
             androidx.compose.material3.OutlinedButton(onClick = { pickFolder.launch(null) }) {
                 Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Filled.Folder, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
