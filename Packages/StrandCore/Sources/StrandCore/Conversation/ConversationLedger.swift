@@ -131,8 +131,11 @@ public enum ConversationLedger {
     public static let windowDays = 60
 
     /// May `c` be said now?
-    public static func admit(_ c: Candidate, entries: [ConversationEntryRow], preferences p: Preferences,
+    public static func admit(_ c: Candidate, entries all: [ConversationEntryRow], preferences p: Preferences,
                              today: String, now: Int) -> Verdict {
+        // The wearer's ratings (`ConversationFeedback`) are kept in the same book but were never said: they take no
+        // moment, spend no budget and are no answer to a topic's run.
+        let entries = all.filter { $0.kind != ConversationFeedback.kind }
         // 1. Already said: it keeps its place, unless put away.
         if let said = entries.first(where: { $0.id == c.id }) {
             return said.dismissedAt == nil ? .speak : .silent(.putAway)

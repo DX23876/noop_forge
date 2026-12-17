@@ -95,6 +95,10 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// fact is the store's to own, so an edit made later never leaves a stale copy in the transcript.
     /// Empty for user turns, for replies that wrote nothing, and for transcripts predating this field.
     let memoryWrites: [UUID]
+    /// What this reply wrote into the wearer's data (a weigh-in, a journal answer, a coffee, a lab value) or held back
+    /// because of their feedback, each with its undo (`CoachWriteReceipt`). Empty for nearly every message and for
+    /// transcripts predating this field.
+    let receipts: [CoachWriteReceipt]
     /// The workout an unprompted note is about ("start|sport"), so a screen can show the two as one thing.
     let workoutId: String?
     /// Answers the coach offered with this note, written for it. Empty for nearly every message.
@@ -121,7 +125,8 @@ struct ChatMessage: Identifiable, Equatable, Codable {
 
     init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(),
          toolsUsed: [String] = [], localContextUsed: [LocalContextCategory] = [], origin: Origin = .reply,
-         memoryWrites: [UUID] = [], workoutId: String? = nil, replies: [String] = [], basis: String? = nil,
+         memoryWrites: [UUID] = [], receipts: [CoachWriteReceipt] = [], workoutId: String? = nil,
+         replies: [String] = [], basis: String? = nil,
          anchor: String? = nil, rating: Int? = nil, versions: [String] = [], photoFile: String? = nil,
          voiceFile: String? = nil, voiceOnDevice: Bool = false) {
         self.id = id
@@ -132,6 +137,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         self.localContextUsed = localContextUsed
         self.origin = origin
         self.memoryWrites = memoryWrites
+        self.receipts = receipts
         self.workoutId = workoutId
         self.replies = replies
         self.basis = basis
@@ -145,7 +151,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case id, role, text, date, toolsUsed, localContextUsed, origin, memoryWrites, workoutId, replies, basis, anchor
-        case rating, versions, photoFile, voiceFile, voiceOnDevice
+        case rating, versions, photoFile, voiceFile, voiceOnDevice, receipts
     }
 
     init(from decoder: Decoder) throws {
@@ -158,6 +164,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         localContextUsed = try c.decodeIfPresent([LocalContextCategory].self, forKey: .localContextUsed) ?? []
         origin = try c.decodeIfPresent(Origin.self, forKey: .origin) ?? .reply
         memoryWrites = try c.decodeIfPresent([UUID].self, forKey: .memoryWrites) ?? []
+        receipts = (try? c.decodeIfPresent([CoachWriteReceipt].self, forKey: .receipts)) ?? []
         workoutId = try c.decodeIfPresent(String.self, forKey: .workoutId)
         replies = try c.decodeIfPresent([String].self, forKey: .replies) ?? []
         basis = try c.decodeIfPresent(String.self, forKey: .basis)
@@ -172,10 +179,12 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// The one field-preserving copy every `replacing…` helper goes through, so a new field can never be
     /// dropped by a helper that forgot to list it.
     private func copy(text: String? = nil, toolsUsed: [String]? = nil, memoryWrites: [UUID]? = nil,
+                      receipts: [CoachWriteReceipt]? = nil,
                       rating: Int?? = nil, versions: [String]? = nil) -> ChatMessage {
         ChatMessage(id: id, role: role, text: text ?? self.text, date: date,
                     toolsUsed: toolsUsed ?? self.toolsUsed, localContextUsed: localContextUsed, origin: origin,
-                    memoryWrites: memoryWrites ?? self.memoryWrites, workoutId: workoutId, replies: replies,
+                    memoryWrites: memoryWrites ?? self.memoryWrites, receipts: receipts ?? self.receipts,
+                    workoutId: workoutId, replies: replies,
                     basis: basis, anchor: anchor, rating: rating ?? self.rating,
                     versions: versions ?? self.versions, photoFile: photoFile, voiceFile: voiceFile,
                     voiceOnDevice: voiceOnDevice)
@@ -207,9 +216,13 @@ struct ChatMessage: Identifiable, Equatable, Codable {
 
     /// The same message with the evidence chain attached — what a finished turn knows and a streaming
     /// placeholder could not.
-    func attaching(toolsUsed newTools: [String], memoryWrites newWrites: [UUID]) -> ChatMessage {
-        copy(toolsUsed: newTools, memoryWrites: newWrites)
+    func attaching(toolsUsed newTools: [String], memoryWrites newWrites: [UUID],
+                   receipts newReceipts: [CoachWriteReceipt] = []) -> ChatMessage {
+        copy(toolsUsed: newTools, memoryWrites: newWrites, receipts: receipts + newReceipts)
     }
+
+    /// The same message with its receipts replaced (one taken back).
+    func withReceipts(_ all: [CoachWriteReceipt]) -> ChatMessage { copy(receipts: all) }
 
     /// Pure: unique tool names from `toolsUsed`, in FIRST-call order — a tool called twice across rounds
     /// (e.g. re-checking readiness after a swap) only needs to be listed once in the evidence chain
@@ -1092,6 +1105,8 @@ final class AICoachEngine: ObservableObject {
         if let clause = (activeConversation?.verbosity ?? verbosity).promptClause { prompt += "\n\n" + clause }
         // A chat the wearer gave a topic stays on it unless they move it themselves.
         if let topic = activeConversation?.topic { prompt += "\n\n" + topic.promptClause }
+        // The wearer's "Not helpful" ratings (decision 6): fewer unasked suggestions on those topics.
+        if !feedbackClause.isEmpty { prompt += "\n\n" + feedbackClause }
         // The app guide (onboarding round 7): where things are, from the one help source, so an answer about the
         // app names real places and can end with the marker the chat turns into "Show me".
         prompt += "\n\n" + HelpCatalog.coachClause
@@ -2027,6 +2042,7 @@ final class AICoachEngine: ObservableObject {
         // A memory write belongs to the reply that made it. Anything left over from a turn that errored
         // out before its message was built must not be attributed to this one.
         memoryWrites = []
+        pendingReceipts = []
         sending = true
         // Only while this turn is the live one. A superseded turn running its own cleanup here is what
         // turned the spinner off under the question that had replaced it.
@@ -2035,6 +2051,8 @@ final class AICoachEngine: ObservableObject {
         // Before deciding whether tools are live: on OpenRouter that answer is per-model and we may not
         // know it yet. Silent no-op for every other provider, and after the first successful probe.
         await ensureOpenRouterCapabilities()
+        // The wearer's ratings as they stand now, for this turn's prompt (`systemPrompt`).
+        await refreshFeedbackClause()
 
         // Build the data context once and prepend it to the FIRST user turn we send. We send the
         // full running history so follow-ups stay coherent; the context only needs to ride the
@@ -2140,14 +2158,14 @@ final class AICoachEngine: ObservableObject {
                     if pendingCharts.isEmpty {
                         messages[idx] = messages[idx]
                             .replacingText(String(localized: "(no reply)"))
-                            .attaching(toolsUsed: reply.toolsUsed, memoryWrites: takeMemoryWrites())
+                            .attaching(toolsUsed: reply.toolsUsed, memoryWrites: takeMemoryWrites(), receipts: takeReceipts())
                     } else {
                         messages.remove(at: idx)
                     }
                 } else if let idx = messages.firstIndex(where: { $0.id == replyId }),
                           !reply.toolsUsed.isEmpty || !memoryWrites.isEmpty {
                     messages[idx] = messages[idx].attaching(toolsUsed: reply.toolsUsed,
-                                                            memoryWrites: takeMemoryWrites())
+                                                            memoryWrites: takeMemoryWrites(), receipts: takeReceipts())
                 }
                 flushPendingArtifacts(ifStillOn: requestConversationID)
             } catch let e as AICoachError {
@@ -2181,7 +2199,7 @@ final class AICoachEngine: ObservableObject {
             appendMessage(ChatMessage(role: .assistant,
                                       text: clean.isEmpty ? String(localized: "(no reply)") : clean,
                                       toolsUsed: reply.toolsUsed, localContextUsed: localContextUsed,
-                                      memoryWrites: takeMemoryWrites()))
+                                      memoryWrites: takeMemoryWrites(), receipts: takeReceipts()))
             flushPendingCharts()
             flushPendingCards()
         } catch let e as AICoachError {
@@ -2228,6 +2246,10 @@ final class AICoachEngine: ObservableObject {
     /// Fact ids written by the memory tools during the turn currently in flight, drained onto the reply
     /// that caused them (`takeMemoryWrites`). Not `private`: `runCoachTool` lives in CoachTools.swift.
     var memoryWrites: [UUID] = []
+    /// What the write tools stored during the turn in flight, drained onto the reply (`takeReceipts`).
+    var pendingReceipts: [CoachWriteReceipt] = []
+    /// The wearer's "Less of this", worded for the prompt (`refreshFeedbackClause`); empty without any.
+    var feedbackClause: String = ""
     /// What the tools returned during the turn in flight: the only numbers a timeline note may repeat
     /// (`ForgeNoteFigures`). Reset with `memoryWrites` at the start of each unprompted turn.
     var noteSources: [String] = []
@@ -2422,7 +2444,9 @@ final class AICoachEngine: ObservableObject {
     func logCaffeineTool(mg: Double?, minutesAgo: Int) -> String {
         let mins = max(0, min(minutesAgo, 24 * 60))
         let at = Date().addingTimeInterval(-Double(mins) * 60)
-        CaffeineLogStore.shared.log(at: at, mg: mg)
+        let id = UUID()
+        CaffeineLogStore.shared.log(at: at, mg: mg, id: id)
+        pendingReceipts.append(CoachWriteReceipt(kind: .caffeine, at: at, value: mg, ref: id.uuidString))
         let time = DateFormatter.localizedString(from: at, dateStyle: .none, timeStyle: .short)
         let amount = mg.map { "\(Int($0.rounded())) mg" } ?? "an unspecified amount of"
         return "Logged \(amount) caffeine at \(time). It appears in the app's Caffeine card, where the user can correct or remove it."
@@ -2434,13 +2458,31 @@ final class AICoachEngine: ObservableObject {
         let name = behavior.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return "No behaviour name given — nothing was logged." }
         let day = Self.normalizedDay(rawDay)
+        // The day's own entries before and after the write, so its receipt can take back exactly this write.
+        let store = await repo.storeHandle()
+        var before: [JournalEvent] = []
+        if let store { before = await JournalBook.ownEvents(store: store, day: day) }
+        let at = WeightSeries.date(forDay: day) ?? Date()
         if let value, value.isFinite {
             await repo.saveJournalNumeric(day: day, question: name, value: value)
+            await noteJournalReceipt(store: store, day: day, before: before, at: at, name: name, value: value, yes: true)
             return "Logged \(name) = \(value) for \(day) in the user's journal."
         }
         let yes = answeredYes ?? true
         await repo.saveJournalAnswer(day: day, question: name, answeredYes: yes)
+        await noteJournalReceipt(store: store, day: day, before: before, at: at, name: name, value: nil, yes: yes)
         return "Logged \(name): \(yes ? "yes" : "no") for \(day) in the user's journal."
+    }
+
+    /// The receipt of a journal write: only when the write changed the day, so a receipt never promises an undo
+    /// of nothing.
+    private func noteJournalReceipt(store: WhoopStore?, day: String, before: [JournalEvent], at: Date, name: String,
+                                    value: Double?, yes: Bool) async {
+        guard let store else { return }
+        let change = JournalBook.change(before: before, after: await JournalBook.ownEvents(store: store, day: day))
+        guard !change.isEmpty else { return }
+        pendingReceipts.append(CoachWriteReceipt(kind: .journal, at: at, day: day, value: value, name: name, yes: yes,
+                                                 ref: change.added.first ?? "", journal: change))
     }
 
     /// `log_lab_marker`: upsert one Lab Book row through the shared store (the same path the Lab Book
@@ -2476,6 +2518,8 @@ final class AICoachEngine: ObservableObject {
         do {
             _ = try await store.upsertLabMarkers([row])
             await repo.refresh()
+            pendingReceipts.append(CoachWriteReceipt(kind: .lab, at: Date(timeIntervalSince1970: TimeInterval(epoch)),
+                                                     day: day, value: value, name: name, unit: row.unit, ref: row.id))
             let unitPart = row.unit.isEmpty ? "" : " \(row.unit)"
             return "Logged \(name): \(value)\(unitPart) for \(day) in the user's Lab Book."
         } catch {
@@ -2567,7 +2611,7 @@ final class AICoachEngine: ObservableObject {
     }
 
     /// `log_weight`: persist a dated weigh-in through the same canonical path as the Weight screen.
-    func logWeightTool(kg: Double?, day rawDay: String?) async -> String {
+    func logWeightTool(kg: Double?, day rawDay: String?, confirmed: Bool = false) async -> String {
         guard let kg, kg.isFinite else {
             return "Need a numeric body weight in kilograms — nothing was logged."
         }
@@ -2576,11 +2620,14 @@ final class AICoachEngine: ObservableObject {
                 + "(\(Int(GoalMeasure.weightTrend.minVal))–\(Int(GoalMeasure.weightTrend.maxVal)) kg) "
                 + "— nothing was logged. If they gave pounds, convert first."
         }
+        // Far from the recent trend: asked back first, since a misheard digit moves the trend and every goal.
+        if !confirmed, let question = await weightAskBack(kg: kg) { return question }
         let day = Self.normalizedDay(rawDay)
         let at = WeightSeries.date(forDay: day) ?? Date()
-        guard await repo.logWeight(kg: kg, at: at) != nil else {
+        guard let row = await repo.logWeight(kg: kg, at: at) else {
             return "Couldn't save that weigh-in to the local store."
         }
+        pendingReceipts.append(CoachWriteReceipt(kind: .weight, at: at, day: day, value: kg, ref: row.id))
         return "Logged \(String(format: "%.1f", kg)) kg for \(day). It now counts toward the weight "
             + "trend and any weight goal."
     }
@@ -3305,6 +3352,7 @@ final class AICoachEngine: ObservableObject {
         if await unconfirmedWakeNeedingReview() != nil { return spoken }
         clearError()
         memoryWrites = []
+        pendingReceipts = []
         noteSources = []
         sending = true
         defer { sending = false }
@@ -3350,7 +3398,7 @@ final class AICoachEngine: ObservableObject {
                 }
                 let message = ChatMessage(role: .assistant, text: String(localized: "Today's brief") + "\n\n" + note.text,
                                           toolsUsed: reply.toolsUsed, origin: .brief,
-                                          memoryWrites: takeMemoryWrites(), replies: note.replies,
+                                          memoryWrites: takeMemoryWrites(), receipts: takeReceipts(), replies: note.replies,
                                           basis: shortNote ? ForgeNoteBasis.current : nil)
                 appendMessage(message)
                 // The note explains the advice the app decided; Today shows it under that advice for as long as the
@@ -3462,6 +3510,7 @@ final class AICoachEngine: ObservableObject {
         guard let key = resolvedKey else { return }
         clearError()
         memoryWrites = []
+        pendingReceipts = []
         sending = true
         defer { sending = false }
 
@@ -3485,7 +3534,7 @@ final class AICoachEngine: ObservableObject {
             if !clean.isEmpty {
                 appendMessage(ChatMessage(role: .assistant, text: "Check-in\n\n" + clean,
                                           toolsUsed: reply.toolsUsed, origin: .checkIn,
-                                          memoryWrites: takeMemoryWrites()))
+                                          memoryWrites: takeMemoryWrites(), receipts: takeReceipts()))
                 UserDefaults.standard.set(LogicalDay.key(Date()), forKey: Self.lastCheckInDayKey)
             }
         } catch let e as AICoachError {
@@ -3750,6 +3799,7 @@ final class AICoachEngine: ObservableObject {
         guard let key = resolvedKey else { return spoke }
         clearError()
         memoryWrites = []
+        pendingReceipts = []
         noteSources = []
         sending = true
         defer { sending = false }
@@ -3797,7 +3847,7 @@ final class AICoachEngine: ObservableObject {
                     appendMessage(ChatMessage(role: .assistant, text: prefix.isEmpty ? note.text : prefix + "\n\n" + note.text,
                                               toolsUsed: reply.toolsUsed,
                                               localContextUsed: relevant.isEmpty ? [] : [.keywordMemory], origin: origin,
-                                              memoryWrites: takeMemoryWrites(), workoutId: workoutId,
+                                              memoryWrites: takeMemoryWrites(), receipts: takeReceipts(), workoutId: workoutId,
                                               replies: note.replies, basis: timelineNote ? ForgeNoteBasis.current : nil))
                     UserDefaults.standard.set(stampValue ?? LogicalDay.key(Date()), forKey: stampKey)
                     spoke = true
@@ -3925,6 +3975,7 @@ final class AICoachEngine: ObservableObject {
         guard context.isAllowed(by: toolConsent) else { return }
         clearError()
         memoryWrites = []
+        pendingReceipts = []
         sending = true
         defer { sending = false }
 

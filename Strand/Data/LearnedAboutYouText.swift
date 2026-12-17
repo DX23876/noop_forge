@@ -48,9 +48,12 @@ enum LearnedAboutYouText {
         for item in await LearnedAboutYou.read(reader: reader, now: now, dismissedDetectedSpans: dismissedDetectedSpans) {
             lines[item.source, default: []].append(line(item, name: name))
         }
-        lines[.plan] = await planLines(store: store, now: now).filter { marks[$0.id] == nil }
+        // A plan line is read with the evidence after its mark (`CoachRecommendationAdaptation.cuts`), so it is never
+        // filtered by the mark: new feedback after "Not true" shows the rule again, as the coach then follows it again.
+        lines[.plan] = await planLines(store: store, now: now)
         lines[.memory] = memoryLines(now: now).filter { marks[$0.id] == nil }
-        let order: [LearnedAboutYou.Source] = [.plan, .activity, .sleep, .workouts, .patterns, .suggestions, .memory]
+        let order: [LearnedAboutYou.Source] = [.effects, .plan, .feedback, .activity, .sleep, .workouts, .patterns,
+                                               .suggestions, .memory]
         return Words(sections: order.compactMap { source in
             guard let rows = lines[source], !rows.isEmpty else { return nil }
             return Section(source: source.rawValue, title: title(source), lines: rows)
@@ -86,6 +89,8 @@ enum LearnedAboutYouText {
         case .patterns: return String(localized: "Patterns you answered")
         case .suggestions: return String(localized: "Suggestions")
         case .memory: return String(localized: "What you told the coach")
+        case .feedback: return String(localized: "What you said about the coach")
+        case .effects: return String(localized: "What your answers changed")
         }
     }
 
@@ -97,6 +102,9 @@ enum LearnedAboutYouText {
         switch item.fact {
         case .feltSleep(let f):
             text = feltText(f)
+            if f.poorMinutes != nil, f.restedMinutes != nil {
+                note = String(localized: "From \(f.poorNights) poor and \(f.restedNights) rested nights.")
+            }
         case .workoutFeel(let easy, let right, let hard):
             text = String(localized: "You said how \(easy + right + hard) workouts felt: \(easy) easy, \(right) about right, \(hard) hard.")
         case .activityConfirmed(let count, let hints):
@@ -110,13 +118,44 @@ enum LearnedAboutYouText {
             text = reaction == .knew
                 ? String(localized: "You knew this already: \(sentence)")
                 : String(localized: "This was new to you: \(sentence)")
+            note = String(localized: "From \(p.pairs) days.")
         case .suggestionDeclined(let e, let until):
             text = String(localized: "You said this does not suit you, so it is not suggested again before \(HiddenPatternsText.dayText(until)): \(PatternSuggestionsText.proposal(e, name: name))")
             note = e.reason.map { String(localized: "Your reason: \($0)") }
         case .suggestionKept(let e):
             text = String(localized: "You kept this as a habit after trying it: \(PatternSuggestionsText.proposal(e, name: name))")
+        case .lessOfThis(let less):
+            text = String(localized: "Less of this: \(CoachFeedbackText.topicName(less.topic))")
+            note = less.notHelpful == 1
+                ? String(localized: "From 1 \"Not helpful\". The coach keeps such suggestions rarer and shorter.")
+                : String(localized: "From \(less.notHelpful) \"Not helpful\". The coach keeps such suggestions rarer and shorter.")
+        case .letterMisfit(let misfit):
+            let day = HiddenPatternsText.dayText(misfit.day)
+            text = String(localized: "\(CoachFeedbackText.letterName(misfit.topic)) of \(day) did not fit how it was for you.")
+            note = String(localized: "The coach reads your nights and days with more care in its letters.")
+        case .answerEffect(let effect):
+            text = effectText(effect)
         }
         return Line(id: item.id, source: item.source.rawValue, text: text, note: note, actions: item.actions.map(\.rawValue))
+    }
+
+    /// What yesterday's answer changed, for the learned page.
+    static func effectText(_ e: AnswerEffects.Effect) -> String {
+        switch e.place {
+        case .trainingLoad:
+            return String(localized: "Yesterday you rated a session \(e.answer) of 10. Your training load now counts that rating.")
+        case .sleepComparison:
+            return String(localized: "Yesterday you said how you slept. That answer now counts when your felt nights are compared with the measured ones.")
+        }
+    }
+
+    /// The short line a place where the answer acted can show the next day ("with your rating from yesterday"). For
+    /// Today, Training and Sleep to adopt beside the figure the answer fed; one resolver (`AnswerEffects.effect(at:)`).
+    static func effectNote(_ place: AnswerEffects.Place) -> String {
+        switch place {
+        case .trainingLoad: return String(localized: "With your rating from yesterday")
+        case .sleepComparison: return String(localized: "With your answer from yesterday")
+        }
     }
 
     /// The felt nights against the measured ones: a description of the wearer's own nights, never a cause.
@@ -143,6 +182,8 @@ enum LearnedAboutYouText {
         let rows = (try? await store.plannedDays(source: .coach)) ?? []
         let history = rows.compactMap(PlanProposal.init(plannedDay:))
         guard !history.isEmpty else { return [] }
+        let prefs = (try? await store.conversationPreferences()) ?? [:]
+        let marks = LearnedAboutYou.marks(prefs), times = LearnedAboutYou.markTimes(prefs)
         let calendar = Calendar.current
         var weekday = now, weekend = now
         while calendar.isDateInWeekend(weekday) { weekday = calendar.date(byAdding: .day, value: 1, to: weekday) ?? weekday.addingTimeInterval(86_400) }
@@ -158,30 +199,37 @@ enum LearnedAboutYouText {
 
         var out: [Line] = []
         for sport in sports {
+            let cuts = CoachRecommendationAdaptation.cuts(sport: sport.name, marks: marks, times: times)
             func advice(_ intent: PlanProposal.Intent, _ day: String) -> CoachRecommendationAdaptation.Advice {
                 CoachRecommendationAdaptation.advice(sport: sport.name, intent: intent, day: day, proposedTime: nil,
-                                                     history: history, now: now)
+                                                     history: history, now: now, cuts: cuts)
             }
             // The cool-down blocks every intent on every day, so an easy weekday session isolates it.
             let easy = advice(.easy, weekdayKey)
             if easy.blockReason != nil {
                 out.append(planLine("coolDown", sport.key,
-                                    String(localized: "You recently turned down or skipped \(sport.name), or felt worse after it, so the coach waits a few days before suggesting it again.")))
+                                    String(localized: "You recently turned down or skipped \(sport.name), or felt worse after it, so the coach waits a few days before suggesting it again."),
+                                    count: easy.evidenceCount))
                 continue
             }
             // Effect ratings only hold back moderate and hard sessions.
-            if advice(.moderate, weekdayKey).blockReason != nil {
+            let moderate = advice(.moderate, weekdayKey)
+            if moderate.blockReason != nil {
                 out.append(planLine("feltWorse", sport.key,
-                                    String(localized: "Most of your recent ratings said you felt worse after \(sport.name), so the coach asks you before planning a harder one.")))
+                                    String(localized: "Most of your recent ratings said you felt worse after \(sport.name), so the coach asks you before planning a harder one."),
+                                    count: moderate.evidenceCount))
             }
             // Weekend non-adherence only holds back weekend days.
-            if advice(.easy, weekendKey).blockReason != nil {
+            let weekend = advice(.easy, weekendKey)
+            if weekend.blockReason != nil {
                 out.append(planLine("weekend", sport.key,
-                                    String(localized: "\(sport.name) on a weekend often did not happen, so the coach asks about timing before planning it for a weekend.")))
+                                    String(localized: "\(sport.name) on a weekend often did not happen, so the coach asks about timing before planning it for a weekend."),
+                                    count: weekend.evidenceCount))
             }
             if let time = easy.preferredTime {
                 out.append(planLine("time", sport.key,
-                                    String(localized: "\(sport.name) went well for you at about \(AppClock.hourMinute(time)), so a suggestion without a time takes that time.")))
+                                    String(localized: "\(sport.name) went well for you at about \(AppClock.hourMinute(time)), so a suggestion without a time takes that time."),
+                                    count: easy.evidenceCount))
             }
         }
         return out
@@ -194,9 +242,11 @@ enum LearnedAboutYouText {
     /// The id of a plan line, which `CoachRecommendationAdaptation`'s caller reads to honour a mark: `plan.<rule>.<sport>`.
     static func planId(_ rule: String, _ sportKey: String) -> String { "plan.\(rule).\(sportKey)" }
 
-    private static func planLine(_ rule: String, _ sportKey: String, _ text: String) -> Line {
-        Line(id: planId(rule, sportKey), source: LearnedAboutYou.Source.plan.rawValue, text: text, note: nil,
-             actions: LearnedAboutYou.Action.allCases.map(\.rawValue))
+    private static func planLine(_ rule: String, _ sportKey: String, _ text: String, count: Int?) -> Line {
+        Line(id: planId(rule, sportKey), source: LearnedAboutYou.Source.plan.rawValue, text: text,
+             note: count.map { $0 == 1 ? String(localized: "From 1 of your decisions.")
+                                       : String(localized: "From \($0) of your decisions.") },
+             actions: LearnedAboutYou.Action.corrections.map(\.rawValue))
     }
 
     // MARK: - Coach memory
@@ -214,7 +264,7 @@ enum LearnedAboutYouText {
                      text: fact.text,
                      note: fact.source == .user ? String(localized: "You told the coach this.")
                          : String(localized: "The coach noted this from a conversation."),
-                     actions: LearnedAboutYou.Action.allCases.map(\.rawValue))
+                     actions: LearnedAboutYou.Action.corrections.map(\.rawValue))
             }
     }
 }
