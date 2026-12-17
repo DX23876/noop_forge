@@ -146,6 +146,28 @@ Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
 
+## Checkpoint 2026-12-17 morning (tester report and owner's list, local only, not pushed)
+
+Branch `feature/forge-polish`, 44 commits over `origin/main` (which carries 3 roadmap-feed bot commits on top,
+so a rebase comes before any push). `Tools/local-tests.sh` passed on 46a971b62 (stamped tree e42756c7f): every
+package, the macOS and iOS apps under Xcode 27.2 (not the pinned Xcode), and Android. The Tools tests pass
+after the screen-map fix (762), the i18n audit and the doc comment lint pass.
+
+- A tile and the page it opens state one figure (Discord report: VO2max 46.0 against 52.8, SpO2 93 against
+  95 % on Android). VO2max pages read the measured line on both platforms; Android's vital pages read the core
+  series their tiles read; fitness age and vitality on Android read `CoreTile.history`; the iPhone's HRV,
+  resting HR, breathing and SpO2 pages read the tiles' source precedence (`BodyVitalSigns.precedencePoints`).
+  Not checked on the tester's data.
+- #129: Charge in the weekly report as daily bars with last week as a mark, both platforms.
+- Removed: the journal head on both platforms, six unreachable Android files with their tests, the dormant
+  Lift Log's iPhone screens, controller and Live Activity. `LiftSessionEngine` and `LiftSessionPersistence`
+  stay (shared into the core) and are now unused: the owner decides whether they go.
+- #87: the schema notes say @79 carries the optical saturation bits and @86 does not; a reply to magnetarQ is
+  drafted in the backlog, not posted.
+- Open: the iPhone time-asleep tile takes last night from `ForgeRecentSleep`, its page the daily series; the
+  two can differ for the newest night.
+- A Debug build of 7d80ec913's tree plus the #87 notes is on the owner's iPhone (06:41).
+
 ## Checkpoint 2026-12-17 night (night shift, second round, local only, not pushed)
 
 Three more commits on top of `1efc45e6f`: `3b9236875` removes the Android files no code or test reaches
