@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ internal fun ForgeJournalPage(
     title: String,
     onBack: () -> Unit,
     onWhatWorks: () -> Unit,
+    onExperiments: (() -> Unit)? = null,
     showNotifications: Boolean = false,
 ) {
     val journal = rememberJournalBookState()
@@ -96,6 +98,14 @@ internal fun ForgeJournalPage(
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
             JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) { WhatWentTogether(journal) }
             SettingsShortcutTarget(scroll, showNotifications) { JournalNotificationsCard() }
+            // The old journal page's experiments, effects and activity costs, now part of this one.
+            onExperiments?.let { open ->
+                JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = open)) {
+                    HealthLinkRow(Icons.Rounded.Science, Forge.colors.textSecondary,
+                                  stringResource(R.string.f_journal_experiments), stringResource(R.string.f_journal_experiments_sub),
+                                  open)
+                }
+            }
         }
     }
 }

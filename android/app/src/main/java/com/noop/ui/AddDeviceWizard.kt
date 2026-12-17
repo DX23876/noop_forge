@@ -735,7 +735,10 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
         }
 
         // EXPERIMENTAL tier - clearly labelled, opt-in, best-effort. Each is honest about what it can
-        // actually read; none fabricates data.
+        // actually read; none fabricates data. Offered only while the Lab switch is on (decision 13).
+        val labContext = androidx.compose.ui.platform.LocalContext.current
+        val experimentalOn = androidx.compose.runtime.remember { NoopPrefs.labExperimentalDevices(labContext) }
+        if (experimentalOn) {
         Overline("Experimental", modifier = Modifier.padding(top = 8.dp))
         ExperimentalTierNote()
         TypeRow(Icons.Filled.Circle, DeviceType.Oura.title, "Take over your ring locally. Beta. This replaces the Oura app.") {
@@ -749,6 +752,7 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
         }
         TypeRow(Icons.Filled.Watch, DeviceType.Garmin.title, "Uses the watch's Broadcast Heart Rate. We'll show you how.") {
             onPick(DeviceType.Garmin)
+        }
         }
 
         WhoopFirstNote()

@@ -32,6 +32,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.GridView
@@ -231,6 +233,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     LaunchedEffect(editingWidgets) { if (editingWidgets) markTour("editTiles") }
     LaunchedEffect(updatesOpen) { if (updatesOpen) markTour("bell") }
     LaunchedEffect(logOpen, startWorkout) { if (logOpen || startWorkout) markTour("logEntry") }
+    // The plus of another tab's header (navigation round 2026-12-17) moves here and opens the Log sheet.
+    LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) { ForgeLogRequest.pending = false; logOpen = true } }
     LaunchedEffect(helpTarget) {
         val target = helpTarget ?: return@LaunchedEffect
         ForgeHelpRequest.target = null
@@ -649,6 +653,14 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         // Every drawn section in the saved order (`TodayLayoutDefaults`); a hidden one keeps its stored place.
         sections.forEach { drawSection(it) }
         }
+        // "All in Today" at the foot of the page (navigation round 2026-12-17, as iOS).
+        if (ForgeDesign.preview && shown == today) ForgeAllInFooter(stringResource(R.string.f_all_in_today), listOf(
+            AllInGroup(stringResource(R.string.f_group_day), listOf(
+                MoreDest.Momentum.allIn { more.push(MoreRoute.Dest(it)) },
+                AllInEntry(stringResource(R.string.f_messages), Icons.Rounded.Notifications) { updatesOpen = true },
+                AllInEntry(stringResource(R.string.f_arrange_today), Icons.Rounded.Tune) {
+                    arranging = DashboardStylePrefs.style(context)
+                }))))
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,

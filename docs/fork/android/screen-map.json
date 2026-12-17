@@ -72,7 +72,7 @@
     },
     "navigation": {
       "ios": ["StrandiOS/Forge/ForgeNavigation.swift", "StrandiOS/Forge/ForgeSearchView.swift", "StrandiOS/Forge/ForgeHealthEveryday.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt"]
     },
     "you": {
       "ios": ["StrandiOS/Forge/ForgeYouView.swift"],
