@@ -2123,10 +2123,8 @@ struct ForgeTodayView: View {
         next.effortDay = todayKey
         // Keeps today's ring while the live figure is worked out below: a reload never blanks it to a dash.
         if snapshot.effortDay == todayKey { next.effortStored = snapshot.effortStored }
-        let calibrating: Bool = { if case .calibrating = next.charge { return true } else { return false } }()
-        let chargeRow = TodayView.lastScoredRecoveryDay(days: allDays, selectedDayKey: todayKey, isToday: true,
-                                                        todayScored: displayDay?.recovery != nil,
-                                                        isCalibrating: calibrating) ?? displayDay
+        // The night the ring shows: the carried one when the snapshot carried, else today's own row.
+        let chargeRow = rings.carriedRow(in: allDays) ?? displayDay
         next.drivers = ChargeBreakdownFormat.compute(row: chargeRow, baselines: repo.chargeBaselines(forDay: chargeRow?.day),
                                                      restScore: next.rest)?.drivers ?? []
         // Each driver's night on the usual range, through the Charge page's own function.

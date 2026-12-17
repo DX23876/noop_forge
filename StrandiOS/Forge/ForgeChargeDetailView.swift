@@ -4,6 +4,7 @@ import Charts
 import StrandDesign
 import StrandAnalytics
 import WhoopStore
+import StrandCore
 
 /// Routes that only exist in the redesign. Registered on the redesign's tab stacks next to `TabRoute`.
 enum ForgeRoute: Hashable {
@@ -89,9 +90,10 @@ struct ForgeChargeDetailView: View {
     /// The row the ring shows: today's own, else the carried last-scored night.
     private var row: DailyMetric? {
         let calibrating: Bool = { if case .calibrating = display { return true } else { return false } }()
-        return TodayView.lastScoredRecoveryDay(days: repo.days, selectedDayKey: todayKey, isToday: true,
-                                               todayScored: displayDay?.recovery != nil,
-                                               isCalibrating: calibrating) ?? displayDay
+        // Never a night from before a recalibration, as the ring's own carry (`TodaySnapshot.recalibrationFloor`).
+        return CarriedRecovery.lastScored(days: repo.days, selectedDayKey: todayKey, isToday: true,
+                                          todayScored: displayDay?.recovery != nil, isCalibrating: calibrating,
+                                          notBefore: TodaySnapshot.storedRecalibrationFloor()) ?? displayDay
     }
 
     /// The night's figure for a driver, read from a day row, by the driver's label.

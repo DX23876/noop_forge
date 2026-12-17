@@ -256,9 +256,9 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     struct Scores {
         let snapshot: WatchScoreSnapshot
-        /// The day the scores describe (`Repository.widgetAnchor`).
+        /// The night Charge describes: the carried one, else today's own row (Today's "What shaped it" row).
         let anchor: DailyMetric?
-        /// Rest for the anchor day, as the snapshot carries it.
+        /// Today's Rest, as the snapshot carries it.
         let restScore: Double?
         /// Rest by day, for the trend strip.
         let restByDay: [String: Double]
@@ -271,58 +271,42 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     /// Build the scores off the app state. Pure read; no side effects.
     static func buildScores(from model: AppModel, now: Date) async -> Scores {
-        // #911: anchor the way Today does, through the SHARED `Repository.widgetAnchor` the Home/Lock
-        // widget and the iOS Live Activity also use, so the wrist, the widget, the Live Activity and
-        // Today always describe the same day. The helper folds in the #304 pre-04:00 carve-out and the
-        // #547 future-day guard. When today isn't scored yet it carries over the last STRICTLY-PRIOR
-        // scored day for the recovery side.
+        // The three rings are Today's own (`TodaySnapshot`), the block the Today page and the home screen widget
+        // read, so the wrist cannot show another Charge, Rest or Effort than the phone: a carried Charge only by
+        // Today's rule (never from before a recalibration), the calibrating state where Today says Calibrating,
+        // Today's Rest and Today's Effort with its live figure. `anchor` is the night Charge describes, the row
+        // Today's own "What shaped it" rows read (the carried night, else today's), for the drivers and resting HR.
         let days = model.repo.days
-        let day = Repository.widgetAnchor(days: days, now: now)
-
-        // Rest (sleep_performance) for that same anchor day, merged imported + on-device exactly like
-        // the Today Rest tile and the widget. The tail fallback is ONLY valid when the anchor day IS the
-        // local today and fresh (#977); otherwise nil and restCalibrating flags it honestly. Mirrors
-        // TodayView.freshRestScore.
-        var restScore: Double?
+        let rings = await TodaySnapshot.read(repo: model.repo, now: now)
+        let day = rings.carriedRow(in: days) ?? rings.todayRow
+        let restScore = rings.rest
+        // Rest by day for the trend strip, merged imported and on-device as Today's series.
         var restByDay: [String: Double] = [:]
-        if let day {
-            let restSeries = await model.repo.exploreSeries(key: "sleep_performance", source: model.deviceId)
+        if !days.isEmpty {
+            let restSeries = await model.repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource)
             restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            // Today's own figure comes from the block Today's ring reads (`TodaySnapshot`), so wrist and ring agree;
-            // a carried day keeps its own.
-            if day.day == Repository.logicalDayKey(now) || day.day == Repository.localDayKey(now) {
-                restScore = await TodaySnapshot.read(repo: model.repo, now: now).rest
-            } else {
-                restScore = restByDay[day.day]
-            }
         }
 
-        // The honesty rule: "no number for the anchor day" is calibrating only when there is some day
-        // data to calibrate FROM. With no day at all the flags stay false and the watch shows its neutral
-        // "open NOOP on your iPhone" state instead.
-        let hasAnyDay = day != nil
-        let charge = day?.recovery
-        // Live only for today's own row: a carried day keeps that day's figure, because `scoreDay` names it.
-        let effort: Double?
-        if let day, day.day == Repository.logicalDayKey(now) {
-            effort = await LiveEffort.shown(repo: model.repo, profile: model.profile, row: day, now: now)
-        } else {
-            effort = day?.strain
-        }
+        // The honesty rule: "no number" is calibrating only when there is some day data to calibrate FROM. With no
+        // day at all the flags stay false and the watch shows its neutral "open NOOP on your iPhone" state instead.
+        let hasAnyDay = rings.metricRow != nil
+        let charge = rings.charge.pct
+        let chargeCalibrating: Bool = { if case .calibrating = rings.charge { return true } else { return false } }()
+        let effort = rings.effort(live: await LiveEffort.today(repo: model.repo, profile: model.profile, now: now))
         let rest = restScore
 
         let snap = WatchScoreSnapshot(
             charge: charge,
-            chargeCalibrating: hasAnyDay && charge == nil,
+            chargeCalibrating: chargeCalibrating,
             effort: effort,
             effortCalibrating: hasAnyDay && effort == nil,
             rest: rest,
             restCalibrating: hasAnyDay && rest == nil,
             hr: model.bpm ?? model.live.heartRate,
-            sleepSummary: sleepSummary(for: day),
+            sleepSummary: sleepSummary(for: rings.metricRow),
             asOf: now,
-            // The day the scores are ABOUT, so the watch can label recency honestly ("Yesterday").
-            scoreDay: day?.day,
+            // The day the rings are ABOUT, the day Today shows them for, so the watch labels recency by it.
+            scoreDay: hasAnyDay ? (rings.todayRow?.day ?? rings.logicalKey) : nil,
             goals: Self.watchGoals(),
             effortShown: effort.flatMap { stored in
                 UnitPrefs.currentEffortScale() == .whoop

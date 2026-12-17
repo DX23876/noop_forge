@@ -29,9 +29,8 @@ extension WidgetSnapshot {
     ///
     /// `async` because the Rest score (#446) may come from a computed metric series, not a `DailyMetric`
     /// column, so it needs an `exploreSeries` read. The sole caller already runs inside a `Task`, so it
-    /// just gains an `await`. Charge / HRV / Resting HR read off the recovery row; Rest / Effort read off
-    /// TODAY's row. They can legitimately describe different nights while today is still unscored — that
-    /// is the honest split Today itself makes, not two readouts of one fact.
+    /// just gains an `await`. Charge, Rest and Effort are Today's rings (`TodaySnapshot`); HRV and resting HR
+    /// read off the recovery row, the night Charge describes.
     ///
     /// #911: rows are resolved the way Today resolves them (current LOGICAL local day, `Date()` read here
     /// so the day rolls live as the extension republishes), NOT "the most recent day with any recovery
@@ -42,14 +41,11 @@ extension WidgetSnapshot {
     static func publish(from model: AppModel) async {
         await refreshWidgetPresence()
         let now = Date()
-        // The rings from the block Today builds them from (`TodaySnapshot`), one clock and one read of the days.
-        // Charge alone may carry the freshest STRICTLY-PRIOR scored day while today is unscored; Rest
-        // (Schlaf) and Effort (Belastung) are TODAY's accumulation and must come from today's own row.
-        // Both rows are the core's `TodaySnapshot.resolveRows` (`Repository.widgetRows`), the twin of Android's
-        // `widgetRows` used by both its widget producers, so the two platforms cannot disagree. (#911)
+        // The rings from the block Today builds them from (`TodaySnapshot`), one clock and one read of the days:
+        // Charge, Rest and Effort are Today's three rings, so the widget cannot show other figures than the app.
+        // HRV and resting heart rate describe the snapshot's recovery row, the night Charge is about (#911).
         let rings = await TodaySnapshot.read(repo: model.repo, now: now)
         let recoveryRow = rings.recoveryRow
-        let metricRow = rings.metricRow
         // Today's own Rest, so the widget's ring says what Today's says: a corrected or imported night
         // wins over the stored series, which only moves with the daily pass.
         let restScore = rings.rest
@@ -60,8 +56,10 @@ extension WidgetSnapshot {
         let effortScale = UnitPrefs.resolveEffortScale(
             UserDefaults.standard.string(forKey: UnitPrefs.effortScaleKey) ?? ""
         )
-        // The ring's own figure: the stored row only moves with the daily pass, so it lagged Today by hours.
-        let strain = await LiveEffort.shown(repo: model.repo, profile: model.profile, row: metricRow, now: now)
+        // Today's Effort ring itself: the live score floored at today's stored row, through the snapshot's one rule.
+        // The publish runs in the app's process, so the live figure is at hand here as it is on Today. Reading it
+        // over `metricRow` instead gave no live figure before 04:00 once the calendar day had a banked night.
+        let strain = rings.effort(live: await LiveEffort.today(repo: model.repo, profile: model.profile, now: now))
         let effortDisplay: String? = strain.map { stored in
             if effortScale == .whoop {
                 return String(format: "%.1f", UnitFormatter.effortValue(stored, scale: .whoop))
@@ -106,7 +104,9 @@ extension WidgetSnapshot {
         // already went to the trouble of removing one such decode from the live path.
         let storedStress: WidgetSnapshot? = stress == nil ? load() : nil
         let snap = WidgetSnapshot(
-            recovery: recoveryRow?.recovery.map { Int($0.rounded()) },
+            // Today's Charge ring: a carried night only by Today's own rule, never one from before a
+            // recalibration, and an empty ring while the baseline is calibrating, as the widget shows no data.
+            recovery: rings.charge.pct.map { Int($0.rounded()) },
             bpm: model.bpm ?? model.live.heartRate,
             batteryPct: activeBatteryPct(from: model),
             bonded: model.live.bonded,

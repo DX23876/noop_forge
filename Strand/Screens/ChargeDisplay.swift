@@ -121,9 +121,11 @@ enum ChargeDisplay: Equatable {
         // The composition is the core's (`TodaySnapshot.resolveCharge`): the SAME `RecoveryScorer` calibration
         // count `TodayView.computeCalibration` and Liquid's load() read, then the carried row anchored on
         // today's OWN banked key (#304), so neither the selection bound nor the caption's recency anchor can
-        // echo the still-forming row or drift past it. Only the caption is added here.
+        // echo the still-forming row or drift past it, and never from before a recalibration (the snapshot's
+        // floor). Only the caption is added here.
         ChargeDisplay(TodaySnapshot.resolveCharge(days: days, displayDay: displayDay,
-                                                  selectedDayKey: selectedDayKey, isToday: isToday))
+                                                  selectedDayKey: selectedDayKey, isToday: isToday,
+                                                  carryFloor: TodaySnapshot.storedRecalibrationFloor()))
     }
 
     /// The core's Charge state with the carried night's caption, anchored on the day the core carried against.
