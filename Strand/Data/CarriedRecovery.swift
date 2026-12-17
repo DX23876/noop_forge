@@ -26,9 +26,10 @@ enum CarriedRecovery {
     static let freshnessDays = TodayCarry.freshnessDays
 
     static func lastScored(days: [DailyMetric], selectedDayKey: String,
-                           isToday: Bool, todayScored: Bool, isCalibrating: Bool) -> DailyMetric? {
+                           isToday: Bool, todayScored: Bool, isCalibrating: Bool,
+                           notBefore: String? = nil) -> DailyMetric? {
         TodayCarry.lastScored(days: days, selectedDayKey: selectedDayKey, isToday: isToday,
-                              todayScored: todayScored, isCalibrating: isCalibrating)
+                              todayScored: todayScored, isCalibrating: isCalibrating, notBefore: notBefore)
     }
 
     /// True when the carried scored day is older than the freshness cap (#779). An unparseable key reads as fresh.

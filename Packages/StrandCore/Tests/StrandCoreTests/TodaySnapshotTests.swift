@@ -161,4 +161,104 @@ final class TodaySnapshotTests: XCTestCase {
         XCTAssertNil(snap.storedEffort)
         XCTAssertEqual(snap.effort(live: 7), 7)
     }
+
+    // MARK: - Recalibration floor (Android #94, now both platforms)
+
+    func testTheFloorIsTheFirstNightAfterTheLaterEpoch() {
+        XCTAssertNil(TodaySnapshot.recalibrationFloor(hrvEpoch: 0, recoveryEpoch: 0))
+        // 2026-12-06 14:00 UTC: the next UTC day.
+        XCTAssertEqual(TodaySnapshot.recalibrationFloor(hrvEpoch: 0, recoveryEpoch: 1_796_565_600), "2026-12-07")
+        // 2026-12-06 00:00 UTC: its own day.
+        XCTAssertEqual(TodaySnapshot.recalibrationFloor(hrvEpoch: 1_796_515_200, recoveryEpoch: 0), "2026-12-06")
+        XCTAssertEqual(TodaySnapshot.recalibrationFloor(hrvEpoch: 1_796_515_200, recoveryEpoch: 1_796_565_600),
+                       "2026-12-07")
+    }
+
+    /// Seven scored nights with HRV, so the HRV baseline is past its seed, and an unscored today.
+    private func carryDays() -> (days: [DailyMetric], today: DailyMetric) {
+        var days = (10...16).map { row("2026-06-\($0)", hrv: 60, recovery: 50 + Double($0)) }
+        let today = row("2026-06-17", sleep: 400, hrv: 58)
+        days.append(today)
+        return (days, today)
+    }
+
+    func testAChargeScoredBeforeARecalibrationIsNeverCarried() {
+        let (days, today) = carryDays()
+        // Recalibrated 2026-06-16 12:00 UTC: the first night that counts is 06-17, which is today's own.
+        let floor = TodaySnapshot.recalibrationFloor(hrvEpoch: 0, recoveryEpoch: 1_781_611_200)
+        XCTAssertEqual(floor, "2026-06-17")
+        XCTAssertEqual(TodaySnapshot.resolveCharge(days: days, displayDay: today, selectedDayKey: "2026-06-17",
+                                                   isToday: true, hrvEpoch: 0, carryFloor: floor), .noData)
+        // Recalibrated 2026-06-15 12:00 UTC: 06-16 still counts and is carried.
+        let earlier = TodaySnapshot.recalibrationFloor(hrvEpoch: 0, recoveryEpoch: 1_781_524_800)
+        XCTAssertEqual(TodaySnapshot.resolveCharge(days: days, displayDay: today, selectedDayKey: "2026-06-17",
+                                                   isToday: true, hrvEpoch: 0, carryFloor: earlier),
+                       .carried(pct: 66, day: "2026-06-16", anchorDay: "2026-06-17"))
+    }
+
+    func testTheSnapshotAppliesTheFloorFromItsEpochs() {
+        let (days, _) = carryDays()
+        let snap = TodaySnapshot(days: days, logicalKey: "2026-06-17", localKey: "2026-06-17", importedRest: nil,
+                                 restTraits: .empty, restSeries: [], hrvEpoch: 0, recoveryEpoch: 1_781_611_200)
+        XCTAssertEqual(snap.charge, .noData)
+        let open = TodaySnapshot(days: days, logicalKey: "2026-06-17", localKey: "2026-06-17", importedRest: nil,
+                                 restTraits: .empty, restSeries: [], hrvEpoch: 0, recoveryEpoch: 0)
+        XCTAssertEqual(open.charge.pct, 66)
+    }
+
+    func testTheCarriedRowIsTheNightTheRingShows() {
+        let (days, _) = carryDays()
+        let snap = TodaySnapshot(days: days, logicalKey: "2026-06-17", localKey: "2026-06-17", importedRest: nil,
+                                 restTraits: .empty, restSeries: [], hrvEpoch: 0, recoveryEpoch: 0)
+        XCTAssertEqual(snap.carriedRow(in: days)?.day, "2026-06-16")
+        let scored = TodaySnapshot(days: [row("2026-06-17", recovery: 70)], logicalKey: "2026-06-17",
+                                   localKey: "2026-06-17", importedRest: nil, restTraits: .empty, restSeries: [],
+                                   hrvEpoch: 0, recoveryEpoch: 0)
+        XCTAssertNil(scored.carriedRow(in: days), "a scored day carries no row")
+    }
+
+    func testACarriedChargeSaysWhetherItsNightIsStale() {
+        XCTAssertEqual(TodaySnapshot.Charge.carried(pct: 60, day: "2026-06-17", anchorDay: "2026-06-19").carriedIsStale,
+                       false)
+        XCTAssertEqual(TodaySnapshot.Charge.carried(pct: 60, day: "2026-06-16", anchorDay: "2026-06-19").carriedIsStale,
+                       true)
+        XCTAssertNil(TodaySnapshot.Charge.scored(pct: 60).carriedIsStale)
+    }
+
+    // MARK: - A navigated past day (Android's Today pages back through days)
+
+    func testAPastDayShowsOnlyItsOwnFigures() {
+        let days = [row("2026-06-16", recovery: 50, strain: 9), row("2026-06-17", sleep: 420, efficiency: 0.9, strain: 4)]
+        let snap = TodaySnapshot(days: days, logicalKey: "2026-06-19", localKey: "2026-06-19", importedRest: nil,
+                                 restTraits: .empty, restSeries: [(day: "2026-06-18", value: 90)],
+                                 dayKey: "2026-06-17")
+        XCTAssertFalse(snap.isToday)
+        XCTAssertEqual(snap.dayKey, "2026-06-17")
+        XCTAssertEqual(snap.todayRow?.day, "2026-06-17")
+        XCTAssertEqual(snap.charge, .noData, "a past day never carries nor calibrates")
+        XCTAssertEqual(snap.rest, TodaySnapshot.restValue(day: "2026-06-17", days: days, importedPct: nil,
+                                                          restTraits: .empty))
+        XCTAssertEqual(snap.storedEffort, 4, "a past day's Effort is its stored row")
+        XCTAssertEqual(snap.effort(live: nil), 4)
+    }
+
+    func testAPastDayWithoutARowReadsOnlyItsOwnSeriesPoint() {
+        let series = [(day: "2026-06-15", value: 70.0), (day: "2026-06-18", value: 90.0)]
+        let own = TodaySnapshot(days: [], logicalKey: "2026-06-19", localKey: "2026-06-19", importedRest: nil,
+                                restTraits: .empty, restSeries: series, dayKey: "2026-06-15")
+        XCTAssertEqual(own.rest, 70)
+        let none = TodaySnapshot(days: [], logicalKey: "2026-06-19", localKey: "2026-06-19", importedRest: nil,
+                                 restTraits: .empty, restSeries: series, dayKey: "2026-06-16")
+        XCTAssertNil(none.rest)
+        XCTAssertNil(none.todayRow)
+        XCTAssertNil(none.recoveryRow)
+    }
+
+    func testTodaysKeyAsDayKeyIsToday() {
+        let days = [row("2026-06-19", recovery: 70, strain: 5)]
+        let snap = TodaySnapshot(days: days, logicalKey: "2026-06-19", localKey: "2026-06-19", importedRest: nil,
+                                 restTraits: .empty, restSeries: [], dayKey: "2026-06-19")
+        XCTAssertTrue(snap.isToday)
+        XCTAssertEqual(snap.charge, .scored(pct: 70))
+    }
 }
