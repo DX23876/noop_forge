@@ -835456,63 +835456,183 @@
     "%lld times you said a detected stretch was everyday movement or housework. Those were not saved as workouts." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld times you said a detected stretch was everyday movement or housework. Those were not saved as workouts."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld time you said a detected stretch was everyday movement or housework. It was not saved as a workout."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times you said a detected stretch was everyday movement or housework. Those were not saved as workouts."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Mal hast du gesagt, ein erkannter Abschnitt war Alltagsbewegung oder Hausarbeit. Diese wurden nicht als Training gespeichert."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mal hast du gesagt, ein erkannter Abschnitt war Alltagsbewegung oder Hausarbeit. Er wurde nicht als Training gespeichert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mal hast du gesagt, ein erkannter Abschnitt war Alltagsbewegung oder Hausarbeit. Diese wurden nicht als Training gespeichert."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld veces dijiste que un tramo detectado era movimiento cotidiano o tareas de casa. No se guardaron como entrenamientos."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld veces dijiste que un tramo detectado era movimiento cotidiano o tareas de casa. No se guardaron como entrenamientos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld veces dijiste que un tramo detectado era movimiento cotidiano o tareas de casa. No se guardaron como entrenamientos."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fois, tu as dit qu'un passage détecté était du mouvement du quotidien ou du ménage. Ils n'ont pas été enregistrés comme séances."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fois, tu as dit qu'un passage détecté était du mouvement du quotidien ou du ménage. Ils n'ont pas été enregistrés comme séances."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fois, tu as dit qu'un passage détecté était du mouvement du quotidien ou du ménage. Ils n'ont pas été enregistrés comme séances."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld vezes disseste que um troço detetado era movimento do dia a dia ou tarefas de casa. Não foram guardados como treinos."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vezes disseste que um troço detetado era movimento do dia a dia ou tarefas de casa. Não foram guardados como treinos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vezes disseste que um troço detetado era movimento do dia a dia ou tarefas de casa. Não foram guardados como treinos."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld razy wykryty fragment był według ciebie zwykłym ruchem lub pracami domowymi. Nie zapisano ich jako treningów."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld razy wykryty fragment był według ciebie zwykłym ruchem lub pracami domowymi. Nie zapisano ich jako treningów."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld razy wykryty fragment był według ciebie zwykłym ruchem lub pracami domowymi. Nie zapisano ich jako treningów."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld volte hai detto che un tratto rilevato era movimento quotidiano o faccende di casa. Non sono stati salvati come allenamenti."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld volte hai detto che un tratto rilevato era movimento quotidiano o faccende di casa. Non sono stati salvati come allenamenti."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld volte hai detto che un tratto rilevato era movimento quotidiano o faccende di casa. Non sono stati salvati come allenamenti."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld раз найденный отрезок, по твоим словам, был обычным движением или домашними делами. Их не сохранили как тренировки."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld раз найденный отрезок, по твоим словам, был обычным движением или домашними делами. Их не сохранили как тренировки."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld раз найденный отрезок, по твоим словам, был обычным движением или домашними делами. Их не сохранили как тренировки."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有%lld次你说检测到的一段只是日常活动或家务。这些没有被保存为训练。"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "有%lld次你说检测到的一段只是日常活动或家务。这些没有被保存为训练。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "有%lld次你说检测到的一段只是日常活动或家务。这些没有被保存为训练。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有%lld次你說偵測到的一段只是日常活動或家事。這些沒有被儲存為訓練。"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "有%lld次你說偵測到的一段只是日常活動或家事。這些沒有被儲存為訓練。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "有%lld次你說偵測到的一段只是日常活動或家事。這些沒有被儲存為訓練。"
+                }
+              }
+            }
           }
         }
       }
@@ -836032,63 +836152,183 @@
     "Caught up: %lld nights saved." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caught up: %lld nights saved."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Caught up: %lld night saved."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Caught up: %lld nights saved."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufgeholt: %lld Nächte gespeichert."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgeholt: %lld Nacht gesichert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aufgeholt: %lld Nächte gespeichert."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al día: %lld noches guardadas."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Al día: %lld noches guardadas."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Al día: %lld noches guardadas."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattrapé : %lld nuits enregistrées."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rattrapé : %lld nuits enregistrées."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rattrapé : %lld nuits enregistrées."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recuperado: %lld noites guardadas."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recuperado: %lld noites guardadas."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recuperado: %lld noites guardadas."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nadrobione. Zapisanych nocy: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nadrobione. Zapisanych nocy: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nadrobione. Zapisanych nocy: %lld."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recuperato: %lld notti salvate."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recuperato: %lld notti salvate."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recuperato: %lld notti salvate."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Наверстано. Сохранено ночей: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Наверстано. Сохранено ночей: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Наверстано. Сохранено ночей: %lld."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已补上：保存了%lld个夜晚。"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已补上：保存了%lld个夜晚。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已补上：保存了%lld个夜晚。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已補上：儲存了%lld個夜晚。"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已補上：儲存了%lld個夜晚。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已補上：儲存了%lld個夜晚。"
+                }
+              }
+            }
           }
         }
       }
@@ -839488,63 +839728,183 @@
     "Welcome back. %lld nights arrived while you were away." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcome back. %lld nights arrived while you were away."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Welcome back. %lld night arrived while you were away."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Welcome back. %lld nights arrived while you were away."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Willkommen zurück. %lld Nächte sind angekommen, während du weg warst."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Willkommen zurück. %lld Nacht ist angekommen, während du weg warst."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Willkommen zurück. %lld Nächte sind angekommen, während du weg warst."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué bueno verte de nuevo. Llegaron %lld noches mientras no estabas."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Qué bueno verte de nuevo. Llegaron %lld noches mientras no estabas."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Qué bueno verte de nuevo. Llegaron %lld noches mientras no estabas."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Content de te revoir. %lld nuits sont arrivées pendant ton absence."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Content de te revoir. %lld nuits sont arrivées pendant ton absence."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Content de te revoir. %lld nuits sont arrivées pendant ton absence."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bom ter-te de volta. Chegaram %lld noites enquanto estiveste fora."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bom ter-te de volta. Chegaram %lld noites enquanto estiveste fora."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bom ter-te de volta. Chegaram %lld noites enquanto estiveste fora."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miło cię znów widzieć. Nocy, które dotarły podczas twojej nieobecności: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Miło cię znów widzieć. Nocy, które dotarły podczas twojej nieobecności: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Miło cię znów widzieć. Nocy, które dotarły podczas twojej nieobecności: %lld."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Che bello rivederti. Sono arrivate %lld notti mentre eri via."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Che bello rivederti. Sono arrivate %lld notti mentre eri via."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Che bello rivederti. Sono arrivate %lld notti mentre eri via."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С возвращением. Пока тебя не было, пришло ночей: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "С возвращением. Пока тебя не было, пришло ночей: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "С возвращением. Пока тебя не было, пришло ночей: %lld."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "欢迎回来。你不在时到了%lld个夜晚。"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "欢迎回来。你不在时到了%lld个夜晚。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "欢迎回来。你不在时到了%lld个夜晚。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歡迎回來。你不在時到了%lld個夜晚。"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "歡迎回來。你不在時到了%lld個夜晚。"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "歡迎回來。你不在時到了%lld個夜晚。"
+                }
+              }
+            }
           }
         }
       }
