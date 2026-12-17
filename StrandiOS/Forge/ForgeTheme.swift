@@ -24,13 +24,18 @@ enum ForgeColor {
     static let card = NoopVisualStyle.surface
     static let raised = NoopVisualStyle.inset
     static let text = dyn(0x000000, 0xFFFFFF)
-    static let secondary = dyn(0x3C3C43, 0xEBEBF5, light: 0.62, dark: 0.62)
+    /// Secondary and tertiary text carry the alphas of the shared `ForgeHex` tokens (secondary D8/B8, tertiary
+    /// C4/94), which `ChromeContrastTests` holds to 4.5:1 on every profile's canvas, card and inset, and which
+    /// Android's `ForgeText` already draws. The iPhone had Apple's label alphas (0.62 and 0.42): tertiary read about
+    /// 2.1:1 on the ember inset and 2.8:1 on the colorful canvas, under the 4.5:1 body text needs (review
+    /// 2026-12-17). `Tools/test_forge_text_contrast.py` checks these four numbers against the profiles.
+    static let secondary = dyn(0x3C3C43, 0xEBEBF5, light: 0.85, dark: 0.72)
     /// Secondary text on a see-through surface: the picture behind it takes contrast the plain tone cannot spare.
     static let secondaryOnPicture = dyn(0x000000, 0xFFFFFF, light: 0.72, dark: 0.78)
     /// Text over a photo that is dark in both appearances (the Food score's still life).
     static let onDarkPhoto = Color.white
     static let onDarkPhotoSecondary = Color.white.opacity(0.78)
-    static let tertiary = dyn(0x3C3C43, 0xEBEBF5, light: 0.42, dark: 0.42)
+    static let tertiary = dyn(0x3C3C43, 0xEBEBF5, light: 0.77, dark: 0.58)
     /// The guided session's stage: black in both appearances, so the step and the pulse read from a distance.
     static let guidedStage = Color.black
     static let fill = dyn(0x767680, 0x767680, light: 0.13, dark: 0.26)
