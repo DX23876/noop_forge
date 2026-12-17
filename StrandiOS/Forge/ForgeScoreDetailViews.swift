@@ -6,6 +6,25 @@ import StrandAnalytics
 import StrandCore
 import WhoopStore
 
+/// The one colour each score is drawn in (Forge round 2026-12-17, item 12): Charge in the colour of its band, Effort
+/// and Rest in their own. Today's rings, its pinned bar and the score pages all read it here, so the same Charge
+/// can never be orange on Today and green on its page.
+enum ForgeScoreTint {
+    /// The ring's colour in the living style; a still coloured ring (`ScoreRingStyle.colored`) picks its own.
+    static func living(_ metric: OrganicScoreMetric, score: Double?) -> Color {
+        switch metric {
+        case .charge: return score.map { StrandPalette.chargeRingColor($0) } ?? StrandPalette.organicMissing
+        case .effort: return StrandPalette.organicEffort
+        case .rest: return StrandPalette.organicRest
+        }
+    }
+
+    /// The colour a ring is shown in under the wearer's ring style, for a dot or a caption standing beside it.
+    static func shown(_ metric: OrganicScoreMetric, score: Double?, style: ScoreRingStyle) -> Color {
+        style == .colored ? StrandPalette.coloredRingTint(metric: metric, score: score) : living(metric, score: score)
+    }
+}
+
 /// The redesign's Effort page: the ring, today's target from the Coupled bands, what added to it today,
 /// the last 14 days and how Effort is made. The value is the one the Today ring shows (passed in, so the
 /// two can never disagree); the full metric history stays one tap away.
@@ -21,8 +40,11 @@ struct ForgeEffortDetailView: View {
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     @State private var todayWorkouts: [WorkoutRow] = []
 
-    /// Today's target: Charge's band capped by the morning advice (Q14), the one the Today ring shows.
-    private var target: ClosedRange<Double>? { repo.trainingGuidance?.advice.effortTarget ?? ForgeToday.effortTargetStored(charge: charge) }
+    /// Today's target, the one Today shows: the morning advice's capped target, else Charge's band, and none from a
+    /// carried Charge (`TodaySnapshot.effortTarget`). `charge` is today's own Charge, nil when it was carried.
+    private var target: ClosedRange<Double>? {
+        TodaySnapshot.effortTarget(advice: repo.trainingGuidance?.advice.effortTarget, ownCharge: charge)
+    }
     private var shown: Double? { effortStored.map { UnitFormatter.effortValue($0, scale: effortScale) } }
 
     @State private var scrolledPast = false
@@ -140,6 +162,9 @@ struct ForgeEffortDetailView: View {
 /// before, and how Rest is made. Reads the SAME sleep presentation model the Sleep screens use.
 struct ForgeRestDetailView: View {
     let rest: Double?
+    /// Whose night a carried Rest is ("Last night · 16 Dec"), from the ring's own resolver
+    /// (`TodaySnapshot.restCarriedDay`); nil for last night's own.
+    var carriedCaption: String? = nil
     var onAsk: (String) -> Void = { _ in }
 
     @EnvironmentObject private var repo: Repository
@@ -153,7 +178,7 @@ struct ForgeRestDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForgeDetailHeader(overline: String(localized: "Last night"), title: DomainTheme.rest.productName,
+                ForgeDetailHeader(overline: carriedCaption ?? String(localized: "Last night"), title: DomainTheme.rest.productName,
                                   scrolledPast: $scrolledPast)
                 VStack(spacing: 10) {
                     OrganicScoreHeroClock(dataReady: true) { frame in
@@ -523,8 +548,11 @@ struct ForgeWhyRow: View {
                             Capsule().fill(ForgeColor.chargeInk.opacity(0.55)).frame(width: 3, height: 14)
                                 .offset(x: max(0, min(w - 3, w * usual / 100 - 1.5)))
                         }
+                        // The direction as a symbol too, not by colour alone (Forge round 2026-12-17).
                         Circle().fill(dot).frame(width: 14, height: 14)
                             .overlay(Circle().strokeBorder(ForgeColor.card, lineWidth: 2))
+                            .overlay(Image(systemName: delta > 0 ? "arrow.up" : delta < 0 ? "arrow.down" : "minus")
+                                .font(.system(size: 7, weight: .heavy)).foregroundStyle(ForgeColor.card))
                             .offset(x: max(0, min(w - 14, w * track.value / 100 - 7)))
                     }
                     .frame(height: 14)

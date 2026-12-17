@@ -131,6 +131,8 @@ public enum CoreGoals {
         public var motivationEnabled = true
         /// Goals that were reached, set aside or archived, newest first, as the iOS journey's "Past goals" lists them.
         public var past: [Past] = []
+        /// Today's one quiet goals line (`GoalTodayLine`, Forge round 2026-12-17 decision 2), nil without a goal.
+        public var todayLine: String? = nil
     }
 
     public struct Past: Encodable {
@@ -234,7 +236,8 @@ public enum CoreGoals {
                               .sorted { ($0.closure?.date ?? $0.createdAt) > ($1.closure?.date ?? $1.createdAt) }
                               .map { g in Past(id: g.id.uuidString, title: g.title, status: g.status.rawValue,
                                                closedOn: g.closure.map { StoreReader.localDayKey($0.date) },
-                                               reason: g.closure?.reason?.isEmpty == false ? g.closure?.reason : nil) })
+                                               reason: g.closure?.reason?.isEmpty == false ? g.closure?.reason : nil) },
+                          todayLine: GoalTodayLine.text(spot))
         }
     }
 

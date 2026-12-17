@@ -101,7 +101,9 @@ enum ForgeToday {
     /// Every screen that names a bedtime reads this one function.
     static func bedtime(now: Date, calendar: Calendar = .current,
                         wakeMinutes: (Int) -> Int, sleepNeedMinutes: Int) -> Date? {
-        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) else {
+        // From the logical day (04:00 rollover): at 01:00 tonight's bedtime is still the one just past, not the next.
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1,
+                                           to: calendar.startOfDay(for: LogicalDay.date(now))) else {
             return nil
         }
         let weekday = calendar.component(.weekday, from: tomorrow)

@@ -1,6 +1,7 @@
 // i18n: data
 import Foundation
 import StrandAnalytics
+import WhoopStore
 
 /// The one line under Today's rings that says what state today is in (plan "lebendig" 2026-12-17, step 2.6). Before
 /// it the line only ever said where a carried Charge came from; a day that was waiting for its night, a strap that had
@@ -17,6 +18,10 @@ import StrandAnalytics
 /// 3. The strap has been silent for a while, and no strap warning card already says so.
 /// 4. The wearer is back after two or more days away: how many nights arrived meanwhile.
 /// 5. Charge is carried from an earlier night: whose night it is.
+///
+/// Forge round 2026-12-17 adds, in this order after the strap's silence: Forge's voice paused by the wearer ("Paused
+/// until Wed"), then after the return an empty ring with its reason and next step (the baseline relearning, nights
+/// missing), and after a carried Charge a carried Rest, so every figure under the rings carries its night.
 public enum TodayStateLine {
     public enum State: Equatable, Sendable {
         /// The wearer's own status: ill, or injured when `injured`.
@@ -30,6 +35,20 @@ public enum TodayStateLine {
         /// Charge is carried from `day`, stamped against `anchorDay` (`TodaySnapshot.Charge.carried`), so the caption
         /// reads "Latest sleep" past the freshness cap exactly as the ring's own does.
         case carried(day: String, anchorDay: String)
+        /// The wearer paused Forge's own voice until `until` (epoch seconds, `ConversationLedger.Preferences`).
+        case paused(until: Int)
+        /// A ring is empty after the first week, and why (`TodaySnapshot.emptyRings`).
+        case ringsEmpty(RingsEmpty)
+        /// Rest is carried from `day` while Charge is today's own (or empty), stamped against `anchorDay`.
+        case restCarried(day: String, anchorDay: String)
+    }
+
+    /// Why a ring is empty once the first-week line has gone.
+    public enum RingsEmpty: Equatable, Sendable {
+        /// The baseline is learning again after a recalibration: `nights` of `of`.
+        case recalibrating(nights: Int, of: Int)
+        /// No night arrived lately; `lastNight` is the last one on record.
+        case nightsMissing(lastNight: String?)
     }
 
     /// Days without opening the app that make a return worth a word.
@@ -59,15 +78,23 @@ public enum TodayStateLine {
         /// The night a carried Charge comes from and the day it is stamped against (`TodaySnapshot.Charge.carried`).
         public var carriedDay: String?
         public var carriedAnchorDay: String?
+        /// The end of a running pause of Forge's voice (epoch seconds), nil when none runs.
+        public var pausedUntil: Int?
+        /// Why a ring is empty (`TodaySnapshot.emptyRings`), nil when none is.
+        public var ringsEmpty: RingsEmpty?
+        /// The night a carried Rest comes from (`TodaySnapshot.restCarriedDay`).
+        public var restCarriedDay: String?
 
         public init(status: String = "active", nightPendingWakeTs: Int? = nil, fetching: Bool = false,
                     hasStrap: Bool = false, connected: Bool = false, strapWarningShown: Bool = false,
                     lastContactTs: Int? = nil, openLog: OpenLog = OpenLog(), nightsWhileAway: Int = 0,
-                    carriedDay: String? = nil, carriedAnchorDay: String? = nil) {
+                    carriedDay: String? = nil, carriedAnchorDay: String? = nil, pausedUntil: Int? = nil,
+                    ringsEmpty: RingsEmpty? = nil, restCarriedDay: String? = nil) {
             self.status = status; self.nightPendingWakeTs = nightPendingWakeTs; self.fetching = fetching
             self.hasStrap = hasStrap; self.connected = connected; self.strapWarningShown = strapWarningShown
             self.lastContactTs = lastContactTs; self.openLog = openLog; self.nightsWhileAway = nightsWhileAway
             self.carriedDay = carriedDay; self.carriedAnchorDay = carriedAnchorDay
+            self.pausedUntil = pausedUntil; self.ringsEmpty = ringsEmpty; self.restCarriedDay = restCarriedDay
         }
     }
 
@@ -82,11 +109,51 @@ public enum TodayStateLine {
                                         nowTs: nowTs) {
             return .strapSilent(since: since)
         }
+        if let until = i.pausedUntil, until > nowTs { return .paused(until: until) }
         if let away = i.openLog.awayDays(today: today), away >= awayDays {
             return .welcomeBack(nights: i.nightsWhileAway, awayDays: away)
         }
+        if let empty = i.ringsEmpty { return .ringsEmpty(empty) }
         if let day = i.carriedDay { return .carried(day: day, anchorDay: i.carriedAnchorDay ?? today) }
+        if let day = i.restCarriedDay { return .restCarried(day: day, anchorDay: i.carriedAnchorDay ?? today) }
         return nil
+    }
+
+    // MARK: - One strap reading on one clock (Forge round 2026-12-17, item 4)
+
+    /// The strap's state at one moment: the warning card's verdict and the last contact the line's silence is read
+    /// from, both on `nowTs`. Today's warning card and the line under the rings read the same reading, refreshed on
+    /// one tick and whenever the link changes, so "Strap quiet" can never stand beside a card that says otherwise.
+    public struct StrapReading: Equatable, Sendable {
+        public let warning: StrapSyncWarning?
+        /// The strap's last history or live contact, whichever is later.
+        public let lastContactTs: Int?
+        public let nowTs: Int
+
+        public init(warning: StrapSyncWarning?, lastContactTs: Int?, nowTs: Int) {
+            self.warning = warning; self.lastContactTs = lastContactTs; self.nowTs = nowTs
+        }
+
+        /// Since when the line calls the strap silent, by `strapSilentSince` on this reading's clock.
+        public func silentSince(_ facts: StrapLinkFacts) -> Int? {
+            TodayStateLine.strapSilentSince(hasStrap: facts.hasStrap, connected: facts.connected,
+                                            warningShown: warning != nil, lastContactTs: lastContactTs, nowTs: nowTs)
+        }
+    }
+
+    /// The reading for the strap stored under `deviceId` at `now`: one store read of its last history and contact,
+    /// judged by `StrapSyncHealth.warning` on the same moment.
+    public static func strapReading(store: WhoopStore, deviceId: String, facts: StrapLinkFacts,
+                                    now: Date) async -> StrapReading {
+        let nowTs = Int(now.timeIntervalSince1970)
+        guard facts.hasStrap, let times = try? await store.latestStrapTimes(deviceId: deviceId) else {
+            return StrapReading(warning: nil, lastContactTs: nil, nowTs: nowTs)
+        }
+        let warning = StrapSyncHealth.warning(
+            facts, lastHistoryAt: times.history.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+            lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
+        return StrapReading(warning: warning, lastContactTs: [times.history, times.live].compactMap { $0 }.max(),
+                            nowTs: nowTs)
     }
 
     /// Since when the strap has been silent, or nil: a strap set up, not connected now, its last contact longer ago

@@ -478,7 +478,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // The illness early warning above the rings, as iOS's `HealthAlertBanner` on its Today; it belongs to
             // today, so a past day does not repeat it.
             val healthAlert by viewModel.healthAlert.collectAsState()
-            if (shown == today) healthAlert?.let { com.noop.ui.IllnessBanner(it) }
+            // Worded as an observation with the signals that moved and "Doesn't fit" (Forge round 2026-12-17), as iOS.
+            if (shown == today) healthAlert?.let { ForgeIllnessHint(it, today.toString()) }
             // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
             if (shown == today) StrapSyncWarningCard(viewModel) { devicesOpen = true }
             // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is
@@ -538,13 +539,18 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val recalPrefs = com.noop.ui.NoopPrefs.of(context)
             val recalEpochs = recalPrefs.getLong(com.noop.analytics.Baselines.hrvBaselineEpochKey, 0L) to
                 recalPrefs.getLong(com.noop.analytics.Baselines.recoveryBaselineEpochKey, 0L)
-            val scores by produceCachedState<com.noop.ui.TodayScores.Scores?>("today.scores.$shown", null,
+            // Before the first read of a cold start, today's last known rings (`TodayScores.lastKnown`), so the rings
+            // never stand empty while the reads run; "no data" only once a read came back empty (item 5).
+            val lastKnown = remember(shown) { if (shown == today) com.noop.ui.TodayScores.lastKnown(context, shown) else null }
+            var scoresRead by remember(shown) { mutableStateOf(lastKnown != null) }
+            val scores by produceCachedState<com.noop.ui.TodayScores.Scores?>("today.scores.$shown", lastKnown,
                                                                                shown, coreRevision, model?.day,
                                                                                recalEpochs) {
                 withContext(Dispatchers.IO) {
                     CoreRead.open(context)
                     com.noop.ui.TodayScores.resolve(context, shown)
-                }
+                        ?.also { if (shown == today) com.noop.ui.TodayScores.saveLast(context, shown, it) }
+                }.also { scoresRead = true }
             }
             // Once the core answered, its rings stand as they are: an empty Charge while calibrating or after a
             // recalibration must not be filled back from the day's row.
@@ -553,7 +559,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 scores?.let { d.copy(charge = it.charge, rest = it.rest, effort = it.effort) } ?: d
             }
             androidx.compose.runtime.SideEffect { pinnedScores = listOf(heroDay.charge, heroDay.effort, heroDay.rest) }
-            Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel,
+            Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
+                 loading = scores == null && !scoresRead,
                  // The rings keep more room under them than an ordinary section break, as on iOS, so the
                  // chamber reads as the page's head rather than as the first of a list.
                  modifier = Modifier.padding(bottom = ForgeMetrics.heroGap - ForgeMetrics.sectionGap))
@@ -562,13 +569,17 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // carried Charge is. Resolved and worded by the core (`today.stateLine`), so both phones say the same line.
             val stateLive = viewModel.live.collectAsState().value
             val chargeName = stringResource(R.string.trends_charge)
+            val restName = stringResource(R.string.forge_rest)
+            // The strap clock the warning card ticks (`StrapClock`): the line reads the strap at the card's moment and
+            // is read again on each tick, so "No data from your strap since" never disagrees with the card (item 4).
+            val strapTick by StrapClock.nowSec.collectAsState()
             var stateLine by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(shown, coreRevision, recalEpochs, stateLive.connected, stateLive.backfilling,
-                           scores?.chargeCarriedDay) {
+                           scores?.chargeCarriedDay, scores?.restCarriedDay, strapTick) {
                 stateLine = if (shown != today) null else withContext(Dispatchers.IO) {
                     CoreRead.open(context)
                     com.noop.core.CoreTodayState.line(context, viewModel.ble.strapLinkFactsJson(),
-                                                      stateLive.backfilling, chargeName)
+                                                      stateLive.backfilling, chargeName, restName, strapTick)
                 }
             }
             stateLine?.let { line ->
@@ -586,7 +597,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeTodayCard(viewModel, today.toString(), onCharge = { hintCharge = true },
                               onGoals = { more.push(MoreRoute.Dest(MoreDest.Goals)) },
                               onPlan = { selectTab(ForgeTab.Coach) },
-                              onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) })
+                              onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
+                              basisLine = scores?.basisLine)
+                // One quiet goals line under the day's card (decision 2 of 2026-12-17), as iOS's `goalsLine`.
+                ForgeTodayGoalsLine { more.push(MoreRoute.Dest(MoreDest.Goals)) }
                 if (hintCharge) ChargeBreakdownHost(viewModel, onDismiss = { hintCharge = false })
             }
             if (shown == today) ForgeMorningSuggestion(fetching = viewModel.live.collectAsState().value.backfilling)
@@ -761,8 +775,15 @@ private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onPr
 
 @Composable
 private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = null, viewModel: AppViewModel? = null,
-                 modifier: Modifier = Modifier) {
+                 modifier: Modifier = Modifier, scores: com.noop.ui.TodayScores.Scores? = null, loading: Boolean = false) {
     val colors = Forge.colors
+    // VoiceOver's words beside each figure (item 6): the band word, and whose night a carried figure is.
+    val chargeBand = day?.charge?.let { stringResource(chargeBandWord(it)) }
+    val restBand = day?.rest?.let { stringResource(RestWord.of(it)) }
+    // Today's own Charge only: a carried night sets no Effort target (item 3).
+    val ownCharge = if (scores != null) scores.ownCharge else day?.charge
+    val effortTarget = todayEffortTarget(ownCharge)
+    val effortBand = day?.effort?.let { e -> effortTarget?.let { t -> stringResource(effortTargetWord(e, t)) } }
     // Each ring opens its trend, as iOS's `HeroScoreCell` pushes its `detailRoute`.
     var open by remember { mutableStateOf<CoreRead.Metric?>(null) }
     ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
@@ -772,10 +793,12 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
                 val diameter = HeroRingLayout.diameter(maxWidth)
                 Row(Modifier.fillMaxWidth()) {
                     ScoreSlot(R.string.forge_charge, day?.charge, day?.charge?.let { colors.chargeRing(it) } ?: colors.charge,
-                              diameter, OrganicMetric.Charge, Modifier.weight(1f), onHold = onHold) { open = CoreRead.Metric.Charge }
+                              diameter, OrganicMetric.Charge, Modifier.weight(1f), onHold = onHold,
+                              band = chargeBand, night = scores?.chargeCaption, loading = loading) { open = CoreRead.Metric.Charge }
                     ScoreSlot(R.string.forge_effort, day?.effort, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f),
-                          format = rememberEffortFormat(), onHold = onHold) { open = CoreRead.Metric.Effort }
-                    ScoreSlot(R.string.forge_rest, day?.rest, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f), onHold = onHold) { open = CoreRead.Metric.Rest }
+                          format = rememberEffortFormat(), onHold = onHold, band = effortBand, loading = loading) { open = CoreRead.Metric.Effort }
+                    ScoreSlot(R.string.forge_rest, day?.rest, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f), onHold = onHold,
+                              band = restBand, night = scores?.restCaption, loading = loading) { open = CoreRead.Metric.Rest }
                 }
             }
             // The hero's provenance, a quiet caption in its top corner as on iOS: who supplied the inputs, from the
@@ -803,14 +826,15 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         CoreRead.Metric.Effort -> ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeEffortPage(viewModel, day?.effort, day?.charge, onBack = { open = null },
+                ForgeEffortPage(viewModel, day?.effort, ownCharge, onBack = { open = null },
                                 onHistory = { history = CoreRead.Metric.Effort })
             }
         }
         CoreRead.Metric.Rest -> ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeRestPage(viewModel, day?.rest, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Rest })
+                ForgeRestPage(viewModel, day?.rest, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Rest },
+                              carriedCaption = scores?.restCaption)
             }
         }
         else -> Unit
@@ -835,10 +859,14 @@ internal fun heroSourceLabel(tokens: List<String>): String? {
 @Composable
 private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: androidx.compose.ui.unit.Dp,
                       metric: OrganicMetric, modifier: Modifier = Modifier, format: (Double) -> String = WHOLE_NUMBER,
-                      onHold: (() -> Unit)? = null, onOpen: () -> Unit) {
+                      onHold: (() -> Unit)? = null, band: String? = null, night: String? = null, loading: Boolean = false,
+                      onOpen: () -> Unit) {
     val label = stringResource(labelRes)
-    val spoken = if (score == null) stringResource(R.string.forge_score_missing, label, stringResource(R.string.forge_no_data))
-                 else stringResource(R.string.forge_score_spoken, label, score.roundToInt())
+    // The figure, its band word ("27, low") and whose night a carried figure is; "loading" before the first read.
+    val spoken = if (score == null) stringResource(R.string.forge_score_missing, label,
+                                                   stringResource(if (loading) R.string.forge_a_loading else R.string.forge_no_data))
+                 else listOfNotNull(stringResource(R.string.forge_score_spoken, label, score.roundToInt()), band, night)
+                     .joinToString(", ")
     Column(horizontalAlignment = Alignment.CenterHorizontally,
            modifier = modifier.then(
                if (onHold == null) Modifier.clickable(role = Role.Button, onClick = onOpen)
@@ -852,7 +880,8 @@ private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: andr
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         // Sentence case, no tracking (calm-chrome round, 2026-12-14, as iOS's ring labels).
-        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, maxLines = 1,
+        // Over the page's photo: the picture-safe grey, as iOS's `secondaryOnPicture` (Forge round 2026-12-17).
+        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.sceneInk.secondary, maxLines = 1,
              overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -1182,4 +1211,20 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
                  modifier = Modifier.size(18.dp))
         }
     }
+}
+
+/** The Charge band's word, as the Charge page names it (`forge_cband_*`). */
+internal fun chargeBandWord(score: Double): Int = when (ChargeBand.of(score)) {
+    ChargeBand.Depleted -> R.string.forge_cband_depleted
+    ChargeBand.Low -> R.string.forge_cband_low
+    ChargeBand.Moderate -> R.string.forge_cband_moderate
+    ChargeBand.Primed -> R.string.forge_cband_primed
+    ChargeBand.Peak -> R.string.forge_cband_peak
+}
+
+/** Effort against today's target in one word, as iOS's `effortWord`. */
+internal fun effortTargetWord(effortStored: Double, target: ClosedFloatingPointRange<Double>): Int = when {
+    effortStored < target.start -> R.string.forge_a_below_target
+    effortStored > target.endInclusive -> R.string.forge_a_above_target
+    else -> R.string.forge_a_within_target
 }

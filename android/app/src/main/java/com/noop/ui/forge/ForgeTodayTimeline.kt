@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -358,8 +359,10 @@ internal fun CoachNoteCard(note: com.noop.core.CoreCoach.Note, onWhy: () -> Unit
             Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = colors.accent, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(coachOriginLabel(note.origin)), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.accent, modifier = Modifier.weight(1f), maxLines = 1)
+            // A 48 dp touch area around the same small symbol (Forge round 2026-12-17, item 7).
             Icon(Icons.Rounded.Info, stringResource(R.string.forge_cn_why), tint = colors.textTertiary,
-                 modifier = Modifier.size(20.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onWhy))
+                 modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onWhy)
+                     .minimumInteractiveComponentSize().size(20.dp))
         }
         note.kicker?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(top = 4.dp)) }
         Text(note.headline, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text, modifier = Modifier.padding(top = 4.dp))

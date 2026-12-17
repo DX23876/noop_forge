@@ -964,7 +964,7 @@ final class Repository: ObservableObject {
     /// The Today warning when the strap's history stops arriving (`StrapSyncHealth`, shared with Android).
     func strapSyncWarning(facts: StrapLinkFacts, now: Date = Date()) async -> StrapSyncWarning? {
         guard facts.hasStrap, let store = await storeHandle() else { return nil }
-        return await StrapSyncHealth.read(store: store, deviceId: deviceId, facts: facts, now: now)
+        return await TodayStateLine.strapReading(store: store, deviceId: deviceId, facts: facts, now: now).warning
     }
 
     // MARK: - Native training

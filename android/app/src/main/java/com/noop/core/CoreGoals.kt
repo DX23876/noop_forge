@@ -72,7 +72,9 @@ object CoreGoals {
     data class Output(val period: List<Period>, val longTerm: List<LongTerm>, val today: List<Action>,
                       val week: List<Action>, val spotlight: Spotlight, val daily: List<DailySlot>,
                       val periodLimit: Int, val motivation: Motivation? = null, val motivationEnabled: Boolean = true,
-                      val past: List<Past> = emptyList())
+                      val past: List<Past> = emptyList(),
+                      /** Today's one quiet goals line, worded by the core (`GoalTodayLine`); null without a goal. */
+                      val todayLine: String? = null)
 
     /** A goal that was reached, set aside or archived (`CoachGoalJourneyView.pastGoals`). */
     data class Past(val id: String, val title: String, val status: String, val closedOn: String?, val reason: String?)
@@ -349,6 +351,7 @@ object CoreGoals {
             motivationEnabled = o.optBoolean("motivationEnabled", true),
             past = o.optJSONArray("past").objects().map { Past(it.getString("id"), it.getString("title"), it.getString("status"),
                                                                it.str("closedOn"), it.str("reason")) },
+            todayLine = o.str("todayLine"),
         )
     }
 

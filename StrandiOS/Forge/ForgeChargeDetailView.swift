@@ -10,8 +10,10 @@ import StrandCore
 enum ForgeRoute: Hashable {
     case charge
     /// Effort as the Today ring shows it, with the Charge its target comes from.
+    /// `charge` is today's own Charge, nil when the ring carries an earlier night's: a carried night sets no target.
     case effort(stored: Double?, charge: Double?)
-    case rest(Double?)
+    /// Rest as the ring shows it, with whose night it is when it is carried.
+    case rest(Double?, carriedCaption: String? = nil)
     case weeklyReport
     /// Training › Strength and its body map.
     case strength
@@ -41,7 +43,7 @@ extension View {
             switch route {
             case .charge: ForgeChargeDetailView(onAsk: onAsk)
             case .effort(let stored, let charge): ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk)
-            case .rest(let rest): ForgeRestDetailView(rest: rest, onAsk: onAsk)
+            case .rest(let rest, let caption): ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk)
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
             case .muscles: ForgeMusclesView()
@@ -77,6 +79,7 @@ struct ForgeChargeDetailView: View {
 
     @EnvironmentObject private var repo: Repository
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
+    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
     @State private var rest: Double?
     @State private var scrolledPast = false
 
@@ -150,15 +153,17 @@ struct ForgeChargeDetailView: View {
                     OrganicScoreHeroClock(dataReady: true) { frame in
                         ScoreRing(
                             model: OrganicScoreVisualModel.resolve(metric: .charge, value: pct, scaleMaximum: 100),
-                            tint: pct.map { _ in StrandPalette.chargeColor } ?? StrandPalette.organicMissing,
+                            tint: ForgeScoreTint.living(.charge, score: pct),
                             score: pct, decimals: 0, frame: frame, diameter: 170, hitDiameter: 170, namesBand: false)
                             .frame(width: 170, height: 170)
                     }
-                    ForgeScoreCaption(name: DomainTheme.charge.productName, tint: ForgeColor.chargeInk,
+                    // The band's colour, as Today's ring draws the same figure (`ForgeScoreTint`).
+                    ForgeScoreCaption(name: DomainTheme.charge.productName,
+                                      tint: ForgeScoreTint.shown(.charge, score: pct, style: ScoreRingStyle.resolve(ringStyleRaw)),
                                       detail: pct.map { ChargeBand.of(score: $0).word.lowercased(with: AppLanguage.activeLocale) })
                     // Only today's own Charge sets today's target; a carried one names its night in the overline.
-                    if display.carriedCaption == nil,
-                       let target = repo.trainingGuidance?.advice.effortTarget ?? ForgeToday.effortTargetStored(charge: pct) {
+                    if let target = TodaySnapshot.effortTarget(advice: repo.trainingGuidance?.advice.effortTarget,
+                                                               ownCharge: display.carriedCaption == nil ? pct : nil) {
                         let t = ForgeToday.targetText(target, scale: UnitPrefs.currentEffortScale())
                         Text("Today's Effort target: \(t.low) to \(t.high).")
                             .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.effortInk)

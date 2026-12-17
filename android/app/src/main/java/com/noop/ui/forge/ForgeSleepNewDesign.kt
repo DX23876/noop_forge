@@ -103,6 +103,7 @@ internal fun rememberTomorrowWake(viewModel: AppViewModel): ZonedDateTime {
     val wakeBase by viewModel.phoneAlarmTargetMinutes.collectAsState()
     val overrides by viewModel.phoneAlarmDayOverrides.collectAsState()
     val zone = ZoneId.systemDefault()
+    // From the logical day (04:00 rollover), as iOS's `ForgeToday.bedtime`: at 01:00 tonight's bedtime is the one just past.
     val tomorrow = com.noop.ui.logicalDayNow(zone).plusDays(1)
     val dow = tomorrow.dayOfWeek.value % 7 + 1
     return tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
