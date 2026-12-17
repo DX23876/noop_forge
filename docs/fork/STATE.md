@@ -153,7 +153,9 @@ Three more commits on top of `1efc45e6f`: `3b9236875` removes the Android files 
 RollingStepsAverage, LiftEntities); `aacd34974` removes Apple code no target reaches (three screens and about
 fifty helpers; palette tokens, property wrappers, ProjectInfo, MuscleMap and NoCoachMemoryIndex stay);
 `b996f8ade` gives two NoopCoreJNI tests a fixed noon clock, since both failed a run that crossed midnight.
-Checked: `Tools/local-tests.sh` passed on `b996f8ade` (stamped tree `9c6d827cb`, every package leg, app and
+Later the same night `64580a363` removed package functions and types nothing calls (StudioConstants and
+nutrition figures stay) and `b2a342397` fixed a source path in PRIVACY_SECURITY.md.
+Checked: `Tools/local-tests.sh` passed on `b2a342397` (stamped tree `466a53db1`, every package leg, app and
 Android) under Xcode 27.2, not the pinned Xcode. Left for the owner: the unreachable Android files that still
 carry unit tests (some are parity oracles), and splitting the coach's deep-data tools out of AICoach.swift
 while another session works on the coach.
