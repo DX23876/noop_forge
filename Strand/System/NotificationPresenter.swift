@@ -25,6 +25,8 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     /// Wired by the app root: a tapped goal notification opens the goals page.
     var onGoalTapped: (() -> Void)?
     var onJournalTapped: (() -> Void)?
+    /// Wired by the iPhone root: a tapped stress check-in opens Breathe, as Android's does.
+    var onStressCheckInTapped: (() -> Void)?
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -94,6 +96,8 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
             } else if action != UNNotificationDismissActionIdentifier {
                 onJournalTapped?()
             }
+        } else if request.identifier == AppModel.stressCheckInNotificationId {
+            if response.actionIdentifier != UNNotificationDismissActionIdentifier { onStressCheckInTapped?() }
         } else if request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {
             onCoachBriefTapped?()
         } else if request.content.categoryIdentifier.hasPrefix(ActivitySuggestionNotifier.categoryPrefix) {

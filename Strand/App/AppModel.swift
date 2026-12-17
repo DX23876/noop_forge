@@ -1945,6 +1945,7 @@ final class AppModel: ObservableObject {
         guard decision.shouldNudge else { return }
         if canBuzz { buzz(loops: UInt8(clamping: decision.buzzLoops)) }
         stressNudgeCenter.present(fastRMSSD: decision.fastRMSSD, baselineRMSSD: decision.baselineRMSSD)
+        Self.postStressCheckIn()
         live.append(log: "Stress check-in , HRV dipped while still")
     }
 
@@ -2540,6 +2541,39 @@ final class AppModel: ObservableObject {
         AlertInbox.post(.smartAlarm, title: String(localized: "Smart alarm"), message: body)
         #if os(iOS)
         postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
+        #endif
+    }
+
+    /// The stress check-in's phone notification; a newer check-in replaces it.
+    nonisolated static let stressCheckInNotificationId = "stress-check-in"
+
+    /// Post the phone notification for a stress check-in, with the words Android's `StressCheckInNotifier` uses,
+    /// so a dip noticed while the phone is in a pocket still reaches the wearer. Not inside the quiet hours
+    /// (`QuietHoursReader`), and only when notifications are already allowed (no system prompt). Its own switch is the
+    /// automatic check-in the detector already asked; the wrist-alerts master governs the strap buzz, not this.
+    /// No-op on macOS, where the check-in card is on screen.
+    static func postStressCheckIn(at date: Date = Date()) {
+        #if os(iOS)
+        guard !QuietHoursReader.isQuiet(date) else { return }
+        let identifier = stressCheckInNotificationId
+        let title = String(localized: "Stress check-ins")
+        let body = String(localized: "Your HRV dipped while you were still. Want a minute to breathe?")
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { settings in
+            guard settings.authorizationStatus == .authorized else { return }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = .default
+            center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+        }
+        #endif
+    }
+
+    /// Takes the stress check-in's notification away once the wearer answered the card (Android cancels it there too).
+    static func clearStressCheckIn() {
+        #if os(iOS)
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [stressCheckInNotificationId])
         #endif
     }
 

@@ -35,7 +35,10 @@ final class StressNudgeCenter: ObservableObject {
         pending = Nudge(fastRMSSD: fastRMSSD, baselineRMSSD: baselineRMSSD, firedAt: Date())
     }
 
-    func dismiss() { pending = nil }
+    func dismiss() {
+        pending = nil
+        AppModel.clearStressCheckIn()
+    }
 }
 
 /// The dismissible Stress check-in card. Self-contained — pass the `StressNudgeCenter` and a

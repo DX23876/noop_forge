@@ -245,6 +245,9 @@ struct StrandiOSApp: App {
         NotificationPresenter.shared.onJournalTapped = { [weak services] in
             services?.router.openJournal()
         }
+        NotificationPresenter.shared.onStressCheckInTapped = { [weak services] in
+            services?.router.openBreathe()
+        }
         JournalReminder.refresh()
         // The pull gesture's sources, set once here for the same reason `AppModel.healthWriteBack` is a
         // closure: HealthKit, Hevy's store and the strap live in types the view layer should not reach
