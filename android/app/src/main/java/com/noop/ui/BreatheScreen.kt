@@ -1,7 +1,11 @@
 package com.noop.ui
 
 import com.noop.R
-import androidx.compose.ui.res.stringResource
+import com.noop.ui.forge.WristAlertsShortcut
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -20,7 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bolt
@@ -62,8 +71,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -218,7 +225,8 @@ private fun breatheModeLabel(mode: BreatheMode): String = when (mode) {
  * rolling RMSSD show the autonomic response building. Ports BreathingView.swift.
  */
 @Composable
-fun BreatheScreen(viewModel: AppViewModel) {
+fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
+    var revealWristAlert by rememberSaveable { mutableStateOf(showWristAlert) }
     val live by viewModel.live.collectAsStateWithLifecycle()
     val bpm by viewModel.bpm.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -663,13 +671,17 @@ fun BreatheScreen(viewModel: AppViewModel) {
                 }
 
                 // Opt-in audio pacer toggle — soft tone on each phase, honours the ringer mode.
-                AudioCueToggle(
+                PacerCueToggle(
+                    icon = if (audioCues) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                    title = uiString(R.string.l10n_breathe_screen_audio_cues_74430aec),
+                    detail = uiString(R.string.l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284),
                     checked = audioCues,
                     onChange = {
                         audioCues = it
                         NoopPrefs.of(context).edit().putBoolean(KEY_BREATHE_AUDIO_CUES, it).apply()
                     },
                 )
+                BreathingWristToggle(revealWristAlert) { revealWristAlert = false }
             }
         }
 
@@ -783,27 +795,64 @@ fun BreatheScreen(viewModel: AppViewModel) {
     }
 }
 
-// MARK: - Audio cue toggle
+// MARK: - Pacer cues
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
+    val context = LocalContext.current
+    val master = rememberWristAlertsEnabled()
+    var checked by remember(context) { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
+    val requester = remember { BringIntoViewRequester() }
+    var placed by remember { mutableStateOf(false) }
+    Column(Modifier.bringIntoViewRequester(requester).onSizeChanged { placed = true }) {
+        PacerCueToggle(
+            icon = Icons.Filled.Vibration,
+            title = uiString(R.string.breathing_wrist_alerts),
+            detail = uiString(if (master) R.string.fsp3_haptics_breathing_help else R.string.training_wrist_disabled),
+            checked = checked,
+            enabled = master,
+        ) {
+            checked = it
+            HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
+        }
+        WristAlertsShortcut(master)
+    }
+    if (reveal && placed) LaunchedEffect(requester) {
+        requester.bringIntoView()
+        onRevealed()
+    }
+}
 
 @Composable
-private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun PacerCueToggle(
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(
+            value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange,
+        ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(
-            if (checked) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+            icon,
             contentDescription = null,
-            tint = if (checked) Palette.restBright else Palette.textTertiary,
-            modifier = Modifier.size(16.dp).padding(end = 10.dp),
+            tint = if (enabled && checked) Palette.restBright else Palette.textTertiary,
+            modifier = Modifier.padding(end = Metrics.gap).size(16.dp),
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(uiString(R.string.l10n_breathe_screen_audio_cues_74430aec), style = NoopType.footnote, color = Palette.textSecondary)
-            Text(
-                uiString(R.string.l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284),
-                style = NoopType.caption, color = Palette.textTertiary, maxLines = 1,
-            )
+        Column(modifier = Modifier.weight(1f).alpha(if (enabled) 1f else Palette.disabledOpacity)) {
+            Text(title, style = NoopType.footnote, color = Palette.textSecondary)
+            Text(detail, style = NoopType.caption, color = Palette.textTertiary)
         }
         Switch(
             checked = checked,
-            onCheckedChange = onChange,
+            enabled = enabled,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Palette.surfaceBase,
                 checkedTrackColor = Palette.accent,
@@ -811,7 +860,6 @@ private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
                 uncheckedTrackColor = Palette.surfaceInset,
                 uncheckedBorderColor = Palette.hairline,
             ),
-            modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_breathe_screen_audio_cues_74430aec) },
         )
     }
 }
@@ -1014,14 +1062,17 @@ private fun timeString(total: Int): String =
  * The L3 closed-loop JITAI surface — Kotlin twin of StressCheckInCard.swift. Observes
  * [StressNudgeCenter.pending]; when the shipped [com.noop.analytics.StressOnsetDetector] fires (a fresh,
  * non-metabolic HRV dip while still), the central hook (Wave 3) calls [StressNudgeCenter.present] and this
- * dismissible card appears. NEVER an alarm, NEVER a push, NEVER a diagnosis — "HRV dipped while you were
- * still", with Breathe now / Not now / Turn off.
+ * dismissible card appears. Its phone notification opens this screen.
  */
 @Composable
 private fun StressCheckInCard(onBreatheNow: () -> Unit) {
     val context = LocalContext.current
     val nudge by StressNudgeCenter.pending.collectAsStateWithLifecycle()
     val n = nudge ?: return
+    fun dismissCheckIn() {
+        StressNudgeCenter.dismiss()
+        com.noop.notif.StressCheckInNotifier.cancel(context)
+    }
 
     NoopCard(tint = Palette.restColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1041,18 +1092,17 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
-                    onClick = { StressNudgeCenter.dismiss(); onBreatheNow() },
+                    onClick = { dismissCheckIn(); onBreatheNow() },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Palette.accent, contentColor = Palette.surfaceBase),
                     modifier = Modifier.weight(1f),
                 ) { Text(uiString(R.string.l10n_breathe_screen_breathe_now_98d6c341), style = NoopType.headline) }
                 OutlinedButton(
-                    onClick = { StressNudgeCenter.dismiss() },
+                    onClick = { dismissCheckIn() },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.textSecondary),
                 ) { Text(uiString(R.string.l10n_breathe_screen_not_now_e4571490), style = NoopType.body) }
                 TextButton(onClick = {
                     BiofeedbackPrefs.setCheckInEnabled(context, false)
-                    StressNudgeCenter.dismiss()
                 }) { Text(uiString(R.string.l10n_breathe_screen_turn_off_8807c2b3), style = NoopType.body, color = Palette.textSecondary) }
             }
             Text(

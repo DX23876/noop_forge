@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.BodyReminderWorker
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -16,7 +18,6 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +65,7 @@ import java.util.Locale
  * and the two reminders. The shared core resolves the readings, comparisons and estimate.
  */
 @Composable
-internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}) {
+internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, showNotifications: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var body by remember { mutableStateOf<CoreBody.Snapshot?>(null) }
@@ -95,12 +96,14 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}) {
     fun after(done: () -> Unit = {}, block: suspend () -> Boolean) {
         scope.launch { if (withContext(Dispatchers.IO) { block() }) { done(); revision++ } }
     }
-    SettingsColumn {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    SettingsColumn(scroll) {
         PageTitle(stringResource(R.string.forge_body_title), onBack)
         val b = body
         if (b == null) {
             Text(stringResource(if (loaded) R.string.forge_body_nothing else R.string.forge_goals_loading),
                  style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (loaded) BodyRemindersCard()
             return@SettingsColumn
         }
         if (measuring) {
@@ -126,7 +129,7 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}) {
         BodyComparisonCard(b, range) { range = it }
         SitesCard(b, onMeasure = { measuring = true }, onOpen = { site = it })
         BodyPhotosRow { photos = true }
-        BodyRemindersCard()
+        SettingsShortcutTarget(scroll, showNotifications) { BodyRemindersCard() }
     }
 }
 
@@ -603,8 +606,7 @@ private fun BodyPhotosRow(onOpen: () -> Unit) {
 
 /** The weekly tape reminder and the daily weigh-in, as iOS's `remindersCard`; a refusal is said, not hidden. */
 @Composable
-private fun BodyRemindersCard() {
-    val colors = Forge.colors
+internal fun BodyRemindersCard() {
     val context = LocalContext.current
     var weekly by remember { mutableStateOf(com.noop.notif.BodyMeasurementReminder.weeklyEnabled(context)) }
     var daily by remember { mutableStateOf(com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)) }
@@ -615,23 +617,13 @@ private fun BodyRemindersCard() {
         weekly = com.noop.notif.BodyMeasurementReminder.weeklyEnabled(context)
         daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)
     }
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Text(stringResource(R.string.body_reminders), style = Forge.type.headline, color = colors.text)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.body_weekly), style = Forge.type.body, color = colors.text)
-                    Text(stringResource(R.string.body_weekly_note), style = Forge.type.caption, color = colors.textSecondary)
-                }
-                Switch(checked = weekly, onCheckedChange = { set(it, false) }, colors = forgeSwitchColors())
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.body_daily), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                Switch(checked = daily, onCheckedChange = { set(it, true) }, colors = forgeSwitchColors())
-            }
-            if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption,
-                             color = ForgeTokens.Color.systemOrange.resolve())
-        }
+    SettingsCard(stringResource(R.string.nav_notifications), null, active = weekly || daily) {
+        ToggleRow(stringResource(R.string.body_weekly), stringResource(R.string.body_weekly_note), weekly) { set(it, false) }
+        RowDivider()
+        ToggleRow(stringResource(R.string.body_daily), null, daily) { set(it, true) }
+        if (weekly || daily) WristChannelShortcut(BodyReminderWorker.CHANNEL)
+        if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption,
+                         color = ForgeTokens.Color.systemOrange.resolve())
     }
 }
 

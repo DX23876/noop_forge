@@ -483,17 +483,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         return
     }
     if (dest == MoreDest.Journal) {
-        // The journal as its own page, as iOS's ForgeJournalView; What works (the effects, the caffeine card and the
-        // experiment) is one tap away from it.
-        var whatWorks by remember { mutableStateOf(false) }
-        androidx.activity.compose.BackHandler(enabled = whatWorks) { whatWorks = false }
-        if (whatWorks) {
-            Hosted(null, onBack = { whatWorks = false }) {
-                com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = { onOpen(MoreDest.Insights) })
-            }
-        } else {
-            Hosted(title, onBack) { ForgeJournalPage(viewModel, title, onBack, onWhatWorks = { whatWorks = true }) }
-        }
+        JournalDestination(viewModel, onBack, onOpenInsights = { onOpen(MoreDest.Insights) })
         return
     }
     when (dest) {
@@ -531,7 +521,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         return
     }
     if (dest == MoreDest.Food) {
-        ForgeFoodPage(onBack, onOpenBody = { onOpen(MoreDest.Body) })
+        ForgeFoodPage(onBack, onOpenBody = { onOpen(MoreDest.Body) }, viewModel = viewModel)
         return
     }
     if (dest == MoreDest.Energy) {
@@ -591,8 +581,8 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Live -> LiveScreen(viewModel)
             MoreDest.Hydration -> com.noop.ui.HydrationScreen(viewModel)
             MoreDest.Breathe -> BreatheScreen(viewModel)
-            MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
+            MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad -> Unit
         }
@@ -657,5 +647,39 @@ private fun MoreDest.picture(): PagePicture? {
         MoreDest.Workouts -> PagePicture(Icons.Rounded.DirectionsRun, Icons.Rounded.LocalFireDepartment, c.effort)
         MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())
         else -> null
+    }
+}
+
+@Composable
+internal fun JournalNotificationDestination(viewModel: AppViewModel, close: () -> Unit) {
+    ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+        ForgeOverlayHost {
+            val more = rememberMoreNavigator()
+            MoreOverlay(more, viewModel, onOpenSettings = close)
+            JournalDestination(viewModel, close, showNotifications = true,
+                               onOpenInsights = { more.push(MoreRoute.Dest(MoreDest.Insights)) })
+        }
+    }
+}
+
+@Composable
+private fun JournalDestination(
+    viewModel: AppViewModel,
+    onBack: () -> Unit,
+    showNotifications: Boolean = false,
+    onOpenInsights: () -> Unit,
+) {
+    val title = stringResource(MoreDest.Journal.titleRes)
+    var whatWorks by remember { mutableStateOf(false) }
+    BackHandler(enabled = whatWorks) { whatWorks = false }
+    if (whatWorks) {
+        Hosted(null, onBack = { whatWorks = false }) {
+            com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = onOpenInsights)
+        }
+    } else {
+        Hosted(title, onBack) {
+            ForgeJournalPage(viewModel, title, onBack, onWhatWorks = { whatWorks = true },
+                             showNotifications = showNotifications)
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.notif.NotifPrefs
 import com.noop.core.CoreHealthWrite
 import com.noop.core.CoreFitness
 
@@ -1878,7 +1879,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     _fitnessTest.value = test.copy(line = p.line, vo2max = p.vo2max, failed = p.state == "failed")
                     if (p.state != "going") {
                         p.vo2max?.let { v -> withContext(Dispatchers.IO) { CoreFitness.record(appContext, kind, v) } }
-                        buzz(3)
+                        buzz(3, HapticPrefs.WORKOUT)
                         break
                     }
                 }
@@ -2074,7 +2075,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val state = live.value
         val nowMs = System.currentTimeMillis()
         val bpm = w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm
-        val gate = w.targetZone != null && state.bonded && state.worn && w.pausedAtMs == null
+        val gate = w.targetZone != null && state.bonded && state.worn && w.pausedAtMs == null &&
+            HapticPrefs.enabled(appContext, HapticPrefs.TARGET_ZONE)
         val zones = profileStore.hrZoneSet.zones
         val args = org.json.JSONObject().put("now", nowMs / 1000.0).put("enabled", gate)
             .put("lower", org.json.JSONArray(zones.map { it.lower })).put("upper", org.json.JSONArray(zones.map { it.upper }))
@@ -2093,7 +2095,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val at = b.optLong("atMs")
                 kotlinx.coroutines.delay((at - waited).coerceAtLeast(0)); waited = at
                 if (hrCeilingMonitor.episodeActive || _activeWorkout.value?.targetZone == null) return@launch
-                ble.buzz(b.optInt("loops", 1))
+                buzz(b.optInt("loops", 1), HapticPrefs.TARGET_ZONE)
             }
         }
         for (i in 0 until buzzes.length()) lastMs = maxOf(lastMs, buzzes.optJSONObject(i)?.optLong("atMs") ?: 0L)
@@ -2592,20 +2594,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         com.noop.analytics.NapPrefs.setEnabled(appContext, enabled)
     }
 
-    /** The detected naps awaiting review (newest first). Read on demand by the Automations review card. */
-    fun pendingNaps(): List<com.noop.analytics.NapCandidate> =
-        com.noop.data.NapStore.pending(appContext)
+    /** The detected naps awaiting review (newest first). Shown on the Sleep page. */
+    val pendingNaps = com.noop.data.NapStore.observePending(appContext)
 
-    /** Accept a detected nap: persist it as a manual nap session (the SAME #508 overlap-guarded path) and
-     *  drop it from the review queue. Returns the still-pending list for the UI to re-render. */
-    suspend fun acceptDetectedNap(candidate: com.noop.analytics.NapCandidate): List<com.noop.analytics.NapCandidate> {
+    /** Save the accepted nap through the overlap-guarded manual path before removing it from review. */
+    suspend fun acceptDetectedNap(candidate: com.noop.analytics.NapCandidate) {
         addManualNap(candidate.start, candidate.end)
-        return com.noop.data.NapStore.remove(appContext, com.noop.data.NapStore.idFor(candidate))
+        com.noop.data.NapStore.remove(appContext, com.noop.data.NapStore.idFor(candidate))
     }
 
-    /** Dismiss a detected nap: drop it AND remember the window so a re-detect can't re-queue it. */
-    fun dismissDetectedNap(candidate: com.noop.analytics.NapCandidate): List<com.noop.analytics.NapCandidate> =
+    /** Remember the dismissed window so detection cannot queue it again. */
+    fun dismissDetectedNap(candidate: com.noop.analytics.NapCandidate) {
         com.noop.data.NapStore.dismiss(appContext, com.noop.data.NapStore.idFor(candidate))
+    }
 
     /**
      * Re-score recent days right after an edit that changes them (a sleep edit / delete / add-nap, or a
@@ -4107,14 +4108,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  user-facing "buzz the strap now" action use [buzzStrapOnce] instead (#921). */
     fun buzz(loops: Int = 2) = ble.buzz(loops)
 
-    /** #haptics (#1115 offshoot): an IN-SESSION cue buzz, GATED by its per-event [HapticPrefs] toggle
-     *  (default-off / opt-in, migrated-on for existing installs). Each in-session cue site passes its
-     *  [gate] key (e.g. [HapticPrefs.BREATHING]) so the enable check lives in ONE place rather than at every
-     *  Compose call site — and can't be forgotten, since the param is required. The ungated [buzz] /
-     *  [buzzStrapOnce] remain for ambient cues (which carry their own existing gates) and explicit user
-     *  buzzes (the Live-screen button, settings test), which are deliberately NOT default-off. */
+    fun testChannelAlert(appId: String, channelId: String) = ble.playChannelAlert(appId, channelId, test = true)
+    fun buzzWristAlert(pulses: Int) = ble.buzzWristAlert(pulses)
+
+    /** Session-specific choices survive disabling wrist alerts. */
     fun buzz(loops: Int, gate: String) {
-        if (HapticPrefs.enabled(appContext, gate)) ble.buzz(loops)
+        if (HapticPrefs.enabled(appContext, gate)) ble.buzzCue(loops, gate)
     }
 
     /** One-shot user buzz (#921): the confirmed pattern + RUN_ALARM sequence, written acknowledged
@@ -4224,7 +4223,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * The heart-rate ceiling (Strap Actions › Haptic coaching): each smoothed live sample goes to the core's
+     * The heart-rate ceiling (Wrist alerts › Health): each smoothed live sample goes to the core's
      * `alerts.hrCeiling`, which decides whether the strap buzzes a warning or confirms the recovery; the buzz itself is
      * the unchanged [ble]`.buzz`. Before the Settings parity work this was a triple buzz on entering Zone 5; the default
      * ceiling (the start of Zone 5) fires at the same place. Unverified without a strap.
@@ -4233,12 +4232,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val hr = _bpm.value?.takeIf { state.bonded && state.worn }
         hrCeilingMonitor.onSample(
             scope = viewModelScope, profile = profileStore, bpm = hr, nowSec = System.currentTimeMillis() / 1000L,
-            switchOn = _zoneCoaching.value, linked = state.bonded && state.worn,
+            switchOn = _zoneCoaching.value && NotifPrefs.getBool(appContext, NotifPrefs.MASTER, false),
+            linked = state.bonded && state.worn,
             // The first LiveState emission can arrive before `_activeWorkout` is declared (the #84 class), so a
             // read that finds it missing counts as no workout.
             workoutRunning = runCatching { _activeWorkout.value != null }.getOrDefault(false) ||
                 LiveSessionRunner.active.value != null,
-            confirmRecovery = _zoneCoachRecovery.value, buzz = { loops -> ble.buzz(loops) },
+            confirmRecovery = _zoneCoachRecovery.value, buzz = { loops -> if (_zoneCoaching.value) ble.buzzCue(loops) },
         )
     }
 

@@ -207,20 +207,19 @@ object CoreGoals {
     data class Notices(val messages: List<Notice>, val state: String, val periodNotices: List<PeriodNotice> = emptyList())
 
     /**
-     * What to tell now: the kinds the wearer switched on, whether it is quiet hours, the minute the evening
+     * What to tell now: the kinds the wearer switched on, the minute the evening
      * reminder may go from, whether a workout runs or the app is open, and the state the last run returned.
      */
-    fun notices(context: Context, dismissedWorkouts: List<String>, kinds: List<String>, quiet: Boolean,
+    fun notices(context: Context, dismissedWorkouts: List<String>, kinds: List<String>,
                 eveningMinute: Int, workoutInProgress: Boolean, appIsActive: Boolean, state: String?,
-                periodKinds: List<String> = emptyList(), firstWeekday: Int = 2, quietWindow: Triple<Boolean, Int, Int>? = null): Notices? {
+                periodKinds: List<String> = emptyList(), firstWeekday: Int = 2): Notices? {
         if (!SwiftCore.available) return null
         if (!CoreUserInputs.ensure(context)) return null
-        val args = JSONObject(settings(context, dismissedWorkouts)).put("kinds", JSONArray(kinds)).put("quiet", quiet)
+        val args = JSONObject(settings(context, dismissedWorkouts)).put("kinds", JSONArray(kinds))
             .put("eveningMinute", eveningMinute).put("workoutInProgress", workoutInProgress)
             .put("appIsActive", appIsActive).apply { if (state != null) put("noticeState", state) }
-            // The weekly-goal notices: the kinds switched on, the week's first day and the quiet hours none may fall in.
+            // The weekly-goal notices: the kinds switched on, and the week's first day.
             .put("periodKinds", JSONArray(periodKinds)).put("firstWeekday", firstWeekday)
-            .apply { quietWindow?.let { put("quietEnabled", it.first).put("quietStartMinutes", it.second).put("quietEndMinutes", it.third) } }
         return SwiftCore.call("goals.notices", args.toString())?.let(::parseNotices)
     }
 

@@ -132,7 +132,6 @@ import com.noop.ble.PuffinExperiment
 import com.noop.core.CoreShadow
 import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
-import com.noop.ui.AutomationsScreen
 import com.noop.ui.CardAppearance
 import com.noop.ui.BackupSyncScreen
 import com.noop.ui.ClassicSettingsCard
@@ -390,10 +389,12 @@ internal fun <T> SettingsChoiceRow(
 
 /** A row that opens something: title over an optional detail line, then a chevron. */
 @Composable
-internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, onClick: () -> Unit) {
+internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, enabled: Boolean = true,
+                     trailingIcon: ImageVector = Icons.Rounded.ChevronRight, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-            .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
+            .alpha(if (enabled) 1f else Palette.disabledOpacity)
+            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick)
             .padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -404,7 +405,7 @@ internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, onCl
         if (busy) {
             CircularProgressIndicator(Modifier.size(18.dp), color = colors.textTertiary, strokeWidth = 2.dp)
         } else {
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            Icon(trailingIcon, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
         }
     }
 }

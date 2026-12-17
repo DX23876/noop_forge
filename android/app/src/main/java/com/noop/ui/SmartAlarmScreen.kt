@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.alarm.SmartAlarmReceiver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.size
 import com.noop.core.StudioText
@@ -56,8 +57,7 @@ import com.noop.ble.PuffinExperiment
  * what. This screen is explicit about that safety guarantee.
  *
  * This is the ONE alarm surface (#766). It hosts the phone-based Wake Window above, the strap's own
- * standalone firmware wake-alarm (moved here from Automations), and the cross-platform WIND-DOWN nudge,
- * so every wake/alarm control lives together instead of being split across two screens.
+ * standalone firmware wake-alarm and the scheduled wind-down time.
  */
 @Composable
 fun SmartAlarmScreen(vm: AppViewModel) {
@@ -173,6 +173,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
                 )
             }
 
+            if (enabled && canSchedule) WristChannelShortcut(SmartAlarmReceiver.CHANNEL_ID)
             if (enabled) {
                 RowDividerLocal()
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -250,9 +251,6 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // conflated with the wind-down reminder. Distinct from "Buzz WHOOP 4" above, which arms the strap
         // at the PHONE alarm's time; this card is the strap's standalone schedule.
         item { StrapAlarmCard(vm) }
-
-        // The cross-platform wind-down nudge lives here too.
-        item { WindDownCard(vm) }
 
         // #821: the "how the smart wake works" explainer sat in the MIDDLE of the page (between the wake-alarm
         // settings and the strap alarm), which read as an interruption. It's reference detail, not a control,
@@ -612,30 +610,6 @@ private fun AlarmSettingsCard(content: @Composable () -> Unit) {
                 Text(uiString(R.string.l10n_smart_alarm_screen_wake_alarm_37af3ecf), style = NoopType.headline, color = Palette.textPrimary)
             }
             content()
-        }
-    }
-}
-
-/** The cross-platform evening wind-down nudge — a gentle reminder, not an alarm. Rest-tinted when on. */
-@Composable
-private fun WindDownCard(vm: AppViewModel) {
-    val enabled by vm.windDownEnabled.collectAsStateWithLifecycle()
-    NoopCard(padding = 20.dp, tint = if (enabled) DomainTheme.Rest.color else null) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Overline(StudioText.t("Evening"))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Bedtime, contentDescription = null, tint = DomainTheme.Rest.color)
-                    Spacer(Modifier.width(10.dp))
-                    Text(uiString(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f), style = NoopType.title2, color = Palette.textPrimary)
-                }
-            }
-            ToggleRowLocal(
-                label = uiString(R.string.l10n_smart_alarm_screen_remind_me_to_wind_down_4839f0d0),
-                help = StudioText.t("A calm evening reminder, timed from your wake time and usual sleep need. It's a suggestion, not an alarm."),
-                checked = enabled,
-                onChange = { vm.setWindDownEnabled(it) },
-            )
         }
     }
 }

@@ -29,7 +29,7 @@ import kotlinx.coroutines.CancellationException
  * a day the wearer already made an entry on. Off by default. It fires once and arms the next. Analysis migration required: no.
  */
 object JournalReminder {
-    private const val ENABLED = "journal.reminder.enabled"
+    internal const val ENABLED = "journal.reminder.enabled"
     private const val MINUTES = "journal.reminder.minutes"
     /** The calendar day the last entry was made on, and a day answered before it came. */
     private const val SAVED_ON = "journal.reminder.savedOn"
@@ -116,7 +116,7 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
                 NotificationChannel(CHANNEL, localized.getString(R.string.journal_reminder_title), NotificationManager.IMPORTANCE_DEFAULT))
             val pending = PendingIntent.getActivity(context, REQUEST, appLaunchIntent(context).putExtra(JournalNavigation.EXTRA, true),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            notifications.notify(JournalReminder.ID, 0, NotificationCompat.Builder(context, CHANNEL)
+            WristNotifications.post(context, JournalReminder.ID, 0, NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(localized.getString(R.string.journal_reminder_title))
                 .setContentText(localized.getString(R.string.journal_reminder_body))
@@ -124,9 +124,9 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
         }
     }
 
-    private companion object {
+    internal companion object {
         const val CHANNEL = "noop_journal"
-        const val REQUEST = 4310
+        private const val REQUEST = 4310
     }
 }
 

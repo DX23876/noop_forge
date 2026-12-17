@@ -28,7 +28,7 @@ object CoachReminders {
     private const val PREFS = "noop_coach_reminders"
     private const val CHECKIN_WORK = "noop_coach_checkin_daily"
     private const val PLAN_TAG = "noop_coach_plan_reminder"
-    private const val CHANNEL_ID = "noop_coach_reminders"
+    internal const val CHANNEL_ID = "noop_coach_reminders"
     private const val CHECKIN_NOTIF_ID = 7101
 
     /** The check-in's settings: on, the mode (`fixed` or `afterWake`), the fixed time and the last learned wake. */
@@ -137,7 +137,7 @@ object CoachReminders {
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .build()
-            NotificationManagerCompat.from(context).notify(id, n)
+            com.noop.notif.WristNotifications.post(context, id, n)
         }
     }
 

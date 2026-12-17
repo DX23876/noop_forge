@@ -59,10 +59,8 @@
     <!-- Android 13+ (API 33+): the ongoing "strap connected" notification is user-dismissable and
          must be granted at runtime. Requested in MainActivity alongside the BLE permissions. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <!-- Optional call alerts. Requested only when the user enables "Phone calls"; NOOP does not
-         request READ_CALL_LOG and never reads incoming numbers, contacts, or call history. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <!-- K4: Coach voice input. The on-device SpeechRecognizer transcribes the user's spoken
          question locally; only the resulting TEXT ever reaches the AI provider (via the same
@@ -165,6 +163,11 @@
 
     <!-- Resolve the Health Connect provider on Android 14+ (platform) and earlier (app). -->
     <queries>
+        <!-- Resolve labels for launchable apps seen by the wrist notification listener. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="com.google.android.apps.healthdata" />
         <!-- So the connection helper can detect the official WHOOP app and deep-link to its
              info screen (a strap only pairs with one app at a time). Android 11+ visibility. -->
@@ -299,6 +302,31 @@
             android:name="com.noop.ble.WhoopConnectionService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
+
+        <service
+            android:name="com.noop.notif.QuietHoursProvider"
+            android:exported="true"
+            android:permission="android.permission.BIND_CONDITION_PROVIDER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.ConditionProviderService" />
+            </intent-filter>
+        </service>
+        <receiver android:name="com.noop.notif.QuietHoursReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED" />
+                <action android:name="android.app.action.AUTOMATIC_ZEN_RULE_STATUS_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.noop.notif.PhoneCallReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
 
         <!-- Wrist alerts: this is what makes NOOP appear in Android's Notification Access list. The
              system binds it (guarded by BIND_NOTIFICATION_LISTENER_SERVICE) only after the user grants
@@ -622,17 +650,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/goals_widget_info" />
-        </receiver>
-
-        <!-- Optional native phone-call alerts. The receiver only reacts to ringing/offhook/idle state
-             and never reads the incoming-number extra. Delivery is gated by the Notifications screen
-             settings and by the just-in-time READ_PHONE_STATE runtime permission. -->
-        <receiver
-            android:name="com.noop.notif.PhoneCallReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.PHONE_STATE" />
-            </intent-filter>
         </receiver>
 
         <!-- Smart alarm (#207): the guaranteed wake. AlarmManager fires this receiver at the latest

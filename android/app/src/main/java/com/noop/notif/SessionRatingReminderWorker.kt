@@ -42,7 +42,7 @@ class SessionRatingReminderWorker(context: Context, parameters: WorkerParameters
     companion object {
         private const val TAG = "noop.sessionRatingReminders"
         private const val KEY = "candidateId"
-        private const val CHANNEL = "noop_session_rating"
+        internal const val CHANNEL = "noop_session_rating"
 
         private suspend fun read(context: Context, forDelivery: Boolean): List<CoreTrainingReminders.Candidate>? =
             CoreTrainingReminders.read(context, ProfileStore.from(context).hrMax.toDouble(),
@@ -98,7 +98,7 @@ class SessionRatingReminderWorker(context: Context, parameters: WorkerParameters
                     .setContentText(localized.getString(R.string.forge_rating_reminder_body, candidate.sport))
                     .setContentIntent(pending).setAutoCancel(true)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER).build()
-                notifications.notify(candidate.id, 0, notification)
+                WristNotifications.post(context, candidate.id, 0, notification)
             }
         }
     }

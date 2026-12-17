@@ -577,7 +577,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         summary = { ForgeTrainingSessionDetailPage(open.id, onClose = close) })
                     TrainingPage.Session -> ForgeTrainingSession(s?.exercises.orEmpty(), onClose = close,
                         onSaved = { id -> page = TrainingPage.Saved(id); reload(); viewModel.loadWorkouts() },
-                        onStrapBuzz = { viewModel.buzz(3, RestTimerPrefs.STRAP_BUZZ) },
                         strap = remember(viewModel) { StrapTapHost(claim = { viewModel.strapDoubleTapOverride = it },
                                              confirm = { viewModel.buzz(1) }, log = viewModel::strapLog) })
                     // A routine with no plan named joins the plan being followed, which the store
@@ -1219,7 +1218,7 @@ private fun StarterPlans(onClose: () -> Unit) {
 @Composable
 private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose: () -> Unit,
                                  onSaved: (String) -> Unit = { onClose() },
-                                 onStrapBuzz: () -> Unit = {}, strap: StrapTapHost? = null) {
+                                 strap: StrapTapHost? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // The rest after a completed set (`LiftSessionView.restBand`); the screen stays on while logging when asked.
@@ -1611,7 +1610,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             }
         }
         rest?.let { r ->
-            RestDock(r, onChange = { rest = it }, onStrapBuzz = onStrapBuzz,
+            RestDock(r, onChange = { rest = it },
                      modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
     }

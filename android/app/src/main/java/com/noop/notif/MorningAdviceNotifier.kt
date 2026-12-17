@@ -26,14 +26,17 @@ import java.util.Calendar
  * coach's morning brief is on, which opens with the same advice. Default off. The advice itself is the core's.
  */
 object MorningAdviceNotifier {
-    private const val CHANNEL = "noop_morning_advice"
+    internal const val CHANNEL = "noop_morning_advice"
     private const val ID = 4221
+
+    internal fun enabled(context: Context) =
+        NoopPrefs.of(context).getBoolean(TrainingGuidancePrefs.MORNING_ADVICE, false) &&
+            !com.noop.ui.CoachBriefSettings.from(context).enabled
 
     suspend fun postIfDue(context: Context) = withContext(Dispatchers.IO) {
         runCatching {
             val prefs = NoopPrefs.of(context)
-            if (!prefs.getBoolean(TrainingGuidancePrefs.MORNING_ADVICE, false)) return@runCatching
-            if (com.noop.ui.CoachBriefSettings.from(context).enabled) return@runCatching
+            if (!enabled(context)) return@runCatching
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
             if (hour < 5 || hour >= 12) return@runCatching
             // Already posted today: nothing to read.
@@ -92,7 +95,7 @@ object MorningAdviceNotifier {
             .setContentIntent(open).setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS).setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
-        NotificationManagerCompat.from(context).notify(ID, n)
+        WristNotifications.post(context, CHANNEL, ID, n)
     }
 
     private fun ensureChannel(context: Context) {

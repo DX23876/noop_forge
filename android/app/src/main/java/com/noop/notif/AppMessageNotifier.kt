@@ -72,10 +72,10 @@ object AppMessageNotifier {
     fun withdraw(context: Context, kind: String, notifId: Int) {
         UpdateStore.from(context).removeMessages(kind)
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork("$HELD_TAG-$kind")
-        runCatching { NotificationManagerCompat.from(context).cancel(notifId) }
+        runCatching { WristNotifications.cancel(context, notifId) }
     }
 
-    private const val MESSAGES_CHANNEL = "noop_messages"
+    internal const val MESSAGES_CHANNEL = "noop_messages"
 
     /** The channel for messages that are not about the strap battery, named like the page's section. */
     private fun messagesChannel(context: Context): String {
@@ -116,7 +116,7 @@ object AppMessageNotifier {
                 // The channel is IMPORTANCE_HIGH; an urgent message keeps the heads-up, the rest stay quieter.
                 .setPriority(if (urgent) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
                 .build()
-            NotificationManagerCompat.from(context).notify(notifId, n)
+            WristNotifications.post(context, notifId, n)
         }
     }
 }

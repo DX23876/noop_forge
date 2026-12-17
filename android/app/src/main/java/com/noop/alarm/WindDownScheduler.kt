@@ -113,8 +113,7 @@ object WindDownScheduler {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .build()
-            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-                .notify(NOTIF_ID, n)
+            com.noop.notif.WristNotifications.post(context, NOTIF_ID, n)
         }
     }
 

@@ -239,6 +239,15 @@
       "android": {"status": "opens", "launch": "route:page-notifications"}
     },
     {
+      "id": "page-wristalerts",
+      "title": "Wrist Alerts",
+      "group": "settings",
+      "tier": "core",
+      "scrolls": true,
+      "ios": {"status": "n/a", "reason": "Android notification listener settings have their own page on Android."},
+      "android": {"status": "opens", "launch": "route:page-wristalerts"}
+    },
+    {
       "id": "page-coach",
       "title": "AI Coach settings",
       "group": "coach",

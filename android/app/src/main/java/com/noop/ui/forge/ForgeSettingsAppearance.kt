@@ -138,7 +138,6 @@ import com.noop.ble.PuffinExperiment
 import com.noop.core.CoreShadow
 import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
-import com.noop.ui.AutomationsScreen
 import com.noop.ui.CardAppearance
 import com.noop.ui.BackupSyncScreen
 import com.noop.ui.ClassicSettingsCard
@@ -322,10 +321,15 @@ internal enum class ThemePresetChoice(val labelRes: Int, val accent: String, val
 /** A choice from a menu: the current one in the accent, the options under it (iOS's `.pickerStyle(.menu)`). */
 @Composable
 internal fun <T> MenuPicker(current: String, options: List<T>, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
-    var open by remember { mutableStateOf(false) }
+    MenuPicker(true, current, options, label, onSelect)
+}
+
+@Composable
+internal fun <T> MenuPicker(enabled: Boolean, current: String, options: List<T>, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
+    var open by remember(enabled) { mutableStateOf(false) }
     Box {
-        Text(current, style = Forge.type.body, color = Forge.colors.accent,
-             modifier = Modifier.clickable(role = Role.Button) { open = true }.padding(vertical = 8.dp))
+        Text(current, style = Forge.type.body, color = if (enabled) Forge.colors.accent else Forge.colors.textTertiary,
+             modifier = Modifier.clickable(enabled = enabled, role = Role.Button) { open = true }.padding(vertical = 8.dp))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option -> DropdownMenuItem(text = { Text(label(option)) }, onClick = { open = false; onSelect(option) }) }
         }
@@ -564,7 +568,6 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
         ToggleRow(stringResource(R.string.forge_settings_journal_card), stringResource(R.string.forge_settings_journal_card_detail),
                   NoopPrefs.journalReminderEnabled(context)) { on -> change { NoopPrefs.setJournalReminderEnabled(context, on) } }
     }
-    SettingsCard(title = stringResource(R.string.journal_reminder_title), blurb = null) { JournalReminderRows() }
     // The coach's entry on Today (banner, floating button, its corner), moved here from the coach settings as on iOS.
     if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
         com.noop.ui.CoachTodayCard(vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.CoachViewModel>())
