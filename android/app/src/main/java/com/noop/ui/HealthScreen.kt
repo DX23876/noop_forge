@@ -1925,9 +1925,21 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     // #1846: read the preference OUTSIDE remember (a Composable call is not allowed in its calculation)
     // and make it a KEY, so flipping the setting rebuilds the model instead of serving a cached one.
     val skinTempPreferred = UnitPrefs.skinTempPreferred(LocalContext.current)
-    val detail = if (isSeriesBacked) seriesDetail
+    val roomDetail = if (isSeriesBacked) seriesDetail
     else remember(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred) {
         buildVitalDetail(days, key, tempUnit, effortScale, spo2CandidateByDay, skinTempPreferred)
+    }
+    // The Today tile that opens this page reads the shared core (`CoreRead.day`, `CoreRead.series`,
+    // `CoreTile.history`), and the page reads the same rather than `recentDays`, which falls back to the app's own
+    // merge of the daily rows until the core's input lanes are ready. A tester saw blood oxygen at 93 % on the tile
+    // and 95 % on the page it opened (2026-12-16).
+    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreReadings by produceState<CoreVitalReadings?>(null, key, coreRevision, skinTempPreferred) {
+        value = withContext(Dispatchers.IO) { coreVitalReadings(key, skinTempPreferred) }
+    }
+    val coreLoaded = key !in CORE_READ_VITAL_KEYS || !com.noop.core.SwiftCore.available || coreReadings != null
+    val detail = remember(roomDetail, coreReadings, days, spo2CandidateByDay, tempUnit) {
+        roomDetail?.let { withCoreReadings(it, coreReadings, days, activeStrapId, spo2CandidateByDay, tempUnit) }
     }
     var range by remember { mutableStateOf(VitalDetailRange.MONTH) }
 
@@ -1962,7 +1974,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         // offset left the lower cards on plain canvas (tester report).
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
-        if (isSeriesBacked && !seriesLoaded) {
+        if ((isSeriesBacked && !seriesLoaded) || !coreLoaded) {
             DataPendingNote(
                 title = uiString(if (isStepsDetail) R.string.steps_loading_title else R.string.l10n_health_screen_loading_33ce4174),
                 body = if (isStepsDetail) uiString(R.string.steps_loading) else "Fetching this metric's history.",
@@ -2758,20 +2770,19 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
     // fell to the default and the trend chart was empty (the reported bug). Parity with iOS, which handles
     // `.vo2max` alongside `.fitnessAge` / `.vitality` and reads `exploreSeries("vo2max_est")`.
     "vo2max_est" -> {
-        val points = vm.repo.metricSeriesComputedUnion(
-            vm.activeStrapId, "vo2max_est", "0000-01-01", "9999-12-31",
-        )
+        // The VO₂max every tile and card shows (`CoreTile.history("vo2max")`, the core's `MeasuredVO2`): an entered
+        // test leads, then Health Connect and the strap's field tests. Until 2026-12-17 this page read the older
+        // weekly estimate instead, so Today's tile said 46.0 and the page it opened 52.8 (tester report). The
+        // estimate's own provenance does not apply to these readings, so they carry no estimator label.
+        val context = vm.getApplication<android.app.Application>()
+        val history = com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context),
+                                                     from = "0000-01-01")
         VitalDetailModel(
             key = key,
             title = uiString(R.string.l10n_health_screen_vo2max_21214fb6),
             unit = "ml/kg",
             color = Palette.chargeColor,
-            readings = points.map { point ->
-                val estimator = Vo2MaxEstimator.fromProvenanceId(
-                    vm.repo.scoreInputSource(point.deviceId, point.day, point.key),
-                )
-                VitalReading(point.day, point.value, vo2MaxAttributionSource(estimator))
-            },
+            readings = history.days.zip(history.values) { day, value -> VitalReading(day, value, "") },
             // #1662: ONE decimal, matching the iOS catalog's `decimals: 1` for this key. Android rounded
             // to an integer, so a chart plotted at full precision sat under labels that could not move
             // with it: VO2max shifts well under 1 ml/kg between weekly points, so the line visibly sloped

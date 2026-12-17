@@ -1620,6 +1620,12 @@ struct MetricDetailView: View {
                     key: metric.key, source: metric.source, fullHistory: fullHistory)
             }
             loadedSeries = resolution.values
+        } else if metric.key == MeasuredVO2.measuredKey {
+            // The VO₂max every tile and card shows (`MeasuredVO2`: an entered test, then Apple Health, then Health
+            // Connect), so the page a tile opens states the tile's figure. Reading the key's own source instead could
+            // name another value than the tile it was opened from (reported from Android, 46.0 against 52.8).
+            loadedSeries = await repo.measuredVO2Series(days: 4000)
+            resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
         } else {
             // Preserve the generic explorer's established value path and load order.
             loadedSeries = await repo.exploreSeries(key: metric.key, source: metric.source)
