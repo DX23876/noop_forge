@@ -346,6 +346,13 @@ struct ProtoPalette {
 }
 
 struct ProtoTodayForgeList: View {
+    /// The figure list's column widths, shared by its header and its rows.
+    private enum Col {
+        static let arrow: CGFloat = 16
+        static let value: CGFloat = 62
+        static let unit: CGFloat = 40
+        static let usual: CGFloat = 44
+    }
     let input: ProtoTodayInput
     var pal: ProtoPalette = .forge
     @EnvironmentObject private var repo: Repository
@@ -498,8 +505,17 @@ struct ProtoTodayForgeList: View {
         let stepsHistory = Array(repo.days.suffix(31).dropLast().compactMap { $0.steps.map(Double.init) })
         let count: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(0))) }
         return VStack(alignment: .leading, spacing: 10) {
-            title(String(localized: "Your values"), trailing: String(localized: "usual, 30 days"))
+            title(String(localized: "Your values"))
             VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    Spacer()
+                    Text("Today").frame(width: Col.arrow + Col.value, alignment: .trailing)
+                    Color.clear.frame(width: Col.unit, height: 1)
+                    Text(verbatim: "Ø").frame(width: Col.usual, alignment: .trailing)
+                }
+                .font(.system(.caption, design: .rounded, weight: .medium))
+                .foregroundStyle(pal.secondary)
+                .padding(.top, 12)
                 ForEach(Array(rows.enumerated()), id: \.element.key) { i, r in
                     if i > 0 { Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5) }
                     NavigationLink(value: TabRoute.metric(r.key)) {
@@ -523,19 +539,26 @@ struct ProtoTodayForgeList: View {
     private func figure(_ label: String, color: Color, value: String, unit: String, trend: ProtoTrend,
                         format: (Double) -> String, sentence: String?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 10) {
-                Circle().fill(pal.dot(color)).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(label).font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(pal.text)
+            // Fixed columns, so every figure, unit and usual value stands on one line down the list whatever the
+            // unit's width or whether an arrow shows.
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                HStack(spacing: 10) {
+                    Circle().fill(pal.dot(color)).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(label).font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
+                }
                 Spacer(minLength: 6)
-                if let a = trend.arrow {
-                    Image(systemName: a).font(.system(size: 8)).foregroundStyle(sentence == nil ? pal.secondary : pal.alert)
+                Group {
+                    if let a = trend.arrow {
+                        Image(systemName: a).font(.system(size: 8)).foregroundStyle(sentence == nil ? pal.secondary : pal.alert)
+                    } else { Color.clear.frame(height: 1) }
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(value).font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(pal.text)
-                    if !unit.isEmpty { Text(unit).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary) }
-                }
+                .frame(width: Col.arrow)
+                Text(value).font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(pal.text)
+                    .frame(width: Col.value, alignment: .trailing)
+                Text(unit).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary)
+                    .padding(.leading, 4).frame(width: Col.unit, alignment: .leading)
                 Text(trend.average.map(format) ?? "–").font(.system(.subheadline, design: .rounded)).monospacedDigit()
-                    .foregroundStyle(pal.secondary).frame(width: 56, alignment: .trailing)
+                    .foregroundStyle(pal.secondary).frame(width: Col.usual, alignment: .trailing)
             }
             if let sentence {
                 Text(sentence).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.alert)
