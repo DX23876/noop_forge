@@ -328,8 +328,8 @@ public enum Baselines {
     }
 
     /// Days from civil epoch (proleptic Gregorian) for an ISO `yyyy-MM-dd`, or nil unless it names a real day
-    /// (`DayKeyNumbers`). TZ-free (Howard Hinnant's algorithm), so Swift and Kotlin agree bit-for-bit on the day
-    /// difference of every real day; Kotlin's twin still counts an impossible "2026-02-30" as 2 March.
+    /// (`DayKeyNumbers`). TZ-free (Howard Hinnant's algorithm), so every platform reading it through the core gets the
+    /// same day difference; the Kotlin twin went with the Kotlin baselines (decisions 2026-12-17).
     static func isoEpochDay(_ iso: String) -> Int? {
         let p = DayKeyNumbers.of(iso)
         guard p.count == 3 else { return nil }

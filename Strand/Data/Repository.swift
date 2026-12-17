@@ -713,6 +713,27 @@ final class Repository: ObservableObject {
     /// bookkeeping, never drives the UI (like `todayHistoryWideLoadedSeq`).
     private var widgetAnchorMemo = WidgetAnchorMemo()
 
+    /// `cachedTodayRings`'s memo: the rings it last resolved and what they were resolved from.
+    private var todayRingsMemo: (seq: Int, logicalKey: String, localKey: String, floor: String?,
+                                 rings: (charge: Double?, effort: Double?))?
+
+    /// Charge and the stored Effort as Today's rings resolve them (`TodaySnapshot`): the calibrating state and the
+    /// recalibration floor included, Effort from today's own row, never from a carried night. For the live surfaces
+    /// that redraw on every heart-rate tick (the Live Activity), so it resolves again only when the days, the day or
+    /// a recalibration move.
+    func cachedTodayRings(now: Date = Date()) -> (charge: Double?, effort: Double?) {
+        let logicalKey = Self.logicalDayKey(now), localKey = Self.localDayKey(now)
+        let floor = TodaySnapshot.storedRecalibrationFloor()
+        if let memo = todayRingsMemo, memo.seq == refreshSeq, memo.logicalKey == logicalKey,
+           memo.localKey == localKey, memo.floor == floor {
+            return memo.rings
+        }
+        let snapshot = TodaySnapshot.make(repo: self, now: now, restSeries: [])
+        let rings = (charge: snapshot.charge.pct, effort: snapshot.storedEffort)
+        todayRingsMemo = (refreshSeq, logicalKey, localKey, floor, rings)
+        return rings
+    }
+
     /// Memoized `widgetAnchor(days: self.days)` for the Live Activity's ~1-3 Hz `onReceive` closures, which
     /// otherwise re-derive the anchor (two `DateFormatter` formats + up to two full-history scans) on every
     /// live-HR tick. Recomputes only when `days` changes (`refreshSeq`) or the day rolls — byte-identical to

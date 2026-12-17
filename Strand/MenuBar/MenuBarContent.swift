@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 import Foundation
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -85,10 +86,14 @@ public struct MenuBarContent: View {
     }
 
 
-    /// The day the three rings describe, anchored the way Today and the widget anchor it (`widgetAnchor`).
+    /// Charge and Effort as Today's rings resolve them (`TodaySnapshot`): calibrating and the recalibration floor
+    /// included, Effort from today's own row, never from a carried night.
+    private var rings: (charge: Double?, effort: Double?) { repo.cachedTodayRings() }
+
+    /// The night last night's stages describe, anchored the way the widget anchors it (`widgetAnchor`).
     private var anchor: DailyMetric? { Repository.widgetAnchor(days: repo.days) }
 
-    /// Rest for that day, read the way the Today Rest tile reads it (`TodayView.freshRestScore`).
+    /// Today's Rest, as its ring shows it (`loadRest`).
     @State private var rest: Double?
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = ""
 
@@ -148,15 +153,12 @@ public struct MenuBarContent: View {
         .frame(width: 268)
         .background(NoopChromeSurface())
         .preferredColorScheme(AppearanceMode.resolve(appearanceRaw).colorScheme)
-        .task(id: anchor?.day) { await loadRest() }
+        .task(id: repo.refreshSeq) { await loadRest() }
     }
 
+    /// Rest as Today's ring resolves it (`TodaySnapshot.read`).
     private func loadRest() async {
-        guard let day = anchor?.day else { rest = nil; return }
-        let series = await repo.exploreSeries(key: "sleep_performance", source: model.deviceId)
-        let byDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-        rest = TodayView.freshRestScore(todayValue: byDay[day], lastDay: series.last?.day, lastValue: series.last?.value,
-                                        isTodaySelected: day == Repository.localDayKey(Date()), todayKey: day)
+        rest = await TodaySnapshot.read(repo: repo, now: Date()).rest
     }
 
     // MARK: Header
@@ -183,10 +185,10 @@ public struct MenuBarContent: View {
     private var ringsBlock: some View {
         VStack(spacing: 10) {
             HStack(spacing: 0) {
-                scoreRing(String(localized: "Charge"), value: anchor?.recovery, fraction: (anchor?.recovery ?? 0) / 100,
+                scoreRing(String(localized: "Charge"), value: rings.charge, fraction: (rings.charge ?? 0) / 100,
                           color: StrandPalette.chargeColor, unit: "%") { "\(Int($0.rounded()))" }
                 // Stored Effort is 0 to 100; the number follows the wearer's 100 or 21 scale.
-                scoreRing(String(localized: "Effort"), value: anchor?.strain, fraction: (anchor?.strain ?? 0) / 100,
+                scoreRing(String(localized: "Effort"), value: rings.effort, fraction: (rings.effort ?? 0) / 100,
                           color: StrandPalette.effortColor, unit: nil) { [scale = UnitPrefs.resolveEffortScale(effortScaleRaw)] in
                     UnitFormatter.effortDisplay($0, scale: scale)
                 }
