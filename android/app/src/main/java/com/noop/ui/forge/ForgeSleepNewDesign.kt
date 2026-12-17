@@ -70,7 +70,6 @@ import com.noop.core.CoreRead
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -94,13 +93,17 @@ internal fun SleepSectionTitle(text: String) {
     Text(text, style = Forge.type.title2, color = Forge.colors.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
 }
 
-/** Tomorrow's wake time from the phone alarm, with its per-day override (`Calendar.DAY_OF_WEEK`, Sunday 1). */
+/**
+ * Tomorrow's wake time from the phone alarm, with its per-day override (`Calendar.DAY_OF_WEEK`, Sunday 1). Tomorrow is
+ * counted from the LOGICAL day (04:00 roll), as iOS's `tonightAnchor` and Today: at 01:00 the alarm that rings next is
+ * this morning's, not the one a day later.
+ */
 @Composable
 internal fun rememberTomorrowWake(viewModel: AppViewModel): ZonedDateTime {
     val wakeBase by viewModel.phoneAlarmTargetMinutes.collectAsState()
     val overrides by viewModel.phoneAlarmDayOverrides.collectAsState()
     val zone = ZoneId.systemDefault()
-    val tomorrow = LocalDate.now(zone).plusDays(1)
+    val tomorrow = com.noop.ui.logicalDayNow(zone).plusDays(1)
     val dow = tomorrow.dayOfWeek.value % 7 + 1
     return tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
 }

@@ -28,8 +28,14 @@ struct ForgeEnergyView: View {
         #if DEBUG
         if let day = UserDefaults.standard.string(forKey: "forge.energyDay") { return day }
         #endif
-        return Repository.localDayKey(Date())
+        return todayKey
     }
+
+    /// The page's today: the LOGICAL day (`Repository.logicalDayKey`, rolling at 04:00), the day Today and its
+    /// Energy tile show. The page switched at midnight, so at 01:00 Today said Sunday and this page Monday with an
+    /// hour of burn (review 2026-12-17). The calendar row that starts at midnight stays out of reach until 04:00,
+    /// as it does on Today: its burn is still counted, and joins the day the wearer is in once it rolls.
+    private static var todayKey: String { Repository.logicalDayKey(Date()) }
     @State private var dayRate: EnergyDayRate?
     @State private var comparison = EnergyRateComparison.sevenDay
     @State private var comparisonPoints: [EnergyBurnRate.Point] = []
@@ -48,11 +54,11 @@ struct ForgeEnergyView: View {
     /// The window the summaries load, and so how far back a day can be chosen.
     private static let historyDays = 30
 
-    private var isToday: Bool { selectedDay == Repository.localDayKey(Date()) }
+    private var isToday: Bool { selectedDay == Self.todayKey }
     private var summary: DailyEnergySummary? { summaries.last { $0.day == selectedDay } }
     private var eaten: Double? { intake[selectedDay] }
     private var earliestDate: Date {
-        Calendar.current.startOfDay(for: Date().addingTimeInterval(-Double(Self.historyDays - 1) * 86_400))
+        Calendar.current.startOfDay(for: Repository.logicalDay(Date()).addingTimeInterval(-Double(Self.historyDays - 1) * 86_400))
     }
 
     /// The split of active energy into movement and training, only on a day with a five-minute grid
@@ -62,7 +68,7 @@ struct ForgeEnergyView: View {
         return EnergyActiveBreakdown(activeKcal: summary?.activeBurnedSoFar, trainingFraction: dayRate.trainingFraction)
     }
 
-    private var usualTotal: Double? { Self.usualTotal(summaries, today: Repository.localDayKey(Date())) }
+    private var usualTotal: Double? { Self.usualTotal(summaries, today: Self.todayKey) }
 
     /// A usual day: the median total of the finished days in the window, from five of them. The page and
     /// Today's Energy tile both read it here.
@@ -154,15 +160,17 @@ struct ForgeEnergyView: View {
 
     private var dayTitle: String {
         guard let date = WeightSeries.date(forDay: selectedDay) else { return selectedDay }
-        let cal = Calendar.current
-        if cal.isDateInToday(date) { return String(localized: "Today") }
-        if cal.isDateInYesterday(date) { return String(localized: "Yesterday") }
+        // Today and yesterday by the logical day, as the page's today is.
+        if selectedDay == Self.todayKey { return String(localized: "Today") }
+        if let today = WeightSeries.date(forDay: Self.todayKey),
+           let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today),
+           Repository.localDayKey(yesterday) == selectedDay { return String(localized: "Yesterday") }
         return date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(AppLanguage.activeLocale))
     }
 
     private func dayStep(_ days: Int, symbol: String, label: LocalizedStringKey) -> some View {
         let target = WeightSeries.date(forDay: selectedDay).map { $0.addingTimeInterval(Double(days) * 86_400) }
-        let allowed = target.map { $0 <= Date() && $0 >= earliestDate } ?? false
+        let allowed = target.map { Repository.localDayKey($0) <= Self.todayKey && $0 >= earliestDate } ?? false
         return Button {
             if let target { withAnimation(.snappy) { selectedDay = Repository.localDayKey(target) } }
         } label: {
@@ -179,7 +187,8 @@ struct ForgeEnergyView: View {
 
     private var dayPicker: some View {
         NavigationStack {
-            DatePicker("Choose date", selection: $pickerDate, in: earliestDate...Date(), displayedComponents: .date)
+            DatePicker("Choose date", selection: $pickerDate, in: earliestDate...Repository.logicalDay(Date()),
+                       displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .tint(ForgeColor.accent)
                 .padding(.horizontal, 16)
@@ -411,9 +420,11 @@ struct ForgeEnergyView: View {
 
     /// The bars of the chosen series. Today stays out: its "so far" would read as a drop every morning.
     private var bars: [Bar] {
-        let today = Repository.localDayKey(Date())
+        let today = Self.todayKey
         var out: [Bar] = []
-        for s in summaries where s.day != today {
+        // Finished days only: today's "so far" would read as a drop every morning, and between midnight and 04:00
+        // the calendar row after it is younger still.
+        for s in summaries where s.day < today {
             guard let date = WeightSeries.date(forDay: s.day) else { continue }
             switch series {
             case .burned:
@@ -587,7 +598,7 @@ struct ForgeEnergyView: View {
         // Paint from the store first; only the live day is rebuilt on entry.
         summaries = await repo.energySummaries(days: Self.historyDays, profile: analyticsProfile)
         if let oldest = summaries.map(\.day).min() {
-            intake = await repo.intakeByDay(from: oldest, to: Repository.localDayKey(Date()))
+            intake = await repo.intakeByDay(from: oldest, to: Self.todayKey)
         }
         loaded = true
         refreshingToday = true

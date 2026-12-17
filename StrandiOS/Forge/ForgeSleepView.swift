@@ -235,8 +235,13 @@ struct ForgeSleepView: View {
 
     // MARK: Tonight
 
+    /// The night ahead is planned from the LOGICAL day (`Repository.logicalDay`, rolling at 04:00), as Today reads
+    /// it: at 01:00 the alarm that rings next is this morning's, and the calendar's "tomorrow" named the one a day
+    /// later (review 2026-12-17). The bedtime, the alarm line and the wind-down reminder all take this one anchor.
+    private static func tonightAnchor(_ now: Date) -> Date { Repository.logicalDay(now) }
+
     private var tonightCard: some View {
-        let bed = ForgeToday.plannedBedtime(now: Date())
+        let bed = ForgeToday.plannedBedtime(now: Self.tonightAnchor(Date()))
         return NavigationLink(value: MoreDestination.alarms) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 12) {
@@ -265,10 +270,11 @@ struct ForgeSleepView: View {
         .buttonStyle(LiquidPressStyle())
     }
 
-    /// Tomorrow's wake time from the same planner the bedtime comes from.
+    /// Tomorrow's wake time from the same planner the bedtime comes from, on the same logical-day anchor.
     private var wakeText: String {
         let cal = Calendar.current
-        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date())) ?? Date()
+        let anchor = Self.tonightAnchor(Date())
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: anchor)) ?? anchor
         let minutes = WindDownNudge.wakeMinutes(forWeekday: cal.component(.weekday, from: tomorrow))
         // In the reader's clock, as the bedtime above it: "7:00 AM" beside "11:00 PM", not "07:00".
         let wake = cal.date(byAdding: .minute, value: minutes, to: cal.startOfDay(for: tomorrow)) ?? tomorrow
@@ -558,7 +564,7 @@ struct ForgeSleepView: View {
     // MARK: Alarm and naps
 
     private var reminderText: String {
-        guard WindDownNudge.isEnabled, let bed = ForgeToday.plannedBedtime(now: Date()) else {
+        guard WindDownNudge.isEnabled, let bed = ForgeToday.plannedBedtime(now: Self.tonightAnchor(Date())) else {
             return String(localized: "Off")
         }
         let at = bed.addingTimeInterval(TimeInterval(-WindDownNudge.leadMinutes * 60))
