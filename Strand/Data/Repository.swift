@@ -3325,26 +3325,44 @@ final class Repository: ObservableObject {
     /// Write one native NUMERIC answer (#322): stores the value AND answeredYes=true, so the existing
     /// BehaviorInsights with/without split treats a numeric log as "behaviour occurred" unchanged,
     /// while the value is carried for dose-response. Day per the importer's wake-day convention.
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async {
-        guard let store = await ensureStore() else { return }
-        try? await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
+    /// Answers whether the answer was stored, so a screen that showed the choice first can say when it was not.
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async -> Bool {
+        guard let store = await ensureStore() else { return false }
+        do {
+            try await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
+        } catch {
+            return false
+        }
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
+        return true
     }
 
     /// Clear one native answer (never touches imported rows , scoped to the dedicated source id).
-    func clearJournalAnswer(day: String, question: String) async {
-        guard let store = await ensureStore() else { return }
+    /// Answers whether every clear was stored (see `saveJournalNumeric`).
+    @discardableResult
+    func clearJournalAnswer(day: String, question: String) async -> Bool {
+        guard let store = await ensureStore() else { return false }
+        var stored = true
         // Clearing a merged question clears the native row under EVERY wording it reads as — otherwise
         // a folded-away row would surface again the moment the target's row was gone, and the chip
         // would refuse to empty. Verbatim wordings, because that is what the primary key stores.
         // Imported rows are never touched: this is scoped to "noop-journal" as it always was.
         for wording in journalWordings(of: question) {
-            _ = try? await store.deleteJournal(deviceId: Self.journalDeviceId, day: day,
-                                               question: wording)
+            do {
+                _ = try await store.deleteJournal(deviceId: Self.journalDeviceId, day: day, question: wording)
+            } catch {
+                stored = false
+            }
         }
-        try? await JournalBook.clear(store: store, day: day, named: question)
+        do {
+            try await JournalBook.clear(store: store, day: day, named: question)
+        } catch {
+            stored = false
+        }
         scheduleJournalIndexRefresh()
+        return stored
     }
 
     /// All workouts (WHOOP + Apple Health + manual + grandfathered detected bouts), newest first.

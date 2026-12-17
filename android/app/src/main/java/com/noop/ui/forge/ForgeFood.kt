@@ -46,6 +46,8 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.TextSnippet
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.res.pluralStringResource
+import com.noop.core.CoreUndoDelete
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -133,6 +135,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var summary by remember { mutableStateOf<CoreFood.Day?>(null) }
+    // Entries whose delete waits on the undo bar (decision 7, 2026-12-17): the core leaves them out of the day.
+    var hiddenEntries by remember { mutableStateOf(emptySet<String>()) }
+    val undo = rememberForgeUndoState()
     // The diet plan (decision 2026-11-09) outranks the base goals; its figures come from the core.
     var dietPlan by remember { mutableStateOf(CoreDietPlan.load(context)) }
     // The plan as the weight goal names its goal weight, read off the main thread (one goal weight, 2026-11-26).
@@ -284,8 +289,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             }.toMap()
         }
     }
-    LaunchedEffect(day, revision, goal) {
-        summary = withContext(Dispatchers.IO) { CoreFood.day(day.toString()) }
+    LaunchedEffect(day, revision, goal, hiddenEntries) {
+        summary = withContext(Dispatchers.IO) { CoreFood.day(day.toString(), hiddenEntries) }
         potNames = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.dishNames() }
         hiddenDishes = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.hiddenDishIds() }
         // Today's eating for the Nutrition widget, as the iPhone's food model publishes it (2026-11-28).
@@ -480,6 +485,24 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // A changed setting (the fixed goal, the split) changes the day's goal, which the core resolves: the
     // revision is what re-asks it.
     fun reloadGoals() { revision++ }
+    // Every delete on the page goes through the undo bar: hidden at once, written when the bar goes (iOS
+    // `ForgeFoodModel.deleteWithUndo`). A pot portion goes whole; the core hides it so.
+    fun deleteWithUndo(entries: List<CoreFood.Entry>, label: String, wholeMeal: Boolean) {
+        if (entries.isEmpty()) return
+        val ids = entries.map { it.id }.toSet()
+        hiddenEntries = hiddenEntries + ids
+        undo.offer(context.getString(R.string.forge_b_deleted, label),
+                   failure = context.getString(if (wholeMeal) R.string.forge_b_not_deleted_meal else R.string.forge_b_not_deleted_entry),
+                   undo = { hiddenEntries = hiddenEntries - ids },
+                   commit = {
+                       val removed = withContext(Dispatchers.IO) {
+                           CoreFood.delete(ids.toList()).also { FoodHealthConnect.removed(context, it) }
+                       }
+                       hiddenEntries = hiddenEntries - ids
+                       reload()
+                       removed.isNotEmpty()
+                   })
+    }
     if (setup) {
         val close = {
             markFoodSetupDone(context); setup = false; reloadGoals()
@@ -512,10 +535,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 editing = null; reload()
             }
         }, onDelete = {
-            scope.launch {
-                withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, CoreFood.delete(listOf(entry.id))) }
-                editing = null; reload()
-            }
+            editing = null
+            deleteWithUndo(listOf(entry), foodUndoName(entry), wholeMeal = false)
         }, onCorrected = { editing = null; reload() })
     }
 
@@ -642,10 +663,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                  onCopy = { copyingMeal = meal }, onAdd = { addTo(meal.slot) }, potNames = potNames,
                                  hiddenDishes = hiddenDishes, onKeepDish = { keepingDish = it },
                                  onMakePot = { makingPot = meal }, onDelete = {
-                            scope.launch {
-                                withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, CoreFood.delete(meal.entries.map { it.id })) }
-                                reload()
-                            }
+                            // A whole meal of several dishes was confirmed in the card first.
+                            deleteWithUndo(meal.entries, mealNameText(context, meal.kind), wholeMeal = foodDishes(meal.entries).size > 1)
                         })
                     }
                     if (s.empty.isNotEmpty()) FoodEmptyMealsCard(s.empty) { addTo(it) }
@@ -663,7 +682,18 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             }
         }
         if (!history) FoodAddButton(Modifier.align(Alignment.BottomCenter)) { addTo(null) }
+        // Above the add button, as iOS keeps the bar over its inset.
+        ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter).padding(bottom = if (history) 0.dp else 64.dp))
     }
+}
+
+/** An entry's amount as its row shows it: the portion's name, or the grams (iOS `FoodEntryRow.amount`). */
+internal fun foodAmountText(entry: CoreFood.Entry): String? = entry.portionLabel ?: entry.grams?.let { "${gramsText(it)} g" }
+
+/** The entry as the undo bar names it: the first part of its name and its amount, "Oats, 80 g" (iOS `undoName`). */
+internal fun foodUndoName(entry: CoreFood.Entry): String {
+    val name = entry.name.substringBefore(", ")
+    return foodAmountText(entry)?.let { "$name, $it" } ?: name
 }
 
 /** The nutrients pinned to the Food page, the same key and default as iOS (`FoodTargets.Keys.pinned`). */
@@ -923,6 +953,20 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
                      onAdd: () -> Unit, onDelete: () -> Unit, potNames: Map<String, String> = emptyMap(), onMakePot: () -> Unit = {},
                      hiddenDishes: Set<String> = emptySet(), onKeepDish: (List<CoreFood.Entry>) -> Unit = {}) {
     var menu by remember { mutableStateOf(false) }
+    // A whole meal of several dishes is confirmed before the undo bar (core `UndoDelete`, decision 7).
+    var confirmingDelete by remember { mutableStateOf(false) }
+    val dishCount = foodDishes(meal.entries).size
+    if (confirmingDelete) {
+        AlertDialog(onDismissRequest = { confirmingDelete = false },
+            title = { Text(stringResource(R.string.forge_b_delete_meal_title, mealName(meal.kind))) },
+            text = { Text(pluralStringResource(R.plurals.forge_b_delete_meal_body, dishCount, dishCount)) },
+            confirmButton = {
+                TextButton(onClick = { confirmingDelete = false; onDelete() }) {
+                    Text(stringResource(R.string.food_delete_meal), color = ForgeTokens.Color.systemRed.resolve())
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.food_cancel)) } })
+    }
     val time = Instant.ofEpochSecond(meal.start).atZone(ZoneId.systemDefault()).toLocalTime()
         .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
     ForgeCard(Modifier.fillMaxWidth()) {
@@ -948,7 +992,10 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
                     if (meal.entries.any { it.grams != null && it.portionId == null }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_make)) }, onClick = { menu = false; onMakePot() })
                     }
-                    DropdownMenuItem(text = { Text(stringResource(R.string.food_delete_meal)) }, onClick = { menu = false; onDelete() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.food_delete_meal)) }, onClick = {
+                        menu = false
+                        if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.MEAL, dishCount)) confirmingDelete = true else onDelete()
+                    })
                 }
             }
         }
@@ -966,7 +1013,11 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
                     // A database name like "Vollmilch frisch, 3,5 % Fett" reads as its first part; the rest goes below.
                     val rest = entry.name.substringAfter(", ", "").ifEmpty { null }
                     Text(entry.name.substringBefore(", "), style = Forge.type.body, color = Forge.colors.text, maxLines = 2)
-                    val detail = listOfNotNull(rest, entry.portionLabel ?: entry.grams?.let { "${gramsText(it)} g" }, entry.brand)
+                    // An amount the coach read off a photo stays marked once it is saved (decision 7, 2026-12-17).
+                    val amount = foodAmountText(entry)?.let {
+                        if (entry.amountEstimated) stringResource(R.string.forge_b_amount_estimated, it) else it
+                    }
+                    val detail = listOfNotNull(rest, amount, entry.brand)
                     if (detail.isNotEmpty()) Text(detail.joinToString(" · "), style = Forge.type.footnote, color = Forge.colors.textSecondary,
                                                   maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
@@ -1072,6 +1123,10 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     val portionName: (String) -> String = { portionContext.getString(R.string.food_portion_one, it) }
     var portionFor by remember { mutableStateOf<CoreFood.Item?>(null) }
     var quick by remember { mutableStateOf(false) }
+    var quickFailed by remember { mutableStateOf(false) }
+    // Leaving with foods in the cart asks first (iOS `FoodAddSheet`, decision 7): a filled cart is not lost by one tap.
+    var confirmingDiscard by remember { mutableStateOf(false) }
+    val leave: () -> Unit = { if (cart.isEmpty()) onBack() else confirmingDiscard = true }
     var scanning by remember { mutableStateOf(false) }
     var describing by remember { mutableStateOf(false) }
     var meal by remember { mutableStateOf(slot?.mark) }
@@ -1153,20 +1208,38 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
         }
     }
     if (quick) {
-        FoodQuickDialog(onDismiss = { quick = false }) { name, kcal, p, c, f ->
+        // The dialog stays open until the entry is stored; a failed save keeps its input there (decision 7).
+        FoodQuickDialog(onDismiss = { quick = false; quickFailed = false }, failed = quickFailed) { name, kcal, p, c, f ->
             scope.launch {
-                withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.quick(name, kcal, p, c, f, atEpoch, meal)) }
-                quick = false; onBack()
+                val saved = withContext(Dispatchers.IO) {
+                    CoreFood.quick(name, kcal, p, c, f, atEpoch, meal).also { if (it.isNotEmpty()) FoodHealthConnect.wrote(context, it) }
+                }
+                if (saved.isEmpty()) { quickFailed = true; return@launch }
+                quickFailed = false; quick = false
+                if (cart.isEmpty()) onBack()
             }
         }
     }
     if (describing) {
         FoodDescribeDialog(coachReads, onDismiss = { describing = false }) { lines -> cart.addAll(lines); describing = false }
     }
+    // Registered after the page host's own handler, so it answers the back press first while the cart holds foods.
+    BackHandler(enabled = cart.isNotEmpty()) { confirmingDiscard = true }
+    if (confirmingDiscard) {
+        AlertDialog(onDismissRequest = { confirmingDiscard = false },
+            title = { Text(pluralStringResource(R.plurals.forge_b_discard_items, cart.size, cart.size)) },
+            text = { Text(stringResource(R.string.forge_b_discard_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmingDiscard = false; cart.clear(); onBack() }) {
+                    Text(stringResource(R.string.forge_b_discard), color = ForgeTokens.Color.systemRed.resolve())
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(R.string.forge_b_keep_adding)) } })
+    }
 
     Box(Modifier.fillMaxSize()) {
     SettingsColumn {
-        PageTitle(slot?.let { mealName(it.kind) } ?: stringResource(R.string.food_add), onBack)
+        PageTitle(slot?.let { mealName(it.kind) } ?: stringResource(R.string.food_add), leave)
         OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
                           placeholder = { Text(stringResource(R.string.food_search_hint)) })
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -1396,7 +1469,8 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
 }
 
 @Composable
-private fun FoodQuickDialog(onDismiss: () -> Unit, onSave: (String, Double, Double?, Double?, Double?) -> Unit) {
+private fun FoodQuickDialog(onDismiss: () -> Unit, failed: Boolean = false,
+                            onSave: (String, Double, Double?, Double?, Double?) -> Unit) {
     var name by remember { mutableStateOf("") }
     var kcal by remember { mutableStateOf("") }
     var protein by remember { mutableStateOf("") }
@@ -1415,6 +1489,8 @@ private fun FoodQuickDialog(onDismiss: () -> Unit, onSave: (String, Double, Doub
                               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             OutlinedTextField(fat, { fat = it }, label = { Text(stringResource(R.string.food_fat_g)) }, singleLine = true,
                               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            if (failed) Text(stringResource(R.string.forge_b_quick_not_saved), style = Forge.type.footnote,
+                             color = ForgeTokens.Color.systemRed.resolve())
         }
     }, confirmButton = {
         TextButton(enabled = (num(kcal) ?: -1.0) in 0.0..19_999.0, onClick = {

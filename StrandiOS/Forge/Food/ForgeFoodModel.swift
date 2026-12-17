@@ -329,7 +329,7 @@ final class ForgeFoodModel {
     func load(repo: Repository, profile: UserProfile) async {
         guard let store = await repo.storeHandle() else { return }
         // The day first, so the page fills before the catalogue and the energy plan have loaded.
-        summary = await FoodLog.day(store: store, day)
+        show(await FoodLog.day(store: store, day))
         if !catalogReady {
             do { try await FoodCatalog.shared.prepareBundled(); catalogReady = true } catch { catalogFailed = true }
         }
@@ -554,7 +554,7 @@ final class ForgeFoodModel {
     }
 
     func reload(store: WhoopStore) async {
-        summary = await FoodLog.day(store: store, day)
+        show(await FoodLog.day(store: store, day))
         publishWidget()
         await resolveGroups(store: store)
         await findHabit(store: store)
@@ -678,7 +678,8 @@ final class ForgeFoodModel {
                 ? coach.foodCartLogCoach(store: store, fillGaps: UserDefaults.standard.bool(forKey: FoodEstimate.enabledKey))
                 : nil
         }
-        let cart = lines.map { FoodCartLog.Line(item: $0.item, grams: $0.grams, portionLabel: $0.portionLabel, photoId: $0.photoId) }
+        let cart = lines.map { FoodCartLog.Line(item: $0.item, grams: $0.grams, portionLabel: $0.portionLabel, photoId: $0.photoId,
+                                                amountEstimated: $0.amountEstimated) }
         guard let logged = await FoodCartLog.log(cart, at: at, meal: meal, store: store, coach: cartCoach) else { return false }
         await FoodHealthSync.wrote(logged.entries, store: store)
         await reload(store: store)
@@ -738,12 +739,72 @@ final class ForgeFoodModel {
     }
 
     /// Deletes entries. An entry of a pot portion takes its whole portion with it, which goes back to the pot (N1):
-    /// a portion is one dish, logged and removed as one.
-    func delete(_ entries: [FoodLogEntry], repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
-        await FoodHealthSync.removed(await FoodPot.delete(store: store, ids: entries.map(\.id)))
+    /// a portion is one dish, logged and removed as one. Answers whether anything was removed.
+    @discardableResult
+    func delete(_ entries: [FoodLogEntry], repo: Repository) async -> Bool {
+        await delete(ids: Set(entries.map(\.id)), repo: repo)
+    }
+
+    private func delete(ids: Set<String>, repo: Repository) async -> Bool {
+        guard let store = await repo.storeHandle() else { return false }
+        let removed = await FoodPot.delete(store: store, ids: Array(ids))
+        await FoodHealthSync.removed(removed)
+        hiddenIds.subtract(ids)
         await loadPots(store: store)
         await reload(store: store)
+        return !removed.isEmpty
+    }
+
+    // MARK: Deleting with the undo bar (decision 7, 2026-12-17)
+
+    /// The page's undo bar, hosted by `ForgeFoodView`; the entry sheet hands its delete to it as well.
+    @ObservationIgnored let undo = ForgeUndoQueue()
+    /// The day as the store has it, before a delete waiting on the bar is taken out.
+    @ObservationIgnored private var storedSummary: FoodLog.DaySummary?
+    /// Entries whose delete waits on the bar: hidden from the meals, the plate and the figures until it is written.
+    @ObservationIgnored private var hiddenIds: Set<String> = []
+
+    private func show(_ day: FoodLog.DaySummary) {
+        storedSummary = day
+        summary = FoodLog.hiding(hiddenIds, in: day)
+    }
+
+    /// Hides `entries` at once and writes their delete when the undo bar goes; Undo shows them again as they were,
+    /// Health record included, since nothing was removed. A pot portion goes whole, as `FoodPot.delete` takes it.
+    func deleteWithUndo(_ entries: [FoodLogEntry], repo: Repository) {
+        guard !entries.isEmpty else { return }
+        let ids = FoodLog.removalIds(entries.map(\.id), in: storedSummary?.entries ?? entries)
+        let label = undoLabel(entries)
+        hiddenIds.formUnion(ids)
+        if let storedSummary { summary = FoodLog.hiding(hiddenIds, in: storedSummary) }
+        let whole = entries.count > 1 && entries.contains { $0.portionId == nil }
+        undo.offer(String(localized: "Deleted: \(label)"),
+                   failure: whole ? String(localized: "Not deleted. Your meal is still there.")
+                                  : String(localized: "Not deleted. Your entry is still there."),
+                   undo: { [weak self] in self?.unhide(ids) },
+                   commit: { [weak self] in await self?.delete(ids: ids, repo: repo) ?? false })
+    }
+
+    private func unhide(_ ids: Set<String>) {
+        hiddenIds.subtract(ids)
+        if let storedSummary { summary = FoodLog.hiding(hiddenIds, in: storedSummary) }
+    }
+
+    /// What the bar names: one food with its amount ("Oats, 80 g"), a pot portion under its dish's name, a meal under
+    /// its own name, or how many foods.
+    private func undoLabel(_ entries: [FoodLogEntry]) -> String {
+        if entries.count == 1, let entry = entries.first { return FoodEntryRow.undoName(entry) }
+        let portions = Set(entries.map(\.portionId))
+        if portions.count == 1, let portion = portions.first, portion != nil {
+            return entries.first?.recipeId.flatMap { dishNames[$0] } ?? String(localized: "Portion from a pot")
+        }
+        let ids = Set(entries.map(\.id))
+        if let meal = summary?.meals.first(where: { Set($0.entries.map(\.id)) == ids }) ?? storedSummary?.meals.first(where: {
+            Set($0.entries.map(\.id)) == ids
+        }) {
+            return FoodText.meal(meal.kind)
+        }
+        return String(localized: "\(entries.count) foods")
     }
 
     func copy(_ entries: [FoodLogEntry], toDays days: [String], repo: Repository) async {

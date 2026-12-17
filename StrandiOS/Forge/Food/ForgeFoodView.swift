@@ -123,6 +123,8 @@ struct ForgeFoodView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: underClock)
+        // Under the add button's inset, so the bar stands above the button instead of over it.
+        .forgeUndoBar(model.undo)
         .safeAreaInset(edge: .bottom, spacing: 0) { if section == .day { addButton } }
         // Leaving the tab ends on the day again; a pushed subpage comes back to the view it was opened from.
         .onDisappear { if subpage == nil { section = .day } }
@@ -427,7 +429,8 @@ struct ForgeFoodView: View {
         model.day = day
         section = .day
     }
-    private func delete(_ entries: [FoodLogEntry]) { Task { await model.delete(entries, repo: repo) } }
+    /// Every delete on the page goes through the undo bar (decision 7, 2026-12-17); a whole meal was confirmed first.
+    private func delete(_ entries: [FoodLogEntry]) { model.deleteWithUndo(entries, repo: repo) }
 
     private func keep(_ entries: [FoodLogEntry]) {
         keepName = model.suggestedName(for: entries)
