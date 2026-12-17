@@ -6512,5 +6512,7 @@
   "Last complete push": "上次完整傳送",
   "Receiver accepts": "接收端接受",
   "Remove token": "移除權杖",
-  "Testing…": "正在測試…"
+  "Testing…": "正在測試…",
+  "Buzz until tapped": "震動到輕點兩下為止",
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重複震動，直到你輕點兩下手環，最多半分鐘。"
 }

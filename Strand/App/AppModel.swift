@@ -477,6 +477,8 @@ final class AppModel: ObservableObject {
         // firmware pushes STRAP_DRIVEN_ALARM_EXECUTED). Gated on enabled inside applySmartAlarm.
         live.onSmartAlarmFired = { [weak self] in
             guard let self, self.behavior.smartAlarmEnabled else { return }
+            // The quiet hours it rang in end now (`QuietHours.isAlertQuiet`, PR #124), as on Android.
+            QuietHoursReader.recordSmartAlarm()
             // PR #577 (iOS): mirror the strap's wake buzz to a local notification so a phone-in-pocket
             // user still gets woken; no-op on macOS / when wrist alerts are off.
             AppModel.postSmartAlarm()
@@ -2464,7 +2466,7 @@ final class AppModel: ObservableObject {
     /// Requires a bonded connection , no-op otherwise (the command characteristic is gated on bond).
     /// For a user-facing "buzz the strap now" action use `buzzStrapOnce()` instead (#921).
     func buzz(loops: UInt8 = 2) {
-        ble.send(.runHapticsPattern, payload: [2, loops, 0, 0, 0])
+        ble.buzz(pulses: Int(loops))
     }
 
     /// #haptics (#1115): an IN-SESSION cue buzz, GATED by its per-event `HapticPrefs` toggle (default-off /
@@ -2974,6 +2976,11 @@ final class AppModel: ObservableObject {
             return
         }
         lastDoubleTapAt = now
+        // A running "until tapped" alert takes the tap (PR #124): it stops, and nothing else runs.
+        if ble.tapStopsWristRepeat() {
+            live.append(log: Self.stamped("Double-tap → stopped the repeating wrist alert"))
+            return
+        }
         if let override = strapDoubleTapOverride {
             live.append(log: Self.stamped("Double-tap → strength session: next set"))
             override()

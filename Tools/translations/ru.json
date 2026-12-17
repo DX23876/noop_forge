@@ -6334,5 +6334,7 @@
   "Last complete push": "Последняя полная отправка",
   "Receiver accepts": "Приёмник принимает",
   "Remove token": "Удалить токен",
-  "Testing…": "Проверка…"
+  "Testing…": "Проверка…",
+  "Buzz until tapped": "Вибрировать до двойного касания",
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Повторяет вибрацию, пока вы дважды не коснётесь браслета, не дольше полуминуты."
 }

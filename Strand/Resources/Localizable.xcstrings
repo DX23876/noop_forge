@@ -4491,6 +4491,64 @@
         }
       }
     },
+    "Buzz until tapped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zum Doppeltippen vibrieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrar hasta el doble toque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrer jusqu’au double tapotement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibra fino al doppio tocco"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wibruj do dwukrotnego stuknięcia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrar até ao toque duplo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрировать до двойного касания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "振动到轻点两下为止"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "震動到輕點兩下為止"
+          }
+        }
+      }
+    },
     "Clear Strap Alarm" : {
       "localizations" : {
         "en" : {
@@ -5871,6 +5929,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新連接會再次嘗試握手。"
+          }
+        }
+      }
+    },
+    "Repeats the buzz until you double-tap the strap, for half a minute at most." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholt die Vibration, bis du zweimal auf den Strap tippst, höchstens eine halbe Minute lang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repite la vibración hasta que toques dos veces la pulsera, durante medio minuto como máximo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répète la vibration jusqu’à ce que vous touchiez deux fois le bracelet, une demi-minute au plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripete la vibrazione finché non tocchi due volte il cinturino, al massimo per mezzo minuto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtarza wibrację, aż dwukrotnie stukniesz w opaskę, najdłużej przez pół minuty."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repete a vibração até tocar duas vezes na pulseira, no máximo durante meio minuto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторяет вибрацию, пока вы дважды не коснётесь браслета, не дольше полуминуты."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复振动，直到你轻点两下手环，最多半分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複震動，直到你輕點兩下手環，最多半分鐘。"
           }
         }
       }

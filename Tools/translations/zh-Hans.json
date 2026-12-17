@@ -6458,5 +6458,7 @@
   "Last complete push": "上次完整发送",
   "Receiver accepts": "接收端接受",
   "Remove token": "移除令牌",
-  "Testing…": "正在测试…"
+  "Testing…": "正在测试…",
+  "Buzz until tapped": "振动到轻点两下为止",
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重复振动，直到你轻点两下手环，最多半分钟。"
 }

@@ -557,6 +557,10 @@ struct AutomationsView: View {
                     stepperRow(label: String(localized: "Buzz strength"), help: String(localized: "How strong the buzz is."),
                                value: $inactivity.buzzLoops, suffix: "×", range: 1...4, step: 1)
                     rowDivider
+                    ToggleRow(symbol: "hand.tap.fill", label: String(localized: "Buzz until tapped"),
+                              help: String(localized: "Repeats the buzz until you double-tap the strap, for half a minute at most."),
+                              isOn: $inactivity.buzzUntilTapped)
+                    rowDivider
                     ToggleRow(symbol: "clock.fill", label: String(localized: "Only during active hours"),
                               help: String(localized: "Only nudge during your active hours."),
                               isOn: $inactivity.activeHoursEnabled)

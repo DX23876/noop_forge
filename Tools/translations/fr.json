@@ -6358,5 +6358,7 @@
   "Last complete push": "Dernier envoi complet",
   "Receiver accepts": "Le récepteur accepte",
   "Remove token": "Supprimer le jeton",
-  "Testing…": "Test en cours…"
+  "Testing…": "Test en cours…",
+  "Buzz until tapped": "Vibrer jusqu’au double tapotement",
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Répète la vibration jusqu’à ce que vous touchiez deux fois le bracelet, une demi-minute au plus."
 }
