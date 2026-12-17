@@ -18,3 +18,37 @@ public extension Calendar {
         return gregorian
     }
 }
+
+/// The one reading of a `yyyy-MM-dd` day key into its numbers.
+public enum DayKeyNumbers {
+    /// `[year, month, day]` of a real Gregorian day, or an empty array for anything else.
+    ///
+    /// The copies this replaces split on "-" and kept whatever parsed as a number, and a calendar then rolled an
+    /// impossible day forward without a word: "2026-02-30" became the 2nd of March. Two readers of the coach's
+    /// own dates did exactly that (`StudioDay.date`, `AICoachEngine.parseSetupDay`, fixed 2026-12-17). Here a
+    /// month outside 1 to 12, a day past the month's end or a fourth field gives no numbers at all. The empty
+    /// array instead of nil keeps every caller's existing `guard parts.count == 3` as its one check.
+    public static func of(_ key: some StringProtocol) -> [Int] {
+        let fields = key.split(separator: "-", omittingEmptySubsequences: false)
+        guard fields.count == 3,
+              fields.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isASCIIDigit) }),
+              let year = Int(fields[0]), let month = Int(fields[1]), let day = Int(fields[2]),
+              (1...9999).contains(year), (1...12).contains(month),
+              day >= 1, day <= daysIn(month: month, year: year)
+        else { return [] }
+        return [year, month, day]
+    }
+
+    /// Days in a Gregorian month, leap years included.
+    static func daysIn(month: Int, year: Int) -> Int {
+        switch month {
+        case 2: return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 ? 29 : 28
+        case 4, 6, 9, 11: return 30
+        default: return 31
+        }
+    }
+}
+
+private extension Character {
+    var isASCIIDigit: Bool { ("0"..."9").contains(self) && isASCII }
+}

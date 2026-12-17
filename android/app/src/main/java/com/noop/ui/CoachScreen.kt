@@ -1321,39 +1321,6 @@ private fun RetryButton(waitSeconds: Int?, enabled: Boolean, onRetry: () -> Unit
     }
 }
 
-/** Three dots beside the coach's avatar until the first words of the reply arrive. */
-@Composable
-private fun ThinkingBubble() {
-    val still = rememberPoseStill()
-    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "typing")
-    Row(
-        modifier = Modifier.fillMaxWidth()
-            .semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_is_thinking_aaf91547) },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CoachAvatar(size = 26.dp, breathing = true)
-        Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Palette.surfaceBase.copy(alpha = 0.6f))
-                .border(1.dp, Palette.textPrimary.copy(alpha = 0.16f), RoundedCornerShape(50))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            repeat(3) { i ->
-                // Three steady dots under battery saver or reduced motion; a pulse otherwise.
-                val alpha = if (still) 0.7f else transition.animateFloat(
-                    initialValue = 0.25f, targetValue = 1f,
-                    animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                        androidx.compose.animation.core.tween(600, delayMillis = i * 180),
-                        androidx.compose.animation.core.RepeatMode.Reverse),
-                    label = "dot$i",
-                ).value
-                Box(Modifier.size(7.dp).graphicsLayer { this.alpha = alpha }.clip(CircleShape).background(Palette.accent))
-            }
-        }
-    }
-}
-
 // MARK: - Suggested prompts
 
 /**

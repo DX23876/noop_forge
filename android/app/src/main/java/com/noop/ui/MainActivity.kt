@@ -564,10 +564,6 @@ object NoopPrefs {
     fun idleThrottleBatteryPct(context: Context): Int =
         clampIdleThrottlePct(of(context).getInt(KEY_IDLE_THROTTLE_BATTERY_PCT, 0))
 
-    fun setIdleThrottleBatteryPct(context: Context, pct: Int) {
-        of(context).edit().putInt(KEY_IDLE_THROTTLE_BATTERY_PCT, clampIdleThrottlePct(pct)).apply()
-    }
-
     /** 0 (off) or 10..30, the range every other battery threshold in this file offers. Anything else is
      *  out of range rather than a smaller/larger preference, so it reads as OFF - failing closed, because
      *  the failure mode of the alternative is a link that keeps dropping. Pure, so it is testable
@@ -1376,10 +1372,6 @@ object NoopPrefs {
     fun coachMultimodal(context: Context): Boolean =
         of(context).getBoolean(KEY_COACH_MULTIMODAL, false)
 
-    fun setCoachMultimodal(context: Context, enabled: Boolean) {
-        of(context).edit().putBoolean(KEY_COACH_MULTIMODAL, enabled).apply()
-    }
-
     /** The user's EDITED Coach system prompt. Empty/absent means "use the built-in default". A small,
      *  non-secret text key, read FRESH per request so an edit takes effect on the next message. Mirrors
      *  macOS/iOS UserDefaults "ai.systemPrompt". */
@@ -1388,13 +1380,6 @@ object NoopPrefs {
     /** The stored prompt override, or empty string when nothing custom is set. */
     fun coachSystemPrompt(context: Context): String =
         of(context).getString(KEY_COACH_SYSTEM_PROMPT, "").orEmpty()
-
-    /** Persist [prompt] as the prompt override; a blank value clears it (back to default). */
-    fun setCoachSystemPrompt(context: Context, prompt: String) {
-        val trimmed = prompt.trim()
-        if (trimmed.isEmpty()) of(context).edit().remove(KEY_COACH_SYSTEM_PROMPT).apply()
-        else of(context).edit().putString(KEY_COACH_SYSTEM_PROMPT, prompt).apply()
-    }
 
     /** "Auto-detect workouts" (MVP, opt-in, on-device, NON-DESTRUCTIVE). When ON, NOOP scans the last
      *  day or two of strap HR for a sustained-elevated bout and surfaces ONE dismissible Today card
@@ -1733,12 +1718,6 @@ object NoopPrefs {
     const val KEY_LAST_FIRMWARE = "noop.lastFirmware"
 
     fun lastFirmware(context: Context): String? = of(context).getString(KEY_LAST_FIRMWARE, null)
-
-    fun setLastFirmware(context: Context, fw: String?) {
-        of(context).edit().apply {
-            if (fw.isNullOrBlank()) remove(KEY_LAST_FIRMWARE) else putString(KEY_LAST_FIRMWARE, fw)
-        }.apply()
-    }
 
     /** This device's own persisted firmware, keyed by BLE address - see [com.noop.ble.firmwarePrefKey].
      *  Null when nothing was ever recorded for that device. */

@@ -1169,16 +1169,6 @@ struct OverviewDashboardView: View {
         }
     }
 
-    // Same wording `MenstrualCycleHomeCard.phaseTitle` uses.
-    private func cyclePhaseTitle(_ phase: CyclePhaseEngine.Phase) -> String {
-        switch phase {
-        case .follicular:    return String(localized: "Follicular")
-        case .periOvulatory: return String(localized: "Mid-cycle shift")
-        case .luteal:        return String(localized: "Luteal")
-        case .unknown:       return String(localized: "No clear pattern")
-        case .learning:      return String(localized: "Learning your pattern")
-        }
-    }
 }
 
 /// One "Deine Gesundheit" row: icon tile, name, value, an optional status dot+word (only when the

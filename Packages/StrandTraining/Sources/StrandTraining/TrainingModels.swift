@@ -455,21 +455,6 @@ public struct NativeWorkoutSet: Identifiable, Codable, Equatable, Sendable {
     public var isClusterSegment: Bool { parentSetId != nil }
 }
 
-/// The relationship of one drop-set or rest-pause row to its originating set.
-public struct SetSegment: Identifiable, Codable, Equatable, Sendable {
-    public let id: UUID
-    public let setId: UUID
-    public let parentSetId: UUID
-    public let index: Int
-
-    public init(id: UUID = UUID(), setId: UUID, parentSetId: UUID, index: Int) {
-        self.id = id
-        self.setId = setId
-        self.parentSetId = parentSetId
-        self.index = max(1, index)
-    }
-}
-
 /// One logical working effort and any technique segments that belong to it.
 public struct SetCluster: Identifiable, Codable, Equatable, Sendable {
     public let id: UUID

@@ -730,7 +730,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                             TodayWidget.Kind.LiveHeart ->
                                 if (w.size == TodayWidget.Size.Wide) HeartCard(viewModel, date, live = date == com.noop.ui.logicalDayNow())
                                 else LiveHeartTile(viewModel, showsCurve = w.size == TodayWidget.Size.Medium, dense = columns > 2,
-                                                   modifier = Modifier.fillMaxSize(), onOpen = { open = CoreRead.Metric.RestingHr })
+                                                   modifier = Modifier.fillMaxSize(), onOpen = { onOpenDest(MoreDest.Live) })
                             TodayWidget.Kind.Momentum -> ForgeTodayMomentum(viewModel)
                             TodayWidget.Kind.LastWorkout -> TodayWorkoutsForge(viewModel, w.compactSize) { onOpenDest(MoreDest.Workouts) }
                             TodayWidget.Kind.Cycle -> TodayCycleForge(viewModel)
@@ -853,26 +853,6 @@ private fun skinLead(history: CoreTile.History?): KeyTile? {
     val value = history?.values?.lastOrNull() ?: return null
     return KeyTile(SkinTempDisplay.numberString(value, kind, fahrenheit),
                    SkinTempDisplay.unitSymbol(kind, fahrenheit))
-}
-
-/**
- * The skin-temperature window on ONE scale, the one the tile leads with.
- *
- * The caption and the chart under a figure have to be about that figure: with the stored column alone the
- * row-wide card said "33.8 °C" over "usually +0.1 · range -0.4 to +0.5", which is two scales in one card
- * (seen in the side-by-side on 2026-11-19). The wearer's choice decides which is tried first, and the
- * other is the fallback, so a window that measured only one still draws (`SkinTempDisplay.leadReading`).
- */
-private suspend fun skinTempSeries(viewModel: AppViewModel, from: String, to: String,
-                                   prefer: com.noop.analytics.SkinTempDisplay.Kind): List<Pair<String, Double>> {
-    val abs = CoreRead.series(CoreRead.Metric.SkinTempAbs, from, to).map { it.day to it.value }
-    val dev = runCatching {
-        viewModel.repo.resolvedSeries("skin_temp", "my-whoop", from, to, strapDeviceId = viewModel.activeStrapId)
-            .points.map { it.day to it.value }
-    }.getOrDefault(emptyList())
-    val first = if (prefer == com.noop.analytics.SkinTempDisplay.Kind.ABSOLUTE) abs else dev
-    return first.ifEmpty { if (prefer == com.noop.analytics.SkinTempDisplay.Kind.ABSOLUTE) dev else abs }
-        .sortedBy { it.first }
 }
 
 /**

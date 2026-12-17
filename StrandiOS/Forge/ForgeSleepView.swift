@@ -545,14 +545,6 @@ struct ForgeSleepView: View {
         }
     }
 
-    private static let dayParser: DateFormatter = {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
-
     // MARK: Alarm and naps
 
     private var reminderText: String {

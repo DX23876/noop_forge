@@ -104,7 +104,6 @@ struct ForgeAgeLessDriverView: View {
     let component: HealthspanEngine.Component
     let week: HealthspanWeek
     let snapshot: HealthspanSnapshot
-    @State private var scrolledPast = false
 
     var body: some View {
         let contribution = week.result.contributions.first { $0.component == component }

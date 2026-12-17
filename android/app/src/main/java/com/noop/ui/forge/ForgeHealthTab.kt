@@ -455,24 +455,6 @@ private fun Heading(text: String) {
          modifier = Modifier.padding(top = ForgeMetrics.space3))
 }
 
-@Composable
-private fun RangeChip(v: Vital) {
-    val colors = Forge.colors
-    val ok = v.banding.band == VitalBands.Band.IN_RANGE
-    Row(
-        Modifier.heightIn(min = 30.dp)
-            .background(if (ok) colors.surface.copy(alpha = 0.75f) else colors.effort.copy(alpha = 0.16f), CircleShape)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error, contentDescription = null,
-             tint = if (ok) colors.charge else colors.effort, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.size(6.dp))
-        Text(v.label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
-             color = if (ok) colors.text else colors.effort)
-    }
-}
-
 /** The first vital outside the range, using the same comparison as the Heart page. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -708,13 +690,6 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
         Spacer(Modifier.size(ForgeMetrics.space2))
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }
-}
-
-/** iOS's `ForgeRowDivider(inset: 56)`: the hairline starts where the row titles do (16 + 28 + 12). */
-@Composable
-private fun HealthLinkDivider() {
-    androidx.compose.material3.HorizontalDivider(thickness = 0.5.dp, color = Forge.colors.divider,
-                                                 modifier = Modifier.padding(start = 56.dp))
 }
 
 /** Vital tiles whose measure has a page of its own, by tile key, to the page's key. */

@@ -51,29 +51,6 @@ struct ForgeTileHeader: View {
     }
 }
 
-/// A figure with its unit: large and light, the unit small beside it, as the rings write theirs.
-struct ForgeTileFigure: View {
-    let value: String
-    var unit: String = ""
-    var size: CGFloat = 34
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(verbatim: value)
-                .font(ForgeFont.figure(size))
-                .foregroundStyle(ForgeColor.text)
-                .lineLimit(1)
-                .contentTransition(.numericText())
-            if !unit.isEmpty {
-                Text(verbatim: unit)
-                    .font(.system(.footnote, weight: .medium))
-                    .foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(1)
-            }
-        }
-    }
-}
-
 /// A ring drawn as the head rings are: a quiet track, the share in the tile's colour with a soft glow, round ends.
 /// Anything placed inside sits at its centre.
 struct ForgeGlowRing<Center: View>: View {
@@ -142,72 +119,6 @@ struct ForgeGlowBar: View {
         }
         .frame(height: height + 6)
         .accessibilityHidden(true)
-    }
-}
-
-/// A short series as a soft area: the line in the tile's colour with its glow, a fill fading to nothing under it,
-/// and the newest point marked. For a tile, not a chart: no axes, the figures beside it carry the numbers.
-struct ForgeGlowArea: View {
-    let values: [Double]
-    let tint: Color
-    var height: CGFloat = 44
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        GeometryReader { proxy in
-            let points = Self.points(values, in: proxy.size)
-            if points.count > 1 {
-                ZStack {
-                    Self.area(points, height: proxy.size.height)
-                        .fill(LinearGradient(colors: [tint.opacity(0.30), tint.opacity(0)], startPoint: .top, endPoint: .bottom))
-                    Self.line(points)
-                        .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                        .shadow(color: tint.opacity(ForgeGlow.opacity(scheme)), radius: ForgeGlow.radius)
-                    if let last = points.last {
-                        Circle().fill(tint).frame(width: 7, height: 7)
-                            .overlay(Circle().strokeBorder(ForgeColor.card, lineWidth: 1.5))
-                            .shadow(color: tint.opacity(ForgeGlow.opacity(scheme)), radius: 4)
-                            .position(last)
-                    }
-                }
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-
-    static func points(_ values: [Double], in size: CGSize) -> [CGPoint] {
-        guard values.count > 1, let lo = values.min(), let hi = values.max() else { return [] }
-        let span = max(hi - lo, abs(hi) * 0.02, 1e-9)
-        let inset: CGFloat = 4
-        let h = size.height - inset * 2
-        return values.enumerated().map { i, v in
-            CGPoint(x: inset + (size.width - inset * 2) * CGFloat(i) / CGFloat(values.count - 1),
-                    y: inset + h * (1 - CGFloat((v - lo) / span)))
-        }
-    }
-
-    /// A smooth path through the points (a Catmull-Rom curve as Bézier segments), so a week reads as a movement.
-    static func line(_ p: [CGPoint]) -> Path {
-        var path = Path()
-        guard let first = p.first else { return path }
-        path.move(to: first)
-        for i in 1..<p.count {
-            let p0 = p[max(i - 2, 0)], p1 = p[i - 1], p2 = p[i], p3 = p[min(i + 1, p.count - 1)]
-            let c1 = CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6)
-            let c2 = CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6)
-            path.addCurve(to: p2, control1: c1, control2: c2)
-        }
-        return path
-    }
-
-    static func area(_ p: [CGPoint], height: CGFloat) -> Path {
-        var path = line(p)
-        guard let first = p.first, let last = p.last else { return path }
-        path.addLine(to: CGPoint(x: last.x, y: height))
-        path.addLine(to: CGPoint(x: first.x, y: height))
-        path.closeSubpath()
-        return path
     }
 }
 

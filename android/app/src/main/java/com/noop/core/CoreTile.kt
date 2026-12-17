@@ -108,8 +108,7 @@ object CoreTile {
                   d("best"), t("bestDay"), t("bestText"), i("daysAboveTarget"),
                   o.optInt("weekDaysWithEntry"), o.optInt("daysWithEntry"), i("aboveUsualRecently"),
                   o.optJSONArray("strip").let { a ->
-                      (0 until (a?.length() ?: 0)).map { idx ->
-                          val e = a!!.getJSONObject(idx)
+                      a.jsonObjects().map { e ->
                           fun s(name: String): String? = if (e.isNull(name)) null else e.optString(name)
                           fun n(name: String): Int? = if (e.isNull(name)) null else e.optInt(name)
                           StripEntry(e.optString("item"), s("text"), s("text2"), s("day"), n("count"), n("total"))

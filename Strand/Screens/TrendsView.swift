@@ -93,12 +93,6 @@ struct TrendsView: View {
 
     // MARK: Window selection (relative to the LATEST day, with auto-expand)
 
-    /// The latest recorded day across all history (anchors every window).
-    private var latestDay: Date? {
-        guard let d = repo.days.last?.day else { return nil }
-        return date(d)
-    }
-
     struct ResolvedMetric: Sendable {
         var points: [TrendPoint]
         var effective: Range

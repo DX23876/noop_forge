@@ -262,7 +262,7 @@ public enum PatternSuggestions {
     }()
 
     private static func date(_ key: String) -> Date? {
-        let p = key.split(separator: "-").compactMap { Int($0) }
+        let p = DayKeyNumbers.of(key)
         guard p.count == 3 else { return nil }
         return utc.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
     }

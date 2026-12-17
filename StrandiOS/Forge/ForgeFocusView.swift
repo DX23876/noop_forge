@@ -123,7 +123,8 @@ struct ForgeFocusView: View {
     @ViewBuilder private func cell(_ c: Cell) -> some View {
         switch c {
         case .metric(let t):
-            NavigationLink(value: TabRoute.metricSourced(key: t.metric.key, source: t.metric.source)) {
+            NavigationLink(value: TabRoute.metricSourced(key: t.metric.key,
+                                                         source: MetricCatalog.detailSource(key: t.metric.key, source: t.metric.source))) {
                 ForgeMetricTile(label: t.metric.title, value: Self.format(t.lead, t.metric),
                                 unit: Self.unit(t.metric), trend: Array(t.values.suffix(30)), tint: area.tint)
             }
@@ -315,33 +316,4 @@ struct ForgeFocusView: View {
     }
 }
 
-/// One focus tile on the Health tab: the area's symbol, name and what it holds.
-struct ForgeFocusTile: View {
-    let area: ForgeFocusArea
-    /// The symbol grows with the text size, as the title under it does (not private, so the memberwise
-    /// initialiser stays internal).
-    @ScaledMetric(relativeTo: .title2) var markSize: CGFloat = 24
-    @ScaledMetric(relativeTo: .title2) var markHeight: CGFloat = 28
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // The area's symbol alone in its colour, as Apple Health lists its categories (owner, 2026-11-28): a
-            // white symbol on a coloured square in every tile read as generated art, like the sparkles before it.
-            Image(systemName: area.symbol)
-                .font(.system(size: markSize, weight: .bold))
-                .foregroundStyle(area.tint)
-                .frame(height: markHeight, alignment: .leading)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(area.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-                Text(area.subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
-        .accessibilityElement(children: .combine)
-    }
-}
 #endif

@@ -268,9 +268,9 @@ object CoreCoach {
             val replies = n.optJSONArray("replies"); val fu = n.optJSONArray("followUps"); val read = n.optJSONArray("read")
             Note(n.getString("id"), n.getDouble("date").toLong(), n.getString("origin"), opt("kicker"), n.optString("headline"),
                  n.optString("body"), opt("workoutId"), opt("basis"),
-                 (0 until (replies?.length() ?: 0)).map { replies!!.getString(it) },
-                 (0 until (fu?.length() ?: 0)).map { fu!!.getJSONObject(it).let { f -> f.getString("question") to f.getString("answer") } },
-                 (0 until (read?.length() ?: 0)).map { read!!.getString(it) })
+                 replies.jsonStrings(),
+                 fu.jsonObjects().map { f -> f.getString("question") to f.getString("answer") },
+                 read.jsonStrings())
         }
     }
 
@@ -315,7 +315,7 @@ object CoreCoach {
         if (!o.has("name")) return null
         val s = o.optJSONArray("symbols")
         return Identity(o.getString("name"), o.optString("avatarKind"), o.optString("avatarValue"), o.optString("voice"),
-                        (0 until (s?.length() ?: 0)).map { s!!.getString(it) })
+                        s.jsonStrings())
     }
 
     /** The coaching and data-access settings (`CoachSettingsView`), every label worded by the core from iOS. */
@@ -367,7 +367,7 @@ object CoreCoach {
     internal fun parseSettings(o: JSONObject): CoachSettings? {
         if (!o.has("persona")) return null
         fun choices(k: String) = o.optJSONArray(k).let { a ->
-            (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it).let { c -> Choice(c.getString("id"), c.getString("label"), c.optString("detail")) } }
+            a.jsonObjects().map { c -> Choice(c.getString("id"), c.getString("label"), c.optString("detail")) }
         }
         val p = o.optJSONArray("purposes")
         return CoachSettings(
@@ -375,11 +375,11 @@ object CoreCoach {
             o.getString("proactive"), choices("proactives"), o.optBoolean("emoji"), o.optBoolean("autoSummarize"),
             o.optString("autoSummarizeDetail"),
             o.getString("accessMode"), choices("accessModes"),
-            (0 until (p?.length() ?: 0)).map { p!!.getJSONObject(it).let { c ->
-                Purpose(c.getString("id"), c.getString("label"), c.optString("detail"), c.optBoolean("on")) } },
+            p.jsonObjects().map { c ->
+                Purpose(c.getString("id"), c.getString("label"), c.optString("detail"), c.optBoolean("on")) },
             choices("presets"), o.optString("memoryModel"), o.optString("cardModel"), o.optString("deepModel"),
-            o.optJSONArray("usage").let { a -> (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it).let { u ->
-                Usage(u.getString("title"), u.getString("line"), if (u.isNull("detail") || !u.has("detail")) null else u.getString("detail")) } } },
+            o.optJSONArray("usage").let { a -> a.jsonObjects().map { u ->
+                Usage(u.getString("title"), u.getString("line"), if (u.isNull("detail") || !u.has("detail")) null else u.getString("detail")) } },
             o.optJSONObject("labels")?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } }.orEmpty(),
             studioReview = o.optBoolean("studioReview", true),
             morningLetter = o.optBoolean("morningLetter", true), eveningLetter = o.optBoolean("eveningLetter", true),
@@ -544,7 +544,7 @@ object CoreCoach {
                 Fact(x.getString("id"), x.getString("text"), x.optString("category"), x.optString("categoryLabel"),
                      x.optString("source"), x.optBoolean("active", true),
                      if (x.isNull("expires") || !x.has("expires")) null else x.getDouble("expires"), x.optBoolean("sensitive")) } },
-            (0 until (c?.length() ?: 0)).map { i -> c!!.getJSONObject(i).let { Choice(it.getString("id"), it.getString("label"), "") } },
+            c.jsonObjects().map { Choice(it.getString("id"), it.getString("label"), "") },
         )
     }
 
@@ -623,8 +623,7 @@ object CoreCoach {
     internal fun parsePlan(o: JSONObject): Plan? {
         if (!o.has("pending")) return null
         fun rows(key: String) = o.optJSONArray(key).let { a ->
-            (0 until (a?.length() ?: 0)).map { i ->
-                val r = a!!.getJSONObject(i)
+            a.jsonObjects().map { r ->
                 fun opt(k: String) = if (r.isNull(k)) null else r.optString(k).takeIf { it.isNotEmpty() }
                 PlanRow(r.getString("id"), r.getString("summary"), r.optString("rationale"), r.getString("day"),
                         r.optString("dayLabel"), r.getString("status"), opt("swappedFrom"), r.optString("statusLine"),
@@ -635,7 +634,7 @@ object CoreCoach {
             }
         }
         fun choices(key: String) = o.optJSONArray(key).let { a ->
-            (0 until (a?.length() ?: 0)).map { i -> a!!.getJSONObject(i).let { it.getString("id") to it.getString("label") } }
+            a.jsonObjects().map { it.getString("id") to it.getString("label") }
         }
         return Plan(rows("pending"), rows("agreed"), rows("recent"), o.optBoolean("empty"),
                     choices("skipReasons"), choices("feedbacks"), choices("intents"))
@@ -654,27 +653,26 @@ object CoreCoach {
         if (o.has("error") && !o.has("messages")) return null
         val list = o.optJSONArray("messages")
         fun opt(x: JSONObject, k: String) = if (!x.has(k) || x.isNull(k)) null else x.optString(k).takeIf { it.isNotEmpty() }
-        val messages = (0 until (list?.length() ?: 0)).map { i ->
-            val m = list!!.getJSONObject(i)
+        val messages = list.jsonObjects().map { m ->
             val ev = m.optJSONArray("evidence")
             val chart = m.optJSONObject("chart")?.let { c ->
                 val pts = c.optJSONArray("points")
                 ChatMsg.Chart(c.getString("title"), c.optString("kind"),
-                    (0 until (pts?.length() ?: 0)).map { pts!!.getJSONObject(it).let { p -> p.getDouble("date") to p.getDouble("value") } },
+                    pts.jsonObjects().map { p -> p.getDouble("date") to p.getDouble("value") },
                     c.optDouble("lo"), c.optDouble("hi"))
             }
             val card = m.optJSONObject("card")?.let { c ->
                 val rows = c.optJSONArray("rows")
                 ChatMsg.Card(c.optString("kind"), c.getString("title"), c.optString("value"), opt(c, "caption"),
-                    (0 until (rows?.length() ?: 0)).map { rows!!.getJSONObject(it).let { r -> r.getString("label") to r.getString("value") } },
+                    rows.jsonObjects().map { r -> r.getString("label") to r.getString("value") },
                     c.optString("tint"))
             }
             val sv = m.optJSONArray("saved")
-            val saved = (0 until (sv?.length() ?: 0)).map { sv!!.getJSONObject(it).let { f ->
-                ChatMsg.Saved(f.getString("id"), f.getString("line"), f.optString("text"), f.optBoolean("confirmed")) } }
+            val saved = sv.jsonObjects().map { f ->
+                ChatMsg.Saved(f.getString("id"), f.getString("line"), f.optString("text"), f.optBoolean("confirmed")) }
             ChatMsg(id = m.getString("id"), role = m.getString("role"), text = m.getString("text"), saved = saved,
                     date = m.optDouble("date", 0.0), gotInTouch = opt(m, "gotInTouch"), evidenceHeader = opt(m, "evidenceHeader"),
-                    evidence = (0 until (ev?.length() ?: 0)).map { ev!!.getString(it) }, chart = chart, card = card,
+                    evidence = ev.jsonStrings(), chart = chart, card = card,
                     showMeTarget = m.optJSONObject("showMe")?.optString("target")?.takeIf { it.isNotEmpty() },
                     showMeLabel = o.optString("showMeLabel"),
                     rating = if (m.has("rating") && !m.isNull("rating")) m.optInt("rating") else null,
@@ -698,7 +696,7 @@ object CoreCoach {
         fun opt(k: String) = if (!o.has(k) || o.isNull(k)) null else o.optString(k).takeIf { it.isNotEmpty() }
         return Chrome(o.optInt("planWaiting"), o.optString("planLabel"), o.optBoolean("dataConsent", true),
                       o.optString("consentOff"), o.optString("turnOn"),
-                      (0 until (cs?.length() ?: 0)).map { cs!!.getString(it) }, labels("receiptLabels"), labels("actionLabels"),
+                      cs.jsonStrings(), labels("receiptLabels"), labels("actionLabels"),
                       strings("queued"), o.optBoolean("transcribing"), opt("thinkingLine"), o.optBoolean("isPrivate"),
                       opt("topic"), opt("chatVerbosity"), o.optBoolean("acceptsPhotos"), o.optBoolean("voiceMessages"),
                       choices("topics"), choices("verbosities"), labels("chatLabels"), o.optString("greeting"),

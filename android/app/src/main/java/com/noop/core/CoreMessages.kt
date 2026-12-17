@@ -94,7 +94,7 @@ object CoreMessages {
         val fs = o.optJSONArray("figures")
         return Letter(
             id, o.optString("from"), o.optString("date"), o.optString("openLabel"), o.optString("title"),
-            (0 until (ps?.length() ?: 0)).map { ps!!.getString(it) },
+            ps.jsonStrings(),
             (0 until (fs?.length() ?: 0)).mapNotNull { i ->
                 fs?.optJSONObject(i)?.let { f ->
                     Figure(f.optString("label"), f.optString("valueText"), f.optDouble("share").toFloat(),

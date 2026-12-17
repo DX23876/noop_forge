@@ -94,7 +94,20 @@ import com.noop.ble.WhoopModel
 private val LIVE_HERO_RADIUS: Dp = 26.dp
 
 @Composable
-fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
+fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
+    // "Manage devices" opens the Devices manager over Live, as iOS presents it in a sheet. Every host passed
+    // nothing, so the row did nothing (DX23876/noop#126); a host may still route it elsewhere.
+    var devicesOpen by remember { mutableStateOf(false) }
+    if (devicesOpen) {
+        com.noop.ui.forge.ForgeOverlayPage(onDismiss = { devicesOpen = false }) {
+            com.noop.ui.forge.ForgeSceneBackdrop(com.noop.ui.forge.ForgeBackdrop.Sky) {
+                androidx.activity.compose.BackHandler { devicesOpen = false }
+                com.noop.ui.forge.DevicesSettingsPage(viewModel, onBack = { devicesOpen = false },
+                                                      title = stringResource(R.string.nav_devices))
+            }
+        }
+    }
+    val manageDevices: () -> Unit = onManageDevices ?: { devicesOpen = true }
     val live by viewModel.live.collectAsStateWithLifecycle()
     // #628: the Oura ring's live wear/charge state (null for WHOOP / before evidence). Preferred by the
     // "Worn" stat below, so removing the ring or putting it on the charger flips it instead of lingering.
@@ -233,7 +246,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
         // affordance that opens the Devices screen. Additive; the connect/disconnect controls below are
         // untouched. Mirrors the iOS Live screen's active-band header + Manage-devices link.
         item {
-        ActiveBandRow(name = activeDeviceName ?: "WHOOP", onManageDevices = onManageDevices)
+        ActiveBandRow(name = activeDeviceName ?: "WHOOP", onManageDevices = manageDevices)
         }
 
         // Console header — the pill + a connection-mode badge (+ a live SYNCING badge during a history

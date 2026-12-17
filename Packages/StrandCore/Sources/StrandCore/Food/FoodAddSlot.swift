@@ -26,7 +26,7 @@ public struct FoodAddSlot: Equatable, Sendable, Identifiable {
         if isToday, FoodLog.MealKind.around(now, calendar: calendar) == kind {
             return FoodAddSlot(kind: kind, mark: kind, at: now)
         }
-        let parts = day.split(separator: "-").compactMap { Int($0) }
+        let parts = DayKeyNumbers.of(day)
         let usual: (hour: Int, minute: Int) = switch kind {
         case .breakfast: (8, 0)
         case .lunch: (12, 30)

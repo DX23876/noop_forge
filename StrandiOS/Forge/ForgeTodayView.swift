@@ -2368,6 +2368,20 @@ private extension View {
 /// The recent nights and naps as the Sleep tab resolves them: every source, one night per wake day. The
 /// on-device nights a strap produces live under the computed source, which the imported-only read misses.
 enum ForgeRecentSleep {
+    /// Time asleep with its latest night taken from this resolver, the one the Sleep tab, the timeline and the
+    /// Last night card read, so neither the time-asleep tile nor the page it opens can print another figure for
+    /// that night. The daily row can hold a different total (another source, a nap folded in); older days keep
+    /// the series.
+    static func withLatestNight(_ series: [(day: String, value: Double)],
+                                repo: Repository) async -> [(day: String, value: Double)] {
+        guard let night = await load(repo: repo, days: 3).nights.max(by: { $0.end < $1.end })
+        else { return series }
+        let wakeDay = Repository.localDayKey(night.end)
+        var out = series.filter { $0.day != wakeDay && $0.day < wakeDay }
+        out.append((day: wakeDay, value: night.asleepMinutes))
+        return out + series.filter { $0.day > wakeDay }
+    }
+
     struct Night: Equatable {
         let start: Date
         let end: Date

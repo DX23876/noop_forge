@@ -691,55 +691,6 @@ data class LineSeries(
     val color: Color,
 )
 
-@Composable
-fun MultiLineChart(
-    series: List<LineSeries>,
-    modifier: Modifier,
-) {
-    val cleanSeries = remember(series) {
-        series.map { it.copy(values = it.values.filter { value -> value.isFinite() }) }
-            .filter { it.values.size >= 2 }
-    }
-
-    // ONE collapsed semantics node: summarise across all series (count of lines + overall low/high) so
-    // the a11y delegate reads a single line rather than walking the canvas. Changes no drawing.
-    val axSummary = run {
-        val all = cleanSeries.flatMap { it.values }
-        if (all.isEmpty()) "Trends, no data"
-        else "Trends, ${cleanSeries.size} series, low ${formatLineValue(all.min())}, high ${formatLineValue(all.max())}"
-    }
-
-    Canvas(modifier = modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = axSummary }) {
-        if (cleanSeries.isEmpty()) {
-            drawBaseline()
-            return@Canvas
-        }
-
-        val allValues = cleanSeries.flatMap { it.values }
-        val minV = allValues.minOrNull() ?: return@Canvas
-        val maxV = allValues.maxOrNull() ?: return@Canvas
-        val strokePx = 2.5f
-        val topPad = strokePx + 4f
-        val bottomPad = strokePx + 4f
-
-        cleanSeries.forEach { line ->
-            // MultiLineChart keeps index spacing: its series are index-aligned to each other, not to a
-            // shared clock, so positioning by time would need a per-series timeline it does not have.
-            val pts = pointsFor(line.values, size.width, size.height, topPad, bottomPad, null, minV, maxV)
-            if (pts.isEmpty()) return@forEach
-            val path = Path().apply {
-                moveTo(pts.first().x, pts.first().y)
-                for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
-            }
-            drawPath(
-                path = path,
-                color = line.color,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-        }
-    }
-}
-
 /**
  * Where each point sits horizontally, as a 0..1 fraction of the width.
  *

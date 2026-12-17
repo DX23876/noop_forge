@@ -380,26 +380,3 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
         )
     }
 }
-
-/**
- * A thin scroll indicator drawn on the right edge of a vertically-scrolling container, so a capped
- * list — like the named-sport picker (~25 sports, WorkoutSport.all) — visibly reads as scrollable
- * rather than complete. Only paints when there is overflow.
- */
-private fun Modifier.simpleVerticalScrollbar(state: ScrollState, width: Dp = 3.dp): Modifier =
-    drawWithContent {
-        drawContent()
-        if (state.maxValue > 0) {
-            val viewport = size.height
-            val contentH = viewport + state.maxValue
-            val thumbH = (viewport / contentH) * viewport
-            val thumbY = (state.value.toFloat() / state.maxValue) * (viewport - thumbH)
-            val w = width.toPx()
-            drawRoundRect(
-                color = Palette.textTertiary.copy(alpha = 0.5f),
-                topLeft = Offset(size.width - w, thumbY),
-                size = Size(w, thumbH),
-                cornerRadius = CornerRadius(w / 2, w / 2),
-            )
-        }
-    }

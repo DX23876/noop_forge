@@ -14,6 +14,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAGE = REPO_ROOT / "Strand/Screens/SettingsView.swift"
+# The WHOOP 5 / MG card is drawn inside the page and runs again with it, so its reads count as the page's.
+PAGE_PARTS = [PAGE, REPO_ROOT / "Strand/Screens/FiveMGSettingsCard.swift",
+              REPO_ROOT / "Strand/Screens/SettingsView+Profile.swift",
+              REPO_ROOT / "Strand/Screens/SettingsView+About.swift",
+              REPO_ROOT / "Strand/Screens/SettingsView+Strap.swift",
+              REPO_ROOT / "Strand/Screens/SettingsView+Today.swift",
+              REPO_ROOT / "Strand/Screens/SettingsView+Device.swift"]
 FACTS = REPO_ROOT / "Strand/Screens/SettingsLiveFacts.swift"
 TEST_CENTRE = REPO_ROOT / "Strand/Screens/TestCentreView.swift"
 
@@ -28,7 +35,7 @@ NOT_ON_THE_LIST = {
 
 class SettingsLiveFactsTest(unittest.TestCase):
     def test_every_live_read_on_the_page_passes_the_gate(self) -> None:
-        page = PAGE.read_text(encoding="utf-8")
+        page = "\n".join(part.read_text(encoding="utf-8") for part in PAGE_PARTS)
         code = "\n".join(line.split("//")[0] for line in page.splitlines())
         reads = set(re.findall(r"\blive\.([a-z]\w*)", code))
         self.assertGreater(len(reads), 10, "found almost no live reads; the page must have moved")
@@ -42,7 +49,7 @@ class SettingsLiveFactsTest(unittest.TestCase):
 
     def test_the_page_watches_neither_model_nor_live_directly(self) -> None:
         page = PAGE.read_text(encoding="utf-8")
-        start = page.index("private struct SettingsPageContent")
+        start = page.index("struct SettingsPageContent")
         end = page.index("\nstruct SettingsPageDestination")
         content = page[start:end]
         self.assertNotRegex(content, r"@(EnvironmentObject|ObservedObject)\s+(private\s+)?var\s+(model|live)\b")

@@ -78,7 +78,6 @@ struct ForgeChargeDetailView: View {
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     @State private var rest: Double?
     @State private var scrolledPast = false
-    @State private var rowWidth: CGFloat = 0
 
     private var todayKey: String { Repository.logicalDayKey(Date()) }
     private var displayDay: DailyMetric? {

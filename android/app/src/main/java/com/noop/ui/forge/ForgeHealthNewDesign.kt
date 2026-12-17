@@ -110,33 +110,6 @@ internal enum class FocusArea(val titleRes: Int, val subRes: Int, val icon: Imag
     }
 }
 
-/** The focus areas as six tiles in two columns, as iOS's grid of `ForgeFocusTile`. */
-@Composable
-internal fun HealthFocusGrid(onOpen: (FocusArea) -> Unit) {
-    val colors = Forge.colors
-    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        FocusArea.entries.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                pair.forEach { area ->
-                    val tint = area.tint()
-                    // iOS's `ForgeFocusTile` value for value: 120 of content plus the card's 16 on each side, the
-                    // symbol at 28, 12 to the title (callout, 16 semibold), 4 to the subtitle (footnote, 13).
-                    ForgeCard(Modifier.weight(1f).heightIn(min = 152.dp).clickable(role = Role.Button) { onOpen(area) }) {
-                        // The symbol alone in its colour, as iOS's focus tiles and Apple Health's category list (owner,
-                        // 2026-11-28: a white symbol on a coloured square in every tile read as generated art).
-                        Icon(area.icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
-                        Spacer(Modifier.height(ForgeMetrics.space3))
-                        Text(stringResource(area.titleRes), style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-                             color = colors.text, maxLines = 2)
-                        Spacer(Modifier.height(ForgeMetrics.space1))
-                        Text(stringResource(area.subRes), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** One measure on a focus page: its series key and preferred source, as iOS's `ForgeFocusArea.metrics`. */
 internal data class FocusMeasure(val key: String, val source: String, val titleRes: Int, val unit: String, val decimals: Int)
 

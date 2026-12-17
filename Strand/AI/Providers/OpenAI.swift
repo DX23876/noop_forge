@@ -68,7 +68,7 @@ struct OpenAIClient: AIProviderClient {
 
         var body: [String: Any] = ["model": model, "messages": wire, "stream": true]
         body["temperature"] = 0.6
-        body["max_tokens"] = 4096
+        body["max_tokens"] = CoachOutputBudget.maxTokens
 
         var req = URLRequest(url: AIProvider.openAI.endpoint)
         req.httpMethod = "POST"
@@ -76,11 +76,14 @@ struct OpenAIClient: AIProviderClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        var stoppedAtLimit = false
         try await performStreamingRequest(req, session: session) { payload in
             if let delta = SseDeltas.openAiDelta(payload) {
                 onDelta(delta)
             }
+            if SseDeltas.openAiStoppedAtLimit(payload: payload) { stoppedAtLimit = true }
         }
+        if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
     func fetchModels(key: String, session: URLSession) async throws -> [String] {
@@ -111,7 +114,7 @@ struct OpenAIClient: AIProviderClient {
         session: URLSession
     ) async throws -> String {
         var body: [String: Any] = ["model": model, "messages": wire]
-        // #1074: 900 truncated detailed coaching replies mid-sentence; 4096 lets a full multi-section
+        // #1074: 900 truncated detailed coaching replies mid-sentence; a larger cap lets a full multi-section
         // reply complete (a cap, not a target — the system prompt keeps it short). Matches Gemini + Android.
         if modernParams {
             body["max_completion_tokens"] = CoachOutputBudget.maxTokens

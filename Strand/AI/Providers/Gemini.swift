@@ -15,7 +15,7 @@ struct GeminiClient: AIProviderClient {
         let body: [String: Any] = [
             "system_instruction": ["parts": [["text": systemPrompt]]],
             "contents": contents,
-            "generationConfig": ["temperature": 0.2, "maxOutputTokens": 4096],
+            "generationConfig": CoachOutputBudget.geminiGenerationConfig(model: model, temperature: 0.2),
         ]
         guard let url = URL(string: "\(AIProvider.gemini.endpoint.absoluteString)/\(model):generateContent") else {
             throw AICoachError.network("invalid model id")
@@ -29,7 +29,7 @@ struct GeminiClient: AIProviderClient {
         let parts = ((json["candidates"] as? [[String: Any]])?.first?["content"] as? [String: Any])?["parts"] as? [[String: Any]] ?? []
         let reply = parts.compactMap { $0["text"] as? String }.joined().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !reply.isEmpty else { throw emptyReplyError(json) }
-        return reply
+        return CoachOutputBudget.marked(reply, stoppedAtLimit: SseDeltas.geminiStoppedAtLimit(json))
     }
 
     func send(
@@ -43,11 +43,9 @@ struct GeminiClient: AIProviderClient {
         let body: [String: Any] = [
             "system_instruction": ["parts": [["text": systemPrompt]]],
             "contents": contents,
-            // Gemini 2.5 counts THINKING tokens against maxOutputTokens; the other providers'
-            // visible-reply cap (900) starves thinking models into empty replies (finishReason
-            // MAX_TOKENS, no text parts). 4096 leaves room for both — the system prompt keeps the
-            // visible reply short.
-            "generationConfig": ["temperature": 0.6, "maxOutputTokens": 4096]
+            // Gemini 2.5 counts THINKING tokens against maxOutputTokens, so the ceiling and the thinking
+            // budget come from `CoachOutputBudget` (see there for the history of both).
+            "generationConfig": CoachOutputBudget.geminiGenerationConfig(model: model, temperature: 0.6)
         ]
 
         // Built via URL(string:): appendingPathComponent percent-encodes the ":" in
@@ -72,7 +70,7 @@ struct GeminiClient: AIProviderClient {
         let text = parts.compactMap { $0["text"] as? String }.joined()
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw emptyReplyError(json) }   // #1074: friendlier empty-reply hint
-        return text
+        return CoachOutputBudget.marked(text, stoppedAtLimit: SseDeltas.geminiStoppedAtLimit(json))
     }
 
     /// K11: Build Gemini "contents" array from wire messages. Extracted so the multimodal path
@@ -113,7 +111,7 @@ struct GeminiClient: AIProviderClient {
         let body: [String: Any] = [
             "system_instruction": ["parts": [["text": systemPrompt]]],
             "contents": contents,
-            "generationConfig": ["temperature": 0.6, "maxOutputTokens": 4096]
+            "generationConfig": CoachOutputBudget.geminiGenerationConfig(model: model, temperature: 0.6)
         ]
 
         // :streamGenerateContent?alt=sse — SSE line-per-chunk. Built via URL(string:) to avoid
@@ -127,11 +125,15 @@ struct GeminiClient: AIProviderClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        var stoppedAtLimit = false
         try await performStreamingRequest(req, session: session) { payload in
             if let delta = SseDeltas.geminiDelta(payload) {
                 onDelta(delta)
             }
+            if SseDeltas.geminiStoppedAtLimit(payload: payload) { stoppedAtLimit = true }
         }
+        // A reply cut at the output limit must not pass as a finished one.
+        if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
     /// K11: Stream with an optional inline image (base64 PNG). Appends the image as
@@ -153,7 +155,7 @@ struct GeminiClient: AIProviderClient {
         let body: [String: Any] = [
             "system_instruction": ["parts": [["text": systemPrompt]]],
             "contents": contents,
-            "generationConfig": ["temperature": 0.6, "maxOutputTokens": 4096]
+            "generationConfig": CoachOutputBudget.geminiGenerationConfig(model: model, temperature: 0.6)
         ]
 
         guard let url = URL(string: "\(AIProvider.gemini.endpoint.absoluteString)/\(model):streamGenerateContent?alt=sse") else {
@@ -165,14 +167,19 @@ struct GeminiClient: AIProviderClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        var stoppedAtLimit = false
         try await performStreamingRequest(req, session: session) { payload in
             if let delta = SseDeltas.geminiDelta(payload) {
                 onDelta(delta)
             }
+            if SseDeltas.geminiStoppedAtLimit(payload: payload) { stoppedAtLimit = true }
         }
+        // A reply cut at the output limit must not pass as a finished one.
+        if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
-    func fetchModels(key: String, session: URLSession) async throws -> [String] {        var req = URLRequest(url: AIProvider.gemini.modelsEndpoint)
+    func fetchModels(key: String, session: URLSession) async throws -> [String] {
+        var req = URLRequest(url: AIProvider.gemini.modelsEndpoint)
         req.httpMethod = "GET"
         req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
 

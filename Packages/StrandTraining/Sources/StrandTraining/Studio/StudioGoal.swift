@@ -261,10 +261,15 @@ public enum StudioDay {
         return c
     }()
 
+    /// The day's date, or nil unless it names a real calendar day: the calendar would otherwise roll
+    /// "2026-13-01" into January 2027 or "2026-02-30" into March.
     private static func date(_ day: String) -> Date? {
         let parts = day.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        guard parts.count == 3,
+              let d = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return nil }
+        let c = calendar.dateComponents([.year, .month, .day], from: d)
+        return c.year == parts[0] && c.month == parts[1] && c.day == parts[2] ? d : nil
     }
 
     /// Whole days from `a` to `b` (negative when `b` is earlier).

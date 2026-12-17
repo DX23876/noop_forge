@@ -90,31 +90,6 @@ data class UpdateItem(
     }
 }
 
-// MARK: - New-data watermark (shared, #521)
-//
-// The persisted NEWEST day-key (max yyyy-MM-dd in the merged history) the Today inbox has already
-// announced as "New data added". TodayScreen compares the live newest key against this watermark and
-// only posts when it moves STRICTLY forward — so a background recompute's delete-then-reinsert churn
-// (which dips/recovers the row COUNT but not the newest key) never re-announces, and a relaunch over
-// the same history stays silent. Persisted (not Compose `remember`) so it survives process death,
-// mirroring the Swift `@AppStorage("today.lastAnnouncedDayKey")`.
-object NewDataWatermark {
-    private const val FILE = "noop_today_newdata"
-    private const val KEY_NEWEST = "today.lastAnnouncedDayKey"
-
-    private fun prefs(ctx: Context): SharedPreferences =
-        ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-
-    /** The last newest day-key announced, or "" when no baseline exists yet (first ever load). */
-    fun lastAnnouncedKey(ctx: Context): String =
-        prefs(ctx).getString(KEY_NEWEST, "").orEmpty()
-
-    /** Record [key] as the newest day-key seen, so only a strictly-greater key fires a future announce. */
-    fun setLastAnnouncedKey(ctx: Context, key: String) {
-        prefs(ctx).edit().putString(KEY_NEWEST, key).apply()
-    }
-}
-
 // MARK: - UpdateStore
 //
 // The bell's backing store: a single-user, on-device inbox of [UpdateItem]s persisted as a JSON array

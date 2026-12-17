@@ -1292,7 +1292,7 @@ final class AICoachEngine: ObservableObject {
     // MARK: Conversation management (history)
 
     /// Start a new conversation and switch to it. If the active one is already empty, reuse it rather
-    /// than piling up blank threads. Preserved name `clearChat` as an alias so old call sites still work.
+    /// than piling up blank threads.
     func newConversation() {
         if let cur = activeConversation, cur.messages.isEmpty {
             stopReplyBeforeLeavingConversation()
@@ -1335,9 +1335,6 @@ final class AICoachEngine: ObservableObject {
         clearError()
         rebuildChartsForActive()
     }
-
-    /// Back-compat alias for the old "New chat" button.
-    func clearChat() { newConversation() }
 
     /// Switch the visible chat to another saved conversation, restoring its charts. Summarise the one
     /// being left first (cheap model, best-effort) so its content becomes cross-conversation memory.
@@ -1973,15 +1970,6 @@ final class AICoachEngine: ObservableObject {
                                        todayEpochDay: Self.localEpochDay()) else { return }
         newConversation()
         conversationDay = nil
-    }
-
-    /// K5: append an explicitly-generated brief (the Coach settings "Generate now" button) as a new
-    /// assistant message, unconditionally — unlike `surfaceScheduledBrief`, this always appends so a
-    /// mid-conversation tap still shows the fresh brief.
-    func appendGeneratedBrief(_ text: String) {
-        retireStaleConversationIfNeeded()
-        appendMessage(ChatMessage(role: .assistant, text: "Today's brief\n\n" + text))
-        conversationDay = Self.localEpochDay()
     }
 
     /// Send a question: append it, build the metrics context, call the chosen provider with the
@@ -4560,12 +4548,6 @@ final class AICoachEngine: ObservableObject {
     func currentReadiness() -> ReadinessEngine.Readiness {
         ReadinessEngine.evaluate(days: repo.days, today: LogicalDay.key(Date()),
                                  loadContext: repo.readinessLoadContext)
-    }
-
-    /// The most recent measured body weight (kg), resolving NOOP and Apple Health canonically. Kept
-    /// separate from `ProfileStore.weightKg`, which is a profile default, not a measurement.
-    func latestLoggedWeightKg() async -> Double? {
-        await repo.weightSeries(days: 365).last?.value
     }
 
     /// Mean Charge over a trailing window, counting ONLY days whose score the app itself trusts

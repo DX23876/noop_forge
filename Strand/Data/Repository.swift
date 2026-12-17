@@ -583,31 +583,6 @@ final class Repository: ObservableObject {
         return await storeReader(store).gravitySamplesUnion(from: from, to: to, limit: limit)
     }
 
-    /// Step-counter samples for `[from, to]` from the one raw WHOOP namespace that holds the most of them,
-    /// active strap first on a tie.
-    ///
-    /// Unlike gravity, two straps' counters can never be merged by timestamp: each is its own running
-    /// total, so interleaving them turns every switch into a large false increment. The experimental step
-    /// filter comparison therefore reads a single namespace per window.
-    func stepSamplesFromBusiestSource(from: Int, to: Int) async -> [StepSample] {
-        guard let store = await storeHandle() else { return [] }
-        var best: [StepSample] = []
-        for id in rawPhysiologyReadIds(store: store) {
-            let rows = (try? await store.stepSamples(deviceId: id, from: from, to: to, limit: Int.max)) ?? []
-            if rows.count > best.count { best = rows }
-        }
-        return best
-    }
-
-    /// Phone step total for `[from, to)` from the hourly Apple Health buckets, nil when none exist.
-    func appleStepTotal(from: Int, toExclusive: Int) async -> Int? {
-        guard let store = await storeHandle(),
-              let rows = try? await store.appleStepHours(
-                  deviceId: Self.appleHealthSource, fromTs: from, toTs: toExclusive - 1),
-              !rows.isEmpty else { return nil }
-        return rows.reduce(0) { $0 + $1.steps }
-    }
-
     /// Gravity lists merged by timestamp, active strap first (`StoreReader`).
     nonisolated static func mergeGravityByTs(_ lists: [[GravitySample]]) -> [GravitySample] {
         StoreReader.mergeGravityByTs(lists)
@@ -1092,16 +1067,6 @@ final class Repository: ObservableObject {
     func saveNativeTrainingProgram(_ program: TrainingProgram) async throws {
         guard let store = await ensureStore() else { throw RepositoryTrainingError.storeUnavailable }
         try await store.upsertTrainingProgram(program)
-    }
-
-    /// A whole plan at once: the plan, its routines, then its week, in one transaction.
-    ///
-    /// The order matters and the store owns it: a scheduled day points at a routine, so writing the
-    /// week before the routines exist loses the plan.
-    func saveNativeTrainingPlan(_ program: TrainingProgram,
-                                routines: [TrainingRoutine]) async throws {
-        guard let store = await ensureStore() else { throw RepositoryTrainingError.storeUnavailable }
-        try await store.upsertTrainingPlan(program, routines: routines)
     }
 
     func deleteNativeTrainingProgram(_ id: UUID) async throws {
@@ -2162,18 +2127,6 @@ final class Repository: ObservableObject {
         await refresh()
     }
 
-    /// Read the single owned sleep row for `detectedStartTs`, resolving the namespace exactly as
-    /// `deleteSleepSession` does (computed first, imported fallback). Returns the row plus the owning
-    /// deviceId so undo can restore it into that same namespace.
-    private func ownedSleepRowSnapshot(store: WhoopStore, detectedStartTs: Int) async -> SleepDeletionSnapshot? {
-        // The resolution itself is shared (`SleepNightEdit.snapshot`): the same owner order the reads use,
-        // plus the per-epoch motion and band-state series, which the session type does not carry and a
-        // delete would otherwise drop for good.
-        await SleepNightEdit.snapshot(store: store, ownerIds: sleepOwnerIds,
-                                      detectedStartTs: detectedStartTs)
-            .map(SleepDeletionSnapshot.init(retired:))
-    }
-
     /// Durable "user deleted this night" tombstones as "startTs:endTs" strings, persisted in UserDefaults
     /// (the macOS `CachedSleepSession` lives in the WhoopStore Journal file, which this layer must not
     /// extend with a new table , the same reason dismissed WORKOUT spans live here, not in the DB). The
@@ -3093,8 +3046,8 @@ final class Repository: ObservableObject {
     static let journalDeviceId = "noop-journal"
 
     /// The questions the user has merged, as `norm(folded) → target` plus the merge order, refreshed
-    /// from the persisted catalog. Cached because every journal read consults it; the catalog is
-    /// edited from the UI, which calls `journalAliasesChanged()` below.
+    /// from the persisted catalog. Cached because every journal read consults it; merging now goes
+    /// through `JournalBook` in the core, so this catalog no longer changes while the app runs.
     private var journalAliasCache: (map: [String: String], order: [String: Int])?
 
     private func journalAliases() -> (map: [String: String], order: [String: Int]) {
@@ -3103,12 +3056,6 @@ final class Repository: ObservableObject {
         let fresh = (JournalCatalogStore.aliasMap(items), JournalCatalogStore.aliasOrder(items))
         journalAliasCache = fresh
         return fresh
-    }
-
-    /// Called by the catalog UI after a merge / un-merge so the next read folds by the new rule.
-    func journalAliasesChanged() {
-        journalAliasCache = nil
-        journalItemsCache = nil
     }
 
     private var journalItemsCache: [JournalCatalogItem]?
@@ -3277,18 +3224,6 @@ final class Repository: ObservableObject {
                                          languageTag: Self.journalLanguageTag)
     }
 
-    /// One day's native answers (question → answeredYes) for the 13.1 morning sheet. A
-    /// targeted read: the merged list carries no deviceId, so it can't distinguish native rows.
-    func nativeJournalAnswers(day: String) async -> [String: Bool] {
-        guard let store = await ensureStore() else { return [:] }
-        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
-                                                    from: day, to: day)) ?? []
-        let answers = Dictionary(rows.map { ($0.question, $0.answeredYes) },
-                                 uniquingKeysWith: { _, last in last })
-        let aliases = journalAliases()
-        return JournalMerge.foldDay(answers, aliases: aliases.map, aliasOrder: aliases.order)
-    }
-
     /// One day's native numeric values (question → value) for the 13.1 morning sheet's rating.
     /// Only rows that carry a numericValue appear; a plain yes/no answer is absent.
     func nativeJournalNumeric(day: String) async -> [String: Double] {
@@ -3312,20 +3247,6 @@ final class Repository: ObservableObject {
         // Entries made on the journal page since the journal plan of 2026-12-07 are events, not rows.
         let events = (try? await store.journalEvents(from: from, to: to)) ?? []
         return Set(rows.map { $0.day }).union(events.filter { $0.source == JournalEvent.Source.manual }.map(\.day))
-    }
-
-    /// The questions answered natively on each day of [from, to], merged wordings folded the same way
-    /// the logging card folds one day. Backs the journal's week strip. Read-only.
-    func nativeJournalAnsweredByDay(from: String, to: String) async -> [String: Set<String>] {
-        guard let store = await ensureStore() else { return [:] }
-        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
-                                                    from: from, to: to)) ?? []
-        let aliases = journalAliases()
-        var byDay: [String: [String: Bool]] = [:]
-        for r in rows { byDay[r.day, default: [:]][r.question] = r.answeredYes }
-        return byDay.mapValues {
-            Set(JournalMerge.foldDay($0, aliases: aliases.map, aliasOrder: aliases.order).keys)
-        }
     }
 
     /// Union; the NATIVE row wins per (day, question) , the in-app answer is the user's most recent

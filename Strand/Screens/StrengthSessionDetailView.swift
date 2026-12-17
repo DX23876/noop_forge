@@ -607,11 +607,6 @@ struct StrengthSessionDetailView: View {
         }
     }
 
-    /// Locale-aware, so the decimal separator matches the reader's region.
-    private static func oneDecimal(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1)))
-    }
-
     /// The set's number among the WORKING sets — what a lifter counts. Warmups carry a "W" instead.
     private func workingIndex(of line: StrengthSetLine, in block: StrengthExerciseBlock) -> Int {
         block.sets.filter { $0.isWorking && $0.index <= line.index }.count

@@ -318,16 +318,6 @@ public enum PlanAdaptation {
         planB(week: plan.week(weekIndex), healthFloor: plan.goals.goals.contains { $0.kind == .health })
     }
 
-    /// Plan B as an offer for week `weekIndex`, nil when it would change nothing.
-    public static func planBOffer(plan: StudioPlan, weekIndex: Int) -> StudioOffer? {
-        let health = plan.goals.goals.contains { $0.kind == .health }
-        let b = planB(plan: plan, weekIndex: weekIndex)
-        guard b != plan.week(weekIndex) else { return nil }
-        return StudioOffer(id: "planB:\(plan.id):\(weekIndex)", kind: .lighterWeek, day: plan.weekStart(weekIndex),
-                           because: ([Because.planB] + (health ? [Because.healthFloorKept] : [])).map(\.rawValue),
-                           changes: changes(of: b, replacing: plan.week(weekIndex), weekStart: plan.weekStart(weekIndex)))
-    }
-
     /// Moderate-equivalent minutes of a week for the WHO floor: endurance and other non-strength work at easy effort or
     /// above counts its minutes, at threshold or above twice; recovery effort, strength and mobility count none.
     public static func whoMinutes(_ week: [StudioSession]) -> Int {

@@ -1383,13 +1383,6 @@ private fun outcomeWord(outcome: String): String = when (outcome) {
 }
 
 @Composable
-private fun outcomeColor(outcome: String): Color = when (outcome) {
-    "almost" -> ForgeTokens.Color.systemOrange.resolve()
-    "missed" -> ForgeTokens.Color.systemRed.resolve()
-    else -> stateColor(outcome)
-}
-
-@Composable
 private fun healthWord(health: String): String = stringResource(healthWordRes(health))
 
 private fun healthWordRes(health: String): Int = when (health) {

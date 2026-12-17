@@ -1605,8 +1605,6 @@
     {"catalog": "android/app/src/main/res", "key": "jb_no", "lang": ["es"], "kind": "cognate", "reason": "No is the same word"},
     {"catalog": "android/app/src/main/res", "key": "jb_no", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
     {"catalog": "android/app/src/main/res", "key": "jb_options", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
-    {"catalog": "android/app/src/main/res", "key": "journal_head_no", "lang": ["es"], "kind": "cognate", "reason": "No is the same word"},
-    {"catalog": "android/app/src/main/res", "key": "journal_head_no", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
     {"catalog": "android/app/src/main/res", "key": "l10n_connection_help_whoop_5_mg_experimental_109076ae", "lang": ["es"], "kind": "cognate", "reason": "experimental is identical in Spanish; model names"},
     {"catalog": "android/app/src/main/res", "key": "l10n_coupled_screen_recovery_b668d988", "lang": ["es"], "kind": "cognate", "reason": "same in es"},
     {"catalog": "android/app/src/main/res", "key": "l10n_coupled_screen_recovery_b668d988", "lang": ["pt-PT"], "kind": "cognate", "reason": "same word in pt-PT"},

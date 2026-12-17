@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.update
  */
 object CoreShadow {
     private const val TAG = "CoreShadow"
-    private const val PREFS = "forge"
     @Volatile private var started = false
     private val revision = MutableStateFlow(0L)
     val dataRevision = revision.asStateFlow()

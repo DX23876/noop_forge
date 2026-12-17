@@ -964,18 +964,6 @@ struct TrendsDashboardView: View {
         }
     }
 
-    // Same wording `MenstrualCycleHomeCard.phaseTitle` uses — one vocabulary for the cycle phase name,
-    // not a second guess at what to call each `CyclePhaseEngine.Phase`.
-    private func cyclePhaseTitle(_ phase: CyclePhaseEngine.Phase) -> String {
-        switch phase {
-        case .follicular:    return String(localized: "Follicular")
-        case .periOvulatory: return String(localized: "Mid-cycle shift")
-        case .luteal:        return String(localized: "Luteal")
-        case .unknown:       return String(localized: "No clear pattern")
-        case .learning:      return String(localized: "Learning your pattern")
-        }
-    }
-
     private func activitySubtitle(_ w: WorkoutRow) -> String {
         let minutes = Int(((w.durationS ?? Double(w.endTs - w.startTs)) / 60).rounded())
         if let strain = w.strain {

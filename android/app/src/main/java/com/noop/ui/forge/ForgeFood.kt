@@ -1335,28 +1335,6 @@ private fun AddAction(title: String, icon: androidx.compose.ui.graphics.vector.I
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun ItemRow(item: CoreFood.Item, onAdd: () -> Unit, onFavourite: (Boolean) -> Unit) {
-    var menu by remember { mutableStateOf(false) }
-    Box {
-        Row(Modifier.fillMaxWidth().combinedClickable(onClick = onAdd, onLongClick = { menu = true })
-            .padding(vertical = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(item.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 2)
-                val source = when (item.source) { "bls" -> "BLS"; "off", "online" -> "Open Food Facts"; "recipe" -> stringResource(R.string.food_recipe); else -> stringResource(R.string.food_yours) }
-                Text(listOfNotNull(item.brand, stringResource(R.string.food_kcal_per_100g, kcalText(item.per100g["energy_kcal"])), source).joinToString(" · "),
-                     style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1)
-            }
-            Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_add), tint = Forge.colors.food)
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.food_favourite_add)) }, onClick = { menu = false; onFavourite(true) })
-            DropdownMenuItem(text = { Text(stringResource(R.string.food_favourite_remove)) }, onClick = { menu = false; onFavourite(false) })
-        }
-    }
-}
-
 @Composable
 internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDismiss: () -> Unit, onAdd: (CoreFood.CartLine) -> Unit) {
     // The product as it stands: a correction made here replaces it, and the amount keeps its own figure (iOS

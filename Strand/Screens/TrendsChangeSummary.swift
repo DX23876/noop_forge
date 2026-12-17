@@ -268,12 +268,6 @@ struct TrendsChangeSummary: View {
         }
     }
 
-    private func percent(_ change: Double) -> String {
-        let value = Int((change * 100).rounded())
-        if value == 0 { return "0 %" }
-        return (value > 0 ? "+" : "−") + "\(abs(value)) %"
-    }
-
     // MARK: - Data
 
     private func load() async {

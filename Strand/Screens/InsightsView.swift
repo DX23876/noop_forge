@@ -1295,17 +1295,6 @@ struct InsightsView: View {
 
     // MARK: - Formatting / interpretation helpers
 
-    /// Map a tone to its public palette color (StrandTone.color is module-internal).
-    private func toneColor(_ tone: StrandTone) -> Color {
-        switch tone {
-        case .neutral:  return StrandPalette.textSecondary
-        case .accent:   return StrandPalette.accent
-        case .positive: return StrandPalette.statusPositive
-        case .warning:  return StrandPalette.statusWarning
-        case .critical: return StrandPalette.statusCritical
-        }
-    }
-
     /// Format an outcome value with sensible units for a specific metric (used by the
     /// experiment card, which formats against its own stored outcome rather than the
     /// segmented selection).

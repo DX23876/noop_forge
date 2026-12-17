@@ -3,17 +3,22 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-16 (tester fixes and cleanup pushed to `origin/main` as `072499bfc`)
+Last updated: 2026-12-17 night (night shift: tester fixes and code health, local only)
 
 ## Release
 
-- Shipped: **13.1.0** (`v13.1.0-dx`, 2026-12-14, run 49176537815 on `99244c51c`), analysis recipe AI-40. Before it 13.0.0.
-- Analysis recipe on `main`: **AI-40** (`b0df330b2`), unreleased. Every 13.1 analysis change rides on AI-40;
-  no further bump before 13.1 ships.
+- Shipped: **13.1.1** (`v13.1.1-dx`, 2026-12-16, run 49729473635 on `e0d532394`, sideload source `b0b5808c0`):
+  IPA, full IPA, macOS zip and Android APK. Before it 13.1.0 (2026-12-14). Analysis recipe AI-40, shipped with 13.1.0;
+  13.1.1 carries no bump (the edited-night heal from `054bfa4bb` re-stages the affected nights itself).
+- Checked for 13.1.1: `Tools/local-tests.sh` on tree `52c9317ba` (NoopCoreJNI, macOS StrandTests, iOS tests, both
+  Android builds) under Xcode 27.2, 762 Tools tests, i18n gate; on GitHub the release run (pinned Xcode, all
+  package tests) and Android CI, Core Linux, Source Hygiene, i18n Coverage and Tools Python on `e0d532394`.
+  Not checked on a device: the 13.1.1 build itself.
+- Next analysis change needs AI-41 (AI-40 has shipped).
 
 ## Working branch
 
-`feature/forge-polish` is the working branch and equals `origin/main` (`072499bfc`, 2026-12-16). The Hermes
+`feature/forge-polish` is the working branch and equals `origin/main` (`b0b5808c0`, 2026-12-16, 13.1.1). The Hermes
 worktree `Noop-hermes` beside the main checkout (branch `bot/noop`) is fast-forwarded to the same commit. Cleanup on
 2026-12-15: Codex's uncommitted work was committed, `merge-2026-12-12` (phone alarm, sleep history picker,
 nightly VACUUM, migration progress, interrupted backups) merged and its worktree removed, the ryanbr worktree
@@ -167,6 +172,82 @@ The focused macOS Gemini tests and iOS simulator build passed under Xcode 27.2.
 Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
+
+## Checkpoint 2026-12-17 morning (tester report and owner's list, local only, not pushed)
+
+Branch `feature/forge-polish`, 44 commits over `origin/main` (which carries 3 roadmap-feed bot commits on top,
+so a rebase comes before any push). `Tools/local-tests.sh` passed on 46a971b62 (stamped tree e42756c7f): every
+package, the macOS and iOS apps under Xcode 27.2 (not the pinned Xcode), and Android. The Tools tests pass
+after the screen-map fix (762), the i18n audit and the doc comment lint pass.
+
+- A tile and the page it opens state one figure (Discord report: VO2max 46.0 against 52.8, SpO2 93 against
+  95 % on Android). VO2max pages read the measured line on both platforms; Android's vital pages read the core
+  series their tiles read; fitness age and vitality on Android read `CoreTile.history`; the iPhone's HRV,
+  resting HR, breathing and SpO2 pages read the tiles' source precedence (`BodyVitalSigns.precedencePoints`).
+  Not checked on the tester's data.
+- #129: Charge in the weekly report as daily bars with last week as a mark, both platforms.
+- Removed: the journal head on both platforms, six unreachable Android files with their tests, the dormant
+  Lift Log's iPhone screens, controller and Live Activity. `LiftSessionEngine` and `LiftSessionPersistence`
+  stay (shared into the core) and are now unused: the owner decides whether they go.
+- #87: the schema notes say @79 carries the optical saturation bits and @86 does not; a reply to magnetarQ is
+  drafted in the backlog, not posted.
+- The iPhone time-asleep page takes the newest night from `ForgeRecentSleep.withLatestNight` as its tile does
+  (66807d736). `Tools/local-tests.sh` passed again on 66807d736 (stamped tree 243229dc3).
+- A Debug build of 7d80ec913's tree plus the #87 notes is on the owner's iPhone (06:41).
+
+## Checkpoint 2026-12-17 night (night shift, second round, local only, not pushed)
+
+Three more commits on top of `1efc45e6f`: `3b9236875` removes the Android files no code or test reaches
+(ForgeExerciseProviderAcknowledgements, which AcknowledgementsPage had replaced, TodayDayNav and DayNavBar,
+RollingStepsAverage, LiftEntities); `aacd34974` removes Apple code no target reaches (three screens and about
+fifty helpers; palette tokens, property wrappers, ProjectInfo, MuscleMap and NoCoachMemoryIndex stay);
+`b996f8ade` gives two NoopCoreJNI tests a fixed noon clock, since both failed a run that crossed midnight.
+Later the same night `64580a363` removed package functions and types nothing calls (StudioConstants and
+nutrition figures stay) and `b2a342397` fixed a source path in PRIVACY_SECURITY.md.
+Checked: `Tools/local-tests.sh` passed on `b2a342397` (stamped tree `466a53db1`, every package leg, app and
+Android) under Xcode 27.2, not the pinned Xcode.
+
+Third round, same night: `0fe64c92a` removes Android helpers and prefs no code reads (ForgeJournalHead stays: a
+finished journal header never placed, the owner decides); `436a65a2d` moves the Profile and About cards out of
+SettingsView.swift (5,447 to 4,244 lines); `fdd6513f1` splits CoachSettingsView.swift into four files (3,299 to
+1,300); `3c557869e` moves Android's manual workout dialog out of WorkoutsScreen.kt; `769cb3af8` adds the first
+tests for StudioCoachReader and fixes StudioDay, which rolled "2026-13-01" or "2026-02-30" into another day;
+`9ff4a4893` applies the same rule to the coach's goal target date. `Tools/local-tests.sh` passed on `769cb3af8`
+(stamped tree `07c5df6b4`). Merging `feature/strapless-devices` meets one conflict in `CoreCall.swift` (its
+three new ops belong in `CoreCall.swift` beside `device.deleteData` and in `CoreCall+Read.swift` beside
+`read.tileHistory`); the other open branches merge cleanly.
+
+Fourth round, same night: `86c57d7d4` splits WorkoutsView.swift (2,411 to 1,707 lines), `7f4615506` moves
+TrainingLoadModel into its own file, `0135f72ee` adds the code-health report for 2026-12-17 (measured on this
+branch), `d9b32a8b3` takes two more groups out of SettingsView.swift (now 3,910 lines; Calculations and Lab stay
+because `feature/strapless-devices` changes them), `25603a3c0` removes the private helpers that report found
+unused and `74b3ba5aa` corrects the Lift Log note. `Tools/local-tests.sh` passed on `74b3ba5aa` (stamped tree
+`2fd2f2b2a`). Open for the owner: whether the dormant Lift Log (decision 2026-09-17) goes entirely, now that
+its list screen and session bar are gone. Later `50fae0c18` moved the strap and diagnostics cards into SettingsView+Device.swift
+(SettingsView.swift now 3,280 lines); `Tools/local-tests.sh` passed on it (stamped tree `e7337cc40`). Left for the owner: the unreachable Android files that still
+carry unit tests (some are parity oracles), and splitting the coach's deep-data tools out of AICoach.swift
+while another session works on the coach.
+
+## Checkpoint 2026-12-16 late (night shift, branch `feature/forge-polish`, local only, not pushed)
+
+Ten commits on top of `origin/main` (`88fda00b8`..`7cef91b2b`), none pushed:
+- `1f552e0be` coach: a reply cut at the output limit says so on every provider path, the limit is 8192 and
+  Gemini 2.5 gets a thinking budget below it (Discord report: Spanish reply cut mid-sentence on Android).
+- `ba3ba3ce0` steps: a steps tile opens the fused step history it shows (Refs #131).
+- `900aea32f` Android: Today's live heart tile opens Live, Live's "Manage devices" opens Devices (#125, #126).
+- Code health 2026-12-14: `4f1b6ec65` CoreCall's store-backed switch in six group files (265 ops before and
+  after); `bfe368e06` no `!!` left in com.noop.core (`CoreJson.kt` readers); `b651f87d8` and `03ddddce3` dead
+  code on Android and Apple; `2172754ad` i18n baseline pruned; `3793b45ad` TrainingHubView split into four
+  files; `7cef91b2b` FiveMGSettingsCard out of SettingsView.
+- #133 needed nothing: fixed in 13.1.1 by `959dcea1f`.
+
+Checked: `Tools/local-tests.sh` passed on `7cef91b2b` (stamped tree `14d5986c0`: StrandAnalytics, StrandCore,
+NoopCoreJNI, the Tools benches, macOS StrandTests, iOS tests, both Android builds and unit tests) under Xcode
+27.2, not the pinned Xcode; 762 Tools tests, i18n gate, doc-comment lint. Not checked on a device: any of it.
+Open for the owner: #129 (iOS also draws Charge in the weekly report as a line, bars would be a design
+choice), #132 (Calm me buzzes once per target beat and the strap seems to take one command a second; needs a
+strap), the Android acknowledgements page lacks the exercise-provider credit (`ForgeExerciseProviderAcknowledgements`
+is built but unreached).
 
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 

@@ -374,11 +374,6 @@ extension WhoopStore {
         }
     }
 
-    /// Entries that carry a Health record, for the writer's reconciliation.
-    public func foodLogEntriesWithHealthIds(from: String, to: String) async throws -> [FoodLogEntry] {
-        try await foodLogEntries(from: from, to: to).filter { $0.healthId != nil }
-    }
-
     /// Foods eaten most recently, one row per food, newest first. Quick calorie entries have no food and are
     /// left out.
     public func recentFoods(limit: Int) async throws -> [RecentFood] {

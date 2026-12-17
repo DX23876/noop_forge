@@ -525,10 +525,7 @@ struct BackfillContinuation {
 /// RE-DERIVES it at every arm site (reconcile / keep-alive tick / post-bond arm) instead of caching it,
 /// so a reconnect outside the window can never re-arm the flood from a stale precomputed want.
 struct ContinuousHrvSchedule {
-    /// The reused quiet-hours window keys (written by NotificationSettingsStore; the same reuse idiom as
-    /// InactivityPrefs.NotifK) and their defaults (22:00 / 07:00).
-    static let quietStartKey = "notif.quietStartMinutes"
-    static let quietEndKey = "notif.quietEndMinutes"
+    /// The quiet-hours window's defaults (22:00 / 07:00), the same as NotificationSettingsStore's.
     static let defaultStartMinutes = 22 * 60
     static let defaultEndMinutes = 7 * 60
 

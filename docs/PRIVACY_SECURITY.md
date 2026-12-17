@@ -269,7 +269,7 @@ failed read shows that copy with the date it was fetched rather than an error sc
 The generated file carries issue NUMBERS and TITLES only, never a body, a handle or an avatar: a bug
 report may contain logs, device details and sometimes an address, while a title is the part written to
 be read by other people. The parsing, clamping and sanitising live once in
-`Packages/StrandCore/ProjectFeed.swift` for both platforms, and the app re-clamps what it reads rather
+`Packages/StrandCore/Sources/StrandCore/ProjectFeed.swift` for both platforms, and the app re-clamps what it reads rather
 than trusting a file written by a later version of the generator.
 
 ### 1.1g Roadmap writes and the raw-motion donation (one master switch)

@@ -3523,7 +3523,6 @@
     <string name="forge_provider_invalid_endpoint">Use a valid HTTPS endpoint and API key header.</string>
     <string name="forge_provider_acknowledgements">Acknowledgements</string>
     <string name="forge_provider_acknowledgements_detail">Optional exercise metadata. Provider terms apply; media downloads are separate.</string>
-    <string name="forge_provider_documentation">Provider documentation</string>
     <string name="forge_goals_more_title">Goals</string>
     <string name="forge_goals_title">My goals</string>
     <string name="forge_goals_new">New goal</string>
@@ -8393,27 +8392,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_hc_disconnected">Health Connect disconnected</string>
     <string name="forge_hc_disconnect_partial">Reading and writing stopped. Take back the remaining permissions in Health Connect’s own settings.</string>
     <!-- Journal head (Forge) -->
-    <string name="journal_head_today">Today, %1$s</string>
-    <string name="journal_head_yesterday">Yesterday, %1$s</string>
-    <string name="journal_head_tomorrow">Tomorrow, %1$s</string>
-    <string name="journal_head_all_done">All done</string>
-    <string name="journal_head_nothing_tracked">Nothing tracked</string>
-    <string name="journal_head_streak">%1$d in a row</string>
-    <string name="journal_head_same_as_before">Same as the day before</string>
-    <string name="journal_head_group_open">%1$s, all %2$d answered. Open.</string>
-    <string name="journal_head_fold">Fold %1$s</string>
-    <string name="journal_head_n_of_m">%1$d of %2$d answered</string>
-    <string name="journal_head_percent">%1$d percent answered</string>
-    <string name="journal_head_yes">Yes</string>
-    <string name="journal_head_no">No</string>
-    <plurals name="journal_head_left">
-        <item quantity="one">%1$d left</item>
-        <item quantity="other">%1$d left</item>
-    </plurals>
-    <plurals name="journal_head_filled">
-        <item quantity="one">Filled %1$d from the day before</item>
-        <item quantity="other">Filled %1$d from the day before</item>
-    </plurals>
 
     <!-- Goals: series tiles, week columns and the plan card (parity 2026-12-06) -->
     <string name="forge_goals_this_week">This week</string>

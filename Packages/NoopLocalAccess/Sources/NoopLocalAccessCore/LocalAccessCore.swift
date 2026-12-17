@@ -374,12 +374,6 @@ public final class ReadonlyNoopStore {
         }
     }
 
-    internal func writeProbeForTest() throws {
-        try dbQueue.write { db in
-            try db.execute(sql: "CREATE TABLE __noop_local_access_write_probe(id INTEGER)")
-        }
-    }
-
     internal func isReadOnlyForTest() throws -> Bool {
         try dbQueue.read { db in db.configuration.readonly }
     }

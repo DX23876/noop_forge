@@ -55,7 +55,7 @@ object CoreGoalEditor {
         val draft = Draft(
             d.getString("kind"), d.optString("title"), d.optString("baseline"), d.optString("target"),
             d.optBoolean("hasTargetDate"), d.optBoolean("targetDateTouched"), d.optDouble("targetDate"),
-            d.optString("motivation"), (0 until (tagsIn?.length() ?: 0)).map { tagsIn!!.getString(it) },
+            d.optString("motivation"), tagsIn.jsonStrings(),
             d.optBoolean("share"), d.optString("reason"),
         )
         val k = o.getJSONArray("kinds")
