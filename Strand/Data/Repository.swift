@@ -340,10 +340,13 @@ final class Repository: ObservableObject {
         // and a body-data or basal-formula change is exactly what schedules this pass. Pricing it with
         // the profile from before the change would store the old basal under a new revision.
         let profile = ProfileStore.persistedAnalyticsProfile
+        let revisionBefore = energyPresentationRevision
         await refreshWhoopEnergyModel(coveringStart: from, profile: profile)
         // `refreshWhoopEnergyModel` publishes when it wrote; a window with no heart rate returns
-        // early, and the bands still moved.
-        noteEnergyPresentationChanged()
+        // early, and the bands still moved. One bump per pass: when a bump already went out after this pass
+        // began, every reader re-reads after the change that scheduled it, so a second one only restarted the
+        // energy readers again (code-health 2026-12-17, item 6).
+        if energyPresentationRevision == revisionBefore { noteEnergyPresentationChanged() }
     }
 
     /// Bumped whenever a period-start row is logged or removed. Cycle surfaces use this lightweight
@@ -1479,29 +1482,36 @@ final class Repository: ObservableObject {
         // loaded once, skip the re-publish and the `refreshSeq` bump entirely , assigning an equal value to
         // an @Published prop still fires objectWillChange, so the skip must cover the assignments too. This
         // is what stops the analyze-tail's burst of refresh() calls each re-firing TodayView.loadAll().
+        // Each cache is compared once, here, and the flags reused below.
+        let importedSleepChanged = merged.importedSleep != importedSleep
+        let chargeBaselinesChanged = merged.chargeBaselines != chargeBaselines
+        let chargeInputsChanged = merged.chargeBaselineInputs != chargeBaselineInputs
+        let restTraitsChanged = merged.restTraits != restTraits
+        let sleepsChanged = merged.sleeps != sleeps
+        let vitalRowsChanged = merged.vitalRows != vitalRows
+        let freshnessChanged = merged.freshness != freshness
         let unchanged = loaded
             && merged.days == days
-            && merged.chargeBaselines == chargeBaselines
-            && merged.chargeBaselineInputs == chargeBaselineInputs
-            && merged.restTraits == restTraits
-            && merged.sleeps == sleeps
-            && merged.importedSleep == importedSleep
-            && merged.vitalRows == vitalRows
-            && merged.freshness == freshness
+            && !chargeBaselinesChanged && !chargeInputsChanged && !restTraitsChanged && !sleepsChanged
+            && !importedSleepChanged && !vitalRowsChanged && !freshnessChanged
         guard !unchanged else { return }
 
-        // One consistent publish per refresh: assign every cache, flip `loaded`, then bump `refreshSeq` so
-        // the intraday-updating views reload exactly once for this real change.
-        self.importedSleep = merged.importedSleep
+        // One consistent publish per refresh: assign every cache that moved, flip `loaded`, then bump
+        // `refreshSeq` so the intraday-updating views reload exactly once for this real change. An equal
+        // `@Published` assignment still sends `objectWillChange` to every observer of the repository, so the
+        // caches that did not move are left alone (code-health 2026-12-17, item 6). `days` is the exception: it
+        // is assigned on every publish, as before, because `AppModel`'s `repo.$days` sink re-runs the illness,
+        // Effort-target and bedtime checks on each publish, and those read the clock, not only the rows.
+        if importedSleepChanged { self.importedSleep = merged.importedSleep }
         self.days = merged.days
-        self.chargeBaselines = merged.chargeBaselines
-        if merged.chargeBaselineInputs != chargeBaselineInputs { chargeBaselinesByDay = [:] }
+        if chargeBaselinesChanged { self.chargeBaselines = merged.chargeBaselines }
+        if chargeInputsChanged { chargeBaselinesByDay = [:] }
         self.chargeBaselineInputs = merged.chargeBaselineInputs
-        self.restTraits = merged.restTraits
-        self.sleeps = merged.sleeps
-        self.vitalRows = merged.vitalRows
-        self.freshness = merged.freshness
-        self.loaded = true
+        if restTraitsChanged { self.restTraits = merged.restTraits }
+        if sleepsChanged { self.sleeps = merged.sleeps }
+        if vitalRowsChanged { self.vitalRows = merged.vitalRows }
+        if freshnessChanged { self.freshness = merged.freshness }
+        if !loaded { self.loaded = true }
         // Drop the Explorer's cross-catalog memo rather than leaving it to be evicted lazily by a key
         // mismatch: its key is about to go stale, and lazy eviction only frees the memory when the NEXT
         // scan replaces it — so a user who opens Explore once and never returns keeps a whole catalog of
