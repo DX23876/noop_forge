@@ -372,7 +372,10 @@ struct ProtoTodayForgeList: View {
     private var night: ForgeTimeline.Sleep? {
         input.allSleeps.filter { Repository.logicalDayKey($0.end) == dayKey }.max { $0.end < $1.end }
     }
-    private var sleepMinutes: Double? { night?.minutesAsleep ?? row?.totalSleepMin }
+    /// The night the Rest ring scores: today the latest night, as the ring carries it; an earlier day that day's.
+    private var sleepMinutes: Double? {
+        isToday ? (input.sleeps.last?.minutesAsleep ?? row?.totalSleepMin) : (night?.minutesAsleep ?? row?.totalSleepMin)
+    }
 
     var body: some View {
         ScrollView {
@@ -393,6 +396,7 @@ struct ProtoTodayForgeList: View {
         .environment(\.colorScheme, pal.scheme)
         // The tab bar and the status bar follow the page's ground.
         .preferredColorScheme(pal.scheme)
+        .toolbarColorScheme(pal.scheme, for: .tabBar)
         .task(id: repo.refreshSeq) { await vitals.resolve(repo: repo) }
     }
 
@@ -447,7 +451,7 @@ struct ProtoTodayForgeList: View {
         let digits: (Double) -> String = { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) }
         return HStack(alignment: .top, spacing: 0) {
             ring(DomainTheme.charge.productName, fraction: charge.map { $0 / 100 }, text: charge.map { "\(Int($0.rounded()))" },
-                 word: charge.map { ChargeBand.of(score: $0).word }, tint: pal.charge(charge), band: nil,
+                 word: charge.map { Self.sentenceCase(ChargeBand.of(score: $0).word) }, tint: pal.charge(charge), band: nil,
                  route: isToday ? ForgeRoute.charge : nil)
             ring(DomainTheme.effort.productName, fraction: effort.map { $0 / effortMax }, text: effort.map(digits),
                  word: isToday ? target.map { String(localized: "Target \(digits($0.lowerBound))–\(digits($0.upperBound))") } : nil,
@@ -567,6 +571,12 @@ struct ProtoTodayForgeList: View {
             Text(verbatim: tag).font(.system(size: 20, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(tint)
         }
         .padding(.vertical, 12)
+    }
+
+    /// The band word is stored in capitals for the old tracked labels; this page writes it in sentence case.
+    private static func sentenceCase(_ word: String) -> String {
+        let lower = word.lowercased(with: AppLanguage.activeLocale)
+        return lower.prefix(1).uppercased(with: AppLanguage.activeLocale) + lower.dropFirst()
     }
 
     private static func span(_ a: Date, _ b: Date) -> String {
