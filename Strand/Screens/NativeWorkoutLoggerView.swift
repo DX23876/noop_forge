@@ -51,7 +51,7 @@ struct NativeWorkoutLoggerView: View {
     @State private var confirmingEmptyFinish = false
     /// The finish sheet, where the session is rated before it is saved. Android has asked since its
     /// logger was written; this screen saved with no rating at all, and the only screen that did ask
-    /// (`LiftSessionView`) is not reachable from anywhere (2026-11-20).
+    /// (the dormant Lift Log's session view) was not reachable from anywhere (2026-11-20) and is removed.
     @State private var finishing = false
     @State private var sessionRpe: Double?
     @State private var confirmingDiscard = false

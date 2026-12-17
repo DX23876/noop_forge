@@ -163,15 +163,6 @@ enum UnitPrefs {
             ? true : UserDefaults.standard.bool(forKey: syncLiveActivityKey)
     }
 
-    /// Whether the Lift Log session's Live Activity may show, iOS only. Its own switch: it used to follow the
-    /// live-HR one, so turning off the everyday heart-rate banner also took away the gym banner and the Lock
-    /// Screen light-up a strap step sends through it. Defaults to ON, read default-true like its siblings.
-    static let liftLiveActivityKey = "liveActivity.lift.enabled"
-    static func liftLiveActivityEnabled() -> Bool {
-        UserDefaults.standard.object(forKey: liftLiveActivityKey) == nil
-            ? true : UserDefaults.standard.bool(forKey: liftLiveActivityKey)
-    }
-
     /// Resolve temperature, following body measurements when no explicit override is set.
     static func resolveTemperature(system: UnitSystem, override raw: String) -> TemperatureUnit {
         if let explicit = TemperatureUnit(rawValue: raw) { return explicit }
