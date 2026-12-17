@@ -2650,6 +2650,35 @@ extension WhoopStore {
         migrator.registerMigration("v124-food-recipe-hidden") { db in
             try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
         }
+        // The conversation ledger (fork, 2026-12-17, plan "lebendig"): what the app said or asked on its own and how
+        // the wearer reacted, and the wearer's standing choices about the voices. A record of the app's own
+        // utterances and the wearer's settings, no words kept; nothing derived. Analysis migration required: no.
+        migrator.registerMigration("v125-conversation") { db in
+            try db.execute(sql: """
+                CREATE TABLE conversationEntry (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  kind TEXT NOT NULL,
+                  topic TEXT NOT NULL,
+                  moment TEXT NOT NULL,
+                  channel TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  factKey TEXT,
+                  saidAt INTEGER NOT NULL,
+                  seenAt INTEGER,
+                  answeredAt INTEGER,
+                  answer TEXT,
+                  actedAt INTEGER,
+                  dismissedAt INTEGER
+                )
+                """)
+            try db.create(index: "idx_conversationEntry_day", on: "conversationEntry", columns: ["day"])
+            try db.execute(sql: """
+                CREATE TABLE conversationPreference (
+                  key TEXT NOT NULL PRIMARY KEY,
+                  value TEXT NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }

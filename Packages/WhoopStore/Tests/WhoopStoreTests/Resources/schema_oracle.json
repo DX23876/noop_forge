@@ -125,7 +125,8 @@
   "v121-interval-templates-and-laps",
   "v122-food-pot-portions",
   "v123-core-settings",
-  "v124-food-recipe-hidden"
+  "v124-food-recipe-hidden",
+  "v125-conversation"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -7358,6 +7359,124 @@
     {
      "name": "value",
      "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "key"
+   ],
+   "indices": []
+  },
+  "conversationEntry": {
+   "platform": "ios_only",
+   "reason": "Fork conversation ledger (GRDB v125, plan lebendig 2026-12-17): what the app said or asked on its own and how the wearer reacted, no words kept. Android reads it through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "topic",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "moment",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "channel",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "factKey",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "saidAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "seenAt",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "answeredAt",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "answer",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "actedAt",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "dismissedAt",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "idx_conversationEntry_day",
+     "unique": false,
+     "columns": [
+      "day"
+     ]
+    }
+   ]
+  },
+  "conversationPreference": {
+   "platform": "ios_only",
+   "reason": "Fork conversation ledger (GRDB v125): the wearer's standing choices about the app's voices (dial, pause, a voice off or rarer, something learned called untrue). Android reads it through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "key",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "value",
+     "affinity": "TEXT",
      "notNull": true,
      "default": null
     }
