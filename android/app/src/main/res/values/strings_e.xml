@@ -20,4 +20,19 @@
     <string name="e_export_problem_title">Export problem</string>
     <string name="e_your_data_all_title">All of it at once</string>
     <string name="e_export_failed_text">The export did not finish (%1$s). Nothing was changed.</string>
+
+    <!-- The safety copy before a restore and Undo restore (iOS BackupSyncView) -->
+    <string name="e_restore_confirm_text">Replace all current data with %1$s? NOOP saves a copy of your current data first, so you can undo it here.</string>
+    <string name="e_safety_failed_title">No copy of your current data</string>
+    <string name="e_safety_failed">NOOP couldn\'t save a copy of your current data first, so nothing was restored. (%1$s)</string>
+    <string name="e_safety_without">Restore without a copy</string>
+    <string name="e_safety_without_note">Without a copy the restore cannot be undone.</string>
+    <string name="e_undo_title">Undo restore</string>
+    <string name="e_undo_note">NOOP saved a copy of your data just before the restore on %1$s. It stays here for 30 days.</string>
+    <string name="e_undo_keep">Keep the restored data</string>
+    <string name="e_undo_confirm_title">Undo the restore?</string>
+    <string name="e_undo_confirm_text">This puts back what NOOP held before the restore and replaces what the restore brought. NOOP restarts afterwards.</string>
+    <string name="e_undo_keep_title">Keep the restored data?</string>
+    <string name="e_undo_keep_text">The copy from before the restore is removed, and the restore can no longer be undone.</string>
+    <string name="e_undo_remove_copy">Remove the copy</string>
 </resources>

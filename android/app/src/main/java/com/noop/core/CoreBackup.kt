@@ -85,9 +85,16 @@ object CoreBackup {
         return runCatching { JSONObject(json).getLong("bytes") }.getOrNull()
     }
 
-    fun import(context: Context, input: InputStream, allowOversize: Boolean = false): Result = synchronized(lock) body@{
+    /**
+     * Restores the backup in [input] over the store. With [withSafetyCopy] (the default) a copy of everything NOOP
+     * holds now is written first ([writeSafetyCopy], package E); when it cannot be written nothing is restored and
+     * the result is `Failed("safetyCopy:<why>")`, so the page can offer the restore without one.
+     */
+    fun import(context: Context, input: InputStream, allowOversize: Boolean = false,
+               withSafetyCopy: Boolean = true): Result = synchronized(lock) body@{
         if (!SwiftCore.available) return@body Result.Failed("noCore")
         CoreRead.open(context)
+        if (withSafetyCopy) writeSafetyCopy(context)?.let { return@body Result.Failed("$SAFETY_COPY_PREFIX$it") }
         val dir = scratch(context)
         val staged = File(dir, "import.noopbak")
         staged.outputStream().use { input.copyTo(it) }
@@ -96,6 +103,69 @@ object CoreBackup {
         if (result !is Result.TooLarge) staged.delete()
         if (result == Result.Imported) afterRestore(context, dir)
         return@body result
+    }
+
+    // MARK: - The safety copy before a restore and "Undo restore" (package E, `RestoreSafetyNet` in the core)
+
+    /** The start of a [Result.Failed] reason when the safety copy could not be written. */
+    const val SAFETY_COPY_PREFIX = "safetyCopy:"
+
+    /** The copy of everything from just before the last restore, beside the database. */
+    fun safetyFile(context: Context) = File(context.filesDir, "before-restore.noopbak")
+
+    /**
+     * Writes the copy of everything NOOP holds now through [export] and records it in the core. Null when it is
+     * written or there is no data yet to keep; otherwise why it failed.
+     */
+    fun writeSafetyCopy(context: Context): String? {
+        val target = safetyFile(context)
+        val part = File(target.path + ".part")
+        val result = runCatching {
+            export(context) { staged ->
+                staged.copyTo(part, overwrite = true)
+                if (!part.renameTo(target)) {
+                    target.delete()
+                    if (!part.renameTo(target)) throw java.io.IOException("rename")
+                }
+            }
+        }.getOrElse { Result.Failed(it.message ?: "write") }
+        part.delete()
+        return when (result) {
+            Result.Done -> {
+                SwiftCore.call("backup.safetyNet.recordCopy", JSONObject().put("path", target.path).toString())
+                null
+            }
+            // A new install has nothing to protect.
+            is Result.Failed -> if (result.why == "noCore" || result.why == "noSession") null else result.why
+            else -> result.toString()
+        }
+    }
+
+    /** A restore landed: the core marks the copy for the undo, or names an older one that no longer undoes it. */
+    private fun restoreLanded() {
+        val answer = SwiftCore.call("backup.safetyNet.landed", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() }
+        answer?.optString("remove")?.takeIf { it.isNotEmpty() }?.let { File(it).delete() }
+    }
+
+    /** The copy "Undo restore" puts back, with when it was made (Unix ms), or null when there is nothing to undo. */
+    fun undoOffer(): Pair<File, Long>? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("backup.safetyNet.offer", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val path = o.optString("path").takeIf { it.isNotEmpty() } ?: return null
+        return File(path) to (o.optDouble("madeAt", 0.0) * 1000).toLong()
+    }
+
+    /** Puts back the copy from before the last restore. No new copy is written; the restart follows on success. */
+    fun undoRestore(context: Context): Result {
+        val (file, _) = undoOffer() ?: return Result.Failed("noSafetyCopy")
+        return file.inputStream().use { import(context, it, allowOversize = true, withSafetyCopy = false) }
+    }
+
+    /** The wearer keeps the restored data: the copy and its record go. */
+    fun keepRestored() {
+        if (!SwiftCore.available) return
+        val answer = SwiftCore.call("backup.safetyNet.clear", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() }
+        answer?.optString("remove")?.takeIf { it.isNotEmpty() }?.let { File(it).delete() }
     }
 
     /** Imports the file staged by the last [import] that answered [Result.TooLarge], this time allowing it. */
@@ -115,6 +185,7 @@ object CoreBackup {
 
     /** The app's own settings from the backup, applied once the store swapped; the restart follows. */
     private fun afterRestore(context: Context, dir: File) {
+        restoreLanded()
         CoreInputLanes.forgetRepairAfterRestore(context)
         val settings = restoredSettings(dir)
         if (settings.isFile) {
