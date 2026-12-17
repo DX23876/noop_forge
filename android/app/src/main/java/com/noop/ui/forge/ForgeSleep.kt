@@ -945,6 +945,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                             SleepShaped(night, tiles, traits.needHoursFor(key) * 60, days.lastOrNull { it.day == key }, steadiness)
                         }
                         SleepThisNight(days, key, hasStageMinutes(night))
+                        SleepNightHeartRateCard(night.startTs, night.endTs)
                     }
                     "tonight" -> {
                         // Tonight: when to go to bed, the balance behind it, the alarm and the night's marks.

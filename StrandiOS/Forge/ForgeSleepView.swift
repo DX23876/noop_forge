@@ -369,6 +369,14 @@ struct ForgeSleepView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The heart rate around this night, over the same group of blocks the card above draws.
+    private func nightHeartRate(_ night: Night) -> some View {
+        let group = SleepView.mainNightGroup(night.sourceBlocks, habitualMidsleepSec: night.habitualMidsleepSec)
+        let onset = group.isEmpty ? night.session.effectiveStartTs : SleepNight.onsetTs(group)
+        let wake = group.last?.endTs ?? night.session.endTs
+        return ForgeNightHeartRateCard(onset: onset, wake: wake)
+    }
+
     /// The night's source in the wearer's words.
     static func sourceText(_ source: NightRecord.Source) -> String {
         switch source {
@@ -539,6 +547,7 @@ struct ForgeSleepView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night) }
                     nightFacts(model)
+                    nightHeartRate(night)
                 }
             }
         case "tonight": tonight

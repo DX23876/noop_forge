@@ -30,4 +30,30 @@
     <string name="forge_h_source_whoop_import">From your WHOOP export</string>
     <string name="forge_h_source_device_stages">Stages as your Oura ring recorded them</string>
     <string name="forge_h_source_on_device">Worked out on this phone from your strap\'s data</string>
+    <!-- The heart rate around the night (NightHeartRate). Descriptive only. -->
+    <string name="forge_h_hr_title">Heart rate around the night</string>
+    <string name="forge_h_hr_before_sleep">Before sleep</string>
+    <string name="forge_h_hr_asleep">Asleep</string>
+    <plurals name="forge_h_hr_pre_about">
+        <item quantity="one">About your usual %1$d in the half hour before sleep, from %2$d night.</item>
+        <item quantity="other">About your usual %1$d in the half hour before sleep, from %2$d nights.</item>
+    </plurals>
+    <plurals name="forge_h_hr_pre_above">
+        <item quantity="one">%1$d above your usual %2$d in the half hour before sleep, from %3$d night.</item>
+        <item quantity="other">%1$d above your usual %2$d in the half hour before sleep, from %3$d nights.</item>
+    </plurals>
+    <plurals name="forge_h_hr_pre_below">
+        <item quantity="one">%1$d below your usual %2$d in the half hour before sleep, from %3$d night.</item>
+        <item quantity="other">%1$d below your usual %2$d in the half hour before sleep, from %3$d nights.</item>
+    </plurals>
+    <string name="forge_h_hr_settling">Your usual is still settling.</string>
+    <plurals name="forge_h_hr_dip_lower">
+        <item quantity="one">%1$d%% lower than in the %2$d waking hour before, when it averaged %3$d.</item>
+        <item quantity="other">%1$d%% lower than in the %2$d waking hours before, when it averaged %3$d.</item>
+    </plurals>
+    <plurals name="forge_h_hr_dip_higher">
+        <item quantity="one">%1$d%% higher than in the %2$d waking hour before, when it averaged %3$d.</item>
+        <item quantity="other">%1$d%% higher than in the %2$d waking hours before, when it averaged %3$d.</item>
+    </plurals>
+    <string name="forge_h_hr_footnote">This describes the night. One night does not show what caused it.</string>
 </resources>

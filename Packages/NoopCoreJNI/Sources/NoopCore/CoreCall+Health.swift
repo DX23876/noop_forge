@@ -136,6 +136,20 @@ extension CoreCall {
             }
             return CoreRead.json(Wire(charge: e.charge, low: e.low, high: e.high, assumedSleepHours: e.assumedSleepHours,
                                       sleepNights: e.sleepNights, nights: e.nights, building: e.building))
+        case "sleep.nightHeartRate":
+            // The heart rate around the night on screen (`NightHeartRate`): the half hour before sleep against the
+            // usual, and asleep against the waking hours before. Each side is null when its data fall short.
+            guard let onset = (args["onset"] as? NSNumber)?.intValue, let wake = (args["wake"] as? NSNumber)?.intValue
+            else { return "null" }
+            let r = await NightHeartRate.read(reader: reader, onset: onset, wake: wake)
+            struct PreSleepWire: Encodable { let meanBpm: Int, usualBpm: Int, deltaBpm: Int, nights: Int, provisional: Bool }
+            struct DipWire: Encodable { let asleepBpm: Int, awakeBpm: Int, percentLower: Int, awakeHours: Double }
+            struct Wire: Encodable { let preSleep: PreSleepWire?, dip: DipWire? }
+            return CoreRead.json(Wire(
+                preSleep: r.preSleep.map { PreSleepWire(meanBpm: $0.meanBpm, usualBpm: $0.usualBpm, deltaBpm: $0.deltaBpm,
+                                                        nights: $0.nights, provisional: $0.provisional) },
+                dip: r.dip.map { DipWire(asleepBpm: $0.asleepBpm, awakeBpm: $0.awakeBpm, percentLower: $0.percentLower,
+                                         awakeHours: $0.awakeHours) }))
         case "sleep.stageTypical":
             // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the
             // thirty stored nights before it and where this night's minutes fall against it (`StageTypicalRange`, the
