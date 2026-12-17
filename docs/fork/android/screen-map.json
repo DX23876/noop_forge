@@ -106,6 +106,14 @@
       "ios": ["Strand/Screens/RoadmapView.swift", "Strand/Screens/RawDonationView.swift", "Strand/Screens/ProjectPages.swift", "Strand/Screens/ProjectReportViews.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRoadmap.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRawDonation.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeProject*.kt"]
     },
+    "your-data": {
+      "ios": ["Strand/Screens/YourDataView.swift", "Strand/Screens/ExportEverythingView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYourData.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExportEverything.kt"]
+    },
+    "onboarding": {
+      "ios": ["Strand/Onboarding/OnboardingWizard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/OnboardingScreen.kt"]
+    },
     "help": {
       "ios": ["StrandiOS/Forge/ForgeHelpView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHelpPage.kt"]

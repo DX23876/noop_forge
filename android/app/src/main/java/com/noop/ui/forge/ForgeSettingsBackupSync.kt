@@ -81,13 +81,16 @@ internal fun BackupSyncSettingsPage(viewModel: AppViewModel, onBack: () -> Unit)
     // The page's words come from the core (`backup.texts`), the same catalogue strings the iPhone page uses.
     var words by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(Unit) { words = withContext(Dispatchers.IO) { CoreBackupChecks.texts() } }
+    // "Export everything" opens over this page, as a pushed page does on the iPhone.
+    var exportOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (exportOpen) { ExportEverythingPage(onBack = { exportOpen = false }); return }
     SettingsColumn {
         PageTitle(words["title"] ?: stringResource(R.string.fsw4_backup_group), onBack)
         words["subtitle"]?.let {
             Text(it, style = Forge.type.subhead, color = Forge.sceneInk.secondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         }
-        BackupSyncSettings(viewModel, words)
+        BackupSyncSettings(viewModel, words, onExportEverything = { exportOpen = true })
     }
 }
 
@@ -95,7 +98,7 @@ internal fun BackupSyncSettingsPage(viewModel: AppViewModel, onBack: () -> Unit)
 private data class ListedBackup(val doc: BackupSync.SnapshotDoc, val state: String)
 
 @Composable
-private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, String>) {
+private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, String>, onExportEverything: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = Forge.colors
@@ -373,6 +376,10 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                 ActionRow(Icons.Rounded.IosShare, stringResource(R.string.fsw4_export), onClick = backup.export)
                 RowDivider()
                 ActionRow(Icons.Rounded.Download, stringResource(R.string.fsw4_import), onClick = backup.import)
+                RowDivider()
+                // Everything as readable files, for keeping and reading rather than for moving (package E).
+                LinkRow(stringResource(R.string.e_export_title), stringResource(R.string.e_export_row_detail),
+                        onClick = onExportEverything)
                 RowDivider()
                 ActionRow(Icons.Rounded.TableChart, stringResource(R.string.fsw4_csv)) {
                     csvExport.launch("noop-export-${java.time.LocalDate.now()}.zip")

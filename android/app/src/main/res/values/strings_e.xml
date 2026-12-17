@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Package E (decision 4 of 2026-12-17): your data. English only; translations follow in their own round. -->
+<resources>
+    <!-- Export everything (iOS ExportEverythingView) -->
+    <string name="e_export_title">Export everything</string>
+    <string name="e_export_subtitle">Everything NOOP holds, as files you can open in a spreadsheet or a text editor.</string>
+    <string name="e_export_row_detail">Every kind of record as a file you can open, in one ZIP.</string>
+    <string name="e_export_what_title">What goes in</string>
+    <string name="e_export_what_text">Your days and scores, sleep with its stages, workouts, heart rate by the hour, weight, food, journal, goals, lab values, what came from Health Connect and your coach conversations. One file per kind, packed in one ZIP.</string>
+    <string name="e_export_what_note">A README in the file says what each table holds and in which units.</string>
+    <string name="e_export_raw_title">Raw strap data</string>
+    <string name="e_export_raw_toggle">Include raw strap data</string>
+    <string name="e_export_raw_estimating">Every single reading the strap sent. Working out the size…</string>
+    <string name="e_export_raw_none">Every single reading the strap sent. There is none on this device yet.</string>
+    <string name="e_export_raw_size">Every single reading the strap sent. Adds about %1$s to the file, more to write.</string>
+    <string name="e_export_backup_note">This export is for reading and for keeping. To move NOOP to another phone, use a backup instead.</string>
+    <string name="e_export_writing">Writing the files. With raw strap data this can take a few minutes.</string>
+    <string name="e_export_done_title">Exported</string>
+    <string name="e_export_done_text">Saved. Open the README in it to see what each file holds.</string>
+    <string name="e_export_problem_title">Export problem</string>
+    <string name="e_your_data_all_title">All of it at once</string>
+    <string name="e_export_failed_text">The export did not finish (%1$s). Nothing was changed.</string>
+</resources>

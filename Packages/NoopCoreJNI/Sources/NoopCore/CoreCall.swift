@@ -202,6 +202,7 @@ public enum CoreCall {
             return answer
         }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
+        if op.hasPrefix("export.readable."), let answer = await CoreReadableExport.run(op, args) { return answer }
         if op.hasPrefix("strap."), let answer = await CoreStrap.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }

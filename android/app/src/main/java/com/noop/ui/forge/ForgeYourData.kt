@@ -40,7 +40,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -122,6 +125,9 @@ private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
 @Composable
 internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit, onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
     val context = LocalContext.current
+    // "Export everything" opens over this page, as a pushed page does on the iPhone.
+    var exportOpen by rememberSaveable { mutableStateOf(false) }
+    if (exportOpen) { ExportEverythingPage(onBack = { exportOpen = false }); return }
     val page by produceState<CoreYourData.Page?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
     }
@@ -149,9 +155,18 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                         "projectSharing" -> { { onOpen(ForgeSettingsSub.ProjectRoadmap) } }
                         "coach" -> { { onOpenPage(ForgeSettingsPage.Coach) } }
                         "updateCheck" -> { { onOpenPage(ForgeSettingsPage.About) } }
+                        "manualExport" -> { { exportOpen = true } }
                         else -> null
                     }
                     YourDataRow(row, open)
+                }
+            }
+            // Before "What NOOP does not do", as on the iPhone: everything at once, to take along.
+            if (g === p.groups.getOrNull(p.groups.size - 2)) {
+                SettingsCard(title = stringResource(R.string.e_your_data_all_title), blurb = null) {
+                    LinkRow(stringResource(R.string.e_export_title), stringResource(R.string.e_export_row_detail)) {
+                        exportOpen = true
+                    }
                 }
             }
         }

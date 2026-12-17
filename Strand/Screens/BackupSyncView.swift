@@ -177,6 +177,12 @@ struct BackupSyncView: View {
             ) {
                 backupActionRow("Export…", systemImage: "square.and.arrow.up") { runExport() }
                 backupActionRow("Import…", systemImage: "square.and.arrow.down") { runImport() }
+                // Everything as readable files, for keeping and reading rather than for moving (package E).
+                NavigationLink(destination: ExportEverythingView()) {
+                    SettingsLinkLabel(icon: SettingsIcon("doc.zipper"), title: Text("Export everything"),
+                                      info: Text("Every kind of record as a file you can open, in one ZIP."))
+                }
+                .buttonStyle(.plain)
                 backupActionRow("Export CSV…", systemImage: "tablecells") { runCsvExport() }
             }
             .disabled(busy)
