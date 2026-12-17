@@ -93,7 +93,9 @@ protocol CoachDataReading: AnyObject {
     func trainingLoadBrief() async -> String
 
     func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async
+    /// Answers whether the answer was stored.
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async -> Bool
 }
 
 /// Repository's default arguments, for callers holding the protocol.
@@ -144,7 +146,8 @@ extension CoachDataReading {
     func saveJournalAnswer(day: String, question: String, answeredYes: Bool) async {
         await saveJournalAnswer(day: day, question: question, answeredYes: answeredYes, notes: nil)
     }
-    func saveJournalNumeric(day: String, question: String, value: Double) async {
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double) async -> Bool {
         await saveJournalNumeric(day: day, question: question, value: value, notes: nil)
     }
 }

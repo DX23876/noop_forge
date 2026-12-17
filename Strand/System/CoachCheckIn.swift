@@ -1,6 +1,7 @@
 import Foundation
 @preconcurrency import UserNotifications
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 
 extension Notification.Name {

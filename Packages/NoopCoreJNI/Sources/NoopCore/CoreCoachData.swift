@@ -264,9 +264,10 @@ final class CoreCoachData: CoachDataReading {
     func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async {
         try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: answeredYes, note: notes)
     }
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async {
-        try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: true, amount: value,
-                                      note: notes)
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async -> Bool {
+        (try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: true, amount: value,
+                                       note: notes)) != nil
     }
     /// Takes back a weigh-in the coach logged (its receipt's undo).
     func deleteWeight(id: String) async -> Bool {
