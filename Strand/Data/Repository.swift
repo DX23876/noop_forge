@@ -3326,26 +3326,44 @@ final class Repository: ObservableObject {
     /// Write one native NUMERIC answer (#322): stores the value AND answeredYes=true, so the existing
     /// BehaviorInsights with/without split treats a numeric log as "behaviour occurred" unchanged,
     /// while the value is carried for dose-response. Day per the importer's wake-day convention.
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async {
-        guard let store = await ensureStore() else { return }
-        try? await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
+    /// Answers whether the answer was stored, so a screen that showed the choice first can say when it was not.
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async -> Bool {
+        guard let store = await ensureStore() else { return false }
+        do {
+            try await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
+        } catch {
+            return false
+        }
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
+        return true
     }
 
     /// Clear one native answer (never touches imported rows , scoped to the dedicated source id).
-    func clearJournalAnswer(day: String, question: String) async {
-        guard let store = await ensureStore() else { return }
+    /// Answers whether every clear was stored (see `saveJournalNumeric`).
+    @discardableResult
+    func clearJournalAnswer(day: String, question: String) async -> Bool {
+        guard let store = await ensureStore() else { return false }
+        var stored = true
         // Clearing a merged question clears the native row under EVERY wording it reads as — otherwise
         // a folded-away row would surface again the moment the target's row was gone, and the chip
         // would refuse to empty. Verbatim wordings, because that is what the primary key stores.
         // Imported rows are never touched: this is scoped to "noop-journal" as it always was.
         for wording in journalWordings(of: question) {
-            _ = try? await store.deleteJournal(deviceId: Self.journalDeviceId, day: day,
-                                               question: wording)
+            do {
+                _ = try await store.deleteJournal(deviceId: Self.journalDeviceId, day: day, question: wording)
+            } catch {
+                stored = false
+            }
         }
-        try? await JournalBook.clear(store: store, day: day, named: question)
+        do {
+            try await JournalBook.clear(store: store, day: day, named: question)
+        } catch {
+            stored = false
+        }
         scheduleJournalIndexRefresh()
+        return stored
     }
 
     /// All workouts (WHOOP + Apple Health + manual + grandfathered detected bouts), newest first.
@@ -3813,29 +3831,36 @@ final class Repository: ObservableObject {
     /// Dismiss a grandfathered DETECTED bout the user says isn't a workout. Records its span for legacy
     /// compatibility and suggestion suppression, then deletes the current row so it disappears immediately.
     /// Idempotent: a span already present isn't duplicated. (#107/#2187)
-    func dismissDetected(_ row: WorkoutRow) async {
-        guard WorkoutSource.classify(row.source) == .detected else { return }
+    /// Answers whether the bout is gone from the list: true once its dismissal is kept, which `workoutRows`
+    /// filters on whether or not the row delete below went through.
+    @discardableResult
+    func dismissDetected(_ row: WorkoutRow) async -> Bool {
+        guard WorkoutSource.classify(row.source) == .detected else { return false }
         defer { scheduleEnergyRefresh(coveringStart: row.startTs) }
         let token = WorkoutSource.dismissedToken(for: row)
         var spans = dismissedDetectedSpans
         if !spans.contains(token) { spans.append(token); dismissedDetectedSpans = spans }
-        guard let store = await ensureStore() else { return }
+        guard let store = await ensureStore() else { return true }
         // The displayed history is a union across current and archived computed ids; `source` is the
         // detected row's owning id and is therefore the only safe deletion target.
         _ = try? await store.deleteWorkouts(deviceId: row.source, sport: row.sport,
                                             from: row.startTs, to: row.startTs)
+        return true
     }
 
     /// Delete ONE workout by natural key. A detected row carries its computed owner in `source` and also
     /// gets a durable dismissal marker; everything else the screen can delete (manual) lives under the
     /// active strap id.
-    func deleteWorkout(_ row: WorkoutRow) async {
-        if WorkoutSource.classify(row.source) == .detected { await dismissDetected(row); return }
+    ///
+    /// Answers whether the row was deleted, so a caller removes what hangs on it (its GPS route) only after it is
+    /// gone, and an undo bar can say when it was not.
+    @discardableResult
+    func deleteWorkout(_ row: WorkoutRow) async -> Bool {
+        if WorkoutSource.classify(row.source) == .detected { return await dismissDetected(row) }
         defer { scheduleEnergyRefresh(coveringStart: row.startTs) }
-        guard let store = await ensureStore() else { return }
+        guard let store = await ensureStore() else { return false }
         if row.source.hasPrefix("native-training") {
-            await deleteNativeWorkoutRow(row, store: store)
-            return
+            return await deleteNativeWorkoutRow(row, store: store)
         }
         // Sweep every STRAP namespace, not just the active one. A manual row banked under a retained
         // strap or a computed sibling is shown by `workoutRows` and was previously undeletable: the
@@ -3850,10 +3875,12 @@ final class Repository: ObservableObject {
         // removes the row the wearer tapped and its copies in the strap namespaces, nothing else. An
         // overlapping-but-differently-keyed session is NOT touched; collapsing those is the dedup's job
         // at display time, not a delete's.
+        var deleted = 0
         for id in Self.deletableWorkoutNamespaces(rawIds: rawPhysiologyReadIds(store: store)) {
-            _ = try? await store.deleteWorkouts(deviceId: id, sport: row.sport,
-                                                from: row.startTs, to: row.startTs)
+            deleted += (try? await store.deleteWorkouts(deviceId: id, sport: row.sport,
+                                                        from: row.startTs, to: row.startTs)) ?? 0
         }
+        return deleted > 0
     }
 
     /// Remove an imported Apple Health or Health Connect session from NOOP only (DX23876/noop#73): it stays in the
@@ -3877,17 +3904,19 @@ final class Repository: ObservableObject {
     /// pointed at it, and the legacy manual "Strength Training" recording the list was hiding as its twin.
     /// The last one matters: `hidingLegacyStrengthRecordings` only hides a twin while its native row exists,
     /// so deleting the native alone would uncover the recording and the delete would again look ignored.
-    private func deleteNativeWorkoutRow(_ row: WorkoutRow, store: WhoopStore) async {
+    @discardableResult
+    private func deleteNativeWorkoutRow(_ row: WorkoutRow, store: WhoopStore) async -> Bool {
         let natives = ((try? await store.nativeWorkouts(from: row.startTs, to: row.startTs)) ?? [])
             .filter { NativeTrainingProjection.workoutRow($0).source == row.source }
-        guard !natives.isEmpty else { return }
+        guard !natives.isEmpty else { return false }
+        var removed = 0
         let strength = WorkoutSource.sportKey("Strength Training")
         let namespaces = Self.deletableWorkoutNamespaces(rawIds: rawPhysiologyReadIds(store: store))
         var linkKeys: [String] = []
         for native in natives {
             let projected = NativeTrainingProjection.workoutRow(native)
             linkKeys.append("\(projected.source)|\(projected.startTs)|\(WorkoutSource.sportKey(projected.sport))")
-            do { try await store.deleteNativeWorkout(id: native.id) } catch { continue }
+            do { try await store.deleteNativeWorkout(id: native.id); removed += 1 } catch { continue }
             for id in namespaces {
                 let candidates = (try? await store.workouts(deviceId: id, from: projected.startTs - 86_400,
                                                             to: projected.endTs, limit: 500)) ?? []
@@ -3901,6 +3930,7 @@ final class Repository: ObservableObject {
             }
         }
         _ = try? await store.deleteTrainingSessionLinks(componentKeys: linkKeys)
+        return removed > 0
     }
 
     /// #64: merge two-or-more overlapping / adjacent MANUAL or DETECTED sessions into ONE manual session
@@ -3994,14 +4024,22 @@ final class Repository: ObservableObject {
     /// #64: bulk-delete the selected sessions, routing per class exactly like the single-row path
     /// (detected → durable dismiss, manual → delete). Imported rows are never selectable, so never reach
     /// here. The caller reloads afterwards.
-    func bulkDeleteWorkouts(_ rows: [WorkoutRow]) async {
+    ///
+    /// A deleted session's GPS route goes only after its row is gone, so a row that failed keeps its route.
+    /// Answers the rows that were not deleted, empty when all went.
+    @discardableResult
+    func bulkDeleteWorkouts(_ rows: [WorkoutRow]) async -> [WorkoutRow] {
+        var kept: [WorkoutRow] = []
         for r in rows {
             switch WorkoutSource.classify(r.source) {
-            case .detected: await dismissDetected(r)
-            case .manual, .confirmed: await deleteWorkout(r)
+            case .detected:
+                if !(await dismissDetected(r)) { kept.append(r) }
+            case .manual, .confirmed:
+                if await deleteWorkout(r) { RouteStore.remove(startTs: r.startTs, sport: r.sport) } else { kept.append(r) }
             case .whoop, .apple, .lifting, .activityFile, .hevy, .oura: continue
             }
         }
+        return kept
     }
 
     // MARK: - Activity detection , dismissals carried over from the old Today card

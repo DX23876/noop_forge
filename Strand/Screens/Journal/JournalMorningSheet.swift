@@ -60,6 +60,7 @@ struct JournalMorningSheet: View {
                 .padding(.bottom, 32)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
+            .forgeUndoBar(model.undo)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

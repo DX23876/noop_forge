@@ -105,6 +105,24 @@ public enum FoodLog {
                           totals: .sum(entries.map { NutrientAmounts(stored: $0.totals) }))
     }
 
+    /// The ids a delete of `ids` takes from `entries`: an entry of a pot portion takes its whole portion, as
+    /// `FoodPot.delete` does, so a page hiding a delete it has not committed yet hides exactly what will go.
+    public static func removalIds(_ ids: [String], in entries: [FoodLogEntry]) -> Set<String> {
+        let asked = Set(ids)
+        let portions = Set(entries.filter { asked.contains($0.id) }.compactMap(\.portionId))
+        return asked.union(entries.filter { $0.portionId.map(portions.contains) == true }.map(\.id))
+    }
+
+    /// The same day without the entries in `hidden` (a delete waiting on its undo bar, decision 7, 2026-12-17): the
+    /// meals and the totals are worked out again from what is left, so the plate never counts a hidden entry.
+    public static func hiding(_ hidden: Set<String>, in summary: DaySummary, calendar: Calendar = .current) -> DaySummary {
+        let gone = removalIds(Array(hidden), in: summary.entries)
+        guard summary.entries.contains(where: { gone.contains($0.id) }) else { return summary }
+        let kept = summary.entries.filter { !gone.contains($0.id) }
+        return DaySummary(day: summary.day, entries: kept, meals: meals(kept, calendar: calendar),
+                          totals: .sum(kept.map { NutrientAmounts(stored: $0.totals) }))
+    }
+
     /// BLS entries under the catalogue's name in the app language, whichever language they were logged in; an
     /// entry the catalogue cannot find (not prepared yet, or an id it no longer has) keeps its stored name.
     public static func named(_ entries: [FoodLogEntry], catalog: FoodCatalog = .shared) async -> [FoodLogEntry] {
@@ -166,6 +184,10 @@ public enum FoodLog {
             if portionLabel == nil, let old = entry.grams, abs(old - grams) >= 0.01 {
                 next.portionLabel = entry.portionLabel.map(Self.isMillilitres) == true ? "\(amountText(grams)) ml" : nil
             }
+            // An amount the wearer typed is no longer the photo's estimate.
+            if let old = entry.grams, abs(old - grams) >= 0.01 {
+                next.estimatedKeys = FoodEstimate.markingAmount(entry.estimatedKeys, estimated: false)
+            }
         }
         if let at {
             next.loggedAt = Int(at.timeIntervalSince1970)
@@ -199,7 +221,9 @@ public enum FoodLog {
         next.brand = item.brand
         next.per100g = item.per100g.stored
         next.totals = item.per100g.scaled(toGrams: grams).stored
-        next.estimatedKeys = item.estimatedKeys ?? []
+        // The product's marks follow it; whether the amount was a photo's estimate is the entry's own.
+        next.estimatedKeys = FoodEstimate.markingAmount(item.estimatedKeys ?? [],
+                                                        estimated: FoodEstimate.isAmountEstimated(entry.estimatedKeys))
         guard next != entry else { return nil }
         next.updatedAt = Int(now.timeIntervalSince1970)
         return next

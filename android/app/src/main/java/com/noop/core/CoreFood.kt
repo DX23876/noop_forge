@@ -26,6 +26,8 @@ object CoreFood {
         val per100g: Map<String, Double>?, val origin: String, val healthId: String?,
         /** The pot and the logged portion it belongs to (core `FoodPot`): a portion's entries are one dish. */
         val recipeId: String? = null, val portionId: String? = null,
+        /** The amount was read off a meal photo (core `FoodEstimate.amountMark`): the row says "estimated". */
+        val amountEstimated: Boolean = false,
     )
 
     /** [motif] names the still life the meal card shows (`FoodGroupMotif`), null without one. */
@@ -43,8 +45,12 @@ object CoreFood {
                    val empty: List<Slot> = emptyList())
     data class Pack(val country: String, val iso: String, val rows: Int, val builtAt: String, val sha256: String)
     data class Label(val per100: Map<String, Double>, val servingAmount: Double?, val complete: Boolean)
-    /** [photoId] names a meal photo kept with the entry (core `FoodPhotoStore`); Android keeps none yet. */
-    data class CartLine(val item: Item, val grams: Double, val portionLabel: String? = null, val photoId: String? = null) {
+    /** [photoId] names a meal photo kept with the entry (core `FoodPhotoStore`); Android keeps none yet.
+     *  [estimatedGrams] is the amount the coach read off a photo; while the line still holds it, the entry is saved
+     *  as estimated (iOS `FoodCartLine.estimatedGrams`). */
+    data class CartLine(val item: Item, val grams: Double, val portionLabel: String? = null, val photoId: String? = null,
+                        val estimatedGrams: Double? = null) {
+        val amountEstimated: Boolean get() = estimatedGrams?.let { kotlin.math.abs(it - grams) < 0.01 } == true
         companion object {
             /** A one-tap add: the stated portion keeps its name, a drink its millilitres (iOS `FoodItemRow.quickLine`). */
             fun quick(item: Item, amount: Double, portionName: (String) -> String): CartLine {
@@ -96,7 +102,7 @@ object CoreFood {
         json.optString("id"), json.optLong("loggedAt"), json.optString("day"), json.text("meal"), json.text("foodId"),
         json.optString("name"), json.text("brand"), json.number("grams"), json.text("portionLabel"),
         numbers(json.optJSONObject("totals")), json.optJSONObject("per100g")?.let(::numbers), json.optString("origin"),
-        json.text("healthId"), json.text("recipeId"), json.text("portionId"),
+        json.text("healthId"), json.text("recipeId"), json.text("portionId"), json.optBoolean("amountEstimated", false),
     )
 
     private fun items(json: JSONObject?, key: String = "items"): List<Item> {
@@ -146,8 +152,10 @@ object CoreFood {
 
     fun barcode(code: String): Item? = call("food.barcode", JSONObject().put("code", code))?.let(::item)
 
-    fun day(day: String): Day? {
-        val json = call("food.day", JSONObject().put("day", day)) ?: return null
+    /** One day of the log; [hidden] are entries whose delete waits on the undo bar, left out by the core as the
+     *  delete will take them (a pot portion whole). */
+    fun day(day: String, hidden: Set<String> = emptySet()): Day? {
+        val json = call("food.day", JSONObject().put("day", day).put("hidden", JSONArray(hidden.toList()))) ?: return null
         val meals = json.optJSONArray("meals") ?: JSONArray()
         return Day(json.optString("day"), (0 until meals.length()).mapNotNull { index ->
             val meal = meals.optJSONObject(index) ?: return@mapNotNull null
@@ -170,6 +178,7 @@ object CoreFood {
         lines.forEach { line ->
             val wire = JSONObject().put("item", line.item.json).put("grams", line.grams).put("portionLabel", line.portionLabel)
             line.photoId?.let { wire.put("photoId", it) }
+            if (line.amountEstimated) wire.put("amountEstimated", true)
             array.put(wire)
         }
         val args = JSONObject().put("items", array).put("at", atEpoch).put("fillGaps", fillGaps)
@@ -328,7 +337,9 @@ object CoreFood {
         val unmatched = json.optJSONArray("unmatched") ?: JSONArray()
         return (0 until lines.length()).mapNotNull { index ->
             val line = lines.optJSONObject(index) ?: return@mapNotNull null
-            CartLine(item(line.getJSONObject("item")), line.optDouble("grams"))
+            // An amount read off a photo is an estimate, and its entry stays marked as one.
+            val grams = line.optDouble("grams")
+            CartLine(item(line.getJSONObject("item")), grams, estimatedGrams = if (imageBase64 != null) grams else null)
         } to (0 until unmatched.length()).mapNotNull { unmatched.optJSONObject(it)?.optString("name") }
     }
 

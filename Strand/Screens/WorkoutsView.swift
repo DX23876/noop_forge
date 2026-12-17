@@ -172,6 +172,12 @@ struct WorkoutsView: View {
     /// When every selected row is a bare detected bout, the merge has no sport to keep — this drives a
     /// small confirm sheet asking the user to name the merged session.
     @State var mergeSportPrompt: MergeSportTarget?
+    /// The shared undo bar (decision 7, 2026-12-17): a deleted session leaves the list at once and is deleted when
+    /// the bar goes. `hiddenKeys` holds the natural keys waiting on it; every read of the rows leaves them out.
+    @StateObject var undo = ForgeUndoQueue()
+    @State var hiddenKeys: Set<String> = []
+    /// Several sessions picked for deletion, asked about before they go (`UndoDelete.needsConfirmation`).
+    @State var confirmingBulkDelete: [WorkoutRow] = []
 
     /// The selection key for a row (its natural key). Stable across a reload so the checkmarks persist.
     func selectionKey(_ row: WorkoutRow) -> String { "\(row.startTs)|\(row.sport)" }
@@ -278,6 +284,7 @@ struct WorkoutsView: View {
             }
         }
         .pagePicture("figure.run", accent: "flame.fill", tint: StrandPalette.effortColor)
+        .forgeUndoBar(undo)
         // The new design's Training area: its controls in the one Training green.
         .environment(\.appleInspiredControlColor,
                      NoopVisualStyle.skin == .forge ? Color(light: "#248A3D", dark: "#30D158") : nil)
@@ -288,7 +295,7 @@ struct WorkoutsView: View {
         .task(id: "\(repo.refreshSeq)|\(repo.energyPresentationRevision)|\(repo.workoutAnnotationRevision)") {
             guard !usesPreviewRows else { return }
             // #797: read only the currently-loaded window (bounded on first paint), not the whole history.
-            let r = await repo.workoutRows(days: loadedWindowDays ?? 4000)
+            let r = visible(await repo.workoutRows(days: loadedWindowDays ?? 4000))
             allRows = r
             let wasLoaded = loaded
             loaded = true
@@ -395,7 +402,12 @@ struct WorkoutsView: View {
     /// Keeps the user's current range — only the initial load picks a default — and the auto-widen
     /// (`effectiveRange`) still covers a now-empty window.
     func reload() async {
-        allRows = await repo.workoutRows(days: loadedWindowDays ?? 4000)
+        allRows = visible(await repo.workoutRows(days: loadedWindowDays ?? 4000))
+    }
+
+    /// The rows without those whose delete waits on the undo bar.
+    func visible(_ rows: [WorkoutRow]) -> [WorkoutRow] {
+        hiddenKeys.isEmpty ? rows : rows.filter { !hiddenKeys.contains(selectionKey($0)) }
     }
 
     // MARK: - Heart-rate recovery trend (#516)
@@ -487,7 +499,7 @@ struct WorkoutsView: View {
         // A bounded range that fits inside what's already loaded needs no wider read.
         if let pickedDays = picked.days, pickedDays <= (loadedWindowDays ?? 0) { return }
         loadedWindowDays = nil
-        allRows = await repo.workoutRows(days: 4000)
+        allRows = visible(await repo.workoutRows(days: 4000))
     }
 
     // MARK: - Post-log activity-cost note (#439)
@@ -552,12 +564,44 @@ struct WorkoutsView: View {
         Task { await repo.dismissDetected(row); await reload() }
     }
 
-    func delete(_ row: WorkoutRow) {
-        // #524: also drop any on-device GPS route stored under this session's natural key, so deleting a
-        // workout doesn't leave its route orphaned in the RouteStore side-store.
-        RouteStore.remove(startTs: row.startTs, sport: row.sport)
-        Task {
-            await repo.deleteWorkout(row)
+    func delete(_ row: WorkoutRow) { deleteWithUndo([row]) }
+
+    /// One session or several leave the list at once and are deleted when the undo bar goes (decision 7,
+    /// 2026-12-17). Undo shows them as they were, since nothing was written; a delete that fails brings back
+    /// what was not deleted and says so.
+    func deleteWithUndo(_ rows: [WorkoutRow]) {
+        guard !rows.isEmpty else { return }
+        let keys = Set(rows.map(selectionKey))
+        hiddenKeys.formUnion(keys)
+        allRows = visible(allRows)
+        let label: String
+        if rows.count == 1, let row = rows.first {
+            let day = Date(timeIntervalSince1970: TimeInterval(row.startTs))
+                .formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
+            label = "\(WorkoutSource.displaySport(row.sport)), \(day)"
+        } else {
+            label = String(localized: "\(rows.count) workouts")
+        }
+        undo.offer(String(localized: "Deleted: \(label)"),
+                   failure: rows.count == 1 ? String(localized: "Not deleted. Your workout is still there.")
+                                            : String(localized: "Not deleted. Your workouts are still there."),
+                   undo: {
+                       hiddenKeys.subtract(keys)
+                       Task { await reload() }
+                   },
+                   commit: {
+                       let kept = await commitDelete(rows)
+                       hiddenKeys.subtract(keys)
+                       await reload()
+                       return kept.isEmpty
+                   })
+    }
+
+    /// Deletes the rows for good. The row goes first and its GPS route only after it (#524: no route is left
+    /// orphaned, and a row that could not be deleted keeps its route). Answers the rows that were not deleted.
+    private func commitDelete(_ rows: [WorkoutRow]) async -> [WorkoutRow] {
+        let kept = await repo.bulkDeleteWorkouts(rows)
+        if kept.count < rows.count {
             // Re-derive the day the deletion touched. This path used to rescore only by accident: it did
             // not ask for one, and the next `analyzeRecent` from anywhere happened to re-derive every day
             // because reuse was off by default. With reuse ON (`IntelligenceEngine.dayReuseDefault`) that
@@ -565,8 +609,8 @@ struct WorkoutsView: View {
             // do not mark it (see the note on the manual-save path) — so the deletion has to say so itself,
             // or the day would keep scoring a workout that is no longer there.
             await intelligence.analyzeRecent(allowDayReuse: false)
-            await reload()
         }
+        return kept
     }
 
     func removeImport(_ row: WorkoutRow) {

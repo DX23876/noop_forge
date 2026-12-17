@@ -154,7 +154,8 @@ struct JournalEntryEditor: View {
     private var hasIntakes: Bool { row.state == "answered" && row.answer == true && !intakes.isEmpty && capturesDetails }
     private var isToday: Bool { model.day == JournalBookModel.today }
 
-    var body: some View { withDialogs(entrySheet) }
+    // The bar shows in the sheet while it stays open; closing it leaves the bar to the journal screen below.
+    var body: some View { withDialogs(entrySheet).forgeUndoBar(model.undo, commitsOnLeave: false) }
 
     private var entrySheet: some View {
         JournalSheetFrame(title: entry?.name ?? row.id, showsTitle: false, onDone: saveOpenEdit) {
@@ -394,10 +395,11 @@ struct JournalEntryEditor: View {
                 .buttonStyle(.plain)
                 if case .intake(let id) = target {
                     Button(role: .destructive) {
-                        Task {
-                            await model.removeIntake(id)
-                            if intakes.isEmpty { dismiss() } else { selected = nil }
-                        }
+                        // Through the shared undo bar (decision 7, 2026-12-17): the intake leaves the list at once.
+                        let label = [entry?.name ?? row.id, intakes.first { $0.id == id }.flatMap { Self.figures($0, entry: entry) }]
+                            .compactMap { $0 }.joined(separator: ", ")
+                        model.removeIntakeWithUndo(id, label: label)
+                        if intakes.isEmpty { dismiss() } else { selected = nil }
                     } label: {
                         Text(intakes.count > 1 ? "Remove this one" : "Remove")
                             .font(StrandFont.subhead.weight(.medium))

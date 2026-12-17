@@ -37,6 +37,7 @@ struct ForgeJournalView: View {
             .padding(.bottom, 48)
         }
         .environment(\.journalStyle, Self.style(opacity: reduceTransparency ? 1 : Double(opacityPercent) / 100))
+        .forgeUndoBar(model.undo)
         .background { backdrop }
         .onAppear { refreshDay() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }

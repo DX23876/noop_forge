@@ -184,6 +184,8 @@ public enum CoreCall {
         if op == "stress.daily" { return CoreStress.daily(args) }
         // The strap alarm that follows the phone alarm (`PhoneAlarmFollow`) needs no store either.
         if op.hasPrefix("alarm."), let answer = CoreAlarm.run(op, args) { return answer }
+        // The undo bar's rule (`UndoDelete`) needs no store either.
+        if op.hasPrefix("undo."), let answer = CoreUndoDelete.run(op, args) { return answer }
         // The Roadmap page needs no store and no session: it reads two files from the repository.
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }

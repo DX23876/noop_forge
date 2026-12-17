@@ -35,6 +35,8 @@ struct FoodAddSheet: View {
     @State private var pastedBlock: PastedText?
     @State private var copiedTemplate = 0
     @State private var editingPot: FoodRecipe?
+    /// Asked when the sheet is closed with foods still in the cart, so a filled cart is never lost by one tap.
+    @State private var confirmingDiscard = false
 
     private var mode: FoodProductDataMode { FoodProductDataMode(rawValue: modeRaw) ?? .none }
 
@@ -143,7 +145,15 @@ struct FoodAddSheet: View {
             }
             .sensoryFeedback(.success, trigger: copiedTemplate)
             .sheet(item: $editingPot) { FoodPotEditSheet(pot: $0, model: model).environmentObject(repo) }
+            .confirmationDialog(Text(discardTitle), isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("Discard", role: .destructive, action: discard)
+                Button("Keep adding", role: .cancel) {}
+            } message: {
+                Text("Nothing in the cart is logged yet.")
+            }
         }
+        // A filled cart is not swiped away: Close asks first instead (decision 7, 2026-12-17).
+        .interactiveDismissDisabled(!cart.isEmpty)
         // One tint wherever the sheet is opened from: Today's stack and Health's tint their bars differently.
         .tint(ForgeColor.accent)
     }
@@ -239,7 +249,16 @@ struct FoodAddSheet: View {
             if cart.isEmpty { dismiss() }
         }
     }
-    private func close() { dismiss() }
+    private func close() {
+        if cart.isEmpty { dismiss() } else { confirmingDiscard = true }
+    }
+    private func discard() {
+        cart.removeAll()
+        dismiss()
+    }
+    private var discardTitle: String {
+        cart.count == 1 ? String(localized: "Discard 1 item?") : String(localized: "Discard \(cart.count) items?")
+    }
     private func openProductData() { showProductData = true }
     private func openScan() { showScan = true }
     private func openQuick() { showQuick = true }
@@ -294,10 +313,14 @@ struct FoodAddSheet: View {
         Task { await model.setFavourite(item, on: on, repo: repo); await search.loadLists(repo: repo) }
     }
 
-    private func saveQuick(_ quick: FoodQuickEntry) {
+    /// The quick sheet stays open until the entry is stored; a failed save keeps its input there (decision 7).
+    private func saveQuick(_ quick: FoodQuickEntry) async -> Bool {
         var entry = quick
         entry.meal = slot?.mark
-        Task { if await model.quick(entry, repo: repo) { dismiss() } }
+        guard await model.quick(entry, repo: repo) else { return false }
+        showQuick = false
+        if cart.isEmpty { dismiss() }
+        return true
     }
 
     private func addCart() {

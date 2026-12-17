@@ -334,10 +334,13 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
                         JournalPrimaryButton(stringResource(R.string.jb_save)) { scope.launch { saveIntake(target); onDismiss() } }
                         if (target is JournalFocus.Intake) {
                             Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
-                                    scope.launch {
-                                        state.removeIntakeNow(target.id)
-                                        if ((state.intakes[row.id] ?: emptyList()).isEmpty()) onDismiss() else selected = null
-                                    }
+                                    // Through the shared undo bar (decision 7, 2026-12-17): the intake leaves at once.
+                                    val label = listOfNotNull(entry?.name ?: row.id,
+                                        intakes.firstOrNull { it.id == target.id }?.let { i ->
+                                            i.amount?.let { JournalFormat.amount(it, entry?.unitName(it) ?: i.unit) } })
+                                        .joinToString(", ")
+                                    state.removeIntakeWithUndo(target.id, label)
+                                    if ((state.intakes[row.id] ?: emptyList()).isEmpty()) onDismiss() else selected = null
                                 }, contentAlignment = Alignment.Center) {
                                 Text(stringResource(if (intakes.size > 1) R.string.jb_remove_this_one else R.string.jb_remove),
                                     style = NoopType.subhead, fontWeight = FontWeight.Medium, color = Palette.metricRose)
@@ -345,6 +348,8 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, f
                         }
                     }
                 }
+                // The bar shows in the sheet while it stays open; closing it leaves the bar to the journal page below.
+                com.noop.ui.forge.ForgeUndoBarHost(state.undo, commitsOnLeave = false)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(true, false).forEach { value ->

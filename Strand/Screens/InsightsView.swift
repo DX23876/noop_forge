@@ -278,6 +278,8 @@ struct InsightsView: View {
                 }
             }
         }
+        // The journal's undo bar (decision 7, 2026-12-17): a removed intake waits on it here.
+        .forgeUndoBar(journal.undo)
         // #860 item 4: key on the data-refresh seq AND today's day-key, so the journal re-loads both on a
         // data change and the moment the calendar day rolls over (driven by the foreground/appear refresh
         // of `currentDayKey` below), so yesterday's answers leave "Today" and the new day starts fresh.
