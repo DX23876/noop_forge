@@ -294,6 +294,19 @@ struct ProtoCardValuesMixed: View {
 #if os(iOS)
 // MARK: - G
 
+/// A thin round control: a hairline circle with one outline symbol.
+struct ProtoFineIcon: View {
+    let symbol: String
+    let tint: Color
+    let ring: Color
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 15, weight: .regular)).foregroundStyle(tint)
+            .frame(width: 40, height: 40)
+            .overlay(Circle().strokeBorder(ring, lineWidth: 0.75))
+            .contentShape(Circle())
+    }
+}
+
 /// Design prototype G (`--proto-today g`): E's order (rings, the day's advice, today's activities, the figures
 /// against 30 days) in Forge's own clothes: Charge, Effort and Rest, Forge's colours with the rings' glow,
 /// SF Rounded in sentence case and a dark ground with Forge's ink tone.
@@ -414,7 +427,7 @@ struct ProtoTodayForgeList: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.system(size: 28, weight: .bold, design: .rounded)).foregroundStyle(pal.text)
+                Text(verbatim: title).font(.system(size: 30, weight: .semibold, design: .rounded)).foregroundStyle(pal.text)
                     .contentTransition(.opacity)
                 HStack(spacing: 2) {
                     pageButton("chevron.left", enabled: dayOffset > -6, label: "Previous day") { dayOffset -= 1 }
@@ -426,9 +439,9 @@ struct ProtoTodayForgeList: View {
                 .padding(.leading, -10)
             }
             Spacer()
-            Button(action: input.onAdd) { ProtoGlassIcon(symbol: "plus", light: pal.scheme == .dark, tint: pal.label) }
+            Button(action: input.onAdd) { ProtoFineIcon(symbol: "plus", tint: pal.label, ring: pal.text.opacity(0.14)) }
                 .buttonStyle(.plain).accessibilityLabel(Text("Add entry"))
-            Button(action: input.onProfile) { ProtoGlassIcon(symbol: "gearshape", light: pal.scheme == .dark) }
+            Button(action: input.onProfile) { ProtoFineIcon(symbol: "gearshape", tint: pal.text, ring: pal.text.opacity(0.14)) }
                 .buttonStyle(.plain).accessibilityLabel(Text("Profile and settings"))
         }
         .padding(.top, 6)
@@ -469,27 +482,27 @@ struct ProtoTodayForgeList: View {
                       band: ClosedRange<Double>?, route: ForgeRoute?) -> some View {
         let face = VStack(spacing: 4) {
             ZStack {
-                Circle().stroke(tint.opacity(0.16), lineWidth: 8)
+                Circle().stroke(tint.opacity(0.14), lineWidth: 4)
                 // Today's Effort target, faint, so an empty ring still says how far the day should go.
                 if let band {
                     Circle().trim(from: CGFloat(band.lowerBound), to: CGFloat(min(band.upperBound, 1)))
-                        .stroke(tint.opacity(0.4), style: StrokeStyle(lineWidth: 8, lineCap: .butt))
+                        .stroke(tint.opacity(0.4), style: StrokeStyle(lineWidth: 4, lineCap: .butt))
                         .rotationEffect(.degrees(-90))
                 }
                 Circle().trim(from: 0, to: CGFloat(min(fraction ?? 0, 1)))
-                    .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .shadow(color: tint.opacity(pal.glow ? 0.7 : 0), radius: 8)
-                Text(text ?? "–").font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .shadow(color: tint.opacity(pal.glow ? 0.8 : 0), radius: 6)
+                Text(text ?? "–").font(.system(size: 30, weight: .light, design: .rounded)).monospacedDigit()
                     .foregroundStyle(pal.text).contentTransition(.numericText())
             }
-            .frame(width: 92, height: 92)
-            .padding(.bottom, 6)
+            .frame(width: 86, height: 86)
+            .padding(.bottom, 8)
             HStack(spacing: 3) {
-                Text(label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(pal.text)
-                if route != nil { Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(pal.secondary) }
+                Text(label).font(.system(.footnote, design: .rounded, weight: .medium)).foregroundStyle(pal.text)
+                if route != nil { Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold)).foregroundStyle(pal.secondary) }
             }
-            Text(verbatim: word ?? " ").font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary)
+            Text(verbatim: word ?? " ").font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
@@ -504,27 +517,42 @@ struct ProtoTodayForgeList: View {
     // MARK: Sections
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(verbatim: text).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(pal.text)
+        Text(verbatim: text).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(pal.secondary)
+            .padding(.leading, 4)
+    }
+
+    /// A picture from Forge's own set for the kind of day the advice describes.
+    private var dayPicture: String {
+        guard let c = input.charge else { return "goalPhoto_daily" }
+        if c < 34 { return "studioPhoto_mobility" }
+        if c < 67 { return "goalPhoto_run" }
+        return "goalPhoto_strength"
     }
 
     private func day(_ advice: String) -> some View {
         Button(action: input.onCoach) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("Your day").font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(pal.label)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(pal.secondary)
+            VStack(alignment: .leading, spacing: 0) {
+                Image(dayPicture).resizable().aspectRatio(contentMode: .fill)
+                    .frame(height: 128).frame(maxWidth: .infinity).clipped()
+                    .overlay(alignment: .bottom) {
+                        LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .center, endPoint: .bottom)
+                    }
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Your day").font(.system(.caption, design: .rounded, weight: .semibold)).foregroundStyle(pal.label)
+                    Text(advice).font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundStyle(pal.text)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    if let r = input.adviceReason {
+                        Text(r).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary)
+                            .multilineTextAlignment(.leading).lineLimit(3)
+                    }
                 }
-                Text(advice).font(.system(size: 19, weight: .semibold, design: .rounded)).foregroundStyle(pal.text)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                if let r = input.adviceReason {
-                    Text(r).font(.system(.subheadline, design: .rounded)).foregroundStyle(pal.secondary)
-                        .multilineTextAlignment(.leading).lineLimit(3)
-                }
+                .padding(16)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background(pal.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(pal.card)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
     }
@@ -538,6 +566,8 @@ struct ProtoTodayForgeList: View {
         let title: String
         let times: String?
         let tag: String
+        var picture: FoodMealPicture.Source? = nil
+        var sport: String? = nil
     }
 
     private var dayItems: [DayItem] {
@@ -545,44 +575,50 @@ struct ProtoTodayForgeList: View {
         let time: (Date) -> String = { $0.formatted(date: .omitted, time: .shortened) }
         var items: [DayItem] = []
         if let n = night {
-            items.append(DayItem(id: "night", date: n.start, symbol: "moon.fill", tint: pal.rest, title: String(localized: "Night"),
+            items.append(DayItem(id: "night", date: n.start, symbol: "moon.stars", tint: pal.rest, title: String(localized: "Night"),
                                  times: Self.span(n.start, n.end), tag: n.minutesAsleep.map(Self.hm) ?? "–"))
         } else if let m = row?.totalSleepMin {
-            items.append(DayItem(id: "night", date: .distantPast, symbol: "moon.fill", tint: pal.rest, title: String(localized: "Night"),
+            items.append(DayItem(id: "night", date: .distantPast, symbol: "moon.stars", tint: pal.rest, title: String(localized: "Night"),
                                  times: nil, tag: Self.hm(m)))
         }
         guard let d = input.dayInput else { return items }
         for n in d.naps where onDay(n.end) {
-            items.append(DayItem(id: "nap-\(n.start.timeIntervalSince1970)", date: n.start, symbol: "moon.zzz.fill", tint: pal.rest,
+            items.append(DayItem(id: "nap-\(n.start.timeIntervalSince1970)", date: n.start, symbol: "moon.zzz", tint: pal.rest,
                                  title: String(localized: "Nap"), times: Self.span(n.start, n.end), tag: Self.hm(n.minutesAsleep)))
         }
         for w in d.workouts where onDay(w.end) {
             let effort = w.effort.map { UnitFormatter.effortValue($0, scale: input.effortScale) }
-            items.append(DayItem(id: "workout-\(w.id)", date: w.start, symbol: "figure.run", tint: pal.effort, title: w.sport,
+            items.append(DayItem(id: "workout-\(w.id)", date: w.start, symbol: "figure.run",
+                                 tint: AppleInspiredColors.role(forSport: w.sport).color, title: w.sport,
                                  times: Self.span(w.start, w.end),
-                                 tag: effort.map { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) } ?? "–"))
+                                 tag: effort.map { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) } ?? "–",
+                                 sport: w.sport))
         }
         for m in d.meals where onDay(m.date) {
+            let picture: FoodMealPicture.Source? = m.picture.flatMap { raw in
+                if raw.hasPrefix("photo:") { return .photo(String(raw.dropFirst("photo:".count))) }
+                return FoodGroupMotif(rawValue: String(raw.dropFirst("motif:".count))).map { .motif($0) }
+            }
             items.append(DayItem(id: "meal-\(m.id)", date: m.date, symbol: "fork.knife", tint: ForgeColor.nutritionInk, title: m.title,
-                                 times: time(m.date), tag: "\(Int(m.kcal.rounded())) kcal"))
+                                 times: time(m.date), tag: "\(Int(m.kcal.rounded())) kcal", picture: picture))
         }
         for l in d.dayLogs where onDay(l.date) {
             switch l.kind {
             case .drink:
-                items.append(DayItem(id: "drink", date: l.date, symbol: "drop.fill", tint: StrandPalette.metricCyan,
+                items.append(DayItem(id: "drink", date: l.date, symbol: "drop", tint: StrandPalette.metricCyan,
                                      title: String(localized: "Drink"), times: l.timed ? time(l.date) : nil,
                                      tag: UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: l.value))) + " L"))
             case .food:
                 items.append(DayItem(id: "food", date: l.date, symbol: "fork.knife", tint: ForgeColor.nutritionInk,
                                      title: String(localized: "Food"), times: l.timed ? time(l.date) : nil, tag: "\(Int(l.value.rounded())) kcal"))
             case .journal:
-                items.append(DayItem(id: "journal", date: l.date, symbol: "book.closed.fill", tint: pal.label,
+                items.append(DayItem(id: "journal", date: l.date, symbol: "book.closed", tint: pal.label,
                                      title: String(localized: "Journal"), times: nil,
                                      tag: "\(Int(l.value)) " + String(localized: "entries")))
             }
         }
         for w in d.weights where onDay(w.date) {
-            items.append(DayItem(id: "weight-\(w.date.timeIntervalSince1970)", date: w.date, symbol: "figure.stand", tint: pal.rest,
+            items.append(DayItem(id: "weight-\(w.date.timeIntervalSince1970)", date: w.date, symbol: "scalemass", tint: pal.rest,
                                  title: String(localized: "Weight"), times: w.timed ? time(w.date) : nil,
                                  tag: UnitFormatter.massFromKilograms(w.kg, system: input.unitSystem)))
         }
@@ -596,8 +632,8 @@ struct ProtoTodayForgeList: View {
             sectionTitle(isToday ? String(localized: "So far today") : String(localized: "That day"))
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                    if i > 0 { Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5).padding(.leading, 52) }
-                    activity(symbol: item.symbol, tint: item.tint, tag: item.tag, title: item.title, times: item.times)
+                    if i > 0 { Rectangle().fill(pal.text.opacity(0.08)).frame(height: 0.5).padding(.leading, 48) }
+                    activity(item)
                 }
                 if items.isEmpty {
                     Text(isToday ? "Nothing yet today" : "Nothing recorded").font(.system(.subheadline, design: .rounded))
@@ -605,23 +641,33 @@ struct ProtoTodayForgeList: View {
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
                 }
             }
-            .padding(.horizontal, 16)
-            .background(pal.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(.horizontal, 14)
+            .background(pal.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
         }
     }
 
-    private func activity(symbol: String, tint: Color, tag: String, title: String, times: String?) -> some View {
+    private func activity(_ item: DayItem) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint).frame(width: 40, height: 40)
-                .background(tint.opacity(0.16), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(pal.text).lineLimit(1)
-                if let times { Text(verbatim: times).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary) }
+            Group {
+                if let picture = item.picture {
+                    FoodMealPicture(source: picture, height: 34).frame(width: 34).clipShape(Circle())
+                } else if let sport = item.sport {
+                    WorkoutTypeIcon(workoutType: sport, size: 14, weight: .regular, color: item.tint)
+                        .frame(width: 34, height: 34).background(item.tint.opacity(0.14), in: Circle())
+                } else {
+                    Image(systemName: item.symbol).font(.system(size: 14, weight: .regular)).foregroundStyle(item.tint)
+                        .frame(width: 34, height: 34).background(item.tint.opacity(0.14), in: Circle())
+                }
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: item.title).font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
+                if let times = item.times { Text(verbatim: times).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary) }
             }
             Spacer()
-            Text(verbatim: tag).font(.system(size: 20, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(tint)
+            Text(verbatim: item.tag).font(.system(size: 16, weight: .medium, design: .rounded)).monospacedDigit().foregroundStyle(item.tint)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
     }
 
     /// The band word is stored in capitals for the old tracked labels; this page writes it in sentence case.
@@ -643,6 +689,7 @@ struct ProtoTodayForgeList: View {
 
     private struct Figure: Identifiable {
         let id: String
+        var symbol: String { ProtoTodayForgeList.symbol(for: id) }
         let label: String
         let color: Color
         let value: Double?
@@ -685,6 +732,19 @@ struct ProtoTodayForgeList: View {
         return rows
     }
 
+    /// One outline symbol per figure, in its own colour: the list reads by picture before by word.
+    static func symbol(for key: String) -> String {
+        switch key {
+        case "hrv": return "waveform.path.ecg"
+        case "rhr": return "heart"
+        case "spo2": return "drop"
+        case "resp": return "lungs"
+        case "skin": return "thermometer.medium"
+        case "steps": return "figure.walk"
+        default: return "circle"
+        }
+    }
+
     private var figures: some View {
         let rows = figureRows
         return VStack(alignment: .leading, spacing: 10) {
@@ -701,7 +761,7 @@ struct ProtoTodayForgeList: View {
                 .foregroundStyle(pal.secondary)
                 .padding(.top, 12)
                 ForEach(Array(rows.enumerated()), id: \.element.id) { i, f in
-                    if i > 0 { Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5) }
+                    if i > 0 { Rectangle().fill(pal.text.opacity(0.08)).frame(height: 0.5).padding(.leading, 46) }
                     if let route = f.route {
                         NavigationLink(value: route) { figure(f) }.buttonStyle(.plain)
                     } else {
@@ -709,8 +769,9 @@ struct ProtoTodayForgeList: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .background(pal.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(.horizontal, 14)
+            .background(pal.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
         }
     }
 
@@ -720,16 +781,19 @@ struct ProtoTodayForgeList: View {
             // Fixed columns, so every figure, unit and usual value stands on one line down the list whatever the
             // unit's width; the arrow sits against its own figure inside the figure's column.
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                HStack(spacing: 10) {
-                    Circle().fill(pal.dot(f.color)).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(verbatim: f.label).font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
+                HStack(spacing: 12) {
+                    Image(systemName: f.symbol).font(.system(size: 14, weight: .regular)).foregroundStyle(pal.dot(f.color))
+                        .frame(width: 34, height: 34).background(pal.dot(f.color).opacity(0.14), in: Circle())
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+                        .accessibilityHidden(true)
+                    Text(verbatim: f.label).font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
                 }
                 Spacer(minLength: 6)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if let a = trend.arrow {
                         Image(systemName: a).font(.system(size: 8)).foregroundStyle(f.sentence == nil ? pal.secondary : pal.alert)
                     }
-                    Text(verbatim: f.value.map(f.format) ?? "–").font(.system(size: 22, weight: .semibold, design: .rounded))
+                    Text(verbatim: f.value.map(f.format) ?? "–").font(.system(size: 19, weight: .medium, design: .rounded))
                         .monospacedDigit().foregroundStyle(pal.text)
                 }
                 .frame(width: Col.value, alignment: .trailing)
@@ -739,11 +803,11 @@ struct ProtoTodayForgeList: View {
                     .foregroundStyle(pal.secondary).frame(width: Col.usual, alignment: .trailing)
             }
             if let sentence = f.sentence {
-                Text(verbatim: sentence).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.alert)
-                    .padding(.leading, 18).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: sentence).font(.system(.caption, design: .rounded)).foregroundStyle(pal.alert)
+                    .padding(.leading, 46).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, 9)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
