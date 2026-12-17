@@ -1,5 +1,6 @@
 import Foundation
 @preconcurrency import UserNotifications
+import StrandDesign
 
 // MARK: - Target-strain notification (#593)
 //
@@ -37,10 +38,10 @@ enum StrainTargetNotifier {
         }
 
         /// Title + body for the nudge. `target` is the optimal-band low on the 0-21 coupled axis.
-        /// NOOP's OWN wording — the feature is reimplemented behaviour, not copied copy.
-        static func copy(target: Int) -> (title: String, body: String) {
-            (String(localized: "Optimal strain reached"),
-             String(localized: "You've hit today's optimal strain target of \(target). Nice work — your recovery earned it."))
+        /// NOOP's own wording, with the score's name the wearer chose (`DomainTheme.productName`), as Today says it.
+        static func copy(target: Int, effortName: String = DomainTheme.effort.productName) -> (title: String, body: String) {
+            (String(localized: "\(effortName) target reached"),
+             String(localized: "You reached today's \(effortName) target of \(target)."))
         }
     }
 

@@ -49,7 +49,7 @@ object StrainTargetPolicy {
     /** Title + body for the nudge. [target] is the optimal-band low on the 0-21 coupled axis. NOOP's OWN
      *  wording — the feature is reimplemented behaviour, not copied copy. */
     fun copy(target: Int, text: NotifText): Pair<String, String> =
-        text.get(R.string.notif_strain_target_title) to text.get(R.string.notif_strain_target_body, target)
+        text.get(R.string.c_strain_target_title) to text.get(R.string.c_strain_target_body, target)
 }
 
 object StrainTargetNotifier {

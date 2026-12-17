@@ -7,4 +7,7 @@
     <string name="c_rating_hard">Hard, %1$d</string>
     <string name="c_rating_very_hard">Very hard, %1$d</string>
     <string name="c_rating_max">All you had, %1$d</string>
+    <!-- The strain target notification, with the score's name as the app shows it (WHOOP's English name by default). -->
+    <string name="c_strain_target_title">Strain target reached</string>
+    <string name="c_strain_target_body">You reached today\'s Strain target of %1$d.</string>
 </resources>
