@@ -156,7 +156,17 @@ fifty helpers; palette tokens, property wrappers, ProjectInfo, MuscleMap and NoC
 Later the same night `64580a363` removed package functions and types nothing calls (StudioConstants and
 nutrition figures stay) and `b2a342397` fixed a source path in PRIVACY_SECURITY.md.
 Checked: `Tools/local-tests.sh` passed on `b2a342397` (stamped tree `466a53db1`, every package leg, app and
-Android) under Xcode 27.2, not the pinned Xcode. Left for the owner: the unreachable Android files that still
+Android) under Xcode 27.2, not the pinned Xcode.
+
+Third round, same night: `0fe64c92a` removes Android helpers and prefs no code reads (ForgeJournalHead stays: a
+finished journal header never placed, the owner decides); `436a65a2d` moves the Profile and About cards out of
+SettingsView.swift (5,447 to 4,244 lines); `fdd6513f1` splits CoachSettingsView.swift into four files (3,299 to
+1,300); `3c557869e` moves Android's manual workout dialog out of WorkoutsScreen.kt; `769cb3af8` adds the first
+tests for StudioCoachReader and fixes StudioDay, which rolled "2026-13-01" or "2026-02-30" into another day;
+`9ff4a4893` applies the same rule to the coach's goal target date. `Tools/local-tests.sh` passed on `769cb3af8`
+(stamped tree `07c5df6b4`). Merging `feature/strapless-devices` meets one conflict in `CoreCall.swift` (its
+three new ops belong in `CoreCall.swift` beside `device.deleteData` and in `CoreCall+Read.swift` beside
+`read.tileHistory`); the other open branches merge cleanly. Left for the owner: the unreachable Android files that still
 carry unit tests (some are parity oracles), and splitting the coach's deep-data tools out of AICoach.swift
 while another session works on the coach.
 
