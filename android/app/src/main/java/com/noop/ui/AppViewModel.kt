@@ -867,7 +867,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Recent daily metrics (newest last), backing the Today grid + illness watch.
      * MERGED: imported "my-whoop" rows win per day; on-device computed "my-whoop-noop"
-     * rows (from [IntelligenceEngine]) gap-fill, so recovery/strain/sleep populate from
+     * rows (from the shared core's scoring pass) gap-fill, so recovery/strain/sleep populate from
      * the strap with no WHOOP import.
      */
     val recentDays: StateFlow<List<DailyMetric>> =
@@ -984,7 +984,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * #103: SpO₂ candidate @82 nightly mean per day, loaded from the "spo2_candidate" metricSeries
-     * key (written by IntelligenceEngine when the experimental display toggle is ON). Empty when the
+     * key (written by the core's scoring pass when the experimental display toggle is ON). Empty when the
      * toggle is OFF or no candidate data exists — the Blood O₂ tile then behaves exactly as before.
      * Mirrors the iOS HealthView loading `spo2_candidate` from the repository.
      */
@@ -1002,7 +1002,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * #1118: per-night HRV over-count flags (1/0), loaded from the "hrv_rr_overcount" metricSeries key
-     * (written by IntelligenceEngine for every scored night with in-sleep R-R). Drives the HRV tile's
+     * (written by the core's scoring pass for every scored night with in-sleep R-R). Drives the HRV tile's
      * "unverified · over-reports R-R" caveat on a WHOOP 4.0 over-counted night. Always loaded (no toggle,
      * unlike the SpO₂ candidate). Mirrors iOS HealthView loading `hrv_rr_overcount`.
      */
@@ -1363,7 +1363,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
         // Turn the strap's offloaded raw data into dashboard scores on launch and every
         // 15 minutes, so recovery / strain / sleep populate from the strap itself with no
-        // import. IntelligenceEngine computes, persists under "my-whoop-noop", and the
+        // import. The core's scoring pass computes, persists under "my-whoop-noop", and the
         // merged daysMergedFlow above republishes the freshly computed scores to the UI.
         // Mirrors macOS AppModel's launch + 15-min analyze loop.
         viewModelScope.launch {

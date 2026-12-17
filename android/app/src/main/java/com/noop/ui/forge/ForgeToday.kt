@@ -533,8 +533,14 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // score over today's raw heart rate, floored at the stored row (#41).
             // Cached per day, like the day itself: with no score for today yet the rings are carried from the latest
             // scored day and night, and that read started from "—" on every return to the tab.
+            // A recalibration moves no stored data but changes what may be carried, so its epochs key the read too, as
+            // they key the widgets' (`TodayScores.current`).
+            val recalPrefs = com.noop.ui.NoopPrefs.of(context)
+            val recalEpochs = recalPrefs.getLong(com.noop.analytics.Baselines.hrvBaselineEpochKey, 0L) to
+                recalPrefs.getLong(com.noop.analytics.Baselines.recoveryBaselineEpochKey, 0L)
             val scores by produceCachedState<com.noop.ui.TodayScores.Scores?>("today.scores.$shown", null,
-                                                                               shown, coreRevision, model?.day) {
+                                                                               shown, coreRevision, model?.day,
+                                                                               recalEpochs) {
                 withContext(Dispatchers.IO) {
                     CoreRead.open(context)
                     com.noop.ui.TodayScores.resolve(context, shown)
