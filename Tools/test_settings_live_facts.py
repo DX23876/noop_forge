@@ -15,7 +15,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAGE = REPO_ROOT / "Strand/Screens/SettingsView.swift"
 # The WHOOP 5 / MG card is drawn inside the page and runs again with it, so its reads count as the page's.
-PAGE_PARTS = [PAGE, REPO_ROOT / "Strand/Screens/FiveMGSettingsCard.swift"]
+PAGE_PARTS = [PAGE, REPO_ROOT / "Strand/Screens/FiveMGSettingsCard.swift",
+              REPO_ROOT / "Strand/Screens/SettingsView+Profile.swift"]
 FACTS = REPO_ROOT / "Strand/Screens/SettingsLiveFacts.swift"
 TEST_CENTRE = REPO_ROOT / "Strand/Screens/TestCentreView.swift"
 
@@ -44,7 +45,7 @@ class SettingsLiveFactsTest(unittest.TestCase):
 
     def test_the_page_watches_neither_model_nor_live_directly(self) -> None:
         page = PAGE.read_text(encoding="utf-8")
-        start = page.index("private struct SettingsPageContent")
+        start = page.index("struct SettingsPageContent")
         end = page.index("\nstruct SettingsPageDestination")
         content = page[start:end]
         self.assertNotRegex(content, r"@(EnvironmentObject|ObservedObject)\s+(private\s+)?var\s+(model|live)\b")
