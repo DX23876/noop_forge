@@ -201,8 +201,18 @@ extension CoreCall {
             return CoreRead.json(Out(admitted: result.admitted.map { Admitted(key: $0.candidate.key, at: $0.at.timeIntervalSince1970) },
                                      log: encoded))
         case "today.firstWeek":
-            // The line at the top of Today in the first week (`FirstWeekLine`).
-            return CoreRead.json(await CoreHelp.firstWeek(reader: reader))
+            // The line at the top of Today in the first week (`FirstWeekLine`). `loading` while the strap's history
+            // downloads, with `oldest`, `newest` and `frontier` (Unix seconds) when the app knows them.
+            var loading: Int?? = nil
+            if args["loading"] as? Bool == true {
+                loading = .some(FirstWeekLine.historyPercent(oldestUnix: (args["oldest"] as? NSNumber)?.intValue,
+                                                             newestUnix: (args["newest"] as? NSNumber)?.intValue,
+                                                             frontierUnix: (args["frontier"] as? NSNumber)?.intValue))
+            }
+            return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading))
+        case "today.firstWeekStart":
+            // Setup finished: the first week starts today, whatever older data an import brings later.
+            FirstWeekLine.markStart(todayKey: LogicalDay.key(Date())); return ok(true)
         case "tips.enabled":
             if let on = args["set"] as? Bool { HelpTips.setEnabled(on) }
             return CoreRead.json(["enabled": HelpTips.isEnabled()])

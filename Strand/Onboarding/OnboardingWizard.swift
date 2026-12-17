@@ -288,6 +288,7 @@ public struct OnboardingWizard: View {
                 ForgeDesignPrefs.applyStoredProfile()
             }
             #endif
+            FirstWeekLine.markStart(todayKey: LogicalDay.key(Date()))
             onFinished()
         } else {
             advance()
@@ -323,7 +324,13 @@ public struct OnboardingWizard: View {
     private func advanceStep() {
         if step == .tiles { applyTiles() }
         let flow = Step.flow
-        guard step.index + 1 < flow.count else { ambience.finish(); onFinished(); return }
+        guard step.index + 1 < flow.count else {
+            ambience.finish()
+            // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
+            FirstWeekLine.markStart(todayKey: LogicalDay.key(Date()))
+            onFinished()
+            return
+        }
         withAnimation(StrandMotion.gentle) { step = flow[step.index + 1] }
     }
 

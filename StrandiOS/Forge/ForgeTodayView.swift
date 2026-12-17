@@ -181,6 +181,8 @@ struct ForgeTodayView: View {
                             StrapSyncWarningCard()
                             // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
+                            // The strap's first history download and how far it is (package E).
+                            ForgeFirstSyncLine()
                             // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
                             if let line = snapshot.firstWeek {
                                 ForgeFirstWeekLine(text: line, onClose: snapshot.firstWeekDismissible ? {

@@ -173,6 +173,8 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
         viewModel.promoteBackgroundConnectionIfActive()
         // The tour on Today starts as the onboarding ends (round 7), as on iOS.
         com.noop.core.CoreHelpTour.start()
+        // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
+        com.noop.core.CoreHelp.markFirstWeekStart()
         // Someone who chose no look gets Daylight, as on iOS.
         if (!context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
                 .contains(com.noop.ui.forge.ForgeColorProfile.KEY)) {
