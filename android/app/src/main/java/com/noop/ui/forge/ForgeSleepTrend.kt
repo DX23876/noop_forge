@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
@@ -139,7 +140,7 @@ internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need
                 Text(stringResource(label), style = Forge.type.footnote.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
                      color = colors.text, textAlign = TextAlign.Center, maxLines = 1,
                      modifier = Modifier.weight(1f).background(if (on) colors.surface else Color.Transparent, RoundedCornerShape(7.dp))
-                         .clickable(role = Role.Tab) { range = n }.padding(vertical = 6.dp))
+                         .selectable(selected = on, role = Role.Tab) { range = n }.padding(vertical = 6.dp))
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -149,7 +150,7 @@ internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need
                 Row(Modifier.heightIn(min = 34.dp)
                         .background(if (on) tint.copy(alpha = 0.18f) else colors.inset, CircleShape)
                         .border(1.dp, if (on) tint.copy(alpha = 0.55f) else Color.Transparent, CircleShape)
-                        .clickable(role = Role.Tab) { metric = m }
+                        .selectable(selected = on, role = Role.Tab) { metric = m }
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(tint, CircleShape))
