@@ -9,14 +9,26 @@ import StrandCore
 /// page (`IntelligenceView.forecast`); hidden until there are enough scored nights to anchor it.
 struct ForgeTomorrowChargeCard: View {
     @EnvironmentObject private var engine: IntelligenceEngine
+    @EnvironmentObject private var repo: Repository
 
+    /// The engine's scored nights when it has them, otherwise the stored days the rings read (oldest first).
     private var forecast: RecoveryForecast? {
-        let charge = engine.results.compactMap { $0.recovery }.reversed()
-        let effort = engine.results.compactMap { $0.strain }.reversed()
-        let sleeps = engine.results.compactMap { $0.sleepMin }
+        let charge: [Double], effort: [Double], sleeps: [Double], todayEffort: Double?
+        if engine.results.isEmpty {
+            let days = repo.days
+            charge = days.compactMap(\.recovery)
+            effort = days.compactMap(\.strain)
+            sleeps = days.compactMap(\.totalSleepMin)
+            todayEffort = days.last?.strain
+        } else {
+            charge = engine.results.compactMap { $0.recovery }.reversed()
+            effort = engine.results.compactMap { $0.strain }.reversed()
+            sleeps = engine.results.compactMap { $0.sleepMin }
+            todayEffort = engine.results.first?.strain
+        }
         let planned = sleeps.isEmpty ? RecoveryForecaster.defaultNeedHours : (sleeps.reduce(0, +) / Double(sleeps.count)) / 60.0
-        return RecoveryForecaster.forecast(recentCharge: Array(charge), recentEffort: Array(effort),
-                                           todayEffort: engine.results.first?.strain, plannedSleepHours: planned)
+        return RecoveryForecaster.forecast(recentCharge: charge, recentEffort: effort,
+                                           todayEffort: todayEffort, plannedSleepHours: planned)
     }
 
     var body: some View {

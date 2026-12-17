@@ -151,7 +151,7 @@ struct ForgeHealthView: View {
                 ForgeSectionTitle(title: "Long term")
                 if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
                 weekInRings
-                longTermLinks
+                // Navigation prototype: the weekly report and Daily rhythm are in "Everything in Health" below.
             }
             .forgeArrangeHold(layoutStore)
         case "areas":

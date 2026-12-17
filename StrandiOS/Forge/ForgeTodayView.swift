@@ -172,11 +172,16 @@ struct ForgeTodayView: View {
                                          },
                                          onProfile: onProfile) {
                             // Bell, add, coach, then the profile (owner 2026-11-28).
-                            ForgeBellButton()
-                            // Navigation prototype: search sits in the same place on every tab, Today included.
-                            ForgeSearchButton()
-                            addMenu
-                            ForgeCoachButton(page: .today, day: Repository.logicalDayKey(Date()))
+                            if ForgeProto.today {
+                                // Design prototype: a calm head, the plus and the profile only.
+                                addMenu
+                            } else {
+                                ForgeBellButton()
+                                // Navigation prototype: search sits in the same place on every tab, Today included.
+                                ForgeSearchButton()
+                                addMenu
+                                ForgeCoachButton(page: .today, day: Repository.logicalDayKey(Date()))
+                            }
                         }
                             .id("forge-today-top")
                         VStack(alignment: .leading, spacing: 14) {
@@ -213,6 +218,17 @@ struct ForgeTodayView: View {
                             }
                             // The rings and the day's answer share one card, as on Android and in the prototype:
                             // a frame holds them together and parts them from a photo behind.
+                            if ForgeProto.today {
+                                // Design prototype: the verdict in words, then the rings free on the picture.
+                                ForgeProtoVerdict(charge: chargeScore, loaded: snapshot.loaded)
+                                    .padding(.top, 8)
+                                VStack(spacing: 8) {
+                                    hero.scaleEffect(1.06).padding(.vertical, 10)
+                                    dayAnswer
+                                }
+                                .padding(.bottom, 8)
+                                protoTodayCard
+                            } else {
                             VStack(spacing: 8) {
                                 hero
                                     // Holding the rings starts the tile editor too, for a page with no tile to hold.
@@ -236,12 +252,15 @@ struct ForgeTodayView: View {
                             // replaces the advice card and the hint card that stood here and said the same day
                             // twice. A detected activity waiting for an answer follows with its own room.
                             todayCard
+                            }
                             ActivitySuggestionPrompt(compact: true)
                         }
                         .padding(.horizontal, NoopMetrics.todayMargin)
                     }
                     VStack(alignment: .leading, spacing: 16) {
-                        if !tilesBelowTimeline || !showsTimeline || editingWidgets {
+                        if ForgeProto.today {
+                            ForgeProtoMeasures()
+                        } else if !tilesBelowTimeline || !showsTimeline || editingWidgets {
                             ForgeTodayWidgetArea(editing: $editingWidgets)
                         }
                     }
@@ -1322,6 +1341,49 @@ struct ForgeTodayView: View {
             }
             }
         }
+    }
+
+    /// Design prototype: today's message and advice as two short lines; the full words open on a tap.
+    @ViewBuilder private var protoTodayCard: some View {
+        let guidance = repo.trainingGuidance
+        let feed = MomentumDoneToday.open(momentumStore.messages, raw: momentumDoneRaw, day: Repository.logicalDayKey(Date()))
+        if guidance != nil || !feed.isEmpty {
+            VStack(spacing: 0) {
+                if let m = feed.first {
+                    NavigationLink(value: MoreDestination.momentum) {
+                        protoLine(symbol: MomentumSymbol.name(for: m.kind),
+                                  tint: m.tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: m.tone),
+                                  title: m.headline, line: Self.momentumTopic(m.kind))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let g = guidance {
+                    if !feed.isEmpty { Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 64) }
+                    Button { onCoach() } label: {
+                        protoLine(symbol: TrainingGuidanceText.symbol(g.advice.stance), tint: adviceTint(g.advice.stance),
+                                  title: TrainingGuidanceText.headline(g.advice), line: TrainingGuidanceText.overline)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .forgeCard(radius: ForgeRadius.card, padding: 4)
+        }
+    }
+
+    private func protoLine(symbol: String, tint: Color, title: String, line: String) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(tint)
+                .frame(width: 40, height: 40).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
+        }
+        .padding(.vertical, 12).padding(.horizontal, 12)
+        .contentShape(Rectangle())
     }
 
     /// The advice: its symbol, what to do today as a sentence, why (the coach's words when they belong to this

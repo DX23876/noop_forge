@@ -35,7 +35,7 @@ struct ForgeHealthEverydayTiles: View {
                 NavigationLink(value: TabRoute.metricSourced(key: "mood", source: "noop-mood")) {
                     ForgeMetricTile(label: String(localized: "Mood"), value: mood.last.map { Self.oneDecimal($0.value) },
                                     unit: "/5", trend: mood.suffix(30).map(\.value), tint: .yellow,
-                                    note: mood.last.map { Self.dayNote($0.day) })
+                                    note: mood.last.map { Self.dayNote($0.day) } ?? String(localized: "Log it with +"))
                 }
                 .buttonStyle(LiquidPressStyle())
                 NavigationLink(value: MoreDestination.breathe) { breatheTile }
