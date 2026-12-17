@@ -403,8 +403,10 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
         ForgeBadgeTone.Attention -> colors.effort to colors.effort.copy(alpha = 0.14f)
         ForgeBadgeTone.Neutral -> colors.textSecondary to colors.inset
     }
-    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
-         modifier = Modifier.background(wash, CircleShape).padding(horizontal = 10.dp, vertical = 3.dp))
+    // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ink,
+         modifier = Modifier.background(wash, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+             .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
 /** iOS `ForgeDirection`: which way a figure moves its score, an arrow with "raises", "lowers" or "neutral". */

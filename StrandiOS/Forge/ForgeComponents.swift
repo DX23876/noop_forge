@@ -148,12 +148,24 @@ struct ForgeBadge: View {
         case .attention: ForgeColor.effort.opacity(ForgeOpacity.wash)
         case .neutral: ForgeColor.fill
         }
+        // The verdict is never cut (review 2026-12-17: "Abseits der …" at the largest text size). It stays one capsule
+        // while it fits and wraps onto more lines in a rounded box once it does not; the figure above it may shrink,
+        // the verdict may not.
+        ViewThatFits(in: .horizontal) {
+            label(color).lineLimit(1).fixedSize()
+                .padding(.horizontal, quiet ? 0 : 8).padding(.vertical, quiet ? 0 : 4)
+                .background(Capsule().fill(quiet ? Color.clear : fill))
+            label(color).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, quiet ? 0 : 8).padding(.vertical, quiet ? 0 : 4)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(quiet ? Color.clear : fill))
+        }
+    }
+
+    private func label(_ color: Color) -> some View {
         Text(text)
             .font(.system(.caption, weight: .semibold))
             .foregroundStyle(color)
-            .lineLimit(1)
-            .padding(.horizontal, quiet ? 0 : 8).padding(.vertical, quiet ? 0 : 4)
-            .background(Capsule().fill(quiet ? Color.clear : fill))
+            .multilineTextAlignment(.leading)
     }
 }
 

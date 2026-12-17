@@ -525,8 +525,10 @@ private fun VitalBadge(v: Vital) {
         else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to colors.effort
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
-    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1,
-         modifier = Modifier.background(tint.copy(alpha = 0.14f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp))
+    // Never cut at a large font scale (review 2026-12-17: "Abseits der …"): the verdict wraps in a rounded box.
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
+         modifier = Modifier.background(tint.copy(alpha = 0.14f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+             .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
 /** The wearer's vital tiles in order and the tiles per row, as iOS's `ForgeVitalTileStore` keeps them (same keys). */

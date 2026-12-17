@@ -666,11 +666,23 @@ struct ForgeNightSignalTile: View {
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(signal.label))
-        .accessibilityValue(Text(verbatim: [signal.value ?? "–", signal.unit].filter { !$0.isEmpty }.joined(separator: " ")))
+        .accessibilityValue(Text(verbatim: spokenValue(present: present)))
         .revealWhenVisible {
             if reduceMotion { grown = true; return }
             withAnimation(.spring(response: 0.7, dampingFraction: 0.88).delay(0.05)) { grown = true }
         }
+    }
+
+    /// The figure and, for VoiceOver, what the bars under it draw: how many nights and where this one sits among
+    /// them, since the bars themselves are hidden.
+    private func spokenValue(present: [Double]) -> String {
+        let figure = [signal.value ?? "–", signal.unit].filter { !$0.isEmpty }.joined(separator: " ")
+        guard highlightLast, present.count > 1, let last = signal.series.last ?? nil,
+              let lo = present.min(), let hi = present.max(), hi > lo else { return figure }
+        let place = last >= hi ? String(localized: "the highest of the last \(present.count) nights")
+            : last <= lo ? String(localized: "the lowest of the last \(present.count) nights")
+            : String(localized: "within the last \(present.count) nights")
+        return figure + ", " + place
     }
 }
 #endif
