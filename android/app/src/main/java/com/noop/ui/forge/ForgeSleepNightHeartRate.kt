@@ -104,7 +104,7 @@ internal fun SleepNightHeartRateCard(onset: Long, wake: Long) {
 @Composable
 private fun HeartRateRow(icon: ImageVector, label: String, bpm: Int, line: String) {
     val colors = Forge.colors
-    val spoken = "$label, $bpm bpm. $line"
+    val spoken = listOf(label, stringResource(R.string.today_driver_value_bpm, bpm), line).joinToString(". ")
     Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
            verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
