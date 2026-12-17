@@ -202,15 +202,23 @@ struct ForgeStateChip: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: 4) {
+        // Never cut: one capsule while the word fits, wrapped in a rounded box at large text sizes (review 2026-12-17).
+        ViewThatFits(in: .horizontal) {
+            content.lineLimit(1).fixedSize()
+                .background(Capsule().fill(tint.opacity(ForgeOpacity.wash)))
+            content.fixedSize(horizontal: false, vertical: true)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(ForgeOpacity.wash)))
+        }
+    }
+
+    private var content: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
             if let symbol { Image(systemName: symbol).font(.system(.caption2, weight: .bold)) }
-            Text(verbatim: text).font(.system(.caption, weight: .semibold))
+            Text(verbatim: text).font(.system(.caption, weight: .semibold)).multilineTextAlignment(.leading)
         }
         .foregroundStyle(tint)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Capsule().fill(tint.opacity(ForgeOpacity.wash)))
-        .lineLimit(1)
     }
 }
 #endif

@@ -64,6 +64,8 @@ struct ForgeSleepHead: View {
     let rest: Double?
     let gap: SleepNeedGap?
     let typicalAsleepMin: Double?
+    /// How many nights that usual stands on (`NightSummaryFacts.typicalAsleepNights`).
+    var typicalNights: Int = 0
     /// The newest night's wake time, for the status line (nil when no night is known).
     let latestWakeTs: Int?
     /// Held off until the page has read its nights, so the status never flashes on open.
@@ -131,8 +133,9 @@ struct ForgeSleepHead: View {
                         .background(Capsule().fill(ForgeColor.restInk.opacity(0.14)))
                 }
                 if let typicalAsleepMin {
-                    Text("usually \(ForgeSleepView.durationText(typicalAsleepMin))")
+                    Text(ForgeSleepView.usualText(typicalAsleepMin, nights: typicalNights))
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Text("No sleep was measured for this night.")

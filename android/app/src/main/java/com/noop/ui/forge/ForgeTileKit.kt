@@ -164,13 +164,15 @@ internal fun ForgeTileEmpty(icon: ImageVector, text: String, tint: Color) {
 /** A small coloured word for a state, as iOS's `ForgeStateChip`: its colour washed behind it. */
 @Composable
 internal fun ForgeStateChip(text: String, tint: Color, icon: ImageVector? = null) {
-    Row(Modifier.background(tint.copy(alpha = 0.16f), CircleShape).padding(horizontal = 8.dp, vertical = 4.dp),
+    // Never cut at a large font scale (review 2026-12-17): the word wraps in a rounded box instead.
+    Row(Modifier.background(tint.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
         }
-        Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
+        Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint)
     }
 }
 

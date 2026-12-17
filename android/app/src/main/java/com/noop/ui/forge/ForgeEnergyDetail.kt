@@ -503,7 +503,8 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
     val rest = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
     val daily = ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve()
     val act = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
-    val days = d.summaries.filter { it.day != d.today }.sortedBy { it.day }
+    // Finished days only: d.today is the logical day (04:00 roll), so the calendar row after midnight is younger still.
+    val days = d.summaries.filter { it.day < d.today }.sortedBy { it.day }
     data class Bar(val day: String, val parts: List<Pair<Double, Color>>)
     val bars = days.mapNotNull { s ->
         when (series) {

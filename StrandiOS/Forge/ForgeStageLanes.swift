@@ -121,6 +121,20 @@ struct ForgeStageLanes: View {
                             start: night.onsetDate, end: night.onsetDate.addingTimeInterval(span))
                 .frame(height: 120)
         }
+        // The curve itself is hidden from VoiceOver; the card says in words what it draws.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Heart rate through the night"))
+        .accessibilityValue(Text(pulseSummary(low: low)))
+    }
+
+    /// The pulse curve in words: its range over the night and when it was lowest.
+    private func pulseSummary(low: HRBucket?) -> String {
+        let beats = nightHR.map(\.bpm).filter { $0 > 0 }
+        guard let lo = beats.min(), let hi = beats.max() else { return String(localized: "No heart rate for this night") }
+        let range = String(localized: "from \(Int(lo.rounded())) to \(Int(hi.rounded())) bpm")
+        guard let low else { return range }
+        let at = Self.clock.string(from: Date(timeIntervalSince1970: TimeInterval(low.ts)))
+        return range + ", " + String(localized: "lowest at \(at)")
     }
 
     private func lane(_ stage: SleepStage, minutes: Double, percent: Int, intervals: [SleepInterval],

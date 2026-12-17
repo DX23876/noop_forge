@@ -77,7 +77,7 @@ struct ForgeNutritionWidget: View {
                     if r.weekKcal.count > 1 {
                         Text("This week").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                         ForgeWeekBars(points: r.weekKcal.map { .init(day: $0.day, value: $0.kcal) },
-                                      today: Repository.localDayKey(Date()), goal: r.goalKcal,
+                                      today: Repository.logicalDayKey(Date()), goal: r.goalKcal,
                                       tint: StrandPalette.energyHighlight, height: 56)
                     }
                 }
@@ -148,7 +148,10 @@ struct ForgeNutritionReading {
     /// Main-actor because the energy plan model is: the tile's own `.task` already runs there.
     @MainActor
     static func load(repo: Repository, profile: ProfileStore) async -> ForgeNutritionReading? {
-        let todayKey = Repository.localDayKey(Date())
+        // The logical day (rolls at 04:00), as Today and the Energy page: a snack logged at 00:30 belongs to the
+        // evening it ends, the day the wearer has not slept on yet, so it counts against that day's goal and the
+        // tile does not empty at midnight while Today still shows the day before (review 2026-12-17).
+        let todayKey = Repository.logicalDayKey(Date())
         // Keyed on the energy model and the analysis too, not the data refresh alone: the targets are priced
         // from the energy model, whose commit does not bump `refreshSeq`, so a reading taken before it kept
         // the first launch's protein and carbs for the whole session.
@@ -162,7 +165,7 @@ struct ForgeNutritionReading {
     @MainActor
     private static func read(repo: Repository, profile: ProfileStore) async -> ForgeNutritionReading? {
         guard let store = await repo.storeHandle() else { return nil }
-        let today = Repository.localDayKey(Date())
+        let today = Repository.logicalDayKey(Date())
         let analytics = Repository.analyticsProfile(profile)
 
         // The base goal, from the energy plan the Food page reads.

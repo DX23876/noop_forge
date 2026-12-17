@@ -100,11 +100,56 @@ extension CoreCall {
             struct Wire: Encodable {
                 let inBedMin: Double, asleepMin: Double, restorativeMin: Double
                 let efficiencyPct: Double?, typicalAsleepMin: Double?, typicalRestorativeMin: Double?
+                // The nights each usual stands on ("usually 7:40 h, from 12 nights").
+                let typicalAsleepNights: Int, typicalRestorativeNights: Int
+                // How loudly a night staged on patchy movement is captioned (`NightRecord.sparseNote`): it needs the
+                // usual night, which is worked out here, so the caption is decided here too.
+                let sparseNote: String
             }
+            let sparseNote = NightRecord.sparseNote(sparse: args["stagingSparse"] as? Bool ?? false,
+                                                    asleepMin: facts.asleepMin, typicalAsleepMin: facts.typicalAsleepMin,
+                                                    partial: args["partialPercent"] is NSNumber)
             return CoreRead.json(Wire(inBedMin: facts.inBedMin, asleepMin: facts.asleepMin,
                                       restorativeMin: facts.restorativeMin, efficiencyPct: facts.efficiencyPct,
                                       typicalAsleepMin: facts.typicalAsleepMin,
-                                      typicalRestorativeMin: facts.typicalRestorativeMin))
+                                      typicalRestorativeMin: facts.typicalRestorativeMin,
+                                      typicalAsleepNights: facts.typicalAsleepNights,
+                                      typicalRestorativeNights: facts.typicalRestorativeNights,
+                                      sparseNote: sparseNote.rawValue))
+        case "sleep.tomorrowCharge":
+            // Tomorrow morning's Charge in the evening (`TomorrowChargeEstimate`): an estimate with its range, only in
+            // the evening, only on recent scored nights. The day rows come from the screen, as for `sleep.nightFacts`;
+            // the rules and the range are worked out here, once, so both phones show it at the same hours.
+            func number(_ row: [String: Any], _ key: String) -> Double? { (row[key] as? NSNumber)?.doubleValue }
+            let rows = (args["days"] as? [[String: Any]] ?? []).compactMap { row -> TomorrowChargeEstimate.Day? in
+                guard let day = row["day"] as? String else { return nil }
+                return TomorrowChargeEstimate.Day(day: day, charge: number(row, "charge"), effort: number(row, "effort"),
+                                                  asleepMin: number(row, "asleepMin"))
+            }
+            let now = Date()
+            guard let e = TomorrowChargeEstimate.estimate(days: rows, todayKey: LogicalDay.key(now),
+                                                          needMin: (args["needMin"] as? NSNumber)?.doubleValue, now: now)
+            else { return "null" }
+            struct Wire: Encodable {
+                let charge: Int, low: Int, high: Int, assumedSleepHours: Double, sleepNights: Int, nights: Int
+                let building: Bool
+            }
+            return CoreRead.json(Wire(charge: e.charge, low: e.low, high: e.high, assumedSleepHours: e.assumedSleepHours,
+                                      sleepNights: e.sleepNights, nights: e.nights, building: e.building))
+        case "sleep.nightHeartRate":
+            // The heart rate around the night on screen (`NightHeartRate`): the half hour before sleep against the
+            // usual, and asleep against the waking hours before. Each side is null when its data fall short.
+            guard let onset = (args["onset"] as? NSNumber)?.intValue, let wake = (args["wake"] as? NSNumber)?.intValue
+            else { return "null" }
+            let r = await NightHeartRate.read(reader: reader, onset: onset, wake: wake)
+            struct PreSleepWire: Encodable { let meanBpm: Int, usualBpm: Int, deltaBpm: Int, nights: Int, provisional: Bool }
+            struct DipWire: Encodable { let asleepBpm: Int, awakeBpm: Int, percentLower: Int, awakeHours: Double }
+            struct Wire: Encodable { let preSleep: PreSleepWire?, dip: DipWire? }
+            return CoreRead.json(Wire(
+                preSleep: r.preSleep.map { PreSleepWire(meanBpm: $0.meanBpm, usualBpm: $0.usualBpm, deltaBpm: $0.deltaBpm,
+                                                        nights: $0.nights, provisional: $0.provisional) },
+                dip: r.dip.map { DipWire(asleepBpm: $0.asleepBpm, awakeBpm: $0.awakeBpm, percentLower: $0.percentLower,
+                                         awakeHours: $0.awakeHours) }))
         case "sleep.stageTypical":
             // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the
             // thirty stored nights before it and where this night's minutes fall against it (`StageTypicalRange`, the
