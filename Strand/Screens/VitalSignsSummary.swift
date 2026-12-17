@@ -133,6 +133,38 @@ enum BodyVitalSigns {
         return readings(sourceRows: sourceRows, temperatureUnit: temperatureUnit)
     }
 
+    /// Resolve one metric to a per-day series, taking the FIRST source (by precedence) that carries a value
+    /// for each day: imported wins over computed wins over Apple, per `vitalPrecedence`. The tiles and the page
+    /// a vital's tile opens both read this, so the two cannot name different figures for one day.
+    fileprivate static func precedencePoints(key: String, sourceRows: [SourcedDailyMetric],
+                                             _ value: (DailyMetric) -> Double?) -> [VitalPoint] {
+        let allowedSources = DailyMetricSource.vitalPrecedence(for: key)
+        var byDay: [String: VitalPoint] = [:]
+        for source in allowedSources {
+            for row in sourceRows where row.source == source {
+                guard let v = value(row.metric), byDay[row.metric.day] == nil else { continue }
+                byDay[row.metric.day] = VitalPoint(day: row.metric.day, value: v, source: row.source)
+            }
+        }
+        return byDay.values.sorted { $0.day < $1.day }
+    }
+
+    /// The daily series a vital's tile resolves, for the page the tile opens, keyed by the catalogue's metric key
+    /// (`hrv`, `rhr`, `resp_rate`, `spo2`). `fromAppleHealth` marks a day the strap had no value for. Nil for any
+    /// other key.
+    static func tileSeries(metricKey: String, sourceRows: [SourcedDailyMetric])
+        -> [(day: String, value: Double, fromAppleHealth: Bool)]? {
+        let pts: [VitalPoint]
+        switch metricKey {
+        case "hrv": pts = precedencePoints(key: "hrv", sourceRows: sourceRows, \.avgHrv)
+        case "rhr": pts = precedencePoints(key: "rhr", sourceRows: sourceRows) { $0.restingHr.map(Double.init) }
+        case "resp_rate": pts = precedencePoints(key: "resp", sourceRows: sourceRows, \.respRateBpm)
+        case "spo2": pts = precedencePoints(key: "spo2", sourceRows: sourceRows, \.spo2Pct)
+        default: return nil
+        }
+        return pts.map { (day: $0.day, value: $0.value, fromAppleHealth: $0.source == .appleHealth) }
+    }
+
     static func readings(sourceRows: [SourcedDailyMetric],
                          temperatureUnit: TemperatureUnit,
                          now: Date = Date(),
@@ -143,18 +175,8 @@ enum BodyVitalSigns {
                          skinTempPreferred: SkinTempDisplay.Kind = .absolute) -> [BodyVitalReading] {
         let logicalDay = logicalDayKey(now)
 
-        // Resolve one metric to a per-day series, taking the FIRST source (by precedence) that carries
-        // a value for each day — imported wins over computed wins over Apple, per `vitalPrecedence`.
         func points(key: String, _ value: (DailyMetric) -> Double?) -> [VitalPoint] {
-            let allowedSources = DailyMetricSource.vitalPrecedence(for: key)
-            var byDay: [String: VitalPoint] = [:]
-            for source in allowedSources {
-                for row in sourceRows where row.source == source {
-                    guard let v = value(row.metric), byDay[row.metric.day] == nil else { continue }
-                    byDay[row.metric.day] = VitalPoint(day: row.metric.day, value: v, source: row.source)
-                }
-            }
-            return byDay.values.sorted { $0.day < $1.day }
+            precedencePoints(key: key, sourceRows: sourceRows, value)
         }
 
         // Prefer the logical day's value; otherwise the most recent day that has one — so a vital still
