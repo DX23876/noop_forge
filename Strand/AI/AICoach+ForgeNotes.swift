@@ -188,14 +188,19 @@ extension AICoachEngine {
         guard !ForgeCoachNotes.isQuiet(now),
               let message = conversations.flatMap(\.messages).last(where: { $0.role == .assistant }) else { return }
         let parts = ForgeTimeline.splitNote(message.text)
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
+        let id = "coach-note.\(message.id.uuidString)"
+        // The note asks the conversation ledger like every other voice (decision 3, 2026-12-17): the dial, a pause
+        // and the morning's one voice decide whether it goes out.
+        Task { @MainActor in
+            guard await VoiceGate.ask(.coachNote, id: id, at: now) else { return }
+            let center = UNUserNotificationCenter.current()
+            guard await center.notificationSettings().authorizationStatus == .authorized else { return }
             let content = UNMutableNotificationContent()
             content.title = parts.kicker ?? String(localized: "Coach")
             content.body = parts.headline
-            center.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
-                                             content: content, trigger: nil))
+            VoiceGate.dress(content, .coachNote, id: id)
+            try? await center.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
+                                                       content: content, trigger: nil))
         }
     }
 }

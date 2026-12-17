@@ -590,7 +590,7 @@ private fun WelcomeRestore() {
             onDismissRequest = { problem = null },
             text = { Text(message) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { problem = null }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) }
+                androidx.compose.material3.TextButton(onClick = { problem = null }) { Text(androidx.compose.ui.res.stringResource(com.noop.R.string.forge_library_ok)) }
             },
         )
     }
