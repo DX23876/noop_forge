@@ -50,7 +50,7 @@ struct ForgeTomorrowChargeCard: View {
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Tomorrow morning, estimate"))
-        .accessibilityValue(Text(verbatim: "\(name) \(e.low) – \(e.high). \(basis(e))"))
+        .accessibilityValue(Text(verbatim: [String(localized: "\(name) likely \(e.low) to \(e.high)"), basis(e)].joined(separator: ". ")))
     }
 
     /// The range drawn as an arc from its low to its high end, the middle figure inside marked "about": a ring filled

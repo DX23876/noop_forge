@@ -84,11 +84,13 @@ internal fun SleepTomorrowChargeCard(days: List<DailyMetric>, needMin: Double) {
     val colors = Forge.colors
     val name = stringResource(R.string.forge_charge)
     val sleep = durationWords((e.assumedSleepHours * 60).roundToInt())
-    val assumes = if (e.sleepNights > 0) pluralStringResource(R.plurals.forge_h_tomorrow_assumes_nights, e.sleepNights, sleep, e.sleepNights)
+    val assumes = if (e.sleepNights == 1) stringResource(R.string.forge_h_tomorrow_assumes_last_night, sleep)
+        else if (e.sleepNights > 0) pluralStringResource(R.plurals.forge_h_tomorrow_assumes_nights, e.sleepNights, sleep, e.sleepNights)
                   else stringResource(R.string.forge_h_tomorrow_assumes_need, sleep)
     val basis = listOfNotNull(
         assumes,
-        pluralStringResource(R.plurals.forge_h_tomorrow_estimate_from, e.nights, e.nights),
+        if (e.nights == 1) stringResource(R.string.forge_h_tomorrow_estimate_from_last_night)
+        else pluralStringResource(R.plurals.forge_h_tomorrow_estimate_from, e.nights, e.nights),
         if (e.building) stringResource(R.string.forge_h_tomorrow_building) else null,
     ).joinToString(" ")
     val range = stringResource(R.string.forge_h_tomorrow_range, name, e.low, e.high)

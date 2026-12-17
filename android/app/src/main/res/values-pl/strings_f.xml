@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="f_all_in_today">Wszystko w Dzisiaj</string>
+    <string name="f_all_in_training">Wszystko w Treningu</string>
+    <string name="f_all_in_nutrition">Wszystko w Odżywianiu</string>
+    <string name="f_all_in_sleep">Wszystko w Śnie</string>
+    <string name="f_all_in_health">Wszystko w Zdrowiu</string>
+    <string name="f_all_in_from_lab">Z Laboratorium</string>
+    <string name="f_group_heart">Serce</string>
+    <string name="f_group_body">Ciało</string>
+    <string name="f_group_mind">Umysł</string>
+    <string name="f_group_over_time">W czasie</string>
+    <string name="f_group_discover">Odkrywaj</string>
+    <string name="f_group_train">Trenuj</string>
+    <string name="f_group_understand">Zrozum</string>
+    <string name="f_group_eat_drink">Jedzenie i picie</string>
+    <string name="f_group_night">Noc</string>
+    <string name="f_group_day">Dzień</string>
+    <string name="f_heart_rate_day">Tętno w ciągu dnia</string>
+    <string name="f_cycle">Cykl</string>
+    <string name="f_all_metrics">Wszystkie wskaźniki</string>
+    <string name="f_messages">Wiadomości</string>
+    <string name="f_arrange_today">Ułóż ekran Dzisiaj</string>
+    <string name="f_add_sleep">Dodaj sen</string>
+    <string name="f_log">Zapisz</string>
+    <string name="f_you_help">Pomoc</string>
+    <string name="f_lab_experimental_devices">Urządzenia eksperymentalne</string>
+    <string name="f_lab_experimental_devices_detail">Przy dodawaniu urządzenia oferuje Oura, Amazfit i Zepp, Mi Band oraz Garmin. Działa w miarę możliwości i nie na każdym modelu sprawdzono. Już dodane urządzenie działa dalej, gdy to jest wyłączone.</string>
+    <string name="f_journal_experiments">Eksperymenty i co z czym szło</string>
+    <string name="f_journal_experiments_sub">Twoje eksperymenty, z czym szedł każdy wpis, koszt każdej aktywności i kofeina</string>
+</resources>

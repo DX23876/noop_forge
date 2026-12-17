@@ -53,7 +53,7 @@ struct ForgeNightHeartRateCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
-        .accessibilityValue(Text(verbatim: "\(bpm) bpm. \(line)"))
+        .accessibilityValue(Text(verbatim: [String(localized: "\(bpm) bpm"), line].joined(separator: ". ")))
     }
 
     /// "6 above your usual 64 in the half hour before sleep, from 12 nights."

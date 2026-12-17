@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Navigation round 2026-12-17 (package F): one home per function. English only; translations follow in the catalogue round. -->
+<resources>
+    <string name="f_all_in_today">Alles auf Heute</string>
+    <string name="f_all_in_training">Alles zum Training</string>
+    <string name="f_all_in_nutrition">Alles zur Ernährung</string>
+    <string name="f_all_in_sleep">Alles zum Schlaf</string>
+    <string name="f_all_in_health">Alles zur Gesundheit</string>
+    <string name="f_all_in_from_lab">Aus dem Labor</string>
+    <string name="f_group_heart">Herz</string>
+    <string name="f_group_body">Körper</string>
+    <string name="f_group_mind">Geist</string>
+    <string name="f_group_over_time">Im Verlauf</string>
+    <string name="f_group_discover">Entdecken</string>
+    <string name="f_group_train">Trainieren</string>
+    <string name="f_group_understand">Verstehen</string>
+    <string name="f_group_eat_drink">Essen und Trinken</string>
+    <string name="f_group_night">Die Nacht</string>
+    <string name="f_group_day">Der Tag</string>
+    <string name="f_heart_rate_day">Herzfrequenz im Tagesverlauf</string>
+    <string name="f_cycle">Zyklus</string>
+    <string name="f_all_metrics">Alle Messwerte</string>
+    <string name="f_messages">Postfach</string>
+    <string name="f_arrange_today">Heute anordnen</string>
+    <string name="f_add_sleep">Schlaf nachtragen</string>
+    <string name="f_log">Eintragen</string>
+    <string name="f_you_help">Hilfe</string>
+    <string name="f_lab_experimental_devices">Experimentelle Geräte</string>
+    <string name="f_lab_experimental_devices_detail">Bietet Oura, Amazfit und Zepp, Mi Band und Garmin an, wenn du ein Gerät hinzufügst. Ohne Gewähr und nicht mit jedem Modell geprüft. Ein bereits hinzugefügtes Gerät funktioniert weiter, wenn das aus ist.</string>
+    <string name="f_journal_experiments">Experimente und was womit zusammenging</string>
+    <string name="f_journal_experiments_sub">Deine Experimente, womit jeder Eintrag zusammenging und was jede Aktivität und Koffein kosten</string>
+</resources>

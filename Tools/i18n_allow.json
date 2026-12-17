@@ -1777,7 +1777,12 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Hockey", "lang": ["de", "es", "fr", "it"], "kind": "cognate", "reason": "the sport is called hockey in these languages"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Rugby", "lang": ["de", "es", "fr", "it", "pl"], "kind": "cognate", "reason": "the sport is called rugby in these languages"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Volleyball", "lang": ["de"], "kind": "cognate", "reason": "the sport is called volleyball in German"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Sculling", "lang": ["it"], "kind": "term", "reason": "sculling is the swimming term used in Italian coaching"}
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Sculling", "lang": ["it"], "kind": "term", "reason": "sculling is the swimming term used in Italian coaching"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "STRAIN", "lang": "*", "kind": "brand", "reason": "the Strain score's product name as a heading, kept in every language like the score itself"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "https://receiver.example/push", "lang": "*", "kind": "code", "reason": "an example address shown as a text field placeholder"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Messages", "lang": ["fr"], "kind": "cognate", "reason": "messages is the French word"},
+    {"catalog": "android/app/src/main/res", "key": "f_messages", "lang": ["fr"], "kind": "cognate", "reason": "messages is the French word"},
+    {"catalog": "android/app/src/main/res", "key": "f_cycle", "lang": ["fr"], "kind": "cognate", "reason": "cycle is the French word"}
   ],
   "stale": [
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "Presence", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
@@ -1810,7 +1815,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "My Dashboard", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/ClassicTodayCards.kt)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything.", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/LabBookScreen.kt)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "NOOP-computed", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/IntelligenceScreen.kt)"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "New here?", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/ClassicTodayScreen.kt)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "POWER", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Reanalyze", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Remembered", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},

@@ -14,11 +14,13 @@
         <item quantity="one">If you sleep about %1$s tonight, as on your last night.</item>
         <item quantity="other">If you sleep about %1$s tonight, as on your last %2$d nights.</item>
     </plurals>
+    <string name="forge_h_tomorrow_assumes_last_night">If you sleep about %1$s tonight, as on your last night.</string>
     <string name="forge_h_tomorrow_assumes_need">If you sleep about %1$s tonight, your sleep need.</string>
     <plurals name="forge_h_tomorrow_estimate_from">
         <item quantity="one">An estimate from today\'s effort and your last scored night, not a measurement.</item>
         <item quantity="other">An estimate from today\'s effort and your last %1$d scored nights, not a measurement.</item>
     </plurals>
+    <string name="forge_h_tomorrow_estimate_from_last_night">An estimate from today\'s effort and your last scored night, not a measurement.</string>
     <string name="forge_h_tomorrow_building">The range narrows as more nights come in.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, estimate. %2$s. %3$s</string>
     <!-- Where a night came from and how much of it was measured (NightRecord). -->

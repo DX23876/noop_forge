@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="f_all_in_today">Tutto in Oggi</string>
+    <string name="f_all_in_training">Tutto in Allenamento</string>
+    <string name="f_all_in_nutrition">Tutto in Alimentazione</string>
+    <string name="f_all_in_sleep">Tutto in Sonno</string>
+    <string name="f_all_in_health">Tutto in Salute</string>
+    <string name="f_all_in_from_lab">Dal Laboratorio</string>
+    <string name="f_group_heart">Cuore</string>
+    <string name="f_group_body">Corpo</string>
+    <string name="f_group_mind">Mente</string>
+    <string name="f_group_over_time">Nel tempo</string>
+    <string name="f_group_discover">Scopri</string>
+    <string name="f_group_train">Allenati</string>
+    <string name="f_group_understand">Capisci</string>
+    <string name="f_group_eat_drink">Mangiare e bere</string>
+    <string name="f_group_night">La notte</string>
+    <string name="f_group_day">Il giorno</string>
+    <string name="f_heart_rate_day">Frequenza cardiaca durante il giorno</string>
+    <string name="f_cycle">Ciclo</string>
+    <string name="f_all_metrics">Tutte le metriche</string>
+    <string name="f_messages">Messaggi</string>
+    <string name="f_arrange_today">Organizza Oggi</string>
+    <string name="f_add_sleep">Aggiungi un sonno</string>
+    <string name="f_log">Registra</string>
+    <string name="f_you_help">Aiuto</string>
+    <string name="f_lab_experimental_devices">Dispositivi sperimentali</string>
+    <string name="f_lab_experimental_devices_detail">Offre Oura, Amazfit e Zepp, Mi Band e Garmin quando aggiungi un dispositivo. Al meglio delle possibilità e non verificato su ogni modello. Un dispositivo già aggiunto continua a funzionare quando questa opzione è disattivata.</string>
+    <string name="f_journal_experiments">Esperimenti e cosa è andato con cosa</string>
+    <string name="f_journal_experiments_sub">I tuoi esperimenti, con cosa è andata ogni voce, il costo di ogni attività e la caffeina</string>
+</resources>
