@@ -14,7 +14,7 @@ enum ForgeProto {
         return args[i + 1]
     }()
     static let today = variant == "list"
-    static var fullPage: Bool { ["a", "b", "c", "e"].contains(variant ?? "") }
+    static var fullPage: Bool { ["a", "b", "c", "e", "g"].contains(variant ?? "") }
 }
 
 /// The day's verdict in one sentence above the rings: what the Charge means for today, in plain words.

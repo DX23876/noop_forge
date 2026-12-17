@@ -175,6 +175,7 @@ struct ForgeTodayView: View {
             case "a": ProtoTodayMood(input: input)
             case "b": ProtoTodayData2(input: input)
             case "e": ProtoTodayWhoopLike(input: input)
+            case "g": ProtoTodayForgeList(input: input)
             default: ProtoTodayTheme(input: input)
             }
         }

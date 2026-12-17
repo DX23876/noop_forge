@@ -289,3 +289,213 @@ struct ProtoCardValuesMixed: View {
     }
 }
 #endif
+
+#if os(iOS)
+// MARK: - G
+
+/// Design prototype G (`--proto-today g`): E's order (rings, the day's advice, today's activities, the figures
+/// against 30 days) in Forge's own clothes: Charge, Effort and Rest, Forge's colours with the rings' glow,
+/// SF Rounded in sentence case and a dark ground with Forge's ink tone.
+struct ProtoTodayForgeList: View {
+    let input: ProtoTodayInput
+    @EnvironmentObject private var repo: Repository
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                rings
+                if let t = input.adviceTitle { day(t) }
+                activities
+                figures
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 120)
+        }
+        .scrollIndicators(.hidden)
+        .forgeDemoScrollAnchor()
+        .background(LinearGradient(colors: [Color(red: 0.11, green: 0.12, blue: 0.19), Color(red: 0.05, green: 0.06, blue: 0.09)],
+                                   startPoint: .top, endPoint: .center).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .task(id: repo.refreshSeq) { await vitals.resolve(repo: repo) }
+    }
+
+    private var header: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Today").font(.system(size: 28, weight: .bold, design: .rounded)).foregroundStyle(ForgeColor.text)
+                HStack(spacing: 10) {
+                    Image(systemName: "chevron.left").font(.system(size: 12, weight: .semibold))
+                    Text(Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
+                        .font(.system(.subheadline, design: .rounded, weight: .medium))
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).opacity(0.35)
+                }
+                .foregroundStyle(ForgeColor.secondary)
+            }
+            Spacer()
+            input.add
+            Button(action: input.onProfile) { ProtoGlassIcon(symbol: "gearshape", light: true) }.buttonStyle(.plain)
+        }
+        .padding(.top, 6)
+    }
+
+    private var rings: some View {
+        HStack(spacing: 0) {
+            ring(String(localized: "Charge"), value: input.charge, text: input.charge.map { "\(Int($0.rounded()))" },
+                 tint: input.charge.map { StrandPalette.recoveryColor($0) } ?? ForgeColor.charge)
+            ring(String(localized: "Effort"), value: input.effort, text: input.effort.map { String(format: "%.0f", $0) },
+                 tint: ForgeColor.effort)
+            ring(String(localized: "Rest"), value: input.rest, text: input.rest.map { "\(Int($0.rounded()))" },
+                 tint: ForgeColor.rest)
+        }
+    }
+
+    private func ring(_ label: String, value: Double?, text: String?, tint: Color) -> some View {
+        Group {
+            VStack(spacing: 10) {
+                ZStack {
+                    Circle().stroke(tint.opacity(0.16), lineWidth: 8)
+                    Circle().trim(from: 0, to: CGFloat((value ?? 0) / 100))
+                        .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: tint.opacity(0.7), radius: 8)
+                    Text(text ?? "–").font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit()
+                        .foregroundStyle(ForgeColor.text)
+                }
+                .frame(width: 92, height: 92)
+                Text(label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func title(_ text: String, trailing: String? = nil) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(text).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Spacer()
+            if let trailing { Text(trailing).font(.system(.footnote, design: .rounded)).foregroundStyle(ForgeColor.secondary) }
+        }
+    }
+
+    private func day(_ advice: String) -> some View {
+        Button(action: input.onCoach) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Your day").font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.chargeInk)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                }
+                Text(advice).font(.system(size: 19, weight: .semibold, design: .rounded)).foregroundStyle(ForgeColor.text)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                if let r = input.adviceReason {
+                    Text(r).font(.system(.subheadline, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                        .multilineTextAlignment(.leading).lineLimit(3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var activities: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            title(String(localized: "Today"))
+            VStack(spacing: 0) {
+                if let s = input.sleeps.last {
+                    activity(symbol: "moon.fill", tint: ForgeColor.rest, tag: s.minutesAsleep.map { Self.hm($0) } ?? "–",
+                             title: String(localized: "Night"), start: s.start, end: s.end)
+                }
+                ForEach(input.workouts.suffix(3), id: \.id) { w in
+                    Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5).padding(.leading, 52)
+                    activity(symbol: "figure.run", tint: ForgeColor.effort, tag: w.effort.map { String(format: "%.0f", $0) } ?? "–",
+                             title: w.sport, start: w.start, end: w.end)
+                }
+                if input.sleeps.isEmpty && input.workouts.isEmpty {
+                    Text("Nothing yet today").font(.system(.subheadline, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private func activity(symbol: String, tint: Color, tag: String, title: String, start: Date, end: Date) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint).frame(width: 40, height: 40)
+                .background(tint.opacity(0.16), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                Text("\(start.formatted(date: .omitted, time: .shortened)) – \(end.formatted(date: .omitted, time: .shortened))")
+                    .font(.system(.footnote, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+            }
+            Spacer()
+            Text(tag).font(.system(size: 20, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(tint)
+        }
+        .padding(.vertical, 12)
+    }
+
+    private static func hm(_ minutes: Double) -> String {
+        let m = Int(minutes.rounded())
+        return "\(m / 60) h \(m % 60)"
+    }
+
+    private var figures: some View {
+        let rows = ProtoTodayData.readings(vitals).filter { $0.value != nil }
+        let steps = repo.days.last?.steps.map(Double.init)
+        let stepsHistory = Array(repo.days.suffix(31).dropLast().compactMap { $0.steps.map(Double.init) })
+        let count: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(0))) }
+        return VStack(alignment: .leading, spacing: 10) {
+            title(String(localized: "Your values"), trailing: String(localized: "usual, 30 days"))
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.key) { i, r in
+                    if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5) }
+                    NavigationLink(value: TabRoute.metric(r.key)) {
+                        figure(r.label, color: r.metricColor, value: r.value.map(r.format) ?? "–", unit: r.unit,
+                               trend: ProtoTrend(value: r.value, history: r.sparkline), format: r.format,
+                               sentence: r.banding.band == .outOfRange ? ProtoCardValues.sentence(r) : nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let steps {
+                    Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5)
+                    figure(String(localized: "Steps"), color: ForgeColor.effort, value: count(steps), unit: "",
+                           trend: ProtoTrend(value: steps, history: stepsHistory), format: count, sentence: nil)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private func figure(_ label: String, color: Color, value: String, unit: String, trend: ProtoTrend,
+                        format: (Double) -> String, sentence: String?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(label).font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(ForgeColor.text)
+                Spacer(minLength: 6)
+                if let a = trend.arrow {
+                    Image(systemName: a).font(.system(size: 8)).foregroundStyle(sentence == nil ? ForgeColor.secondary : ForgeColor.effortInk)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(value).font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(ForgeColor.text)
+                    if !unit.isEmpty { Text(unit).font(.system(.caption, design: .rounded)).foregroundStyle(ForgeColor.secondary) }
+                }
+                Text(trend.average.map(format) ?? "–").font(.system(.subheadline, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(ForgeColor.secondary).frame(width: 56, alignment: .trailing)
+            }
+            if let sentence {
+                Text(sentence).font(.system(.footnote, design: .rounded)).foregroundStyle(ForgeColor.effortInk)
+                    .padding(.leading, 18).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+#endif
