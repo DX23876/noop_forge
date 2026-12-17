@@ -264,18 +264,18 @@ struct ForgeWeeklyReportView: View {
                 Spacer()
                 Text("this week vs last week").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
+            // Daily bars like the sleep and load cards beside it (#129), with last week's day as a short mark at
+            // its height, so the comparison the card is named for stays.
             Chart {
                 ForEach(0..<7, id: \.self) { i in
-                    if let v = w.last.values[i].charge {
-                        LineMark(x: .value("Day", i), y: .value("Charge", v), series: .value("Week", "last"))
-                            .foregroundStyle(ForgeColor.tertiary)
-                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                    }
                     if let v = w.this.values[i].charge {
-                        LineMark(x: .value("Day", i), y: .value("Charge", v), series: .value("Week", "this"))
-                            .foregroundStyle(ForgeColor.charge)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5))
-                        PointMark(x: .value("Day", i), y: .value("Charge", v)).foregroundStyle(ForgeColor.charge)
+                        BarMark(x: .value("Day", i), y: .value("Charge", v))
+                            .foregroundStyle(ForgeColor.charge.opacity(i == w.this.bestIndex(\.charge) ? 1 : 0.55))
+                            .cornerRadius(6)
+                    }
+                    if let v = w.last.values[i].charge {
+                        PointMark(x: .value("Day", i), y: .value("Charge", v))
+                            .symbol { Capsule().fill(ForgeColor.tertiary).frame(width: 18, height: 2.5) }
                     }
                 }
             }

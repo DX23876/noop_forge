@@ -222,22 +222,25 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                 Text(stringResource(R.string.forge_wr_this_vs_last), style = Forge.type.caption, color = colors.textSecondary)
             }
             Spacer(Modifier.height(ForgeMetrics.space2))
+            // Daily bars like the sleep and load cards below (#129), with last week's day as a short mark at its
+            // height, so the comparison the card is named for stays. As iOS's `chargeChart`.
+            val best = thisWeek.bestIndex { it.charge }
             Canvas(Modifier.fillMaxWidth().height(150.dp)) {
                 val slot = size.width / 7
-                fun pt(i: Int, v: Double) = Offset(i * slot + slot / 2, (size.height - v / 100 * size.height).toFloat())
-                fun line(values: List<Double?>, color: Color, width: Float, dash: Boolean) {
-                    var prev: Offset? = null
-                    values.forEachIndexed { i, v ->
-                        if (v == null) { prev = null; return@forEachIndexed }
-                        val p = pt(i, v)
-                        prev?.let { drawLine(color, it, p, width, cap = StrokeCap.Round,
-                                             pathEffect = if (dash) PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())) else null) }
-                        if (!dash) drawCircle(color, 3.5.dp.toPx(), p)
-                        prev = p
-                    }
+                val w = slot * 0.62f
+                fun y(v: Double) = (size.height - v.coerceIn(0.0, 100.0) / 100 * size.height).toFloat()
+                thisWeek.values.forEachIndexed { i, d ->
+                    val v = d.charge ?: return@forEachIndexed
+                    drawRoundRect(colors.charge.copy(alpha = if (i == best) 1f else 0.55f),
+                                  Offset(i * slot + (slot - w) / 2, y(v)), Size(w, size.height - y(v)),
+                                  CornerRadius(6.dp.toPx(), 6.dp.toPx()))
                 }
-                line(lastWeek.values.map { it.charge }, colors.textTertiary, 1.5.dp.toPx(), true)
-                line(thisWeek.values.map { it.charge }, colors.charge, 2.5.dp.toPx(), false)
+                lastWeek.values.forEachIndexed { i, d ->
+                    val v = d.charge ?: return@forEachIndexed
+                    val mid = i * slot + slot / 2
+                    drawLine(colors.textTertiary, Offset(mid - 9.dp.toPx(), y(v)), Offset(mid + 9.dp.toPx(), y(v)),
+                             2.5.dp.toPx(), cap = StrokeCap.Round)
+                }
             }
             WeekAxis(thisWeek.days.map(::narrow))
             Legend(listOf(Triple(stringResource(R.string.forge_wr_this_week), colors.charge, false),
