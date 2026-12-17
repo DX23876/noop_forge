@@ -45,7 +45,7 @@
     {"ios": "ForgeSettingsRoute.appleWatch (ForgeWatchSettingsView)", "android": "n/a", "note": "listed only with a paired watch"},
     {"ios": "TabRoute.sleepAdd, workoutDetail, periodGoal, metricSourced, effort", "android": "-", "note": "need a stored record or a readout; reached by taps"},
     {"ios": "ForgeRoute.workout(startTs:sport:)", "android": "ForgeTrainingSessionDetailPage", "note": "needs a stored workout"},
-    {"ios": "-", "android": "ForgeSettingsSub: StepsCalibration, StrapConnection, FusedRecord, Charge, SelfHostedPush, HowNoopWorks, HowScores, ModelComparison, TestCentreModes, TestCentreCollector, TestCentreProtocol, TestCentreDiagnostics, TestCentreExport, TestCentreExperimental, ClassicTestCentre, HealthWellness, Advanced, WhatsNew, Acknowledgements, HrZones, ProjectRoadmap, ProjectProblems, ProjectWishes, RawDonation, AllSettings, WristAlerts, NapDetection, Rhythm", "note": "Android Settings screens one level down without a start route; each is one settingsSubs entry once iOS has a route of the same name"},
+    {"ios": "-", "android": "ForgeSettingsSub: StepsCalibration, StrapConnection, FusedRecord, Charge, HowNoopWorks, HowScores, ModelComparison, TestCentreModes, TestCentreCollector, TestCentreProtocol, TestCentreDiagnostics, TestCentreExport, TestCentreExperimental, ClassicTestCentre, HealthWellness, Advanced, WhatsNew, Acknowledgements, HrZones, ProjectRoadmap, ProjectProblems, ProjectWishes, RawDonation, AllSettings, WristAlerts, NapDetection, Rhythm", "note": "Android Settings screens one level down without a start route; each is one settingsSubs entry once iOS has a route of the same name"},
     {"ios": "sheets: start workout, add workout, weigh-in, activity status, live session cover, What's New", "android": "same", "note": "opened by actions; the harness screens cover some on iOS"}
   ],
   "pages": [
@@ -327,6 +327,15 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:sub-backupsync", "aliases": ["route:backup", "route:more-backupsync"]},
       "android": {"status": "opens", "launch": "route:sub-backupsync", "aliases": ["route:backup", "route:backupsync"]}
+    },
+    {
+      "id": "sub-selfhostedpush",
+      "title": "Self-hosted push",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-selfhostedpush", "aliases": ["route:selfhostedpush", "route:more-selfhostedpush"]},
+      "android": {"status": "opens", "launch": "route:sub-selfhostedpush"}
     },
     {
       "id": "sub-storage",

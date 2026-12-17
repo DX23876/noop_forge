@@ -83,7 +83,7 @@ object ForgeDemoStart {
         "applehealth" to ForgeSettingsSub.AppleHealth, "sub-applehealth" to ForgeSettingsSub.AppleHealth,
         "datasources" to ForgeSettingsSub.DataSources, "sub-datasources" to ForgeSettingsSub.DataSources,
         "backup" to ForgeSettingsSub.BackupSync, "backupsync" to ForgeSettingsSub.BackupSync,
-        "sub-backupsync" to ForgeSettingsSub.BackupSync, "sub-storage" to ForgeSettingsSub.Storage,
+        "sub-backupsync" to ForgeSettingsSub.BackupSync, "sub-selfhostedpush" to ForgeSettingsSub.SelfHostedPush, "sub-storage" to ForgeSettingsSub.Storage,
         "testcentre" to ForgeSettingsSub.TestCentre, "sub-testcentre" to ForgeSettingsSub.TestCentre,
         "limits" to ForgeSettingsSub.Limitations, "nooplimitations" to ForgeSettingsSub.Limitations,
         "sub-limitations" to ForgeSettingsSub.Limitations,

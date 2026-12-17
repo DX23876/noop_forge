@@ -182,7 +182,7 @@ struct RootTabView: View {
             case let key where key.hasPrefix("sub-"):
                 // A Settings subpage by its name ("sub-storage"), opened over the page that links to it.
                 let subs: [String: (SettingsPage, SettingsSubpage)] = [
-                    "sub-backupsync": (.dataBackup, .backupSync), "sub-storage": (.dataBackup, .storage),
+                    "sub-backupsync": (.dataBackup, .backupSync), "sub-selfhostedpush": (.dataBackup, .selfHostedPush), "sub-storage": (.dataBackup, .storage),
                     "sub-applehealth": (.dataBackup, .appleHealth), "sub-datasources": (.dataBackup, .dataSources),
                     "sub-testcentre": (.help, .testCentre), "sub-limitations": (.help, .noopLimitations),
                     "sub-equipment": (.training, .equipment), "sub-exercisemedia": (.training, .exerciseMedia),

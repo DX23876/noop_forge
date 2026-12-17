@@ -75,6 +75,8 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "auto-backup")),
     SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.fsp6_ss_imports,
         listOf("Health Connect", "data sources", "WHOOP export", "CSV", "Mi Band", "storage", "clean up")),
+    SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.nav_self_hosted_push,
+        listOf("push", "server", "self-hosted", "agent", "AI agent", "Tailscale", "inbox", "meal suggestions", "webhook")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.forge_settings_guides,
         listOf("how NOOP works", "how your scores work", "limitations", "what works", "help")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.nav_test_centre,

@@ -81,6 +81,7 @@ MORE_WITNESS = {
     "fusedRecord": (MORE, "FusedRecordRoute("),
     "dataSources": (SETTINGS, "DataSourcesScreen("),
     "backupSync": (SETTINGS, "BackupSyncSettingsPage("),
+    "selfHostedPush": (SETTINGS, "SelfHostedPushScreen("),
     # The Quick guide (onboarding round 7): the first card of Settings on both phones.
     "howItWorks": (SETTINGS, "ForgeHelpPage("),
     "noopLimitations": (SETTINGS, "LimitationsSettingsPage("),
