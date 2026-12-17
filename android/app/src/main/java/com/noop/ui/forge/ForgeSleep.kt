@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
@@ -423,6 +424,11 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
         // How steady the bedtime is, under the similar nights as on iOS.
         ForgeBedtimeRegularityCard()
+        // "All in Sleep" at the foot of the tab (navigation round 2026-12-17, as iOS).
+        if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
+            AllInGroup(stringResource(R.string.f_group_night), listOf(
+                AllInEntry(stringResource(R.string.nav_alarms), Icons.Rounded.Alarm) { alarms = true },
+                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add) { SleepArrival.requestAdd() }))))
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }
@@ -829,7 +835,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     val context = androidx.compose.ui.platform.LocalContext.current
     val experiment = remember(context) { com.noop.ble.PuffinExperiment.from(context) }
     // "Add entry, Sleep" lands here and opens the dialog, instead of opening the tab and stopping.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(SleepArrival.pendingAdd) {
         if (SleepArrival.consume()) adding = seedForAdd(night != null)
     }
     // The week right under the head, then the night in lanes with its pulse (iOS `ForgeSleepView`).

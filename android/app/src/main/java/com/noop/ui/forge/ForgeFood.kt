@@ -116,6 +116,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                            viewModel: com.noop.ui.AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // The pages the "All in Nutrition" list opens (energy, water), over the tab.
+    val more = rememberMoreNavigator()
     var day by remember { mutableStateOf(LocalDate.now()) }
     // As the Nutrition tab the page can stay open past midnight; a page on today moves on with the date (iOS
     // `followToday`), another day stays where it was put. Re-stamped on every resume, as the journal does.
@@ -580,10 +582,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 val openSettings = LocalForgeOpenSettings.current ?: LocalForgeOpenMore.current
                 TabHeader(stringResource(R.string.food_title), onProfile = { openSettings?.invoke() },
                           onSearch = rememberOpenSearch(), coach = CoachPage("nutrition", day.toString()), subtitle = dayTitle(day),
-                          viewModel = viewModel,
-                          // The page's own settings in the header, as on Training: sliders, not a second gear beside the
-                          // app's (photo round 2026-12-08). The row at the end of the Day view stays.
-                          onTune = stringResource(R.string.food_data_title) to { settings = true })
+                          viewModel = viewModel)
             } else {
                 PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
                 Text(dayTitle(day), style = Forge.type.overline, color = Forge.sceneInk.secondary)
@@ -670,12 +669,14 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     if (s.empty.isNotEmpty()) FoodEmptyMealsCard(s.empty) { addTo(it) }
                 }
                 if (asTab) {
-                    // The food data at the end of the page, as iOS: a tab has no bar to carry it.
-                    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                        HealthLinkRow(Icons.Rounded.Settings, Forge.colors.textSecondary, stringResource(R.string.food_data_title), null) {
-                            settings = true
-                        }
-                    }
+                    // "All in Nutrition" at the end of the page (navigation round 2026-12-17, as iOS): energy, water and the
+                    // food data, each one tap. The food data left the header's sliders for this list.
+                    val openDest: (MoreDest) -> Unit = { more.push(MoreRoute.Dest(it)) }
+                    ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), listOf(
+                        AllInGroup(stringResource(R.string.f_group_eat_drink), listOfNotNull(
+                            MoreDest.Energy.allIn(onOpen = openDest),
+                            if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(onOpen = openDest) else null,
+                            AllInEntry(stringResource(R.string.food_data_title), Icons.Rounded.Settings) { settings = true }))))
                 }
                 // Room under the last row for the fixed button.
                 Spacer(Modifier.height(64.dp))
@@ -685,6 +686,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         // Above the add button, as iOS keeps the bar over its inset.
         ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter).padding(bottom = if (history) 0.dp else 64.dp))
     }
+    MoreOverlay(more, viewModel, onOpenSettings = {})
 }
 
 /** An entry's amount as its row shows it: the portion's name, or the grams (iOS `FoodEntryRow.amount`). */

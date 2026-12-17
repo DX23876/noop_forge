@@ -65,7 +65,6 @@ MORE_WITNESS = {
     "compare": (MORE, "CompareScreen("),
     "live": (MORE, "LiveScreen("),
     "workouts": (MORE, "WorkoutsScreen("),
-    "health": (MORE, "HealthScreen("),
     "labBook": (MORE, "LabBookScreen("),
     "stress": (MORE, "StressScreen("),
     "breathe": (MORE, "BreatheScreen("),

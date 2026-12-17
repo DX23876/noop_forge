@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.collectAsState
@@ -145,7 +146,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     var cycleOpen by remember { mutableStateOf(false) }
     var cycleLogFirst by remember { mutableStateOf(false) }
     var fullDayOpen by remember { mutableStateOf(false) }
-    var focus by remember { mutableStateOf<FocusArea?>(null) }
     val selectTab = LocalForgeTabSelect.current
 
     Column(
@@ -297,15 +297,34 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         Heading(stringResource(R.string.forge_health_long_term))
                         if (MoreDest.AgeLess.shown(context)) AgeLessWideCard { open(MoreDest.AgeLess) }
                         HealthWeekInRings(days) { trendsOpen = true }
-                        HealthLongTermLinks(rhythm = MoreDest.RhythmAge.shown(context), onWeekly = { weeklyOpen = true },
-                                            onRhythm = { open(MoreDest.RhythmAge) })
                     }
-                    "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange),
-                                      verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        // The three areas that have no tab of their own, as iOS: Training and Sleep are tabs, Explore and Compare
-                        // live on the profile page.
-                        Heading(stringResource(R.string.forge_hh_areas))
-                        HealthAreaTiles { area -> focus = area }
+                    "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
+                        // "All in Health" (navigation round 2026-12-17, as iOS's `ForgeHealthAllIn`): everything the tab
+                        // holds, one tap each, in place of the Vitals, Body and Mind area pages. The weekly report and
+                        // the daily rhythm moved here from the long-term section.
+                        ForgeAllInFooter(stringResource(R.string.f_all_in_health), listOf(
+                            AllInGroup(stringResource(R.string.f_group_heart), listOf(
+                                MoreDest.Live.allIn(onOpen = { open(it) }),
+                                AllInEntry(stringResource(R.string.f_heart_rate_day), Icons.Rounded.MonitorHeart) { fullDayOpen = true },
+                                MoreDest.Ecg.allIn(onOpen = { open(it) }),
+                                MoreDest.BeatRhythm.allIn(onOpen = { open(it) }))),
+                            AllInGroup(stringResource(R.string.f_group_body), listOfNotNull(
+                                MoreDest.Weight.allIn(onOpen = { open(it) }),
+                                MoreDest.Body.allIn(onOpen = { open(it) }),
+                                MoreDest.Biomarkers.allIn(onOpen = { open(it) }),
+                                if (cycleOn) AllInEntry(stringResource(R.string.f_cycle), Icons.Rounded.CalendarMonth) { cycleOpen = true } else null)),
+                            AllInGroup(stringResource(R.string.f_group_mind), listOf(
+                                MoreDest.Stress.allIn(onOpen = { open(it) }),
+                                MoreDest.Breathe.allIn(onOpen = { open(it) }))),
+                            AllInGroup(stringResource(R.string.f_group_over_time), listOfNotNull(
+                                if (MoreDest.AgeLess.shown(context)) MoreDest.AgeLess.allIn(onOpen = { open(it) }) else null,
+                                AllInEntry(stringResource(R.string.nav_trends), Icons.Rounded.ShowChart) { trendsOpen = true },
+                                AllInEntry(stringResource(R.string.forge_hv_weekly), Icons.Rounded.CalendarMonth) { weeklyOpen = true },
+                                if (MoreDest.RhythmAge.shown(context)) MoreDest.RhythmAge.allIn(lab = true, onOpen = { open(it) }) else null)),
+                            AllInGroup(stringResource(R.string.f_group_discover), listOf(
+                                MoreDest.Insights.allIn(onOpen = { open(it) }),
+                                AllInEntry(stringResource(R.string.f_all_metrics), Icons.Rounded.Explore) { open(MoreDest.Explore) },
+                                MoreDest.Compare.allIn(onOpen = { open(it) })))))
                     }
                 }
             }
@@ -314,20 +333,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 
-    focus?.let { area ->
-        ForgeOverlayPage(onDismiss = { focus = null }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
-                androidx.activity.compose.BackHandler { focus = null }
-                // A page opened from the area (ECG, Trends, the cycle) lies over it, as a vital does, so Back
-                // returns to the area: closing the area first sent Back from ECG straight to the Health tab
-                // (2026-12-02). Only a jump to another tab leaves the area.
-                FocusAreaPage(area, viewModel, onBack = { focus = null }, onOpen = { open(it) },
-                              onOpenVital = { vitalKey = it },
-                              onAction = { a -> when (a) { "sleep" -> { focus = null; selectTab(ForgeTab.Sleep) }
-                                  "trends" -> trendsOpen = true; "cycle" -> cycleOpen = true; "fullDay" -> fullDayOpen = true } })
-            }
-        }
-    }
     if (weeklyOpen) {
         ForgeOverlayPage(onDismiss = { weeklyOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
@@ -437,6 +442,8 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
             }
             Spacer(Modifier.size(ForgeMetrics.space1))
         }
+        // The plus of every tab, as iOS's `ForgeTabActions` (navigation round 2026-12-17): the Log sheet.
+        if (ForgeDesign.preview) HeaderPlusButton()
         HeaderGearButton(stringResource(R.string.forge_qa_profile_settings), onProfile)
     }
 }

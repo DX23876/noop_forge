@@ -160,7 +160,8 @@ struct DietPlanView: View {
                 macro(String(localized: "Carbs"), r.carbsG, ForgeColor.carbs)
                 macro(String(localized: "Fat"), r.fatG, ForgeColor.fat)
             }
-            NavigationLink { EnergyPlanView() } label: {
+            // The new energy page (navigation round 2026-12-17); the energy plan is listed under Nutrition.
+            NavigationLink { ForgeEnergyView() } label: {
                 HStack { Text("How your burn is worked out"); Spacer(); Image(systemName: "chevron.right") }
                     .font(.subheadline).foregroundStyle(ForgeColor.accent)
             }

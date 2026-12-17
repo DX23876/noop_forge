@@ -329,6 +329,8 @@ struct ForgeTodayView: View {
                     .padding(.top, NoopMetrics.heroGap - NoopMetrics.heroGapUnderCard)
                     .padding(.bottom, 16)
                     dayList
+                    // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
+                    ForgeTodayAllIn().padding(.horizontal, NoopMetrics.todayMargin).padding(.bottom, 24)
                 }
                 .padding(.top, 6)
                 .environment(\.forgeSurfaceOpacity, surfaceOpacity)

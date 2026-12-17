@@ -158,7 +158,7 @@ private data class InsightModel(
  * numbers, matching the macOS data-display contract.
  */
 @Composable
-fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
+fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journalHidden: Boolean = false) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -245,6 +245,9 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
     ) {
 
         // --- "What moves you" deep-link into the v5 Insights Hub. Mirrors the Swift InsightsView.whatMovesYouLink. ---
+        // Opened from the journal page (`journalHidden`, navigation round 2026-12-17) the day card, the reminder and
+        // the way to What works are that page's, so they are not drawn twice.
+        if (!journalHidden) {
         item { WhatMovesYouLink(onOpen = onOpenInsightsHub) }
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
@@ -257,6 +260,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         item { com.noop.ui.forge.JournalNotificationsCard() }
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        }
 
         // --- What the journal went with: the stored comparisons of the daily analysis pass ---
         item {

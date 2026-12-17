@@ -5,9 +5,6 @@ import StrandAnalytics
 
 /// Pushes inside the redesign's Settings sheet that are not a `MoreDestination`.
 enum ForgeSettingsRoute: Hashable {
-    /// The full former More index (every screen, with search). No longer listed in Settings, where the one
-    /// search covers every screen; kept as a route for deep links.
-    case allFeatures
     /// How Charge, Effort and Rest are scored: the guide and the model, as one page.
     case scoringGuide
     /// The grouped Strap page and the Devices and data sources page.
@@ -66,15 +63,10 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     pageRow(.training)
                     pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
                 }
-                group("Strap and devices") {
-                    pageRow(.strapActions)
-                    NavigationLink(value: ForgeSettingsRoute.devicesSources) {
-                        ForgeHubRowLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
-                                         title: Text("Devices and data sources"),
-                                         subtitle: Text("Devices, imports and where steps come from"))
-                    }
-                    .buttonStyle(.plain)
-                    if watch.hasPairedWatch {
+                // One "Strap" entry above holds the strap, its actions, battery and recording and the devices
+                // (navigation round 2026-12-17); the watch keeps its own row while one is paired.
+                if watch.hasPairedWatch {
+                    SettingsList {
                         NavigationLink(value: ForgeSettingsRoute.appleWatch) {
                             ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
                                              title: Text("Apple Watch"),
@@ -94,6 +86,12 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 }
                 group("Data and calculation") {
                     pageRow(.dataBackup)
+                    NavigationLink(value: ForgeSettingsRoute.devicesSources) {
+                        ForgeHubRowLabel(icon: SettingsIcon("square.and.arrow.down", tint: .teal),
+                                         title: Text("Data sources"),
+                                         subtitle: Text("Imports, Apple Health and where steps come from"))
+                    }
+                    .buttonStyle(.plain)
                     pageRow(.calculations)
                 }
                 group("Help and more") {

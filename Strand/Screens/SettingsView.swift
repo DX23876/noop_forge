@@ -145,6 +145,8 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(PuffinExperiment.exerciseVO2maxKey) private var exerciseVO2maxEnabled = false
     /// [PuffinExperiment.effortStrengthBonusKey].
     @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var effortStrengthBonusEnabled = false
+    /// The add-device assistant's experimental brands (decision 13).
+    @AppStorage(PuffinExperiment.experimentalDevicesKey) private var experimentalDevicesEnabled = false
     /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
     /// [PuffinExperiment.whoop4Spo2CandidateKey].
     @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
@@ -682,9 +684,10 @@ struct SettingsPageContent: View, Equatable {
                 legacyV2: UserDefaults.standard.object(forKey: PuffinExperiment.experimentalSleepV2Key) as? Bool) },
             set: { sleepStagerMethodRaw = $0.rawValue }
         )) {
-            Text(verbatim: "V3").tag(SleepStager.Method.v3)
-            Text(verbatim: "V2").tag(SleepStager.Method.v2)
-            Text(verbatim: "V1").tag(SleepStager.Method.v1)
+            // Plain names (decision 13); the stored values stay v3, v2 and v1.
+            Text("Current").tag(SleepStager.Method.v3)
+            Text("Previous").tag(SleepStager.Method.v2)
+            Text("Classic").tag(SleepStager.Method.v1)
         }
         .labelsHidden()
         .pickerStyle(.menu)
@@ -784,8 +787,6 @@ struct SettingsPageContent: View, Equatable {
                     // #201/#195: the same re-score the classic menu starts.
                     Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() }
                 }
-                FormRow(icon: SettingsIcon("bed.double.fill"), label: "Sleep stage method",
-                        info: Text("V3 uses a more cautious sleep start with V2 sleep stages. V2 keeps the previous detection; V1 is the classic method. Switching recalculates recent nights.")) { sleepStageMethodPicker }
                 SettingsToggleRow(icon: SettingsIcon("figure.walk.motion"), title: "Wake check",
                                   info: Text("Counts a wake-up only if you walked or changed position. A heart-rate rise alone stays light sleep. Skipped on nights with too little motion data. Applies from the next night."),
                                   isOn: $motionAwareWakeEnabled)
@@ -823,7 +824,7 @@ struct SettingsPageContent: View, Equatable {
                 FormRow(label: "Sleep stage method") {
                     sleepStageMethodPicker
                 }
-                Text("V3 uses a more cautious sleep start with V2 sleep stages. V2 keeps the previous detection; V1 is the classic method. Switching recalculates recent nights.")
+                Text("Current waits a little longer before it counts you as asleep. Previous starts the night a little sooner. Classic is the original method with its own stages. Switching recalculates recent nights.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -875,6 +876,8 @@ struct SettingsPageContent: View, Equatable {
                         // Score today right away instead of at the next analysis pass, so the card fills on the flip.
                         if on { Task { await model.intelligence.rescoreRhythmAgeNow(); await model.repo.refresh() } }
                     }
+                labToggle("sensor.tag.radiowaves.forward", "Experimental devices", isOn: $experimentalDevicesEnabled,
+                          blurb: "Offers Oura, Amazfit and Zepp, Mi Band and Garmin when you add a device. Best effort and not checked on every model. A device you already added keeps working when this is off.")
                 labToggle("drop.fill", "Blood oxygen on a WHOOP 4.0", isOn: $whoop4Spo2CandidateEnabled,
                           blurb: "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.")
                     .onChangeCompat(of: whoop4Spo2CandidateEnabled) { _ in
@@ -886,9 +889,22 @@ struct SettingsPageContent: View, Equatable {
             }
             SettingsListGroup(title: "Sleep stages (test)",
                               info: Text("Which method sorts your night into light, deep, REM and awake. Switching recalculates all nights; your recorded data and your sleep corrections stay.")) {
+                // The one place for the sleep stage method (decision 13): it stood a second time under How NOOP
+                // calculates, named V1, V2 and V3.
+                FormRow(icon: SettingsIcon("moon.zzz.fill"), label: "Sleep start",
+                        info: Text("Current waits a little longer before it counts you as asleep. Previous starts the night a little sooner. Classic is the original method with its own stages. Switching recalculates recent nights.")) { sleepStageMethodPicker }
                 FormRow(icon: SettingsIcon("bed.double.fill"), label: "Method") { sleepStagingRecipePicker }
                 sleepStagingRecipeExplanation
             }
+            #if os(iOS)
+            // Moved here from Data and backup (decision 13): a one-way export to the wearer's own server, unvalidated.
+            SettingsList {
+                SettingsNavRow(icon: (symbol: "arrow.up.forward.app.fill", id: "selfHostedPush"),
+                               title: "Self-hosted push",
+                               subtitle: "Your data to your own server, meal suggestions back",
+                               route: .selfHostedPush)
+            }
+            #endif
             #if os(iOS) && DEBUG
             SettingsList {
                 Button { showsTileBoard = true } label: {
@@ -1166,11 +1182,7 @@ struct SettingsPageContent: View, Equatable {
                                title: "Shortcuts Export",
                                subtitle: "Apple Health without HealthKit, for sideloaded installs",
                                route: .shortcutsExport)
-                // Experimental, off by default: one-way export to the wearer's own server and the agent inbox.
-                SettingsNavRow(icon: (symbol: "arrow.up.forward.app.fill", id: "selfHostedPush"),
-                               title: "Self-hosted push",
-                               subtitle: "Experimental: your data to your own server, meal suggestions back",
-                               route: .selfHostedPush)
+                // Self-hosted push lives in the Lab since 2026-12-17 (decision 13): everything unvalidated is there.
                 #endif
                 // Storage (#590) — on-device space breakdown (database, leftover import Inbox, stranded
                 // temp files) plus a one-tap clean-up. iOS is where "Documents & Data" can balloon after

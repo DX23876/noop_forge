@@ -706,6 +706,18 @@ object NoopPrefs {
     fun whoop4Spo2Candidate(context: Context): Boolean =
         of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, false)
 
+    /** Lab "Experimental devices" (decision 13, 2026-12-17), as iOS's `PuffinExperiment.experimentalDevicesKey`: the
+     *  add-device assistant offers Oura, Amazfit and Zepp, Mi Band and Garmin only while this is on. Default off; a
+     *  device already added keeps working either way. */
+    const val KEY_LAB_EXPERIMENTAL_DEVICES = "noopLabExperimentalDevices"
+
+    fun labExperimentalDevices(context: Context): Boolean =
+        of(context).getBoolean(KEY_LAB_EXPERIMENTAL_DEVICES, false)
+
+    fun setLabExperimentalDevices(context: Context, enabled: Boolean) {
+        of(context).edit().putBoolean(KEY_LAB_EXPERIMENTAL_DEVICES, enabled).apply()
+    }
+
     fun setWhoop4Spo2Candidate(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_WHOOP4_SPO2_CANDIDATE, enabled).apply()
     }

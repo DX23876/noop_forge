@@ -4,8 +4,9 @@ import StrandCore
 import WhoopStore
 
 /// The journal as its own page on the iPhone (journal plan 2026-12-07, section G): the day in the same glass
-/// cards over the same backdrop as Today, then what went together with the days and the reminder. The page used
-/// to open on the What works screen with the journal on top; What works is now one tap away.
+/// cards over the same backdrop as Today, then the way to What works and the reminder. Since the navigation round of
+/// 2026-12-17 it is the one journal page: the old journal page's experiments, effects, activity costs and caffeine
+/// follow underneath (`InsightsView` hosted on this page's journal), and What works (`InsightsHubView`) is one tap.
 ///
 /// Analysis migration required: no.
 struct ForgeJournalView: View {
@@ -15,6 +16,7 @@ struct ForgeJournalView: View {
     @State private var dayKey = JournalBookModel.today
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @EnvironmentObject private var router: NavRouter
 
     /// Today's glass card and fill, so the journal's cards are Today's cards.
     static func style(opacity: Double) -> JournalStyle {
@@ -26,11 +28,14 @@ struct ForgeJournalView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 JournalDayCard(model: model, dayOffset: $offset, dayAnchor: dayKey)
-                NavigationLink { InsightsView() } label: {
+                // A closure link: the page also opens in the Log sheet's own stack, which knows no route values.
+                NavigationLink { InsightsHubView() } label: {
                     JournalCard { whatWentTogether }
                 }
                 .buttonStyle(.plain)
                 JournalCard { JournalReminderRow() }
+                InsightsView(hostJournal: model, hostRevision: model.revision)
+                    .padding(.top, 8)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -39,7 +44,14 @@ struct ForgeJournalView: View {
         .environment(\.journalStyle, Self.style(opacity: reduceTransparency ? 1 : Double(opacityPercent) / 100))
         .forgeUndoBar(model.undo)
         .background { backdrop }
-        .onAppear { refreshDay() }
+        .onAppear {
+            refreshDay()
+            // The Today journal widget's day (#656), consumed once on arrival.
+            if let day = router.pendingJournalDayOffset {
+                offset = day
+                router.pendingJournalDayOffset = nil
+            }
+        }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }
     }
 

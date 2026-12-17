@@ -275,8 +275,6 @@ internal fun DataBackupSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSu
         RowDivider()
         TileLinkRow(Icons.Rounded.Dns, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.fsp5_storage_title),
                     stringResource(R.string.fsp5_storage_subtitle)) { onOpen(ForgeSettingsSub.Storage) }
-        RowDivider()
-        TileLinkRow(Icons.Rounded.Upload, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.nav_self_hosted_push),
-                    stringResource(R.string.push_settings_row_detail)) { onOpen(ForgeSettingsSub.SelfHostedPush) }
+        // Self-hosted push moved into the Lab (decision 13, navigation round 2026-12-17).
     }
 }

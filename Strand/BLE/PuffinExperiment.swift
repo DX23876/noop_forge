@@ -133,6 +133,11 @@ enum PuffinExperiment {
     /// exports it was fitted on.
     static let effortStrengthBonusKey = "noopEffortStrengthBonus"
 
+    /// Lab "Experimental devices" (decision 13, 2026-12-17): the add-device assistant offers the experimental brands
+    /// (Oura, Amazfit and Zepp, Mi Band, Garmin) only while this is on. Default OFF. A device already added keeps
+    /// working whatever this says; it gates only the offer. Mirrors the Android `NoopPrefs.KEY_LAB_EXPERIMENTAL_DEVICES`.
+    static let experimentalDevicesKey = "noopLabExperimentalDevices"
+
     static var effortStrengthBonusEnabled: Bool { UserDefaults.standard.bool(forKey: effortStrengthBonusKey) }
 
     /// Opt-in "Continuous HRV capture": hold the dense realtime HR stream armed even with no Live screen

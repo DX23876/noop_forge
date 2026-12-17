@@ -16,7 +16,8 @@ import StrandDesign
 // against two registrations in one stack double-pushes (see MetricExplorerView, #38).
 
 /// One first-hop destination reachable from a tab root. `Hashable` so it can ride a `NavigationPath`.
-enum TabRoute: Hashable {
+/// `Codable` so a tab's open page survives a restart (`ForgeShellMemory`, navigation round 2026-12-17).
+enum TabRoute: Hashable, Codable {
     /// The whole-day, full-resolution HR timeline (Liquid Today's live-HR card tap, #979).
     case fullDayChart
     /// Live strap-battery truth, refresh and runtime estimate.
@@ -74,6 +75,16 @@ enum TabRoute: Hashable {
     case trends
 }
 
+/// Where a metric route whose key the catalogue no longer knows lands: every measure on iPhone, where the Health
+/// Monitor is gone, and the Health screen on the Mac, as before.
+@ViewBuilder private var metricFallback: some View {
+    #if os(iOS)
+    MetricExplorerView()
+    #else
+    HealthView()
+    #endif
+}
+
 extension View {
     /// Maps every `TabRoute` push to its screen. Apply once to the ROOT content of each
     /// `NavigationStack` that hosts a tab-root view (the iOS tab shell's stacks; the macOS
@@ -90,7 +101,7 @@ extension View {
                 if let m = MetricCatalog.all.first(where: { $0.key == key }) {
                     MetricDetailView(metric: m)
                 } else {
-                    HealthView()
+                    metricFallback
                 }
             case .effort(let readout):
                 if let metric = MetricCatalog.all.first(where: { $0.key == HeroRingMetric.effort }) {
@@ -103,7 +114,7 @@ extension View {
                     ?? MetricCatalog.all.first(where: { $0.key == key }) {
                     MetricDetailView(metric: m)
                 } else {
-                    HealthView()
+                    metricFallback
                 }
             case .metricExplorer: MetricExplorerView()
             case .workouts: WorkoutsView()
@@ -112,7 +123,14 @@ extension View {
             case .stress: StressView()
             case .sleep: SleepView()
             case .sleepAdd: SleepView(opensAdd: true)
-            case .health: HealthView()
+            case .health:
+                // The Health Monitor left the iPhone (navigation round 2026-12-17): its vitals are the Health tab's
+                // "Your vitals", its sync the strap page, its fitness age AgeLess. A stale route lands on the vitals.
+                #if os(iOS)
+                ForgeVitalBandsPage()
+                #else
+                HealthView()
+                #endif
             case .hydration: HydrationView()
             case .coupled: CoupledView()
             case .weight: WeightDetailView()

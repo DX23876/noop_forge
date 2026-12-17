@@ -159,8 +159,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
          listOf("food", "nutrition", "meal", "diary", "calories", "protein", "barcode", "essen", "ernahrung")),
     Energy(MoreCategory.HealthBody, R.string.forge_energy_title, Icons.Rounded.LocalFireDepartment,
            listOf("calories", "tdee", "maintenance", "deficit", "intake", "bmr", "planning", "kcal", "diet", "surplus")),
+    // The Health Monitor's old entry (navigation round 2026-12-17): it now opens the Health tab, where the vitals live.
     Health(MoreCategory.HealthBody, R.string.nav_health, Icons.Rounded.Favorite,
-           listOf("biometrics", "fitness age", "vitality", "skin temperature")),
+           listOf("biometrics", "vitality", "skin temperature", "vitals"), searchOnly = true),
     AgeLess(MoreCategory.HealthBody, R.string.forge_ageless_title, Icons.Rounded.HourglassBottom,
             listOf("healthspan", "biological age", "age", "levers")),
     RhythmAge(MoreCategory.HealthBody, R.string.forge_rhythm_title, Icons.Rounded.WbTwilight,
@@ -200,7 +201,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
 internal val MORE_GROUPS: Map<MoreCategory, List<MoreDest>> = mapOf(
     MoreCategory.Analysis to listOf(MoreDest.Momentum, MoreDest.Insights, MoreDest.Scoring, MoreDest.Goals,
                                     MoreDest.Journal, MoreDest.Explore, MoreDest.Compare, MoreDest.Fused),
-    MoreCategory.HealthBody to listOf(MoreDest.Training, MoreDest.Body, MoreDest.Food, MoreDest.Energy, MoreDest.Health,
+    MoreCategory.HealthBody to listOf(MoreDest.Training, MoreDest.Body, MoreDest.Food, MoreDest.Energy,
                                       MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Biomarkers, MoreDest.Stress,
                                       MoreDest.BeatRhythm, MoreDest.Ecg),
     MoreCategory.Tools to listOf(MoreDest.Live, MoreDest.Breathe),
@@ -486,6 +487,13 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         JournalDestination(viewModel, onBack, onOpenInsights = { onOpen(MoreDest.Insights) })
         return
     }
+    // The Health Monitor is gone (navigation round 2026-12-17): its vitals are the Health tab's, its live heart rate
+    // Live readings, its sync the strap page and its fitness age AgeLess. A route that still names it lands on the tab.
+    if (dest == MoreDest.Health) {
+        val select = LocalForgeTabSelect.current
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Health) }
+        return
+    }
     when (dest) {
         // iOS pushes the Training hub onto More's stack; Android shows its Training tab there with a way back.
         MoreDest.Training -> {
@@ -566,8 +574,6 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Explore -> TrendsExploreScreen(viewModel)
             MoreDest.Compare -> CompareScreen(viewModel)
             MoreDest.Fused -> FusedRecordRoute(viewModel)
-            MoreDest.Health -> HealthScreen(viewModel, onOpenLabBook = { onOpen(MoreDest.Biomarkers) },
-                                            onOpenFusedRecord = { onOpen(MoreDest.Fused) })
             MoreDest.Biomarkers -> LabBookScreen(viewModel)
             MoreDest.Stress -> {
                 // The new design, with "Ask coach" handing the coach this page's read and opening the chat.
@@ -583,7 +589,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Breathe -> BreatheScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
-            MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
+            MoreDest.Health, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad -> Unit
         }
     }
@@ -670,16 +676,19 @@ private fun JournalDestination(
     onOpenInsights: () -> Unit,
 ) {
     val title = stringResource(MoreDest.Journal.titleRes)
-    var whatWorks by remember { mutableStateOf(false) }
-    BackHandler(enabled = whatWorks) { whatWorks = false }
-    if (whatWorks) {
-        Hosted(null, onBack = { whatWorks = false }) {
-            com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = onOpenInsights)
+    // One journal page (navigation round 2026-12-17, as iOS): the day card and the reminder here, What works one tap
+    // away, and the old journal page's experiments, effects, activity costs and caffeine behind its own row, without
+    // a second day card.
+    var experiments by remember { mutableStateOf(false) }
+    BackHandler(enabled = experiments) { experiments = false }
+    if (experiments) {
+        Hosted(null, onBack = { experiments = false }) {
+            com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = onOpenInsights, journalHidden = true)
         }
     } else {
         Hosted(title, onBack) {
-            ForgeJournalPage(viewModel, title, onBack, onWhatWorks = { whatWorks = true },
-                             showNotifications = showNotifications)
+            ForgeJournalPage(viewModel, title, onBack, onWhatWorks = onOpenInsights,
+                             onExperiments = { experiments = true }, showNotifications = showNotifications)
         }
     }
 }

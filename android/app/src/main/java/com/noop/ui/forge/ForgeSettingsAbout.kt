@@ -64,6 +64,7 @@ import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.TouchApp
@@ -261,6 +262,20 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             strengthEffort = it
             viewModel.setEffortStrengthBonus(it)
         }
+    }
+    // Lab "Experimental devices" (decision 13, 2026-12-17), as on iOS: the add-device assistant offers the experimental
+    // brands only while this is on.
+    var experimentalDevices by remember { mutableStateOf(com.noop.ui.NoopPrefs.labExperimentalDevices(context)) }
+    SettingsCard(title = null, blurb = stringResource(R.string.f_lab_experimental_devices_detail)) {
+        ToggleRow(stringResource(R.string.f_lab_experimental_devices), null, experimentalDevices) {
+            experimentalDevices = it
+            com.noop.ui.NoopPrefs.setLabExperimentalDevices(context, it)
+        }
+    }
+    // Self-hosted push, from Data and backup (decision 13): a default-off export to a server the wearer owns.
+    SettingsCard(title = null, blurb = null) {
+        TileLinkRow(Icons.Rounded.Upload, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.nav_self_hosted_push),
+                    stringResource(R.string.push_settings_row_detail)) { onOpen(ForgeSettingsSub.SelfHostedPush) }
     }
     // Lab "Blood oxygen on a WHOOP 4.0" (#2945), as on iOS: the 4.0's candidate, marked unconfirmed, never exported.
     var whoop4Spo2 by remember { mutableStateOf(com.noop.ui.NoopPrefs.whoop4Spo2Candidate(context)) }

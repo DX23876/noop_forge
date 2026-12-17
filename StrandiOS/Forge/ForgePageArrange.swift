@@ -72,7 +72,7 @@ struct ForgePageSection {
         case (.health, "vitals"): return .init(title: String(localized: "Vitals"), symbol: "heart.text.square")
         case (.health, "cycle"): return .init(title: String(localized: "Cycle"), symbol: "drop")
         case (.health, "longTerm"): return .init(title: String(localized: "Long term"), symbol: "chart.line.uptrend.xyaxis")
-        case (.health, "areas"): return .init(title: String(localized: "Areas"), symbol: "square.grid.2x2")
+        case (.health, "areas"): return .init(title: String(localized: "All in Health"), symbol: "list.bullet")
         default: return .init(title: id, symbol: "rectangle")
         }
     }
