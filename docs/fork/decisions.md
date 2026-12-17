@@ -3514,3 +3514,35 @@ AI-40 as a new rebuild step, no second bump.
 | Decision | Why |
 |---|---|
 | A cycle's shift day is the first night after the period on which that night and the next two each carry a fused luteal index above the highest of the six nights before it, at least four of those six present (`CycleShiftRule` in StrandAnalytics, the one resolver for the cycle page, the phase, the luteal comparison, the fertile-days history, the training pattern and the illness offset; Android reads it through the shared core). A night without a reading inside the three is skipped (at most two within five nights). The cycle length comes only from logged period starts (`CyclePhaseEngine.loggedCycleLength`); without a logged start the engine names no cycle day and no next-period window. A logged cycle with no rise yet is read as before the rise, never as the engine's luteal guess. The engine's elevation edges stay as chart markers only. Analysis migration: yes, riding on the unreleased AI-40; nothing is stored, every reader computes it on read | With a known cycle injected into a real wearer's nightly noise, the old rule (the first single night half a spread above the median, after the period) put the shift more than two days early in 53 to 73 % of cycles and found a rise in 68 of 69 runs without one; three over six was early in 4 to 7 % and found a false rise in 17 of 69, at the price of "no rise yet" more often, the better failure for a screen that promises nothing. The onset-gap cycle length was found in none of the runs (`docs/fork/research/oura-algorithms-comparison.md`, last section). Owner approved building it |
+
+## 2026-12-17 — Heart rate does not move a night's edges; detection is now scored against the lab
+
+A WHOOP 4.0 tester (Discord, 2026-12-17) reported that wake-ups are missed, the morning wake time trails by 10
+to 15 minutes and time in bed reading counts as sleep. Detection sets a night's start and end from wrist
+stillness alone and confirms the whole run by heart rate, so lying still awake reads as sleep. A synthetic
+night reproduced it: 20 minutes awake and still after waking (68 bpm against 52 asleep) added 16 minutes of
+sleep; phone-like wrist movement and day sleep after a night shift were detected correctly.
+
+`Tools/SleepPSG --section edges` now replays `SleepStager.detectSleep` itself over the lab nights and scores
+onset, final awakening, wake share and sleep time against the hypnogram. Today's detector (V3, one gravity
+vector a second): the night starts a median 9 minutes before the lab's sleep onset on both sets with heart
+rate, the final awakening is right to the minute, sleep is over-counted by 22 minutes (sleep-accel, 31) and
+8 minutes (Wearanize+, 88).
+
+The candidate (`HeartRateEdgeTrim`, now in the tool only): a minute is awake-like above the night's median
+heart rate plus 10 % (at least 5 bpm); the night starts at the first 5 sleep-like minutes and ends after the
+last, moving an edge 5 to 60 minutes. On Wearanize+, which played no part in choosing it, the onset median
+moves from −9.2 to −0.8 minutes and the mean sleep over-count from +8.2 to −4.3, but per night nothing gets
+better: the mean absolute wake error 5.3 → 5.2 points, the absolute sleep-time error 25.1 → 25.2 minutes,
+and nights over-calling wake by more than 5 points rise from 8 to 19. In the lab, lying still awake often
+runs at the heart rate of early light sleep or of morning REM (sleep-accel 8530312: 41 minutes of REM before
+the final awakening cut; 1449548: awake after the final awakening at a lower rate than the REM before it).
+Trimming only the onset or only the end, looked at afterwards, does not change that picture.
+
+Decided: no default and no Lab entry. The rule removes the average bias but not the error of a night, and
+loosening the guard would buy a better mean, not a better night. Asked by the owner whether the benefit
+outweighs the guard: on these numbers it does not. The evidence that does separate "still and awake" is
+the phone: since 13.1.0 phone use counts as awake and ends a night the wearer lies in with the phone
+(`e51af4248`). Not measurable in a sleep lab; the tester's next log is the check.
+
+Analysis migration required: no (tool and documentation only; the app is unchanged)

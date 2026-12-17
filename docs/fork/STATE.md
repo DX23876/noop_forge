@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-17 night (night shift: tester fixes and code health, local only)
+Last updated: 2026-12-17 evening (sleep edges against the lab, local only)
 
 ## Release
 
@@ -15,6 +15,11 @@ Last updated: 2026-12-17 night (night shift: tester fixes and code health, local
   package tests) and Android CI, Core Linux, Source Hygiene, i18n Coverage and Tools Python on `e0d532394`.
   Not checked on a device: the 13.1.1 build itself.
 - Next analysis change needs AI-41 (AI-40 has shipped).
+
+Sleep edges (2026-12-17 evening, local only, tool and docs): `Tools/SleepPSG --section edges` scores sleep
+detection against the lab. A heart-rate trim of the night's edges was measured on sleep-accel and Wearanize+
+and rejected (decisions.md, 2026-12-17); the app is unchanged. Open: the WHOOP 4.0 tester's next log, and
+whether phone use should also move a night's start (today it marks pre-sleep phone time awake only).
 
 ## Working branch
 
