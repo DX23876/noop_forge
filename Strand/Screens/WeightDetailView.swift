@@ -63,6 +63,10 @@ struct WeightDetailView: View {
     @State private var historyRange: HistoryRange = .quarter
     @State private var reportPeriod: WeightTracker.Period = .month
     @State private var showArchive = false
+    /// The shared undo bar (decision 7, 2026-12-17): a deleted weigh-in leaves the logbook at once and is deleted when
+    /// the bar goes.
+    @StateObject private var undo = ForgeUndoQueue()
+    @State private var hiddenWeighIns: Set<String> = []
 
     enum WeightSection: Hashable { case overview, history, reports }
     enum HistoryRange: Int, CaseIterable, Identifiable {
@@ -88,12 +92,13 @@ struct WeightDetailView: View {
                 .toolbar { ToolbarItem(placement: .primaryAction) { settingsButton } }
             }
         }
+        .forgeUndoBar(undo)
         .task { await model.reload(repo: repo) }
         .onReceive(goalStore.$goals.dropFirst()) { _ in Task { await model.reload(repo: repo) } }
         .sheet(item: $editing) { draft in
             WeightLogSheet(draft: draft, unitSystem: units,
                            onSave: { kg, at, note, mark in await save(draft: draft, kg: kg, at: at, note: note, waterMark: mark) },
-                           onDelete: draft.isExisting ? { await delete(id: draft.id) } : nil)
+                           onDelete: draft.isExisting ? { deleteWithUndo(draft) } : nil)
         }
         .sheet(item: $editingEvent) { draft in
             WeightEventSheet(draft: draft,
@@ -532,7 +537,7 @@ struct WeightDetailView: View {
                     }
                     .font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
                     .padding(.horizontal, 16).padding(.vertical, 10)
-                    ForEach(s.log.prefix(400)) { row in
+                    ForEach(s.log.prefix(400).filter { $0.reading.id.map { !hiddenWeighIns.contains($0) } ?? true }) { row in
                         Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
                         logRow(row, goal: s.goal)
                     }
@@ -742,10 +747,27 @@ struct WeightDetailView: View {
         await model.reload(repo: repo)
     }
 
-    private func delete(id: String) async {
-        _ = await repo.deleteWeight(id: id)
+    /// Answers whether the weigh-in was deleted, for the undo bar.
+    private func delete(id: String) async -> Bool {
+        let deleted = await repo.deleteWeight(id: id)
         await repo.reconcileProfileWeight(profile)
         await model.reload(repo: repo)
+        return deleted
+    }
+
+    /// The weigh-in leaves the logbook at once and is deleted when the undo bar goes (decision 7, 2026-12-17).
+    private func deleteWithUndo(_ draft: WeightLogDraft) {
+        let id = draft.id
+        hiddenWeighIns.insert(id)
+        let day = draft.at.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
+        undo.offer(String(localized: "Deleted: \(day), \(mass(draft.kg))"),
+                   failure: String(localized: "Not deleted. Your weigh-in is still there."),
+                   undo: { hiddenWeighIns.remove(id) },
+                   commit: {
+                       let deleted = await delete(id: id)
+                       hiddenWeighIns.remove(id)
+                       return deleted
+                   })
     }
 
     private func saveEvent(_ draft: WeightEventDraft) async {
