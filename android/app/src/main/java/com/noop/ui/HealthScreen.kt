@@ -2750,8 +2750,9 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         title = uiString(R.string.l10n_health_screen_fitness_age_12383b4a),
         unit = "yrs",
         color = Palette.chargeColor,
-        readings = vm.repo.metricSeriesComputedUnion(vm.activeStrapId, "fitness_age", "0000-01-01", "9999-12-31")
-            .map { VitalReading(it.day, it.value, it.deviceId) },
+        // The Today tile's own read (`CoreTile.history`), so the page states the tile's figure.
+        readings = com.noop.core.CoreTile.history("fitness_age", from = "0000-01-01")
+            .let { h -> h.days.zip(h.values) { day, value -> VitalReading(day, value, vm.activeStrapId) } },
         format = { it.roundToInt().toString() },
     )
     "vitality" -> VitalDetailModel(
@@ -2759,8 +2760,9 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         title = uiString(R.string.l10n_health_screen_vitality_be320b06),
         unit = "",
         color = Palette.metricPurple,
-        readings = vm.repo.metricSeriesComputedUnion(vm.activeStrapId, "vitality", "0000-01-01", "9999-12-31")
-            .map { VitalReading(it.day, it.value, it.deviceId) },
+        // The Today tile's own read (`CoreTile.history`), so the page states the tile's figure.
+        readings = com.noop.core.CoreTile.history("vitality", from = "0000-01-01")
+            .let { h -> h.days.zip(h.values) { day, value -> VitalReading(day, value, vm.activeStrapId) } },
         format = { it.roundToInt().toString() },
     )
     // #1391: the VO₂max card (opt-in, #1393) taps through here. Like its sibling computed metrics
