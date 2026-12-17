@@ -68,45 +68,6 @@ class LocalDayBucketingTest {
         assertEquals("2021-06-16", AnalyticsEngine.dayString(tsUtc, offset))
     }
 
-    // --- IntelligenceEngine.midnightLocal(ts, offsetSec) --------------------
-
-    @Test
-    fun midnightLocal_floorsToLocalMidnightWestOfUTC() {
-        // UTC-4: local 21:00 on 2021-06-15 == 01:00 UTC 2021-06-16 == 1623805200. Local midnight is
-        // 2021-06-15 00:00 local == 04:00 UTC == 1623729600.
-        val offset = -4 * 3600L
-        val tsUtc = 1_623_805_200L
-        assertEquals(1_623_729_600L, IntelligenceEngine.midnightLocal(tsUtc, offset))
-        // The floored value + offset, in UTC, is itself a midnight (key boundary holds).
-        assertEquals("2021-06-15", AnalyticsEngine.dayString(IntelligenceEngine.midnightLocal(tsUtc, offset), offset))
-    }
-
-    @Test
-    fun midnightLocal_offsetZeroEqualsMidnightUtc() {
-        // floorMod-based local floor with offset 0 must equal the legacy UTC midnight floor for any sign.
-        val samples = listOf(1_609_459_200L, 1_609_459_200L + 45_000L, 0L, 86_399L, -1L, -86_401L)
-        for (ts in samples) {
-            assertEquals(
-                "midnightLocal(offset=0) must equal midnightUtc for ts=$ts",
-                IntelligenceEngine.midnightUtc(ts),
-                IntelligenceEngine.midnightLocal(ts, 0L),
-            )
-        }
-    }
-
-    @Test
-    fun midnightLocal_negativeOffsetSignCorrect() {
-        // The floored local midnight must be <= ts and exactly a local-day boundary (ts+offset
-        // divisible by 86400). Guards floorMod sign for negative offsets/timestamps.
-        val offset = -5 * 3600L // UTC-5
-        for (ts in listOf(1_623_805_200L, 1_600_000_000L, 100L)) {
-            val mid = IntelligenceEngine.midnightLocal(ts, offset)
-            assertEquals("must land on a local-day boundary", 0L, Math.floorMod(mid + offset, 86_400L))
-            assert(mid <= ts) { "midnight floor must not exceed ts" }
-            assert(ts - mid < 86_400L) { "floor must be within the same local day" }
-        }
-    }
-
     // --- analyzeDay attributes samples by LOCAL day -------------------------
 
     @Test

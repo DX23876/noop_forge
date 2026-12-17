@@ -1804,7 +1804,7 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Collapse", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Copied!", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Donate", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Experimental sleep staging (V2)", "reason": "spelled in kt source (android/app/src/main/java/com/noop/analytics/IntelligenceEngine.kt)"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Experimental sleep staging (V2)", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ble/PuffinExperiment.kt)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Generate now", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/CoachBriefScheduler.kt)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Generating…", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Goal ", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},

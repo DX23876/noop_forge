@@ -81,11 +81,10 @@ class NoopApplication : Application() {
         // The core's daily pass paces and spaces itself while no NOOP screen is in front, as on iOS.
         com.noop.core.CoreForeground.install(this)
         // Android without Room (docs/fork/android/CORE-ONLY-PLAN.md): the data access runs in the core's store,
-        // and the core scores every day; the Kotlin engine stands down whenever the core is in this build.
+        // and the core scores every day. There is no Kotlin scoring: a build without the core shows no scores.
         com.noop.core.CoreDb.init(this)
         // Quiet Hours can open the sleep store on its worker. Swift must load on the main thread first.
         com.noop.notif.QuietHoursDnd.restore(this)
-        com.noop.analytics.IntelligenceEngine.coreOwnsScores = { com.noop.core.SwiftCore.available }
         com.noop.core.CoreMath.enabled = { com.noop.core.SwiftCore.available }
         // The Body page's and the journal's reminders re-arm at their clock time, as iOS refreshes them on launch.
         // Off the main thread and after the core started: the weigh-in reminder asks the core (`weight.nextReminder`),

@@ -100,49 +100,4 @@ class OwnerSourceSkinTempScaleTest {
         assertEquals(DeviceFamily.WHOOP5, DeviceFamily.forRegistryModel("WHOOP"))
         assertEquals(DeviceFamily.WHOOP5, DeviceFamily.forRegistryModel(null))
     }
-
-    /**
-     * And the pass now says so out loud. The absence of any such line is why a WHOOP 4.0 could be scored on
-     * the 5/MG scale across many passes without it being visible in an exported log — the two kinds of pass
-     * were indistinguishable.
-     */
-    @Test
-    fun anAbsentOwnerSourceNamesItselfAndTheFallbacksItIsUsing() {
-        assertEquals(
-            "analyzeRecent ownerSource=absent owner->my-whoop skinTempScale->whoop5",
-            IntelligenceEngine.ownerSourceAbsentLine("my-whoop"),
-        )
-    }
-
-    /**
-     * The shared grammar with the Swift twin (`AnalyticsEngine.registryUnavailableLine`), pinned as a SHAPE
-     * rather than as one identical string.
-     *
-     * The two platforms reach this state by genuinely different routes — Kotlin by a caller omitting the
-     * optional owner source, Swift by its registry read failing — so the cause tokens differ on purpose.
-     * What must match is everything a reader needs to act on: the same prefix, and the same two fallbacks
-     * named the same way, so an Android log and an iOS log stay comparable.
-     *
-     * If someone later "fixes the parity" by making the strings identical, the cause is lost and the line
-     * stops answering the question it exists for. That is what this guards.
-     */
-    @Test
-    fun itNamesBothFallbacksTheReaderNeeds() {
-        val line = IntelligenceEngine.ownerSourceAbsentLine("my-whoop")
-        assertTrue(line, line.startsWith("analyzeRecent "))
-        assertTrue("must say which owner it fell back to: $line", line.contains("owner->my-whoop"))
-        assertTrue("must say which scale it used: $line", line.contains("skinTempScale->whoop5"))
-        // The cause token is what SEPARATES the twins — Kotlin can only get here via an omitted parameter.
-        assertTrue(line, line.contains("ownerSource=absent"))
-        assertFalse("that is the Swift route, not this one: $line", line.contains("registry=unavailable"))
-    }
-
-    /** The id is not assumed to be the seeded default — a renamed or second strap must read back honestly. */
-    @Test
-    fun theOwnerIsWhicheverIdThePassFellBackTo() {
-        assertEquals(
-            "analyzeRecent ownerSource=absent owner->my-whoop-2 skinTempScale->whoop5",
-            IntelligenceEngine.ownerSourceAbsentLine("my-whoop-2"),
-        )
-    }
 }
