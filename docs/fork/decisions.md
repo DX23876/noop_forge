@@ -3516,3 +3516,23 @@ AI-40 as a new rebuild step, no second bump.
 | Decision | Why |
 |---|---|
 | A cycle's shift day is the first night after the period on which that night and the next two each carry a fused luteal index above the highest of the six nights before it, at least four of those six present (`CycleShiftRule` in StrandAnalytics, the one resolver for the cycle page, the phase, the luteal comparison, the fertile-days history, the training pattern and the illness offset; Android reads it through the shared core). A night without a reading inside the three is skipped (at most two within five nights). The cycle length comes only from logged period starts (`CyclePhaseEngine.loggedCycleLength`); without a logged start the engine names no cycle day and no next-period window. A logged cycle with no rise yet is read as before the rise, never as the engine's luteal guess. The engine's elevation edges stay as chart markers only. Analysis migration: yes, riding on the unreleased AI-40; nothing is stored, every reader computes it on read | With a known cycle injected into a real wearer's nightly noise, the old rule (the first single night half a spread above the median, after the period) put the shift more than two days early in 53 to 73 % of cycles and found a rise in 68 of 69 runs without one; three over six was early in 4 to 7 % and found a false rise in 17 of 69, at the price of "no rise yet" more often, the better failure for a screen that promises nothing. The onset-gap cycle length was found in none of the runs (`docs/fork/research/oura-algorithms-comparison.md`, last section). Owner approved building it |
+
+## 2026-12-17 — Forge as one counterpart ("lebendig")
+
+Concept page: claude.ai artifact "Forge als Gegenüber" (owner's account); working notes and plan in
+`docs/fork/lebendig/`. The owner said "Go mit deinen Empfehlungen" for all seven open questions and asked for
+everything on one branch (`feature/lebendig`), agents allowed.
+
+| Decision | Why |
+|---|---|
+| A conversation ledger in the core (`StrandCore`, a WhoopStore table) comes before any new kind of message. Every channel that speaks on its own (Momentum, timeline notices, inbox, coach notes and messages, letters, the lively moments, the notifiers) asks it before speaking: one admission path, one day budget across channels, one "seen", fatigue per topic (three dismissals in a row pause a topic for a week) | Today seven channels can speak on one morning, one Momentum message can stand in five places, five day budgets and four ways of dismissing know nothing of each other |
+| One voice per moment. In the morning: with the coach on, the morning letter; without it, the morning talk; never both. The sleep question is asked once a morning | The journal morning sheet and the morning talk both asked about the night and wrote the same scale |
+| The journal morning sheet no longer opens over the rings. Yesterday's journal becomes a card under the advice; the sheet stays as a setting for those who want it | A half-awake wearer saw a sheet before the scores |
+| Hidden patterns, suggestions and experiments open to every wearer, gated on a count on the owner's real data first (how many would be confirmed in a year, how many are trivial) | The strongest personal statistics were behind an owner-only switch |
+| Buttons on cards act at once with a five-second undo; they ask only on a conflict or when more than today changes | Open since the Momentum round of 2026-12-09 |
+| Food badges stay, with their own switch beside the goal motivation switch | The only game mechanic in the app; the wearer decides |
+| The ledger is in the backup, without coach texts | "Learns me" should survive a phone change |
+| Every question has a reader and a visible consequence; everything the app learns from answers is shown on one page ("What Forge learned about you") with "not true" and "forget" | The workout feel answer was stored and never read; plan adaptations were only told to the model |
+| Proactive statements only from the confirmed or clear stage of the newer engines, on a trusted baseline, worded as "went together with" | Scientific integrity; the older engines' normal approximations flatter small samples |
+
+**Analysis migration required: no** — presentation, new logs and a ledger; no derived value changes meaning.
