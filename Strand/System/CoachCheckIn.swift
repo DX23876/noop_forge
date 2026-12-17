@@ -215,8 +215,9 @@ enum CoachCheckIn {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Your coach has today's brief")
         content.body = String(localized: "Open NOOP for your readiness and today's plan.")
-        content.sound = .default
         content.categoryIdentifier = Action.category
+        // The snoozed one is the same saying of the day, already counted when the first arrived.
+        VoiceGate.dress(content, .coachCheckIn, id: "\(NotificationVoice.coachCheckIn.rawValue).\(Repository.localDayKey(Date()))")
 
         let trigger = UNTimeIntervalNotificationTrigger(
             timeInterval: TimeInterval(Action.snoozeMinutes * 60), repeats: false)
@@ -224,12 +225,26 @@ enum CoachCheckIn {
             UNNotificationRequest(identifier: "\(requestId)-snoozed", content: content, trigger: trigger))
     }
 
+    /// Plans the reminder again under the wearer's current choices (`VoiceGate.replanAll`): the dial, a pause, its
+    /// switch, and the morning voices before it.
+    static func replan() { if isEnabled { schedule() } }
+
+    /// The next time the daily reminder fires.
+    static func nextFire(after now: Date = Date()) -> Date {
+        let minute = effectiveMinutes
+        let cal = Calendar.current
+        let today = cal.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: now) ?? now
+        return today > now ? today : (cal.date(byAdding: .day, value: 1, to: today) ?? today)
+    }
+
     private static func schedule() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [requestId])
-        // While the morning letter is on it is the coach's morning voice outside the app; a second morning push
-        // promising a brief that the letter replaced would say the same morning twice (plan "lebendig").
-        guard !lettersHoldTheMorning else { return }
+        // One voice says the morning (decision 3, `NotificationVoice.morningOrder`): while the morning letter or the
+        // brief is on, a push promising a brief would say the same morning twice. And the dial, a pause and the
+        // check-in's own switch hold it; `VoiceGate.refresh` plans it again once they let it through.
+        guard !lettersHoldTheMorning, VoiceGate.morningOwner(over: .coachCheckIn) == nil,
+              VoiceGate.mayPlan(.coachCheckIn, at: nextFire()) else { return }
 
         let content = UNMutableNotificationContent()
         // Deliberately GENERIC, and it has to be. This is a REPEATING calendar trigger: its content is
@@ -240,8 +255,9 @@ enum CoachCheckIn {
         // data is current.
         content.title = String(localized: "Your coach has today's brief")
         content.body = String(localized: "Open NOOP for your readiness and today's plan.")
-        content.sound = .default
         content.categoryIdentifier = Action.category
+        // Counted in the ledger on the day it arrives, so the morning advice after it stays silent.
+        VoiceGate.dress(content, .coachCheckIn, planned: true)
 
         let minute = effectiveMinutes
         var comps = DateComponents()

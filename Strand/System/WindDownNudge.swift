@@ -269,6 +269,9 @@ enum WindDownNudge {
         center.removePendingNotificationRequests(withIdentifiers: [requestId] + perDayRequestIds)
         // With the coach on, its evening letter comes at this time instead (2026-12-12): no second reminder.
         if lettersReplaceNudge { return }
+        // The dial, a running pause and the reminder's own switch hold it (decision 3); `VoiceGate.refresh` plans it
+        // again once they let it through.
+        guard VoiceGate.mayPlan(.windDown, at: Date()) else { return }
 
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Time to wind down")
@@ -276,7 +279,7 @@ enum WindDownNudge {
         // With a sleep goal, the nightly reminder says the night counts toward it (no second reminder).
         content.body = GoalReminderLines.hasSleepGoal
             ? "\(calm) \(String(localized: "Tonight counts toward your sleep goal."))" : calm
-        content.sound = .default
+        VoiceGate.dress(content, .windDown, planned: true)
 
         // PR#554 — with per-day overrides set, fan out to seven weekday-pinned triggers each at that day's
         // own nudge time; with none, keep the single daily trigger (identical to the pre-#554 behaviour).

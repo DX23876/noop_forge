@@ -64,9 +64,9 @@ enum StrainTargetNotifier {
                                               target: target21.map(Double.init),
                                               lastNotifiedDay: d.string(forKey: lastDayKey),
                                               today: day) else { return }
-        // The day's one training budget and the night decide (`TrainingNotificationPolicy`). A nudge the budget or
-        // the mode ruled out is not asked again today; one the wind-down, the night or the quiet hours held back is
-        // asked again on the next pass, when that rest time is over (`Decision.settles`).
+        // The night and the mode decide when (`TrainingNotificationPolicy`). A nudge the mode ruled out is not asked
+        // again today; one the wind-down, the night or the quiet hours held back is asked again on the next pass, when
+        // that rest time is over (`Decision.settles`).
         let id = "strain-target-\(day)"
         let gate = TrainingNotificationGate.decide(.strainTarget, id: id)
         guard gate.sends else {
@@ -75,19 +75,27 @@ enum StrainTargetNotifier {
         }
         // Non-nil: shouldNotify above required a non-nil target before returning true.
         let copy = StrainTargetPolicy.copy(target: target21!)
-        let center = UNUserNotificationCenter.current()
-        // Authorization is requested once via requestAuthorization() when the toggle is enabled; here we
-        // only check status (no second system prompt) — the BatteryNotifier idiom.
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            content.title = copy.title
-            content.body = copy.body
-            content.sound = .default
-            content.userInfo = [TrainingNotificationGate.userInfoKey: id]
-            center.add(UNNotificationRequest(identifier: "strain-target", content: content, trigger: nil))
-            UserDefaults.standard.set(day, forKey: lastDayKey)
-            TrainingNotificationGate.recordSent(.strainTarget, id: id)
+        Task { @MainActor in
+            // The dial and the day's one budget across every voice decide (decision 3): a target reached on a day the
+            // wearer asked for quiet is not said, and not asked again that day.
+            guard await VoiceGate.ask(.strainTarget, id: id) else {
+                UserDefaults.standard.set(day, forKey: lastDayKey)
+                return
+            }
+            let center = UNUserNotificationCenter.current()
+            // Authorization is requested once via requestAuthorization() when the toggle is enabled; here we
+            // only check status (no second system prompt) — the BatteryNotifier idiom.
+            center.getNotificationSettings { settings in
+                guard settings.authorizationStatus == .authorized else { return }
+                let content = UNMutableNotificationContent()
+                content.title = copy.title
+                content.body = copy.body
+                content.userInfo = [TrainingNotificationGate.userInfoKey: id]
+                VoiceGate.dress(content, .strainTarget)
+                center.add(UNNotificationRequest(identifier: "strain-target", content: content, trigger: nil))
+                UserDefaults.standard.set(day, forKey: lastDayKey)
+                TrainingNotificationGate.recordSent(.strainTarget, id: id)
+            }
         }
     }
 }

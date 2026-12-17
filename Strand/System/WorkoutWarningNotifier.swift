@@ -5,6 +5,8 @@ import UIKit
 #endif
 
 /// Opt-in visual warnings while minimized. No second notification sound competes with speech/strap cues.
+/// No voice of the conversation ledger: a warning during a workout the wearer is recording and asked to be warned in
+/// is never held by the dial (`NotificationExemption.liveWorkout`).
 @MainActor
 enum WorkoutWarningNotifier {
     static func requestAuthorization() async throws -> Bool {

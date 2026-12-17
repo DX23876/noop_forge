@@ -48,6 +48,17 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
             completionHandler(options)
             return
         }
+        // A voice keeps its stage's loudness with NOOP open too (decision 3): information goes to the list only, a
+        // voice without a sound shows its banner silently.
+        let content = notification.request.content
+        if content.userInfo[VoiceGate.voiceKey] != nil {
+            if content.interruptionLevel == .passive {
+                completionHandler([.list])
+            } else {
+                completionHandler(content.sound == nil ? [.banner, .list] : [.banner, .sound, .list])
+            }
+            return
+        }
         completionHandler([.banner, .sound, .list])
     }
 

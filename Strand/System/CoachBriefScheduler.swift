@@ -323,17 +323,24 @@ enum CoachBriefScheduler {
     }
 
     private static func postNotification(title: String, body: String, isRetry: Bool = false) {
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        content.sound = .default
-        content.categoryIdentifier = notificationCategoryId
-        // Immediate delivery (trigger nil) — this fires the moment generation completes, it is not a
-        // pre-scheduled fixed-content trigger like `WindDownNudge`'s. One id per day, so a retry
-        // replaces rather than stacks the earlier attempt's notification.
-        let request = UNNotificationRequest(identifier: requestIdPrefix + dayKey(Date()),
-                                            content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
+        let day = dayKey(Date())
+        Task { @MainActor in
+            // One voice says the morning, and the dial governs it (decision 3): the morning letter holds the morning
+            // over the brief, and a morning another voice already spoke in keeps it. A retry is the same saying of
+            // the day, so the ledger lets it replace the first.
+            guard VoiceGate.morningOwner(over: .coachBrief) == nil,
+                  await VoiceGate.ask(.coachBrief, id: "\(NotificationVoice.coachBrief.rawValue).\(day)") else { return }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.categoryIdentifier = notificationCategoryId
+            VoiceGate.dress(content, .coachBrief)
+            // Immediate delivery (trigger nil) — this fires the moment generation completes, it is not a
+            // pre-scheduled fixed-content trigger like `WindDownNudge`'s. One id per day, so a retry
+            // replaces rather than stacks the earlier attempt's notification.
+            let request = UNNotificationRequest(identifier: requestIdPrefix + day, content: content, trigger: nil)
+            try? await UNUserNotificationCenter.current().add(request)
+        }
     }
 
     /// yyyy-MM-dd local-day key for the once-per-day dedup. POSIX locale so the key is stable everywhere.

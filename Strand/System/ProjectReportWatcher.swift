@@ -105,12 +105,15 @@ enum ProjectReportWatcher {
             || settings.authorizationStatus == .provisional else { return }
 
         for change in changes {
+            // One voice among the others (decision 3): the dial, a pause and its own switch decide.
+            let entry = "report.\(change.code).\(change.answered ? "answer" : "\(change.status)")"
+            guard await VoiceGate.ask(.reportAnswers, id: entry) else { continue }
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Your report")
             content.body = change.answered
                 ? String(localized: "The developer answered you.")
                 : ProjectReportWatcher.statusLine(change.status)
-            content.sound = nil
+            VoiceGate.dress(content, .reportAnswers)
             let request = UNNotificationRequest(identifier: "project.report.\(change.code)",
                                                 content: content, trigger: nil)
             try? await centre.add(request)

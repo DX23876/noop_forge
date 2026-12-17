@@ -15,14 +15,17 @@ enum SyncReminder {
 
     static func rearm(enabled: Bool, lastSyncedAt: TimeInterval?, log: (String) -> Void) {
         let center = UNUserNotificationCenter.current()
-        guard let fire = SyncReminderPolicy.fireDate(enabled: enabled, lastSyncedAt: lastSyncedAt, now: Date()) else {
+        // The dial, a pause running then and the reminder's own switch hold it too (decision 3, `VoiceGate`).
+        guard let fire = SyncReminderPolicy.fireDate(enabled: enabled, lastSyncedAt: lastSyncedAt, now: Date()),
+              VoiceGate.mayPlan(.syncReminder, at: fire) else {
             center.removePendingNotificationRequests(withIdentifiers: [SyncReminderPolicy.identifier])
             return
         }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Strap not synced")
         content.body = String(localized: "NOOP hasn't synced your strap in the last 3 hours. Open NOOP to resume syncing.")
-        content.interruptionLevel = .passive
+        // Information: passive and without a sound, as before.
+        VoiceGate.dress(content, .syncReminder, id: "sync.\(Int(fire.timeIntervalSince1970))", planned: true)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, fire.timeIntervalSinceNow), repeats: false)
         center.add(UNNotificationRequest(identifier: SyncReminderPolicy.identifier, content: content, trigger: trigger))
         if !armLogged {

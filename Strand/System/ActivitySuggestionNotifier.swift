@@ -4,9 +4,10 @@ import StrandAnalytics
 import StrandCore
 
 /// The lock-screen side of activity detection (fork decision 2026-10-31): one local notification per
-/// suggestion, inside the day's one training budget and held through the wind-down and the night
-/// (`TrainingNotificationPolicy`, phase 3), paused for a week after `pauseAfterUnanswered` went unanswered. Its
-/// buttons answer exactly as the Today prompt does, through `ActivitySuggestionCenter`.
+/// suggestion, held through the wind-down and the night (`TrainingNotificationPolicy`, phase 3) and let through by
+/// the conversation ledger (decision 3, `VoiceGate`): the dial, the voice's switch, and its rest after three put away
+/// unanswered take the place of the day count and the week's pause this notifier kept by itself. Its buttons answer
+/// exactly as the Today prompt does, through `ActivitySuggestionCenter`.
 /// A Live Activity is not used: without a push server one can only be started with the app in front.
 enum ActivitySuggestionNotifier {
     static let categoryPrefix = "noop.activity."
@@ -15,19 +16,13 @@ enum ActivitySuggestionNotifier {
     static let notTrainingAction = "noop.activity.notTraining"
     static let idKey = "suggestionId"
 
-    /// The day's budget is the training one (`TrainingNotificationPolicy.dailyBudget`).
-    static let maxPerDay = TrainingNotificationPolicy.dailyBudget
-    /// Just under two full days of `maxPerDay`, so one day left unanswered does not silence a week.
-    static let pauseAfterUnanswered = 5
-    static let pauseDays = 7
-
     private struct State: Codable {
-        var day = ""
-        var sentToday = 0
         /// Suggestion ids already notified, with when.
         var notified: [String: Int] = [:]
-        var pausedUntil = 0
     }
+
+    /// The ledger id of a suggestion's notification.
+    static func entryId(_ id: String) -> String { "activity.\(id)" }
 
     private static let stateKey = "noop.activityDetection.notifyState"
 
@@ -51,8 +46,9 @@ enum ActivitySuggestionNotifier {
         for kind in ActivityDetectionScore.Kind.allCases {
             let save = UNNotificationAction(identifier: saveAction, title: saveTitle(kind), options: [])
             let actions = kind == .walk ? [save, notTraining] : [save, other, notTraining]
+            // Swiping it away reaches the app, so the ledger hears it was put away (`handle`).
             ours.insert(UNNotificationCategory(identifier: categoryPrefix + kind.rawValue, actions: actions,
-                                               intentIdentifiers: [], options: []))
+                                               intentIdentifiers: [], options: [.customDismissAction]))
         }
         let ids = Set(ours.map(\.identifier))
         let center = UNUserNotificationCenter.current()
@@ -71,22 +67,12 @@ enum ActivitySuggestionNotifier {
     static func update(with toAsk: [ActivitySuggestions.Suggestion], now: Int, calendar: Calendar = .current) {
         guard isOn, let next = toAsk.first else { return }
         var state = load()
-        let today = ActivitySuggestions.dayKey(now, calendar)
-        if state.day != today { state.day = today; state.sentToday = 0 }
         state.notified = state.notified.filter { $0.value > now - 30 * 86_400 }
-        guard now >= state.pausedUntil else { return }
-        let openIds = Set(toAsk.map(\.id))
         guard state.notified[next.id] == nil else {
             followUpIfDue(toAsk: toAsk, now: now, calendar: calendar)
             return
         }
-        // Notified and still open too often: stop asking for a week.
-        if state.notified.keys.filter(openIds.contains).count >= pauseAfterUnanswered {
-            state.pausedUntil = now + pauseDays * 86_400
-            save(state)
-            return
-        }
-        // The day's one training budget, the wind-down and the night decide (`TrainingNotificationPolicy`).
+        // The wind-down and the night decide when (`TrainingNotificationPolicy`), the ledger whether (below).
         let at = Date(timeIntervalSince1970: TimeInterval(now))
         let trigger: UNNotificationTrigger?
         let decision = TrainingNotificationGate.decide(.activitySuggestion, id: next.id, at: at)
@@ -99,12 +85,15 @@ enum ActivitySuggestionNotifier {
             return
         }
         state.notified[next.id] = now
-        state.sentToday += 1
         save(state)
-        // A held one counts on the morning it arrives, so the next decision for that morning sees it.
-        TrainingNotificationGate.recordSent(.activitySuggestion, id: next.id,
-                                            at: Date(timeIntervalSince1970: TimeInterval(decision.countsAt(now))))
-        post(next, trigger: trigger, calendar: calendar)
+        let arrives = Date(timeIntervalSince1970: TimeInterval(decision.countsAt(now)))
+        Task { @MainActor in
+            // The dial, the voice's switch and a topic resting after three put away (decision 3), asked for the day
+            // it arrives on.
+            guard await VoiceGate.ask(.activitySuggestion, id: entryId(next.id), at: arrives) else { return }
+            TrainingNotificationGate.recordSent(.activitySuggestion, id: next.id, at: arrives)
+            post(next, trigger: trigger, calendar: calendar)
+        }
     }
 
     /// "Stay on it" only: one second reminder for a suggestion notified earlier today and not opened since
@@ -121,12 +110,18 @@ enum ActivitySuggestionNotifier {
         guard TrainingNotificationGate.decide(.activitySuggestion, id: suggestion.id, at: at, followUp: true).sends
         else { return }
         TrainingNotificationGate.recordSent(.activitySuggestion, id: suggestion.id, at: at, followUp: true)
-        post(suggestion, trigger: nil, calendar: calendar)
+        Task { @MainActor in
+            // The second time is a saying of its own for the ledger.
+            guard await VoiceGate.ask(.activitySuggestion, id: entryId(suggestion.id) + ".again", at: at) else { return }
+            post(suggestion, trigger: nil, calendar: calendar)
+        }
     }
 
-    /// An answer from anywhere: the notification goes, and the unanswered count no longer includes it.
+    /// An answer from anywhere: the notification goes, and the ledger hears it was answered, so the topic does not
+    /// rest for it.
     static func answered(_ id: String) {
         TrainingNotificationGate.markOpened(userInfo: [TrainingNotificationGate.userInfoKey: id])
+        Task { @MainActor in await VoiceGate.book()?.answered(entryId(id), answer: "answered") }
         var state = load()
         state.notified.removeValue(forKey: id)
         save(state)
@@ -175,6 +170,7 @@ enum ActivitySuggestionNotifier {
         content.categoryIdentifier = categoryPrefix + s.likelyKind.rawValue
         content.userInfo = [idKey: s.id, TrainingNotificationGate.userInfoKey: s.id]
         content.threadIdentifier = "noop.activity"
+        VoiceGate.dress(content, .activitySuggestion, id: entryId(s.id))
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: identifier(s.id), content: content, trigger: trigger))
     }
@@ -184,6 +180,11 @@ enum ActivitySuggestionNotifier {
     @MainActor
     static func handle(actionIdentifier: String, userInfo: [AnyHashable: Any]) {
         guard let id = userInfo[idKey] as? String else { return }
+        // Swiped away: put away in the ledger, which rests the topic after three in a row.
+        if actionIdentifier == UNNotificationDismissActionIdentifier {
+            Task { @MainActor in await VoiceGate.book()?.putAway(entryId(id)) }
+            return
+        }
         let center = ActivitySuggestionCenter.shared
         Task { @MainActor in
             await center.reload()
