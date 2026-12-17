@@ -199,6 +199,15 @@ private fun WhyRow(label: String, value: String, delta: Int, usual: String?, tra
                                        Size(3.dp.toPx(), size.height), CornerRadius(1.5f, 1.5f)) }
                 val x = (size.width * (v / 100)).toFloat().coerceIn(7.dp.toPx(), size.width - 7.dp.toPx())
                 drawCircle(colors.surfaceTop, 7.dp.toPx(), Offset(x, cy)); drawCircle(dot, 5.dp.toPx(), Offset(x, cy))
+                // The direction as a mark inside the dot too, not by colour alone (Forge round 2026-12-17), as iOS.
+                val a = 2.dp.toPx(); val sw = 1.2.dp.toPx()
+                when {
+                    delta > 0 -> { drawLine(colors.surfaceTop, Offset(x - a, cy + a / 2), Offset(x, cy - a / 2), sw)
+                                   drawLine(colors.surfaceTop, Offset(x, cy - a / 2), Offset(x + a, cy + a / 2), sw) }
+                    delta < 0 -> { drawLine(colors.surfaceTop, Offset(x - a, cy - a / 2), Offset(x, cy + a / 2), sw)
+                                   drawLine(colors.surfaceTop, Offset(x, cy + a / 2), Offset(x + a, cy - a / 2), sw) }
+                    else -> drawLine(colors.surfaceTop, Offset(x - a, cy), Offset(x + a, cy), sw)
+                }
             }
         }
         usual?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
@@ -286,7 +295,8 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
 
 /** The new design's Rest page (iOS `ForgeRestDetailView`), reading the Sleep tab's own night and model. */
 @Composable
-internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () -> Unit, onHistory: () -> Unit) {
+internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () -> Unit, onHistory: () -> Unit,
+                           carriedCaption: String? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -309,7 +319,8 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
     }
     val clock = rememberClockFormatter()
     SettingsColumn {
-        ScorePageHead(stringResource(R.string.forge_rest), stringResource(R.string.forge_last_night), onBack)
+        // Whose night a carried Rest is, as the ring's line names it (`TodaySnapshot.restCarriedDay`).
+        ScorePageHead(stringResource(R.string.forge_rest), carriedCaption ?: stringResource(R.string.forge_last_night), onBack)
         val sentence = night?.let { n ->
             val zone = ZoneId.systemDefault()
             stringResource(R.string.forge_sp_asleep_span, TodayTimeline.hoursMinutes(SleepSummary.of(n).asleepMin.toDouble()),
@@ -422,10 +433,12 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         else stringResource(R.string.forge_last_night)
     SettingsColumn {
         ScorePageHead(stringResource(R.string.forge_charge), overline, onBack)
-        ScoreHero(pct, colors.charge, OrganicMetric.Charge, bandWord, stringResource(R.string.forge_charge), null)
+        // The band's colour, as Today's ring draws the same figure (`chargeRing`, one resolver for both).
+        ScoreHero(pct, pct?.let { colors.chargeRing(it) } ?: colors.charge, OrganicMetric.Charge, bandWord,
+                  stringResource(R.string.forge_charge), null)
         // Only today's own Charge sets today's target; a carried one names its night above instead.
-        val todayTarget = todayEffortTarget(pct)
-        if (!carried) todayTarget?.let { t ->
+        val todayTarget = todayEffortTarget(if (carried) null else pct)
+        todayTarget?.let { t ->
             Text(stringResource(R.string.forge_ch_target, whole(t.start), whole(t.endInclusive)),
                  style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.effort,
                  textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

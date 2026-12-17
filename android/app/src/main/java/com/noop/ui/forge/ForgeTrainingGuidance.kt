@@ -420,13 +420,23 @@ internal fun rememberTrainingGuidance(extraKey: Int = 0): CoreTrainingGuidance.S
     return snapshot
 }
 
-/** Today's Effort target: Charge's band capped by the morning advice (Q14), as the iPhone's ring shows it. */
+/**
+ * Today's Effort target, the one Today, the Effort page and the Charge page show (Forge round 2026-12-17, item 3): the
+ * morning advice's capped target first (Q14), else Charge's band, and none from a carried Charge. The rule is the
+ * core's (`today.effortTarget`, `TodaySnapshot.effortTarget`), the one the iPhone's three read. [ownCharge] is today's
+ * own Charge: null when the ring carries an earlier night's, which sets no target.
+ */
 @Composable
-internal fun todayEffortTarget(charge: Double?): ClosedFloatingPointRange<Double>? {
+internal fun todayEffortTarget(ownCharge: Double?): ClosedFloatingPointRange<Double>? {
     val advice = rememberTrainingGuidance()?.advice
     val low = advice?.effortLow
     val high = advice?.effortHigh
-    return if (low != null && high != null) low..high else effortTargetStored(charge)
+    val target by androidx.compose.runtime.produceState<ClosedFloatingPointRange<Double>?>(null, low, high, ownCharge) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreTodaySnapshot.effortTarget(low, high, ownCharge, carried = false)
+        }
+    }
+    return target
 }
 
 /** One measure of "Enough this week": its symbol tile and label, the number against its target, then its meter. */

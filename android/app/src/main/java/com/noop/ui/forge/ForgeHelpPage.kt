@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -192,8 +193,10 @@ internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
         Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
         Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
         if (onClose != null) {
+            // A 48 dp touch area around the same small cross (Forge round 2026-12-17, item 7).
             Icon(Icons.Rounded.Close, contentDescription = null, tint = Forge.colors.textTertiary,
-                 modifier = Modifier.size(16.dp).clickable(role = Role.Button, onClick = onClose))
+                 modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
+                     .minimumInteractiveComponentSize().size(16.dp))
         }
     }
 }
@@ -218,7 +221,7 @@ internal fun ForgeTourCard(coachOn: Boolean, revision: Int, onChanged: () -> Uni
                 Text(current.skip, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
                      modifier = Modifier.clickable(role = Role.Button) {
                          scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.skip() }; onChanged() }
-                     })
+                     }.minimumInteractiveComponentSize())
             }
             Text(current.topic.title, style = Forge.type.headline, color = colors.text)
             Text(current.topic.body, style = Forge.type.caption, color = colors.textSecondary)

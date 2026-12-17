@@ -46,6 +46,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
+/**
+ * The strap's one clock on Today (Forge round 2026-12-17, item 4), as iOS's `ForgeStrapClock`: the warning card ticks
+ * it every minute and whenever the link changes, and the line under the rings reads the strap again on each tick with
+ * the same `nowSec`, so "No data from your strap since" and the card stand on one moment.
+ */
+internal object StrapClock {
+    private val _nowSec = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    /** The moment of the last tick, epoch seconds; 0 before the first. */
+    val nowSec: kotlinx.coroutines.flow.StateFlow<Long> = _nowSec
+
+    fun tick(): Long = (System.currentTimeMillis() / 1000).also { _nowSec.value = it }
+}
+
 /** The core's `StrapSyncWarning` as the `strap.syncHealth` op sends it. */
 internal data class StrapSyncWarning(val kind: String, val cause: String, val sinceSec: Long?, val urgent: Boolean) {
     companion object {
@@ -72,9 +85,13 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
     var warning by remember { mutableStateOf<StrapSyncWarning?>(null) }
     LaunchedEffect(connected) {
         while (true) {
+            // One tick of the strap clock: the card and the line under the rings read the strap at this moment.
+            val nowSec = StrapClock.tick()
             warning = withContext(Dispatchers.IO) {
                 StrapSyncWarning.parse(runCatching {
-                    com.noop.core.SwiftCore.call("strap.syncHealth", viewModel.ble.strapLinkFactsJson())
+                    val args = runCatching { JSONObject(viewModel.ble.strapLinkFactsJson()) }.getOrDefault(JSONObject())
+                        .put("nowSec", nowSec)
+                    com.noop.core.SwiftCore.call("strap.syncHealth", args.toString())
                 }.getOrNull())
             }
             delay(60_000)
