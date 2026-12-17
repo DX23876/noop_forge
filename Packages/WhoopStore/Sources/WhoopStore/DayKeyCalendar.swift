@@ -26,12 +26,14 @@ public enum DayKeyNumbers {
     /// The copies this replaces split on "-" and kept whatever parsed as a number, and a calendar then rolled an
     /// impossible day forward without a word: "2026-02-30" became the 2nd of March. Two readers of the coach's
     /// own dates did exactly that (`StudioDay.date`, `AICoachEngine.parseSetupDay`, fixed 2026-12-17). Here a
-    /// month outside 1 to 12, a day past the month's end or a fourth field gives no numbers at all. The empty
+    /// month outside 1 to 12, a day past the month's end, a fourth field or a field of the wrong length (a year
+    /// other than four digits, a month or a day of more than two) gives no numbers at all. The empty
     /// array instead of nil keeps every caller's existing `guard parts.count == 3` as its one check.
     public static func of(_ key: some StringProtocol) -> [Int] {
         let fields = key.split(separator: "-", omittingEmptySubsequences: false)
         guard fields.count == 3,
               fields.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isASCIIDigit) }),
+              fields[0].count == 4, fields[1].count <= 2, fields[2].count <= 2,
               let year = Int(fields[0]), let month = Int(fields[1]), let day = Int(fields[2]),
               (1...9999).contains(year), (1...12).contains(month),
               day >= 1, day <= daysIn(month: month, year: year)
