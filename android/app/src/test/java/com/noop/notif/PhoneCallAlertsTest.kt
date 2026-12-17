@@ -8,6 +8,7 @@ import android.telephony.TelephonyManager
 import com.noop.ble.LiveState
 import com.noop.core.CoreWrist
 import java.time.Duration
+import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,7 +29,9 @@ class PhoneCallAlertsTest {
     private val app = RuntimeEnvironment.getApplication()
     private val main = Looper.getMainLooper()
     private val pulses = mutableListOf<Int>()
-    private val alerts = WristAlertRepeater(Handler(main), { pulses.add(it) }, rules = FakeRepeatRules)
+    // The repeats' questions run inline, so the paused main looper alone drives the timers.
+    private val alerts = WristAlertRepeater(Handler(main), { pulses.add(it) }, rules = FakeRepeatRules,
+                                            work = Executor(Runnable::run))
     @Before fun useTheCoresRules() { WristAlertPolicy.decider = FakeWristDecider }
     @After fun restoreTheCore() { WristAlertPolicy.decider = CoreWrist::decide }
 

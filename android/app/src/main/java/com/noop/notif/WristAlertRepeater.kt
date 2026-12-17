@@ -3,6 +3,8 @@ package com.noop.notif
 import android.os.Handler
 import android.os.SystemClock
 import com.noop.core.CoreWrist
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 /** Notification keys can survive channel changes. Direct cues and tests have no Android post. */
 internal enum class AlertSource { External, Own, Phone, Direct, Test }
@@ -30,12 +32,17 @@ internal object CoreRepeatRules : WristRepeatRules {
  * Each active post owns one timer. An update keeps its deadline only on the same channel. The timers, the posts and the
  * double tap are the host's; how long an alert runs, how often it pulses, when it stops and what a tap does are the
  * core's ([rules]).
+ *
+ * A repeat's question to the core (the post's pattern and the next step, each a call into the shared core) runs on
+ * [work], off the [handler]'s thread; the answer comes back to the handler, which buzzes and keeps the state as before.
+ * An answer for an alert that was stopped or replaced meanwhile is dropped, so a stop always wins over a tick in flight.
  */
 internal class WristAlertRepeater(
     private val handler: Handler,
     private val buzz: (Int) -> Unit,
     private val watch: ((() -> Unit) -> (() -> Unit))? = null,
     private val rules: WristRepeatRules = CoreRepeatRules,
+    private val work: Executor = TickWorker,
 ) {
     private data class Selection(val channel: String, val pattern: BuzzPattern)
     private val active = mutableMapOf<AlertKey, Alert>()
@@ -55,7 +62,8 @@ internal class WristAlertRepeater(
     ) : Runnable {
         val pattern = selection.pattern
         val deadline = SystemClock.elapsedRealtime() + plan.timeoutMs
-        var due = SystemClock.uptimeMillis()
+        // Written on the handler's thread, read by the tick's question on [work].
+        @Volatile var due = SystemClock.uptimeMillis()
 
         /** The core's step. Past the deadline the answer is the timeout whatever else holds, so the post is not asked. */
         fun step(): CoreWrist.Step? {
@@ -72,10 +80,18 @@ internal class WristAlertRepeater(
         }
 
         override fun run() {
-            synchronized(this@WristAlertRepeater) {
-                if (active[key] === this) tick(step())
+            if (!isActive()) return
+            work.execute {
+                val next = step()
+                onHandler {
+                    synchronized(this@WristAlertRepeater) {
+                        if (active[key] === this@Alert) tick(next)
+                    }
+                }
             }
         }
+
+        private fun isActive() = synchronized(this@WristAlertRepeater) { active[key] === this }
 
         fun tick(next: CoreWrist.Step?) {
             when (val s = next) {
@@ -113,6 +129,11 @@ internal class WristAlertRepeater(
         active[key] = alert
         // The caller verified the first pulse, so it goes out without asking again.
         alert.tick(rules.step(alert.due, alert.due, plan.timeoutMs, plan.intervalMs, valid = true))
+    }
+
+    /** Runs [block] on the handler's thread: at once when already there (a direct [work] in the tests), else posted. */
+    private fun onHandler(block: () -> Unit) {
+        if (handler.looper.isCurrentThread) block() else handler.post(block)
     }
 
     @Synchronized
@@ -170,3 +191,8 @@ internal class WristAlertRepeater(
         (active.keys + silenced.keys + queuedTaps.keys).filter { source == null || it.source == source }.forEach(::remove)
     }
 }
+
+/** The one background thread the repeats ask the core on; a daemon, so it never holds the process up. */
+private object TickWorker : Executor by Executors.newSingleThreadExecutor({ task ->
+    Thread(task, "WristAlertTicks").apply { isDaemon = true }
+})

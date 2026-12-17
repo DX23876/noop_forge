@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import java.time.Duration
+import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,7 +23,9 @@ import org.robolectric.annotation.LooperMode
 class WristAlertRepeaterTest {
     private val main = Looper.getMainLooper()
     private val bursts = mutableListOf<Int>()
-    private val timer = WristAlertRepeater(Handler(main), { bursts.add(it) }, rules = FakeRepeatRules)
+    // The repeats' questions run inline, so the paused main looper alone drives the timers.
+    private val timer = WristAlertRepeater(Handler(main), { bursts.add(it) }, rules = FakeRepeatRules,
+                                           work = Executor(Runnable::run))
     private fun key(id: String) = AlertKey(AlertSource.External, id)
     private fun post(
         id: String, pattern: BuzzPattern, channel: String = "messages", dismiss: (() -> Unit)? = null,
@@ -279,6 +282,28 @@ class WristAlertRepeaterTest {
         shadowOf(main).idleFor(Duration.ofSeconds(4))
         assertEquals(listOf(1, 1, 1), bursts)
         assertFalse(timer.onDoubleTap())
+    }
+
+    @Test
+    fun aRepeatAnsweredAfterAStopDoesNotBuzz() {
+        // The repeat's question waits on the worker until the test answers it.
+        val questions = mutableListOf<Runnable>()
+        val held = WristAlertRepeater(Handler(main), { bursts.add(it) }, rules = FakeRepeatRules,
+                                      work = Executor { questions.add(it) })
+        held.play(key("held"), "chat") { BuzzPattern.UntilTapped }
+        assertEquals(listOf(1), bursts)
+        shadowOf(main).idleFor(Duration.ofSeconds(4))
+        assertEquals(1, questions.size)
+        assertEquals(listOf(1), bursts)
+        questions.removeAt(0).run()
+        assertEquals(listOf(1, 1), bursts)
+        shadowOf(main).idleFor(Duration.ofSeconds(4))
+        assertEquals(1, questions.size)
+        held.remove(key("held"))
+        questions.removeAt(0).run()
+        shadowOf(main).idleFor(Duration.ofSeconds(8))
+        assertEquals(listOf(1, 1), bursts)
+        assertTrue(questions.isEmpty())
     }
 
     @Test

@@ -37,7 +37,8 @@ internal class CallAlertPriority {
         }
     }
     private val pending = mutableMapOf<String, Pending>()
-    var ringing = false
+    // Written on the main thread; also read by a repeating alert's presence check on the repeater's worker.
+    @Volatile var ringing = false
         private set
 
     fun setRingingState(active: Boolean) {
