@@ -49,7 +49,7 @@ final class ReadableExportTests: XCTestCase {
         let summary = try await ReadableExport.writeFolder(reader: try store(), to: folder, options: options,
                                                            extras: [.init(kind: .goals, data: Data("{}".utf8))])
         // Only tables the store has, in the README's order, then the extras.
-        XCTAssertEqual(summary.files.map(\.name),
+        XCTAssertEqual(summary.files.map { $0.name },
                        ["daily_scores.csv", "sleep.csv", "heart_rate_hourly.csv", "journal.csv", "goals.json"])
 
         let daily = try read("daily_scores.csv", in: folder)
@@ -72,7 +72,7 @@ final class ReadableExportTests: XCTestCase {
         XCTAssertTrue(journal.contains("\"Had \"\"coffee\"\", late\""), "quotes doubled, field quoted")
 
         let readme = try String(contentsOf: folder.appendingPathComponent("README.txt"), encoding: .utf8)
-        for name in summary.files.map(\.name) { XCTAssertTrue(readme.contains(name), name) }
+        for name in summary.files.map({ $0.name }) { XCTAssertTrue(readme.contains(name), name) }
         XCTAssertTrue(readme.contains("Include raw strap data"))
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("raw").path))
     }
