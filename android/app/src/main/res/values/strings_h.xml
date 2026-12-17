@@ -6,4 +6,19 @@
         <item quantity="one">usually %1$s, from %2$d night</item>
         <item quantity="other">usually %1$s, from %2$d nights</item>
     </plurals>
+    <!-- Tomorrow morning's Charge in the evening (TomorrowChargeEstimate). %1$s is the wearer's name for Charge. -->
+    <string name="forge_h_tomorrow_title">Tomorrow morning</string>
+    <string name="forge_h_tomorrow_range">%1$s likely %2$d to %3$d</string>
+    <string name="forge_h_tomorrow_about">about</string>
+    <plurals name="forge_h_tomorrow_assumes_nights">
+        <item quantity="one">If you sleep about %1$s tonight, as on your last night.</item>
+        <item quantity="other">If you sleep about %1$s tonight, as on your last %2$d nights.</item>
+    </plurals>
+    <string name="forge_h_tomorrow_assumes_need">If you sleep about %1$s tonight, your sleep need.</string>
+    <plurals name="forge_h_tomorrow_estimate_from">
+        <item quantity="one">An estimate from today\'s effort and your last scored night, not a measurement.</item>
+        <item quantity="other">An estimate from today\'s effort and your last %1$d scored nights, not a measurement.</item>
+    </plurals>
+    <string name="forge_h_tomorrow_building">The range narrows as more nights come in.</string>
+    <string name="forge_h_tomorrow_spoken">%1$s, estimate. %2$s. %3$s</string>
 </resources>

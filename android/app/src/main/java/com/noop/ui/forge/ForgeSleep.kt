@@ -952,6 +952,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                             SleepSectionTitle(stringResource(R.string.forge_sl_tonight))
                             SleepTonightCard(viewModel, need, onAlarms)
+                            // Tomorrow's Charge where the evening decision is made, as on iOS (evening only, as a range).
+                            SleepTomorrowChargeCard(days, need)
                         }
                         SleepDebtLedger(onDebt)
                         notificationsCard()

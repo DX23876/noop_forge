@@ -109,6 +109,26 @@ extension CoreCall {
                                       typicalRestorativeMin: facts.typicalRestorativeMin,
                                       typicalAsleepNights: facts.typicalAsleepNights,
                                       typicalRestorativeNights: facts.typicalRestorativeNights))
+        case "sleep.tomorrowCharge":
+            // Tomorrow morning's Charge in the evening (`TomorrowChargeEstimate`): an estimate with its range, only in
+            // the evening, only on recent scored nights. The day rows come from the screen, as for `sleep.nightFacts`;
+            // the rules and the range are worked out here, once, so both phones show it at the same hours.
+            func number(_ row: [String: Any], _ key: String) -> Double? { (row[key] as? NSNumber)?.doubleValue }
+            let rows = (args["days"] as? [[String: Any]] ?? []).compactMap { row -> TomorrowChargeEstimate.Day? in
+                guard let day = row["day"] as? String else { return nil }
+                return TomorrowChargeEstimate.Day(day: day, charge: number(row, "charge"), effort: number(row, "effort"),
+                                                  asleepMin: number(row, "asleepMin"))
+            }
+            let now = Date()
+            guard let e = TomorrowChargeEstimate.estimate(days: rows, todayKey: LogicalDay.key(now),
+                                                          needMin: (args["needMin"] as? NSNumber)?.doubleValue, now: now)
+            else { return "null" }
+            struct Wire: Encodable {
+                let charge: Int, low: Int, high: Int, assumedSleepHours: Double, sleepNights: Int, nights: Int
+                let building: Bool
+            }
+            return CoreRead.json(Wire(charge: e.charge, low: e.low, high: e.high, assumedSleepHours: e.assumedSleepHours,
+                                      sleepNights: e.sleepNights, nights: e.nights, building: e.building))
         case "sleep.stageTypical":
             // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the
             // thirty stored nights before it and where this night's minutes fall against it (`StageTypicalRange`, the
