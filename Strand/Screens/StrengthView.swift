@@ -96,8 +96,6 @@ struct StrengthView: View {
     @State private var mappingPrimary: HevyMuscleGroup = .other
     @State private var mappingSecondary: Set<HevyMuscleGroup> = []
 
-    private var tzOffset: Int { TimeZone.current.secondsFromGMT() }
-
     // MARK: - The model, read as plain properties
     //
     // Thin proxies rather than `model.` at every use site: the rendering below is unchanged from when

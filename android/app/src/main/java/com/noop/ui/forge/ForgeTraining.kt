@@ -1713,16 +1713,6 @@ internal class StrapTapHost(val claim: ((() -> Unit)?) -> Unit, val confirm: () 
 /** iOS's `TrainingPreferences.activeLayoutKey`: focus, list (default) or compact. */
 internal const val WORKOUT_LAYOUT = "training.activeWorkout.layout"
 
-
-/** Runs [action] when the field loses focus, so a value typed and left is saved without pressing Done. */
-private fun Modifier.onFocusLost(action: () -> Unit): Modifier = composed {
-    var focused by remember { mutableStateOf(false) }
-    onFocusChanged {
-        if (focused && !it.isFocused) action()
-        focused = it.isFocused
-    }
-}
-
 // MARK: - Exercise picker and routine editor
 
 @Composable
