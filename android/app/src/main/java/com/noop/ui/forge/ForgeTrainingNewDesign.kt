@@ -336,15 +336,3 @@ private fun AnalysisTile(icon: androidx.compose.ui.graphics.vector.ImageVector, 
         }
     }
 }
-
-/** The planning rows iOS's Tools group opens with: the plans, this week, and the plan and library. */
-@Composable
-internal fun TrainingPlanRows(onWeekPlan: () -> Unit, onLibrary: () -> Unit, onPlans: () -> Unit) {
-    val tint = Forge.colors.effort
-    TrainingGroupRow(Icons.Rounded.ListAlt, tint, stringResource(R.string.forge_plan_plans),
-                     stringResource(R.string.forge_plan_rows_sub), false, onPlans)
-    TrainingGroupRow(Icons.Rounded.EventNote, tint, stringResource(R.string.forge_tr_week_plan),
-                     stringResource(R.string.forge_tr_week_plan_sub), false, onWeekPlan)
-    TrainingGroupRow(Icons.Rounded.CalendarMonth, tint, stringResource(R.string.forge_tr_plan_library),
-                     stringResource(R.string.forge_tr_plan_library_sub), true, onLibrary)
-}

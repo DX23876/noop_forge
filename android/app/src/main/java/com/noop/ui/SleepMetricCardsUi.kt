@@ -611,17 +611,6 @@ private fun SparkTile(
     }
 }
 
-// MARK: - Empty state
-
-@Composable
-internal fun SleepEmptyState() {
-    DataPendingNote(
-        title = uiString(R.string.l10n_sleep_screen_no_nights_here_yet_607248f5),
-        body = "No nights here yet. Import your WHOOP export in Data Sources to see " +
-            "every night, your sleep stages and trends straight away.",
-    )
-}
-
 // MARK: - Model + derivation (faithful to SleepView.swift)
 
 // MARK: - Model + derivation lives in SleepModels.kt, SleepNightSelection.kt, SleepModelLogic.kt, and SleepStageTimelineLogic.kt

@@ -63,13 +63,6 @@ object CoreRhythm {
         return runCatching { JSONObject(json) }.getOrNull()?.takeIf { !it.has("error") }
     }
 
-    /** The usual bedtime and wake time (`SleepWindow`). */
-    fun sleepWindow(context: Context): Window? {
-        CoreRead.open(context)
-        val o = call("sleep.window", args(context)) ?: return null
-        return Window(o.optInt("bedtime"), o.optInt("wake"), o.optString("source"), o.optInt("morning"))
-    }
-
     /** The quiet hours in force, and whether [minute] (of the local day) falls in them. */
     fun quiet(context: Context, minute: Int? = null): Quiet? {
         CoreRead.open(context)
@@ -122,12 +115,6 @@ object CoreRhythm {
     fun setQuietFollowsSleep(context: Context, follows: Boolean) {
         NoopPrefs.of(context).edit().putString(KEY_QUIET_TIMES, if (follows) "sleep" else "custom").apply()
         cachedTimes = null
-    }
-
-    /** Whether now falls in the quiet hours; false when the core cannot answer. */
-    fun isQuietNow(context: Context): Boolean {
-        val now = Calendar.getInstance()
-        return quiet(context, now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))?.quiet ?: false
     }
 
     /**

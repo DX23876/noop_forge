@@ -266,17 +266,6 @@ private fun CoachButton(title: Int, icon: ImageVector, modifier: Modifier, onCli
     }
 }
 
-/** One row of a Forge drop-down menu (the header's "+"): a leading symbol and the label, as an iOS menu draws it. */
-@Composable
-internal fun ForgeMenuItem(title: String, icon: ImageVector, onClick: () -> Unit) {
-    val colors = Forge.colors
-    androidx.compose.material3.DropdownMenuItem(
-        text = { Text(title, style = Forge.type.body, color = colors.text) },
-        leadingIcon = { Icon(icon, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp)) },
-        onClick = onClick,
-    )
-}
-
 /** A picked photo as base64 PNG with its long side at most 1024 px, as iOS scales it before the coach reads it. */
 internal fun coachPhotoPng(context: android.content.Context, uri: android.net.Uri): String? = runCatching {
     val source = context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } ?: return null
