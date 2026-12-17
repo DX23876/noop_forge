@@ -186,7 +186,7 @@
     <string name="trends_min">Мин.</string>
     <string name="trends_max">Макс.</string>
     <string name="trends_calendar_footnote">Каждый столбец — Recovery за один день, от низкого к высокому. 53-недельная календарная тепловая сетка есть в настольном приложении.</string>
-    <string name="trends_not_enough_data">Недостаточно данных за выбранный период.</string>
+    <string name="trends_not_enough_data">В этом периоде пока мало дней. Выбери период подлиннее или продолжай носить браслет.</string>
     <string name="trends_empty_title">Для трендов нужна история</string>
     <string name="trends_empty_body">Для построения трендов нужна история. Импортируйте данные WHOOP в разделе «Источники данных», чтобы сразу увидеть данные за недели, месяцы и годы.</string>
     <string name="explore_subtitle">Каждый показатель, в одном касании.</string>
@@ -3064,7 +3064,7 @@
     <string name="forge_report_heart_cost_method">Стоимость сердца — это число ударов на километр — средняя частота сердечных сокращений × минуты за километры. Он падает, когда то же расстояние обходится вашему сердцу дешевле, а также движется с жарой, холмами, ветром и сном, поэтому читайте направление в течение нескольких недель, а не двух сессий друг против друга.</string>
     <string name="forge_report_invalid_effort">Укажите RIR от 0 до 4 или RPE от 6 до 10.</string>
     <string name="forge_report_invalid_sets">Укажите от 1 до 20 рабочих подходов на упражнение.</string>
-    <string name="forge_report_load_failed">Не удалось загрузить данные тренировок.</string>
+    <string name="forge_report_load_failed">Не удалось загрузить тренировки. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_report_load_share">Кардионагрузка по видам спорта</string>
     <string name="forge_report_long">Длинный</string>
     <string name="forge_report_manual">Вручную</string>
@@ -3106,7 +3106,7 @@
     <string name="forge_report_volume_coverage">Объём по %1$d из %2$d рабочих подходов</string>
     <string name="forge_report_duration_coverage">Длительность известна для %1$d из %2$d тренировок.</string>
     <string name="forge_library_add">Добавить</string>
-    <string name="forge_library_add_failed">Не удалось добавить упражнение в текущую тренировку.</string>
+    <string name="forge_library_add_failed">Не удалось добавить упражнение в тренировку. Тренировка не изменилась; попробуй ещё раз.</string>
     <string name="forge_library_add_workout">Добавить в тренировку</string>
     <string name="forge_library_all_exercises">Все упражнения</string>
     <string name="forge_library_also_involved">Также задействованы</string>
@@ -3199,7 +3199,7 @@
     <string name="forge_library_tracking">Отслеживание</string>
     <string name="forge_library_try_another">Попробуйте другой поиск или добавьте свое собственное упражнение.</string>
     <string name="forge_library_type">Тип</string>
-    <string name="forge_library_unavailable">Не удалось загрузить библиотеку упражнений.</string>
+    <string name="forge_library_unavailable">Не удалось загрузить библиотеку упражнений. Твои тренировки не затронуты; открой библиотеку ещё раз, чтобы повторить.</string>
     <string name="forge_library_unfavorite">Удалить из избранного</string>
     <string name="forge_library_unilateral">Записывать левую и правую стороны отдельно</string>
     <string name="forge_library_user_source">Хранится локально вместе с вашими тренировочными данными.</string>
@@ -3239,7 +3239,7 @@
         <item quantity="other">%1$d дн. без измерений</item>
     </plurals>
     <string name="forge_history_all">Все</string>
-    <string name="forge_history_unavailable">Не удалось загрузить историю тренировок.</string>
+    <string name="forge_history_unavailable">Не удалось загрузить историю тренировок. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_session_body_response">Что сделало твое тело</string>
     <string name="forge_session_bodyweight">вес тела</string>
     <string name="forge_session_bodyweight_unpriced">Наборы веса %1$d не имеют значения объема — вблизи этой сессии не будет взвешивания, на котором можно было бы оценить их.</string>
@@ -3296,7 +3296,7 @@
     <string name="forge_hevy_remove_confirm">Удалить все…</string>
     <string name="forge_hevy_routines">Импортировать распорядки из Hevy</string>
     <string name="forge_hevy_routines_empty">В Hevy не найдено распорядков.</string>
-    <string name="forge_hevy_routines_failed">Не удалось загрузить распорядки Hevy.</string>
+    <string name="forge_hevy_routines_failed">Не удалось загрузить программы Hevy. На этом телефоне ничего не изменилось; проверь подключение и попробуй ещё раз.</string>
     <string name="forge_hevy_not_connected">Сначала подключите Hevy с помощью ключа API.</string>
     <string name="forge_hevy_bad_key">Hevy отклонил ключ API. Проверьте его на hevy.com/settings?developer и повторно вставьте.</string>
     <string name="forge_hevy_not_pro">API Hevy доступен только для аккаунтов Hevy Pro. Ваш ключ действителен, но этот счетчик не поддерживает его.</string>
@@ -3401,7 +3401,7 @@
     <string name="forge_goals_title">Мои цели</string>
     <string name="forge_goals_new">Новая цель</string>
     <string name="forge_goals_loading">Загрузка целей…</string>
-    <string name="forge_goals_unavailable">Цели сейчас недоступны.</string>
+    <string name="forge_goals_unavailable">Не удалось загрузить цели. Твои цели сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_goals_today">Сегодня</string>
     <string name="forge_goals_long_term">Долгосрочные</string>
     <string name="forge_goals_weekly">Еженедельно</string>
@@ -3737,7 +3737,7 @@
     <string name="forge_momentum_quiet">Момент стабильности проявляется только при наличии значимых действий. Носите ремешок и фиксируйте свой день — это уже будет отражено.</string>
     <string name="forge_momentum_hide">Скрыть это сообщение сегодня</string>
     <string name="forge_momentum_swipe_hint">Смахните влево, чтобы скрыть это на сегодня.</string>
-    <string name="forge_momentum_unavailable">Momentum сейчас недоступен.</string>
+    <string name="forge_momentum_unavailable">Не удалось загрузить Momentum. Ничего не потеряно; открой «Сегодня» ещё раз, чтобы повторить.</string>
     <string name="forge_momentum_hide_failed">Не удалось скрыть это сообщение. Попробуйте ещё раз.</string>
     <string name="forge_backup_inputs_unavailable">Резервная копия не создана: не удалось полностью прочитать ваши записи. Попробуйте ещё раз.</string>
     <string name="forge_goals_habit_which">Какая привычка?</string>
@@ -4119,7 +4119,7 @@
     <string name="forge_ecg_first_short">Это</string>
     <string name="forge_ecg_second_short">Другое</string>
     <string name="forge_ecg_compare_note">Оба удара показаны в одном масштабе. Пульс и разброс между ударами меняются от момента к моменту. Остальные строки должны быть близки, если оба измерения хорошие.</string>
-    <string name="forge_ecg_delete_failed">Не удалось удалить измерение.</string>
+    <string name="forge_ecg_delete_failed">Не удалось удалить запись. Она сохранена; попробуй ещё раз.</string>
     <string name="forge_ecg_report_note">NOOP не является медицинским изделием. Эти числа — оценки, а не диагноз.</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d с</string>
@@ -6893,7 +6893,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_keep_routine_detail">Сделанное становится предписанием: те же упражнения, подходы, веса и повторения. Незавершённые подходы не учитываются.</string>
     <string name="forge_keep_routine_save">Сохранить как программу</string>
     <string name="forge_keep_routine_saved">Сохранено как программа</string>
-    <string name="forge_keep_routine_failed">Не удалось сохранить программу.</string>
+    <string name="forge_keep_routine_failed">Не удалось сохранить программу. Ничего не изменилось; попробуй ещё раз.</string>
     <string name="forge_plan_more_findings">Ещё %1$d стоит посмотреть.</string>
     <string name="forge_cardio_measured_in">Пульс записан в %1$d из %2$d тренировок</string>
     <string name="forge_cardio_nothing_to_compare">Нечего сравнивать</string>
@@ -9062,7 +9062,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_load_unmeasured">Нет измерения</string>
     <string name="forge_load_no_recorded">Тренировок пока нет</string>
     <string name="forge_load_empty_day">В этот день тренировки не записаны</string>
-    <string name="forge_load_unavailable">Данные тренировок недоступны</string>
+    <string name="forge_load_unavailable">Не удалось загрузить тренировки. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить.</string>
     <string name="forge_load_training_options">Параметры тренировок</string>
     <string name="forge_load_cardio_amount">%s кардиобаллов</string>
     <string name="forge_load_cardio_unit">кардиобаллы</string>

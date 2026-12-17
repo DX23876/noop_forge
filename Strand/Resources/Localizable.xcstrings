@@ -28829,60 +28829,60 @@
         }
       }
     },
-    "The reading could not be deleted." : {
+    "The reading couldn't be deleted. It is still saved; try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Messung konnte nicht gelöscht werden."
+            "value" : "Die Messung konnte nicht gelöscht werden. Sie ist weiter gespeichert; versuch es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo eliminar la lectura."
+            "value" : "No se pudo eliminar la lectura. Sigue guardada; inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La mesure n'a pas pu être supprimée."
+            "value" : "La mesure n’a pas pu être supprimée. Elle est toujours enregistrée ; réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile eliminare la misurazione."
+            "value" : "Non è stato possibile eliminare la misurazione. È ancora salvata; riprova."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się usunąć pomiaru."
+            "value" : "Nie udało się usunąć pomiaru. Jest nadal zapisany; spróbuj ponownie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível eliminar a leitura."
+            "value" : "Não foi possível eliminar a leitura. Continua guardada; tenta novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось удалить измерение."
+            "value" : "Не удалось удалить запись. Она сохранена; попробуй ещё раз."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法删除该测量。"
+            "value" : "无法删除这次测量。它仍然保存着；请重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法刪除該測量。"
+            "value" : "無法刪除這次測量。它仍然保存著；請重試。"
           }
         }
       }
@@ -391918,12 +391918,12 @@
         }
       }
     },
-    "Not enough data for this window." : {
+    "Not enough days in this range yet. Choose a longer range, or keep wearing the strap." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht genug Daten für diesen Zeitraum."
+            "value" : "In diesem Zeitraum gibt es noch zu wenige Tage. Wähle einen längeren Zeitraum oder trag den Strap weiter."
           }
         },
         "en" : {
@@ -391935,49 +391935,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay suficientes datos para esta ventana."
+            "value" : "Aún no hay suficientes días en este periodo. Elige uno más largo o sigue llevando la pulsera."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas assez de données pour cette fenêtre."
+            "value" : "Pas encore assez de jours sur cette période. Choisis une période plus longue ou continue de porter le bracelet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dati insufficienti per questo intervallo."
+            "value" : "Non ci sono ancora abbastanza giorni in questo periodo. Scegli un periodo più lungo o continua a indossare la fascia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za mało danych dla tego okna."
+            "value" : "W tym zakresie jest jeszcze za mało dni. Wybierz dłuższy zakres albo dalej noś pasek."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não existem dados suficientes para esta janela."
+            "value" : "Ainda não há dias suficientes neste período. Escolhe um período mais longo ou continua a usar a pulseira."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недостаточно данных за выбранный период."
+            "value" : "В этом периоде пока мало дней. Выбери период подлиннее или продолжай носить браслет."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此窗口的数据不足。"
+            "value" : "这个时间范围内的天数还不够。请选择更长的范围，或继续佩戴手环。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此視窗的資料不足。"
+            "value" : "這個時間範圍內的天數還不夠。請選擇更長的範圍，或繼續佩戴手環。"
           }
         }
       }
@@ -524856,12 +524856,12 @@
         }
       }
     },
-    "The routine could not be saved." : {
+    "The routine couldn't be saved. Nothing was changed; try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Routine konnte nicht gespeichert werden."
+            "value" : "Die Routine konnte nicht gespeichert werden. Es wurde nichts geändert; versuch es noch einmal."
           }
         },
         "en" : {
@@ -524873,49 +524873,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha podido guardar la rutina."
+            "value" : "No se pudo guardar la rutina. No se cambió nada; inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La routine n'a pas pu être enregistrée."
+            "value" : "La routine n’a pas pu être enregistrée. Rien n’a été modifié ; réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile salvare la routine."
+            "value" : "Non è stato possibile salvare la routine. Non è cambiato nulla; riprova."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać rutyny."
+            "value" : "Nie udało się zapisać rutyny. Nic nie zostało zmienione; spróbuj ponownie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A rotina não pôde ser guardada."
+            "value" : "Não foi possível guardar a rotina. Nada foi alterado; tenta novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось сохранить программу."
+            "value" : "Не удалось сохранить программу. Ничего не изменилось; попробуй ещё раз."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法保存训练方案。"
+            "value" : "无法保存这个训练计划。没有任何更改；请重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法儲存訓練方案。"
+            "value" : "無法儲存這個訓練計畫。沒有任何更改；請重試。"
           }
         }
       }
@@ -630477,60 +630477,60 @@
         }
       }
     },
-    "The Hevy routines could not be loaded." : {
+    "The Hevy routines couldn't be loaded. Nothing on this phone was changed; check the connection and try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Hevy-Routinen konnten nicht geladen werden."
+            "value" : "Die Hevy-Routinen konnten nicht geladen werden. Auf diesem Telefon wurde nichts geändert; prüf die Verbindung und versuch es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar las rutinas de Hevy."
+            "value" : "No se pudieron cargar las rutinas de Hevy. No se cambió nada en este teléfono; revisa la conexión e inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de charger les routines Hevy."
+            "value" : "Les routines Hevy n’ont pas pu être chargées. Rien n’a changé sur ce téléphone ; vérifie la connexion et réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile caricare le routine di Hevy."
+            "value" : "Non è stato possibile caricare le routine di Hevy. Su questo telefono non è cambiato nulla; controlla la connessione e riprova."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać rutyn z Hevy."
+            "value" : "Nie udało się wczytać rutyn z Hevy. Na tym telefonie nic się nie zmieniło; sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível carregar as rotinas do Hevy."
+            "value" : "Não foi possível carregar as rotinas do Hevy. Nada mudou neste telemóvel; verifica a ligação e tenta novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить распорядки Hevy."
+            "value" : "Не удалось загрузить программы Hevy. На этом телефоне ничего не изменилось; проверь подключение и попробуй ещё раз."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法加载 Hevy 例程。"
+            "value" : "无法加载 Hevy 训练计划。此手机上没有任何更改；请检查网络后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法載入 Hevy 例程。"
+            "value" : "無法載入 Hevy 訓練計畫。此手機上沒有任何更改；請檢查網路後重試。"
           }
         }
       }
@@ -829114,7 +829114,7 @@
         }
       }
     },
-    "Training data unavailable" : {
+    "Training couldn't be loaded just now. Your sessions are still saved; open this page again to retry." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -829126,55 +829126,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trainingsdaten nicht verfügbar"
+            "value" : "Das Training konnte gerade nicht geladen werden. Deine Einheiten sind weiter gespeichert; öffne die Seite erneut, um es noch einmal zu versuchen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos de entrenamiento no disponibles"
+            "value" : "No se pudo cargar el entrenamiento. Tus sesiones siguen guardadas; vuelve a abrir esta página para reintentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Données d’entraînement indisponibles"
+            "value" : "L’entraînement n’a pas pu être chargé. Tes séances sont toujours enregistrées ; rouvre cette page pour réessayer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dati di allenamento non disponibili"
+            "value" : "Non è stato possibile caricare l’allenamento. Le tue sessioni sono ancora salvate; riapri questa pagina per riprovare."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dane treningowe niedostępne"
+            "value" : "Nie udało się teraz wczytać treningu. Twoje sesje są nadal zapisane; otwórz tę stronę ponownie, aby spróbować jeszcze raz."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dados de treino indisponíveis"
+            "value" : "Não foi possível carregar o treino. As tuas sessões continuam guardadas; abre esta página de novo para tentar outra vez."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные тренировок недоступны"
+            "value" : "Не удалось загрузить тренировки. Твои сессии сохранены; открой эту страницу ещё раз, чтобы повторить."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "训练数据不可用"
+            "value" : "暂时无法加载训练。你的训练记录仍然保存着；重新打开此页面即可重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "訓練資料無法使用"
+            "value" : "暫時無法載入訓練。你的訓練記錄仍然保存著；重新打開此頁面即可重試。"
           }
         }
       }

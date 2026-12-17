@@ -100,7 +100,7 @@
     <string name="trends_min">Min</string>
     <string name="trends_max">Maks</string>
     <string name="trends_calendar_footnote">Każdy słupek to wynik Recovery z jednego dnia, od najniższego do najwyższego. Sieć cieplna z kalendarzem 53-tygodniowym jest częścią aplikacji komputerowej.</string>
-    <string name="trends_not_enough_data">Za mało danych dla tego okna.</string>
+    <string name="trends_not_enough_data">W tym zakresie jest jeszcze za mało dni. Wybierz dłuższy zakres albo dalej noś pasek.</string>
     <string name="trends_empty_title">Trendy potrzebują historii, aby rysować</string>
     <string name="trends_empty_body">Trendy potrzebują historii, aby rysować. Zaimportuj eksport WHOOP do źródeł danych, aby natychmiast zobaczyć tygodnie, miesiące i lata.</string>
     <string name="explore_subtitle">Każdy sygnał, głębokość jednego dotknięcia.</string>
@@ -3129,7 +3129,7 @@
     <string name="forge_report_heart_cost_method">Koszt serca to uderzenia zużyte na kilometr — średnie tętno × minuty na kilometrach. Spada, gdy ten sam dystans mniej kosztuje Twoje serce, a także porusza się pod wpływem upału, wzgórz, wiatru i snu, więc czytaj wskazówki przez tygodnie, nigdy dwie sesje przeciwko sobie.</string>
     <string name="forge_report_invalid_effort">Podaj RIR od 0 do 4 albo RPE od 6 do 10.</string>
     <string name="forge_report_invalid_sets">Wpisz od 1 do 20 serii na ćwiczenie.</string>
-    <string name="forge_report_load_failed">Nie udało się wczytać danych treningowych.</string>
+    <string name="forge_report_load_failed">Nie udało się teraz wczytać treningu. Twoje sesje są nadal zapisane; otwórz tę stronę ponownie, aby spróbować jeszcze raz.</string>
     <string name="forge_report_load_share">Obciążenie cardio według sportu</string>
     <string name="forge_report_long">Długi</string>
     <string name="forge_report_manual">Podręcznik</string>
@@ -3171,7 +3171,7 @@
     <string name="forge_report_volume_coverage">Objętość z %1$d z %2$d serii roboczych</string>
     <string name="forge_report_duration_coverage">Czas trwania jest dostępny dla %1$d z %2$d sesji.</string>
     <string name="forge_library_add">Dodać</string>
-    <string name="forge_library_add_failed">Nie udało się dodać ćwiczenia do aktywnej sesji.</string>
+    <string name="forge_library_add_failed">Nie udało się dodać ćwiczenia do treningu. Trening się nie zmienił; spróbuj ponownie.</string>
     <string name="forge_library_add_workout">Dodaj do treningu</string>
     <string name="forge_library_all_exercises">Wszystkie ćwiczenia</string>
     <string name="forge_library_also_involved">Również zaangażowane</string>
@@ -3264,7 +3264,7 @@
     <string name="forge_library_tracking">Śledzenie</string>
     <string name="forge_library_try_another">Spróbuj innego wyszukiwania lub dodaj własne ćwiczenie.</string>
     <string name="forge_library_type">Rodzaj</string>
-    <string name="forge_library_unavailable">Nie udało się wczytać biblioteki ćwiczeń.</string>
+    <string name="forge_library_unavailable">Nie udało się wczytać biblioteki ćwiczeń. Twoje treningi są bezpieczne; otwórz bibliotekę ponownie, aby spróbować jeszcze raz.</string>
     <string name="forge_library_unfavorite">Usuń z ulubionych</string>
     <string name="forge_library_unilateral">Rejestruj lewą i prawą stronę osobno</string>
     <string name="forge_library_user_source">Przechowywane lokalnie z danymi treningowymi.</string>
@@ -3304,7 +3304,7 @@
         <item quantity="other">%1$d dni bez pomiaru</item>
     </plurals>
     <string name="forge_history_all">Wszystko</string>
-    <string name="forge_history_unavailable">Nie udało się wczytać historii treningów.</string>
+    <string name="forge_history_unavailable">Nie udało się wczytać historii treningów. Twoje sesje są nadal zapisane; otwórz tę stronę ponownie, aby spróbować jeszcze raz.</string>
     <string name="forge_session_body_response">Co zrobiło twoje ciało</string>
     <string name="forge_session_bodyweight">masa ciała</string>
     <string name="forge_session_bodyweight_unpriced">Zestawy z masą ciała %1$d nie mają określonej objętości — w pobliżu tej sesji nie ma ważenia, na podstawie którego można by je wycenić.</string>
@@ -3361,7 +3361,7 @@
     <string name="forge_hevy_remove_confirm">Usuń wszystko.</string>
     <string name="forge_hevy_routines">Importuj rutyny z Hevy</string>
     <string name="forge_hevy_routines_empty">Nie znaleziono rutyn w Hevy.</string>
-    <string name="forge_hevy_routines_failed">Nie udało się wczytać rutyn z Hevy.</string>
+    <string name="forge_hevy_routines_failed">Nie udało się wczytać rutyn z Hevy. Na tym telefonie nic się nie zmieniło; sprawdź połączenie i spróbuj ponownie.</string>
     <string name="forge_hevy_not_connected">Najpierw połącz Hevy za pomocą klucza API.</string>
     <string name="forge_hevy_bad_key">Hevy odrzucał klucz API. Sprawdź go pod adresem hevy.com/settings?developer i wklej ponownie.</string>
     <string name="forge_hevy_not_pro">API Hevy jest dostępna tylko dla kont Hevy Pro. Twój klucz jest ważny, ale ta conta nie może go używać.</string>
@@ -3466,7 +3466,7 @@
     <string name="forge_goals_title">Moje cele</string>
     <string name="forge_goals_new">Nowy cel</string>
     <string name="forge_goals_loading">Wczytywanie celów…</string>
-    <string name="forge_goals_unavailable">Cele są teraz niedostępne.</string>
+    <string name="forge_goals_unavailable">Nie udało się teraz wczytać celów. Twoje cele są nadal zapisane; otwórz tę stronę ponownie, aby spróbować jeszcze raz.</string>
     <string name="forge_goals_today">Dzisiaj</string>
     <string name="forge_goals_long_term">Długoterminowe</string>
     <string name="forge_goals_weekly">Tygodnik</string>
@@ -3802,7 +3802,7 @@
     <string name="forge_momentum_quiet">Momentum milczy, gdy nic nie wymaga działania. Noszenie pasa i rejestrowanie dnia uzupełnia to dane.</string>
     <string name="forge_momentum_hide">Ukryj tę wiadomość na dziś</string>
     <string name="forge_momentum_swipe_hint">Przesuń w lewo, aby ukryć to na dziś.</string>
-    <string name="forge_momentum_unavailable">Momentum jest obecnie niedostępne.</string>
+    <string name="forge_momentum_unavailable">Nie udało się teraz wczytać Momentum. Nic nie zginęło; otwórz ponownie Dzisiaj, aby spróbować jeszcze raz.</string>
     <string name="forge_momentum_hide_failed">Nie udało się ukryć tej wiadomości. Spróbuj ponownie.</string>
     <string name="forge_backup_inputs_unavailable">Nie utworzono kopii zapasowej, ponieważ nie udało się odczytać wszystkich wpisów. Spróbuj ponownie.</string>
     <string name="forge_goals_habit_which">Który nawyk?</string>
@@ -4184,7 +4184,7 @@
     <string name="forge_ecg_first_short">Ten</string>
     <string name="forge_ecg_second_short">Inny</string>
     <string name="forge_ecg_compare_note">Oba uderzenia są narysowane w tej samej skali. Tętno i zmienność między uderzeniami zmieniają się z chwili na chwilę. Pozostałe wiersze powinny być zbliżone, jeśli oba pomiary są dobre.</string>
-    <string name="forge_ecg_delete_failed">Nie udało się usunąć pomiaru.</string>
+    <string name="forge_ecg_delete_failed">Nie udało się usunąć pomiaru. Jest nadal zapisany; spróbuj ponownie.</string>
     <string name="forge_ecg_report_note">NOOP nie jest wyrobem medycznym. Te liczby to szacunki, a nie diagnoza.</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d s</string>
@@ -6899,7 +6899,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_keep_routine_detail">To, co zrobiłeś, staje się zaleceniem: te same ćwiczenia, serie, ciężary i powtórzenia. Nieukończone serie zostają pominięte.</string>
     <string name="forge_keep_routine_save">Zapisz jako rutynę</string>
     <string name="forge_keep_routine_saved">Zapisano jako rutynę</string>
-    <string name="forge_keep_routine_failed">Nie udało się zapisać rutyny.</string>
+    <string name="forge_keep_routine_failed">Nie udało się zapisać rutyny. Nic nie zostało zmienione; spróbuj ponownie.</string>
     <string name="forge_plan_more_findings">Jeszcze %1$d warte spojrzenia.</string>
     <string name="forge_cardio_measured_in">Tętno zapisane w %1$d z %2$d sesji</string>
     <string name="forge_cardio_nothing_to_compare">Nie ma czego porównać</string>
@@ -9061,7 +9061,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_load_unmeasured">Brak pomiaru</string>
     <string name="forge_load_no_recorded">Nie zapisano jeszcze sesji</string>
     <string name="forge_load_empty_day">Brak zapisanych sesji tego dnia</string>
-    <string name="forge_load_unavailable">Dane treningowe niedostępne</string>
+    <string name="forge_load_unavailable">Nie udało się teraz wczytać treningu. Twoje sesje są nadal zapisane; otwórz tę stronę ponownie, aby spróbować jeszcze raz.</string>
     <string name="forge_load_training_options">Opcje treningu</string>
     <string name="forge_load_cardio_amount">%s punktów kardio</string>
     <string name="forge_load_cardio_unit">punkty cardio</string>

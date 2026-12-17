@@ -75,7 +75,7 @@ struct ForgeLoadCalendar: View {
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).tint(ForgeColor.secondary)
                 }
             } else {
-                Text("Training data unavailable").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                Text("Training couldn't be loaded just now. Your sessions are still saved; open this page again to retry.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
         }
         .forgeCard(radius: ForgeRadius.card, padding: NoopMetrics.cardPadding)

@@ -97,7 +97,7 @@
     <string name="trends_min">最小</string>
     <string name="trends_max">最大</string>
     <string name="trends_calendar_footnote">每根柱子代表一天的充能得分，从低到高排列。53周完整的年度热力图可在桌面版应用中查看。</string>
-    <string name="trends_not_enough_data">该时间段数据不足。</string>
+    <string name="trends_not_enough_data">这个时间范围内的天数还不够。请选择更长的范围，或继续佩戴手环。</string>
     <string name="trends_empty_title">趋势图需要历史数据</string>
     <string name="trends_empty_body">趋势图需要历史数据才能生成。在“数据源”中导入您的 WHOOP 导出数据，即可瞬间解锁以周、月、年为单位的宏观视图。</string>
     <string name="explore_subtitle">每一个体征指标，一触即达。</string>
@@ -3086,7 +3086,7 @@
     <string name="forge_report_heart_cost_method">心脏成本是每公里消耗的心跳次数 — 平均心率 × 分钟，以公里为单位。当相同的距离花费你的心脏更少时，它就会下降，并且它也会随着炎热、山丘、风和睡眠而移动，所以在几周内阅读方向，而不是两个疗程相互对抗。</string>
     <string name="forge_report_invalid_effort">请输入 0 到 4 的 RIR，或 6 到 10 的 RPE。</string>
     <string name="forge_report_invalid_sets">每个动作请输入 1 到 20 个工作组。</string>
-    <string name="forge_report_load_failed">无法加载训练数据。</string>
+    <string name="forge_report_load_failed">暂时无法加载训练。你的训练记录仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_report_load_share">各运动心肺负荷</string>
     <string name="forge_report_long">长</string>
     <string name="forge_report_manual">手动</string>
@@ -3128,7 +3128,7 @@
     <string name="forge_report_volume_coverage">训练量来自 %2$d 个工作组中的 %1$d 组</string>
     <string name="forge_report_duration_coverage">在 %1$d / %2$d 次训练中可获得时长。</string>
     <string name="forge_library_add">添加</string>
-    <string name="forge_library_add_failed">无法将动作添加到当前训练。</string>
+    <string name="forge_library_add_failed">无法把这个动作加入训练。训练没有变化；请重试。</string>
     <string name="forge_library_add_workout">添加到训练</string>
     <string name="forge_library_all_exercises">所有练习</string>
     <string name="forge_library_also_involved">同时参与</string>
@@ -3218,7 +3218,7 @@
     <string name="forge_library_tracking">记录方式</string>
     <string name="forge_library_try_another">尝试其他搜索或添加您自己的练习。</string>
     <string name="forge_library_type">类型</string>
-    <string name="forge_library_unavailable">无法加载动作库。</string>
+    <string name="forge_library_unavailable">无法加载动作库。你的训练不受影响；重新打开动作库即可重试。</string>
     <string name="forge_library_unfavorite">从收藏中移除</string>
     <string name="forge_library_unilateral">分别记录左右两侧</string>
     <string name="forge_library_user_source">与您的训练数据一起存储在本地。</string>
@@ -3255,7 +3255,7 @@
         <item quantity="other">%1$d 天未测量</item>
     </plurals>
     <string name="forge_history_all">全部</string>
-    <string name="forge_history_unavailable">无法加载训练历史。</string>
+    <string name="forge_history_unavailable">无法加载训练历史。你的训练记录仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_session_body_response">你的身体做了什么</string>
     <string name="forge_session_bodyweight">体重</string>
     <string name="forge_session_bodyweight_unpriced">%1$d 体重组没有体积数据——本次交易时段附近没有称重数据来为其定价。</string>
@@ -3312,7 +3312,7 @@
     <string name="forge_hevy_remove_confirm">删除所有内容。</string>
     <string name="forge_hevy_routines">导入 Hevy 例程</string>
     <string name="forge_hevy_routines_empty">在 Hevy 中未找到例程。</string>
-    <string name="forge_hevy_routines_failed">无法加载 Hevy 例程。</string>
+    <string name="forge_hevy_routines_failed">无法加载 Hevy 训练计划。此手机上没有任何更改；请检查网络后重试。</string>
     <string name="forge_hevy_not_connected">请先使用 API 密钥连接 Hevy。</string>
     <string name="forge_hevy_bad_key">Hevy拒绝了API密钥。请查看hevy.com/settings?developer，并再次粘贴。</string>
     <string name="forge_hevy_not_pro">Hevy的API仅适用于Hevy Pro账户。您的密钥有效，但此账户无法使用。</string>
@@ -3414,7 +3414,7 @@
     <string name="forge_goals_title">我的目标</string>
     <string name="forge_goals_new">新目标</string>
     <string name="forge_goals_loading">正在加载你的目标…</string>
-    <string name="forge_goals_unavailable">目标暂时不可用。</string>
+    <string name="forge_goals_unavailable">暂时无法加载目标。你的目标仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_goals_today">今天</string>
     <string name="forge_goals_long_term">长期</string>
     <string name="forge_goals_weekly">每周</string>
@@ -3726,7 +3726,7 @@
     <string name="forge_momentum_quiet">动能在无需行动的信号下保持安静。佩戴带子并记录您的一天，它会自动补充。</string>
     <string name="forge_momentum_hide">今天隐藏此消息</string>
     <string name="forge_momentum_swipe_hint">向左滑动即可今天隐藏。</string>
-    <string name="forge_momentum_unavailable">Momentum 目前不可用。</string>
+    <string name="forge_momentum_unavailable">暂时无法加载 Momentum。没有丢失任何内容；重新打开“今天”即可重试。</string>
     <string name="forge_momentum_hide_failed">无法隐藏此消息。请重试。</string>
     <string name="forge_backup_inputs_unavailable">无法完整读取你的记录，因此未创建备份。请重试。</string>
     <string name="forge_goals_habit_which">哪个习惯？</string>
@@ -4108,7 +4108,7 @@
     <string name="forge_ecg_first_short">本次</string>
     <string name="forge_ecg_second_short">其他</string>
     <string name="forge_ecg_compare_note">两次心跳按相同比例绘制。心率和心跳间的波动随时变化。如果两次测量都良好，其他各行应当接近。</string>
-    <string name="forge_ecg_delete_failed">无法删除该测量。</string>
+    <string name="forge_ecg_delete_failed">无法删除这次测量。它仍然保存着；请重试。</string>
     <string name="forge_ecg_report_note">NOOP 不是医疗器械。这些数值是估算，并非诊断。</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d 秒</string>
@@ -6785,7 +6785,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_keep_routine_detail">你做过的内容成为计划：相同的动作、组数、重量和次数。未完成的组不计入。</string>
     <string name="forge_keep_routine_save">保存为训练流程</string>
     <string name="forge_keep_routine_saved">已保存为训练流程</string>
-    <string name="forge_keep_routine_failed">无法保存训练流程。</string>
+    <string name="forge_keep_routine_failed">无法保存这个训练计划。没有任何更改；请重试。</string>
     <string name="forge_plan_more_findings">还有 %1$d 条值得一看。</string>
     <string name="forge_cardio_measured_in">%2$d 次训练中有 %1$d 次记录了心率</string>
     <string name="forge_cardio_nothing_to_compare">暂无可比较的数据</string>
@@ -8804,7 +8804,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_load_unmeasured">未测量</string>
     <string name="forge_load_no_recorded">尚未记录训练</string>
     <string name="forge_load_empty_day">当天没有训练记录</string>
-    <string name="forge_load_unavailable">训练数据不可用</string>
+    <string name="forge_load_unavailable">暂时无法加载训练。你的训练记录仍然保存着；重新打开此页面即可重试。</string>
     <string name="forge_load_training_options">训练选项</string>
     <string name="forge_load_cardio_amount">%s 心肺负荷点</string>
     <string name="forge_load_cardio_unit">有氧分</string>

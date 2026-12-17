@@ -878,7 +878,7 @@ struct TrendsView: View {
     }
 
     private var sparsePlaceholder: some View {
-        Text("Not enough data for this window.")
+        Text("Not enough days in this range yet. Choose a longer range, or keep wearing the strap.")
             .font(StrandFont.subhead)
             .foregroundStyle(StrandPalette.textTertiary)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)

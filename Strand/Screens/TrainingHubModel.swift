@@ -185,7 +185,7 @@ final class TrainingHubModel: ObservableObject {
             try await repo.saveNativeTrainingRoutine(placed)
             await refreshPlans(repo: repo)
         } catch {
-            errorMessage = String(localized: "The routine could not be saved.")
+            errorMessage = String(localized: "The routine couldn't be saved. Nothing was changed; try again.")
         }
     }
 
@@ -328,7 +328,7 @@ final class TrainingHubModel: ObservableObject {
             try await repo.saveNativeTrainingRoutine(placed)
             await refreshPlans(repo: repo)
         } catch {
-            errorMessage = String(localized: "The routine could not be saved.")
+            errorMessage = String(localized: "The routine couldn't be saved. Nothing was changed; try again.")
         }
     }
 
@@ -350,7 +350,7 @@ final class TrainingHubModel: ObservableObject {
             }
             await refreshPlans(repo: repo)
         } catch {
-            errorMessage = String(localized: "The routine could not be saved.")
+            errorMessage = String(localized: "The routine couldn't be saved. Nothing was changed; try again.")
         }
     }
 
@@ -455,7 +455,7 @@ final class TrainingHubModel: ObservableObject {
             }
             showRoutineImport(result, source: .hevy)
         } catch {
-            errorMessage = String(localized: "The Hevy routines could not be loaded.")
+            errorMessage = String(localized: "The Hevy routines couldn't be loaded. Nothing on this phone was changed; check the connection and try again.")
         }
     }
 

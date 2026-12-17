@@ -347,7 +347,7 @@ struct ForgeTrendsView: View {
                     .id("\(score.rawValue)-\(range.rawValue)")
                     .transition(.opacity)
             } else {
-                Text("Not enough data for this window.")
+                Text("Not enough days in this range yet. Choose a longer range, or keep wearing the strap.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .frame(maxWidth: .infinity, minHeight: 120)
                     .background(ForgeCardSurface(radius: ForgeRadius.inner))

@@ -215,7 +215,7 @@
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
     <string name="trends_calendar_footnote">Each bar is one day\'s Recovery score, low to high. The 53-week calendar heat-grid is part of the desktop app.</string>
-    <string name="trends_not_enough_data">Not enough data for this window.</string>
+    <string name="trends_not_enough_data">Not enough days in this range yet. Choose a longer range, or keep wearing the strap.</string>
     <string name="trends_empty_title">Trends need history to draw</string>
     <string name="trends_empty_body">Trends need history to draw. Import your WHOOP export in Data Sources to see weeks, months and years instantly.</string>
 
@@ -3188,7 +3188,7 @@
     <string name="forge_report_heart_cost_method">Heart cost is beats spent per kilometre — average heart rate × minutes, over kilometres. It falls when the same distance costs your heart less, and it also moves with heat, hills, wind and sleep, so read the direction over weeks, never two sessions against each other.</string>
     <string name="forge_report_invalid_effort">Enter RIR between 0 and 4, or RPE between 6 and 10.</string>
     <string name="forge_report_invalid_sets">Enter between 1 and 20 working sets per exercise.</string>
-    <string name="forge_report_load_failed">The training data could not be loaded.</string>
+    <string name="forge_report_load_failed">Training couldn\'t be loaded just now. Your sessions are still saved; open this page again to retry.</string>
     <string name="forge_report_load_share">Cardio load by sport</string>
     <string name="forge_report_long">Long</string>
     <string name="forge_report_manual">Manual</string>
@@ -3230,7 +3230,7 @@
     <string name="forge_report_volume_coverage">Volume from %1$d of %2$d working sets</string>
     <string name="forge_report_duration_coverage">Duration is available for %1$d of %2$d sessions.</string>
     <string name="forge_library_add">Add</string>
-    <string name="forge_library_add_failed">The exercise could not be added to the active workout.</string>
+    <string name="forge_library_add_failed">The exercise couldn\'t be added to the workout. The workout is unchanged; try again.</string>
     <string name="forge_library_add_workout">Add to workout</string>
     <string name="forge_library_all_exercises">All exercises</string>
     <string name="forge_library_also_involved">Also involved</string>
@@ -3321,7 +3321,7 @@
     <string name="forge_library_tracking">Tracking</string>
     <string name="forge_library_try_another">Try another search or add your own exercise.</string>
     <string name="forge_library_type">Type</string>
-    <string name="forge_library_unavailable">The exercise library could not be loaded.</string>
+    <string name="forge_library_unavailable">The exercise library couldn\'t be loaded. Your workouts are not affected; open the library again to retry.</string>
     <string name="forge_library_unfavorite">Remove from favourites</string>
     <string name="forge_library_unilateral">Track left and right separately</string>
     <string name="forge_library_user_source">Stored locally with your training data.</string>
@@ -3359,7 +3359,7 @@
         <item quantity="other">%1$d days not measured</item>
     </plurals>
     <string name="forge_history_all">All</string>
-    <string name="forge_history_unavailable">The training history could not be loaded.</string>
+    <string name="forge_history_unavailable">The training history couldn\'t be loaded. Your sessions are still saved; open this page again to retry.</string>
     <string name="forge_session_body_response">What your body did</string>
     <string name="forge_session_bodyweight">bodyweight</string>
     <string name="forge_session_bodyweight_unpriced">%1$d bodyweight sets carry no volume figure — there is no weigh-in near this session to price them with.</string>
@@ -3416,7 +3416,7 @@
     <string name="forge_hevy_remove_confirm">Remove everything</string>
     <string name="forge_hevy_routines">Import Hevy routines</string>
     <string name="forge_hevy_routines_empty">No routines were found in Hevy.</string>
-    <string name="forge_hevy_routines_failed">The Hevy routines could not be loaded.</string>
+    <string name="forge_hevy_routines_failed">The Hevy routines couldn\'t be loaded. Nothing on this phone was changed; check the connection and try again.</string>
     <string name="forge_hevy_not_connected">Connect Hevy with your API key first.</string>
     <string name="forge_hevy_bad_key">Hevy rejected the API key. Check it at hevy.com/settings?developer and paste it again.</string>
     <string name="forge_hevy_not_pro">Hevy\'s API is only available to Hevy Pro accounts. Your key is valid, but this account cannot use it.</string>
@@ -3520,7 +3520,7 @@
     <string name="forge_goals_title">My goals</string>
     <string name="forge_goals_new">New goal</string>
     <string name="forge_goals_loading">Loading your goals…</string>
-    <string name="forge_goals_unavailable">Goals are not available right now.</string>
+    <string name="forge_goals_unavailable">Goals couldn\'t be loaded just now. Your goals are still saved; open this page again to retry.</string>
     <string name="forge_goals_today">Today</string>
     <string name="forge_goals_long_term">Long-term</string>
     <string name="forge_goals_weekly">Weekly</string>
@@ -3840,7 +3840,7 @@
     <string name="forge_momentum_quiet">Momentum stays quiet when there\'s nothing worth acting on. Wear the strap and log your day, and it fills in.</string>
     <string name="forge_momentum_hide">Hide this message for today</string>
     <string name="forge_momentum_swipe_hint">Swipe left to hide this for today.</string>
-    <string name="forge_momentum_unavailable">Momentum is not available right now.</string>
+    <string name="forge_momentum_unavailable">Momentum couldn\'t be loaded just now. Nothing was lost; open Today again to retry.</string>
     <string name="forge_momentum_hide_failed">Could not hide this message. Try again.</string>
     <string name="forge_backup_inputs_unavailable">No backup was created because your entries could not be read completely. Please try again.</string>
     <string name="forge_goals_habit_which">Which habit?</string>
@@ -4222,7 +4222,7 @@
     <string name="forge_ecg_first_short">This</string>
     <string name="forge_ecg_second_short">Other</string>
     <string name="forge_ecg_compare_note">Both beats are drawn on the same scale. Heart rate and how much the beats vary change from moment to moment. The other rows should be close when both readings are good.</string>
-    <string name="forge_ecg_delete_failed">The reading could not be deleted.</string>
+    <string name="forge_ecg_delete_failed">The reading couldn\'t be deleted. It is still saved; try again.</string>
     <string name="forge_ecg_report_note">NOOP is not a medical device. These numbers are estimates and no diagnosis.</string>
     <string name="forge_ecg_percent">%1$d %%</string>
     <string name="forge_ecg_s">%1$d s</string>
@@ -6943,7 +6943,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_keep_routine_detail">What you did becomes the prescription: the same exercises, sets, weights and repetitions. Sets you did not complete are left out.</string>
     <string name="forge_keep_routine_save">Save as routine</string>
     <string name="forge_keep_routine_saved">Saved as a routine</string>
-    <string name="forge_keep_routine_failed">The routine could not be saved.</string>
+    <string name="forge_keep_routine_failed">The routine couldn\'t be saved. Nothing was changed; try again.</string>
     <string name="forge_plan_more_findings">%1$d more worth a look.</string>
     <string name="forge_cardio_measured_in">Heart rate recorded in %1$d of %2$d sessions</string>
     <string name="forge_cardio_nothing_to_compare">Nothing to compare</string>
@@ -8978,7 +8978,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_load_unmeasured">Not measured</string>
     <string name="forge_load_no_recorded">No recorded sessions yet</string>
     <string name="forge_load_empty_day">No sessions recorded on this day</string>
-    <string name="forge_load_unavailable">Training data unavailable</string>
+    <string name="forge_load_unavailable">Training couldn\'t be loaded just now. Your sessions are still saved; open this page again to retry.</string>
     <string name="forge_load_training_options">Training options</string>
     <string name="forge_load_cardio_amount">%s cardio points</string>
     <string name="forge_load_cardio_unit">cardio points</string>
