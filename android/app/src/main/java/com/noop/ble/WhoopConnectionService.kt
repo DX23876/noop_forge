@@ -165,6 +165,10 @@ class WhoopConnectionService : Service() {
     // The early warning from the core's one illness reading (`CoreIllness.alertMessage`), as the app reads it.
     private val notifyDayStateCache = NotifyDayStateCache { days -> com.noop.core.CoreIllness.alertMessage(this, days) }
 
+    /** Activity detection after each strap sync, so a background sync tells of a detected activity as the iPhone
+     *  does after its refresh (`ActivitySuggestionCenter`). Re-`start`s cancel and relaunch it. */
+    private var activityJob: Job? = null
+
     /** Watches [GpsSession] and runs the platform location stream while a GPS workout is active. This
      *  is what makes route tracking survive the screen turning off (#215): the collection lives on the
      *  always-on service, not the Activity-scoped ViewModel that Android cancels when it's cleared. */
@@ -586,6 +590,22 @@ class WhoopConnectionService : Service() {
                     )
                 }
             }
+        }
+
+        // A finished sync (a new lastSyncAt) re-reads the activity suggestions and notifies a new one. The app
+        // does the same after its own refresh; the notifier remembers what it sent, so both paths post it once.
+        // The suggestions, the budget and the night hold are the core's (`CoreActivity`, `CoreRhythm.decide`).
+        activityJob?.cancel()
+        activityJob = scope.launch {
+            ble.state
+                .map { it.lastSyncAt }
+                .distinctUntilChanged()
+                .collect { syncedAt ->
+                    if (syncedAt == null) return@collect
+                    withContext(Dispatchers.IO) {
+                        runCatching { com.noop.ui.forge.ActivitySuggestionState.reload(this@WhoopConnectionService) }
+                    }
+                }
         }
 
         // Drive GPS route tracking from here so it OUTLIVES the UI (#215). While a GPS workout is
