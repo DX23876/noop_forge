@@ -2640,6 +2640,8 @@ struct TodayView: View {
         case .goalJourney:     showGoalJourney = true
         case .plan:            showPlan = true
         case .liveSession:     showLiveSession = true
+        case .morningLetter:   NavRouter.request(.morningLetter)
+        case .journalYesterday: NavRouter.request(.journalYesterday)
         case .none:            break
         }
     }

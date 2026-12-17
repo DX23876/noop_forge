@@ -147,4 +147,32 @@ final class LivelyMomentsCoreTests: XCTestCase {
                        LivelyMomentsText.workoutHeadlines(w)[1])
         _ = store
     }
+
+    // Plan "lebendig" 2026-12-17: "Noted" says what the answer leads to.
+    func testTheAnswerSaysHowFarTheComparisonIsAndThenTheComparison() {
+        let waiting = LivelyMoments.FeltSleep(answered: 3, poorNights: 1, restedNights: 2, poorMinutes: nil, restedMinutes: nil)
+        XCTAssertTrue(LivelyMomentsText.feltLine(waiting).contains("5 poor and 5 rested"))
+        let shorter = LivelyMoments.FeltSleep(answered: 12, poorNights: 5, restedNights: 6, poorMinutes: 380, restedMinutes: 450)
+        XCTAssertTrue(LivelyMomentsText.feltLine(shorter).contains("shorter"))
+        let same = LivelyMoments.FeltSleep(answered: 12, poorNights: 5, restedNights: 6, poorMinutes: 440, restedMinutes: 450)
+        XCTAssertTrue(LivelyMomentsText.feltLine(same).contains("about equally long"))
+    }
+
+    func testTheMorningTalkCarriesTheLetterUntilAnsweredThenYesterdaysJournal() {
+        XCTAssertEqual(LivelyMomentsText.morningAction(answered: false, letter: true, journalOpen: true)?.destination,
+                       .morningLetter)
+        XCTAssertEqual(LivelyMomentsText.morningAction(answered: true, letter: true, journalOpen: true)?.destination,
+                       .journalYesterday)
+        XCTAssertEqual(LivelyMomentsText.morningAction(answered: true, letter: true, journalOpen: false)?.destination,
+                       .morningLetter)
+        XCTAssertNil(LivelyMomentsText.morningAction(answered: false, letter: false, journalOpen: false))
+    }
+
+    func testTodaysMorningLetterIsFoundInTheList() {
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .morningLetter, id: "morning-letter:2026-12-16", title: "t", body: "b", now: 1)
+        _ = inbox.upsert(kind: .morningLetter, id: "morning-letter:2026-12-17", title: "t", body: "b", now: 2)
+        XCTAssertEqual(LivelyMomentsText.morningLetterID(in: inbox, today: "2026-12-17"), "morning-letter:2026-12-17")
+        XCTAssertNil(LivelyMomentsText.morningLetterID(in: inbox, today: "2026-12-18"))
+    }
 }

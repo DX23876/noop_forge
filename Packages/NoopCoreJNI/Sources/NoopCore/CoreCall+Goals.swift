@@ -127,7 +127,8 @@ extension CoreCall {
                     cycleDayHigh: (args["cycleDayHigh"] as? NSNumber)?.intValue,
                     dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
                     patternsShown: args["patternsShown"] as? Bool,
-                    distanceSystem: args["distanceSystem"] as? String))
+                    distanceSystem: args["distanceSystem"] as? String,
+                    inbox: args["inbox"] as? String))
             } catch {
                 return #"{"error":"goalState"}"#
             }

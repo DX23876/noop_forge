@@ -227,6 +227,9 @@ enum CoachCheckIn {
     private static func schedule() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [requestId])
+        // While the morning letter is on it is the coach's morning voice outside the app; a second morning push
+        // promising a brief that the letter replaced would say the same morning twice (plan "lebendig").
+        guard !lettersHoldTheMorning else { return }
 
         let content = UNMutableNotificationContent()
         // Deliberately GENERIC, and it has to be. This is a REPEATING calendar trigger: its content is
@@ -266,7 +269,17 @@ enum CoachCheckIn {
     /// Recompute the habitual wake time from recent sleep and reschedule — but only when it would change
     /// anything (enabled AND in `.afterWake`). Safe to call on every foreground: it's one bounded read
     /// and a reschedule, and a no-op in fixed mode or when the check-in is off.
+    /// Whether the coach's morning letter is on and so holds the morning push.
+    static var lettersHoldTheMorning: Bool { CoachDailyLetters.isEnabled(.morning) }
+
     static func refreshDynamicScheduleIfNeeded(repo: Repository) async {
+        // A check-in scheduled before the letters were switched on stops at the next foreground.
+        if isEnabled, lettersHoldTheMorning {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [requestId])
+            return
+        }
+        // And comes back on the next foreground once they are off again (a fixed time is rescheduled as it was).
+        if isEnabled, mode != .afterWake { schedule(); return }
         guard isEnabled, mode == .afterWake else { return }
         await refreshDynamicSchedule(repo: repo)
     }

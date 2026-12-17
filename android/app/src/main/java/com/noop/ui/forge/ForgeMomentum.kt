@@ -3,6 +3,7 @@ package com.noop.ui.forge
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -350,6 +351,31 @@ private fun MomentumFrontCard(m: CoreMomentum.Message, amber: androidx.compose.u
  *  "How did it feel?". A tap marks the answer at once, stores it through the core and reads the feed again. */
 @Composable
 internal fun MomentumAnswers(m: CoreMomentum.Message, tint: androidx.compose.ui.graphics.Color, onAnswered: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        MomentumAnswerRow(m, tint, onAnswered)
+        MomentumOnward(m, tint)
+    }
+}
+
+/** Where the morning talk's one way on leads (plan "lebendig"): the shell opens it, as iOS `NavRouter.request`. */
+internal object MomentumRequest {
+    val pending = mutableStateOf<String?>(null)
+}
+
+/** The morning talk's one way on: today's letter, or yesterday's open journal once answered (iOS `MomentumAnswers`). */
+@Composable
+private fun MomentumOnward(m: CoreMomentum.Message, tint: androidx.compose.ui.graphics.Color) {
+    val destination = m.destination ?: return
+    val title = m.actionTitle ?: return
+    if (destination != "morningLetter" && destination != "journalYesterday") return
+    androidx.compose.material3.TextButton(onClick = { MomentumRequest.pending.value = destination },
+        modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)) {
+        Text(title, style = Forge.type.caption, color = tint)
+    }
+}
+
+@Composable
+private fun MomentumAnswerRow(m: CoreMomentum.Message, tint: androidx.compose.ui.graphics.Color, onAnswered: () -> Unit) {
     val key = m.answerKey ?: return
     if (m.answers.isEmpty()) return
     val scope = rememberCoroutineScope()

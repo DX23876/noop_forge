@@ -12,6 +12,27 @@ struct MomentumAnswers: View {
     @ObservedObject private var store = MomentumStore.shared
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            answers
+            onward
+        }
+    }
+
+    /// The morning talk's one way on (plan "lebendig"): today's letter, or yesterday's open journal once answered.
+    @ViewBuilder private var onward: some View {
+        if let action = message.action, action.destination == .morningLetter || action.destination == .journalYesterday {
+            Button {
+                NavRouter.request(action.destination == .morningLetter ? .morningLetter : .journalYesterday)
+            } label: {
+                Label(action.title, systemImage: action.destination == .morningLetter ? "envelope" : "book.closed")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(tint)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder private var answers: some View {
         if !message.answers.isEmpty, let key = message.answerKey {
             HStack(spacing: 8) {
                 ForEach(message.answers, id: \.value) { answer in

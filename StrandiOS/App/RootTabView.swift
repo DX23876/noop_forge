@@ -657,6 +657,19 @@ struct RootTabView: View {
                 // behaves exactly like a replace.
                 tabPaths[4].append(MoreDestination.dataSources)
                 router.requestedDestination = nil
+            case .morningLetter:
+                // The morning talk carries today's letter; it opens here, the same cover a letter used to pop in.
+                let today = Repository.logicalDayKey(Date())
+                if let letter = UpdateStore.shared.messageInbox.messages.first(where: {
+                    $0.kind == .morningLetter && $0.id.hasSuffix(today)
+                }) {
+                    UpdateStore.shared.markMessageRead(letter.id)
+                    poppedLetter = letter
+                }
+                router.requestedDestination = nil
+            case .journalYesterday:
+                showMorningJournal = true
+                router.requestedDestination = nil
             case nil:
                 break
             }

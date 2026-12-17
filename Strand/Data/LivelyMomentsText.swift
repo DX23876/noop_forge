@@ -12,26 +12,35 @@ enum LivelyMomentsText {
     /// `dismissedDetectedSpans` are the detected workouts the wearer deleted; `patternsShown` and `distance` are the
     /// owner's patterns switch and the exercise distance unit where the host keeps them itself (Android), else read
     /// from the defaults.
+    /// `inbox` is the message list, so the morning talk can carry today's morning letter (the letter no longer opens
+    /// over the page: one voice in the morning, plan "lebendig" 2026-12-17).
     static func messages(reader: StoreReader, now: Date = Date(), defaults: UserDefaults = .standard,
                          dismissedDetectedSpans: [String] = [], patternsShown: Bool? = nil,
-                         distance: UnitSystem? = nil) async -> [MomentumMessage] {
+                         distance: UnitSystem? = nil, inbox: AppMessageInbox? = nil) async -> [MomentumMessage] {
         let facts = await LivelyMoments.read(reader: reader, now: now, dismissedDetectedSpans: dismissedDetectedSpans)
         let today = StoreReader.localDayKey(now)
+        let book = ConversationLedger.Book(store: reader.store)
+        let nowTs = Int(now.timeIntervalSince1970)
         let unit = distance ?? UnitPrefs.resolveDistance(system: UnitPrefs.currentSystem(),
                                                          override: defaults.string(forKey: UnitPrefs.distanceSystemKey) ?? "")
         var log = LivelyMoments.RepeatGuard.load(defaults)
         var out: [MomentumMessage] = []
         if let morning = facts.morning,
            let headline = LivelyMoments.RepeatGuard.choose(morningHeadlines(morning), kind: MomentumKind.morningTalk.rawValue,
-                                                           moment: "night:" + morning.day, log: log, today: today) {
+                                                           moment: "night:" + morning.day, log: log, today: today),
+           await book.ask(morningCandidate(morning), today: today, now: nowTs).speaks {
             log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.morningTalk.rawValue,
                                                     moment: "night:" + morning.day, into: log, today: today)
-            out.append(message(morning, headline: headline))
+            let felt = morning.answer == nil ? nil : await LivelyMoments.feltSleep(reader: reader, now: now)
+            let letter = inbox.flatMap { morningLetterID(in: $0, today: today) } != nil
+            let yesterdayOpen = morning.answer == nil ? false : await journalYesterdayOpen(reader: reader, now: now)
+            out.append(message(morning, headline: headline, felt: felt, letter: letter, journalOpen: yesterdayOpen))
         }
         if let workout = facts.workout,
            let headline = LivelyMoments.RepeatGuard.choose(workoutHeadlines(workout, distance: unit),
                                                            kind: MomentumKind.workoutMoment.rawValue,
-                                                           moment: "session:\(workout.start)", log: log, today: today) {
+                                                           moment: "session:\(workout.start)", log: log, today: today),
+           await book.ask(workoutCandidate(workout), today: today, now: nowTs).speaks {
             log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.workoutMoment.rawValue,
                                                     moment: "session:\(workout.start)", into: log, today: today)
             out.append(message(workout, headline: headline))
@@ -84,10 +93,8 @@ enum LivelyMomentsText {
                String(localized: "Last night: \(slept) of sleep, \(difference) under your usual.")]
     }
 
-    static func morningDetail(_ m: LivelyMoments.Morning) -> String {
-        if m.answer != nil {
-            return String(localized: "Noted in your journal. Over the weeks you see whether how you feel matches the measured night.")
-        }
+    static func morningDetail(_ m: LivelyMoments.Morning, felt: LivelyMoments.FeltSleep? = nil) -> String {
+        if m.answer != nil { return feltLine(felt) }
         switch m.yesterdayAnswer {
         case 1: return String(localized: "Yesterday you said you slept poorly. How was this night?")
         case 3: return String(localized: "Yesterday you woke up rested. And this night?")
@@ -95,12 +102,72 @@ enum LivelyMomentsText {
         }
     }
 
-    static func message(_ m: LivelyMoments.Morning, headline: String) -> MomentumMessage {
-        MomentumMessage(kind: .morningTalk, tone: .neutral, headline: headline, detail: morningDetail(m),
+    static func message(_ m: LivelyMoments.Morning, headline: String, felt: LivelyMoments.FeltSleep? = nil,
+                        letter: Bool = false, journalOpen: Bool = false) -> MomentumMessage {
+        MomentumMessage(kind: .morningTalk, tone: .neutral, headline: headline, detail: morningDetail(m, felt: felt),
+                        action: morningAction(answered: m.answer != nil, letter: letter, journalOpen: journalOpen),
                         answers: [MomentumAnswer(value: 1, title: String(localized: "Poorly")),
                                   MomentumAnswer(value: 2, title: String(localized: "Okay")),
                                   MomentumAnswer(value: 3, title: String(localized: "Rested"))],
                         answerKey: m.day, answered: m.answer)
+    }
+
+    /// The one way on from the morning talk: today's letter while the question waits (the letter is the coach's
+    /// morning, carried by this card instead of opening over the page), yesterday's open journal once answered.
+    static func morningAction(answered: Bool, letter: Bool, journalOpen: Bool) -> MomentumAction? {
+        if answered && journalOpen {
+            return MomentumAction(title: String(localized: "Add to yesterday"), destination: .journalYesterday)
+        }
+        if letter { return MomentumAction(title: String(localized: "Read today's letter"), destination: .morningLetter) }
+        return nil
+    }
+
+    /// What the answer leads to, said where "Noted" stood: how far the comparison of felt and measured nights is, or
+    /// the comparison itself once each side has enough nights. A description of the wearer's own nights, never a cause.
+    static func feltLine(_ f: LivelyMoments.FeltSleep?) -> String {
+        guard let f else {
+            return String(localized: "Noted in your journal. Over the weeks you see whether how you feel matches the measured night.")
+        }
+        guard let poor = f.poorMinutes, let rested = f.restedMinutes else {
+            return String(localized: "Noted. Once you have answered on \(LivelyMoments.minimumPerSide) poor and \(LivelyMoments.minimumPerSide) rested mornings, I compare how you felt with the measured nights.")
+        }
+        let gap = rested - poor
+        if abs(gap) < 15 {
+            return String(localized: "Noted. Your poor and your rested nights were about equally long: how you wake is about more than the hours.")
+        }
+        let difference = MomentumBuilder.durationText(abs(gap))
+        return gap > 0
+            ? String(localized: "Noted. The nights you called poor were \(difference) shorter on average than the ones you woke rested from.")
+            : String(localized: "Noted. The nights you called poor were \(difference) longer on average than the ones you woke rested from: the hours alone do not explain it.")
+    }
+
+    /// The ledger's view of the morning talk: the in-app morning voice, about the night.
+    static func morningCandidate(_ m: LivelyMoments.Morning) -> ConversationLedger.Candidate {
+        ConversationLedger.Candidate(id: "morningTalk.\(m.day)", kind: MomentumKind.morningTalk.rawValue, topic: "night",
+                                     moment: .morning, channel: .card, priority: .progress, sort: .task)
+    }
+
+    static func workoutCandidate(_ w: LivelyMoments.Workout) -> ConversationLedger.Candidate {
+        ConversationLedger.Candidate(id: "workoutMoment.\(w.start)", kind: MomentumKind.workoutMoment.rawValue,
+                                     topic: "workout", moment: .afterWorkout, momentKey: String(w.start), channel: .card,
+                                     priority: .progress, sort: .task)
+    }
+
+    /// Today's morning letter in the list, if the coach wrote one.
+    static func morningLetterID(in inbox: AppMessageInbox, today: String) -> String? {
+        inbox.messages.first { $0.kind == .morningLetter && $0.dismissedAt == nil && $0.id.hasSuffix(today) }?.id
+    }
+
+    /// Whether yesterday's journal page still has rows to answer, for a wearer who keeps a journal: the morning sheet's
+    /// own rule (`JournalBook.morningDue`), shown as a way on from the morning talk instead of a sheet over the rings.
+    static func journalYesterdayOpen(reader: StoreReader, now: Date) async -> Bool {
+        let today = StoreReader.localDayKey(now)
+        let yesterday = ConversationLedger.day(today, minus: 1)
+        let recent = await JournalObservations.read(reader: reader, from: ConversationLedger.day(today, minus: 30), to: today)
+        guard recent.contains(where: { $0.provenance == .wearer }) else { return false }
+        let language = Locale.current.language.languageCode?.identifier ?? "en"
+        let page = await JournalBook.dayPage(reader: reader, day: yesterday, today: today, languageTag: language)
+        return JournalBook.morningDue(yesterday: page, today: today, shownOn: nil, hour: 8, hasHistory: true)
     }
 
     // MARK: - Honouring a workout
@@ -152,7 +219,7 @@ enum LivelyMomentsText {
         let detail: String
         switch m.kind {
         case .morningTalk:
-            detail = String(localized: "Noted in your journal. Over the weeks you see whether how you feel matches the measured night.")
+            detail = feltLine(nil)
         case .workoutMoment:
             detail = String(localized: "Noted. It stays with this session.")
         default:
@@ -165,14 +232,27 @@ enum LivelyMomentsText {
 
     /// Stores a tapped answer: the morning talk's under its day, a workout's under its start.
     static func answer(store: WhoopStore, kind: MomentumKind, key: String, value: Int) async {
+        let book = ConversationLedger.Book(store: store)
         switch kind {
         case .morningTalk:
             try? await LivelyMoments.answerMorning(store: store, day: key, answer: value)
+            await book.answered("morningTalk.\(key)", answer: String(value))
         case .workoutMoment:
             guard let start = Int(key) else { return }
             try? await LivelyMoments.answerWorkout(store: store, start: start, feel: value)
+            await book.answered("workoutMoment.\(key)", answer: String(value))
         default:
             return
+        }
+    }
+
+    /// The ledger id a lively moment row speaks under, for marking it seen or put away.
+    static func ledgerID(kind: MomentumKind, key: String?) -> String? {
+        guard let key else { return nil }
+        switch kind {
+        case .morningTalk: return "morningTalk.\(key)"
+        case .workoutMoment: return "workoutMoment.\(key)"
+        default: return nil
         }
     }
 }

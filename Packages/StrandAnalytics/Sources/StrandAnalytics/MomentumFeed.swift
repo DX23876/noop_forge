@@ -134,6 +134,10 @@ public enum MomentumDestination: String, Equatable, Sendable {
     case goalJourney
     case plan
     case liveSession
+    /// Today's morning letter (plan "lebendig": the morning talk carries it instead of a cover).
+    case morningLetter
+    /// Yesterday's journal page.
+    case journalYesterday
 }
 
 /// A tappable action under a message. `title` arrives already localized.

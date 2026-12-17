@@ -1,6 +1,8 @@
 import Foundation
 @preconcurrency import UserNotifications
 import StrandAnalytics
+import StrandCore
+import WhoopStore
 
 /// Raises a message from the app's one list (`AppMessages.swift`) on Apple: it lands on the page, and when its
 /// priority allows a notification, the day's one budget (`TrainingNotificationGate`) decides whether it goes out
@@ -27,11 +29,24 @@ enum AppMessageNotifier {
     /// A daily letter the coach just wrote (`CoachDailyLetters`): on the page with its words and question, and as a
     /// notification with its first sentence under the same budget as every message.
     @MainActor
-    static func raiseLetter(_ draft: CoachDailyLetters.Draft, now: Date = Date()) {
+    static func raiseLetter(_ draft: CoachDailyLetters.Draft, now: Date = Date(), push: Bool = true) {
         let kind = draft.kind.messageKind
-        guard UpdateStore.shared.postDailyLetter(draft, now: now),
+        guard UpdateStore.shared.postDailyLetter(draft, now: now), push,
               !UserDefaults.standard.bool(forKey: AppMessageTopics.offKey(kind.topic)) else { return }
         notify(kind, words: AppMessageText.Words(title: draft.title, body: draft.headline), id: draft.id, now: now)
+    }
+
+    /// Whether a daily letter may also go out as a notification (`ConversationLedger`): one voice outside the app per
+    /// moment, none once the app spoke inside. Records the push when it may, so the next morning voice sees it.
+    static func letterMayPush(_ draft: CoachDailyLetters.Draft, store: WhoopStore?, now: Date) async -> Bool {
+        guard let store,
+              !UserDefaults.standard.bool(forKey: AppMessageTopics.offKey(draft.kind.messageKind.topic)) else { return store == nil }
+        let morning = draft.kind == .morning
+        let candidate = ConversationLedger.Candidate(
+            id: "letter.\(draft.id)", kind: draft.kind.messageKind.rawValue, topic: morning ? "night" : "day",
+            moment: morning ? .morning : .evening, channel: .push, priority: .progress, sort: .news)
+        return await ConversationLedger.Book(store: store).ask(candidate, today: StoreReader.localDayKey(now),
+                                                                now: Int(now.timeIntervalSince1970)).speaks
     }
 
     /// Takes every message of `kind` back off the page, with its notification, for a fact that stopped being true.

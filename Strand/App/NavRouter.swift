@@ -61,6 +61,10 @@ final class NavRouter: ObservableObject {
         case backupSync
         /// How it works, the guide page (`HelpCatalog`): from the tour, a tip or the coach.
         case howItWorks
+        /// Today's morning letter, from the morning talk card (plan "lebendig": the letter no longer opens by itself).
+        case morningLetter
+        /// Yesterday's journal page, from the morning talk card once its question is answered.
+        case journalYesterday
 
         var id: String { rawValue }
 
@@ -166,8 +170,21 @@ final class NavRouter: ObservableObject {
     /// the sheet needs no router of its own, whichever screen presented it.
     static let changelogLinkNotification = Notification.Name("noop.openChangelogLink")
     private var changelogLinkObserver: AnyCancellable?
+    /// A destination asked for by a view that holds no router (a Momentum row's way on), by its raw value.
+    static let destinationNotification = Notification.Name("noop.openDestination")
+    private var destinationObserver: AnyCancellable?
+
+    /// Asks the shell for `destination` from anywhere.
+    static func request(_ destination: Destination) {
+        NotificationCenter.default.post(name: destinationNotification, object: destination.rawValue)
+    }
 
     init() {
+        destinationObserver = NotificationCenter.default
+            .publisher(for: Self.destinationNotification)
+            .compactMap { ($0.object as? String).flatMap(Destination.init(rawValue:)) }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.requestedDestination = $0 }
         changelogLinkObserver = NotificationCenter.default
             .publisher(for: Self.changelogLinkNotification)
             .compactMap { $0.object as? String }

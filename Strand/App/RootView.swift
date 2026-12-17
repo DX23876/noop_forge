@@ -414,6 +414,9 @@ struct RootView: View {
             case .backupSync: selection = .backupSync
             // The guide page is iOS-only; macOS lands on Settings, which lists Help.
             case .howItWorks: selection = .settings
+            // The morning letter and yesterday's journal open as sheets on the iPhone; the Mac lists both on its pages.
+            case .morningLetter: selection = .today
+            case .journalYesterday: selection = .insights
             case nil: break
             }
             if dest != nil { router.requestedDestination = nil }

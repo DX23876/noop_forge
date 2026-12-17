@@ -350,9 +350,11 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
     /// a letter at most two days old.
     mutating func popupLetter(mode: CoachLetterMode, now: Int) -> String? {
         guard mode == .popup else { return nil }
+        // The morning letter never opens over the page (plan "lebendig", 2026-12-17): the morning has one voice, the
+        // morning talk card, which carries the letter for whoever wants to read it.
         guard let i = messages.indices.first(where: {
             let m = messages[$0]
-            return m.kind.isLetter && !m.isRead && m.poppedAt == nil && m.dismissedAt == nil && m.expiresAt > now
+            return m.kind.isLetter && m.kind != .morningLetter && !m.isRead && m.poppedAt == nil && m.dismissedAt == nil && m.expiresAt > now
                 && m.createdAt >= now - 2 * 86_400 && Self.letterIsSettled(m, now: now)
         }) else { return nil }
         messages[i].poppedAt = now

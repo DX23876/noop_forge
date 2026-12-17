@@ -100,6 +100,11 @@ enum CoreMessages {
             let letterId = inbox.popupLetter(mode: mode, now: now)
             struct Wire: Encodable { let inbox: String; let id: String? }
             return CoreRead.json(Wire(inbox: inbox.encoded(), id: letterId))
+        case "messages.morningLetter":
+            // Today's morning letter, which the morning talk carries (plan "lebendig"); id null when none.
+            let today = args["today"] as? String ?? LogicalDay.key(Date())
+            struct Found: Encodable { let id: String? }
+            return CoreRead.json(Found(id: LivelyMomentsText.morningLetterID(in: inbox, today: today)))
         case "messages.setLetter":
             inbox.setLetter(id(), text: args["text"] as? String ?? "")
             return CoreRead.json(["inbox": inbox.encoded()])

@@ -126,6 +126,12 @@ object CoreMessages {
         return o.optString("inbox") to id
     }
 
+    /** Today's morning letter, which the morning talk card carries since it no longer opens by itself. */
+    fun morningLetter(inbox: String?): String? {
+        val o = call("messages.morningLetter", JSONObject().put("inbox", inbox ?: "")) ?: return null
+        return if (o.isNull("id") || !o.has("id")) null else o.optString("id")
+    }
+
     /** Stores the coach's own words for a letter (`AppMessage.letter`). */
     fun setLetterText(inbox: String?, id: String, text: String): String? =
         mark("messages.setLetter", inbox) { put("id", id); put("text", text) }

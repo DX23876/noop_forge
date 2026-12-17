@@ -3133,8 +3133,9 @@ final class Repository: ObservableObject {
     /// The lively moments for now (`LivelyMomentsText`): the morning talk and an honoured workout, as Momentum rows.
     func livelyMoments(now: Date = Date()) async -> [MomentumMessage] {
         guard let store = await ensureStore() else { return [] }
+        let inbox = await MainActor.run { UpdateStore.shared.messageInbox }
         return await LivelyMomentsText.messages(reader: storeReader(store), now: now,
-                                                dismissedDetectedSpans: dismissedDetectedSpans)
+                                                dismissedDetectedSpans: dismissedDetectedSpans, inbox: inbox)
     }
 
     /// Stores a tapped answer of a lively moment.

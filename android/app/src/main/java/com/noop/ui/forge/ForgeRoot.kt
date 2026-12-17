@@ -180,6 +180,22 @@ private fun ForgeMorningJournalHost(paused: Boolean, onOpenCoach: () -> Unit) {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
+    // The morning talk's way on (plan "lebendig"): yesterday's journal page, or today's letter, which no longer opens
+    // by itself.
+    val request by MomentumRequest.pending
+    androidx.compose.runtime.LaunchedEffect(request) {
+        when (request) {
+            "journalYesterday" -> open = true
+            "morningLetter" -> {
+                val store = com.noop.ui.UpdateStore.from(context)
+                val id = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { com.noop.core.CoreMessages.morningLetter(store.inboxJson()) }.getOrNull()
+                }
+                if (id != null) { store.markMessageRead(id); letterId = id }
+            }
+        }
+        if (request != null) MomentumRequest.pending.value = null
+    }
     if (open) com.noop.ui.JournalMorningSheet(onDismiss = { open = false })
     letterId?.let { id ->
         com.noop.ui.CoachLetterDialog(com.noop.ui.UpdateStore.from(context), id,

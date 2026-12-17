@@ -6,7 +6,7 @@ struct JournalReminderRow: View {
     @State private var isOn = JournalReminder.isEnabled
     @State private var denied = false
     @State private var time = Self.date(minutes: JournalReminder.minutes)
-    @AppStorage(JournalMorning.enabledKey) private var morning = true
+    @AppStorage(JournalMorning.enabledKey) private var morning = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {

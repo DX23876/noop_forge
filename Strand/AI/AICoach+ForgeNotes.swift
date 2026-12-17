@@ -49,7 +49,10 @@ extension AICoachEngine {
         if let draft = await dailyLetterIfDue(now: now, eveningStart: ForgeToday.eveningLetterStart(now: now),
                                               quiet: ForgeCoachNotes.isQuiet(now),
                                               previous: UpdateStore.shared.messageInbox.recentDailyLetters()) {
-            AppMessageNotifier.raiseLetter(draft, now: now)
+            // The letter always lands on the page; its notification asks the conversation ledger first, so a morning
+            // the app already spoke inside (the morning talk) gets no push (plan "lebendig").
+            let pushes = await AppMessageNotifier.letterMayPush(draft, store: await repo.storeHandle(), now: now)
+            AppMessageNotifier.raiseLetter(draft, now: now, push: pushes)
             return true
         }
 

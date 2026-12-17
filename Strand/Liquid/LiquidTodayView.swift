@@ -2105,7 +2105,7 @@ struct LiquidTodayView: View {
                 onAction: { destination in
                     switch destination {
                     case .chargeBreakdown: showChargeBreakdown = true
-                    case .goalJourney, .plan, .liveSession, .none: break
+                    case .goalJourney, .plan, .liveSession, .none, .morningLetter, .journalYesterday: break
                     }
                 },
                 onDismiss: { snoozeMomentum(top.kind) },

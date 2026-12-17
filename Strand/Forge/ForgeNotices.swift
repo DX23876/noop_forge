@@ -63,7 +63,7 @@ enum ForgeNotices {
         case .some(.chargeBreakdown): return .charge
         case .some(.goalJourney): return .goals
         case .some(.plan): return .plan
-        case .some(.liveSession), .some(.none), nil: return .none
+        case .some(.liveSession), .some(.none), .some(.morningLetter), .some(.journalYesterday), nil: return .none
         }
     }
 

@@ -1291,8 +1291,8 @@ object JournalMorning {
     const val ENABLED_KEY = "journal.morning.enabled"
     private const val SHOWN_ON_KEY = "journal.morning.shownOn"
 
-    /** On unless the wearer turned it off. */
-    fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, true)
+    /** Off unless the wearer turned it on (plan "lebendig" 2026-12-17): the morning talk offers yesterday's page. */
+    fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, false)
     fun setEnabled(context: Context, on: Boolean) = NoopPrefs.of(context).edit().putBoolean(ENABLED_KEY, on).apply()
 
     /** Whether to open the sheet now. Marks the day as shown when it says yes, so it opens once a morning. Blocking. */
