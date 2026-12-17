@@ -88494,55 +88494,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist noch offen"
+            "value" : "%@ steht noch aus"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sigue abierto"
+            "value" : "%@ sigue pendiente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est toujours en attente"
+            "value" : "%@ reste à faire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ è ancora in sospeso"
+            "value" : "%@ è ancora da fare"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wciąż pozostaje otwarte"
+            "value" : "%@ wciąż czeka"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ainda está em aberto"
+            "value" : "%@ ainda está por fazer"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ещё открыто"
+            "value" : "%@ ещё не сделано"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 仍未完成"
+            "value" : "%@ 还没完成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 仍未完成"
+            "value" : "%@ 還沒完成"
           }
         }
       }
@@ -100491,55 +100491,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Tage übrig."
+            "value" : "Noch %lld Tage."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld días restantes."
+            "value" : "Quedan %lld días."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld jours restants."
+            "value" : "Il reste %lld jours."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld giorni rimasti."
+            "value" : "Restano %lld giorni."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld dni pozostałe."
+            "value" : "Zostało dni: %lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld dias restantes."
+            "value" : "Faltam %lld dias."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld дней осталось."
+            "value" : "Осталось дней: %lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 天。"
+            "value" : "还剩 %lld 天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 天內。"
+            "value" : "還剩 %lld 天。"
           }
         }
       }
@@ -109733,55 +109733,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Sessions, die deine Woche übersteigen"
+            "value" : "Noch %lld Einheiten bis zu deinem Wochenziel"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld sesiones insuficientes para la semana"
+            "value" : "Te faltan %lld sesiones para tu objetivo semanal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sessions %lld inférieures à votre semaine"
+            "value" : "Il te manque %lld séances pour ta semaine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld sessioni insufficienti rispetto alla tua settimana"
+            "value" : "Ti mancano %lld sessioni per la tua settimana"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld sesje niecałe w tym tygodniu"
+            "value" : "Brakuje sesji do Twojego celu tygodnia: %lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sessões %lld abaixo do seu objetivo semanal"
+            "value" : "Faltam %lld sessões para o teu objetivo semanal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld сессии недостающие в вашем месяце"
+            "value" : "До недельной цели не хватает тренировок: %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 未达一周目标的训练组"
+            "value" : "距离本周目标还差 %lld 次训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 未達週訓練目標時段"
+            "value" : "距離本週目標還差 %lld 次訓練"
           }
         }
       }
@@ -110619,55 +110619,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Schritte zu deinem Ziel"
+            "value" : "Noch %lld Schritte bis zu deinem Ziel"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pasos hacia tu objetivo"
+            "value" : "%lld pasos para tu objetivo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Équipes %lld vers votre objectif"
+            "value" : "%lld pas avant ton objectif"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld passi verso il tuo obiettivo"
+            "value" : "%lld passi al tuo obiettivo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld kroków do celu"
+            "value" : "Kroków do celu: %lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "passos para o seu objetivo %lld"
+            "value" : "%lld passos para o teu objetivo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld шагов к цели"
+            "value" : "Шагов до цели: %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 距离目标步数"
+            "value" : "距离目标还差 %lld 步"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 距離目標的步數"
+            "value" : "距離目標還差 %lld 步"
           }
         }
       }
@@ -110677,7 +110677,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Schritte heute, über dein Ziel von %lld."
+            "value" : "Heute %lld Schritte, mehr als dein Ziel von %lld."
           }
         },
         "en" : {
@@ -110689,13 +110689,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pasos hoy, superando tu objetivo de %lld."
+            "value" : "%lld pasos hoy, por encima de tu objetivo de %lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pas aujourd'hui, au-delà de votre objectif de %lld."
+            "value" : "%lld pas aujourd’hui, au-delà de ton objectif de %lld."
           }
         },
         "it" : {
@@ -110707,31 +110707,31 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld kroków dziś, przekraczając cel %lld."
+            "value" : "Dziś %lld kroków, ponad Twój cel %lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld passos hoje, além do seu objetivo de %lld."
+            "value" : "%lld passos hoje, acima do teu objetivo de %lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld шагов сегодня, превышающих вашу цель %lld."
+            "value" : "Сегодня %lld шагов, больше твоей цели в %lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 今天步数，超过了 %lld 的目标步数"
+            "value" : "今天 %lld 步，超过了你的目标 %lld 步。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 今天步數，超過 %lld 的目標步數"
+            "value" : "今天 %lld 步，超過了你的目標 %lld 步。"
           }
         }
       }
@@ -110799,55 +110799,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld aufeinanderfolgende Belastungstage"
+            "value" : "%lld harte Tage in Folge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld días de esfuerzo continuo"
+            "value" : "%lld días exigentes seguidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld jours de fatigue consécutifs"
+            "value" : "%lld jours exigeants d’affilée"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld giorni di sforzo consecutivi"
+            "value" : "%lld giorni impegnativi di fila"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld dni wysokiego obciążenia z rzędu"
+            "value" : "Ciężkie dni z rzędu: %lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dias consecutivos de esforço %lld"
+            "value" : "%lld dias exigentes seguidos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld дни нагрузки подряд"
+            "value" : "Тяжёлых дней подряд: %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 连续疲劳日"
+            "value" : "连续 %lld 天高负荷"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 連續疲勞日"
+            "value" : "連續 %lld 天高負荷"
           }
         }
       }
@@ -128613,13 +128613,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein guter Tag, um dich zu pushen."
+            "value" : "Ein guter Tag, um Gas zu geben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un buen día para empujar."
+            "value" : "Un buen día para apretar."
           }
         },
         "fr" : {
@@ -128631,37 +128631,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un giorno favorevole per spingere."
+            "value" : "Una buona giornata per spingere."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzień dobry do zwiększania intensywności."
+            "value" : "Dobry dzień, by docisnąć."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um bom dia para avançar."
+            "value" : "Um bom dia para puxar por ti."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня хороший день для усиления нагрузки."
+            "value" : "Хороший день, чтобы выложиться."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适合突破的一天。"
+            "value" : "适合全力以赴的一天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天適合全力以赴。"
+            "value" : "適合全力以赴的一天。"
           }
         }
       }
@@ -128735,55 +128735,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine härtere Session passt heute."
+            "value" : "Eine härtere Einheit passt heute."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sesión más exigente encaja hoy."
+            "value" : "Hoy encaja una sesión más exigente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une séance plus intense convient aujourd'hui."
+            "value" : "Une séance plus soutenue convient aujourd’hui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sessione più intensa è appropriata oggi."
+            "value" : "Oggi ci sta una sessione più impegnativa."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dalsza sesja pasuje dziś."
+            "value" : "Dziś pasuje mocniejsza sesja."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sessão mais intensa combina hoje."
+            "value" : "Hoje encaixa uma sessão mais exigente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня требуется более интенсивная тренировка."
+            "value" : "Сегодня подойдёт тренировка потяжелее."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天需要更强的训练。"
+            "value" : "今天适合强度更高的训练。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的訓練強度較高。"
+            "value" : "今天適合強度更高的訓練。"
           }
         }
       }
@@ -128793,55 +128793,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine härtere Session ist heute gut unterstützt."
+            "value" : "Eine härtere Einheit passt heute gut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sesión más exigente está bien respaldada hoy."
+            "value" : "Hoy una sesión más exigente encaja bien."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une séance plus intense est bien soutenue aujourd'hui."
+            "value" : "Une séance plus soutenue passe bien aujourd’hui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sessione più intensa è ben sostenuta oggi."
+            "value" : "Oggi una sessione più impegnativa ci sta bene."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiaj łatwo jest podjąć trudniejszą sesję."
+            "value" : "Dziś dobrze zniesiesz mocniejszą sesję."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sessão mais intensa é bem suportada hoje."
+            "value" : "Hoje uma sessão mais exigente encaixa bem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня интенсивная нагрузка поддерживается."
+            "value" : "Сегодня можно позволить тренировку потяжелее."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天需要更强的训练。"
+            "value" : "今天适合强度更高的训练。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的訓練強度較高，支援良好。"
+            "value" : "今天適合強度更高的訓練。"
           }
         }
       }
@@ -132542,55 +132542,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine kurze Ladung jetzt sichert die Nachtdaten."
+            "value" : "Kurz laden reicht, dann wird die Nacht aufgezeichnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una carga corta ahora guarda la noche."
+            "value" : "Una carga corta ahora basta para registrar la noche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une courte séance maintenant conserve les données de la nuit."
+            "value" : "Une courte recharge maintenant suffit pour enregistrer la nuit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una breve ricarica ora mantiene i dati della notte."
+            "value" : "Una breve ricarica ora basta per registrare la notte."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótki cykl teraz zabezpiecza dane z nocy."
+            "value" : "Krótkie ładowanie teraz wystarczy, by nagrać noc."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma curta carga agora mantém os dados da noite."
+            "value" : "Uma carga curta agora chega para registar a noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Короткая зарядка сегодня сохраняет данные ночью."
+            "value" : "Короткой зарядки сейчас хватит, чтобы записать ночь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "现在快速充电，保留今晚的数据。"
+            "value" : "现在充一会儿电，就能记录今晚。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在快速充電，保留今晚的數據。"
+            "value" : "現在充一會兒電，就能記錄今晚。"
           }
         }
       }
@@ -135449,55 +135449,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ungefähr %@ hinter deinem täglichen Bedarf."
+            "value" : "Etwa %@ weniger, als du nachts brauchst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproximadamente %@ atrás de tu necesidad nocturna."
+            "value" : "Unos %@ por debajo de lo que necesitas por noche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de %@ derrière votre besoin nocturne."
+            "value" : "Environ %@ de moins que ton besoin par nuit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Circa %@ in più rispetto al tuo bisogno giornaliero."
+            "value" : "Circa %@ in meno di quanto ti serve per notte."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O %@ stojącym za codziennym potrzebą snu."
+            "value" : "Około %@ mniej, niż potrzebujesz na noc."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre %@ por trás da sua necessidade noturna."
+            "value" : "Cerca de %@ abaixo do que precisas por noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Около %@ от вашего ночного потребления."
+            "value" : "Примерно на %@ меньше, чем тебе нужно за ночь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于%@的夜间需求。"
+            "value" : "比你每晚需要的少了大约 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 %@ 的需求。"
+            "value" : "比你每晚需要的少了大約 %@。"
           }
         }
       }
@@ -135571,55 +135571,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ungefähr %lld Stunden übrig – nicht genug, um heute Nacht zu protokollieren."
+            "value" : "Noch etwa %lld Stunden Akku, zu wenig für die Nacht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproximadamente %lld horas restantes — no hay tiempo suficiente para registrar esta noche."
+            "value" : "Quedan unas %lld horas, no basta para registrar esta noche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Environ %lld heures restantes — pas assez pour enregistrer ce soir."
+            "value" : "Il reste environ %lld heures, pas assez pour enregistrer la nuit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Circa %lld ore rimaste — non abbastanza per registrare stasera."
+            "value" : "Restano circa %lld ore, non bastano per registrare la notte."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około %lld godzin pozostało — nie wystarczy na dziś wieczór."
+            "value" : "Zostało około %lld godz., za mało, by nagrać noc."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre %lld horas restantes — não há tempo suficiente para registrar esta noite."
+            "value" : "Restam cerca de %lld horas, não chega para registar a noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Около %lld часов осталось — недостаточно для записи ночью."
+            "value" : "Осталось около %lld ч, этого не хватит, чтобы записать ночь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于%lld小时的剩余时间——不足以今晚记录。"
+            "value" : "电量约剩 %lld 小时，不够记录今晚。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 %lld 小時剩餘——不足以今晚記錄。"
+            "value" : "電量約剩 %lld 小時，不夠記錄今晚。"
           }
         }
       }
@@ -135983,55 +135983,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ungefähr %lld Minuten Gehen würden ausreichen."
+            "value" : "Etwa %lld Minuten Gehen reichen dafür."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproximadamente %lld minutos caminando serían suficientes."
+            "value" : "Unos %lld minutos caminando bastarían."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Environ %lld minutes de marche suffisent."
+            "value" : "Environ %lld min de marche suffiraient."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Circa %lld minuti di camminata sarebbero sufficienti."
+            "value" : "Bastano circa %lld minuti di camminata."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około %lld minut spaceru dałoby radę."
+            "value" : "Wystarczy około %lld min marszu."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre %lld minutos de caminhada seria suficiente."
+            "value" : "Cerca de %lld min a caminhar chegam."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Около %lld минут прогулки помогут."
+            "value" : "Хватит примерно %lld мин ходьбы."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于%lld分钟的步行量。"
+            "value" : "大约步行 %lld 分钟就够了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 %lld 分鐘步行即可。"
+            "value" : "大約步行 %lld 分鐘就夠了。"
           }
         }
       }
@@ -136041,55 +136041,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ungefähr %lld Schritte unter deinem normalen Tag."
+            "value" : "Etwa %lld Schritte weniger als an einem normalen Tag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproximadamente %lld pasos por debajo de tu día normal."
+            "value" : "Unos %lld pasos menos que en un día normal."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À peu près %lld pas en dessous de votre rythme quotidien."
+            "value" : "Environ %lld pas de moins qu’un jour normal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Circa %lld passi sotto la tua giornata normale."
+            "value" : "Circa %lld passi in meno di una giornata normale."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Około %lld kroków poniżej Twojego codziennego poziomu."
+            "value" : "Około %lld kroków mniej niż w zwykły dzień."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre %lld passos abaixo do seu dia normal."
+            "value" : "Cerca de %lld passos abaixo de um dia normal."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Около %lld шагов ниже вашего обычного дня."
+            "value" : "Примерно на %lld шагов меньше, чем в обычный день."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于每天低于%lld步数。"
+            "value" : "比平常少大约 %lld 步。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 %lld 步數低於正常一天。"
+            "value" : "比平常少大約 %lld 步。"
           }
         }
       }
@@ -150567,55 +150567,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein einfacher Tag würde dir besser tun als ein schwieriger Tag."
+            "value" : "Ein lockerer Tag bringt dir jetzt mehr als noch ein harter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un día fácil te servirá mejor que otro difícil."
+            "value" : "Un día suave te sentará mejor que otro duro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une journée facile serait mieux que une autre difficile."
+            "value" : "Une journée facile te fera plus de bien qu’une autre journée dure."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un giorno facile ti servirebbe meglio di un altro difficile."
+            "value" : "Una giornata leggera ti farà meglio di un’altra dura."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prostsza dzisiejsza pora byłaby lepsza niż inna wymagająca."
+            "value" : "Lekki dzień przyda Ci się bardziej niż kolejny ciężki."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um dia fácil seria melhor do que outro difícil."
+            "value" : "Um dia leve vai fazer-te melhor do que outro duro."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Легший день лучше, чем другой интенсивный день."
+            "value" : "Лёгкий день сейчас полезнее ещё одного тяжёлого."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一个轻松的一天比另一个艰难的一天更有益。"
+            "value" : "轻松的一天比再来一个高强度日更适合你。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輕鬆的一天，比另一天強度高的訓練更有益。"
+            "value" : "輕鬆的一天比再來一個高強度日更適合你。"
           }
         }
       }
@@ -188067,55 +188067,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den Schirm vor dem Schlafengehen aufladen"
+            "value" : "Lade den Strap vor dem Schlafen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga el cinturón antes de dormir"
+            "value" : "Carga la pulsera antes de dormir"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chargez l’appareil avant le sommeil."
+            "value" : "Recharge le bracelet avant de dormir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricarica il cinturino prima di dormire"
+            "value" : "Ricarica la fascia prima di dormire"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Załaduj pasek przed snem."
+            "value" : "Naładuj pasek przed snem"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carregue o dispositivo antes de dormir"
+            "value" : "Carrega a pulseira antes de dormir"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зарядьте репозиторий перед сном"
+            "value" : "Заряди браслет перед сном"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡前充电带"
+            "value" : "睡前给手环充电"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡前充電帶"
+            "value" : "睡前替手環充電"
           }
         }
       }
@@ -212011,7 +212011,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlafzyklus, geschätzt auf dem Gerät."
+            "value" : "Zyklusphase, auf dem Gerät geschätzt."
           }
         },
         "es" : {
@@ -212023,43 +212023,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phase de cycle, estimée par l’appareil."
+            "value" : "Phase du cycle, estimée sur l’appareil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fase ciclica, stimata dal dispositivo."
+            "value" : "Fase del ciclo, stimata sul dispositivo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faza cyklu, szacowana na podstawie urządzenia."
+            "value" : "Faza cyklu, oszacowana na urządzeniu."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fase do ciclo, estimada pelo dispositivo."
+            "value" : "Fase do ciclo, estimada no dispositivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фаза цикла, рассчитанная на устройстве."
+            "value" : "Фаза цикла, оценена на устройстве."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "周期阶段，基于设备估算。"
+            "value" : "周期阶段，在设备上估算。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "週期階段，裝置估算。"
+            "value" : "週期階段，在裝置上估算。"
           }
         }
       }
@@ -250655,55 +250655,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle heute Ruhe und behandle jeden Plan als optional."
+            "value" : "Gönn dir heute Ruhe und sieh jeden Plan als freiwillig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favorece el descanso hoy y trata cualquier plan como opcional."
+            "value" : "Prioriza el descanso hoy y toma cualquier plan como opcional."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privilégiez le repos aujourd’hui, et considérez tout plan comme facultatif."
+            "value" : "Privilégie le repos aujourd’hui et considère tout plan comme facultatif."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferisci il riposo oggi e considera qualsiasi piano opzionale."
+            "value" : "Oggi privilegia il riposo e considera ogni piano facoltativo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz odpoczynek dziś i traktuj każdy plan jako opcjonalny."
+            "value" : "Postaw dziś na odpoczynek i traktuj każdy plan jako opcjonalny."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prefira descanso hoje e considere qualquer plano como opcional."
+            "value" : "Privilegia o descanso hoje e encara qualquer plano como opcional."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Предпочтительный режим «отдыха сегодня», и план можно рассматривать как опциональный."
+            "value" : "Сегодня отдай предпочтение отдыху, а любой план считай необязательным."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天选择休息，并将任何计划视为可选。"
+            "value" : "今天以休息为主，任何计划都可以不做。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇休息，並將任何計畫視為可選。"
+            "value" : "今天以休息為主，任何計畫都可以不做。"
           }
         }
       }
@@ -295998,55 +295998,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte es einfach und kurz."
+            "value" : "Halte es locker und kurz."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manténgalo sencillo y breve."
+            "value" : "Hazlo suave y corto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gardez cela simple et court."
+            "value" : "Reste léger et court."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantieni tutto semplice e breve."
+            "value" : "Tienila leggera e breve."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zachowaj prostotę i krótkość."
+            "value" : "Niech będzie lekko i krótko."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha simples e curto."
+            "value" : "Mantém-no leve e curto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Держите все простыми и короткими."
+            "value" : "Сделай её лёгкой и короткой."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "简单高效"
+            "value" : "保持轻松、简短。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持簡單和短。"
+            "value" : "保持輕鬆、簡短。"
           }
         }
       }
@@ -310744,19 +310744,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carga ha sido alta sin un descanso real."
+            "value" : "La carga ha sido alta sin un descanso de verdad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est élevée sans pause réelle."
+            "value" : "La charge a été élevée sans vraie pause."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il carico è stato elevato senza una vera pausa."
+            "value" : "Il carico è stato alto senza una vera pausa."
           }
         },
         "pl" : {
@@ -310768,25 +310768,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga está alta sem um descanso real."
+            "value" : "A carga tem sido alta sem uma pausa a sério."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начало нагрузки было высокое без реального отдыха."
+            "value" : "Нагрузка была высокой без настоящего перерыва."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有真正的休息，负载很高。"
+            "value" : "负荷一直很高，没有真正休息过。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "負載一直很高,沒有真正休息。"
+            "value" : "負荷一直很高，沒有真正休息過。"
           }
         }
       }
@@ -361470,55 +361470,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moderate Arbeit ist gut einzuschätzen."
+            "value" : "Mittlere Belastung passt heute."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El trabajo moderado está bien evaluado."
+            "value" : "Hoy encaja un esfuerzo moderado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un travail modéré est bien évalué."
+            "value" : "Un effort modéré convient aujourd’hui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il lavoro moderato è ben valutato."
+            "value" : "Oggi va bene uno sforzo moderato."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Średnia intensywność dobrze oceniona."
+            "value" : "Dziś pasuje umiarkowany wysiłek."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O trabalho moderado é bem avaliado."
+            "value" : "Hoje encaixa um esforço moderado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Умеренные нагрузки хорошо оцениваются."
+            "value" : "Сегодня подойдёт умеренная нагрузка."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适度工作表现良好。"
+            "value" : "今天适合中等强度。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對中度工作的評價很好。"
+            "value" : "今天適合中等強度。"
           }
         }
       }
@@ -406076,55 +406076,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine frühere Nacht, nicht die ganze Belastung auf einmal."
+            "value" : "Eine frühere Nacht reicht, du musst nicht alles auf einmal nachholen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una noche anterior, no toda la carga a la vez."
+            "value" : "Una noche más temprano basta; no hace falta recuperarlo todo de golpe."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une nuit précédente, pas l’intégralité du déficit."
+            "value" : "Une nuit plus tôt suffit, inutile de tout rattraper d’un coup."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un'interruzione precedente, non l'intero debito."
+            "value" : "Basta una sera prima, non serve recuperare tutto in una volta."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedna wcześniejsza noc, nie całą długość zadania."
+            "value" : "Wystarczy jedna wcześniejsza noc, nie musisz odrabiać wszystkiego naraz."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sessão anterior, não toda a carga de uma vez."
+            "value" : "Basta uma noite mais cedo, não precisas de recuperar tudo de uma vez."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одна предыдущая ночь, а не весь долг сразу."
+            "value" : "Хватит одной ночи пораньше, не нужно отсыпаться за всё сразу."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前一天晚间，一次性不进行全部恢复。"
+            "value" : "早睡一晚就好，不必一次补回全部。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一個更早的夜晚, 不是全部債務一次。"
+            "value" : "早睡一晚就好，不必一次補回全部。"
           }
         }
       }
@@ -406802,55 +406802,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Einheit weniger als deine Woche."
+            "value" : "Noch eine Einheit bis zu deinem Wochenziel"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sesión por debajo de tu semana."
+            "value" : "Te falta una sesión para tu objetivo semanal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une séance manquée par rapport à votre semaine."
+            "value" : "Il te manque une séance pour ta semaine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sessione in meno rispetto alla tua settimana"
+            "value" : "Ti manca una sessione per la tua settimana"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedna sesja brakuje w tygodniu."
+            "value" : "Brakuje jednej sesji do Twojego celu tygodnia"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sessão a menos da sua semana."
+            "value" : "Falta uma sessão para o teu objetivo semanal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одна сессия меньше вашего этапа недели"
+            "value" : "До недельной цели не хватает одной тренировки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本周训练不足一节。"
+            "value" : "距离本周目标还差 1 次训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少了一週時間"
+            "value" : "距離本週目標還差 1 次訓練"
           }
         }
       }
@@ -409569,37 +409569,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan öffnen."
+            "value" : "Plan öffnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir plan."
+            "value" : "Abrir plan"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez votre plan."
+            "value" : "Ouvrir le plan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri il piano"
+            "value" : "Apri piano"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz plan."
+            "value" : "Otwórz plan"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir plano."
+            "value" : "Abrir plano"
           }
         },
         "ru" : {
@@ -409611,13 +409611,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开计划。"
+            "value" : "打开计划"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟計畫。"
+            "value" : "打開計畫"
           }
         }
       }
@@ -432655,7 +432655,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein ruhigerer Tag als sonst"
+            "value" : "Ruhigerer Tag als sonst"
           }
         },
         "es" : {
@@ -432667,43 +432667,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jour plus calme que d’habitude"
+            "value" : "Journée plus calme que d’habitude"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giorno più tranquillo del solito"
+            "value" : "Giornata più tranquilla del solito"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cichniejszy dzień niż zwykle."
+            "value" : "Spokojniejszy dzień niż zwykle"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um dia mais calmo do que o habitual."
+            "value" : "Dia mais calmo do que o habitual"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тиханее утро, чем обычно"
+            "value" : "День спокойнее обычного"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比平时安静的一天。"
+            "value" : "今天比平时安静"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比平常更安靜的一天。"
+            "value" : "今天比平時安靜"
           }
         }
       }
@@ -444587,55 +444587,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erholung ist hoch, die Belastung dieser Woche ist noch moderat."
+            "value" : "Deine Recovery ist hoch, und die Belastung dieser Woche ist noch mäßig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La recuperación es alta y la carga de esta semana sigue siendo moderada."
+            "value" : "Tu Recovery es alta y la carga de esta semana sigue siendo moderada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La récupération est élevée et la charge de cette semaine reste modérée."
+            "value" : "Ta Recovery est élevée et la charge de la semaine reste modérée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il recupero è elevato e il carico della settimana è ancora moderato."
+            "value" : "La tua Recovery è alta e il carico della settimana è ancora moderato."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rekonwalescencja jest wysoka, a obciążenie tej tygodni jest nadal umiarkowane."
+            "value" : "Twoje Recovery jest wysokie, a obciążenie w tym tygodniu wciąż umiarkowane."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recuperação é alta e a carga desta semana ainda moderada."
+            "value" : "A tua Recovery está alta e a carga desta semana ainda é moderada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Регенерация высокая, а нагрузка этой недели все еще умеренная."
+            "value" : "Твой Recovery высокий, а нагрузка этой недели пока умеренная."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "恢复良好，本周负荷仍处于中等水平。"
+            "value" : "你的 Recovery 很高，本周负荷仍然适中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復原狀態高，本週負載仍屬中等。"
+            "value" : "你的 Recovery 很高，本週負荷仍然適中。"
           }
         }
       }
@@ -453874,55 +453874,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Rest ist die heutige Session."
+            "value" : "Heute ist Ruhe dein Training."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El descanso es la sesión de hoy."
+            "value" : "Hoy tu sesión es descansar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le repos est la séance d’aujourd’hui."
+            "value" : "Aujourd’hui, ta séance, c’est le repos."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il riposo è l'attività di oggi."
+            "value" : "Oggi la tua sessione è il riposo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpoczynek jest sesją dziś."
+            "value" : "Dziś Twoim treningiem jest odpoczynek."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O descanso é a sessão de hoje."
+            "value" : "Hoje a tua sessão é descansar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Время отдыха — это текущая сессия."
+            "value" : "Сегодня твоя тренировка — отдых."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息是本节训练内容。"
+            "value" : "今天的训练就是休息。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息是今天的訓練。"
+            "value" : "今天的訓練就是休息。"
           }
         }
       }
@@ -469098,49 +469098,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei dir bewusst, was die Entwicklung beeinflusst hat"
+            "value" : "Sieh, was dazu beigetragen hat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver qué lo influyó"
+            "value" : "Mira qué influyó"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir ce qui a façonné cela."
+            "value" : "Voir ce qui a joué"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda cosa ha modellato ciò"
+            "value" : "Guarda cosa ha influito"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobacz, co dało się zauważyć."
+            "value" : "Zobacz, co na to wpłynęło"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver o que moldou isso."
+            "value" : "Vê o que contribuiu"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просмотрите, что повлияло на результат."
+            "value" : "Посмотреть, что повлияло"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看影响因素。"
+            "value" : "查看影响因素"
           }
         },
         "zh-Hant" : {
@@ -496931,13 +496931,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Session starten"
+            "value" : "Einheit starten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar sesión"
+            "value" : "Empezar una sesión"
           }
         },
         "fr" : {
@@ -496949,25 +496949,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvia una sessione"
+            "value" : "Inizia una sessione"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozpocznij sesję."
+            "value" : "Zacznij sesję"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar uma sessão."
+            "value" : "Começar uma sessão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начало сессии."
+            "value" : "Начать тренировку"
           }
         },
         "zh-Hans" : {
@@ -496979,7 +496979,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開始會話"
+            "value" : "開始訓練"
           }
         }
       }
@@ -497775,55 +497775,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starte sie oder verschiebe sie in deinem Plan."
+            "value" : "Starte sie oder verschieb sie in deinem Plan."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comenzar o moverlo en tu plan."
+            "value" : "Empiézala o muévela en tu plan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencez ou déplacez-la dans votre plan."
+            "value" : "Commence-la ou déplace-la dans ton plan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia o sposta la sessione nel tuo piano."
+            "value" : "Avviala o spostala nel tuo piano."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozpocznij lub przenieś ją w planie."
+            "value" : "Zacznij ją albo przesuń w planie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar ou mover para o seu plano."
+            "value" : "Começa-a ou muda-a no teu plano."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начало или перенос в план."
+            "value" : "Начни её или перенеси в плане."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开始或在计划中移动它"
+            "value" : "现在开始，或在计划里改到别的时间。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開始訓練，或在訓練計畫中移動。"
+            "value" : "現在開始，或在計畫裡改到別的時間。"
           }
         }
       }
@@ -499964,13 +499964,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zielpunkt erreicht"
+            "value" : "Schrittziel erreicht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se alcanzó la meta de pasos"
+            "value" : "Objetivo de pasos cumplido"
           }
         },
         "fr" : {
@@ -499982,37 +499982,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenuto il traguardo della camminata"
+            "value" : "Obiettivo di passi raggiunto"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cel kroków osiągnięty."
+            "value" : "Cel kroków osiągnięty"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta de passos atingida."
+            "value" : "Objetivo de passos atingido"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уровень активности достигнут."
+            "value" : "Цель по шагам достигнута"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "步数目标达成"
+            "value" : "已达成步数目标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "實現的階段目標"
+            "value" : "已達成步數目標"
           }
         }
       }
@@ -524122,55 +524122,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der nächste Meilenstein auf %@."
+            "value" : "Der nächste Zwischenschritt bei %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El siguiente punto de referencia en %@."
+            "value" : "El siguiente hito de %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le prochain point de contrôle sur %@."
+            "value" : "La prochaine étape de %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il prossimo punto di riferimento su %@."
+            "value" : "La prossima tappa di %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Następny punkt na %@."
+            "value" : "Następny etap celu %@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A próxima marca em %@."
+            "value" : "A próxima etapa de %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Следующий пункт на карте.%@."
+            "value" : "Следующий этап цели «%@»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@中的下一个参考点。"
+            "value" : "「%@」的下一个节点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 上的下一個參考點。"
+            "value" : "「%@」的下一個節點。"
           }
         }
       }
@@ -539691,55 +539691,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute ist der letzte Tag, um das zu schließen."
+            "value" : "Heute ist der letzte Tag dafür."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoy es el último día para cerrarlo."
+            "value" : "Hoy es el último día para completarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd'hui est la dernière journée pour clôturer cette session."
+            "value" : "Aujourd’hui est le dernier jour pour y arriver."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggi è l'ultimo giorno per chiudere."
+            "value" : "Oggi è l’ultimo giorno per completarla."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiaj jest ostatnia szansa na zamknięcie."
+            "value" : "Dziś jest ostatni dzień, by to nadrobić."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoje é o último dia para fechá-lo."
+            "value" : "Hoje é o último dia para o completares."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня последний день для закрытия."
+            "value" : "Сегодня последний день, чтобы успеть."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天是最后一天关闭。"
+            "value" : "今天是完成它的最后一天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日為最後一天可關閉。"
+            "value" : "今天是完成它的最後一天。"
           }
         }
       }
@@ -539749,55 +539749,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute sieht nach einem guten Trainingstag aus"
+            "value" : "Heute ist ein guter Tag zum Trainieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoy parece un buen día para entrenar."
+            "value" : "Hoy es un buen día para entrenar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd'hui est une bonne journée d'entraînement."
+            "value" : "Aujourd’hui est un bon jour pour t’entraîner"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggi sembra un buon giorno di allenamento."
+            "value" : "Oggi è una buona giornata per allenarti"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiaj jest dobry dzień treningowy."
+            "value" : "Dziś jest dobry dzień na trening"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoje parece um bom dia de treino."
+            "value" : "Hoje é um bom dia para treinar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня хорошая тренировочная giornata."
+            "value" : "Сегодня хороший день для тренировки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日看起来是个好训练日。"
+            "value" : "今天适合训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日看起來是一個良好的訓練日。"
+            "value" : "今天適合訓練"
           }
         }
       }
@@ -558394,43 +558394,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ziel einsehen"
+            "value" : "Ziel ansehen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver objetivo."
+            "value" : "Ver objetivo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher l'objectif."
+            "value" : "Voir l’objectif"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizza obiettivo"
+            "value" : "Vedi obiettivo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobacz cel."
+            "value" : "Zobacz cel"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizar meta."
+            "value" : "Ver objetivo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просмотреть цель."
+            "value" : "Открыть цель"
           }
         },
         "zh-Hans" : {
@@ -558442,7 +558442,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看目標。"
+            "value" : "查看目標"
           }
         }
       }
@@ -584516,55 +584516,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist heute %@ weniger aktiv als nötig."
+            "value" : "Diese Woche hast du %@ weniger geschlafen, als du brauchst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás %@ por debajo de tus necesidades semanales."
+            "value" : "Esta semana has dormido %@ menos de lo que necesitas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous êtes %@ en dessous de votre besoin personnel cette semaine."
+            "value" : "Cette semaine, tu as dormi %@ de moins que ton besoin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei %@ sotto la tua necessità settimanale."
+            "value" : "Questa settimana hai dormito %@ meno di quanto ti serve."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jesteś %@ mniej niż potrzebujesz tego tygodnia."
+            "value" : "W tym tygodniu spałeś o %@ mniej, niż potrzebujesz."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você está %@ abaixo da sua necessidade pessoal esta semana."
+            "value" : "Esta semana dormiste %@ menos do que precisas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы находитесь на недостатке %@ по сравнению с вашим потреблением этой недели."
+            "value" : "На этой неделе ты спал на %@ меньше, чем тебе нужно."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您本周相对于自身需求处于%@缺口。"
+            "value" : "本周你的睡眠比自己的需要少了 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您此週與自身需求相比，%@ 處於不足狀態。"
+            "value" : "本週你的睡眠比自己的需要少了 %@。"
           }
         }
       }
@@ -585788,55 +585788,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast es für heute geplant, aber nichts wurde noch aufgezeichnet."
+            "value" : "Du hast es für heute geplant, und bisher ist nichts aufgezeichnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo has programado para hoy y aún no hay datos registrados."
+            "value" : "Lo planeaste para hoy y todavía no hay nada registrado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous l'avez prévu pour aujourd'hui et rien n'a encore été enregistré."
+            "value" : "Tu l’as prévu pour aujourd’hui et rien n’est encore enregistré."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai pianificato un allenamento per oggi e non sono stati ancora registrati dati."
+            "value" : "L’hai pianificato per oggi e non è ancora stato registrato nulla."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaplanowałeś to na dziś, ale nic nie zostało jeszcze zarejestrowane."
+            "value" : "Zaplanowano to na dziś, a nic jeszcze nie zostało zapisane."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você o planejou para hoje e nada foi registrado ainda."
+            "value" : "Planeaste-o para hoje e ainda nada foi registado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы запланировали это на сегодня, но пока ничего не было зафиксировано."
+            "value" : "Это запланировано на сегодня, а записей пока нет."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您已计划此项，但尚未记录任何数据。"
+            "value" : "你计划今天做，目前还没有任何记录。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您已規劃今日訓練，但目前尚無記錄。"
+            "value" : "你計畫今天做，目前還沒有任何記錄。"
           }
         }
       }
@@ -586526,7 +586526,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist heute %lld von %lld."
+            "value" : "Heute stehst du bei %lld von %lld."
           }
         },
         "en" : {
@@ -586538,49 +586538,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás en %lld de %lld hoy."
+            "value" : "Hoy llevas %lld de %lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous êtes à %lld sur %lld aujourd'hui."
+            "value" : "Tu en es à %lld sur %lld aujourd’hui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggi sei al %lld di %lld."
+            "value" : "Oggi sei a %lld su %lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jesteś na %lld z %lld dziś."
+            "value" : "Dziś masz %lld z %lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você está no %lld de %lld hoje."
+            "value" : "Hoje vais em %lld de %lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы находитесь на %lld из %lld сегодня."
+            "value" : "Сегодня у тебя %lld из %lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您今天处于%lld/%lld。"
+            "value" : "今天已走 %lld/%lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您目前在 %lld 中，總共 %lld。"
+            "value" : "今天已走 %lld/%lld。"
           }
         }
       }
@@ -587213,49 +587213,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás con déficit de sueño esta semana."
+            "value" : "Esta semana te falta sueño"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous êtes en déficit de sommeil cette semaine."
+            "value" : "Tu manques de sommeil cette semaine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai una carenza di sonno questa settimana"
+            "value" : "Questa settimana ti manca sonno"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz niedobór snu w tym tygodniu."
+            "value" : "W tym tygodniu brakuje Ci snu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você está com falta de sono esta semana."
+            "value" : "Esta semana falta-te sono"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вам не хватает сна на этой неделе"
+            "value" : "На этой неделе тебе не хватает сна"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您本周睡眠不足。"
+            "value" : "你本周睡眠不足"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您此週睡眠不足。"
+            "value" : "你本週睡眠不足"
           }
         }
       }
@@ -587323,55 +587323,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bewegst dich heute weniger als sonst täglich."
+            "value" : "Du bewegst dich heute weniger als an einem normalen Tag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás por debajo de tu movimiento diario habitual."
+            "value" : "Hoy te mueves menos que en un día normal."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous êtes en dessous de votre mouvement quotidien normal."
+            "value" : "Tu bouges moins aujourd’hui qu’un jour normal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stai registrando un movimento inferiore alla tua attività quotidiana abituale."
+            "value" : "Oggi ti muovi meno di una giornata normale."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz poniżej normy ruchu codziennego."
+            "value" : "Ruszasz się dziś mniej niż w zwykły dzień."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você está abaixo do seu movimento diário normal."
+            "value" : "Hoje estás a mexer-te menos do que num dia normal."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы отслеживаете ниже вашего нормального уровня активности."
+            "value" : "Сегодня ты двигаешься меньше, чем в обычный день."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您当前运动水平低于正常水平。"
+            "value" : "你今天的活动量低于平常。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您目前每日活動量低於正常水平。"
+            "value" : "你今天的活動量低於平常。"
           }
         }
       }
@@ -587439,7 +587439,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast heute %lld von %lld erledigt."
+            "value" : "Diese Woche hast du %lld von %lld geschafft."
           }
         },
         "en" : {
@@ -587451,49 +587451,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has hecho %lld de %lld esta semana."
+            "value" : "Esta semana llevas %lld de %lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez accompli %lld sur %lld cette semaine."
+            "value" : "Cette semaine, tu en as fait %lld sur %lld."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai completato %lld di %lld questa settimana."
+            "value" : "Questa settimana ne hai fatte %lld su %lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydałeś %lld z %lld tego tygodnia."
+            "value" : "W tym tygodniu zrobiono %lld z %lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você fez %lld de %lld esta semana."
+            "value" : "Esta semana fizeste %lld de %lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы выполнили %lld из %lld этой недели."
+            "value" : "На этой неделе выполнено %lld из %lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您本周完成了%lld/%lld。"
+            "value" : "本周已完成 %lld/%lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您本週已完成 %lld 中，總共 %lld。"
+            "value" : "本週已完成 %lld/%lld。"
           }
         }
       }
@@ -588968,55 +588968,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Körper trägt etwas – Belastung, Schlafdefizit oder Krankheit."
+            "value" : "Dein Körper trägt gerade etwas mit sich: Training, zu wenig Schlaf oder eine Krankheit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu cuerpo está cargando algo — carga, deuda de sueño o enfermedad."
+            "value" : "Tu cuerpo arrastra algo: entrenamiento, falta de sueño o una enfermedad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre corps porte un poids, un déficit de sommeil ou une maladie."
+            "value" : "Ton corps porte quelque chose : entraînement, manque de sommeil ou maladie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo corpo sta caricando qualcosa — carico, deficit di riposo o malattia."
+            "value" : "Il tuo corpo sta portando un peso: allenamento, poco sonno o una malattia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje ciało przenosi coś — obciążenie, długość bez snu lub chorobę."
+            "value" : "Twój organizm coś dźwiga: trening, niedobór snu albo chorobę."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu corpo está carregando algo — carga, dívida de sono ou doença."
+            "value" : "O teu corpo está a carregar algo: treino, falta de sono ou doença."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вашему телу приходится справляться с нагрузкой, дефицитом сна или болезнью."
+            "value" : "Твоё тело что-то несёт: нагрузку, недосып или болезнь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的身体正在承受某种负担——负荷、睡眠缺口或疾病。"
+            "value" : "你的身体正在承受一些东西：训练、睡眠不足或生病。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的身體正在承受壓力——負荷、睡眠不足或疾病。"
+            "value" : "你的身體正在承受一些東西：訓練、睡眠不足或生病。"
           }
         }
       }
@@ -589026,55 +589026,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Körper wirkt belastet."
+            "value" : "Dein Körper wirkt belastet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu cuerpo parece fatigado."
+            "value" : "Tu cuerpo parece cargado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre corps semble fatigué."
+            "value" : "Ton corps semble éprouvé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo corpo sembra sotto sforzo."
+            "value" : "Il tuo corpo sembra sotto sforzo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje ciało wygląda zmęczone."
+            "value" : "Twoje ciało wygląda na przeciążone"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu corpo parece cansado."
+            "value" : "O teu corpo parece sobrecarregado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваше тело выглядит напряженным."
+            "value" : "Твоё тело выглядит перегруженным"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的身体看起来疲惫。"
+            "value" : "你的身体看起来负担较重"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的身體看起來緊張。"
+            "value" : "你的身體看起來負擔較重"
           }
         }
       }
@@ -591582,55 +591582,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein HRV liegt seit %lld Tagen über dem Grundwert."
+            "value" : "Deine HRV liegt seit %lld Tagen über deinem Normalwert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu HRV ha estado por encima del punto de referencia durante %lld días."
+            "value" : "Tu VFC lleva %lld días por encima de tu línea base"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre HRV est supérieur à la ligne de base depuis %lld jours."
+            "value" : "Ta VFC est au-dessus de ta référence depuis %lld jours"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo HRV è stato sopra la soglia di riferimento per %lld giorni."
+            "value" : "La tua HRV è sopra la tua linea di base da %lld giorni"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój HRV jest powyżej podstawy przez %lld dni"
+            "value" : "Twoje HRV od %lld dni jest powyżej Twojej linii bazowej"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu HRV está acima da linha de base por %lld dias."
+            "value" : "A tua VFC está acima da tua linha de base há %lld dias"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш HRV был выше базового уровня на %lld дней."
+            "value" : "Твоя ВСР уже %lld дн. выше твоей нормы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的HRV在%lld天内保持基线以上。"
+            "value" : "你的 HRV 已连续 %lld 天高于你的基线"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 HRV 已超過基線 %lld 天。"
+            "value" : "你的 HRV 已連續 %lld 天高於你的基線"
           }
         }
       }
@@ -591640,55 +591640,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein HRV liegt seit %lld Tagen unter dem Grundwert."
+            "value" : "Deine HRV liegt seit %lld Tagen unter deinem Normalwert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu HRV ha estado por debajo del punto de referencia durante %lld días."
+            "value" : "Tu VFC lleva %lld días por debajo de tu línea base"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre HRV est inférieur à la ligne de base depuis %lld jours."
+            "value" : "Ta VFC est en dessous de ta référence depuis %lld jours"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo HRV è stato sotto la soglia di riferimento per %lld giorni."
+            "value" : "La tua HRV è sotto la tua linea di base da %lld giorni"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój HRV jest poniżej podstawy przez %lld dni"
+            "value" : "Twoje HRV od %lld dni jest poniżej Twojej linii bazowej"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu HRV está abaixo da linha de base por %lld dias."
+            "value" : "A tua VFC está abaixo da tua linha de base há %lld dias"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш HRV был ниже базового уровня на %lld дней."
+            "value" : "Твоя ВСР уже %lld дн. ниже твоей нормы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的HRV在%lld天内保持基线以下。"
+            "value" : "你的 HRV 已连续 %lld 天低于你的基线"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 HRV 已低於基線 %lld 天。"
+            "value" : "你的 HRV 已連續 %lld 天低於你的基線"
           }
         }
       }
@@ -594732,55 +594732,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Erholung geht in die richtige Richtung."
+            "value" : "Dein Körper erholt sich gerade gut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu recuperación está avanzando en la dirección correcta."
+            "value" : "Tu cuerpo se está recuperando bien."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre récupération progresse dans la bonne direction."
+            "value" : "Ton corps récupère bien en ce moment."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo recupero è in direzione corretta."
+            "value" : "Il tuo corpo si sta riprendendo bene."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja regeneracja prognozuje pozytywny kierunek."
+            "value" : "Twój organizm dobrze się teraz regeneruje."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua recuperação está progredindo na direção certa."
+            "value" : "O teu corpo está a recuperar bem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваша восстановленность направлена в правильном направлении."
+            "value" : "Твоё тело сейчас хорошо восстанавливается."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的恢复趋势良好。"
+            "value" : "你的身体正在顺利恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的恢復趨勢正向發展。"
+            "value" : "你的身體正在順利恢復。"
           }
         }
       }
