@@ -158,6 +158,7 @@ makes to it follow as separate commits.
 | [@pilleuspulcher-blip](https://github.com/pilleuspulcher-blip) | The home-screen widgets read Rest and Effort from today's row while Charge carries yesterday's score; CameraX on 16 KB-aligned pages | DX23876/noop discussion #57 |
 | [@magnetarQ](https://github.com/magnetarQ) | WHOOP 4.0 protocol work: event 29 (the strap condition report) decoded, R11 read as four slots of two 50-sample lanes, the v24 @35, @36, @19 and @86 fields kept once a second, heart rate without beats kept out of Effort, stress and workouts, v24 table rows documented, the v24 @68 and @70 words shown not to be red and infrared samples, and the analytics and core package tests on Linux | DX23876/noop_forge#102, #103, #104, #105, #106, #107, #112 |
 | [@vkashyap13](https://github.com/vkashyap13) | Workout suggestions refresh after a strap sync | DX23876/noop_forge#95 |
+| [@Partixel](https://github.com/Partixel) | Android notifications on the wrist: other apps' notifications per app and channel with their own buzz pattern (once, until tapped, until dismissed), calls before messages, quiet hours that start before bedtime and end at the smart alarm or the confirmed wake, a Do Not Disturb rule, the WHOOP 4.0 buzz count. Merged with its commits; the fork moved the rules into the shared core afterwards | DX23876/noop_forge#124 |
 
 ### Testers
 

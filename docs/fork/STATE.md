@@ -55,6 +55,17 @@ counting a portion's ingredients), Android `compileFullDebugKotlin` without the 
 `Tools/local-tests.sh`, the Android APK with the core and its unit tests, macOS build, any device, any real receiver,
 real ChatGPT/Gemini chats against the template.
 
+Wrist alerts (PR #124 by @Partixel, branch `feature/wrist-alerts`, worktree `.claude/worktrees/wrist-alerts`,
+unpushed, 2026-12-17): the pull request merged with its commits (`9e86f7597`), then its rules moved into the core
+(`QuietHours` with the lead before bedtime and the end at waking, `WristAlertRepeat` with a five-minute hard stop,
+`WristAlertPolicy`, `StrapBuzz`, the `wrist.*` JNI ops). Android is the shell around them with the review fixes
+(group summaries never buzz, ongoing posts only on their first post, alert-once updates stay silent); goal notices
+keep the quiet hours again. The iPhone takes the same quiet hours, an inactivity buzz until tapped and the 4.0 buzz
+count. Release notes: thank @Partixel. Checked: StrandAnalytics, WhoopProtocol and NoopCoreJNI tests for the new
+pieces, Android `compileFullDebugKotlin` and the `com.noop.notif` unit tests without the Swift core, Tools tests,
+i18n gate. Not checked: any Xcode build (iOS, macOS), the Android APK with the core, a real strap's buzz counts,
+the notification listener on a phone.
+
 Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
 a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep
 write refuses a replaced store file), the iPhone profile photo, activity detection settings in the backup,

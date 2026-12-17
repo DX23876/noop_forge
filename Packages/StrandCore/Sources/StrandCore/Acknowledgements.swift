@@ -85,6 +85,7 @@ public enum Acknowledgements {
         Contributor(handle: "@pilleuspulcher-blip", work: "Widgets that show today's Rest and Effort"),
         Contributor(handle: "@magnetarQ", work: "WHOOP 4.0 strap condition report, R11 lanes, per-second fields, beatless heart rate kept out of scores, Linux package tests, the v24 @68 and @70 fields documented"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@vkashyap13", work: "Workout suggestions refresh after a strap sync"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@Partixel", work: "Android notifications on the wrist, quiet hours that end at waking, the WHOOP 4.0 buzz count"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@fadkeprasad", work: "Power-saving cadence for automatic syncs"),
         Contributor(handle: "@paradix86", work: "Italian WHOOP exports"),
         Contributor(handle: "@msff", work: "Mac menu-bar redraws"),
