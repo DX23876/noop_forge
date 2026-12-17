@@ -111,8 +111,8 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         runCatching { com.noop.core.CoreCoachMemory.startWatching(applicationContext) }
         // Food blocks from the agent inbox open in the food preview while NOOP is in front; installing the receiver
-        // hands over what waits in the core's queue. Away from the app they stay there, so none is lost.
-        com.noop.push.FoodBlockPreviewHandOff.receiver = { com.noop.ui.forge.FoodBlockShare.put(it) }
+        // hands over what waits in the core's queue, where each stays until its preview closed, so none is lost.
+        com.noop.push.FoodBlockPreviewHandOff.receiver = { com.noop.ui.forge.FoodBlockShare.syncInbox(it) }
     }
 
     /** Leaving the app stops the memory's work and releases its model, as iOS does on background. */

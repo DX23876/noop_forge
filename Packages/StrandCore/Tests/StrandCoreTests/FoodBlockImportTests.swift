@@ -91,6 +91,16 @@ final class FoodBlockImportTests: XCTestCase {
         XCTAssertNil(notAPlate, "only a hidden plate is kept this way")
     }
 
+    /// Review 2026-12-17: half a plate eaten leaves two and a half of three plates, not two.
+    func testHalfAPlateKeptLeavesTheRestOfTheDish() async throws {
+        let store = try await WhoopStore.inMemory()
+        let loggedResult = await FoodBlockImport.log(block(name: "Teller", servings: 1), servings: 0.5, store: store, now: now)
+        let logged = try XCTUnwrap(loggedResult)
+        let keptResult = await FoodPot.keepDish(store: store, entries: logged.entries, name: "Bowl", servings: 3, now: now)
+        let kept = try XCTUnwrap(keptResult)
+        XCTAssertEqual(try XCTUnwrap(kept.servingsLeft), 2.5, accuracy: 1e-9)
+    }
+
     func testTheSamePotPastedAgainIsCookedAgainInItsPot() async throws {
         let store = try await WhoopStore.inMemory()
         let first = await FoodBlockImport.log(block(name: "Bolognese", servings: 4), store: store, now: now)

@@ -145,6 +145,19 @@ final class CorePushTests: XCTestCase {
         XCTAssertEqual(second["texts"] as? [String], [])
     }
 
+    /// Review 2026-12-17: Android reads the queue without emptying it and removes a block once its preview closed.
+    func testTheQueuedFoodBlocksStayUntilDone() async {
+        _ = PushFoodInbox.shared.takeQueued()
+        XCTAssertEqual(PushFoodInbox.shared.deliver("NOOP-FOOD 1\nRice, 150 g"), .accepted)
+        let first = await call("push.inboxPeek", [:])
+        XCTAssertEqual(first["texts"] as? [String], ["NOOP-FOOD 1\nRice, 150 g"])
+        let again = await call("push.inboxPeek", [:])
+        XCTAssertEqual(again["texts"] as? [String], ["NOOP-FOOD 1\nRice, 150 g"])
+        _ = await call("push.inboxDone", ["text": "NOOP-FOOD 1\nRice, 150 g"])
+        let after = await call("push.inboxPeek", [:])
+        XCTAssertEqual(after["texts"] as? [String], [])
+    }
+
     func testTheInboxRoundHandsOverAndReturnsTheAcknowledgement() async {
         let request = await call("push.inboxRequest", ["url": url])
         XCTAssertEqual(request["url"] as? String, "https://receiver.example/push/inbox")

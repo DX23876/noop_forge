@@ -44,6 +44,10 @@ enum CorePush {
                          "ackUrl": PushInbox.ackURL(endpoint), "ackHeaders": withoutAuthorization(PushInbox.ackHeaders(token: ""))])
         case "push.inboxProcess": return inboxProcess(args)
         case "push.inboxTake": return json(["texts": PushFoodInbox.shared.takeQueued()])
+        case "push.inboxPeek": return json(["texts": PushFoodInbox.shared.peekQueued()])
+        case "push.inboxDone":
+            PushFoodInbox.shared.remove(args["text"] as? String ?? "")
+            return json(["ok": true])
         default: return nil
         }
     }

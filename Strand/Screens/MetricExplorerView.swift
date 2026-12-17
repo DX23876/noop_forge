@@ -1612,6 +1612,8 @@ struct MetricDetailView: View {
         let requestedRange = range
         let resolution: MetricSeriesResolution
         let loadedSeries: [(day: String, value: Double)]
+        // Days a vital's tile took from Apple Health; set only by the vitals branch below, empty for any other read.
+        var filledFromApple: Set<String> = []
         if isStepsDetail {
             // Steps have one authoritative daily input for values and provenance. ALL deliberately reads
             // the store-backed full-history resolver instead of the bounded in-memory Explore cache.
@@ -1637,7 +1639,7 @@ struct MetricDetailView: View {
             // (reported from Android: blood oxygen 93 % on the tile, 95 % on its page).
             let tile = BodyVitalSigns.tileSeries(metricKey: metric.key, sourceRows: repo.vitalMetricRows) ?? []
             loadedSeries = tile.map { (day: $0.day, value: $0.value) }
-            appleFilledDays = Set(tile.filter(\.fromAppleHealth).map(\.day))
+            filledFromApple = Set(tile.filter(\.fromAppleHealth).map(\.day))
             resolution = await repo.resolvedSeries(key: metric.key, source: metric.source)
         } else {
             // Preserve the generic explorer's established value path and load order.
@@ -1656,6 +1658,7 @@ struct MetricDetailView: View {
         // full-history ALL read (or vice versa) if the underlying store await completes late.
         guard !Task.isCancelled, !isStepsDetail || requestedRange == range else { return }
         series = loadedSeries
+        appleFilledDays = filledFromApple
         // Per-day provenance for the readings table (task #8). resolvedSeries names the source that
         // actually supplied each day (imported strap / on-device / Apple Health / Health Connect).
         if metric.key == "vo2max_est" {

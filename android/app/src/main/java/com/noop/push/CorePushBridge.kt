@@ -173,6 +173,14 @@ internal object CorePushBridge {
     /** The food blocks the inbox accepted for the preview, oldest first; each is handed out once. */
     fun takeFoodBlocks(): List<String> = strings(call("push.inboxTake", JSONObject())?.optJSONArray("texts"))
 
+    /** The food blocks waiting for the preview, oldest first, left in the core's queue until [foodBlockDone]. */
+    fun peekFoodBlocks(): List<String> = strings(call("push.inboxPeek", JSONObject())?.optJSONArray("texts"))
+
+    /** Takes one block off the core's queue once its preview closed. */
+    fun foodBlockDone(text: String) {
+        call("push.inboxDone", JSONObject().put("text", text))
+    }
+
     fun inboxProcess(url: String, answer: Answer): InboxReport? =
         call("push.inboxProcess", JSONObject().put("url", url).putAnswer(answer))?.let { o ->
             InboxReport(

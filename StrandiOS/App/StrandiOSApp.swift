@@ -337,9 +337,10 @@ struct StrandiOSApp: App {
         SelfHostedPushRunner.shared.storeProvider = { [weak model] in await model?.repo.storeHandle() }
         // Food blocks from the agent inbox join the Food page's queue (`FoodBlockInbox`, the app group's defaults),
         // which the shortcut fills too; the page opens each in the preview. Installing hands over any waiting ones.
+        // A text the queue could not keep (no app-group defaults) stays in the push inbox's own queue (`deferred`).
         PushFoodInbox.shared.install { text in
-            FoodBlockInbox.put(text)
-            return .accepted
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .rejected(reason: "empty") }
+            return FoodBlockInbox.put(text) ? .accepted : .deferred
         }
         SelfHostedPushBackgroundScheduler.register()
         model.healthWriteBack = { [weak bridge, weak model] in

@@ -68,6 +68,22 @@ public final class PushFoodInbox: @unchecked Sendable {
         return queue
     }
 
+    /// The texts waiting for the preview, oldest first, left on the queue: a preview that keeps only memory (Android)
+    /// reads them here and calls `remove(_:)` when the wearer closed a block, so a block outlives the app's process.
+    public func peekQueued() -> [String] {
+        lock.lock(); defer { lock.unlock() }
+        return queued()
+    }
+
+    /// Takes the first copy of `text` off the queue, once its preview closed; nothing when it is not queued.
+    public func remove(_ text: String) {
+        lock.lock(); defer { lock.unlock() }
+        var queue = queued()
+        guard let index = queue.firstIndex(of: text) else { return }
+        queue.remove(at: index)
+        save(queue)
+    }
+
     public var queuedCount: Int { lock.lock(); defer { lock.unlock() }; return queued().count }
 
     private func save(_ queue: [String]) {

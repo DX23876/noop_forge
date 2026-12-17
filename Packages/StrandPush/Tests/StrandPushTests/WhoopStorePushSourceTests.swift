@@ -110,11 +110,11 @@ final class WhoopStorePushSourceTests: XCTestCase {
                                                          deviceId: "food-log", window: window, records: rows))
     }
 
-    func testAPortionIdColumnIsReadOnceThePotFeatureAddsIt() async throws {
+    /// The store has the column since the pot feature's migration (v122); a pot portion's id reaches the receiver.
+    func testAPortionIdIsReadWhenTheEntryHasOne() async throws {
         let store = try await store()
         _ = try await store.saveFoodLogEntries([entry("e1"), entry("e2")])
         try await store.registryWriter.write { db in
-            try db.execute(sql: "ALTER TABLE foodLogEntry ADD COLUMN portionId TEXT")
             try db.execute(sql: "UPDATE foodLogEntry SET portionId = 'pot-7#1' WHERE id = 'e2'")
         }
         let rows = try await WhoopStorePushSource(store: store).mutableRows(PushStreams.food, deviceId: "food-log", window: window, limit: 10)

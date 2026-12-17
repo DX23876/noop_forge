@@ -34,6 +34,8 @@ struct ForgeFoodView: View {
     /// Food blocks handed over (`FoodBlockInbox`, a queue), opened in the preview one after another.
     @AppStorage(FoodBlockInbox.revisionKey, store: FoodBlockInbox.defaults) private var inboxRevision = 0
     @State private var inboxBlock: PastedText?
+    /// The queued text the open inbox preview shows; it leaves the queue when that preview closes.
+    @State private var inboxShown: String?
     /// The meal whose plus was tapped; its add sheet puts everything into that meal.
     @State private var addSlot: FoodAddSlot?
     /// The page always opens on the day; the shown date holds for both views.
@@ -373,11 +375,14 @@ struct ForgeFoodView: View {
     private func logHabit() { Task { await model.logHabit(repo: repo) } }
     /// The next handed-over block, when none is open.
     private func openNextInbox() {
-        guard inboxBlock == nil, let text = FoodBlockInbox.take() else { return }
+        guard inboxBlock == nil, let text = FoodBlockInbox.peek() else { return }
+        inboxShown = text
         inboxBlock = PastedText(text: text)
     }
-    /// After a preview closed, the next waiting block once the sheet is gone.
+    /// After a preview closed, its block leaves the queue and the next waiting one opens once the sheet is gone.
     private func openNextInboxSoon() {
+        if let shown = inboxShown { FoodBlockInbox.done(shown) }
+        inboxShown = nil
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))
             openNextInbox()

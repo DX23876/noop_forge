@@ -80,8 +80,9 @@ import java.util.Locale
  *  and later the push inbox (plan 2) through [put]. They wait in a queue, oldest first; the shell shows each in the
  *  food block preview in turn, which decides whether anything is logged. */
 object FoodBlockShare {
-    /** One waiting text; the id tells two equal texts apart, so each opens its own page. */
-    data class Waiting(val id: Long, val text: String)
+    /** One waiting text; the id tells two equal texts apart, so each opens its own page. A text from the agent
+     *  inbox ([fromInbox]) stays in the core's queue until its page closed. */
+    data class Waiting(val id: Long, val text: String, val fromInbox: Boolean = false)
 
     val queue = MutableStateFlow<List<Waiting>>(emptyList())
     private var next = 0L
@@ -93,10 +94,27 @@ object FoodBlockShare {
         queue.value = queue.value + Waiting(next++, text)
     }
 
-    /** Drops a text once its page closed, so the next one opens. */
+    /** Takes the agent inbox's waiting list (all of it, on every drain, until a page closed): adds each copy of a
+     *  text this queue does not hold yet, so a block opens once however often the inbox is drained. */
+    @Synchronized
+    fun syncInbox(texts: List<String>) {
+        val held = queue.value.filter { it.fromInbox }.groupingBy { it.text }.eachCount().toMutableMap()
+        var added = queue.value
+        for (text in texts) {
+            if (text.isBlank()) continue
+            val have = held[text] ?: 0
+            if (have > 0) { held[text] = have - 1; continue }
+            added = added + Waiting(next++, text, fromInbox = true)
+        }
+        queue.value = added
+    }
+
+    /** Drops a text once its page closed, so the next one opens; an inbox text also leaves the core's queue. */
     @Synchronized
     fun done(id: Long) {
+        val closed = queue.value.firstOrNull { it.id == id }
         queue.value = queue.value.filterNot { it.id == id }
+        if (closed?.fromInbox == true) com.noop.push.FoodBlockPreviewHandOff.done(closed.text)
     }
 
     fun accept(intent: Intent?) {

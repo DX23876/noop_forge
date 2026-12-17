@@ -265,8 +265,8 @@ public enum FoodPot {
     }
 
     /// A single plate kept from the diary ("Save as dish"): its hidden recipe joins the lists under `name`, as
-    /// `servings` plates like the one logged (its ingredients scaled to them), the plate eaten being one of them,
-    /// so the rest is left in the pot. The entries already logged stay one portion of it. Nil, and nothing written,
+    /// `servings` plates like the one logged (its ingredients scaled to them), what was eaten of the plate (a whole
+    /// one or a part) being taken from them, so the rest is left in the pot. The entries already logged stay one portion of it. Nil, and nothing written,
     /// when `entries` are not a hidden plate's.
     public static func keepDish(store: WhoopStore, entries: [FoodLogEntry], name: String, servings: Double,
                                 now: Date = Date()) async -> FoodRecipe? {
@@ -276,12 +276,14 @@ public enum FoodPot {
               var recipe = ((try? await store.foodRecipes(includingHidden: true)) ?? []).first(where: { $0.id == recipeId }),
               recipe.hidden, recipe.servings > 0
         else { return nil }
+        // What was eaten of the plate (half a plate is half a portion), read before the recipe is scaled.
+        let eatenPlates = min(max(Self.servings(of: entries, in: recipe), 0), recipe.servings) / recipe.servings
         let scale = servings / recipe.servings
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { recipe.name = trimmed }
         recipe.items = recipe.items.map { var item = $0; item.grams *= scale; return item }
         recipe.servings = servings
-        recipe.servingsLeft = max(0, servings - 1)
+        recipe.servingsLeft = max(0, servings - eatenPlates)
         recipe.hidden = false
         recipe.updatedAt = Int(now.timeIntervalSince1970)
         guard (try? await store.saveFoodRecipe(recipe)) == true else { return nil }

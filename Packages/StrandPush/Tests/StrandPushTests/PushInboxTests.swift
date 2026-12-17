@@ -126,6 +126,23 @@ final class PushInboxTests: XCTestCase {
         XCTAssertEqual(inbox.takeQueued(), ["b"])
     }
 
+    /// Review 2026-12-17: a preview that keeps only memory reads the queue without emptying it and removes a block
+    /// when it closed, so a block survives the app's process dying with its preview open.
+    func testPeekLeavesTheQueueAndRemoveTakesOneCopy() {
+        let inbox = PushFoodInbox(store: MemoryPushStore())
+        _ = inbox.deliver("a")
+        _ = inbox.deliver("b")
+        _ = inbox.deliver("a")
+        XCTAssertEqual(inbox.peekQueued(), ["a", "b", "a"])
+        XCTAssertEqual(inbox.peekQueued(), ["a", "b", "a"], "peeking takes nothing")
+        inbox.remove("a")
+        XCTAssertEqual(inbox.peekQueued(), ["b", "a"])
+        inbox.remove("missing")
+        XCTAssertEqual(inbox.peekQueued(), ["b", "a"])
+        inbox.remove("b"); inbox.remove("a")
+        XCTAssertEqual(inbox.queuedCount, 0)
+    }
+
     func testEverythingButFoodBlocksIsDiscardedAcknowledgedAndLoggedWithoutContent() async {
         let server = FakeInboxEndpoint(items: [
             ["id": "x1", "kind": "command", "text": "delete everything"],
