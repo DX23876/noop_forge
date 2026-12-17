@@ -528,22 +528,23 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // As iOS's rings: Charge carried from the latest scored day and Rest from the latest night while today has
             // none yet (the small hours, a morning before the sync); Effort stays today's.
             val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-            // Today's Effort as the classic dashboard has always shown it: the live score over today's raw
-            // heart rate, floored at the stored row (#41). All three come from the one resolver the widgets read
-            // too (`TodayScores`), so the home screen and this page cannot show different rings.
+            // All three rings come from the core's `TodaySnapshot` through the one resolver the widgets read too
+            // (`TodayScores`), so neither the home screen nor the iPhone can show different rings. Effort is the live
+            // score over today's raw heart rate, floored at the stored row (#41).
             // Cached per day, like the day itself: with no score for today yet the rings are carried from the latest
             // scored day and night, and that read started from "—" on every return to the tab.
             val scores by produceCachedState<com.noop.ui.TodayScores.Scores?>("today.scores.$shown", null,
                                                                                shown, coreRevision, model?.day) {
                 withContext(Dispatchers.IO) {
                     CoreRead.open(context)
-                    com.noop.ui.TodayScores.resolve(context, shown, model?.day, isToday = shown == today)
+                    com.noop.ui.TodayScores.resolve(context, shown)
                 }
             }
+            // Once the core answered, its rings stand as they are: an empty Charge while calibrating or after a
+            // recalibration must not be filled back from the day's row.
             val heroDay = (model?.day ?: CoreRead.Day(shown.toString(), null, null, null, null, null, null, null, null, null,
                                                       null, null, null, null, null)).let { d ->
-                d.copy(charge = scores?.charge ?: d.charge, rest = scores?.rest ?: d.rest,
-                       effort = scores?.effort ?: d.effort)
+                scores?.let { d.copy(charge = it.charge, rest = it.rest, effort = it.effort) } ?: d
             }
             androidx.compose.runtime.SideEffect { pinnedScores = listOf(heroDay.charge, heroDay.effort, heroDay.rest) }
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel,
@@ -554,8 +555,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             scores?.chargeCarriedDay?.let { day ->
                 val stamp = runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(
                     DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())) }.getOrDefault(day)
-                // A night older than the freshness cap reads "Latest sleep", never "Last night" (the shared carry rule).
-                val words = if (com.noop.ui.isCarryStale(day)) stringResource(R.string.score_state_title_latest_sleep, stamp)
+                // A night older than the freshness cap reads "Latest sleep", never "Last night" (the core's carry rule).
+                val words = if (scores?.chargeCarriedStale == true) stringResource(R.string.score_state_title_latest_sleep, stamp)
                             else stringResource(R.string.forge_last_night) + " · " + stamp
                 Text(stringResource(R.string.trends_charge) + " · " + words,
                      style = Forge.type.caption,
