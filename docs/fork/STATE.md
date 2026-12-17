@@ -192,7 +192,7 @@ with --no-ff, plus the translation round (356 new and 22 older catalog keys in n
 strings in eight, 15 count sentences with plural forms).
 
 Checked on this tree: StrandCore 1460, StrandAnalytics 3916, WhoopStore 1130, StrandDesign 271, NoopCoreJNI 815
-tests green; Tools Python green except nothing; i18n gate PASS; iPhone simulator build succeeded under the local
+tests green; Tools Python 767 tests green; i18n gate PASS; iPhone simulator build succeeded under the local
 Xcode (not the pinned one); Android compileFullDebugKotlin and testFullDebugUnitTest green; a German photo
 round of 15 screens on the simulator (artifacts/round1, not committed).
 
