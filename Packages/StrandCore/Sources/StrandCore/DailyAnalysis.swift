@@ -5147,7 +5147,7 @@ public final class DailyAnalysis {
     /// The UTC offset of a `yyyy-MM-dd` day (at its noon), for the per-day helpers outside the scan loop.
     nonisolated static func utcOffset(forDayKey day: String,
                                       offsetAt: (Int) -> Int = DailyAnalysis.deviceOffset(at:)) -> Int {
-        let parts = day.split(separator: "-").compactMap { Int($0) }
+        let parts = DayKeyNumbers.of(day)
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(secondsFromGMT: 0)!
         guard parts.count == 3,

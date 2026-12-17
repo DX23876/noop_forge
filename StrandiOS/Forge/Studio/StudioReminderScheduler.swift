@@ -1,5 +1,6 @@
 #if os(iOS)
 import Foundation
+import WhoopStore
 @preconcurrency import UserNotifications
 import StrandCore
 import StrandTraining
@@ -45,7 +46,7 @@ enum StudioReminderScheduler {
                                          nowMinute: (c.hour ?? 0) * 60 + (c.minute ?? 0))
         let center = UNUserNotificationCenter.current()
         for note in notes {
-            let parts = note.day.split(separator: "-").compactMap { Int($0) }
+            let parts = DayKeyNumbers.of(note.day)
             guard parts.count == 3 else { continue }
             let content = UNMutableNotificationContent()
             content.title = title(note)

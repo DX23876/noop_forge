@@ -341,7 +341,7 @@ public enum LivelyMoments {
         }
 
         static func date(_ key: String) -> Date? {
-            let p = key.split(separator: "-").compactMap { Int($0) }
+            let p = DayKeyNumbers.of(key)
             guard p.count == 3 else { return nil }
             var utc = Calendar(identifier: .gregorian)
             utc.timeZone = TimeZone(identifier: "UTC")!

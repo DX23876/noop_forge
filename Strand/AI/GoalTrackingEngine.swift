@@ -395,7 +395,7 @@ enum GoalTrackingEngine {
     }
 
     private static func date(from day: String, calendar: Calendar) -> Date? {
-        let parts = day.split(separator: "-").compactMap { Int($0) }
+        let parts = DayKeyNumbers.of(day)
         guard parts.count == 3 else { return nil }
         return calendar.gregorianForDayKeys.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
     }

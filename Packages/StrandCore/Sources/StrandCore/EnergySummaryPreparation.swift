@@ -190,7 +190,7 @@ public enum EnergySummaryPreparation {
                                              calendar: Calendar = .current) -> EnergyEngine.DayContext {
         var parseCalendar = calendar
         parseCalendar.locale = Locale(identifier: "en_US_POSIX")
-        let parts = day.split(separator: "-").compactMap { Int($0) }
+        let parts = DayKeyNumbers.of(day)
         guard parts.count == 3,
               let start = parseCalendar.date(from: DateComponents(
                 calendar: parseCalendar, timeZone: parseCalendar.timeZone,
