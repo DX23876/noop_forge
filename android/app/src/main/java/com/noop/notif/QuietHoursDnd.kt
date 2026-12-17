@@ -15,7 +15,6 @@ import android.provider.Settings
 import android.service.notification.Condition
 import android.service.notification.ConditionProviderService
 import com.noop.R
-import java.time.ZonedDateTime
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -93,29 +92,14 @@ internal object QuietHoursDnd {
         return enabled(c)
     }
 
-    /** The next change in local wall time, including a clock change inside the window. */
-    internal fun nextBoundary(now: ZonedDateTime, start: Int, end: Int): Long? {
-        if (start == end) return null
-        val zone = now.zone
-        val instant = now.toInstant()
-        val next = listOf(start, end).flatMap { minute ->
-            (0L..1L).flatMap { day ->
-                val local = now.toLocalDate().plusDays(day).atStartOfDay().plusMinutes(minute.toLong())
-                zone.rules.getValidOffsets(local).map { local.toInstant(it) }
-            }
-        }.filter { it > instant }.minOrNull()
-        val transition = zone.rules.nextTransition(instant)?.instant
-        return listOfNotNull(next, transition).minOrNull()?.toEpochMilli()
-    }
-
     // Re-arm after a force stop and warm the sleep window before a main-thread wrist alert.
     fun restore(context: Context) {
         if (NotifPrefs.getBool(context, OPT_IN, false)) {
             refresh(context)
         } else if (NotifPrefs.getBool(context, NotifPrefs.QUIET, false) && WristAlertPolicy.followsSleep(context)) {
             worker.execute {
-                WristAlertPolicy.alertWindow(context)
-                QuietWake.configure(context)
+                WristAlertPolicy.quietWindow(context)
+                QuietWakeFacts.configure(context)
             }
         }
     }
@@ -144,7 +128,7 @@ internal object QuietHoursDnd {
 
     private fun updateRule(context: Context) {
         try {
-            QuietWake.configure(context)
+            QuietWakeFacts.configure(context)
             sync(context)
         } catch (e: RuntimeException) {
             android.util.Log.w("QuietHours", "Could not update the automatic rule", e)
@@ -166,10 +150,10 @@ internal object QuietHoursDnd {
             return
         }
         val on = NotifPrefs.getBool(c, OPT_IN, false) && NotifPrefs.getBool(c, NotifPrefs.QUIET, false)
-        val (start, end) = if (on) WristAlertPolicy.alertWindow(c) else 0 to 0
-        val now = ZonedDateTime.now()
-        val active = on && QuietWake.active(c, now, start, end)
-        val next = nextBoundary(now, start, end)
+        // The core's answer, without the phone's Do Not Disturb: this rule is what turns it on.
+        val quiet = if (on) WristAlertPolicy.quiet(c, followDnd = false) else null
+        val active = quiet?.quiet == true
+        val next = quiet?.nextBoundaryMs
         if (next == null) {
             alarms.cancel(pending)
         } else {

@@ -2,16 +2,40 @@ package com.noop.notif
 
 import android.os.Handler
 import android.os.SystemClock
+import com.noop.core.CoreWrist
 
 /** Notification keys can survive channel changes. Direct cues and tests have no Android post. */
 internal enum class AlertSource { External, Own, Phone, Direct, Test }
 internal data class AlertKey(val source: AlertSource, val id: String, val tag: String? = null)
 
-/** Each active post owns one timer. An update keeps its deadline only on the same channel. */
+/**
+ * The repeat rule's answers (`WristAlertRepeat` in the core): a new alert's course and each tick's step. An interface
+ * so the JVM tests, which run without the core, can drive the timers below with fixed answers.
+ */
+internal interface WristRepeatRules {
+    fun plan(pattern: BuzzPattern, source: AlertSource, fresh: Boolean): CoreWrist.Plan?
+    fun step(dueMs: Long, nowMs: Long, remainingMs: Long, intervalMs: Long, valid: Boolean): CoreWrist.Step?
+}
+
+internal object CoreRepeatRules : WristRepeatRules {
+    override fun plan(pattern: BuzzPattern, source: AlertSource, fresh: Boolean) =
+        CoreWrist.plan(pattern.type.name, pattern.loops, pattern.delaySeconds, pattern.timeoutSeconds, pattern.dismiss,
+                       source.name.lowercase(), fresh)
+
+    override fun step(dueMs: Long, nowMs: Long, remainingMs: Long, intervalMs: Long, valid: Boolean) =
+        CoreWrist.step(dueMs, nowMs, remainingMs, intervalMs, valid)
+}
+
+/**
+ * Each active post owns one timer. An update keeps its deadline only on the same channel. The timers, the posts and the
+ * double tap are the host's; how long an alert runs, how often it pulses, when it stops and what a tap does are the
+ * core's ([rules]).
+ */
 internal class WristAlertRepeater(
     private val handler: Handler,
     private val buzz: (Int) -> Unit,
     private val watch: ((() -> Unit) -> (() -> Unit))? = null,
+    private val rules: WristRepeatRules = CoreRepeatRules,
 ) {
     private data class Selection(val channel: String, val pattern: BuzzPattern)
     private val active = mutableMapOf<AlertKey, Alert>()
@@ -24,39 +48,45 @@ internal class WristAlertRepeater(
     private inner class Alert(
         val key: AlertKey,
         val selection: Selection,
+        val plan: CoreWrist.Plan,
         val resolve: () -> BuzzPattern?,
         val dismiss: (() -> Unit)?,
         val present: () -> Boolean,
-        val fresh: Boolean,
     ) : Runnable {
         val pattern = selection.pattern
-        val deadline = SystemClock.elapsedRealtime() + pattern.timeoutSeconds * 1000L
+        val deadline = SystemClock.elapsedRealtime() + plan.timeoutMs
         var due = SystemClock.uptimeMillis()
 
-        fun valid(): Boolean {
-            if (SystemClock.elapsedRealtime() >= deadline) {
-                silence(this)
-                return false
-            }
-            if (resolve() != pattern || !present()) {
-                remove(key)
-                return false
-            }
-            return true
+        /** The core's step. Past the deadline the answer is the timeout whatever else holds, so the post is not asked. */
+        fun step(): CoreWrist.Step? {
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            val valid = remaining > 0 && resolve() == pattern && present()
+            return rules.step(due, SystemClock.uptimeMillis(), remaining, plan.intervalMs, valid)
+        }
+
+        /** Whether it may still run: the core's step without buzzing, stopping it when not. */
+        fun alive(): Boolean = when (step()) {
+            is CoreWrist.Step.Buzz -> true
+            CoreWrist.Step.TimedOut -> { silence(this); false }
+            else -> { remove(key); false }
         }
 
         override fun run() {
             synchronized(this@WristAlertRepeater) {
-                if (active[key] === this && valid()) emit()
+                if (active[key] === this) tick(step())
             }
         }
 
-        fun emit() {
-            buzz(pattern.loops)
-            val now = SystemClock.uptimeMillis()
-            due = minOf(nextPulseAt(due, now, pattern.delaySeconds * 1000L),
-                now + deadline - SystemClock.elapsedRealtime())
-            if (!handler.postAtTime(this, due)) remove(key)
+        fun tick(next: CoreWrist.Step?) {
+            when (val s = next) {
+                is CoreWrist.Step.Buzz -> {
+                    buzz(plan.pulses)
+                    due = s.nextDueMs
+                    if (!handler.postAtTime(this, due)) remove(key)
+                }
+                CoreWrist.Step.TimedOut -> silence(this)
+                else -> remove(key)
+            }
         }
     }
 
@@ -71,16 +101,18 @@ internal class WristAlertRepeater(
         val selection = Selection(channel, pattern)
         if (!fresh && (silenced[key] == selection || active[key]?.selection == selection)) return
         remove(key)
-        val oneShotSource = key.source == AlertSource.Direct || key.source == AlertSource.Test
-        if (pattern.type == BuzzType.Once || (oneShotSource && pattern.type == BuzzType.UntilDismissed)) {
+        val plan = rules.plan(pattern, key.source, fresh) ?: return
+        if (!plan.repeats) {
+            // Android repeats a ringing broadcast; the one buzz for this call stays the one.
             if (key.source == AlertSource.Phone) silenced[key] = selection
-            buzz(pattern.loops)
+            buzz(plan.pulses)
             return
         }
-        val alert = Alert(key, selection, resolve, dismiss.takeIf { pattern.dismiss }, present, fresh)
+        val alert = Alert(key, selection, plan, resolve, dismiss.takeIf { plan.dismissOnTap }, present)
         if (active.isEmpty()) unsubscribe = watch?.invoke(::revalidate)
         active[key] = alert
-        alert.emit()
+        // The caller verified the first pulse, so it goes out without asking again.
+        alert.tick(rules.step(alert.due, alert.due, plan.timeoutMs, plan.intervalMs, valid = true))
     }
 
     @Synchronized
@@ -96,16 +128,13 @@ internal class WristAlertRepeater(
 
     private fun silence(alert: Alert) {
         remove(alert.key)
-        // Only sources with in-place updates need to remember a previous stop.
-        if (alert.key.source == AlertSource.External || alert.key.source == AlertSource.Phone ||
-            (alert.key.source == AlertSource.Own && !alert.fresh)) {
-            silenced[alert.key] = alert.selection
-        }
+        // Only posts updated in place remember a stop, so an update with the same pattern does not restart it.
+        if (alert.plan.remembersSilence) silenced[alert.key] = alert.selection
     }
 
     @Synchronized
     fun revalidate() {
-        active.values.toList().forEach { it.valid() }
+        active.values.toList().forEach { it.alive() }
     }
 
     @Synchronized
@@ -113,9 +142,9 @@ internal class WristAlertRepeater(
         var handled = false
         val batch = mutableListOf<Alert>()
         for (alert in active.values.toList()) {
-            val stop = alert.pattern.type == BuzzType.UntilTapped
+            val stop = alert.plan.stopOnTap
             if (!stop && alert.dismiss == null) continue
-            if (!alert.valid()) continue
+            if (!alert.alive()) continue
             if (stop) silence(alert)
             if (alert.dismiss != null && alert.key !in queuedTaps) {
                 queuedTaps[alert.key] = alert
@@ -139,14 +168,5 @@ internal class WristAlertRepeater(
     @Synchronized
     fun clear(source: AlertSource? = null) {
         (active.keys + silenced.keys + queuedTaps.keys).filter { source == null || it.source == source }.forEach(::remove)
-    }
-
-    companion object {
-        // Round to the closest beat so a late callback never produces an immediate echo.
-        internal fun nextPulseAt(due: Long, now: Long, interval: Long): Long {
-            val late = (now - due).coerceAtLeast(0L)
-            val missed = (late + interval / 2) / interval
-            return due + (missed + 1) * interval
-        }
     }
 }

@@ -8,12 +8,15 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.noop.NoopApplication
+import com.noop.core.CoreWrist
 
 /** Mirrors selected channels using notification metadata without reading message or caller text. */
 class NoopNotificationListener : NotificationListenerService() {
 
     private var alerts: WristAlertRepeater? = null
     private val ringingKeys = mutableSetOf<String>()
+    // Posts already shown since the listener connected, so an update in place is told from a first post.
+    private val shownKeys = mutableSetOf<String>()
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -24,12 +27,15 @@ class NoopNotificationListener : NotificationListenerService() {
         if (sbn.packageName == packageName) return WristNotifications.removed(sbn)
         PhoneCallAlerts.priority.cancel(sbn.key)
         ringingKeys.remove(sbn.key)
+        shownKeys.remove(sbn.key)
+        // "Until dismissed" ends here: the post went away.
         alerts?.remove(AlertKey(AlertSource.External, sbn.key))
     }
 
     private fun clearExternal() {
         PhoneCallAlerts.priority.clearPending()
         ringingKeys.clear()
+        shownKeys.clear()
         alerts?.clear(AlertSource.External)
     }
 
@@ -71,11 +77,28 @@ class NoopNotificationListener : NotificationListenerService() {
         val ble = (application as? NoopApplication)?.ble ?: return
         alerts = ble.wristAlerts
         if (incoming) ringingKeys.add(sbn.key)
-        val waitForPhone = n.mayBeRinging(call) && PhoneCallAlerts.enabled(ctx)
+        // The post's facts for the core: a group summary never buzzes, a status post or one that asked to alert once
+        // only when it first appears.
+        val post = CoreWrist.Post(
+            update = !shownKeys.add(sbn.key),
+            groupSummary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0,
+            ongoing = n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0,
+            onlyAlertOnce = n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
+        )
+        when (WristAlertPolicy.arrival(ctx, app, channelId, ble.state.value, post)) {
+            "buzz" -> Unit
+            "keep" -> return
+            else -> return alerts?.remove(key) ?: Unit
+        }
+        // Call before message: a call post waits for the phone's own ringing alert (`WristAlertPolicy.waitsForPhone`).
+        val phoneAlerts = PhoneCallAlerts.enabled(ctx)
+        val waitForPhone = CoreWrist.waitsForPhone(incoming = incoming, untyped = n.untypedCall(call),
+                                                   phoneCallAlerts = phoneAlerts) ?: false
         if (waitForPhone && PhoneCallAlerts.priority.ringing) alerts?.remove(key)
         PhoneCallAlerts.priority.post(key.id, waitForPhone) {
             ble.playChannelAlert(app, channelId, key = key, present = {
-                !waitForPhone || !PhoneCallAlerts.priority.ringing || !PhoneCallAlerts.enabled(ctx)
+                CoreWrist.mayBuzzBesideCall(waitForPhone, PhoneCallAlerts.priority.ringing,
+                                            PhoneCallAlerts.enabled(ctx)) ?: false
             }, dismiss = {
                 try {
                     cancelNotification(key.id)
@@ -108,7 +131,7 @@ internal fun callNotification(notification: Notification): CallNotification {
     else CallNotification.NON_CALL
 }
 
-// Some diallers share a channel and omit the call type. Explicit ongoing calls can play immediately.
-internal fun Notification.mayBeRinging(call: CallNotification): Boolean =
-    call == CallNotification.INCOMING || (call == CallNotification.OTHER_CALL &&
-        extras?.getInt(NotificationCompat.EXTRA_CALL_TYPE) == NotificationCompat.CallStyle.CALL_TYPE_UNKNOWN)
+// Some diallers share a channel and omit the call type: a call post without it. Explicit ongoing calls carry theirs.
+internal fun Notification.untypedCall(call: CallNotification): Boolean =
+    call == CallNotification.OTHER_CALL &&
+        extras?.getInt(NotificationCompat.EXTRA_CALL_TYPE) == NotificationCompat.CallStyle.CALL_TYPE_UNKNOWN

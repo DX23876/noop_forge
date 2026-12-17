@@ -9,6 +9,7 @@ import android.os.Looper
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
 import com.noop.NoopApplication
+import com.noop.core.CoreWrist
 
 /** NOOP knows the channel at post time. Listener access is only needed for other apps. */
 internal object WristNotifications {
@@ -23,7 +24,10 @@ internal object WristNotifications {
     fun removed(post: StatusBarNotification) {
         // A replacement may already be queued while Android reports the older removal.
         // The queued delivery checks presence again before it can buzz.
-        if (index.removed(post)) ownAlerts?.remove(post.ownKey())
+        if (index.removed(post)) {
+            shown.remove(post.ownKey())
+            ownAlerts?.remove(post.ownKey())
+        }
     }
 
     private fun onMain(action: () -> Unit) {
@@ -69,12 +73,29 @@ internal object WristNotifications {
         val app = context.applicationContext as? NoopApplication ?: return
         val channel = notification.channelId ?: return
         val identity = AlertKey(AlertSource.Own, id.toString(), tag)
-        val updating = notification.flags and
-            (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0
+        val flags = notification.flags
+        val updating = flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0
         onMain {
             // Retire the previous reminder before waiting for Android to publish its replacement.
             // Service and progress updates keep their original timer and silenced state.
-            if (!WristAlertPolicy.enabled(app, app.packageName, channel)) return@onMain forget(identity)
+            if (!WristAlertPolicy.enabled(app, app.packageName, channel)) {
+                shown.remove(identity)
+                return@onMain forget(identity)
+            }
+            // The core decides from the post's facts: a status post (the connection service, an import's progress)
+            // buzzes only when it first appears, an update that asked to alert once stays silent, a summary never
+            // buzzes. Those return here without asking Android for its posts on every update.
+            val post = CoreWrist.Post(
+                update = !shown.add(identity),
+                groupSummary = flags and Notification.FLAG_GROUP_SUMMARY != 0,
+                ongoing = updating,
+                onlyAlertOnce = flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
+            )
+            when (WristAlertPolicy.arrival(app, app.packageName, channel, app.ble.state.value, post)) {
+                "buzz" -> Unit
+                "keep" -> return@onMain
+                else -> return@onMain forget(identity)
+            }
             if (updating) {
                 pending.remove(identity)?.let { main.removeCallbacks(it) }
                 index.invalidate(identity, replacing = true)
@@ -112,10 +133,16 @@ internal object WristNotifications {
     // Avoid creating the process BLE client just to clear a phone reminder.
     private var ownAlerts: WristAlertRepeater? = null
     private val pending = mutableMapOf<AlertKey, Runnable>()
+    // NOOP's posts shown since the process started, so an update in place is told from a first post. Main thread.
+    private val shown = mutableSetOf<AlertKey>()
 
     fun cancel(context: Context, id: Int, tag: String? = null) {
         NotificationManagerCompat.from(context).cancel(tag, id)
-        onMain { forget(AlertKey(AlertSource.Own, id.toString(), tag)) }
+        onMain {
+            val key = AlertKey(AlertSource.Own, id.toString(), tag)
+            shown.remove(key)
+            forget(key)
+        }
     }
 
     private fun forget(key: AlertKey, replacing: Boolean = false) {

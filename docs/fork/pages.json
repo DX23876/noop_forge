@@ -248,6 +248,15 @@
       "android": {"status": "opens", "launch": "route:page-wristalerts"}
     },
     {
+      "id": "page-quiethours",
+      "title": "Quiet Hours",
+      "group": "settings",
+      "tier": "core",
+      "scrolls": true,
+      "ios": {"status": "n/a", "reason": "The iPhone keeps the quiet hours without a settings page of their own; the times follow the sleep window."},
+      "android": {"status": "opens", "launch": "route:page-quiethours"}
+    },
+    {
       "id": "page-coach",
       "title": "AI Coach settings",
       "group": "coach",

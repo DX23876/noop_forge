@@ -45,7 +45,7 @@ class SmartAlarmReceiver : BroadcastReceiver() {
         // resurrect itself.
         runCatching { if (store.enabled) SmartAlarmScheduler.arm(context, store, afterFire = true) }
 
-        com.noop.notif.QuietWake.onSmartAlarm(context)
+        com.noop.notif.QuietWakeFacts.onSmartAlarm(context)
         ensureChannel(context)
         // Defensive: a notify() throw (OEM quirk / revoked POST_NOTIFICATIONS) must not crash the
         // broadcast. The system alarm sound below is the fallback-of-the-fallback audible cue.

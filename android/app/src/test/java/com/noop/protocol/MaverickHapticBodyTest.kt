@@ -1,7 +1,5 @@
 package com.noop.protocol
 
-import com.noop.notif.sampleBuzzPatterns
-import com.noop.notif.BuzzPattern
 import com.noop.ble.WhoopBleClient
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -44,31 +42,8 @@ class MaverickHapticBodyTest {
         assertEquals("5 buzzes (Custom)", 4, body(5)[11].toInt())
     }
 
-    @Test
-    fun wristAlertSettingsEncodeTheRepeatCountOnBothFamilies() {
-        // Until tapped sends one pulse per phone timer tick, with no repeats on the strap.
-        val repeats = listOf(0, 1, 2, 4, 0, 2)
-        assertEquals(repeats, sampleBuzzPatterns.map {
-            WhoopBleClient.buzzPayload(it.loops, DeviceFamily.WHOOP4)[1].toInt()
-        })
-        assertEquals(repeats, sampleBuzzPatterns.map {
-            val payload = WhoopBleClient.buzzPayload(it.loops, DeviceFamily.WHOOP5)
-            WhoopBleClient.maverickHapticBody(payload)[11].toInt()
-        })
-    }
-
-    @Test
-    fun presetBuzzEncodesRepeatsAfterTheFirstPulseOnBothFamilies() {
-        for (pulses in 1..8) {
-            val repeats = (pulses - 1).toByte()
-            assertArrayEquals(
-                byteArrayOf(2, repeats, 0, 0, 0),
-                WhoopBleClient.buzzPayload(pulses, DeviceFamily.WHOOP4),
-            )
-            val payload = WhoopBleClient.buzzPayload(pulses, DeviceFamily.WHOOP5)
-            assertEquals(repeats.toInt(), WhoopBleClient.maverickHapticBody(payload)[11].toInt())
-        }
-    }
+    // The buzz count each family reads (4.0 repeats after the first pattern, 5/MG the total here) is the core's
+    // `StrapBuzz.presetPayload`, pinned in WhoopProtocol's `testStrapBuzzCountsWholePatternsOnBothFamilies`.
 
     @Test
     fun theFourBuzzPatternsAllDiffer() {

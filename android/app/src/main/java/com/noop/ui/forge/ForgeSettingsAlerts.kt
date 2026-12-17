@@ -70,7 +70,6 @@ import com.noop.R
 import com.noop.analytics.ClockFormat
 import com.noop.core.CoreRhythm
 import com.noop.notif.QuietHoursDnd
-import com.noop.notif.QuietWake
 import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
 import com.noop.notif.WristAlertAccess
@@ -727,27 +726,27 @@ private fun QuietHoursRows(enabled: Boolean) {
             }
         }
         RowDivider()
-        var detectWake by remember { mutableStateOf(QuietWake.enabled(context)) }
-        var extra by remember { mutableIntStateOf(QuietWake.extension(context)) }
+        var detectWake by remember { mutableStateOf(WristAlertPolicy.endWhenAwake(context)) }
+        var extra by remember { mutableIntStateOf(WristAlertPolicy.wakeExtension(context)) }
         ToggleRow(stringResource(R.string.quiet_end_awake), stringResource(R.string.quiet_end_awake_help),
                   detectWake, enabled = enabled) {
             detectWake = it
-            NotifPrefs.setBool(context, QuietWake.ENABLED, it)
+            NotifPrefs.setBool(context, NotifPrefs.QUIET_END_WHEN_AWAKE, it)
             QuietHoursDnd.refresh(context)
         }
         if (detectWake) {
             fun adjustLimit(delta: Int) {
-                val value = (extra + delta).coerceIn(0, QuietWake.MAX)
+                val value = (extra + delta).coerceIn(0, WristAlertPolicy.MAX_WAKE_EXTENSION)
                 if (value == extra) return
                 extra = value
-                NotifPrefs.setInt(context, QuietWake.EXTENSION, value)
+                NotifPrefs.setInt(context, NotifPrefs.QUIET_WAKE_EXTENSION, value)
                 QuietHoursDnd.scheduleEdited(context)
             }
             RowDivider()
             Column(controls) {
                 SettingRow(stringResource(R.string.quiet_wake_limit)) {
                     Stepper("$extra ${stringResource(R.string.forge_unit_min)}", enabled = enabled,
-                        onMinus = { adjustLimit(-QuietWake.STEP) }, onPlus = { adjustLimit(QuietWake.STEP) })
+                        onMinus = { adjustLimit(-WristAlertPolicy.WAKE_STEP) }, onPlus = { adjustLimit(WristAlertPolicy.WAKE_STEP) })
                 }
             }
         }
@@ -755,8 +754,15 @@ private fun QuietHoursRows(enabled: Boolean) {
         LaunchedEffect(context) {
             window = withContext(Dispatchers.IO) { WristAlertPolicy.sleepWindow(context) }
         }
-        window?.let { (bedtime, wake) ->
-            val (start, end) = WristAlertPolicy.sleepAlertWindow(bedtime, wake, lead, detectWake, extra)
+        // The window as the core draws it from the values on screen (`QuietHours.alertWindow`).
+        val alert = remember(window, lead, detectWake, extra) {
+            window?.let {
+                WristAlertPolicy.quiet(context, lead = lead, endWhenAwake = detectWake, extension = extra, enabled = true)
+            }
+        }
+        val start = alert?.start
+        val end = alert?.end
+        if (start != null && end != null) {
             val format = DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)))
             fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
             if (detectWake) {

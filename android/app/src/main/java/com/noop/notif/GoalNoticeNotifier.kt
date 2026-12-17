@@ -57,11 +57,15 @@ object GoalNoticeNotifier {
         serializedPass(
             read = { prefs.getString(STATE_KEY, null) },
             compute = { state ->
+                // The quiet hours as the wrist alerts keep them (`QuietHours.isAlertQuiet`, `alertWindow`), as on the
+                // iPhone (`GoalNotifier.isQuiet`): with the lead before bedtime and the end at waking.
+                val window = WristAlertPolicy.alertWindow(context)
                 CoreGoals.notices(
-                    context, dismissedWorkouts, kinds,
+                    context, dismissedWorkouts, kinds, quiet = WristAlertPolicy.inQuietHours(context),
                     eveningMinute = eveningMinute(context), workoutInProgress = workoutInProgress,
                     appIsActive = appIsActive(), state = state, periodKinds = periodKinds.map { it.key },
                     firstWeekday = if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2,
+                    quietWindow = window?.let { Triple(NotifPrefs.getBool(context, NotifPrefs.QUIET, false), it.first, it.second) },
                 )?.let { planned = it.periodNotices; it.state to it.messages }
             },
             // With no event kind on, nothing is told and the count is left alone: only the weekly notices are planned.
@@ -223,7 +227,8 @@ object GoalNoticeNotifier {
                 WristNotifications.cancel(context, id)
                 val fire = java.util.Calendar.getInstance().apply { add(java.util.Calendar.HOUR_OF_DAY, 1) }
                 val minute = fire.get(java.util.Calendar.HOUR_OF_DAY) * 60 + fire.get(java.util.Calendar.MINUTE)
-                if (!snoozeMayFire(minute)) return
+                // As iOS (`isQuiet(fire)`): not past 21:00, not in the quiet hours when it would fire.
+                if (!snoozeMayFire(minute, WristAlertPolicy.inQuietHours(context, fire))) return
                 val again = CoreGoals.Notice(intent.getStringExtra("noticeId").orEmpty(), intent.getStringExtra("title").orEmpty(),
                     intent.getStringExtra("body").orEmpty(), evening = true,
                     tickGoalId = intent.getStringExtra("goalId"), tickDay = intent.getStringExtra("day"))
@@ -246,8 +251,8 @@ object GoalNoticeNotifier {
 
     private const val ACTION_SNOOZE_FIRE = "com.noop.goal.SNOOZE_FIRE"
 
-    /** A snoozed reminder fires only before 21:00. */
-    internal fun snoozeMayFire(fireMinute: Int): Boolean = fireMinute < LATEST_MINUTE
+    /** A snoozed reminder fires only before 21:00 and outside the quiet hours at its fire time ([fireMinute]). */
+    internal fun snoozeMayFire(fireMinute: Int, quietAtFire: Boolean): Boolean = fireMinute < LATEST_MINUTE && !quietAtFire
 
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

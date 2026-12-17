@@ -137,103 +137,6 @@ class WristAlertAppsTest {
     }
 
     @Test
-    fun everyPatternChecksSourceVisibilityWithoutBlockingOtherAppsWithTheSameChannelId() {
-        val own = context.packageName
-        val id = IllnessAlertNotifier.CHANNEL_ID
-        val live = LiveState(connected = true, bonded = true)
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
-        for (app in listOf(own, APP)) NotifPrefs.setChannelEnabled(context, app, id, true)
-        for (pattern in sampleBuzzPatterns) {
-            for (app in listOf(own, APP)) NotifPrefs.setChannelPattern(context, app, id, pattern)
-            NoopPrefs.setIllnessWatch(context, false)
-            assertNull(WristAlertPolicy.playablePattern(context, own, id, live, test = false))
-            assertNull(WristAlertPolicy.playablePattern(context, own, id, live, test = true))
-            assertEquals(pattern, WristAlertPolicy.playablePattern(context, APP, id, live, test = false))
-            NoopPrefs.setIllnessWatch(context, true)
-            assertEquals(pattern, WristAlertPolicy.playablePattern(context, own, id, live, test = false))
-        }
-    }
-
-    @Test
-    fun onlyOwnSmartAlarmBypassesQuietHoursAndPendingDndRelease() {
-        val manager = context.getSystemService(NotificationManager::class.java)!!
-        shadowOf(manager).setNotificationPolicyAccessGranted(true)
-        val id = SmartAlarmReceiver.CHANNEL_ID
-        val own = context.packageName
-        SmartAlarmStore.from(context).enabled = true
-        val live = LiveState(connected = true, bonded = true, worn = true)
-        fun pattern(app: String, state: LiveState = live) =
-            WristAlertPolicy.playablePattern(context, app, id, state, false)
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
-        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
-        NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 0)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 1439)
-        for (app in listOf(own, APP)) NotifPrefs.setChannelEnabled(context, app, id, true)
-        assertEquals(BuzzPattern.Single, pattern(own))
-        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
-        QuietWake.onSmartAlarm(context)
-        assertTrue(WristAlertPolicy.inQuietHours(context))
-        assertEquals(BuzzPattern.Single, pattern(own))
-        assertNull(pattern(APP))
-        assertNull(pattern(own, live.copy(worn = false)))
-        NotifPrefs.setChannelEnabled(context, own, id, false)
-        assertNull(pattern(own))
-    }
-
-    @Test
-    fun followDndDefaultsOffAndUsesQuietHoursExemptions() {
-        val manager = context.getSystemService(NotificationManager::class.java)!!
-        shadowOf(manager).setNotificationPolicyAccessGranted(true)
-        val live = LiveState(connected = true, bonded = true, worn = true)
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
-        NotifPrefs.setChannelEnabled(context, APP, "chat", true)
-        NotifPrefs.setChannelPattern(context, APP, "chat", BuzzPattern.UntilTapped)
-        fun pattern(test: Boolean = false) = WristAlertPolicy.playablePattern(context, APP, "chat", live, test)
-        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-        assertFalse(WristAlertPolicy.inQuietHours(context))
-        assertEquals(BuzzPattern.UntilTapped, pattern())
-        NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
-        assertFalse(WristAlertPolicy.inQuietHours(context))
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 0)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 0)
-        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
-        for (filter in listOf(NotificationManager.INTERRUPTION_FILTER_PRIORITY,
-                              NotificationManager.INTERRUPTION_FILTER_ALARMS,
-                              NotificationManager.INTERRUPTION_FILTER_NONE)) {
-            manager.setInterruptionFilter(filter)
-            assertTrue(WristAlertPolicy.inQuietHours(context))
-            assertNull(pattern())
-            assertEquals(BuzzPattern.UntilTapped, pattern(test = true))
-            assertFalse(WristAlertPolicy.canBuzz(context, true))
-            for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
-                                HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE)) {
-                assertTrue(WristAlertPolicy.canBuzz(context, true, gate = gate))
-            }
-        }
-        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-        assertFalse(WristAlertPolicy.inQuietHours(context))
-        assertEquals(BuzzPattern.UntilTapped, pattern())
-        assertTrue(WristAlertPolicy.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
-    }
-
-    @Test
-    fun channelTestsBypassWearButStillRequireLinkMasterAndChannel() {
-        val live = LiveState(connected = true, bonded = true, worn = false)
-        fun resolve(state: LiveState = live, test: Boolean = true) =
-            WristAlertPolicy.playablePattern(context, APP, "chat", state, test)
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
-        assertNull(resolve())
-        NotifPrefs.setChannelEnabled(context, APP, "chat", true)
-        assertNull(resolve(live.copy(connected = false)))
-        assertNull(resolve(live.copy(bonded = false)))
-        assertNull(resolve(test = false))
-        assertEquals(BuzzPattern.Single, resolve())
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
-        assertNull(resolve())
-    }
-
-    @Test
     fun shortcutUsesTheDisplayedChannelOrderAndSkipsMissingTargets() {
         val rows = listOf("b", "a").map { WristAlertChannel(it, "Same name", false, BuzzPattern.Single) }
         assertEquals(3, ownChannelListIndex(rows, "b"))
@@ -932,4 +835,7 @@ class WristAlertAppsTest {
         NotifPrefs.rememberApp(context, "new", "later")
         assertTrue(NotifPrefs.channelEnabled(context, "new", "later"))
     }
+
+    // Whether a channel may buzz (link, master, channel, hidden feature, test, wear, quiet hours, the smart alarm's
+    // exemption, the post rules) is the core's `WristAlertPolicy.decide`, pinned in StrandAnalytics' `WristAlertsTests`.
 }

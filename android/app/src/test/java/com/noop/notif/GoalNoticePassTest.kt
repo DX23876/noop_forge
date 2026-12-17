@@ -57,20 +57,11 @@ class GoalNoticePassTest {
         assertEquals(1, posted.get())
     }
 
-    @Test fun snoozeKeepsTheEveningCutoffDuringWristQuietHours() {
-        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 19 * 60)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 20 * 60)
-        fun at(hour: Int, minute: Int) = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute)
-        }
-        // Snoozed at 18:30: not quiet now, quiet when it would fire at 19:30.
-        assertFalse(WristAlertPolicy.inQuietHours(context, at(18, 30)))
-        val fire = at(19, 30)
-        assertTrue(WristAlertPolicy.inQuietHours(context, fire))
-        assertTrue(GoalNoticeNotifier.snoozeMayFire(19 * 60 + 30))
-        assertTrue(GoalNoticeNotifier.snoozeMayFire(20 * 60 + 30))
-        assertFalse("never past 21:00", GoalNoticeNotifier.snoozeMayFire(21 * 60))
+    @Test fun snoozeKeepsTheEveningCutoffAndTheQuietHoursAtItsFireTime() {
+        // Whether the fire time is quiet is the core's answer (`QuietHours.isAlertQuiet`); the snooze only obeys it.
+        assertFalse(GoalNoticeNotifier.snoozeMayFire(19 * 60 + 30, quietAtFire = true))
+        assertTrue(GoalNoticeNotifier.snoozeMayFire(20 * 60 + 30, quietAtFire = false))
+        assertFalse("never past 21:00", GoalNoticeNotifier.snoozeMayFire(21 * 60, quietAtFire = false))
     }
 
     @Test fun onlyWristDeliveryReceivesTheQuietWindow() {
@@ -88,11 +79,5 @@ class GoalNoticePassTest {
         assertFalse(phone.has("quietStart"))
         assertFalse(phone.has("quietEnd"))
         assertFalse(InactivityPrefs.config(context).quietHoursEnabled)
-    }
-
-    @Test fun aQuietWindowAcrossMidnightWraps() {
-        assertTrue(WristAlertPolicy.quietAt(23 * 60, 22 * 60, 7 * 60))
-        assertTrue(WristAlertPolicy.quietAt(6 * 60, 22 * 60, 7 * 60))
-        assertFalse(WristAlertPolicy.quietAt(12 * 60, 22 * 60, 7 * 60))
     }
 }

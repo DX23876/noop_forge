@@ -22,7 +22,7 @@ import org.robolectric.annotation.LooperMode
 class WristAlertRepeaterTest {
     private val main = Looper.getMainLooper()
     private val bursts = mutableListOf<Int>()
-    private val timer = WristAlertRepeater(Handler(main), { bursts.add(it) })
+    private val timer = WristAlertRepeater(Handler(main), { bursts.add(it) }, rules = FakeRepeatRules)
     private fun key(id: String) = AlertKey(AlertSource.External, id)
     private fun post(
         id: String, pattern: BuzzPattern, channel: String = "messages", dismiss: (() -> Unit)? = null,
@@ -128,16 +128,7 @@ class WristAlertRepeaterTest {
         assertEquals(listOf(1), bursts)
     }
 
-    @Test
-    fun delayedCallbacksStayOnTheOriginalScheduleAndSkipMissedPulses() {
-        val first = 10_000L
-        val next = WristAlertRepeater.nextPulseAt(first, first + 150, 2_000L)
-        assertEquals(12_000L, next)
-        assertEquals(14_000L, WristAlertRepeater.nextPulseAt(next, next + 350, 2_000L))
-        // Almost a whole interval late. Avoid buzzing again only 50 ms later.
-        assertEquals(16_000L, WristAlertRepeater.nextPulseAt(next, 13_950L, 2_000L))
-        assertEquals(22_000L, WristAlertRepeater.nextPulseAt(next, 20_400L, 2_000L))
-    }
+    // A late callback keeps the original rhythm (`WristAlertRepeat.nextPulseAt`): pinned in the core's WristAlertsTests.
 
     @Test
     fun changingPatternStopsTheTimerWithoutPlayingTheNewPattern() {
@@ -308,32 +299,5 @@ class WristAlertRepeaterTest {
         shadowOf(main).idle()
         assertEquals(1, cleared)
         assertFalse(timer.onDoubleTap())
-    }
-
-    @Test
-    fun channelAndMasterChangesCancelLongTimersBeforeReenable() {
-        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
-        val player = WristAlertRepeater(Handler(main), { bursts.add(it) }) {
-            WristAlertPolicy.observeEligibility(ctx, it)
-        }
-        val live = com.noop.ble.LiveState(connected = true, bonded = true)
-        NotifPrefs.setBool(ctx, NotifPrefs.MASTER, true)
-        NotifPrefs.setChannelEnabled(ctx, "app", "chat", true)
-        NotifPrefs.setChannelPattern(ctx, "app", "chat", BuzzPattern.UntilTapped.copy(delaySeconds = 90, timeoutSeconds = 200))
-        fun start() = player.play(key("id"), "chat") {
-            WristAlertPolicy.playablePattern(ctx, "app", "chat", live, false)
-        }
-        start()
-        NotifPrefs.setChannelEnabled(ctx, "app", "chat", false)
-        NotifPrefs.setChannelEnabled(ctx, "app", "chat", true)
-        assertFalse(player.onDoubleTap())
-        start()
-        NotifPrefs.setBool(ctx, NotifPrefs.MASTER, false)
-        NotifPrefs.setBool(ctx, NotifPrefs.MASTER, true)
-        assertFalse(player.onDoubleTap())
-        start()
-        NotifPrefs.setChannelPattern(ctx, "app", "chat", BuzzPattern.Triple)
-        assertFalse(player.onDoubleTap())
-        assertEquals(listOf(1, 1, 1), bursts)
     }
 }

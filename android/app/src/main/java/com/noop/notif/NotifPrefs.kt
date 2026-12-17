@@ -20,6 +20,11 @@ internal object NotifPrefs {
     const val WORN = "notif.onlyWhenWorn"
     const val QUIET = "notif.quietHoursEnabled"
     const val QUIET_LEAD = "notif.quietBedtimeLead"
+    // The core's `QuietHours` keys (lead, end when awake, the wake limit, and the facts the app records).
+    const val QUIET_END_WHEN_AWAKE = "notif.quietEndWhenAwake"
+    const val QUIET_WAKE_EXTENSION = "notif.quietWakeExtension"
+    const val QUIET_ALARM_WAKE = "notif.quietAlarmWakeSec"
+    const val QUIET_CONFIRMED_WAKE = "notif.quietConfirmedWakeSec"
     const val QUIET_START = "notif.quietStartMinutes"
     const val QUIET_END = "notif.quietEndMinutes"
     internal const val APP_DEFAULT_PATTERN = "notif.legacyAppPattern."

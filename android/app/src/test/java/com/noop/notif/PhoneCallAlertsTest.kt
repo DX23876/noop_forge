@@ -6,10 +6,13 @@ import android.os.Handler
 import android.os.Looper
 import android.telephony.TelephonyManager
 import com.noop.ble.LiveState
+import com.noop.core.CoreWrist
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,7 +28,10 @@ class PhoneCallAlertsTest {
     private val app = RuntimeEnvironment.getApplication()
     private val main = Looper.getMainLooper()
     private val pulses = mutableListOf<Int>()
-    private val alerts = WristAlertRepeater(Handler(main), { pulses.add(it) })
+    private val alerts = WristAlertRepeater(Handler(main), { pulses.add(it) }, rules = FakeRepeatRules)
+    @Before fun useTheCoresRules() { WristAlertPolicy.decider = FakeWristDecider }
+    @After fun restoreTheCore() { WristAlertPolicy.decider = CoreWrist::decide }
+
     private fun state(value: String) = PhoneCallAlerts.update(app, value, alerts) {
         LiveState(connected = true, bonded = true, worn = true)
     }
