@@ -469,10 +469,14 @@ public enum CoreCall {
         if op.hasPrefix("coach.patterns"), let handled = await CoreHiddenPatterns.run(op, args: args, store: store) {
             return handled
         }
+        // Today's one state line under the rings (`TodayStateLine`, plan "lebendig").
+        if op == "today.stateLine" { return await CoreTodayState.run(args, reader: reader) }
         // The conversation ledger (plan "lebendig"): every voice on Android asks the same book as the iPhone.
         if op.hasPrefix("conversation."), let handled = await CoreConversation.run(op, args: args, store: store) {
             return handled
         }
+        // What the app learned from the wearer's answers, with "Not true" and "Forget" (plan "lebendig").
+        if op.hasPrefix("learned."), let handled = await CoreLearned.run(op, args: args, reader: reader) { return handled }
         // The coach and the goal screens built on its stores run over the persisted goals (`CoreGoalHost`).
         if op.hasPrefix("coach.") || op.hasPrefix("goals.onboarding") || op.hasPrefix("goals.editor") {
             return await CoreGoalHost.with(store) {

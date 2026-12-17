@@ -413,6 +413,7 @@ extension SettingsPageContent {
         // "Your data" leads the page: what is recorded, where it is kept and every way it can leave,
         // before the actions that move it.
         yourDataEntry
+        CounterpartSettingsEntry.learned
         if NoopVisualStyle.skin == .forge {
             backupGroups
         } else {

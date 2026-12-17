@@ -44,9 +44,53 @@ enum CoreConversation {
         case "conversation.recent":
             let days = (args["days"] as? Int) ?? 14
             return CoreRead.json(await book.recent(days: days, today: today))
+        case "conversation.voices":
+            // The voices page "How much should Forge say?" (`ConversationVoices`), worded by the shared
+            // `ConversationVoicesText` in the language `CoreLocalization` holds; `lang` is accepted like other ops
+            // but the table the host loaded decides the words.
+            return CoreRead.json(voicesPage(await book.voicesPage(today: today, now: now), today: today))
+        case "conversation.setVoice":
+            guard let kind = args["kind"] as? String,
+                  let state = (args["state"] as? String).flatMap(ConversationVoices.State.init(rawValue:)) else {
+                return #"{"ok":false}"#
+            }
+            await book.setVoice(kind, state: state)
+            return #"{"ok":true}"#
+        case "conversation.pause":
+            // `on`: rest everything but urgent things for `ConversationVoices.pauseDays`; otherwise end the pause.
+            if (args["on"] as? Bool) == true { await book.pauseForAWeek(now: now) } else { await book.pause(until: nil) }
+            return #"{"ok":true}"#
         default:
             return nil
         }
+    }
+
+    struct VoiceRow: Encodable {
+        let kind: String
+        let name: String
+        let line: String
+        /// `on`, `rarer`, `off` or `alwaysOn`.
+        let state: String
+        let stateTitle: String
+        let lastDay: String?
+        let last: String?
+    }
+    struct VoicesPage: Encodable {
+        let level: String
+        let pausedUntil: Int?
+        let paused: String?
+        let voices: [VoiceRow]
+    }
+
+    static func voicesPage(_ page: ConversationVoices.Page, today: String) -> VoicesPage {
+        VoicesPage(level: page.level.rawValue, pausedUntil: page.pausedUntil,
+                   paused: page.pausedUntil.map(ConversationVoicesText.pausedUntil),
+                   voices: page.rows.map { row in
+                       VoiceRow(kind: row.kind, name: ConversationVoicesText.name(row.kind),
+                                line: ConversationVoicesText.line(row.kind), state: row.state.rawValue,
+                                stateTitle: ConversationVoicesText.state(row.state), lastDay: row.lastDay,
+                                last: ConversationVoicesText.lastSaid(row, today: today))
+                   })
     }
 
     static func verdict(_ v: ConversationLedger.Verdict) -> Verdict {

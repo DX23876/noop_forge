@@ -1,0 +1,136 @@
+// i18n: data
+import Foundation
+import StrandAnalytics
+import WhoopStore
+
+/// The voices page "How much should Forge say?" (plan "lebendig", step 3): which voices the wearer sees, what each
+/// one's switch stands at and when it last spoke, read from the conversation ledger. Pure over plain values, so the
+/// iPhone, the Mac and Android (op `conversation.voices`) show one answer. The words live beside the screens
+/// (`ConversationVoicesText`, shared with Android through `NoopCoreJNI`), since this package carries no catalogue.
+/// Analysis migration required: no.
+public enum ConversationVoices {
+    /// Where a voice's switch stands. `alwaysOn` is a voice that speaks for something urgent and has no switch.
+    public enum State: String, Codable, Sendable, CaseIterable {
+        case on, rarer, off, alwaysOn
+    }
+
+    /// One voice on the page.
+    public struct Voice: Equatable, Sendable {
+        /// The ledger kind its switch writes (`voice.off.<kind>`, `voice.rarer.<kind>`) and the page's id for it.
+        public let kind: String
+        /// Every ledger kind that counts as this voice speaking.
+        public let kinds: [String]
+        /// False for a voice that speaks only for something urgent: the ledger always lets it through.
+        public let switchable: Bool
+
+        public init(kind: String, kinds: [String]? = nil, switchable: Bool = true) {
+            self.kind = kind; self.kinds = kinds ?? [kind]; self.switchable = switchable
+        }
+    }
+
+    /// The ledger kinds of the coach's letters and the morning advice push. The letters' are the app's
+    /// `AppMessageKind` raw values, which this package cannot see.
+    public static let morningLetterKind = "morning-letter"
+    public static let eveningLetterKind = "evening-letter"
+    public static let morningAdviceKind = "morningAdvice"
+
+    /// Everything on the page: the kinds that ask the ledger today (`ConversationLedger.Candidate(kind:)`) first, then
+    /// the urgent ones, which the ledger always lets through (`ConversationLedger.admit` rule 2) and so have no switch.
+    public static let catalogue: [Voice] = [
+        Voice(kind: MomentumKind.morningTalk.rawValue),
+        Voice(kind: MomentumKind.workoutMoment.rawValue),
+        Voice(kind: morningLetterKind),
+        Voice(kind: eveningLetterKind),
+        Voice(kind: morningAdviceKind),
+        Voice(kind: "illness", switchable: false),
+        Voice(kind: "battery", kinds: ["battery-critical", "battery-bedtime"], switchable: false),
+        Voice(kind: "night-missing", switchable: false),
+    ]
+
+    /// One voice as the page shows it.
+    public struct Row: Equatable, Sendable, Encodable {
+        public let kind: String
+        public let state: State
+        /// The day it last spoke (a day key), nil when the ledger holds none.
+        public let lastDay: String?
+
+        public init(kind: String, state: State, lastDay: String?) {
+            self.kind = kind; self.state = state; self.lastDay = lastDay
+        }
+    }
+
+    /// The switch of one voice, from the wearer's standing choices. Off wins over rarer, as in the ledger.
+    public static func state(of voice: Voice, preferences p: ConversationLedger.Preferences) -> State {
+        guard voice.switchable else { return .alwaysOn }
+        if p.voicesOff.contains(voice.kind) { return .off }
+        if p.voicesRarer.contains(voice.kind) { return .rarer }
+        return .on
+    }
+
+    /// Every voice of the catalogue with its switch and the last day it spoke, in catalogue order.
+    public static func rows(preferences: ConversationLedger.Preferences,
+                            entries: [ConversationEntryRow]) -> [Row] {
+        catalogue.map { voice in
+            let last = entries.filter { voice.kinds.contains($0.kind) }.map(\.day).max()
+            return Row(kind: voice.kind, state: state(of: voice, preferences: preferences), lastDay: last)
+        }
+    }
+
+    /// The preference writes that set `kind` to `state`, nil value meaning "remove". None for an urgent voice or a
+    /// kind not on the page, so no switch can be set that the page does not show.
+    public static func writes(kind: String, state: State) -> [(key: String, value: String?)] {
+        guard catalogue.contains(where: { $0.kind == kind && $0.switchable }), state != .alwaysOn else { return [] }
+        return [(ConversationLedger.Preferences.offKey(kind), state == .off ? "1" : nil),
+                (ConversationLedger.Preferences.rarerKey(kind), state == .rarer ? "1" : nil)]
+    }
+
+    /// How long "Pause" rests everything but urgent things.
+    public static let pauseDays = 7
+
+    /// When a pause started at `now` ends (epoch seconds).
+    public static func pauseEnd(now: Int) -> Int { now + pauseDays * 86_400 }
+
+    /// The pause still running at `now`, nil when there is none or it has ended.
+    public static func activePause(_ p: ConversationLedger.Preferences, now: Int) -> Int? {
+        guard let until = p.pausedUntil, until > now else { return nil }
+        return until
+    }
+
+    /// The whole page in one read.
+    public struct Page: Equatable, Sendable {
+        public let level: ConversationLedger.Level
+        /// Until when (epoch seconds) a running pause lasts, nil when none runs.
+        public let pausedUntil: Int?
+        public let rows: [Row]
+
+        public init(level: ConversationLedger.Level, pausedUntil: Int?, rows: [Row]) {
+            self.level = level; self.pausedUntil = pausedUntil; self.rows = rows
+        }
+    }
+
+    public static func page(preferences p: ConversationLedger.Preferences, entries: [ConversationEntryRow],
+                            now: Int) -> Page {
+        Page(level: p.level, pausedUntil: activePause(p, now: now), rows: rows(preferences: p, entries: entries))
+    }
+}
+
+extension ConversationLedger.Book {
+    /// The voices page from the store: the choices and the ledger's whole window.
+    public func voicesPage(today: String, now: Int = Int(Date().timeIntervalSince1970)) async -> ConversationVoices.Page {
+        let prefs = await preferences()
+        let entries = await recent(days: ConversationLedger.windowDays, today: today)
+        return ConversationVoices.page(preferences: prefs, entries: entries, now: now)
+    }
+
+    /// Sets one voice's switch (`ConversationVoices.writes`); an urgent voice is left alone.
+    public func setVoice(_ kind: String, state: ConversationVoices.State) async {
+        for write in ConversationVoices.writes(kind: kind, state: state) {
+            try? await store.setConversationPreference(write.key, write.value)
+        }
+    }
+
+    /// Rests everything but urgent things for `ConversationVoices.pauseDays` from `now`.
+    public func pauseForAWeek(now: Int = Int(Date().timeIntervalSince1970)) async {
+        await pause(until: ConversationVoices.pauseEnd(now: now))
+    }
+}

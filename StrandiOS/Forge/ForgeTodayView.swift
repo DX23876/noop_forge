@@ -151,6 +151,8 @@ struct ForgeTodayView: View {
         var lastWeighDay: String?
         /// Answers to "explain this", by entry key, written today.
         var explanations: [String: String] = [:]
+        /// The one line under the rings (`TodayStateLine`): what state today is in, or nil on an ordinary day.
+        var stateLine: String?
     }
 
     var body: some View {
@@ -380,12 +382,13 @@ struct ForgeTodayView: View {
         .padding(.vertical, 4)
     }
 
-    /// Under the rings, only when Charge is carried from an earlier night: whose night it is, as
-    /// `ChargeDisplay` requires of every screen that draws a carried score. The day's sentence is gone; the
-    /// rings and their target speak for themselves.
+    /// Under the rings, the one line that says what state today is in (`TodayStateLine`, plan "lebendig"): ill or
+    /// injured, last night still being scored, the strap silent, back after days away, or whose night a carried
+    /// Charge is, as `ChargeDisplay` requires of every screen that draws a carried score. Android asks the same
+    /// words through `today.stateLine`.
     @ViewBuilder private var dayAnswer: some View {
-        if let caption = snapshot.loaded ? snapshot.charge.carriedCaption : nil {
-            Text(verbatim: "\(DomainTheme.charge.productName) · \(caption)").font(ForgeFont.caption)
+        if let line = snapshot.loaded ? snapshot.stateLine : nil {
+            Text(verbatim: line).font(ForgeFont.caption)
                 .foregroundStyle(ForgeColor.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -1474,6 +1477,9 @@ struct ForgeTodayView: View {
         case .trainingSuggestion, .trainingAdvice, .trainingNote, .workoutMoment: return String(localized: "Training")
         case .morningTalk: return String(localized: "Good morning")
         case .experimentReminder: return String(localized: "Experiment")
+        case .backOnFeet: return String(localized: "Status")
+        case .caughtUp: return String(localized: "Strap")
+        case .firstCharge: return DomainTheme.charge.productName
         case .stepGoal, .stepsBelowUsual: return String(localized: "Steps")
         case .sleepCatchUp, .bedtimeTarget: return String(localized: "Sleep")
         case .streak: return String(localized: "Streak")
@@ -2257,6 +2263,18 @@ struct ForgeTodayView: View {
         // headline cannot carry (`UnsettledNightReadout`).
         let nightPending = await coach.unconfirmedWakeNeedingReview(now: now).map {
             UnsettledNightReadout.reading(wakeTs: $0, fetching: model?.live.backfilling ?? false)
+        }
+        // The line under the rings over the same night reading the timeline notice carries and the ring's own carried
+        // night, on the same clock (`TodayStateLineText`).
+        var carried: (day: String, anchorDay: String)?
+        if case .carried(_, let day, let anchor) = rings.charge { carried = (day, anchor) }
+        if let store = await repo.storeHandle() {
+            let facts = model?.ble.strapLinkFacts
+                ?? StrapLinkFacts(hasStrap: false, connected: false, connectedSince: nil, handshakeOff: false,
+                                  pairingRefused: false)
+            next.stateLine = await TodayStateLineText.line(reader: repo.storeReader(store), deviceId: repo.deviceId,
+                                                           facts: facts, nightPending: nightPending, carried: carried,
+                                                           chargeName: DomainTheme.charge.productName, now: now)
         }
         input.notices = ForgeNotices.notices(momentum: momentum, nightPending: nightPending,
                                              coachNoteWaits: coachFeatureEnabled && CoachBriefStamp.lastBriefDay() != todayKey,

@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Search
@@ -256,6 +257,11 @@ internal fun DataBackupSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSu
     SettingsCard(title = null, blurb = null) {
         TileLinkRow(Icons.Rounded.PanTool, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_your_data),
                     stringResource(R.string.forge_your_data_sub)) { onOpen(ForgeSettingsSub.YourData) }
+        // What the app learned from the wearer's answers (iOS `CounterpartSettingsEntry.learned`).
+        TileLinkRow(Icons.Rounded.Lightbulb, ForgeTokens.Color.systemYellow.resolve(),
+                    stringResource(R.string.learned_title), stringResource(R.string.learned_entry_sub)) {
+            onOpen(ForgeSettingsSub.Learned)
+        }
     }
     SettingsCard(title = stringResource(R.string.fsw4_backup_group), blurb = words["subtitle"]) {
         TileLinkRow(Icons.Rounded.CloudSync, ForgeTokens.Color.systemIndigo.resolve(),

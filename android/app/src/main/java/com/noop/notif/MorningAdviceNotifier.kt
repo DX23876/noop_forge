@@ -54,10 +54,16 @@ object MorningAdviceNotifier {
             // sent advice or one the budget or the mode ruled out is done for the day; one the sleep window, the
             // wind-down or the quiet hours held back is asked again on the next pass (`Decision.settles`).
             val id = "morningAdvice-${g.today}"
+            // One voice outside the app each morning, none once the app spoke inside (`ConversationGate`).
+            if (!ConversationGate.peek(id, "morningAdvice", "training", "morning")) {
+                prefs.edit().putString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, g.today).apply()
+                return@runCatching
+            }
             val decision = com.noop.core.CoreRhythm.decide(context, "morningAdvice", id)
             if (decision != null && !decision.settles) return@runCatching
             prefs.edit().putString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, g.today).apply()
             if (decision != null && !decision.sends) return@runCatching
+            ConversationGate.ask(id, "morningAdvice", "training", "morning")
             post(context, g.advice, id)
         }
     }

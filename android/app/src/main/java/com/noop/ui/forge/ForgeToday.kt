@@ -557,14 +557,22 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                  // The rings keep more room under them than an ordinary section break, as on iOS, so the
                  // chamber reads as the page's head rather than as the first of a list.
                  modifier = Modifier.padding(bottom = ForgeMetrics.heroGap - ForgeMetrics.sectionGap))
-            // Under the rings, only when Charge is carried from an earlier night: whose night it is, as iOS's `dayAnswer`.
-            scores?.chargeCarriedDay?.let { day ->
-                val stamp = runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(
-                    DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())) }.getOrDefault(day)
-                // A night older than the freshness cap reads "Latest sleep", never "Last night" (the core's carry rule).
-                val words = if (scores?.chargeCarriedStale == true) stringResource(R.string.score_state_title_latest_sleep, stamp)
-                            else stringResource(R.string.forge_last_night) + " · " + stamp
-                Text(stringResource(R.string.trends_charge) + " · " + words,
+            // Under the rings, the one line that says what state today is in, as iOS's `dayAnswer` (plan "lebendig"):
+            // ill or injured, last night still being scored, the strap silent, back after days away, or whose night a
+            // carried Charge is. Resolved and worded by the core (`today.stateLine`), so both phones say the same line.
+            val stateLive = viewModel.live.collectAsState().value
+            val chargeName = stringResource(R.string.trends_charge)
+            var stateLine by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(shown, coreRevision, recalEpochs, stateLive.connected, stateLive.backfilling,
+                           scores?.chargeCarriedDay) {
+                stateLine = if (shown != today) null else withContext(Dispatchers.IO) {
+                    CoreRead.open(context)
+                    com.noop.core.CoreTodayState.line(context, viewModel.ble.strapLinkFactsJson(),
+                                                      stateLive.backfilling, chargeName)
+                }
+            }
+            stateLine?.let { line ->
+                Text(line,
                      style = Forge.type.caption,
                      color = if (ForgeBackground.behindCards) Forge.sceneInk.secondary else Forge.colors.textSecondary,
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center,

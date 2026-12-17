@@ -31,7 +31,9 @@ enum LivelyMomentsText {
            await book.ask(morningCandidate(morning), today: today, now: nowTs).speaks {
             log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.morningTalk.rawValue,
                                                     moment: "night:" + morning.day, into: log, today: today)
-            let felt = morning.answer == nil ? nil : await LivelyMoments.feltSleep(reader: reader, now: now)
+            // The comparison stays unsaid once the wearer marked it "Not true" or "Forget" on the learned page.
+            let feltMarked = await LearnedAboutYou.mark(of: "sleep.felt", store: reader.store) != nil
+            let felt = morning.answer == nil || feltMarked ? nil : await LivelyMoments.feltSleep(reader: reader, now: now)
             let letter = inbox.flatMap { morningLetterID(in: $0, today: today) } != nil
             let yesterdayOpen = morning.answer == nil ? false : await journalYesterdayOpen(reader: reader, now: now)
             out.append(message(morning, headline: headline, felt: felt, letter: letter, journalOpen: yesterdayOpen))
@@ -50,6 +52,8 @@ enum LivelyMomentsText {
         if patternsShown ?? defaults.bool(forKey: PatternSuggestionsText.showKey) {
             out += await experimentReminders(store: reader.store, today: today)
         }
+        // The life events (plan "lebendig", step 4): back on your feet, caught up, the first Charge.
+        out += await LifeEventsText.messages(reader: reader, now: now, defaults: defaults)
         return out
     }
 
@@ -129,7 +133,7 @@ enum LivelyMomentsText {
             return String(localized: "Noted in your journal. Over the weeks you see whether how you feel matches the measured night.")
         }
         guard let poor = f.poorMinutes, let rested = f.restedMinutes else {
-            return String(localized: "Noted. Once you have answered on \(LivelyMoments.minimumPerSide) poor and \(LivelyMoments.minimumPerSide) rested mornings, I compare how you felt with the measured nights.")
+            return String(localized: "Noted. Once you have answered on \(LivelyMoments.minimumPerSide) poor and \(LivelyMoments.minimumPerSide) rested mornings, you see how you felt next to the measured nights.")
         }
         let gap = rested - poor
         if abs(gap) < 15 {
@@ -223,7 +227,7 @@ enum LivelyMomentsText {
         case .workoutMoment:
             detail = String(localized: "Noted. It stays with this session.")
         default:
-            detail = m.detail
+            detail = LifeEventsText.answeredDetail(m, value: value) ?? m.detail
         }
         return MomentumMessage(kind: m.kind, tone: m.tone, headline: m.headline, detail: detail, actionLine: m.actionLine,
                                progress: m.progress, deltaText: m.deltaText, action: m.action, answers: m.answers,
@@ -242,12 +246,13 @@ enum LivelyMomentsText {
             try? await LivelyMoments.answerWorkout(store: store, start: start, feel: value)
             await book.answered("workoutMoment.\(key)", answer: String(value))
         default:
-            return
+            await LifeEventsText.answer(store: store, kind: kind, key: key, value: value)
         }
     }
 
     /// The ledger id a lively moment row speaks under, for marking it seen or put away.
     static func ledgerID(kind: MomentumKind, key: String?) -> String? {
+        if let id = LifeEventsText.ledgerID(kind: kind, key: key, today: StoreReader.localDayKey(Date())) { return id }
         guard let key else { return nil }
         switch kind {
         case .morningTalk: return "morningTalk.\(key)"

@@ -84,7 +84,7 @@ internal object TodayNotices {
     /** The Momentum kinds that become notices, by topic (`ForgeNotices.topic`); the rest are said elsewhere. */
     fun topic(kind: String): String? = when (kind) {
         "healthAlert", "hrvTrend" -> "bodySignals"
-        "strapBattery" -> "device"
+        "strapBattery", "caughtUp" -> "device"
         "restDayNeeded", "planDeviation" -> "load"
         "sleepCatchUp" -> "sleep"
         "milestone", "weightMilestone", "streak", "weeklyTrainingGoal" -> "goals"
@@ -99,8 +99,9 @@ internal object TodayNotices {
         else -> 2.0
     }
 
-    /** A reached milestone or a streak is its own news each time. */
-    fun isEvent(kind: String): Boolean = kind == "milestone" || kind == "weightMilestone" || kind == "streak"
+    /** A reached milestone or a streak is its own news each time, and so is a strap catching up on missed nights. */
+    fun isEvent(kind: String): Boolean =
+        kind == "milestone" || kind == "weightMilestone" || kind == "streak" || kind == "caughtUp"
 
     fun key(m: CoreMomentum.Message): String = if (topic(m.kind) == "goals") "${m.kind}|${m.headline}" else m.kind
 
@@ -448,7 +449,9 @@ internal object MomentumDoneToday {
 }
 
 internal fun topicRes(kind: String): Int = when (kind) {
-    "statusOverride" -> R.string.forge_mt_status
+    "statusOverride", "backOnFeet" -> R.string.forge_mt_status
+    "caughtUp" -> R.string.life_mt_strap
+    "firstCharge" -> R.string.trends_charge
     "calibrating" -> R.string.forge_mt_calibrating
     "planDeviation" -> R.string.forge_mt_plan
     "weeklyTrainingGoal" -> R.string.forge_mt_weekly_goal

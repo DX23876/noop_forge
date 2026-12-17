@@ -109,6 +109,8 @@ struct AutomationsView: View {
                        topBackground: liquidScaffoldSky()) {
             if NoopVisualStyle.skin == .forge, let page = bannerPage { SettingsPageBanner(page: page) }
             if scope != .strapActions {
+                // How much the app says on its own leads the page: every voice below asks it first.
+                CounterpartSettingsEntry.dial
                 #if os(iOS)
                 LiveNotificationSettingsCard()
                 wristAlertsCard

@@ -151,7 +151,7 @@ final class LivelyMomentsCoreTests: XCTestCase {
     // Plan "lebendig" 2026-12-17: "Noted" says what the answer leads to.
     func testTheAnswerSaysHowFarTheComparisonIsAndThenTheComparison() {
         let waiting = LivelyMoments.FeltSleep(answered: 3, poorNights: 1, restedNights: 2, poorMinutes: nil, restedMinutes: nil)
-        XCTAssertTrue(LivelyMomentsText.feltLine(waiting).contains("5 poor and 5 rested"))
+        XCTAssertTrue(LivelyMomentsText.feltLine(waiting).contains("5 poor and 5 rested mornings"))
         let shorter = LivelyMoments.FeltSleep(answered: 12, poorNights: 5, restedNights: 6, poorMinutes: 380, restedMinutes: 450)
         XCTAssertTrue(LivelyMomentsText.feltLine(shorter).contains("shorter"))
         let same = LivelyMoments.FeltSleep(answered: 12, poorNights: 5, restedNights: 6, poorMinutes: 440, restedMinutes: 450)

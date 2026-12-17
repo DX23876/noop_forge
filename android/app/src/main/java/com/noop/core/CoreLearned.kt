@@ -1,0 +1,53 @@
+package com.noop.core
+
+import android.content.Context
+import org.json.JSONObject
+
+/**
+ * "What Forge learned about you" (plan "lebendig", step 3) from the Swift core (`CoreLearned.swift`): the lines the
+ * wearer's answers taught the app, worded by the same `LearnedAboutYouText` as the iPhone, and the wearer's
+ * "Not true" and "Forget". Blocking JNI calls; run them off the main thread.
+ */
+object CoreLearned {
+    data class Line(val id: String, val source: String, val text: String, val note: String?, val actions: List<String>)
+    data class Section(val source: String, val title: String, val lines: List<Line>)
+
+    const val NOT_TRUE = "notTrue"
+    const val FORGOTTEN = "forgotten"
+
+    /** The page's sections, marked lines left out; null when the core could not answer. */
+    fun lines(context: Context): List<Section>? =
+        parse(SwiftCore.call("learned.lines", JSONObject().put("lang", CoreShadow.languageTag(context)).toString()))
+
+    /** Marks a line at once ([NOT_TRUE] or [FORGOTTEN]); null takes the mark back, the undo. */
+    fun mark(id: String, mark: String?): Boolean {
+        val args = JSONObject().put("id", id).put("mark", mark ?: "")
+        val raw = SwiftCore.call("learned.mark", args.toString())
+        return runCatching { JSONObject(raw ?: "").optBoolean("ok") }.getOrDefault(false)
+    }
+
+    /** Ends the undo window: what a mark asks of a source with no lossless undo runs now (a coach memory fact goes). */
+    fun commit(id: String? = null) {
+        val args = JSONObject()
+        if (id != null) args.put("id", id)
+        SwiftCore.call("learned.commit", args.toString())
+    }
+
+    /** The core's answer as sections; null for a broken answer. */
+    fun parse(raw: String?): List<Section>? {
+        val o = runCatching { JSONObject(raw ?: return null) }.getOrNull() ?: return null
+        val list = o.optJSONArray("sections") ?: return null
+        fun JSONObject.optStr(name: String): String? = if (isNull(name) || !has(name)) null else optString(name)
+        return (0 until list.length()).mapNotNull { i ->
+            val s = list.optJSONObject(i) ?: return@mapNotNull null
+            val rows = s.optJSONArray("lines") ?: return@mapNotNull null
+            val lines = (0 until rows.length()).mapNotNull { j ->
+                val l = rows.optJSONObject(j) ?: return@mapNotNull null
+                val actions = l.optJSONArray("actions")
+                Line(l.optString("id"), l.optString("source"), l.optString("text"), l.optStr("note"),
+                     if (actions == null) emptyList() else (0 until actions.length()).map { actions.optString(it) })
+            }
+            Section(s.optString("source"), s.optString("title"), lines)
+        }
+    }
+}

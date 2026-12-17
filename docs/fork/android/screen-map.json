@@ -2,6 +2,14 @@
   "_about": "Which iOS screen files have which Android counterpart. Read by Tools/check_platform_parity.py: a commit that changes a file matched by a group's ios globs must also change a file matched by its android globs, or say why not in an 'Android:' or 'Android-follow-up:' line. Every glob must match at least one file (test_check_platform_parity.py checks it against the tree), so a rename breaks the test rather than silently switching the gate off. Paths are relative to the repository root; '**' crosses folders, '*' does not.",
   "enforced_from": "2026-12-06T12:00:00Z",
   "groups": {
+    "conversation-dial": {
+      "ios": ["Strand/Screens/ConversationDialView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeConversationDial.kt"]
+    },
+    "learned-about-you": {
+      "ios": ["Strand/Screens/LearnedAboutYouView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLearnedPage.kt"]
+    },
     "page-arrange": {
       "ios": ["StrandiOS/Forge/ForgePageArrange.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePageArrange.kt"]

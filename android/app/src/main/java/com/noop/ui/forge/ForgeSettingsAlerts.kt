@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -513,6 +514,13 @@ internal fun FeatureShortcut(
 
 @Composable
 internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+    // How much the app says on its own leads the page: every voice below asks it first (iOS `CounterpartSettingsEntry.dial`).
+    SettingsCard(title = null, blurb = null) {
+        TileLinkRow(androidx.compose.material.icons.Icons.Rounded.Forum, ForgeTokens.Color.systemOrange.resolve(),
+                    stringResource(R.string.conv_dial_title), stringResource(R.string.conv_dial_entry_sub)) {
+            onOpen(ForgeSettingsSub.ConversationDial)
+        }
+    }
     BatteryCard(viewModel)
     DailyReportsCard()
     HealthAlertsCard(viewModel, onOpen)

@@ -9083,4 +9083,41 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_legacy_help">Automatische Hinweise für neu erkannte Kanäle deaktivieren. Bestehende Kanaleinstellungen bleiben erhalten.</string>
     <string name="notif_legacy_voip">VoIP-Anrufe</string>
     <string name="notif_legacy_alarms">Wecker und Timer</string>
+    <!-- How much should Forge say? (plan lebendig, ForgeConversationDial) -->
+    <string name="conv_dial_title">Wie viel soll Forge sagen?</string>
+    <string name="conv_dial_level_header">Von sich aus sagt Forge</string>
+    <string name="conv_dial_level_footer">Was nicht warten kann, etwa Anzeichen einer Erkrankung oder ein Strap kurz vor Datenverlust, kommt immer durch.</string>
+    <string name="conv_dial_quiet">Ruhig</string>
+    <string name="conv_dial_quiet_line">Nur was zählt: dein Strap, deine Gesundheit, worum du gebeten hast</string>
+    <string name="conv_dial_important">Wichtiges</string>
+    <string name="conv_dial_important_line">Dazu, was deine Ziele und dein Training voranbringt</string>
+    <string name="conv_dial_companion">Begleiter</string>
+    <string name="conv_dial_companion_line">Dazu das Morgengespräch, was Forge aufgefallen ist und kleine Erfolge</string>
+    <string name="conv_dial_break_header">Eine Pause</string>
+    <string name="conv_dial_pause">7 Tage pausieren</string>
+    <string name="conv_dial_pause_footer">Eine Woche lang kommt nur durch, was nicht warten kann. Deine Auswahl oben bleibt, wie sie ist.</string>
+    <string name="conv_dial_resume">Fortsetzen</string>
+    <string name="conv_dial_paused_footer">Bis dahin kommt nur durch, was nicht warten kann.</string>
+    <string name="conv_dial_voices_header">Jede Stimme</string>
+    <string name="conv_dial_voices_footer">Seltener heißt höchstens einmal pro Woche. Aus heißt, diese Stimme schweigt.</string>
+    <string name="conv_dial_always_header">Immer an</string>
+    <string name="conv_dial_always_footer">Für Dinge, die zählen. Diese lassen sich nicht ausschalten.</string>
+    <string name="conv_dial_on">An</string>
+    <string name="conv_dial_rarer">Seltener (eine Woche Abstand)</string>
+    <string name="conv_dial_off">Aus</string>
+    <string name="conv_dial_entry_sub">Ruhig, nur Wichtiges oder als Begleiter. Jede Stimme einzeln.</string>
+    <string name="learned_title">Was Forge gelernt hat</string>
+    <string name="learned_intro">Was deine Antworten der App beigebracht haben. Stimmt etwas nicht? Sag es ihr.</string>
+    <string name="learned_empty_title">Noch nichts gelernt</string>
+    <string name="learned_empty_body">Wenn du die Fragen der App beantwortest, wie du geschlafen hast, wie sich ein Training angefühlt hat, ob eine erkannte Aktivität Training war, steht hier, was sie daraus gelernt hat.</string>
+    <string name="learned_footnote">Hier steht nur, was du beantwortet hast. Eine Zeile sagt, was zusammen auftrat, nie was es verursacht hat.</string>
+    <string name="learned_not_true">Stimmt nicht</string>
+    <string name="learned_forget">Vergessen</string>
+    <string name="learned_marked_not_true">Als falsch markiert.</string>
+    <string name="learned_forgotten">Vergessen.</string>
+    <string name="learned_undo">Rückgängig</string>
+    <string name="learned_correct">Korrigieren</string>
+    <string name="learned_entry_sub">Was deine Antworten der App beigebracht haben und wie du es korrigierst.</string>
+    <!-- Plan "lebendig" step 4: the Momentum subject of "Caught up: N nights saved." -->
+    <string name="life_mt_strap">Strap</string>
 </resources>

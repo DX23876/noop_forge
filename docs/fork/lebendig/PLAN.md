@@ -68,3 +68,17 @@ patterns/suggestions/experiments to all, one experiment model, act-with-undo but
 
 Android twins of every screen change; `Tools/check_platform_parity.py`, package tests, Tools tests, i18n gate;
 one photo round iOS and Android side by side; the owner rates the German sentences.
+
+## Progress (2026-12-17)
+
+- Step 1 done: `2a7f119dc` (ledger, v125, core ops).
+- Step 2 done: `4c56b495b` (letter carried by the morning talk, journal sheet off by default with "Add to yesterday",
+  felt-sleep comparison in "Noted", morning advice and letter pushes ask the ledger on both phones, check-in push stands
+  down while the morning letter is on).
+- Open, needs the owner: after a workout two questions remain, the card's "How did it feel?" (easy/right/hard, read
+  only by the card) and the session rating 1 to 10 (feeds Training Load). Folding them means either writing the coarse
+  feel into the rating (changes Effort pricing, an analysis change) or the card asking the 1 to 10 itself. Left as is.
+- Journal progress line already exists (`JournalSheets` "N more days with it until it is clear"); nothing to build.
+- Receipts after a sleep edit or weight entry: deferred; the rescore after an edit runs later, so a before/after
+  needs a hook after `requiresLocalRescore` finishes.
+- Steps 3 and 4 in progress (voice dial page, learned page, today state line and life events).

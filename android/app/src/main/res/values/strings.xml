@@ -9143,4 +9143,41 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_legacy_help">Turn off automatic alerts for newly discovered channels. Existing channel settings stay the same.</string>
     <string name="notif_legacy_voip">VoIP calls</string>
     <string name="notif_legacy_alarms">Alarms and timers</string>
+    <!-- How much should Forge say? (plan lebendig, ForgeConversationDial) -->
+    <string name="conv_dial_title">How much should Forge say?</string>
+    <string name="conv_dial_level_header">On its own, Forge says</string>
+    <string name="conv_dial_level_footer">Things that cannot wait, like a sign of getting ill or a strap about to lose your data, always come through.</string>
+    <string name="conv_dial_quiet">Quiet</string>
+    <string name="conv_dial_quiet_line">Only what matters: your strap, your health, what you asked for</string>
+    <string name="conv_dial_important">Important</string>
+    <string name="conv_dial_important_line">Plus what moves your goals and training</string>
+    <string name="conv_dial_companion">Companion</string>
+    <string name="conv_dial_companion_line">Plus the morning talk, what it noticed and small wins</string>
+    <string name="conv_dial_break_header">A break</string>
+    <string name="conv_dial_pause">Pause for 7 days</string>
+    <string name="conv_dial_pause_footer">For a week only things that cannot wait come through. Your choices above stay as they are.</string>
+    <string name="conv_dial_resume">Resume</string>
+    <string name="conv_dial_paused_footer">Only things that cannot wait come through until then.</string>
+    <string name="conv_dial_voices_header">Each voice</string>
+    <string name="conv_dial_voices_footer">Rarer means at most once a week. Off means this voice stays silent.</string>
+    <string name="conv_dial_always_header">Always on</string>
+    <string name="conv_dial_always_footer">For things that matter. These cannot be switched off.</string>
+    <string name="conv_dial_on">On</string>
+    <string name="conv_dial_rarer">Rarer (a week between)</string>
+    <string name="conv_dial_off">Off</string>
+    <string name="conv_dial_entry_sub">Quiet, important only, or a companion. Each voice on its own.</string>
+    <string name="learned_title">What Forge learned</string>
+    <string name="learned_intro">What your answers taught the app. Anything wrong? Tell it.</string>
+    <string name="learned_empty_title">Nothing learned yet</string>
+    <string name="learned_empty_body">When you answer the app\'s questions, how you slept, how a workout felt, whether a detected activity was training, what it learned shows up here.</string>
+    <string name="learned_footnote">Only what you answered is listed. A line says what went together, never what caused it.</string>
+    <string name="learned_not_true">Not true</string>
+    <string name="learned_forget">Forget</string>
+    <string name="learned_marked_not_true">Marked as not true.</string>
+    <string name="learned_forgotten">Forgotten.</string>
+    <string name="learned_undo">Undo</string>
+    <string name="learned_correct">Correct this</string>
+    <string name="learned_entry_sub">What your answers taught the app, and how to correct it.</string>
+    <!-- Plan "lebendig" step 4: the Momentum subject of "Caught up: N nights saved." -->
+    <string name="life_mt_strap">Strap</string>
 </resources>

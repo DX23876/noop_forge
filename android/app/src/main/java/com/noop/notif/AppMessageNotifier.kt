@@ -328,6 +328,11 @@ object DailyLetterNotifier {
             val letter = store.postDailyLetter(draft) ?: return
             if (!letter.isNew || !letter.notify) return
             if (com.noop.ui.NoopPrefs.of(context).getBoolean(com.noop.core.CoreMessages.topicOffKey("coach"), false)) return
+            // The letter is on the page either way; its notification asks the ledger, so a morning the app already
+            // spoke inside gets no push (iOS `AppMessageNotifier.letterMayPush`).
+            val morning = letter.kind == "morning-letter"
+            if (!ConversationGate.ask("letter.${letter.id}", letter.kind, if (morning) "night" else "day",
+                                      if (morning) "morning" else "evening", "news")) return
             AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID)
         }
     }
