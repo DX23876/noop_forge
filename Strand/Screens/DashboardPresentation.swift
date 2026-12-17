@@ -42,13 +42,6 @@ enum DashboardRestScore {
                                   importedPct: importedSleep[todayKey]?.performancePct, restTraits: restTraits,
                                   series: series)
     }
-
-    /// The same figure for the surfaces outside the app's pages (widgets, the watch), so a ring there can
-    /// never say something else than Today's.
-    @MainActor
-    static func today(repo: Repository, now: Date) async -> Double? {
-        await TodaySnapshot.read(repo: repo, now: now).rest
-    }
 }
 
 /// A high-frequency AppModel publisher has no dependency edge into the dashboard's parent body.

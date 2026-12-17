@@ -288,9 +288,10 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         if let day {
             let restSeries = await model.repo.exploreSeries(key: "sleep_performance", source: model.deviceId)
             restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            // Today's own figure comes from Today's resolver, so wrist and ring agree; a carried day keeps its own.
+            // Today's own figure comes from the block Today's ring reads (`TodaySnapshot`), so wrist and ring agree;
+            // a carried day keeps its own.
             if day.day == Repository.logicalDayKey(now) || day.day == Repository.localDayKey(now) {
-                restScore = await DashboardRestScore.today(repo: model.repo, now: now)
+                restScore = await TodaySnapshot.read(repo: model.repo, now: now).rest
             } else {
                 restScore = restByDay[day.day]
             }

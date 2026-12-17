@@ -1,5 +1,6 @@
 #if os(iOS)
 import Foundation
+import StrandCore
 import WidgetKit
 
 extension WidgetSnapshot {
@@ -40,18 +41,18 @@ extension WidgetSnapshot {
     @MainActor
     static func publish(from model: AppModel) async {
         await refreshWidgetPresence()
-        let days = model.repo.days
         let now = Date()
+        // The rings from the block Today builds them from (`TodaySnapshot`), one clock and one read of the days.
         // Charge alone may carry the freshest STRICTLY-PRIOR scored day while today is unscored; Rest
         // (Schlaf) and Effort (Belastung) are TODAY's accumulation and must come from today's own row.
-        // Both are resolved together by the shared `Repository.widgetRows`, the twin of Android's
+        // Both rows are the core's `TodaySnapshot.resolveRows` (`Repository.widgetRows`), the twin of Android's
         // `widgetRows` used by both its widget producers, so the two platforms cannot disagree. (#911)
-        let rows = Repository.widgetRows(days: days, now: now)
-        let recoveryRow = rows.recoveryRow
-        let metricRow = rows.metricRow
-        // Today's own resolver, so the widget's ring says what Today's says: a corrected or imported night
+        let rings = await TodaySnapshot.read(repo: model.repo, now: now)
+        let recoveryRow = rings.recoveryRow
+        let metricRow = rings.metricRow
+        // Today's own Rest, so the widget's ring says what Today's says: a corrected or imported night
         // wins over the stored series, which only moves with the daily pass.
-        let restScore = await DashboardRestScore.today(repo: model.repo, now: now)
+        let restScore = rings.rest
         // #313: honour the user's Effort scale at publish time. The widget extension cannot read the
         // app's plain `@AppStorage(UnitPrefs.effortScaleKey)` (it is not in the App Group), so we
         // pre-format the display string here and keep the 0–100 int for the ring fill (the fill
