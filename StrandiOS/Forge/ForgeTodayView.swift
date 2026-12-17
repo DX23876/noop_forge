@@ -173,7 +173,8 @@ struct ForgeTodayView: View {
                                     effortTarget: effortTarget,
                                     allWorkouts: lastRead.read?.input.workouts ?? [], allSleeps: lastRead.read?.input.sleeps ?? [],
                                     effortStored: snapshot.effortStored, effortScale: effortScale,
-                                    onAdd: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() })
+                                    onAdd: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() },
+                                    dayInput: lastRead.read?.input, unitSystem: UnitSystem(rawValue: unitSystemRaw) ?? .metric)
         return Group {
             switch ForgeProto.variant {
             case "a": ProtoTodayMood(input: input)

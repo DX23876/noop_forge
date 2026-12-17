@@ -30,6 +30,9 @@ struct ProtoTodayInput {
     var effortStored: Double? = nil
     var effortScale: EffortScale = .hundred
     var onAdd: () -> Void = {}
+    /// The last full read of the day's entries (two days), for the day list.
+    var dayInput: ForgeTimeline.Input? = nil
+    var unitSystem: UnitSystem = .metric
 }
 
 // MARK: - Shared pieces

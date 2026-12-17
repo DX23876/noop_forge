@@ -383,8 +383,9 @@ struct ProtoTodayForgeList: View {
                 header
                 rings
                 if isToday, let t = input.adviceTitle { day(t) }
-                activities
+                // The figures keep their place under the day's advice; the day's list grows below them.
                 figures
+                activities
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 120)
@@ -528,27 +529,77 @@ struct ProtoTodayForgeList: View {
         .buttonStyle(.plain)
     }
 
+    /// One line of the day: a night, a nap, a workout, a meal, the day's drinks, food or journal, a weigh-in.
+    private struct DayItem: Identifiable {
+        let id: String
+        let date: Date
+        let symbol: String
+        let tint: Color
+        let title: String
+        let times: String?
+        let tag: String
+    }
+
+    private var dayItems: [DayItem] {
+        let onDay: (Date) -> Bool = { Repository.logicalDayKey($0) == dayKey }
+        let time: (Date) -> String = { $0.formatted(date: .omitted, time: .shortened) }
+        var items: [DayItem] = []
+        if let n = night {
+            items.append(DayItem(id: "night", date: n.start, symbol: "moon.fill", tint: pal.rest, title: String(localized: "Night"),
+                                 times: Self.span(n.start, n.end), tag: n.minutesAsleep.map(Self.hm) ?? "–"))
+        } else if let m = row?.totalSleepMin {
+            items.append(DayItem(id: "night", date: .distantPast, symbol: "moon.fill", tint: pal.rest, title: String(localized: "Night"),
+                                 times: nil, tag: Self.hm(m)))
+        }
+        guard let d = input.dayInput else { return items }
+        for n in d.naps where onDay(n.end) {
+            items.append(DayItem(id: "nap-\(n.start.timeIntervalSince1970)", date: n.start, symbol: "moon.zzz.fill", tint: pal.rest,
+                                 title: String(localized: "Nap"), times: Self.span(n.start, n.end), tag: Self.hm(n.minutesAsleep)))
+        }
+        for w in d.workouts where onDay(w.end) {
+            let effort = w.effort.map { UnitFormatter.effortValue($0, scale: input.effortScale) }
+            items.append(DayItem(id: "workout-\(w.id)", date: w.start, symbol: "figure.run", tint: pal.effort, title: w.sport,
+                                 times: Self.span(w.start, w.end),
+                                 tag: effort.map { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) } ?? "–"))
+        }
+        for m in d.meals where onDay(m.date) {
+            items.append(DayItem(id: "meal-\(m.id)", date: m.date, symbol: "fork.knife", tint: ForgeColor.nutritionInk, title: m.title,
+                                 times: time(m.date), tag: "\(Int(m.kcal.rounded())) kcal"))
+        }
+        for l in d.dayLogs where onDay(l.date) {
+            switch l.kind {
+            case .drink:
+                items.append(DayItem(id: "drink", date: l.date, symbol: "drop.fill", tint: StrandPalette.metricCyan,
+                                     title: String(localized: "Drink"), times: l.timed ? time(l.date) : nil,
+                                     tag: UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: l.value))) + " L"))
+            case .food:
+                items.append(DayItem(id: "food", date: l.date, symbol: "fork.knife", tint: ForgeColor.nutritionInk,
+                                     title: String(localized: "Food"), times: l.timed ? time(l.date) : nil, tag: "\(Int(l.value.rounded())) kcal"))
+            case .journal:
+                items.append(DayItem(id: "journal", date: l.date, symbol: "book.closed.fill", tint: pal.label,
+                                     title: String(localized: "Journal"), times: nil,
+                                     tag: "\(Int(l.value)) " + String(localized: "entries")))
+            }
+        }
+        for w in d.weights where onDay(w.date) {
+            items.append(DayItem(id: "weight-\(w.date.timeIntervalSince1970)", date: w.date, symbol: "figure.stand", tint: pal.rest,
+                                 title: String(localized: "Weight"), times: w.timed ? time(w.date) : nil,
+                                 tag: UnitFormatter.massFromKilograms(w.kg, system: input.unitSystem)))
+        }
+        // The day's totals without a time of their own (drinks, journal) close the list instead of opening it.
+        return items.sorted { ($0.times == nil && $0.id != "night" ? .distantFuture : $0.date) < ($1.times == nil && $1.id != "night" ? .distantFuture : $1.date) }
+    }
+
     private var activities: some View {
-        let workouts = input.allWorkouts.filter { Repository.logicalDayKey($0.end) == dayKey }.sorted { $0.start < $1.start }
+        let items = dayItems
         return VStack(alignment: .leading, spacing: 10) {
             sectionTitle(isToday ? String(localized: "So far today") : String(localized: "That day"))
             VStack(spacing: 0) {
-                if let n = night {
-                    activity(symbol: "moon.fill", tint: pal.rest, tag: n.minutesAsleep.map(Self.hm) ?? "–",
-                             title: String(localized: "Night"), times: Self.span(n.start, n.end))
-                } else if let m = row?.totalSleepMin {
-                    activity(symbol: "moon.fill", tint: pal.rest, tag: Self.hm(m), title: String(localized: "Night"), times: nil)
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                    if i > 0 { Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5).padding(.leading, 52) }
+                    activity(symbol: item.symbol, tint: item.tint, tag: item.tag, title: item.title, times: item.times)
                 }
-                ForEach(Array(workouts.enumerated()), id: \.element.id) { i, w in
-                    if i > 0 || night != nil || row?.totalSleepMin != nil {
-                        Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5).padding(.leading, 52)
-                    }
-                    activity(symbol: "figure.run", tint: pal.effort,
-                             tag: w.effort.map { UnitFormatter.effortValue($0, scale: input.effortScale) }
-                                .map { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) } ?? "–",
-                             title: w.sport, times: Self.span(w.start, w.end))
-                }
-                if night == nil && row?.totalSleepMin == nil && workouts.isEmpty {
+                if items.isEmpty {
                     Text(isToday ? "Nothing yet today" : "Nothing recorded").font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(pal.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
