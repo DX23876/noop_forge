@@ -212,6 +212,13 @@ extension CoreCall {
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
             return CoreRead.json(await CoreTodayStatus.read(reader: reader, maxHR: maxHR, sex: string("sex"),
                                                             dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
+        case "today.snapshot":
+            // Today's rings as the iPhone's Today, widget and watch read them (`TodaySnapshot`); `day` pages back.
+            let day = string("day")
+            return CoreRead.json(CoreTodaySnapshot.out(await CoreTodaySnapshot.snapshot(
+                reader: reader, day: day.isEmpty ? nil : day,
+                hrvEpoch: double("hrvEpoch", 0), recoveryEpoch: double("recoveryEpoch", 0),
+                suppressedWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []))))
         case "today.activity":
             return CoreRead.json(CoreTodayStatus.activity())
         case "today.setActivity":

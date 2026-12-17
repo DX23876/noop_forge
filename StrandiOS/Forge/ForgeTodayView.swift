@@ -2105,26 +2105,26 @@ struct ForgeTodayView: View {
 
     private func load() async {
         let now = Date()
+        // The rings come from the one block the widget and the watch read too (`TodaySnapshot`), over the same
+        // Rest series the nights below are labelled from, and the same days every later step reads.
+        let restSeries = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource,
+                                                  days: TodaySnapshot.restSeriesDays)
+        let rings = TodaySnapshot.make(repo: repo, now: now, restSeries: restSeries)
         let allDays = repo.days
-        let todayKey = Repository.logicalDayKey(now)
-        let displayDay = repo.today ?? allDays.last(where: { $0.day == todayKey })
+        let todayKey = rings.logicalKey
+        let displayDay = rings.todayRow
         var next = Snapshot()
-        next.charge = ChargeDisplay.resolve(days: allDays, displayDay: displayDay, selectedDayKey: todayKey, isToday: true)
+        next.charge = rings.chargeDisplay
         let firstWeek = FirstWeekLine.line(days: allDays, todayKey: todayKey)
         next.firstWeek = firstWeek?.text
         next.firstWeekDismissible = firstWeek?.dismissible ?? false
-        let restSeries = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 30)
         let restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-        next.rest = DashboardRestScore.today(todayKey: todayKey, displayDay: displayDay, days: allDays,
-                                             importedSleep: repo.importedSleep, restTraits: repo.restTraits,
-                                             series: restSeries)
+        next.rest = rings.rest
         next.effortDay = todayKey
         // Keeps today's ring while the live figure is worked out below: a reload never blanks it to a dash.
         if snapshot.effortDay == todayKey { next.effortStored = snapshot.effortStored }
-        let calibrating: Bool = { if case .calibrating = next.charge { return true } else { return false } }()
-        let chargeRow = TodayView.lastScoredRecoveryDay(days: allDays, selectedDayKey: todayKey, isToday: true,
-                                                        todayScored: displayDay?.recovery != nil,
-                                                        isCalibrating: calibrating) ?? displayDay
+        // The night the ring shows: the carried one when the snapshot carried, else today's own row.
+        let chargeRow = rings.carriedRow(in: allDays) ?? displayDay
         next.drivers = ChargeBreakdownFormat.compute(row: chargeRow, baselines: repo.chargeBaselines(forDay: chargeRow?.day),
                                                      restScore: next.rest)?.drivers ?? []
         // Each driver's night on the usual range, through the Charge page's own function.
@@ -2298,7 +2298,7 @@ struct ForgeTodayView: View {
         lastRead.read = .init(input: input, context: momentumContext, nightPending: nightPending, allDays: allDays,
                               todayKey: todayKey, now: now)
         let live = await LiveEffort.today(repo: repo, profile: profile)
-        let effort = StrainScorer.effectiveEffort(live: live, stored: displayDay?.day == todayKey ? displayDay?.strain : nil)
+        let effort = rings.effort(live: live)
         guard !Task.isCancelled else { return }
         if effort != snapshot.effortStored { snapshot.effortStored = effort }
         // This Today feeds the Momentum page and widget, as the shipped ones do.
