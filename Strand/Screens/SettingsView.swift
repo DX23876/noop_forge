@@ -55,7 +55,7 @@ struct SettingsPageContent: View, Equatable {
             && lhs.declaresDestinations == rhs.declaresDestinations && lhs.embedded == rhs.embedded
     }
 
-    private let embedded: [SettingsSectionID]?
+    let embedded: [SettingsSectionID]?
 
     let model: AppModel
     private let searchSeed: String
@@ -244,20 +244,20 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(ScoreRingStyle.storageKey) private var scoreRingStyleRaw = ScoreRingStyle.defaultStyle.rawValue
     // Hydration tracker (opt-in, MVP). Default OFF — when off the hydration dashboard card + detail are
     // hidden. Mirrors the Android pref so the toggle reads the same on both platforms.
-    @AppStorage(HydrationStore.enabledKey) private var hydrationEnabled = false
+    @AppStorage(HydrationStore.enabledKey) var hydrationEnabled = false
 
     /// Opt-in "Auto-detect workouts" (default OFF). When ON, Today scans the last day or two of HR for a
     /// sustained-elevated window and offers — via a single dismissible card — to save it as a workout.
     /// Nothing is ever created automatically. Mirrors the Android `NoopPrefs.KEY_AUTO_DETECT_WORKOUTS`.
-    @AppStorage(PuffinExperiment.autoDetectWorkoutsKey) private var autoDetectWorkoutsEnabled = false
+    @AppStorage(PuffinExperiment.autoDetectWorkoutsKey) var autoDetectWorkoutsEnabled = false
     /// Activity detection's own choices (decision 2026-10-31): walks, how often to ask, notifications.
-    @AppStorage(ActivitySuggestions.walksKey) private var activityWalks = true
-    @AppStorage(ActivitySuggestions.levelKey) private var activityLevelRaw = ActivityCandidates.Level.balanced.rawValue
-    @AppStorage(ActivitySuggestions.notificationsKey) private var activityNotifications = true
+    @AppStorage(ActivitySuggestions.walksKey) var activityWalks = true
+    @AppStorage(ActivitySuggestions.levelKey) var activityLevelRaw = ActivityCandidates.Level.balanced.rawValue
+    @AppStorage(ActivitySuggestions.notificationsKey) var activityNotifications = true
 
     /// "Journal reminder" (#627, default ON). When ON, Today shows the persistent journal widget
     /// (last-7-days strip + tap-through). Mirrors the Android `NoopPrefs.KEY_JOURNAL_REMINDER_ENABLED`.
-    @AppStorage(PuffinExperiment.journalReminderKey) private var journalReminderEnabled = true
+    @AppStorage(PuffinExperiment.journalReminderKey) var journalReminderEnabled = true
 
     /// Opt-in "Keep screen on during a workout" (default OFF, #703). When ON, the live-workout view
     /// holds the screen awake while a manual recording is running so you can glance at your live HR
@@ -271,7 +271,7 @@ struct SettingsPageContent: View, Equatable {
 
     /// The strap model the user last picked (same key the scan pickers write). Gates the WHOOP 4.0-only
     /// rename control in the strap card — renaming uses the Harvard command set, which a 5/MG doesn't share.
-    @AppStorage("selectedWhoopModel") private var selectedWhoopModelRaw = WhoopModel.whoop4.rawValue
+    @AppStorage("selectedWhoopModel") var selectedWhoopModelRaw = WhoopModel.whoop4.rawValue
     /// Draft text for the strap-rename field (strap card). Empty placeholder; never pre-seeded so the
     /// current name stays visible separately above it.
     @State private var strapNameDraft = ""
@@ -2022,7 +2022,7 @@ struct SettingsPageContent: View, Equatable {
 
     /// Which Today dashboard renders (Classic/Liquid/Trends/Overview). Replaces the old
     /// `noop.liquidTodayEnabled` bool — migrated once at app launch, see `TodayDashboardStyle`.
-    @AppStorage(TodayDashboardStyle.storageKey) private var todayDashboardStyleRaw = TodayDashboardStyle.liquid.rawValue
+    @AppStorage(TodayDashboardStyle.storageKey) var todayDashboardStyleRaw = TodayDashboardStyle.liquid.rawValue
 
     /// The Trends dashboard's four metric-strip slots. Deliberately configured ONLY here — never as an
     /// edit affordance on the dashboard itself, see `TrendsMetricSlotsPrefs`.
@@ -2031,7 +2031,7 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(TrendsMetricSlotsPrefs.slot3Key) private var trendsSlot3Raw = TrendsMetricSlotsPrefs.defaultSlots[2].rawValue
     @AppStorage(TrendsMetricSlotsPrefs.slot4Key) private var trendsSlot4Raw = TrendsMetricSlotsPrefs.defaultSlots[3].rawValue
 
-    private var dashboardExtraSectionsStyle: String? {
+    var dashboardExtraSectionsStyle: String? {
         switch TodayDashboardStyle.resolve(todayDashboardStyleRaw) {
         case .trends: return "trends"
         case .overview: return "overview"
@@ -2041,7 +2041,7 @@ struct SettingsPageContent: View, Equatable {
 
     /// Which four cards the Trends dashboard's metric strip shows — see `TrendsMetricSlotsPrefs`. Only
     /// shown while the Trends style is selected.
-    private var trendsSlotPickers: some View {
+    var trendsSlotPickers: some View {
         SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
             rowDivider
             trendsSlotRow(label: "Slot 1", selection: $trendsSlot1Raw)
@@ -2070,7 +2070,7 @@ struct SettingsPageContent: View, Equatable {
     /// Live Sessions (beta) — the silent-guardian in-workout coach. Default ON (the entry itself is
     /// BETA-labelled on the Liquid Today); off removes the Start-session control entirely. Same key the
     /// Today entry reads (`LiveSessionPrefs.betaKey`).
-    @AppStorage(LiveSessionPrefs.betaKey) private var liveSessionsBeta = true
+    @AppStorage(LiveSessionPrefs.betaKey) var liveSessionsBeta = true
     /// Item 27: keep the Oura ring in daytime-HR mode while the screen is off during the DAY. The ring
     /// produces daytime heart rate (and the beats behind windowed rMSSD) only while a client holds that
     /// mode, so the screen-keyed suspend that protects the night suite also empties a pocketed-phone day.
@@ -2456,340 +2456,6 @@ struct SettingsPageContent: View, Equatable {
             .padding(.top, NoopMetrics.space2)
             .padding(.bottom, NoopMetrics.space1)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    // MARK: - Strap › Steps
-
-    /// Step counting, moved off Profile in the 2026-10 Settings reorganisation: these correct what the
-    /// strap measures, they are not facts about the wearer. No Edit lock here — the Profile card's lock
-    /// guards body values a stray tap could silently change, which a two-way stepper is not.
-    @ViewBuilder
-    private var stepsCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            stepsGroups
-        } else {
-            stepsClassicCard
-        }
-    }
-
-    /// In the new design the steps live with the data sources, so the Strap page only points there. The
-    /// Devices and data sources page embeds the controls themselves (`embedded`).
-    @ViewBuilder
-    private var stepsSection: some View {
-        #if os(iOS)
-        if NoopVisualStyle.skin == .forge && embedded == nil {
-            SettingsSubGroup(title: "Steps") {
-                SettingsSubLink(title: "Steps live with your data sources") { ForgeDevicesSourcesView() }
-            }
-        } else {
-            stepsCard
-        }
-        #else
-        stepsCard
-        #endif
-    }
-
-    /// The step-correction stepper (shared by both looks).
-    private var stepCorrectionRow: some View {
-        // Step calibration (#139/#132): daily steps = @57 counter ticks ÷ this divisor.
-        // 1.0 = raw pass-through until the true 5/MG tick rate is known. The divisor goes
-        // up to 30 because a 5/MG motion counter can overcount by ~24×; the stepper uses a
-        // variable increment (fine near 1.0, coarse up top) so high values stay reachable.
-        FormRow(icon: SettingsIcon("figure.walk"), label: "Step correction") {
-            HStack(spacing: 10) {
-                Text(profile.stepTicksPerStep,
-                     format: .number.precision(.fractionLength(1)))
-                    .font(StrandFont.bodyNumber)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .frame(minWidth: 44, alignment: .trailing)
-                Stepper("Step correction") {
-                    profile.stepTicksPerStep = ProfileStore.steppedStepScale(profile.stepTicksPerStep, up: true)
-                } onDecrement: {
-                    profile.stepTicksPerStep = ProfileStore.steppedStepScale(profile.stepTicksPerStep, up: false)
-                }
-                    .labelsHidden()
-                    .accessibilityLabel(
-                        "Step correction, \(profile.stepTicksPerStep.formatted(.number.precision(.fractionLength(1))))"
-                    )
-            }
-        }
-    }
-
-    /// The step-estimate row that opens the calibration screen (shared by both looks).
-    private var stepEstimateButton: some View {
-        // Tap-through to the WHOOP 4.0 steps-ESTIMATE calibration (a SEPARATE thing from the
-        // 5/MG @57 counter divisor above): a 4.0 sends no step count, so NOOP estimates steps
-        // from motion and calibrates that to the phone.
-        Button {
-            presentedSheet = .stepCalibration
-        } label: {
-            FormRow(icon: SettingsIcon("slider.horizontal.3"), label: "Step estimate") {
-                HStack(spacing: 8) {
-                    Text(stepsCalibrationSummary)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(profile.stepsManualCoefficient > 0
-                                         ? StrandPalette.accent : StrandPalette.textTertiary)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(LiquidPressStyle())
-        .accessibilityLabel("Step estimate calibration. \(stepsCalibrationSummary). Opens the calibration screen.")
-    }
-
-    /// The new design's Steps: one group per setting, its control on the card and what it does as the footer
-    /// under it. The page's note leads the first footer.
-    private var stepsGroups: some View {
-        SettingsListGroup(title: "Steps",
-                          info: Text("Only needed when your step count looks wrong.")
-                          + Text.paragraphBreak
-                          + Text("Leave this at 1.0 if your step count looks right. If NOOP shows 10,000 steps after a counted 1,000-step walk, set it to 10.0.")
-                          + Text.paragraphBreak
-                          + Text("WHOOP 4.0 only. It sends no step count, so NOOP estimates steps from motion and calibrates them to your phone.")) {
-            stepCorrectionRow
-            stepEstimateButton
-        }
-    }
-
-    /// The classic look's Steps card (the new design draws `stepsGroups`).
-    private var stepsClassicCard: some View {
-        SettingsSection(
-            icon: "figure.walk",
-            title: "Steps",
-            blurb: "Only needed when your step count looks wrong."
-        ) {
-            SettingsRowStack {
-                stepCorrectionRow
-                Text("Leave this at 1.0 if your step count looks right. If NOOP shows 10,000 steps after a counted 1,000-step walk, set it to 10.0.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                rowDivider
-                stepEstimateButton
-                Text("WHOOP 4.0 only. It sends no step count, so NOOP estimates steps from motion and calibrates them to your phone.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    // MARK: - Strap › Heart rate sharing
-
-    @ViewBuilder
-    private var heartRateSharingCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            // One row says it once: a group title above a row of the same name read the fact twice.
-            SettingsList {
-                SettingsNavRow(icon: (symbol: "dot.radiowaves.up.forward", id: "heartRateSharing"),
-                               title: "Heart rate sharing",
-                               subtitle: "Let a treadmill, bike computer, Zwift or a sports watch read your heart rate.",
-                               route: .heartRateSharing)
-            }
-        } else {
-            heartRateSharingClassicCard
-        }
-    }
-
-    private var heartRateSharingClassicCard: some View {
-        SettingsSection(
-            icon: "dot.radiowaves.up.forward",
-            title: "Heart rate sharing",
-            blurb: "Let a treadmill, bike computer, Zwift or a sports watch read your heart rate."
-        ) {
-            SettingsNavRow(title: "Heart rate sharing", route: .heartRateSharing)
-        }
-    }
-
-    // MARK: - Training › Guided training
-
-    /// Live Sessions (beta) — the silent-guardian in-workout coach. Default ON; off removes the Start
-    /// control on Today, in Coach and in More (same key all three read, `LiveSessionPrefs.betaKey`).
-    /// It sat at the bottom of Advanced as an experiment although it is on for everyone; the 2026-10
-    /// reorganisation put it with Training, beside the workout suggestions.
-    private var guidedTrainingCard: some View {
-        SettingsSection(
-            icon: "shield.lefthalf.filled",
-            title: "Guided training",
-            blurb: "Optional help around a workout."
-        ) {
-            SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
-                Toggle(isOn: $liveSessionsBeta) {
-                    Text("Guided training")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                Text("Shows a start button on Today, in Coach and in More. During the session the strap only buzzes when you leave your heart-rate range. Beta.")
-                    .settingsCaption()
-
-                rowDivider
-
-                Toggle(isOn: $autoDetectWorkoutsEnabled) {
-                    Text("Detect activities")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                .onChangeCompat(of: autoDetectWorkoutsEnabled) { on in
-                    guard on else { return }
-                    ActivitySuggestionNotifier.requestAuthorization()
-                    Task { await model.repo.refreshActivitySuggestions(hrMax: profile.maxHeartRate.wholeBpm) }
-                }
-                Text("After a sync, NOOP looks for walks and for stretches of raised heart rate and asks what they were. Nothing is saved until you answer. Times that already have a workout are skipped. Beta.")
-                    .settingsCaption()
-
-                rowDivider
-
-                // The donation page. Named for what it does for the wearer, not for the data it moves,
-                // and reached from the sport settings because that is where the ticks apply.
-                NavigationLink {
-                    RawDonationView()
-                } label: {
-                    FormRow(icon: SettingsIcon("graduationcap.fill"), label: "Help teach the app") {
-                        Image(systemName: "chevron.right")
-                            .font(StrandFont.caption.weight(.semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                }
-                .buttonStyle(.plain)
-                Text("Record short stretches of how you move during a workout, and send them so NOOP can learn to recognise sports on its own. Off until you tick a sport.")
-                    .settingsCaption()
-                if autoDetectWorkoutsEnabled {
-                    let noSteps = selectedWhoopModelRaw == WhoopModel.whoop4.rawValue
-                    Toggle(isOn: noSteps ? .constant(false) : $activityWalks) {
-                        Text("Detect walks")
-                            .font(SettingsRowFont.value)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    .toggleStyle(.switch)
-                    .appleInspiredTint("settings.controls")
-                    .disabled(noSteps)
-                    if noSteps {
-                        Text("This strap does not count steps.")
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                    Picker(selection: $activityLevelRaw) {
-                        Text("Detect more").tag(ActivityCandidates.Level.more.rawValue)
-                        Text("Balanced").tag(ActivityCandidates.Level.balanced.rawValue)
-                        Text("Only clear ones").tag(ActivityCandidates.Level.onlyClear.rawValue)
-                    } label: {
-                        Text("How often to ask")
-                            .font(SettingsRowFont.value)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    Toggle(isOn: $activityNotifications) {
-                        Text("Notify me")
-                            .font(SettingsRowFont.value)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    .toggleStyle(.switch)
-                    .appleInspiredTint("settings.controls")
-                    Text("At most two a day, never at night.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-        }
-    }
-
-    // MARK: - Today & Trends
-
-    /// Optional cards on Today. Hydration gates the water-log card and its detail screen (plus Apple
-    /// Health water imports on iOS); the journal switch gates the whole journal card (#627), not only a
-    /// reminder, which the old "Journal reminder" name suggested.
-    private var todayCardsCard: some View {
-        SettingsSection(
-            icon: "square.grid.2x2",
-            title: "Cards on Today",
-            blurb: "Optional cards. Everything stays on \(Platform.deviceNounPhrase)."
-        ) {
-            SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
-                Toggle(isOn: $hydrationEnabled) {
-                    Text("Water")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                .accessibilityHint("Adds a water-log card to your dashboard")
-                #if os(iOS)
-                Text("A water log with a daily goal that grows with your effort. Also reads water from Apple Health when allowed; drinks logged in NOOP are not written back.")
-                    .settingsCaption()
-                #else
-                Text("A water log with a daily goal that grows with your effort.")
-                    .settingsCaption()
-                #endif
-
-                rowDivider
-
-                Toggle(isOn: $journalReminderEnabled) {
-                    Text("Journal card")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                Text("Shows your last 7 journal days and reminds you when today is still missing.")
-                    .settingsCaption()
-
-                rowDivider
-
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Text("Journal")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                    JournalReminderRow()
-                }
-            }
-        }
-    }
-
-    /// Which dashboard Today shows, and its layout. Moved out of Appearance's "Experimental" corner.
-    private var todayLayoutCard: some View {
-        SettingsSection(
-            icon: "rectangle.3.group",
-            title: "Dashboard",
-            blurb: "Every style reads the same data. Switch back any time."
-        ) {
-            SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
-                // macOS only since 2026-11-20. These four are the Today screens the iPhone left behind
-                // when the redesign became the only one; the Mac has no redesign, so there they are still
-                // the choice, and the picker stays where it has always been.
-                #if os(macOS)
-                FormRow(icon: SettingsIcon("square.grid.2x2.fill"), label: "Dashboard style") {
-                    Picker("Dashboard style", selection: $todayDashboardStyleRaw) {
-                        ForEach(TodayDashboardStyle.allCases) { style in
-                            Text(style.label).tag(style.rawValue)
-                        }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .appleInspiredTint("settings.controls")
-                    .accessibilityLabel("Dashboard style")
-                }
-                #endif
-
-                if TodayDashboardStyle.resolve(todayDashboardStyleRaw) == .trends {
-                    trendsSlotPickers
-                }
-
-                // Show the selected layout's independent preferences only: turning on an extra for Trends
-                // must never silently add it to Overview (or vice versa).
-                if let dashboard = dashboardExtraSectionsStyle {
-                    rowDivider
-                    SettingsNavRow(icon: (symbol: "slider.horizontal.3", id: "dashboardEditor"),
-                                   title: "Arrange dashboard",
-                                   route: .dashboard(dashboard))
-                }
-            }
-        }
     }
 
     // MARK: - Calculations
