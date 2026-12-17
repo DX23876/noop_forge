@@ -138,6 +138,8 @@ struct ForgeHealthView: View {
                 }
                 ForgeLiveReadingsRow()
                 vitalTiles(readings, all: all)
+                // Navigation prototype: the daily body and mind measures on the tab itself.
+                ForgeHealthEverydayTiles().padding(.top, 8)
             }
         case "cycle":
             // The cycle at a glance, only while cycle tracking is on.
@@ -153,18 +155,8 @@ struct ForgeHealthView: View {
             }
             .forgeArrangeHold(layoutStore)
         case "areas":
-            // The three areas that have no tab of their own. Fitness, Sleep and the old "More" tile are gone:
-            // Training and Sleep are tabs, and Explore and Compare live on the profile page.
-            VStack(alignment: .leading, spacing: 14) {
-                ForgeSectionTitle(title: "Areas")
-                HStack(alignment: .top, spacing: 10) {
-                    ForEach([ForgeFocusArea.vitals, .body, .mind]) { area in
-                        NavigationLink(value: ForgeRoute.focus(area)) { ForgeAreaTile(area: area) }
-                            .buttonStyle(LiquidPressStyle())
-                    }
-                }
-            }
-            .forgeArrangeHold(layoutStore)
+            // Navigation prototype: one list of everything the tab holds replaces the three area pages.
+            ForgeHealthEverything().padding(.top, 8)
         default:
             EmptyView()
         }

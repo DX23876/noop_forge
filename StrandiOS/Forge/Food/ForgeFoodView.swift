@@ -204,6 +204,14 @@ struct ForgeFoodView: View {
         // Without a plan its invitation stands in History alone.
         if model.plan != nil { DietPlanLine(model: model, open: openPlan) }
         DietBurnModelNote(model: model)
+        // Navigation prototype: the day's energy balance and water belong to food, so they sit on this tab.
+        if model.isToday {
+            HStack(alignment: .top, spacing: 12) {
+                ForgeEnergyWidget()
+                ForgeWaterWidget()
+            }
+            .padding(.top, 8)
+        }
         if let other = model.otherIntake {
             FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
         }

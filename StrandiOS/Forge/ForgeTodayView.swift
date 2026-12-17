@@ -173,6 +173,8 @@ struct ForgeTodayView: View {
                                          onProfile: onProfile) {
                             // Bell, add, coach, then the profile (owner 2026-11-28).
                             ForgeBellButton()
+                            // Navigation prototype: search sits in the same place on every tab, Today included.
+                            ForgeSearchButton()
                             addMenu
                             ForgeCoachButton(page: .today, day: Repository.logicalDayKey(Date()))
                         }

@@ -560,6 +560,8 @@ struct ForgeSleepView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForgeSectionTitle(title: "Tonight")
             tonightCard
+            // Navigation prototype: tomorrow's Charge where the evening decision is made.
+            ForgeTomorrowChargeCard()
             if let model, let presentation {
                 // The balance opens its own page: the running estimate over a chosen span and what it says.
                 NavigationLink {
