@@ -4314,7 +4314,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -4341,7 +4341,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -4640,7 +4640,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -4667,7 +4667,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -4966,7 +4966,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -4993,7 +4993,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -5292,7 +5292,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -5319,7 +5319,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -5618,7 +5618,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -5645,7 +5645,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -5944,7 +5944,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -5971,7 +5971,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -6270,7 +6270,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -6297,7 +6297,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -6596,7 +6596,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -6623,7 +6623,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -6922,7 +6922,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -6949,7 +6949,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -7248,7 +7248,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -7275,7 +7275,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -7574,7 +7574,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -7601,7 +7601,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -7900,7 +7900,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -7927,7 +7927,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -8226,7 +8226,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -8253,7 +8253,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -8552,7 +8552,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -8579,7 +8579,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -8878,7 +8878,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -8905,7 +8905,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -9204,7 +9204,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -9231,7 +9231,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -9530,7 +9530,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -9557,7 +9557,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -9856,7 +9856,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -9883,7 +9883,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -10182,7 +10182,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -10209,7 +10209,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -10508,7 +10508,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -10535,7 +10535,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -10834,7 +10834,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -10861,7 +10861,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -11160,7 +11160,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -11187,7 +11187,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -11486,7 +11486,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -11513,7 +11513,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -11812,7 +11812,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -11839,7 +11839,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -12138,7 +12138,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -12165,7 +12165,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -12464,7 +12464,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -12491,7 +12491,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -12790,7 +12790,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -12817,7 +12817,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -13116,7 +13116,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -13143,7 +13143,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -13442,7 +13442,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -13469,7 +13469,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -13768,7 +13768,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -13795,7 +13795,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -14094,7 +14094,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -14121,7 +14121,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -14420,7 +14420,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -14447,7 +14447,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -14746,7 +14746,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -14773,7 +14773,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -15072,7 +15072,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -15099,7 +15099,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -15398,7 +15398,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -15425,7 +15425,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -15724,7 +15724,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -15751,7 +15751,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -16050,7 +16050,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -16077,7 +16077,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -16376,7 +16376,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -16403,7 +16403,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -16702,7 +16702,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -16729,7 +16729,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -17028,7 +17028,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -17055,7 +17055,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -17354,7 +17354,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -17381,7 +17381,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -17680,7 +17680,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -17707,7 +17707,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -18006,7 +18006,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -18033,7 +18033,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -18332,7 +18332,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -18359,7 +18359,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -18658,7 +18658,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -18685,7 +18685,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -18984,7 +18984,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -19011,7 +19011,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -19310,7 +19310,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -19337,7 +19337,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -19636,7 +19636,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -19663,7 +19663,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -19962,7 +19962,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -19989,7 +19989,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -20288,7 +20288,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -20315,7 +20315,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -20614,7 +20614,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -20641,7 +20641,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -20940,7 +20940,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -20967,7 +20967,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -21266,7 +21266,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -21293,7 +21293,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -21592,7 +21592,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -21619,7 +21619,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -21918,7 +21918,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -21945,7 +21945,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -22244,7 +22244,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -22271,7 +22271,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -22570,7 +22570,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -22597,7 +22597,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -22896,7 +22896,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -22923,7 +22923,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -23222,7 +23222,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -23249,7 +23249,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
@@ -23548,7 +23548,7 @@
 "cat": "unknown",
 "value": 100,
 "raw": "6400",
-"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0))"
+"note": "was led_drive_2: optical slot-control word 1 of 3 (@78/@80/@82; low nibble of the first byte = 0/1/2); rebuilds the slot-1 descriptor of the next live R11 frame in 22,419/22,419 pairs (WHOOP 4.0 (41.17.6.0)); its high byte (@79) flags saturation: bit 4 set exactly when slot 1 lane A has more than 40 of its 50 samples at the positive rail (2^19 - 1), bit 6 the same for lane B (24,219 paired R11 frames, 23 and 36 cases, no disagreement; the cutoff below 40 samples is not known, #87)"
 },
 {
 "off": 80,
@@ -23575,7 +23575,7 @@
 "cat": "spo2",
 "value": 0,
 "raw": "00",
-"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct. Values 0x10 and 0x40 are not lane-saturation flags (that is @79): @86 was 0 in all 59 saturated frames; outside 77-100 its 0x10 bit goes with the start of a window, meaning open (#87)"
 },
 {
 "off": 23,
