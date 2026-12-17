@@ -27,6 +27,8 @@ object CoreMessages {
         val paragraphs: List<String>, val figures: List<Figure>, val signature: String,
         /** The evening letter's journal question, its answer once given, and the button words. */
         val question: String? = null, val answer: Boolean? = null, val yes: String = "", val no: String = "",
+        /** The letter's kind (`AppMessageKind` raw value), for "Doesn't fit". */
+        val kind: String = "",
     )
     data class Figure(val label: String, val valueText: String, val share: Float, val beforeShare: Float?, val changeText: String?)
 
@@ -104,7 +106,7 @@ object CoreMessages {
             },
             o.optString("signature"),
             question = opt("question"), answer = if (o.has("answer") && !o.isNull("answer")) o.optBoolean("answer") else null,
-            yes = o.optString("yes"), no = o.optString("no"),
+            yes = o.optString("yes"), no = o.optString("no"), kind = o.optString("kind"),
         ).takeIf { opt("title") != null }
     }
 

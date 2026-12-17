@@ -31,6 +31,8 @@ object CoreCoach {
         val showSuggestions: Boolean = true,
         /** Under the thinking line: the memory is loading or still being built (iOS `chatStatusLine`). */
         val memoryLine: String? = null,
+        /** What leaves the device with the next message: "photo", "voiceMessage", "dictation" (`CoachSendingText`). */
+        val sendingHints: Map<String, String> = emptyMap(),
     ) {
         /** One of [words], or the English fallback while the core has not answered yet. */
         fun w(key: String, fallback: String = ""): String = words[key] ?: fallback
@@ -186,6 +188,23 @@ object CoreCoach {
     /** Thumbs on a reply: 1, -1, or null to clear. Stays on the device. */
     fun rate(id: String, value: Int?): State? =
         call("coach.rate", JSONObject().put("id", id).put("value", value ?: JSONObject.NULL).toString())?.let(::parse)
+
+    /** Undo of what a reply wrote, or "Not true" on a suggestion it held back (`AICoachEngine.actOnReceipt`). */
+    fun actOnReceipt(messageId: String, receiptId: String): State? =
+        call("coach.receipt.act", JSONObject().put("id", messageId).put("receipt", receiptId).toString())?.let(::parse)
+
+    /** "Doesn't fit" on a letter: whether it is said, whether to offer it at all (the coach is on) and its words. */
+    data class LetterMisfit(val misfit: Boolean, val shown: Boolean, val words: Map<String, String>)
+
+    /** "Doesn't fit" on a letter (`CoachLetterFeedback`): [set] records or takes it back, null only reads. */
+    fun letterMisfit(letterId: String, kind: String, set: Boolean? = null): LetterMisfit? {
+        val args = JSONObject().put("id", letterId).put("kind", kind)
+        if (set != null) args.put("set", set)
+        val o = call("coach.letter.misfit", args.toString()) ?: return null
+        val w = o.optJSONObject("words")
+        return LetterMisfit(o.optBoolean("misfit"), o.optBoolean("shown"),
+                            w?.keys()?.asSequence()?.associateWith { w.getString(it) }.orEmpty())
+    }
 
     /** Shows another version of a regenerated reply. */
     fun showVersion(id: String, index: Int): State? =
@@ -670,6 +689,9 @@ object CoreCoach {
             val sv = m.optJSONArray("saved")
             val saved = sv.jsonObjects().map { f ->
                 ChatMsg.Saved(f.getString("id"), f.getString("line"), f.optString("text"), f.optBoolean("confirmed")) }
+            val receipts = m.optJSONArray("receipts").jsonObjects().map { r ->
+                ChatMsg.Receipt(r.getString("id"), r.getString("line"), r.optString("action"), r.optBoolean("undone"),
+                                r.optString("undoneLine"), r.optBoolean("held")) }
             ChatMsg(id = m.getString("id"), role = m.getString("role"), text = m.getString("text"), saved = saved,
                     date = m.optDouble("date", 0.0), gotInTouch = opt(m, "gotInTouch"), evidenceHeader = opt(m, "evidenceHeader"),
                     evidence = ev.jsonStrings(), chart = chart, card = card,
@@ -678,7 +700,7 @@ object CoreCoach {
                     rating = if (m.has("rating") && !m.isNull("rating")) m.optInt("rating") else null,
                     versionIndex = if (m.has("versionIndex") && !m.isNull("versionIndex")) m.optInt("versionIndex") else null,
                     versionCount = m.optInt("versionCount"), photoPath = opt(m, "photoPath"), voicePath = opt(m, "voicePath"),
-                    voiceOnDevice = m.optBoolean("voiceOnDevice"))
+                    voiceOnDevice = m.optBoolean("voiceOnDevice"), receipts = receipts)
         }
         val error = if (o.isNull("error")) null else o.optString("error").takeIf { it.isNotEmpty() }
         return State(messages, o.optBoolean("sending"), error, o.optBoolean("configured"), o.optString("name"),
@@ -700,7 +722,8 @@ object CoreCoach {
                       strings("queued"), o.optBoolean("transcribing"), opt("thinkingLine"), o.optBoolean("isPrivate"),
                       opt("topic"), opt("chatVerbosity"), o.optBoolean("acceptsPhotos"), o.optBoolean("voiceMessages"),
                       choices("topics"), choices("verbosities"), labels("chatLabels"), o.optString("greeting"),
-                      o.optBoolean("showSuggestions", true), memoryLine = opt("memoryLine"))
+                      o.optBoolean("showSuggestions", true), memoryLine = opt("memoryLine"),
+                      sendingHints = labels("sendingHints"))
     }
 
     private fun call(op: String, args: String): JSONObject? {

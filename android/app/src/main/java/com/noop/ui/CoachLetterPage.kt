@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,11 +42,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import kotlinx.coroutines.launch
 import com.noop.core.CoreMessages
 
 /**
@@ -96,6 +99,7 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                     if (letter.figures.isNotEmpty()) LetterFigures(letter.figures)
                     letter.question?.let { LetterQuestion(it, letter.answer, letter.yes, letter.no, onAnswer) }
                     Text(letter.signature, style = NoopType.headline.copy(fontStyle = FontStyle.Italic), color = Palette.textSecondary)
+                    LetterMisfitRow(letter)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (onTalk != null) Button(onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
                         OutlinedButton(onClick = onClose) { Text(stringResource(R.string.letter_close)) }
@@ -152,5 +156,44 @@ private fun LetterFigures(figures: List<CoreMessages.Figure>) {
                 f.changeText?.let { Text(it, style = NoopType.caption, color = Palette.textTertiary) }
             }
         }
+    }
+}
+
+/**
+ * "Doesn't fit" (iOS `misfitRow`): the letter read the night or the week wrong. Recorded in the conversation ledger,
+ * read by the next letters and listed on the learned page, where it can be taken back. Only while the coach is on.
+ */
+@Composable
+private fun LetterMisfitRow(letter: CoreMessages.Letter) {
+    if (letter.kind.isEmpty()) return
+    var state by remember(letter.id) { mutableStateOf<com.noop.core.CoreCoach.LetterMisfit?>(null) }
+    LaunchedEffect(letter.id) {
+        state = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreCoach.letterMisfit(letter.id, letter.kind)
+        }
+    }
+    val s = state ?: return
+    if (!s.shown) return
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable {
+                val next = !s.misfit
+                state = s.copy(misfit = next)
+                scope.launch {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.noop.core.CoreCoach.letterMisfit(letter.id, letter.kind, set = next)
+                    }?.let { state = it }
+                }
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(if (s.misfit) Icons.Rounded.Check else Icons.Rounded.ThumbDown, contentDescription = null,
+                 tint = if (s.misfit) Palette.textSecondary else Palette.accent, modifier = Modifier.size(18.dp))
+            Text(s.words[if (s.misfit) "marked" else "ask"].orEmpty(), style = NoopType.subhead,
+                 color = if (s.misfit) Palette.textSecondary else Palette.accent)
+        }
+        if (s.misfit) Text(s.words["note"].orEmpty(), style = NoopType.caption, color = Palette.textTertiary)
     }
 }

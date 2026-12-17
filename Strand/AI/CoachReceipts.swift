@@ -132,6 +132,28 @@ enum CoachReceiptText {
     }
 }
 
+/// What leaves the device, said at the moment it leaves (forge rounds 2026-12-17, package D item 7): a photo in the
+/// chat and a voice message go to the wearer's provider; dictation stays on the device. Shown as visible lines in the
+/// composer, not only as VoiceOver hints. Shared with Android through `NoopCoreJNI` (`Shared/`).
+enum CoachSendingText {
+    /// The provider as it reads inside a sentence; the settings label of a custom endpoint is not a name.
+    static func providerName(_ provider: AIProvider) -> String {
+        provider == .custom ? String(localized: "your own server") : provider.displayName
+    }
+
+    static func photo(_ provider: AIProvider) -> String {
+        String(localized: "The photo goes to \(providerName(provider)) with your message.")
+    }
+
+    static func voiceMessage(_ provider: AIProvider) -> String {
+        String(localized: "The recording goes to \(providerName(provider)), which writes down what you said.")
+    }
+
+    static var dictation: String {
+        String(localized: "Written down on this device. The audio stays here.")
+    }
+}
+
 extension AICoachEngine {
     /// Hand the receipts of the turn in flight to the message being built, as `takeMemoryWrites` does for facts.
     func takeReceipts() -> [CoachWriteReceipt] {

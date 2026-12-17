@@ -25,6 +25,9 @@ struct LearnedAboutYouView: View {
     struct Pending: Equatable {
         let id: String
         let mark: LearnedAboutYou.Mark
+        /// Taking back the wearer's own verdict ("Less of this", a letter that did not fit) rather than correcting
+        /// something learned.
+        var takenBack = false
     }
 
     private var sections: [LearnedAboutYouText.Section] {
@@ -122,7 +125,17 @@ struct LearnedAboutYouView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !actions(line).isEmpty {
+            if actions(line) == [.undo] {
+                // The wearer's own verdict: one plain "Undo", in sight, rather than a correction menu.
+                Button { act(line.id, .forgotten, takenBack: true) } label: {
+                    Text("Undo").font(StrandFont.footnote.weight(.semibold))
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(StrandPalette.accent)
+                .accessibilityLabel(Text("Undo: \(line.text)"))
+            } else if !actions(line).isEmpty {
                 Menu {
                     menuItems(line)
                 } label: {
@@ -152,6 +165,10 @@ struct LearnedAboutYouView: View {
                 Button { act(line.id, .notTrue) } label: { Label("Not true", systemImage: "xmark.circle") }
             case .forget:
                 Button(role: .destructive) { act(line.id, .forgotten) } label: { Label("Forget", systemImage: "trash") }
+            case .undo:
+                Button { act(line.id, .forgotten, takenBack: true) } label: {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                }
             }
         }
     }
@@ -161,7 +178,8 @@ struct LearnedAboutYouView: View {
     }
 
     private func undoBar(_ p: Pending) -> some View {
-        let message = p.mark == .notTrue ? String(localized: "Marked as not true.") : String(localized: "Forgotten.")
+        let message = p.takenBack ? String(localized: "Taken back.")
+            : p.mark == .notTrue ? String(localized: "Marked as not true.") : String(localized: "Forgotten.")
         return HStack(spacing: NoopMetrics.space3) {
             Text(message)
                 .font(StrandFont.footnote)
@@ -201,10 +219,10 @@ struct LearnedAboutYouView: View {
 
     /// Acts at once: the line goes and the mark is stored; five seconds to undo. A second mark ends the first
     /// one's window.
-    private func act(_ id: String, _ mark: LearnedAboutYou.Mark) {
+    private func act(_ id: String, _ mark: LearnedAboutYou.Mark, takenBack: Bool = false) {
         if pending != nil { finishWindow() }
         hidden.insert(id)
-        let next = Pending(id: id, mark: mark)
+        let next = Pending(id: id, mark: mark, takenBack: takenBack)
         pending = next
         write { store in await LearnedAboutYouText.mark(id: id, mark: mark, store: store) }
         undoTimer = Task { @MainActor in

@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.CheckCircleOutline
+import androidx.compose.material.icons.rounded.PauseCircleOutline
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.TrackChanges
@@ -739,6 +741,8 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                 }
             }
         }
+        // What leaves the device with the photo, said while it is about to leave (iOS `sendingNotice`).
+        if (pendingPhoto != null) SendingHint(chrome.sendingHints["photo"])
 
         // A6: one pill: plus (photos), the field, the mic (voice message or dictation), and send, stop or queue.
         MicComposerRow(
@@ -1100,6 +1104,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
             }
             if (msg.evidence.isNotEmpty()) EvidenceChain(msg, Modifier.padding(start = 48.dp))
             if (msg.saved.isNotEmpty()) MemoryReceipt(msg, vm, receiptLabels, Modifier.padding(start = 48.dp))
+            if (msg.receipts.isNotEmpty()) WriteReceipts(msg, vm, Modifier.padding(start = 48.dp))
             // A4: the icon row under every finished reply.
             if (msg.text.isNotBlank() && !(sending && isLastAssistant) && msg.chart == null && msg.card == null) {
                 CoachReplyActionsAndroid(msg, chrome, vm, canRegenerate = isLastAssistant && !sending,
@@ -1168,6 +1173,27 @@ private fun MemoryReceipt(msg: ChatMsg, vm: CoachViewModel, labels: Map<String, 
             },
             dismissButton = { TextButton(onClick = { editing = null }) { Text(labels["cancel"].orEmpty()) } },
         )
+    }
+}
+
+/**
+ * What this reply wrote into the wearer's data (a weigh-in, a journal answer, a coffee, a lab value) or held back
+ * because of their feedback, one line each with its one control, as iOS `writeReceipts`. Undo removes exactly that
+ * entry; a taken back line stays and says so. Words from the shared core (`CoachReceiptText`).
+ */
+@Composable
+private fun WriteReceipts(msg: ChatMsg, vm: CoachViewModel, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        msg.receipts.forEach { r ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(if (r.held) Icons.Rounded.PauseCircleOutline else Icons.Rounded.CheckCircleOutline, contentDescription = null,
+                     tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(if (r.undone) r.undoneLine else r.line, style = NoopType.caption, color = Palette.textTertiary)
+                    if (!r.undone) ReceiptControl(r.action, Palette.accent) { vm.actOnReceipt(msg.id, r.id) }
+                }
+            }
+        }
     }
 }
 
@@ -1680,6 +1706,11 @@ private fun MicComposerRow(
     ) { ok -> if (ok && cameraUri != null) coachJpeg(context, cameraUri)?.let(onPhoto) }
     var plusMenu by remember { mutableStateOf(false) }
 
+    // What leaves the device while recording: a voice message goes to the provider, dictation stays here (iOS
+    // `sendingNotice`), as a visible line and not only for TalkBack.
+    if (recordingMessage) SendingHint(chrome.sendingHints["voiceMessage"])
+    else if (isRecording) SendingHint(chrome.sendingHints["dictation"])
+
     // A6: one floating pill: plus leading, the field, the mic, and one round button that sends, queues or stops.
     Row(
         modifier = Modifier
@@ -1721,6 +1752,11 @@ private fun MicComposerRow(
                 Icon(Icons.Filled.Add, contentDescription = chrome.w(CW.addPhoto), tint = Palette.textSecondary,
                      modifier = Modifier.size(36.dp).clip(CircleShape).clickable(enabled = !sending) { plusMenu = true }.padding(7.dp))
                 DropdownMenu(expanded = plusMenu, onDismissRequest = { plusMenu = false }) {
+                    // Where the photo goes, over the choices (iOS: the section's header).
+                    chrome.sendingHints["photo"]?.let { hint ->
+                        DropdownMenuItem(text = { Text(hint, style = NoopType.caption, color = Palette.textTertiary) },
+                                         onClick = {}, enabled = false)
+                    }
                     DropdownMenuItem(text = { Text(chrome.w(CW.photoLibrary)) },
                                      leadingIcon = { Icon(Icons.Filled.PhotoLibrary, null) },
                                      onClick = {
@@ -1797,6 +1833,14 @@ private fun MicComposerRow(
             color = Palette.textTertiary,
         )
     }
+}
+
+/** One line saying where a photo or a recording goes (`CoachSendingText` in the shared core). */
+@Composable
+private fun SendingHint(text: String?) {
+    if (text.isNullOrEmpty()) return
+    Text(text, style = NoopType.caption, color = Palette.textTertiary,
+         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp))
 }
 
 /** The voice button as iOS draws it: a plain microphone glyph, the waveform in Charge while recording. */

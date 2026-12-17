@@ -152,6 +152,13 @@ enum CoachLetterFeedback {
         try? await LearnedAboutYou.setMark(nil, id: ConversationFeedback.misfitLineId(subject), store: store)
     }
 
+    /// The words of the control on the letter page, the same on both phones.
+    static var askTitle: String { String(localized: "Doesn't fit") }
+    static var markedTitle: String { String(localized: "Marked as not fitting") }
+    static var markedNote: String {
+        String(localized: "The next letters take it into account. You can take it back here or on What Forge learned about you.")
+    }
+
     /// Whether the wearer said the letter does not fit.
     static func doesNotFit(messageId: String, store: WhoopStore) async -> Bool {
         await ConversationLedger.Book(store: store).verdict(subject: ConversationFeedback.letterSubject(messageId)) == .doesNotFit

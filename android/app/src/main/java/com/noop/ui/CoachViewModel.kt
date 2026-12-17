@@ -874,6 +874,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun rate(id: String, value: Int?) = coreOp { CoreCoach.rate(id, value) }
+    fun actOnReceipt(messageId: String, receiptId: String) = coreOp { CoreCoach.actOnReceipt(messageId, receiptId) }
     fun showVersion(id: String, index: Int) = coreOp { CoreCoach.showVersion(id, index) }
     fun setTopic(topic: String?) = coreOp { CoreCoach.setTopic(topic) }
     fun setChatVerbosity(verbosity: String?) = coreOp { CoreCoach.setChatVerbosity(verbosity) }
