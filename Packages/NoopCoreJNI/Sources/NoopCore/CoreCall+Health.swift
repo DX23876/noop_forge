@@ -102,13 +102,20 @@ extension CoreCall {
                 let efficiencyPct: Double?, typicalAsleepMin: Double?, typicalRestorativeMin: Double?
                 // The nights each usual stands on ("usually 7:40 h, from 12 nights").
                 let typicalAsleepNights: Int, typicalRestorativeNights: Int
+                // How loudly a night staged on patchy movement is captioned (`NightRecord.sparseNote`): it needs the
+                // usual night, which is worked out here, so the caption is decided here too.
+                let sparseNote: String
             }
+            let sparseNote = NightRecord.sparseNote(sparse: args["stagingSparse"] as? Bool ?? false,
+                                                    asleepMin: facts.asleepMin, typicalAsleepMin: facts.typicalAsleepMin,
+                                                    partial: args["partialPercent"] is NSNumber)
             return CoreRead.json(Wire(inBedMin: facts.inBedMin, asleepMin: facts.asleepMin,
                                       restorativeMin: facts.restorativeMin, efficiencyPct: facts.efficiencyPct,
                                       typicalAsleepMin: facts.typicalAsleepMin,
                                       typicalRestorativeMin: facts.typicalRestorativeMin,
                                       typicalAsleepNights: facts.typicalAsleepNights,
-                                      typicalRestorativeNights: facts.typicalRestorativeNights))
+                                      typicalRestorativeNights: facts.typicalRestorativeNights,
+                                      sparseNote: sparseNote.rawValue))
         case "sleep.tomorrowCharge":
             // Tomorrow morning's Charge in the evening (`TomorrowChargeEstimate`): an estimate with its range, only in
             // the evening, only on recent scored nights. The day rows come from the screen, as for `sleep.nightFacts`;

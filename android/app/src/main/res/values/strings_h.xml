@@ -21,4 +21,13 @@
     </plurals>
     <string name="forge_h_tomorrow_building">The range narrows as more nights come in.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, estimate. %2$s. %3$s</string>
+    <!-- Where a night came from and how much of it was measured (NightRecord). -->
+    <string name="forge_h_partly_measured">Partly measured</string>
+    <string name="forge_h_partly_measured_body">Only %1$d%% of this night has stage data. The stage totals cover only that part of the night.</string>
+    <string name="forge_h_may_be_incomplete">May be incomplete</string>
+    <string name="forge_h_may_be_incomplete_body">Your strap recorded little movement overnight, so this night may read short. Make sure the strap fully synced; the figures are kept as they are.</string>
+    <string name="forge_h_rough_stages">Movement was patchy this night, so the stages are a rough estimate.</string>
+    <string name="forge_h_source_whoop_import">From your WHOOP export</string>
+    <string name="forge_h_source_device_stages">Stages as your Oura ring recorded them</string>
+    <string name="forge_h_source_on_device">Worked out on this phone from your strap\'s data</string>
 </resources>

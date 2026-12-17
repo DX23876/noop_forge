@@ -193,6 +193,7 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
         val parts = stageParts(night)
         if (!hasStageMinutes(night)) {
             Text(stringResource(R.string.forge_sl_no_stages), style = Forge.type.body, color = colors.textSecondary)
+            NightRecordNotes(night, sparseNote = "none")
             return@ForgeCard
         }
         // Without the make-up bar the card ends at the lanes, or at the figures, with no gap of its own (iOS ends at
@@ -281,7 +282,43 @@ internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura
         NightFigure(stringResource(R.string.forge_sl_restorative), facts.restorativeMin,
                     facts.typicalRestorativeMin, facts.typicalRestorativeNights, colors.sleepRem, Modifier.weight(1f))
     }
+    NightRecordNotes(night, facts.sparseNote)
     if (trailingGap) Spacer(Modifier.height(ForgeMetrics.space3))
+}
+
+/**
+ * Where the night came from and how much of it was measured, as iOS's `recordNotes`: "Partly measured" with the share
+ * that has stage data, the patchy-movement caption at the loudness the core chose, and the source. All three are the
+ * core's (`NightRecord`, through the night and `sleep.nightFacts`); nothing here changes a figure.
+ */
+@Composable
+internal fun NightRecordNotes(night: CoreRead.Night, sparseNote: String) {
+    val colors = Forge.colors
+    val source = when (night.source) {
+        "whoopImport" -> stringResource(R.string.forge_h_source_whoop_import)
+        "deviceStages" -> stringResource(R.string.forge_h_source_device_stages)
+        "onDevice" -> stringResource(R.string.forge_h_source_on_device)
+        else -> null
+    }
+    if (night.partialPercent == null && sparseNote == "none" && source == null) return
+    Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        night.partialPercent?.let { pct ->
+            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ForgeStateChip(stringResource(R.string.forge_h_partly_measured), colors.effort)
+                Text(stringResource(R.string.forge_h_partly_measured_body, pct), style = Forge.type.caption,
+                     color = colors.textSecondary)
+            }
+        }
+        when (sparseNote) {
+            "prominent" -> Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ForgeStateChip(stringResource(R.string.forge_h_may_be_incomplete), colors.effort)
+                Text(stringResource(R.string.forge_h_may_be_incomplete_body), style = Forge.type.caption,
+                     color = colors.textSecondary)
+            }
+            "subtle" -> Text(stringResource(R.string.forge_h_rough_stages), style = Forge.type.caption, color = colors.textSecondary)
+        }
+        source?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
+    }
 }
 
 /** "8:13 h": a length as the Sleep page writes every one, iOS's `ForgeSleepView.durationText` (owner, 2026-11-28). */

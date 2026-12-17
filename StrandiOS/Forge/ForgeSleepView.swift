@@ -322,8 +322,68 @@ struct ForgeSleepView: View {
                 Text("No sleep stages for this night.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
+            recordNotes(night)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    /// Where the night came from and how much of it was measured (`NightRecord`, which Android reads through the core's
+    /// night): the old Sleep screen said both, and without them a night seen in part read as a whole one and an
+    /// imported night as one the strap measured (review 2026-12-17). Nothing here changes a figure.
+    @ViewBuilder private func recordNotes(_ night: Night) -> some View {
+        let group = SleepView.mainNightGroup(night.sourceBlocks, habitualMidsleepSec: night.habitualMidsleepSec)
+        let rows = group.isEmpty ? night.sourceBlocks : group
+        let record = NightRecord.completeness(group: rows, asleepMin: night.stages.asleep,
+                                              typicalAsleepMin: summaryFacts(night).typicalAsleepMin)
+        let source = NightRecord.source(deviceIds: rows.map(\.deviceId))
+        VStack(alignment: .leading, spacing: 8) {
+            if let pct = record.partialPercent {
+                recordNote(chip: String(localized: "Partly measured"), symbol: "circle.lefthalf.filled",
+                           text: String(localized: "Only \(pct)% of this night has stage data. The stage totals cover only that part of the night."))
+            }
+            switch record.sparse {
+            case .prominent:
+                recordNote(chip: String(localized: "May be incomplete"), symbol: "exclamationmark.circle",
+                           text: String(localized: "Your strap recorded little movement overnight, so this night may read short. Make sure the strap fully synced; the figures are kept as they are."))
+            case .subtle:
+                Text("Movement was patchy this night, so the stages are a rough estimate.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            case .none:
+                EmptyView()
+            }
+            if let source {
+                Label(Self.sourceText(source), systemImage: Self.sourceSymbol(source))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func recordNote(chip: String, symbol: String, text: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForgeStateChip(text: chip, symbol: symbol, tint: ForgeColor.effortInk)
+            Text(text).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The night's source in the wearer's words.
+    static func sourceText(_ source: NightRecord.Source) -> String {
+        switch source {
+        case .whoopImport: return String(localized: "From your WHOOP export")
+        case .deviceStages: return String(localized: "Stages as your Oura ring recorded them")
+        case .onDevice: return String(localized: "Worked out on this phone from your strap's data")
+        }
+    }
+
+    static func sourceSymbol(_ source: NightRecord.Source) -> String {
+        switch source {
+        case .whoopImport: return "square.and.arrow.down"
+        case .deviceStages: return "circle.circle"
+        case .onDevice: return "iphone"
+        }
     }
 
     /// Time in bed, efficiency, and how much of the night was restorative against the wearer's usual. Time
