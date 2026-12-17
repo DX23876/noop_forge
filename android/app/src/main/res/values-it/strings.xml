@@ -3336,14 +3336,14 @@
     <string name="forge_hevy_not_pro">L\'API di Hevy è disponibile solo per account Hevy Pro. La tua chiave è valida, ma questo account non può usarla.</string>
     <string name="forge_hevy_rate_limited">Hevy sta limitando le richieste. Riprova più tardi.</string>
     <string name="forge_hevy_unreadable">Non è stato possibile leggere la risposta di Hevy.</string>
-    <string name="forge_hevy_store_failed">Impossibile aprire l\'archivio locale.</string>
+    <string name="forge_hevy_store_failed">Impossibile aprire i dati su questo telefono. Non è cambiato nulla; riprova tra poco.</string>
     <string name="forge_hevy_catalogue">Caricamento dell’elenco esercizi…</string>
     <string name="forge_hevy_history">Importazione della tua storia di allenamento…</string>
     <string name="forge_hevy_updates">Controlla nuove sessioni…</string>
     <string name="forge_hevy_loading_routines">Caricamento delle tue routine…</string>
     <string name="forge_hevy_retry">Riprova</string>
     <string name="forge_hevy_network_failed">Impossibile contattare Hevy. Controlla la connessione e riprova.</string>
-    <string name="forge_hevy_credentials_failed">Impossibile salvare la chiave API in modo sicuro.</string>
+    <string name="forge_hevy_credentials_failed">Impossibile salvare la chiave API in modo sicuro. Non è stata memorizzata; incollala di nuovo.</string>
     <string name="forge_hevy_routines_note">Scegli le routine da aggiungere. Una nuova importazione aggiorna le copie già importate da Hevy.</string>
     <string name="forge_hevy_counts">Salvati: %1$d · aggiornati: %2$d · rimossi: %3$d · ignorati: %4$d</string>
     <plurals name="forge_hevy_stored">

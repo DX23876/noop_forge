@@ -3315,14 +3315,14 @@
     <string name="forge_hevy_not_pro">Hevy的API仅适用于Hevy Pro账户。您的密钥有效，但此账户无法使用。</string>
     <string name="forge_hevy_rate_limited">Hevy 正在限制请求频率。请稍后重试。</string>
     <string name="forge_hevy_unreadable">无法读取 Hevy 的响应。</string>
-    <string name="forge_hevy_store_failed">无法打开本地存储。</string>
+    <string name="forge_hevy_store_failed">无法打开此手机上的数据。没有任何更改，请稍后再试。</string>
     <string name="forge_hevy_catalogue">正在加载训练列表…</string>
     <string name="forge_hevy_history">导入训练历史…</string>
     <string name="forge_hevy_updates">正在检查新训练组…</string>
     <string name="forge_hevy_loading_routines">正在加载您的例行…</string>
     <string name="forge_hevy_retry">重试</string>
     <string name="forge_hevy_network_failed">无法连接 Hevy。请检查网络连接后重试。</string>
-    <string name="forge_hevy_credentials_failed">无法安全保存 API 密钥。</string>
+    <string name="forge_hevy_credentials_failed">无法安全保存 API 密钥。密钥未保存，请重新粘贴。</string>
     <string name="forge_hevy_routines_note">选择要添加的训练计划。再次导入会更新之前从 Hevy 导入的副本。</string>
     <string name="forge_hevy_counts">已保存：%1$d · 已更新：%2$d · 已移除：%3$d · 已跳过：%4$d</string>
     <plurals name="forge_hevy_stored">

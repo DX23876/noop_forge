@@ -3360,14 +3360,14 @@
     <string name="forge_hevy_not_pro">Die API von Hevy ist nur für Hevy Pro-Konten verfügbar. Dein Schlüssel ist gültig, aber dieses Konto kann ihn nicht verwenden.</string>
     <string name="forge_hevy_rate_limited">Hevy begrenzt gerade die Anfragen. Versuche es später erneut.</string>
     <string name="forge_hevy_unreadable">Die Antwort von Hevy konnte nicht gelesen werden.</string>
-    <string name="forge_hevy_store_failed">Lokaler Speicher konnte nicht geöffnet werden.</string>
+    <string name="forge_hevy_store_failed">Die Daten auf diesem Telefon konnten nicht geöffnet werden. Es wurde nichts geändert, versuche es gleich noch einmal.</string>
     <string name="forge_hevy_catalogue">Das Training-Listen-Laden…</string>
     <string name="forge_hevy_history">Das Training-Verlauf wird geladen…</string>
     <string name="forge_hevy_updates">Nach neuen Sessions prüfen…</string>
     <string name="forge_hevy_loading_routines">Das Laden deiner Routinen…</string>
     <string name="forge_hevy_retry">Erneut versuchen</string>
     <string name="forge_hevy_network_failed">Hevy ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
-    <string name="forge_hevy_credentials_failed">Der API-Schlüssel konnte nicht sicher gespeichert werden.</string>
+    <string name="forge_hevy_credentials_failed">Der API-Schlüssel konnte nicht sicher gespeichert werden. Er wurde nicht übernommen, füge ihn erneut ein.</string>
     <string name="forge_hevy_routines_note">Wähle die Routinen aus. Ein erneuter Import aktualisiert die zuvor aus Hevy importierten Kopien.</string>
     <string name="forge_hevy_counts">Gespeichert: %1$d · aktualisiert: %2$d · entfernt: %3$d · übersprungen: %4$d</string>
     <plurals name="forge_hevy_stored">

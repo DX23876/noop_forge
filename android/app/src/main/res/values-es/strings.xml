@@ -3368,14 +3368,14 @@
     <string name="forge_hevy_not_pro">La API de Hevy solo está disponible para cuentas de Hevy Pro. Su clave es válida, pero esta cuenta no puede usarla.</string>
     <string name="forge_hevy_rate_limited">Hevy está limitando las solicitudes. Inténtalo más tarde.</string>
     <string name="forge_hevy_unreadable">No se pudo leer la respuesta de Hevy.</string>
-    <string name="forge_hevy_store_failed">No se pudo abrir el almacén local.</string>
+    <string name="forge_hevy_store_failed">No se pudieron abrir los datos de este teléfono. No se cambió nada; inténtalo de nuevo en un momento.</string>
     <string name="forge_hevy_catalogue">Cargando la lista de ejercicios…</string>
     <string name="forge_hevy_history">Se está importando su historial de entrenamiento…</string>
     <string name="forge_hevy_updates">Buscando sesiones nuevas…</string>
     <string name="forge_hevy_loading_routines">Cargando sus rutinas…</string>
     <string name="forge_hevy_retry">Inténtalo de nuevo</string>
     <string name="forge_hevy_network_failed">No se pudo contactar con Hevy. Comprueba la conexión e inténtalo de nuevo.</string>
-    <string name="forge_hevy_credentials_failed">No se pudo guardar la clave API de forma segura.</string>
+    <string name="forge_hevy_credentials_failed">No se pudo guardar la clave API de forma segura. No se almacenó; pégala de nuevo.</string>
     <string name="forge_hevy_routines_note">Elige las rutinas que quieras añadir. Al importar de nuevo se actualizan las copias importadas de Hevy.</string>
     <string name="forge_hevy_counts">Guardados: %1$d · actualizados: %2$d · eliminados: %3$d · omitidos: %4$d</string>
     <plurals name="forge_hevy_stored">

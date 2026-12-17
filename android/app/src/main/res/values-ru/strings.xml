@@ -3299,14 +3299,14 @@
     <string name="forge_hevy_not_pro">API Hevy доступен только для аккаунтов Hevy Pro. Ваш ключ действителен, но этот счетчик не поддерживает его.</string>
     <string name="forge_hevy_rate_limited">Hevy ограничивает число запросов. Повторите попытку позже.</string>
     <string name="forge_hevy_unreadable">Не удалось прочитать ответ от HEAVY.</string>
-    <string name="forge_hevy_store_failed">Не удалось открыть локальное хранилище.</string>
+    <string name="forge_hevy_store_failed">Не удалось открыть данные на этом телефоне. Ничего не изменилось, попробуй ещё раз чуть позже.</string>
     <string name="forge_hevy_catalogue">Загрузка списка упражнений…</string>
     <string name="forge_hevy_history">Импорт истории тренировок…</string>
     <string name="forge_hevy_updates">Проверка новых сессий…</string>
     <string name="forge_hevy_loading_routines">Загрузка ваших графиков…</string>
     <string name="forge_hevy_retry">Повторить</string>
     <string name="forge_hevy_network_failed">Не удалось связаться с Hevy. Проверьте подключение и повторите попытку.</string>
-    <string name="forge_hevy_credentials_failed">Не удалось безопасно сохранить ключ API.</string>
+    <string name="forge_hevy_credentials_failed">Не удалось безопасно сохранить ключ API. Он не сохранён, вставь его ещё раз.</string>
     <string name="forge_hevy_routines_note">Выберите программы для добавления. Повторный импорт обновляет ранее импортированные из Hevy копии.</string>
     <string name="forge_hevy_counts">Сохранено: %1$d · обновлено: %2$d · удалено: %3$d · пропущено: %4$d</string>
     <plurals name="forge_hevy_stored">

@@ -3419,7 +3419,7 @@
     <string name="forge_hevy_not_pro">Hevy\'s API is only available to Hevy Pro accounts. Your key is valid, but this account cannot use it.</string>
     <string name="forge_hevy_rate_limited">Hevy is rate-limiting requests. Try again later.</string>
     <string name="forge_hevy_unreadable">Couldn\'t read Hevy\'s response.</string>
-    <string name="forge_hevy_store_failed">Couldn\'t open the local store.</string>
+    <string name="forge_hevy_store_failed">Couldn\'t open the data on this phone. Nothing was changed; try again in a moment.</string>
     <string name="forge_hevy_catalogue">Loading the exercise list…</string>
     <string name="forge_hevy_history">Importing your training history…</string>
     <string name="forge_hevy_updates">Checking for new sessions…</string>
@@ -3428,7 +3428,7 @@
     <string name="forge_hevy_retry">Try again</string>
     <string name="forge_hevy_cancelled">Cancelled</string>
     <string name="forge_hevy_network_failed">Could not reach Hevy. Check your connection and try again.</string>
-    <string name="forge_hevy_credentials_failed">Could not save the API key securely.</string>
+    <string name="forge_hevy_credentials_failed">Couldn\'t save the API key securely. It was not stored, so paste it again.</string>
     <string name="forge_hevy_routines_note">Choose the routines to add. Importing again updates the copies previously imported from Hevy.</string>
     <string name="forge_hevy_counts">Stored: %1$d · updated: %2$d · removed: %3$d · skipped: %4$d</string>
     <plurals name="forge_hevy_stored">

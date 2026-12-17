@@ -197124,7 +197124,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coach usa la tua chiave API. Scegli un provider, incolla una chiave e seleziona un modello. La tua chiave viene memorizzata in modo sicuro nel Keychain e non lascia mai %@ se non come la richiesta che effettui."
+            "value" : "Coach usa la tua chiave API. Scegli un provider, incolla una chiave e seleziona un modello. La tua chiave viene memorizzata in modo sicuro nel portachiavi e non lascia mai %@ se non come la richiesta che effettui."
           }
         },
         "pl" : {
@@ -197136,13 +197136,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Treinador utiliza a tua própria chave API. Escolha um fornecedor, cole uma chave e escolha um modelo. A tua chave é armazenada em segurança no Keychain e nunca sai de %@ exceto como o pedido que faz."
+            "value" : "O Treinador utiliza a tua própria chave API. Escolha um fornecedor, cole uma chave e escolha um modelo. A tua chave é armazenada em segurança no porta-chaves e nunca sai de %@ exceto como o pedido que faz."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИИ-тренер использует ваш собственный API-ключ. Выберите провайдера, вставьте ключ и выберите модель. Ключ надёжно хранится в Keychain и не покидает %@ иначе как в виде вашего запроса."
+            "value" : "ИИ-тренер использует ваш собственный API-ключ. Выберите провайдера, вставьте ключ и выберите модель. Ключ надёжно хранится в связке ключей и не покидает %@ иначе как в виде вашего запроса."
           }
         },
         "zh-Hans" : {
@@ -207661,64 +207661,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法開始。需要已連接的手環和靜息心率。"
-          }
-        }
-      }
-    },
-    "Couldn't store the key in the Keychain." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Schlüssel konnte nicht in die Sicherheitsspeicherkarte gespeichert werden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo guardar la clave en el llavero."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de stocker la clé dans le cadenas."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato possibile memorizzare la chiave nella Keychain."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się zapisać klucza w zabezpieczeniu."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível armazenar a chave no Gerenciador de Segredos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось сохранить ключ в безопасном хранилище."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法在安全存储器中存储密钥。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法將鑰匙儲存至安全鎖。"
           }
         }
       }
@@ -220351,19 +220293,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina su clave %@ del llavero. Tendrás que pegarlo nuevamente para volver a conectarte."
+            "value" : "Elimina tu clave de %@ del llavero. Para volver a conectar, tendrás que pegarla de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprime votre clé %@ du trousseau. Vous devrez le coller à nouveau pour vous reconnecter."
+            "value" : "Supprime ta clé %@ du trousseau. Pour te reconnecter, tu devras la coller à nouveau."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina la tua chiave %@ dal portachiavi. Dovrai incollarlo di nuovo per riconnetterti."
+            "value" : "Elimina la tua chiave %@ dal portachiavi. Per riconnetterti dovrai incollarla di nuovo."
           }
         },
         "pl" : {
@@ -220375,25 +220317,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exclui sua chave %@ do chaveiro. Você precisará colá-lo novamente para reconectar."
+            "value" : "Elimina a tua chave de %@ do porta-chaves. Para voltares a ligar, terás de a colar novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удаляет ваш ключ %@ из связки ключей. Для повторного подключения вам придется вставить его еще раз."
+            "value" : "Удаляет твой ключ %@ из связки ключей. Чтобы подключиться снова, вставь его ещё раз."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从钥匙串中删除您的 %@ 钥匙。您需要再次粘贴它才能重新连接。"
+            "value" : "从钥匙串中删除你的 %@ 密钥。要重新连接，需要再次粘贴它。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從鑰匙圈中刪除您的 %@ 鑰匙。您需要再次貼上它才能重新連接。"
+            "value" : "從鑰匙圈中刪除你的 %@ 金鑰。要重新連接，需要再次貼上它。"
           }
         }
       }
@@ -672288,7 +672230,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從鑰匙串中刪除每個已儲存的服務商金鑰。"
+            "value" : "從鑰匙圈中刪除每個已儲存的服務商金鑰。"
           }
         }
       }
