@@ -436,6 +436,8 @@ public enum CoreCall {
         if op.hasPrefix("messages."), let answer = CoreMessages.run(op, args) { return answer }
         // The Sleep page's note while last night is not in yet, pure as well.
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
+        // Today's one Effort target from the advice and Charge (`TodaySnapshot.effortTarget`), pure.
+        if op == "today.effortTarget" { return CoreRead.json(CoreTodaySnapshot.target(args)) }
         if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
@@ -471,6 +473,13 @@ public enum CoreCall {
         }
         // Today's one state line under the rings (`TodayStateLine`, plan "lebendig").
         if op == "today.stateLine" { return await CoreTodayState.run(args, reader: reader) }
+        // Today's illness hint as an observation, with the signals that moved and "Doesn't fit" (Forge round 2026-12-17).
+        if op == "today.illnessHint" { return await CoreIllness.hint(args: args, reader: reader) }
+        if op == "today.illnessDoesntFit" {
+            let day = args["day"] as? String ?? LogicalDay.key(Date())
+            await TodayIllnessHint.recordDoesntFit(book: ConversationLedger.Book(store: store), day: day)
+            return #"{"ok":true}"#
+        }
         // The conversation ledger (plan "lebendig"): every voice on Android asks the same book as the iPhone.
         if op.hasPrefix("conversation."), let handled = await CoreConversation.run(op, args: args, store: store) {
             return handled

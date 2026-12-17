@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+import StrandAnalytics
 import StrandCore
 import WhoopStore
 @testable import NoopCore
@@ -108,5 +109,18 @@ final class CoreTodaySnapshotTests: XCTestCase {
         XCTAssertEqual(o["chargeState"] as? String, "scored")
         XCTAssertEqual(o["charge"] as? Double, 71)
         XCTAssertEqual(o["storedEffort"] as? Double, 4)
+    }
+
+    // MARK: - Forge round 2026-12-17
+
+    /// `today.effortTarget` is the core's one target: the advice first, Charge's band otherwise, none when carried.
+    func testTheEffortTargetOpReadsTheOneResolver() {
+        XCTAssertEqual(CoreTodaySnapshot.target(["adviceLow": 20.0, "adviceHigh": 40.0, "charge": 80.0]),
+                       .init(low: 20, high: 40))
+        let band = EffortTargetBand.stored(14...18)
+        XCTAssertEqual(CoreTodaySnapshot.target(["charge": 80.0]), .init(low: band.lowerBound, high: band.upperBound))
+        XCTAssertEqual(CoreTodaySnapshot.target(["adviceLow": 20.0, "adviceHigh": 40.0, "charge": 80.0, "carried": true]),
+                       .init(low: nil, high: nil))
+        XCTAssertEqual(CoreTodaySnapshot.target([:]), .init(low: nil, high: nil))
     }
 }

@@ -14,12 +14,20 @@ import org.json.JSONObject
  */
 object CoreTodayState {
     /** The line, or null on an ordinary day or without a core. */
-    fun line(context: Context, linkFactsJson: String, fetching: Boolean, chargeName: String): String? {
+    /**
+     * [nowSec] is the strap clock's tick (`StrapClock`), so the line reads the strap at the moment the warning card
+     * did; 0 reads it now. [restName] names Rest in the stamp of a carried Rest ("Rest · Last night · 16 Dec").
+     */
+    fun line(context: Context, linkFactsJson: String, fetching: Boolean, chargeName: String,
+             restName: String = "Rest", nowSec: Long = 0L): String? {
         if (!SwiftCore.available) return null
         val prefs = NoopPrefs.of(context)
         val args = runCatching { JSONObject(linkFactsJson) }.getOrDefault(JSONObject())
             .put("fetching", fetching)
             .put("chargeName", chargeName)
+            .put("restName", restName)
+        if (nowSec > 0) args.put("nowSec", nowSec.toDouble())
+        args
             .put("hrvEpoch", prefs.getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble())
             .put("recoveryEpoch", prefs.getLong(Baselines.recoveryBaselineEpochKey, 0L).toDouble())
         return SwiftCore.call("today.stateLine", args.toString())?.let(::parse)
