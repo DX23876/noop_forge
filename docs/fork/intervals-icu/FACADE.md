@@ -32,7 +32,7 @@ let sync = IntervalsICUSync.standard(
     zones: currentZoneSet,                      // HRZoneSet? the wearer's zones
     track: { row in routeTrack(for: row) },     // route + pauses kept outside the store; default none
     suppressedSleepWakeDays: deletedWakeDays)   // optional: stepsSource, calendar, clock
-// after every call below: await sync.status.save()
+// after every call below: IntervalsICUStatus.saveChanges(await sync.statusChanges)  (merged by direction)
 ```
 
 | Call | Result | Notes |
@@ -47,7 +47,9 @@ let sync = IntervalsICUSync.standard(
 | `workoutUploadState(id:)` | `.sent(at:remoteID:)`, `.notSent`, `.unavailable(Refusal)` | `unavailable` hides the button |
 | `IntervalsICUSync.forget(store:planCache:)` | | disconnect; the shell also deletes the key and calls `IntervalsICUStatus.reset()` |
 
-Workout id: `IntervalsICUWorkoutExport.stableID(for: WorkoutRow)`. `Refusal`: `notFound`, `fromIntervals`,
+Workout id: `IntervalsICUWorkoutExport.stableID(for: WorkoutRow)`; the upload ledger is matched on its
+`sessionKey` (source and start, without the sport), so a relabelled workout stays sent. One upload of a workout at a
+time per process (`IntervalsICUUploadFlight`; `isInFlight`/`waitUntilLanded` for the button's "Sending"). `Refusal`: `notFound`, `fromIntervals`,
 `noTimeWindow`, `noData`, `alreadySent`, `disabled`. After a workout is saved the shell calls
 `run(.upload, automatic: true)` (does nothing unless upload is on and automatic).
 
@@ -68,7 +70,8 @@ plus `own`, not `all`), `Strand/App/AppModel.swift:1654` (`recordLaps`, unaffect
 ## JNI ops (Android shell)
 
 Common arguments: `athleteId`, `key`, `settings`, `status`, `now` (tests), `maxHR` and `zoneBpmEdges` (six bpm edges)
-for the plan. Every answer that carries `status` is stored again. Errors: `{"error": code, "status": {...}}` with an
+for the plan. Every answer that carries `status` also carries `touched` (the directions the op recorded); Kotlin
+stores those directions of it and keeps the others. Errors: `{"error": code, "status": {...}}` with an
 `IntervalsICUError` raw value, `busy` (another send in flight), `unknownDirection`, `unknownWorkout`.
 
 | Op | Arguments | Answer |

@@ -148,15 +148,16 @@ enum IntervalsICUAutoRunner {
             guard let sync = await IntervalsICUApp.makeSync(repo: repo, zones: IntervalsICUApp.currentZones())
             else { return }
             let result = await sync.automaticRun(now: now)
-            let status = await sync.status
-            status.save()
+            let status = IntervalsICUStatus.saveChanges(await sync.statusChanges)
             if (result.counts[IntervalsICUDirection.download.rawValue] ?? 0) > 0 { await repo.refresh() }
             Self.noteLongFailures(status, now: now)
         }
     }
 
     /// Called after a workout the wearer recorded or confirmed was saved: sends it when workout upload is on and
-    /// automatic (the core does nothing otherwise).
+    /// automatic (the core does nothing otherwise). A run already in flight for the same workout (the run after an
+    /// analysis pass, a tap on the workout's button) is waited for in the core (`IntervalsICUUploadFlight`), so the
+    /// file goes once; the status is merged by direction, so neither run's save undoes the other's.
     static func afterWorkoutSaved(repo: Repository) {
         let settings = IntervalsICUSettings.load()
         guard settings.isEnabled(.upload), settings.mode(.upload) == .automatic, IntervalsICUApp.isConnected
@@ -164,8 +165,7 @@ enum IntervalsICUAutoRunner {
         Task { @MainActor in
             guard let sync = await IntervalsICUApp.makeSync(repo: repo, settings: settings) else { return }
             _ = try? await sync.run(.upload, automatic: true)
-            let kept = await sync.status
-            kept.save()
+            IntervalsICUStatus.saveChanges(await sync.statusChanges)
         }
     }
 

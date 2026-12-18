@@ -170,7 +170,7 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
                     }
                 }
                 DirectionStatusLines(s.status[CoreIntervalsICU.WELLNESS], CoreIntervalsICU.WELLNESS in s.status.inbox,
-                                     R.string.icu_last_sent)
+                                     R.string.icu_last_sent, sends = true)
             }
 
             // 3. Workouts up
@@ -186,7 +186,8 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
                     Text(stringResource(R.string.icu_upload_result, upload.lastCount, upload.lastSkipped.values.sum()),
                          style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
-                DirectionStatusLines(upload, CoreIntervalsICU.UPLOAD in s.status.inbox, R.string.icu_last_sent)
+                DirectionStatusLines(upload, CoreIntervalsICU.UPLOAD in s.status.inbox, R.string.icu_last_sent,
+                                     sends = true)
             }
 
             // 4. Activities down
@@ -320,12 +321,23 @@ private fun DirectionControls(direction: String, settings: CoreIntervalsICU.Sett
     }
 }
 
-/** When a direction last worked, its last error, and the three-day note once it keeps failing. */
+/**
+ * When a direction last worked, its last error, and the three-day note once it keeps failing. A direction that
+ * [sends] says when something last went ([lastRes] over `lastSentAt`) and, when a later run found nothing new,
+ * "Last checked", as the iPhone does.
+ */
 @Composable
-private fun DirectionStatusLines(status: CoreIntervalsICU.DirectionStatus, failingLong: Boolean, lastRes: Int) {
-    status.lastSuccessAt?.let {
+private fun DirectionStatusLines(status: CoreIntervalsICU.DirectionStatus, failingLong: Boolean, lastRes: Int,
+                                 sends: Boolean = false) {
+    val last = if (sends) status.lastSentAt else status.lastSuccessAt
+    val checked = status.lastSuccessAt?.takeIf { sends && (last == null || it > last) }
+    last?.let {
         Text(stringResource(lastRes, icuRelative(it)), style = Forge.type.footnote, color = Forge.colors.textSecondary,
              modifier = Modifier.padding(top = ForgeMetrics.space1))
+    }
+    checked?.let {
+        Text(stringResource(R.string.icu_last_checked, icuRelative(it)), style = Forge.type.footnote,
+             color = Forge.colors.textSecondary)
     }
     status.lastError?.let { MarkedNote(stringResource(R.string.icu_last_error, icuErrorText(it)), warning = true) }
     if (failingLong) MarkedNote(stringResource(R.string.icu_failing_days), warning = true)

@@ -95,6 +95,14 @@ struct IntervalsICUWorkoutSendRow: View {
             return
         }
         state = await sync.workoutUploadState(id: workoutID)
+        // An upload of this workout already on its way (the automatic one after saving it): "Sending…" until it
+        // lands, then what it left.
+        if await IntervalsICUUploadFlight.shared.isInFlight(workoutID) {
+            sending = true
+            await IntervalsICUUploadFlight.shared.waitUntilLanded(workoutID)
+            sending = false
+            state = await sync.workoutUploadState(id: workoutID)
+        }
     }
 
     private func send() async {
@@ -112,8 +120,7 @@ struct IntervalsICUWorkoutSendRow: View {
         } catch {
             problem = IntervalsICUText.error(error)
         }
-        let kept = await sync.status
-        kept.save()
+        IntervalsICUStatus.saveChanges(await sync.statusChanges)
     }
 }
 #endif
