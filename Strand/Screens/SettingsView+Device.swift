@@ -62,6 +62,9 @@ extension SettingsPageContent {
         // existing copy/export action remains available in Test Centre.
         SettingsNavRow(
             icon: (symbol: "stethoscope", id: "testCentre"),
+            // The strap's log and readouts, written down: the journal topic, so it does not take the heart's red
+            // from Continuous HRV on the same Strap page.
+            topic: .journal,
             title: "Connection diagnostics",
             subtitle: "Strap log, connection readouts and exports",
             route: .testCentre
@@ -101,7 +104,8 @@ extension SettingsPageContent {
             }
             #if os(iOS)
             SettingsList {
-                SettingsToggleRow(icon: SettingsIcon("sun.max.fill"), title: "Keep screen on while syncing",
+                // A device setting, but Devices holds blue on the Strap page; the sun keeps yellow.
+                SettingsToggleRow(icon: SettingsIcon("sun.max.fill", hue: .yellow), title: "Keep screen on while syncing",
                                   info: Text("Only while a sync runs and NOOP is open. Uses a little more battery."),
                                   isOn: $syncKeepScreenOn)
             }

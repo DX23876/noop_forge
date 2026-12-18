@@ -76,6 +76,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     SettingsList {
                     if case .unusable(let reason) = AppleWatchAvailability.watchApp(
                         AppleWatchAvailabilityReader.facts(watch: watch)) {
+                        // Grey says the watch app cannot be used here: a status, not a topic.
                         ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .gray),
                                          title: Text("NOOP on Apple Watch"),
                                          subtitle: Text(verbatim: AppleWatchAvailabilityReader.text(reason)))
@@ -83,7 +84,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                             .accessibilityElement(children: .combine)
                     } else {
                         NavigationLink(value: ForgeSettingsRoute.appleWatch) {
-                            ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
+                            ForgeHubRowLabel(icon: SettingsIcon("applewatch", topic: .device),
                                              title: Text("NOOP on Apple Watch"),
                                              subtitle: Text("Start page, zones, splits, animations"))
                         }
@@ -103,7 +104,8 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 group("Data and calculation") {
                     pageRow(.dataBackup)
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
-                        ForgeHubRowLabel(icon: SettingsIcon("square.and.arrow.down", tint: .teal),
+                        // Data sources are the water topic, which Data & Backup holds here; mint is free.
+                        ForgeHubRowLabel(icon: SettingsIcon("square.and.arrow.down", hue: .mint),
                                          title: Text("Data sources"),
                                          subtitle: Text("Imports, Apple Health and where steps come from"))
                     }
@@ -169,7 +171,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     /// line the Settings search shows, so the two never describe a page differently).
     private func pageRow(_ page: SettingsPage, title: LocalizedStringKey? = nil, value: String? = nil) -> some View {
         NavigationLink(value: MoreDestination.settingsPage(page)) {
-            ForgeHubRowLabel(icon: SettingsIcon(page.icon, tint: page.forgeTint),
+            ForgeHubRowLabel(icon: page.menuIcon,
                              title: title.map { Text($0) } ?? Text(page.title),
                              subtitle: Text(page.subtitle), value: value)
         }

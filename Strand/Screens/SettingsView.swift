@@ -1071,7 +1071,7 @@ struct SettingsPageContent: View, Equatable {
                 #if os(iOS)
                 if NoopVisualStyle.skin == .forge {
                     NavigationLink(value: MoreDestination.howItWorks) {
-                        SettingsLinkLabel(icon: SettingsIcon("map.fill", tint: .indigo), title: Text("Quick guide"))
+                        SettingsLinkLabel(icon: SettingsIcon("map.fill", topic: .journal), title: Text("Quick guide"))
                     }
                     .buttonStyle(.plain)
                 }
@@ -1083,7 +1083,8 @@ struct SettingsPageContent: View, Equatable {
                     presentedSheet = .howNoopWorks
                 } label: {
                     if NoopVisualStyle.skin == .forge {
-                        SettingsLinkLabel(icon: SettingsIcon("questionmark.circle.fill", tint: .indigo), title: Text("How NOOP works"))
+                        // A guide too, but the Quick guide holds brown on the Help page; indigo is free.
+                        SettingsLinkLabel(icon: SettingsIcon("questionmark.circle.fill", hue: .indigo), title: Text("How NOOP works"))
                     } else {
                         HStack(spacing: 10) {
                             Image(systemName: "questionmark.circle")
@@ -1118,7 +1119,7 @@ struct SettingsPageContent: View, Equatable {
                     presentedSheet = .scoringGuide
                 } label: {
                     if NoopVisualStyle.skin == .forge {
-                        SettingsLinkLabel(icon: SettingsIcon("chart.bar.fill", tint: .indigo), title: Text("How your scores work"))
+                        SettingsLinkLabel(icon: SettingsIcon("chart.bar.fill", topic: .coach), title: Text("How your scores work"))
                     } else {
                         HStack(spacing: 10) {
                             Image(systemName: "questionmark.circle")
@@ -1159,8 +1160,9 @@ struct SettingsPageContent: View, Equatable {
                     route: .appleWatchData
                 )
 
+                // A device row, but "About Apple Watch data" holds blue on the Help page; cyan is free.
                 SettingsNavRow(
-                    icon: (symbol: "list.bullet.rectangle", id: "settings.about"),
+                    icon: (symbol: "list.bullet.rectangle", id: "settings.about"), hue: .cyan,
                     title: "What each strap can do",
                     subtitle: "WHOOP 4.0 compared with 5.0 and MG.",
                     route: .noopLimitations

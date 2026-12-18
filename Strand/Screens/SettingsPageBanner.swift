@@ -76,4 +76,39 @@ extension SettingsPage {
         case .calculations: return .mint
         }
     }
+
+    /// The page's row symbol in the Settings index, in the colour of its topic. The index shows every page on
+    /// one screen and no colour may repeat there, so a page whose topic another row already holds names a free
+    /// hue, chosen per row below.
+    var menuIcon: SettingsIcon {
+        switch self {
+        case .training: return SettingsIcon(icon, topic: .training)
+        case .coach: return SettingsIcon(icon, topic: .coach)
+        // Appearance is a device topic, but the watch and Language rows hold blue in the index.
+        case .appearance: return SettingsIcon(icon, hue: .cyan)
+        // Optional cards on Today: no topic of its own; yellow is free in the index.
+        case .todayTrends: return SettingsIcon(icon, hue: .yellow)
+        case .languageUnits: return SettingsIcon(icon, topic: .device)
+        // Alerts keep red, as iOS draws them; no heart row sits in the index.
+        case .notifications: return SettingsIcon(icon, hue: .red)
+        // Siri keeps the pink of its own orb; no body row sits in the index (the profile row shows the photo).
+        case .siri: return SettingsIcon(icon, hue: .pink)
+        case .dataBackup: return SettingsIcon(icon, topic: .water)
+        // Calculations belong to the coach's topic, which the Coach row holds; indigo is free.
+        case .calculations: return SettingsIcon(icon, hue: .indigo)
+        case .help: return SettingsIcon(icon, topic: .journal)
+        // The project page is documentation too, but Help holds brown; green is free.
+        case .roadmap: return SettingsIcon(icon, hue: .green)
+        // Every hue is taken by here: the lab keeps the coach's purple; the Coach row sits three groups up.
+        case .lab: return SettingsIcon(icon, topic: .coach)
+        // About goes grey, as iOS draws General: Help holds brown in the same group.
+        case .about: return SettingsIcon(icon, topic: .neutral)
+        case .profile: return SettingsIcon(icon, topic: .body)
+        case .goals: return SettingsIcon(icon, topic: .goals)
+        case .strap: return SettingsIcon(icon, topic: .device)
+        case .batteryRecording: return SettingsIcon(icon, topic: .food)
+        // Strap actions sit under the strap, which holds blue: the double-tap is a training cue.
+        case .strapActions: return SettingsIcon(icon, topic: .training)
+        }
+    }
 }

@@ -20,9 +20,9 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
                 SettingsView(embedded: [.strap])
                 PowerSavingView(embedded: true)
                 SettingsList {
-                    link(.settingsPage(.strapActions), SettingsPage.strapActions.icon, "Strap Actions",
+                    link(.settingsPage(.strapActions), SettingsPage.strapActions.menuIcon, "Strap Actions",
                          subtitle: Text(SettingsPage.strapActions.subtitle))
-                    link(.devices, "sensor.tag.radiowaves.forward", "Devices",
+                    link(.devices, SettingsIcon("sensor.tag.radiowaves.forward", topic: .device), "Devices",
                          subtitle: Text("Strap, chest strap, ring, Apple Watch"))
                 }
                 SettingsView(embedded: [.heartRateSharing])
@@ -36,10 +36,10 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
         .settingsHeader("Strap")
     }
 
-    private func link(_ destination: MoreDestination, _ symbol: String, _ title: LocalizedStringKey,
+    private func link(_ destination: MoreDestination, _ icon: SettingsIcon, _ title: LocalizedStringKey,
                       subtitle: Text) -> some View {
         NavigationLink(value: destination) {
-            ForgeHubRowLabel(icon: SettingsIcon(symbol), title: Text(title), subtitle: subtitle)
+            ForgeHubRowLabel(icon: icon, title: Text(title), subtitle: subtitle)
         }
         .buttonStyle(.plain)
     }
@@ -60,10 +60,11 @@ struct ForgeDevicesSourcesView: View {
             VStack(alignment: .leading, spacing: 20) {
                 // Devices are one tap from Strap, their one home (navigation round 2026-12-17).
                 SettingsListGroup(title: "Bring in history") {
-                    link(.dataSources, "square.and.arrow.down.fill", .indigo, Text("Imports"))
-                    link(.appleHealth, "heart.fill", .red, Text(verbatim: "Apple Health"))
-                    link(.miBand, "figure.walk.motion", .orange, Text(verbatim: "Mi Band"))
-                    link(.fusedRecord, "square.stack.3d.up.fill", .purple, Text("Values by source"))
+                    // Apple Health holds the water topic here, so the imports take indigo.
+                    link(.dataSources, SettingsIcon("square.and.arrow.down.fill", hue: .indigo), Text("Imports"))
+                    link(.appleHealth, SettingsIcon("heart.fill", topic: .water), Text(verbatim: "Apple Health"))
+                    link(.miBand, SettingsIcon("figure.walk.motion", topic: .device), Text(verbatim: "Mi Band"))
+                    link(.fusedRecord, SettingsIcon("square.stack.3d.up.fill", topic: .coach), Text("Values by source"))
                 }
                 wearablePicker
                 stepsSourcePicker
@@ -78,10 +79,10 @@ struct ForgeDevicesSourcesView: View {
         .settingsHeader("Data sources")
     }
 
-    private func link(_ destination: MoreDestination, _ symbol: String, _ tint: Color, _ title: Text,
+    private func link(_ destination: MoreDestination, _ icon: SettingsIcon, _ title: Text,
                       info: Text? = nil) -> some View {
         NavigationLink(value: destination) {
-            SettingsLinkLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
+            SettingsLinkLabel(icon: icon, title: title, info: info)
         }
         .buttonStyle(.plain)
     }
