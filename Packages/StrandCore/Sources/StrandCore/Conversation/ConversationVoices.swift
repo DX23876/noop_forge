@@ -34,12 +34,13 @@ public enum ConversationVoices {
     public static let eveningLetterKind = "evening-letter"
     public static let morningAdviceKind = "morningAdvice"
 
-    /// Everything on the page: the two voices inside the app, then every notification the app posts by itself
+    /// Everything on the page: the three voices inside the app (the gym coach since wave 2), then every notification the app posts by itself
     /// (`NotificationVoice`, decision 3: the dial governs all of them), the urgent ones last, which the ledger always
     /// lets through (`ConversationLedger.admit` rule 2) and so have no switch. What is no voice at all (an alarm the
     /// wearer set, `NotificationExemption`) is not on the page.
     public static let catalogue: [Voice] = {
-        let inside = [Voice(kind: MomentumKind.morningTalk.rawValue), Voice(kind: MomentumKind.workoutMoment.rawValue)]
+        let inside = [Voice(kind: MomentumKind.morningTalk.rawValue), Voice(kind: MomentumKind.workoutMoment.rawValue),
+                      Voice(kind: GymCoach.voiceKind)]
         let pushes = NotificationVoice.allCases.filter(\.switchable).map { Voice(kind: $0.rawValue) }
         let urgent = NotificationVoice.allCases.filter { !$0.switchable }.map { voice in
             // The battery spoke under the message kinds before it had a voice of its own.

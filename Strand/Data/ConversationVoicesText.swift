@@ -10,6 +10,7 @@ enum ConversationVoicesText {
         switch kind {
         case "morningTalk": return String(localized: "Morning talk")
         case "workoutMoment": return String(localized: "After a workout")
+        case GymCoach.voiceKind: return String(localized: "In the gym")
         case ConversationVoices.morningLetterKind: return String(localized: "Morning letter")
         case ConversationVoices.eveningLetterKind: return String(localized: "Evening letter")
         case ConversationVoices.morningAdviceKind: return String(localized: "Morning advice")
@@ -50,6 +51,8 @@ enum ConversationVoicesText {
         switch kind {
         case "morningTalk": return String(localized: "Asks how you slept and says what the night was")
         case "workoutMoment": return String(localized: "Asks after a workout how hard it was, 1 to 10")
+        case GymCoach.voiceKind:
+            return String(localized: "Rules of thumb during a strength session: the next weight, ready for the next set, a lighter day")
         case ConversationVoices.morningLetterKind:
             return String(localized: "Your coach writes a few lines once the night is in")
         case ConversationVoices.eveningLetterKind:
