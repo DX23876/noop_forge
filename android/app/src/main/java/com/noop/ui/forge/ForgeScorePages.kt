@@ -254,6 +254,8 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         ScoreHero(effortStored, colors.effort, OrganicMetric.Effort,
                   target?.let { stringResource(R.string.forge_sp_target, whole(it.start), whole(it.endInclusive)) },
                   stringResource(R.string.forge_effort), sentence, format)
+        // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
+        ForgeEffortLabNote()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
                  style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))

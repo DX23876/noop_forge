@@ -34,4 +34,18 @@ final class ScoreFreshnessTests: XCTestCase {
         XCTAssertEqual(snap.freshnessText(now: now), ScoreFreshness.text(scoreDay: "2026-12-15", asOf: snap.asOf, now: now))
         XCTAssertFalse(snap.isFreshToday(now: now))
     }
+    /// The age beside a widget's score: nothing while it is today's and fresh, the day otherwise, and without a day only
+    /// a stale snapshot names its build age. Android's widgets read the same kind through `widgets.scoreAge`.
+    func testAgeBesideAScore() {
+        let now = noon("2026-12-17")
+        XCTAssertNil(ScoreFreshness.ageText(of: "2026-12-17", asOf: now, now: now))
+        XCTAssertNil(ScoreFreshness.ageText(of: nil, asOf: now, now: now))
+        XCTAssertEqual(ScoreFreshness.ageKind(of: "2026-12-16", asOf: now, now: now), .yesterday)
+        let old = now.addingTimeInterval(-40 * 3600)
+        XCTAssertEqual(ScoreFreshness.ageKind(of: nil, asOf: old, now: now), .builtDaysAgo(1))
+        // A stale snapshot names even today's day rather than staying silent.
+        XCTAssertEqual(ScoreFreshness.ageKind(of: "2026-12-17", asOf: old, now: now), .today)
+        XCTAssertEqual(ScoreFreshness.ageText(of: "2026-12-16", asOf: now, now: now),
+                       ScoreFreshness.text(scoreDay: "2026-12-16", asOf: now, now: now))
+    }
 }

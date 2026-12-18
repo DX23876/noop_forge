@@ -74,7 +74,13 @@ object CoreGoals {
                       val periodLimit: Int, val motivation: Motivation? = null, val motivationEnabled: Boolean = true,
                       val past: List<Past> = emptyList(),
                       /** Today's one quiet goals line, worded by the core (`GoalTodayLine`); null without a goal. */
-                      val todayLine: String? = null)
+                      val todayLine: String? = null,
+                      /** "Still open from the last days" (`GoalMissedQuestions`), worded by the core. */
+                      val missed: List<Missed> = emptyList())
+
+    /** One next-day question (iOS `MissedGoalsBlock`): the goal, its day, "Done yesterday?" and the journal note. */
+    data class Missed(val id: String, val actionId: String, val title: String, val kind: String, val day: String,
+                      val question: String, val journalNote: String?)
 
     /** A goal that was reached, set aside or archived (`CoachGoalJourneyView.pastGoals`). */
     data class Past(val id: String, val title: String, val status: String, val closedOn: String?, val reason: String?)
@@ -192,6 +198,10 @@ object CoreGoals {
 
     fun toggleAction(actionId: String, day: String): Change =
         change("goals.toggleAction", JSONObject().put("actionId", actionId).put("day", day))
+
+    /** Yes or No to one next-day question (`goals.answerMissed`, iOS `GoalMissedQuestions.answer`). */
+    fun answerMissed(actionId: String, day: String, yes: Boolean): Change =
+        change("goals.answerMissed", JSONObject().put("actionId", actionId).put("day", day).put("yes", yes))
 
     private fun change(op: String, args: JSONObject): Change {
         if (!SwiftCore.available) return Change(false, "unavailable")
@@ -352,6 +362,10 @@ object CoreGoals {
             past = o.optJSONArray("past").objects().map { Past(it.getString("id"), it.getString("title"), it.getString("status"),
                                                                it.str("closedOn"), it.str("reason")) },
             todayLine = o.str("todayLine"),
+            missed = o.optJSONArray("missed").objects().map {
+                Missed(it.getString("id"), it.getString("actionId"), it.getString("title"), it.optString("kind"),
+                       it.getString("day"), it.optString("question"), it.str("journalNote"))
+            },
         )
     }
 

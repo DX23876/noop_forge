@@ -443,6 +443,8 @@ public enum CoreCall {
         // Today's one Effort target from the advice and Charge (`TodaySnapshot.effortTarget`), pure.
         if op == "today.effortTarget" { return CoreRead.json(CoreTodaySnapshot.target(args)) }
         if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
+        // How old a widget's scores are, by the watch's and the iPhone widgets' rule (`ScoreFreshness`), pure.
+        if op == "widgets.scoreAge" { return CoreWidgetAge.run(args) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }

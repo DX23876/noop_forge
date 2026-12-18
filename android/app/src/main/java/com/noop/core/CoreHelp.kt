@@ -50,6 +50,22 @@ object CoreHelp {
         return line to o.optString("dismissible").isNotEmpty()
     }
 
+    /**
+     * The strap's first history download on Today ("Loading strap history: 40 %"), as iOS's `ForgeFirstSyncLine`: the
+     * same resolver as the first-week line, asked while the download runs. Null outside the first week, so a later sync
+     * says nothing here and the look back is never shown twice.
+     */
+    fun firstSyncLine(oldest: Long?, newest: Long?, frontier: Long?): String? {
+        if (!SwiftCore.available) return null
+        val args = JSONObject().put("loading", true)
+        oldest?.let { args.put("oldest", it) }
+        newest?.let { args.put("newest", it) }
+        frontier?.let { args.put("frontier", it) }
+        val o = SwiftCore.call("today.firstWeek", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        if (o.optString("loading").isEmpty()) return null
+        return o.optString("line").takeIf { it.isNotEmpty() }
+    }
+
     fun dismissFirstWeek() { if (SwiftCore.available) SwiftCore.call("today.firstWeekDismiss", "{}") }
 
     /** Setup finished: the first week starts today, so an import of older nights later does not end it. */

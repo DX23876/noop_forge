@@ -21,6 +21,17 @@ extension CoreCall {
                 maxHR: (args["maxHR"] as? NSNumber)?.doubleValue,
                 dismissed: args["dismissedWorkouts"] as? [String] ?? [],
                 forDelivery: args["forDelivery"] as? Bool ?? false))
+        case "training.latestToRate":
+            // The session a "Rate workout" shortcut rates (`SessionRatingReminders.latestToRate`, as iOS's
+            // `RateWorkoutIntent`): the one that ended last within a day and a half, or null.
+            let now = int("now", Int(Date().timeIntervalSince1970))
+            let fusion = await TrainingSessionResolver.read(
+                reader: reader, from: now - SessionRatingReminders.shortcutWindowSeconds - 86_400, to: now,
+                dismissedDetectedSpans: args["dismissedWorkouts"] as? [String] ?? [])
+            guard let session = SessionRatingReminders.latestToRate(fusion.sessions, now: now) else { return "null" }
+            struct ToRate: Encodable { let sessionId: String; let sport: String; let startTs: Int; let endTs: Int }
+            return CoreRead.json(ToRate(sessionId: session.id, sport: session.row.sport,
+                                        startTs: session.row.startTs, endTs: session.row.endTs))
         case "training.exerciseMedia":
             let exercise = (try? await store.trainingExercises())?.first { $0.id == string("id") }
             guard let mediaId = exercise?.mediaId,

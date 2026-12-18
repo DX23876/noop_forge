@@ -67,6 +67,11 @@ fun ForgeRoot(viewModel: AppViewModel) {
             androidx.compose.runtime.LaunchedEffect(openWeight, tab) {
                 if (openWeight && tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
+            // A widget ring's tap (`ScoreNavigation`): Today's hero opens that score, so the shell moves there first.
+            val openScore by com.noop.widget.ScoreNavigation.open.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(openScore, tab) {
+                if (openScore != null && tab != ForgeTab.Today) selectTab(ForgeTab.Today)
+            }
             // The Wind-down shortcut can be opened over Sleep itself or over another tab.
             val windDown = SleepArrival.windDown
             androidx.compose.runtime.LaunchedEffect(windDown) {

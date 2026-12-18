@@ -230,13 +230,9 @@ public struct WidgetSnapshot: Codable, Equatable {
     /// The age of the rings together: the oldest of Charge and Rest that is not today's, nil when both are.
     public func scoresAge(now: Date = Date()) -> String? { chargeAge(now: now) ?? restAge(now: now) }
 
+    /// One rule with Android's widgets (`widgets.scoreAge` reads the same `ScoreFreshness.ageKind`).
     private func age(of day: String?, now: Date) -> String? {
-        guard let day else {
-            // An older snapshot without its day makes no claim unless it is stale; then its build age is all there is.
-            return scoresStale(now: now) ? ScoreFreshness.text(scoreDay: nil, asOf: updated, now: now) : nil
-        }
-        if ScoreFreshness.isFreshToday(scoreDay: day, asOf: updated, now: now) && !scoresStale(now: now) { return nil }
-        return ScoreFreshness.text(scoreDay: day, asOf: updated, now: now)
+        ScoreFreshness.ageText(of: day, asOf: updated, now: now)
     }
 
     /// Persist this snapshot into the shared suite, folding the live bpm into the trace on the way.

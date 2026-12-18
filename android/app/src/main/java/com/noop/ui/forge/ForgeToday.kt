@@ -502,6 +502,16 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // still empty. Read again after each analysis pass.
             if (shown == today) {
                 val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+                // The strap's first history download and how far it is (iOS `ForgeFirstSyncLine`, package E).
+                val syncLive by viewModel.live.collectAsState()
+                val firstSync by produceState<String?>(null, syncLive.backfilling, syncLive.historyOldestUnix,
+                                                       syncLive.historyNewestUnix, syncLive.historyFrontierUnix) {
+                    value = if (!syncLive.backfilling) null else withContext(Dispatchers.IO) {
+                        com.noop.core.CoreHelp.firstSyncLine(syncLive.historyOldestUnix, syncLive.historyNewestUnix,
+                                                             syncLive.historyFrontierUnix)
+                    }
+                }
+                firstSync?.let { ForgeFirstSyncLine(it) }
                 var firstWeekGone by remember { mutableStateOf(false) }
                 val firstWeek by produceState<Pair<String, Boolean>?>(null, revision) {
                     value = withContext(Dispatchers.IO) { com.noop.core.CoreHelp.firstWeek() }
@@ -810,6 +820,13 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
     val effortBand = day?.effort?.let { e -> effortTarget?.let { t -> stringResource(effortTargetWord(e, t)) } }
     // Each ring opens its trend, as iOS's `HeroScoreCell` pushes its `detailRoute`.
     var open by remember { mutableStateOf<CoreRead.Metric?>(null) }
+    // A widget ring's tap opens the same page, once (`ScoreNavigation`, iOS `WidgetScoreLink`).
+    val widgetScore by com.noop.widget.ScoreNavigation.open.collectAsState()
+    LaunchedEffect(widgetScore) {
+        val key = widgetScore ?: return@LaunchedEffect
+        com.noop.widget.ScoreNavigation.open.value = null
+        CoreRead.Metric.entries.firstOrNull { it.key == key }?.let { open = it }
+    }
     ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
         Box(Modifier.fillMaxWidth()) {
             BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
@@ -1127,7 +1144,7 @@ internal fun TodayGoals(forge: Boolean = false) {
             withContext(Dispatchers.IO) { CoreGoals.toggleAction(action.actionId, action.day) }
             revision++
         }
-    }, onOpenGoal = { openGoal = it }, forge = forge)
+    }, onOpenGoal = { openGoal = it }, forge = forge, onMissedAnswered = { revision++ })
     openGoal?.let { start ->
         ForgeOverlayPage(onDismiss = { openGoal = null; revision++ }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeGoalsPage(onBack = { openGoal = null; revision++ }, initialPage = start) }

@@ -986,6 +986,8 @@ private fun ExerciseVO2maxRow(x: CoreTrainingLoad.ExerciseVO2max) {
             else -> stringResource(R.string.forge_tl_xvo2_some_climbs, graded, x.weekSessions ?: 0)
         }
         Text(grade, style = Forge.type.caption, color = Forge.colors.textTertiary)
+        // The way back to the Lab switch that shows this figure (decision 13, iOS `ForgeVO2LabNote`).
+        ForgeVO2LabNote()
         Text(stringResource(R.string.forge_tl_xvo2_rough), style = Forge.type.caption, color = Forge.colors.textTertiary)
         val mae = x.meanAbsoluteError
         val validation = if (x.pairs < x.pairsNeeded || mae == null) {

@@ -278,6 +278,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 Text(stringResource(R.string.forge_hv_add), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
                             }
                         }
+                        // The way back to the Lab switch behind a WHOOP 4.0's blood oxygen (iOS `ForgeSpo2LabNote`).
+                        if (!editingTiles) ForgeSpo2LabNote(viewModel)
                         if (!editingTiles) {
                             Box(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
                                 .clickable(role = Role.Button, onClickLabel = editLabel) { editingTiles = true },

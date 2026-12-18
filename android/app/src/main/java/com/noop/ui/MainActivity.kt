@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
+        com.noop.widget.ScoreNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
@@ -93,6 +94,8 @@ class MainActivity : ComponentActivity() {
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
+        // The launcher's "Log water" and "Rate workout" (iOS's two App Intents), kept current with the app.
+        lifecycleScope.launch(Dispatchers.IO) { com.noop.ui.QuickShortcuts.publish(applicationContext) }
         // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
         // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
         lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
@@ -129,6 +132,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
+        com.noop.widget.ScoreNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
