@@ -200,7 +200,7 @@ private fun DeviceRow(viewModel: AppViewModel, onClick: () -> Unit) {
         StrapRow.Battery -> stringResource(R.string.forge_qa_connected_battery, live.batteryPct!!.roundToInt())
         else -> stringResource(R.string.forge_strap_connected)
     }
-    LargeRow(Icons.Rounded.SettingsInputAntenna, ForgeTokens.Color.systemGreen.resolve(),
+    LargeRow(Icons.Rounded.SettingsInputAntenna, MenuTopic.device.color(),
              name ?: stringResource(R.string.nav_devices), status,
              detail = {
                  Row(verticalAlignment = Alignment.CenterVertically) {
