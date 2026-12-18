@@ -202,8 +202,8 @@ enum ForgeAllIn {
 
     /// Health's groups (decisions 8 and 10): heart, body, mind, the long view and what to discover. Lab features
     /// appear only while their switch is on and the strap can feed them.
-    static func health(cycle: Bool, ageless: Bool, dailyRhythm: Bool) -> [ForgeAllInGroup] {
-        let heart = [
+    static func health(cycle: Bool, ageless: Bool, dailyRhythm: Bool, beatToBeat: Bool = true) -> [ForgeAllInGroup] {
+        var heart = [
             ForgeAllInEntry(title: String(localized: "Your vitals"), subtitle: String(localized: "Each vital against your usual"),
                             symbol: "heart", target: .forge(.vitalBands)),
             ForgeAllInEntry(title: String(localized: "Live readings"), subtitle: String(localized: "Heart rate as it happens"),
@@ -212,9 +212,12 @@ enum ForgeAllIn {
                             symbol: "chart.xyaxis.line", target: .tab(.fullDayChart)),
             ForgeAllInEntry(title: String(localized: "ECG"), subtitle: String(localized: "Saved readings"),
                             symbol: "heart.text.square", target: .more(.ecg)),
-            ForgeAllInEntry(title: String(localized: "Heart rhythm"), subtitle: String(localized: "Beat to beat, experimental"),
-                            symbol: "waveform.path", target: .more(.rhythm)),
         ]
+        // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
+        if beatToBeat {
+            heart.append(ForgeAllInEntry(title: String(localized: "Heart rhythm"), subtitle: String(localized: "Beat to beat, experimental"),
+                                         symbol: "waveform.path", target: .more(.rhythm)))
+        }
         var body = [
             ForgeAllInEntry(title: String(localized: "Weight"), subtitle: String(localized: "Weigh-ins and trend"),
                             symbol: "scalemass", target: .tab(.weight)),
@@ -279,7 +282,7 @@ struct ForgeHealthAllIn: View {
         ForgeAllInFooter(tab: .health, groups: ForgeAllIn.health(
             cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies),
             ageless: HealthspanFeature.isEnabled,
-            dailyRhythm: dailyRhythm))
+            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch))
             .task(id: "\(repo.refreshSeq)|\(rhythmAgeEnabled)") {
                 dailyRhythm = RhythmAgeFeature.isShown(repo: repo, enabled: rhythmAgeEnabled)
             }

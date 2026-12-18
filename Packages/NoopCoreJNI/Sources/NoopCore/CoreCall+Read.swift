@@ -115,6 +115,13 @@ extension CoreCall {
                                                  actualWhoopSource: string("whoopSource"), from: string("from"), to: string("to"),
                                                  suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []))
             return CoreRead.json(CoreRead.ResolvedSeries(r))
+        case "read.readingsSources":
+            // The source each reading of a resolved series is shown under in a readings table
+            // (`ScoreProvenance.readingsSources`): a computed day names the watch its inputs came from. Takes the
+            // points the caller already resolved as `[[day, source]]`; answers `{day: source}`.
+            let points = (args["points"] as? [[String]] ?? []).compactMap { $0.count >= 2 ? (day: $0[0], source: $0[1]) : nil }
+            return CoreRead.json(await ScoreProvenance.readingsSources(points: points, metricKey: string("key"),
+                                                                       store: reader.store))
         case "read.tileHistory":
             // One Today tile's history, by the route that measure needs (`StoreReader.tileHistory`): the one
             // step resolver for steps, one skin-temperature scale, the gallery's source for the rest. Android
