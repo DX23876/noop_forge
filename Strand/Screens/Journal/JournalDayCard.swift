@@ -543,12 +543,12 @@ struct JournalOverline: View {
         HStack(spacing: 8) {
             if let symbol {
                 Image(systemName: symbol)
-                    .font(StrandFont.subhead.weight(.semibold))
+                    .font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
             }
             Text(verbatim: text)
-                .font(StrandFont.headline)
-                .foregroundStyle(StrandPalette.textPrimary)
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

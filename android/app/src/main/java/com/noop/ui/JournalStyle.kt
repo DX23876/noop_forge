@@ -89,8 +89,8 @@ internal fun JournalCard(modifier: Modifier = Modifier, wash: Color? = null, con
 internal fun JournalOverline(text: String, symbol: ImageVector? = null, modifier: Modifier = Modifier) {
     Row(modifier.semantics(mergeDescendants = true) { heading() }, horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        if (symbol != null) Icon(symbol, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(16.dp))
-        Text(text, style = NoopType.headline, color = Palette.textPrimary)
+        if (symbol != null) Icon(symbol, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(14.dp))
+        Text(text, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.textSecondary)
     }
 }
 
