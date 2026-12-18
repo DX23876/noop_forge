@@ -127,7 +127,8 @@
   "v123-core-settings",
   "v124-food-recipe-hidden",
   "v125-conversation",
-  "v126-fasting-window"
+  "v126-fasting-window",
+  "v127-intervals-icu-link"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -7543,6 +7544,62 @@
      "unique": false,
      "columns": [
       "startTs"
+     ]
+    }
+   ]
+  },
+  "intervals_icu_link": {
+   "platform": "ios_only",
+   "reason": "Fork intervals.icu ledger (GRDB v127): what was sent to or taken from the wearer's own intervals.icu account. Android reads it through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "local_key",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "remote_id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "payload_hash",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "kind",
+    "local_key"
+   ],
+   "indices": [
+    {
+     "name": "idx_intervals_icu_link_kind_day",
+     "unique": false,
+     "columns": [
+      "kind",
+      "day"
      ]
     }
    ]
