@@ -695,7 +695,8 @@ struct ForgeTodayTile: View {
                         delta: value == nil ? nil : delta,
                         deltaColor: deltaColor ?? StrandPalette.textTertiary,
                         sparkline: numbersOnly ? nil : trend,
-                        sparkColor: tint,
+                        // One colour for every line on the page (owner, 2026-12-18); the symbol keeps the measure's.
+                        sparkColor: ForgeColor.tabTint(.today),
                         sparklineHeight: numbersOnly ? nil : (dense ? 18 : 24),
                         dense: dense,
                         surfaceOpacity: surfaceOpacity ?? opacityPercent.map { Double($0) / 100 } ?? 0.92,

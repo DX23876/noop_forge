@@ -312,7 +312,7 @@ struct ForgeTodayView: View {
                                 if ForgeProto.variant == "d" { ProtoCardValues() }
                                 if ForgeProto.variant == "f" { ProtoCardValuesMixed() }
                             }
-                            .padding(.vertical, 20)
+                            .padding(.vertical, 14)
                             .padding(.horizontal, 8)
                             .modifier(ForgeHeroChamber())
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .named("forge-today")).minY < 8 } action: { under in
@@ -474,10 +474,14 @@ struct ForgeTodayView: View {
                                    ownCharge: snapshot.ringsReady ? snapshot.ownCharge : nil)
     }
 
+    /// How much of the shared ring layout's size Today draws (owner, 2026-12-18).
+    static let ringScale: CGFloat = 0.88
+
     /// The three equal rings with their names; the card around them and the sentence are the caller's.
     private var hero: some View {
-        let diameter = LiquidHeroRingLayout.diameter(rowWidth: rowWidth)
-        let hit = LiquidHeroRingLayout.hitDiameter(rowWidth: rowWidth)
+        // A little smaller than the shared layout (owner, 2026-12-18): the rings lead, but leave the page room.
+        let diameter = LiquidHeroRingLayout.diameter(rowWidth: rowWidth) * Self.ringScale
+        let hit = LiquidHeroRingLayout.hitDiameter(rowWidth: rowWidth) * Self.ringScale
         // Worked out here, once per change of the page: the clock's closure runs 60 times a second.
         // Charge takes the colour of its band, as Liquid Today and the widgets draw it: the colour says how
         // recovered, not only which score.
@@ -1556,7 +1560,7 @@ struct ForgeTodayView: View {
                 }
                 .buttonStyle(.plain)
             } else {
-                Text(TrainingGuidanceText.reason(advice))
+                Text(TrainingGuidanceText.reason(advice)).lineLimit(2)
             }
         }
         .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
@@ -1585,7 +1589,7 @@ struct ForgeTodayView: View {
 
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             if bullets.isEmpty {
-                Text(markdown(firstSentences(text, 1))).lineLimit(3)
+                Text(markdown(firstSentences(text, 1))).lineLimit(2)
             } else {
                 ForEach(Array(bullets.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
@@ -1652,10 +1656,16 @@ struct ForgeTodayView: View {
         // What to do leads, set apart; the reasons run on as one paragraph; the Effort range closes the card on a
         // line of its own, so it reads as the number to take away.
         VStack(alignment: .leading, spacing: 10) {
-            Text(m.headline).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(m.headline).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
             let paragraph = [m.detail, m.actionLine].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
             if !paragraph.isEmpty {
+                // Two lines on Today (owner, 2026-12-18); the whole message stands on the Momentum page.
                 Text(paragraph).font(.subheadline).foregroundStyle(ForgeColor.secondary).lineSpacing(3)
+                    .lineLimit(2).truncationMode(.tail)
+                NavigationLink(value: MoreDestination.momentum) {
+                    Text("Read more").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.accent)
+                }
+                .buttonStyle(.plain)
             }
             if let range {
                 let t = ForgeToday.targetText(range, scale: effortScale)

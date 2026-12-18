@@ -341,8 +341,9 @@ private struct ForgeTodayMotif: View {
     var body: some View {
         scene
             // Calmer than the painting itself (calm-chrome round, owner 2026-12-14): the rings are the colour on
-            // this page, the morning behind them is atmosphere.
+            // this page, the morning behind them is atmosphere. A little darker since 2026-12-18, so only the rings glow.
             .saturation(Self.saturation)
+            .brightness(colorScheme == .dark ? -0.1 : -0.03)
     }
 
     @ViewBuilder private var scene: some View {
@@ -366,7 +367,7 @@ private struct ForgeTodayMotif: View {
     /// Down to just under the rings card, where the scene has faded out.
     private static let heroHeight: CGFloat = 384
     /// How much of the painting's colour the page keeps.
-    private static let saturation: Double = 0.7
+    private static let saturation: Double = 0.6
 }
 
 // MARK: - Glass cards
@@ -496,12 +497,13 @@ struct ForgeHeaderIcon: View {
     var glowing = false
 
     var body: some View {
+        // Smaller and all the same glass (owner, 2026-12-18): the filled blue plus was the loudest thing in the
+        // header. The prominent one keeps its place by its glyph's colour.
         Image(systemName: symbol)
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(prominent ? ForgeColor.onAccent : ForgeColor.text)
-            .frame(width: 36, height: 36)
-            .background { if prominent { Circle().fill(ForgeColor.accent) } }
-            .modifier(ForgeHeaderGlass(enabled: !prominent))
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(prominent ? ForgeColor.accent : ForgeColor.text)
+            .frame(width: 32, height: 32)
+            .modifier(ForgeHeaderGlass(enabled: true))
             .overlay(alignment: .topTrailing) {
                 if glowing {
                     Circle().fill(Self.glow)

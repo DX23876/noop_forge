@@ -64,7 +64,7 @@ struct ForgeAgeLessBuilding: View {
         let need = HealthspanWindow.minimumNights
         let nights = min(gap?.nights ?? 0, need)
         VStack(alignment: .leading, spacing: 12) {
-            Text("Reading your first nights").font(ForgeFont.rounded(26, .bold)).foregroundStyle(ForgeColor.text)
+            Text("Reading your first nights").font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(nights) of \(need) nights").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)

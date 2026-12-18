@@ -129,10 +129,10 @@ public struct TodayMetricTile<Accessory: View>: View {
     @ViewBuilder private let accessory: () -> Accessory
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .title2) private var regularValueSize: CGFloat = 26
-    @ScaledMetric(relativeTo: .title3) private var denseValueSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .largeTitle) private var largeValueSize: CGFloat = 40
-    @ScaledMetric(relativeTo: .title) private var largeDenseValueSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .title2) private var regularValueSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .title3) private var denseValueSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .largeTitle) private var largeValueSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .title) private var largeDenseValueSize: CGFloat = 28
 
     public init(label: Text,
                 systemImage: String,
@@ -185,6 +185,17 @@ public struct TodayMetricTile<Accessory: View>: View {
             .minimumScaleFactor(0.7)
     }
 
+    /// The move against the usual. The new design writes it as quiet grey text (owner, 2026-12-18): a coloured
+    /// chip on every tile made six spots of colour on one page.
+    @ViewBuilder private func deltaView(_ text: String) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            Text(verbatim: text).font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(1)
+        } else {
+            TrendChip(text: text, color: deltaColor)
+        }
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: dense ? 5 : 6) {
             HStack(alignment: .center, spacing: dense ? 6 : 8) {
@@ -228,7 +239,7 @@ public struct TodayMetricTile<Accessory: View>: View {
                     Text(value)
                         // The new design writes figures at medium weight: large, not loud.
                         .font(StrandFont.number(largeFigure ? (dense ? largeDenseValueSize : largeValueSize) : (dense ? denseValueSize : regularValueSize),
-                                                weight: NoopVisualStyle.skin == .forge ? .medium : .semibold))
+                                                weight: NoopVisualStyle.skin == .forge ? .regular : .semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.58)
@@ -239,14 +250,14 @@ public struct TodayMetricTile<Accessory: View>: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                    if let delta, !dense { TrendChip(text: delta, color: deltaColor) }
+                    if let delta, !dense { deltaView(delta) }
                 }
 
                 // Three columns leave no room beside the number, where the chip was cut to "↘ -…". There it
                 // leads the caption line instead and keeps its full width; the caption gives way.
                 if dense, let delta {
                     HStack(spacing: 5) {
-                        TrendChip(text: delta, color: deltaColor).fixedSize()
+                        deltaView(delta).fixedSize()
                         if let caption { captionText(caption) }
                         Spacer(minLength: 0)
                     }
@@ -282,7 +293,7 @@ public struct TodayMetricTile<Accessory: View>: View {
                     Sparkline(
                         values: sparkline,
                         gradient: Gradient(colors: [sparkColor.opacity(0.42), sparkColor]),
-                        lineWidth: NoopVisualStyle.skin == .forge ? 2.5 : 2
+                        lineWidth: NoopVisualStyle.skin == .forge ? 1.5 : 2
                     )
                     .frame(height: sparklineHeight)
                     .accessibilityHidden(true)

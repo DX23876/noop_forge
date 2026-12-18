@@ -23,13 +23,13 @@ struct ForgeHealthEverydayTiles: View {
             HStack(spacing: 12) {
                 NavigationLink(value: TabRoute.weight) {
                     ForgeMetricTile(label: String(localized: "Weight"), value: weightText, unit: massUnit,
-                                    trend: weight.suffix(30).map(\.value), tint: .indigo,
+                                    trend: weight.suffix(30).map(\.value), tint: ForgeColor.tabTint(.health),
                                     note: weight.last.map { Self.dayNote($0.day) }, loading: !read)
                 }
                 .buttonStyle(LiquidPressStyle())
                 NavigationLink(value: TabRoute.stress) {
                     ForgeMetricTile(label: String(localized: "Stress"), value: stress.last.map { Self.oneDecimal($0.value) },
-                                    unit: "/3", trend: stress.suffix(30).map(\.value), tint: .orange,
+                                    unit: "/3", trend: stress.suffix(30).map(\.value), tint: ForgeColor.tabTint(.health),
                                     note: stress.last.map { Self.dayNote($0.day) }, loading: !read)
                 }
                 .buttonStyle(LiquidPressStyle())
@@ -37,7 +37,7 @@ struct ForgeHealthEverydayTiles: View {
             HStack(spacing: 12) {
                 NavigationLink(value: TabRoute.metricSourced(key: "mood", source: "noop-mood")) {
                     ForgeMetricTile(label: String(localized: "Mood"), value: mood.last.map { Self.oneDecimal($0.value) },
-                                    unit: "/5", trend: mood.suffix(30).map(\.value), tint: .yellow,
+                                    unit: "/5", trend: mood.suffix(30).map(\.value), tint: ForgeColor.tabTint(.health),
                                     note: mood.last.map { Self.dayNote($0.day) } ?? (read ? String(localized: "Log it with +") : nil),
                                     loading: !read)
                 }

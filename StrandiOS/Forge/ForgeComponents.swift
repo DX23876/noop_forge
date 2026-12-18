@@ -193,7 +193,7 @@ struct ForgeMetricTile: View {
                     .accessibilityLabel(Text("loading"))
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(value ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                    Text(value ?? "–").font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     if value != nil {
                         Text(unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
@@ -220,7 +220,7 @@ struct ForgeMetricTile: View {
             } else if value != nil, let trend, trend.count > 1 {
                 // No curve under a missing value: "No data" over a drawn line says two things at once.
                 Sparkline(values: trend, gradient: Gradient(colors: [tint.opacity(0.55), tint]),
-                          lineWidth: 1.8, showsArea: true)
+                          lineWidth: 1.5, showsArea: true)
                     .frame(height: 30)
                     .accessibilityHidden(true)
             } else {

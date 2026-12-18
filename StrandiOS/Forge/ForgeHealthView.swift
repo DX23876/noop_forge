@@ -66,7 +66,8 @@ struct ForgeHealthView: View {
         return NavigationLink(value: TabRoute.metric(r.key == "spo2raw" ? "spo2" : r.key)) {
             // Three to a row leave no room for the state words; the hero above still names what is out.
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
-                            trend: r.sparkline, tint: r.metricColor,
+                            // One colour for the page's lines (owner, 2026-12-18), not one per vital.
+                            trend: r.sparkline, tint: ForgeColor.tabTint(.health),
                             badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
                             loading: !vitalsCurrent)
         }
@@ -136,9 +137,6 @@ struct ForgeHealthView: View {
             // carry their own state, and the night itself lives on Sleep.
             VStack(alignment: .leading, spacing: 14) {
                 vitalsHead.forgeArrangeHold(layoutStore)
-                if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
-                    offRangeCard(off).forgeArrangeHold(layoutStore)
-                }
                 ForgeLiveReadingsRow()
                 vitalTiles(readings, all: all)
                 ForgeSpo2LabNote()
@@ -240,31 +238,6 @@ struct ForgeHealthView: View {
     private static func weekday(_ key: String) -> String {
         guard let date = dayKeyParser.date(from: key) else { return "" }
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
-    }
-
-    /// The first vital outside the range, using the same comparison as the Heart page.
-    private func offRangeCard(_ r: BodyVitalReading) -> some View {
-        let snapshot = vitals.snapshot
-        let recency = snapshot?.recency(r.key)
-        let date = snapshot.flatMap {
-            ForgeVitalsReadout.recencyLine($0.recency(r.key), todayKey: $0.todayKey)
-        }
-        return VStack(alignment: .leading, spacing: 10) {
-            ForgeVitalBandRow(reading: r, band: snapshot?.bands[r.key],
-                              recencyLine: date ?? (recency == .lastNight ? String(localized: "Last night") : nil),
-                              isAlert: true)
-            if coachFeatureEnabled {
-                FlowRows(spacing: 8) {
-                    ForgeChip(title: String(localized: "What's causing it?")) {
-                        onAsk(String(localized: "My \(r.label) was outside my usual range last night. What could be causing it?"))
-                    }
-                    ForgeChip(title: String(localized: "Should I rest?")) {
-                        onAsk(String(localized: "My \(r.label) was outside my usual range last night. Should I rest or train lighter today?"))
-                    }
-                }
-            }
-        }
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
     /// The strap's blood-oxygen figure is an estimate, not a calibrated reading, and the tile says so.
