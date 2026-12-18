@@ -71,6 +71,39 @@ internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail:
     }
 }
 
+/**
+ * iOS `AboutRowLabel`: a plain symbol in the secondary colour (no tile, calm chrome 2026-12-14), the title over an
+ * optional detail line (in [detailColor] when given), then a chevron, the arrow of a link that leaves the app when
+ * [external], a spinner while [busy], or nothing when [trailing] is false.
+ */
+@Composable
+internal fun GlyphLinkRow(icon: ImageVector, title: String, detail: String?, external: Boolean = false,
+                          busy: Boolean = false, trailing: Boolean = true, detailColor: Color? = null,
+                          onClick: () -> Unit) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+            .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
+            .padding(vertical = ForgeMetrics.space2),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(ForgeMetrics.space3))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = Forge.type.body, color = colors.text)
+            if (detail != null) Text(detail, style = Forge.type.footnote, color = detailColor ?: colors.textSecondary)
+        }
+        if (busy) {
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            CircularProgressIndicator(Modifier.size(18.dp), color = colors.textTertiary, strokeWidth = 2.dp)
+        } else if (trailing) {
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Icon(if (external) Icons.Rounded.NorthEast else Icons.Rounded.ChevronRight, contentDescription = null,
+                 tint = colors.textTertiary, modifier = Modifier.size(if (external) 14.dp else 18.dp))
+        }
+    }
+}
+
 /** iOS `backupActionRow`: the symbol and the action's name in the accent colour (or the warning red when [destructive]). */
 @Composable
 internal fun ActionRow(icon: ImageVector?, title: String, destructive: Boolean = false, onClick: () -> Unit) {

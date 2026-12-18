@@ -30,6 +30,9 @@ enum AccuracyText {
         let title: String
         let note: String?
         let rows: [Row]
+        /// The lab sets the section's rows rest on, once each, every line naming the rows it stands behind. The page
+        /// shows these at the section's end instead of repeating a row's `basis` under every row (unslop 2026-12-18).
+        let sources: [String]
     }
 
     struct Page: Equatable, Encodable {
@@ -71,7 +74,20 @@ enum AccuracyText {
             title = String(localized: "Your data")
             note = nil
         }
-        return Section(id: s.rawValue, title: title, note: note, rows: AccuracyClaims.claims(in: s).map(row))
+        let claims = AccuracyClaims.claims(in: s)
+        let rows = claims.map(row)
+        return Section(id: s.rawValue, title: title, note: note, rows: rows, sources: sources(claims, rows))
+    }
+
+    /// One line per lab set that any of [claims] rests on, in the order of `AccuracyClaims.Dataset`: the set as a row
+    /// names it, then the titles of the rows it stands behind, so every figure still says what it rests on.
+    static func sources(_ claims: [AccuracyClaims.Claim], _ rows: [Row]) -> [String] {
+        AccuracyClaims.Dataset.allCases.compactMap { set -> String? in
+            let titles = zip(claims, rows).filter { $0.0.datasets.contains(set) }.map { $0.1.title }
+            guard !titles.isEmpty else { return nil }
+            let list = titles.joined(separator: ", ")
+            return String(localized: "\(basis(set)). Used for: \(list)")
+        }
     }
 
     static func row(_ claim: AccuracyClaims.Claim) -> Row {

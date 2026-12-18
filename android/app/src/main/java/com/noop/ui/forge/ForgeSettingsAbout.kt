@@ -366,18 +366,15 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
     var automatic by remember { mutableStateOf(UpdateWatch.isEnabled(context)) }
     val colors = Forge.colors
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    SettingsCard(title = null, blurb = stringResource(R.string.fsp6_about_blurb)) {
-        // iOS `aboutCard`: the name with the version pill, then What's new. The flavour names (a testing build is
-        // "NOOP Forge Staging") are too long to share one line with the button, which a Row squeezed to nothing.
+    // iOS `aboutCard` (unslop 2026-12-18): the page already says About, so the card has no head or blurb; What's new,
+    // the update check and the links are rows of one kind, each with a plain symbol in the secondary colour.
+    SettingsCard(title = null, blurb = null) {
+        // The name with the version pill. The flavour names (a testing build is "NOOP Forge Staging") can be long, so
+        // the name gives way before the pill.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(stringResource(R.string.app_name), style = Forge.type.title2, color = colors.text,
                  modifier = Modifier.weight(1f, fill = false))
             ForgeBadgePill(stringResource(R.string.fsp6_about_pill, BuildConfig.VERSION_NAME), ForgeBadgeTone.Neutral)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-            PillButton(Icons.Rounded.AutoAwesome, stringResource(R.string.l10n_settings_screen_what_s_new_4d8dc5fe)) {
-                onOpen(ForgeSettingsSub.WhatsNew)
-            }
         }
         // Which build this is (#47): the commit and date of the testing build, to read back beside a strap log.
         BuildIdentity.stamp?.let { stamp ->
@@ -386,39 +383,40 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
             }
         }
         RowDivider()
-        TileLinkRow(Icons.Rounded.Description, ForgeTokens.Color.systemIndigo.resolve(),
-                    stringResource(R.string.forge_provider_acknowledgements), stringResource(R.string.fsp6_ack_detail)) {
+        GlyphLinkRow(Icons.Rounded.AutoAwesome, stringResource(R.string.l10n_settings_screen_what_s_new_4d8dc5fe), null) {
+            onOpen(ForgeSettingsSub.WhatsNew)
+        }
+        RowDivider()
+        GlyphLinkRow(Icons.Rounded.Description, stringResource(R.string.forge_provider_acknowledgements),
+                     stringResource(R.string.fsp6_ack_detail)) {
             onOpen(ForgeSettingsSub.Acknowledgements)
         }
         RowDivider()
         // What was checked against a sleep lab and what was not (iOS: the row under Acknowledgements).
-        TileLinkRow(Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve(),
-                    stringResource(R.string.w2_accuracy_title), stringResource(R.string.w2_accuracy_settings_detail)) {
+        GlyphLinkRow(Icons.Rounded.Verified, stringResource(R.string.w2_accuracy_title),
+                     stringResource(R.string.w2_accuracy_settings_detail)) {
             onOpen(ForgeSettingsSub.Accuracy)
         }
         RowDivider()
-        // Check for updates: a single, user-initiated read of GitHub's public releases API.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PillButton(Icons.Rounded.Sync,
-                       stringResource(if (checking) R.string.l10n_settings_screen_checking_820d6004
-                                      else R.string.l10n_settings_screen_check_for_updates_736b9062),
-                       enabled = !checking) {
-                checking = true; result = null
-                scope.launch { result = UpdateCheck.check(BuildConfig.VERSION_NAME); checking = false }
-            }
-            Spacer(Modifier.width(ForgeMetrics.space3))
-            Text(
-                when (val r = result) {
-                    is UpdateCheck.Result.UpToDate -> stringResource(R.string.l10n_settings_screen_you_re_on_the_latest_r_027a82be, r.version)
-                    UpdateCheck.Result.Failed -> stringResource(R.string.l10n_settings_screen_couldn_t_check_try_again_b3c885d9)
-                    else -> ""
-                },
-                style = Forge.type.footnote, modifier = Modifier.weight(1f),
-                color = if (result == UpdateCheck.Result.Failed) ForgeTokens.StrandPalette.statusWarningForeground.resolve()
-                        else colors.textSecondary,
-            )
+        // Check for updates: a single, user-initiated read of GitHub's public releases API. What the last check found
+        // is the row's second line, as on iOS.
+        GlyphLinkRow(
+            Icons.Rounded.Sync, stringResource(R.string.l10n_settings_screen_check_for_updates_736b9062),
+            when (val r = result) {
+                is UpdateCheck.Result.UpToDate -> stringResource(R.string.l10n_settings_screen_you_re_on_the_latest_r_027a82be, r.version)
+                UpdateCheck.Result.Failed -> stringResource(R.string.l10n_settings_screen_couldn_t_check_try_again_b3c885d9)
+                else -> if (checking) stringResource(R.string.l10n_settings_screen_checking_820d6004) else null
+            },
+            detailColor = if (result == UpdateCheck.Result.Failed) ForgeTokens.StrandPalette.statusWarningForeground.resolve()
+                          else null,
+            busy = checking, trailing = false,
+        ) {
+            checking = true; result = null
+            scope.launch { result = UpdateCheck.check(BuildConfig.VERSION_NAME); checking = false }
         }
-        // #1659: the automatic half.
+        RowDivider()
+        // #1659: the automatic half. Its line is the page's one word on what the check sends (the second paragraph
+        // that repeated it for the manual check is gone, as on iOS).
         ToggleRow(stringResource(R.string.l10n_settings_screen_check_automatically_7cd229d2),
                   stringResource(R.string.l10n_settings_screen_once_a_day_noop_asks_github_5683aad3), automatic) {
             automatic = it; UpdateWatch.setEnabled(context, it)
@@ -441,16 +439,14 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
                 }
             }
         }
-        Text(stringResource(R.string.fsp6_about_check_note), style = Forge.type.footnote, color = colors.textSecondary)
         RowDivider()
-        TileLinkRow(Icons.Rounded.Code, ForgeTokens.Color.systemGray.resolve(),
-                    stringResource(R.string.l10n_settings_screen_project_home_source_994627c1),
-                    stringResource(R.string.l10n_settings_screen_github_code_releases_issues_and_the_50b41e25),
-                    external = true) { open(SOURCE_URL) }
+        GlyphLinkRow(Icons.Rounded.Code, stringResource(R.string.l10n_settings_screen_project_home_source_994627c1),
+                     stringResource(R.string.l10n_settings_screen_github_code_releases_issues_and_the_50b41e25),
+                     external = true) { open(SOURCE_URL) }
         RowDivider()
         // Optional donation link (Ko-fi): a plain browser link, no request from the app (iOS `ProjectLinks.support`).
-        TileLinkRow(Icons.Rounded.LocalCafe, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.fsp6_about_support),
-                    stringResource(R.string.fsp6_about_support_detail), external = true) { open(SUPPORT_URL) }
+        GlyphLinkRow(Icons.Rounded.LocalCafe, stringResource(R.string.fsp6_about_support),
+                     stringResource(R.string.fsp6_about_support_detail), external = true) { open(SUPPORT_URL) }
         Text(stringResource(R.string.fsp6_about_intro), style = Forge.type.subhead, color = colors.textSecondary)
         // The medical disclaimer, on the inset with a warning mark as iOS draws it.
         Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(ForgeMetrics.space3),
