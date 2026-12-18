@@ -573,6 +573,8 @@ struct ForgeTodayView: View {
         let decimals: Int
         let model: OrganicScoreVisualModel
         let spokenValue: String
+        /// Before the first read (`LoadPhase.loading`): the ring draws its quiet track, no dash (wave 3).
+        let loading: Bool
     }
 
     private func ringFace(metric: OrganicScoreMetric, label: String, score: Double?, tint: Color,
@@ -583,7 +585,8 @@ struct ForgeTodayView: View {
                      score == nil ? nil : night].compactMap { $0 }
         return RingFace(metric: metric, label: label, score: score, tint: tint, decimals: decimals,
                         model: OrganicScoreVisualModel.resolve(metric: metric, value: score, scaleMaximum: maxValue),
-                        spokenValue: parts.joined(separator: ", "))
+                        spokenValue: parts.joined(separator: ", "),
+                        loading: LoadPhase.of(read: snapshot.ringsReady, hasValue: score != nil) == .loading)
     }
 
     private func ringCell<Route: Hashable>(_ face: RingFace, frame: OrganicScoreFrame, diameter: CGFloat, hit: CGFloat,
@@ -591,7 +594,7 @@ struct ForgeTodayView: View {
         NavigationLink(value: route) {
             VStack(spacing: 2) {
                 ScoreRing(model: face.model, tint: face.tint, score: face.score, decimals: face.decimals, frame: frame,
-                                 diameter: diameter, hitDiameter: hit)
+                          diameter: diameter, hitDiameter: hit, loading: face.loading)
                     .frame(width: hit, height: diameter)
                 // The ring's name in sentence case, grey, with a chevron: quiet beside the rings, and it says the
                 // ring opens its page. Tracked capitals went in the calm-chrome round (2026-12-14).

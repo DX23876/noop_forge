@@ -92,7 +92,9 @@ protocol CoachDataReading: AnyObject {
     func refreshCoachCheckIn() async
     func trainingLoadBrief() async -> String
 
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async
+    /// Answers whether the answer was stored, so a screen that let the question go can bring it back (wave 3).
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async -> Bool
     /// Answers whether the answer was stored.
     @discardableResult
     func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async -> Bool
@@ -143,7 +145,8 @@ extension CoachDataReading {
     func logWeight(kg: Double, at: Date = Date()) async -> BodyWeightRow? {
         await logWeight(kg: kg, at: at, note: nil, source: .manual)
     }
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool) async {
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool) async -> Bool {
         await saveJournalAnswer(day: day, question: question, answeredYes: answeredYes, notes: nil)
     }
     @discardableResult

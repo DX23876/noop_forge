@@ -336,6 +336,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
                            changes = changes, notificationsCard = notificationsCard,
+                           latest = i == nights.lastIndex,
                            onAlarms = { alarms = true },
                            onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
@@ -830,6 +831,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
                            changes: SleepChangeHost, notificationsCard: @Composable () -> Unit,
+                           latest: Boolean = false,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
@@ -843,10 +845,35 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     LaunchedEffect(SleepArrival.pendingAdd) {
         if (SleepArrival.consume()) adding = seedForAdd(night != null)
     }
+    // Yesterday's morning answer beside the comparison it fed, and a corrected night's before and after, said once
+    // (wave 3, the core's `learned.answerNote` and `sleep.correctionEcho`, iOS `AnswerEchoText`).
+    val answerRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val felt by androidx.compose.runtime.produceState<com.noop.core.CoreLearned.AnswerNote?>(null, answerRevision) {
+        value = withContext(Dispatchers.IO) {
+            com.noop.core.CoreLearned.answerNote(com.noop.core.CoreLearned.SLEEP_COMPARISON)
+        }.takeIf { it.text != null && it.note != null }
+    }
+    var correction by remember { mutableStateOf<Pair<String, String>?>(null) }
+    LaunchedEffect(wakeDay, answerRevision) {
+        val day = wakeDay?.toString() ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) { com.noop.core.CoreSleepEdit.correctionEcho(day) }?.let { correction = day to it }
+    }
     // The week right under the head, then the night in lanes with its pulse (iOS `ForgeSleepView`).
     if (night != null && wakeDay != null) {
         ForgeSleepWeekStrip(wakeDay.toString(), days, need)
+        correction?.takeIf { it.first == wakeDay.toString() }?.let { (_, line) ->
+            Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
         if (hasStageMinutes(night) && night.stages.isNotEmpty()) ForgeStageLanes(night, zone, viewModel, days)
+        val feltNote = felt
+        if (latest && feltNote?.text != null && feltNote.note != null) {
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    Text(feltNote.text, style = Forge.type.body, color = Forge.colors.text)
+                    Text(feltNote.note, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+            }
+        }
     }
     changes.undo?.let { held ->
         SleepUndoStrip(held, onUndo = {

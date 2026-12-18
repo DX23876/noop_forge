@@ -40,6 +40,22 @@ object CoreLearned {
         }
     }
 
+    /** The places an answer can feed (`AnswerEffects.Place`). */
+    const val TRAINING_LOAD = "trainingLoad"
+    const val SLEEP_COMPARISON = "sleepComparison"
+
+    /** What yesterday's answer fed, for beside the figure: [note] alone for the session load, [text] and [note] for the
+     *  felt nights against the measured ones. Both null when no answer fed it (wave 3, `learned.answerNote`). */
+    data class AnswerNote(val text: String?, val note: String?)
+
+    /** Yesterday's answer that fed the figure at [place] ([TRAINING_LOAD] or [SLEEP_COMPARISON]), worded by the core. */
+    fun answerNote(place: String): AnswerNote {
+        val raw = SwiftCore.call("learned.answerNote", JSONObject().put("place", place).toString())
+        val o = runCatching { JSONObject(raw ?: "") }.getOrNull() ?: return AnswerNote(null, null)
+        fun JSONObject.optStr(name: String): String? = if (isNull(name) || !has(name)) null else optString(name)
+        return AnswerNote(o.optStr("text"), o.optStr("note"))
+    }
+
     /** Marks a line at once ([NOT_TRUE] or [FORGOTTEN]); null takes the mark back, the undo. */
     fun mark(id: String, mark: String?): Boolean {
         val args = JSONObject().put("id", id).put("mark", mark ?: "")

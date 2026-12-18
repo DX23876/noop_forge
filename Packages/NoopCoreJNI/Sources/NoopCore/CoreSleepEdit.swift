@@ -56,6 +56,13 @@ enum CoreSleepEdit {
         case "sleep.editTimes": return await editTimes(args, store: store, reader: reader)
         case "sleep.deleteNight": return await deleteNight(args, store: store, reader: reader)
         case "sleep.undoRetired": return await undoRetired(args, store: store)
+        case "sleep.correctionEcho":
+            // What a correction changed on the night that woke on `day`, said once (`AnswerEchoText`, wave 3):
+            // `{"line"}`, null while there is nothing to say.
+            struct Echo: Encodable { var line: String? }
+            let day = args["day"] as? String ?? ""
+            return CoreRead.json(Echo(line: day.isEmpty ? nil
+                                      : await AnswerEchoText.takeCorrectionLine(reader: reader, day: day)))
         default: return nil
         }
     }
@@ -113,6 +120,10 @@ enum CoreSleepEdit {
         let group = await SleepNightEdit.rows(store: store, ownerIds: owners, keys: block)
         let staging = staging(args)
         let deviceId = args["deviceId"] as? String ?? reader.activeDeviceId
+        let newEndTs = (args["end"] as? NSNumber)?.intValue ?? 0
+        // The night's scores before the write, for the line its page says once the night is scored again.
+        let before = await SleepCorrectionEcho.capture(
+            reader: reader, days: SleepCorrectionEcho.days(blockEnds: group.map(\.endTs), newEndTs: newEndTs))
         let (result, detail) = await SleepNightEdit.editTimesExplained(
             store: store, ownerIds: owners, group: group,
             newStartTs: (args["start"] as? NSNumber)?.intValue ?? 0,
@@ -127,6 +138,7 @@ enum CoreSleepEdit {
         case .failure(let why):
             return CoreRead.json(Answer(ok: false, outcome: why.rawValue, detail: detail))
         case .success(let done):
+            await SleepCorrectionEcho.hold(before, store: store, now: Int(Date().timeIntervalSince1970))
             // A block the night named but the store no longer holds was dropped on the way in, so the
             // correction reached fewer rows than the wearer was looking at. It happened, but not whole,
             // and saying "saved" to that is the kind of half-truth this file exists to stop.

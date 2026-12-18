@@ -1988,6 +1988,11 @@ final class Repository: ObservableObject {
         // does. What stays here is the one thing that is this platform's own: WHERE the "the wearer
         // deleted this" markers live, which on Apple is UserDefaults and on Android the store's own table.
         let priorTombstones = dismissedSleepSpans
+        // The night's scores before the write, for the line its page says once it is scored again (wave 3,
+        // `SleepCorrectionEcho`; Android captures them in `CoreSleepEdit` the same way).
+        let scoresBefore = await SleepCorrectionEcho.capture(
+            reader: storeReader(store),
+            days: SleepCorrectionEcho.days(blockEnds: group.map(\.endTs), newEndTs: newEndTs))
         // `editTimesExplained` also says what the store observed when it refused, for the log line below.
         // Without it every refusal after planning read "refused: writeFailed", and a swapped database file,
         // a row a concurrent pass had just replaced and an SQLite error were one and the same line (tester
@@ -2028,6 +2033,7 @@ final class Repository: ObservableObject {
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
                            outcome: "saved", retired: done.retired.count)
+            await SleepCorrectionEcho.hold(scoresBefore, store: store, now: Int(Date().timeIntervalSince1970))
             sleepPresentationRevision &+= 1
             await refresh()
             return .success(SleepGroupEditResult(
@@ -3325,12 +3331,19 @@ final class Repository: ObservableObject {
     }
 
     /// Write one native answer (day per the importer's wake-day convention).
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String? = nil) async {
-        guard let store = await ensureStore() else { return }
+    /// Answers whether the answer was stored (wave 3: the missed-goal question comes back when it was not).
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String? = nil) async -> Bool {
+        guard let store = await ensureStore() else { return false }
         // A journal event under the behaviour the name stands for (journal plan 2026-12-07); the old rows stay.
-        try? await JournalBook.answer(store: store, day: day, named: question, answer: answeredYes, note: notes)
+        do {
+            try await JournalBook.answer(store: store, day: day, named: question, answer: answeredYes, note: notes)
+        } catch {
+            return false
+        }
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
+        return true
     }
 
     /// Write one native NUMERIC answer (#322): stores the value AND answeredYes=true, so the existing

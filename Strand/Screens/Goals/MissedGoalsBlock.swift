@@ -194,10 +194,11 @@ struct MissedGoalsBlock: View {
                    failure: String(localized: "Not saved. Your answer is still open."),
                    undo: { answering.remove(id) },
                    commit: {
-                       // `GoalMissedQuestions.answer` reports no failure of its own; its writes keep their own handling.
-                       await GoalMissedQuestions.answer(occurrence, yes: yes, repo: repo)
-                       answering.remove(id)
-                       return true
+                       // A journal write or a tick that did not land answers false: the bar brings the question back
+                       // and says it was not saved (wave 3).
+                       let saved = await GoalMissedQuestions.answer(occurrence, yes: yes, repo: repo)
+                       if saved { answering.remove(id) }
+                       return saved
                    })
     }
 

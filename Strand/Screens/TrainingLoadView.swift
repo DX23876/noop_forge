@@ -16,6 +16,9 @@ struct TrainingLoadView: View {
     @State private var adviceBounce = 0
     @State private var confirmRecompute = false
     @State private var settingsOpen = false
+    /// "With your rating from yesterday" under the session load, only when that rating fed it (wave 3,
+    /// `AnswerEchoText.trainingLoadNote`; Android asks `learned.answerNote`).
+    @State private var answerNote: String?
     @AppStorage(TrainingGuidancePrefs.labInstrumentsKey) private var labInstruments = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -63,7 +66,10 @@ struct TrainingLoadView: View {
                                    forgeUsesBanner: false))
         // Plain symbols and status words on both pages, no tile or capsule behind each (design round 2026-12-02).
         .environment(\.forgeQuietSymbols, true)
-        .task(id: repo.refreshSeq) { await model.load(repo: repo) }
+        .task(id: repo.refreshSeq) {
+            await model.load(repo: repo)
+            if let store = await repo.storeHandle() { answerNote = await AnswerEchoText.trainingLoadNote(store: store) }
+        }
         .sheet(item: $openSummary) { detail in summarySheet(detail) }
         .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
     }
@@ -408,10 +414,17 @@ struct TrainingLoadView: View {
                 if let session = model.session, session.measuredCount > 0 {
                     Divider().overlay(StrandPalette.hairline)
                     Button { openSummary = .session } label: {
-                        ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.forgeTrainingAccent,
-                                     title: String(localized: "Session load"),
-                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from how hard and how long you trained, last seven days"),
-                                     showsChevron: true) { EmptyView() }
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.forgeTrainingAccent,
+                                         title: String(localized: "Session load"),
+                                         subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from how hard and how long you trained, last seven days"),
+                                         showsChevron: true) { EmptyView() }
+                            // The rating given yesterday that this figure now counts, under it (wave 3).
+                            if let answerNote {
+                                Text(answerNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                    .padding(.leading, 28 + NoopMetrics.space3)
+                            }
+                        }
                     }
                     .buttonStyle(LiquidPressStyle())
                 }

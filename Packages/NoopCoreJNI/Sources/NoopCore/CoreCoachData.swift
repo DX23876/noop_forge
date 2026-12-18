@@ -261,8 +261,10 @@ final class CoreCoachData: CoachDataReading {
 
     /// The coach's journal answers, through the journal book as on the iPhone (`Repository.saveJournalAnswer`). These
     /// were empty before 2026-12-17, so a "Logged" from the coach on Android stored nothing.
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async {
-        try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: answeredYes, note: notes)
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async -> Bool {
+        (try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: answeredYes,
+                                       note: notes)) != nil
     }
     @discardableResult
     func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async -> Bool {

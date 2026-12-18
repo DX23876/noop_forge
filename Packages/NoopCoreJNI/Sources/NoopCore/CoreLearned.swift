@@ -13,6 +13,10 @@ import WhoopStore
 /// - `learned.whatWorks` `{lang}`: `{"lines":[{"id","name","verdict","text","note"}]}`, what works per behaviour for the
 ///   Forge journal's card (`JournalWhatWorksText`, Forge rounds wave 2).
 ///
+/// - `learned.answerNote` `{place}`: what yesterday's answer fed, beside the figure (wave 3, `AnswerEchoText`).
+///   `place` `trainingLoad` answers `{"note"}` for the session load, `sleepComparison` answers `{"text","note"}`, the
+///   felt nights against the measured ones; both null when no answer fed the figure.
+///
 /// `learned.lines` takes `patternsShown`, the owner's patterns switch, which lives in Kotlin's preferences.
 enum CoreLearned {
     static func run(_ op: String, args: [String: Any], reader: StoreReader) async -> String? {
@@ -38,6 +42,17 @@ enum CoreLearned {
             guard mark != nil || raw.isEmpty else { return #"{"ok":false}"# }
             await LearnedAboutYouText.mark(id: id, mark: mark, store: store)
             return #"{"ok":true}"#
+        case "learned.answerNote":
+            struct Note: Encodable { var text: String?; var note: String? }
+            switch args["place"] as? String {
+            case AnswerEffects.Place.trainingLoad.rawValue:
+                return CoreRead.json(Note(text: nil, note: await AnswerEchoText.trainingLoadNote(store: store)))
+            case AnswerEffects.Place.sleepComparison.rawValue:
+                let felt = await AnswerEchoText.sleepFelt(reader: reader)
+                return CoreRead.json(Note(text: felt?.text, note: felt?.note))
+            default:
+                return CoreRead.json(Note(text: nil, note: nil))
+            }
         case "learned.commit":
             await LearnedAboutYouText.commit(id: args["id"] as? String, store: store)
             return #"{"ok":true}"#
