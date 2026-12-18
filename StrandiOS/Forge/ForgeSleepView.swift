@@ -275,13 +275,14 @@ struct ForgeSleepView: View {
 
     // MARK: Tonight
 
-    /// The night ahead is planned from the LOGICAL day (`Repository.logicalDay`, rolling at 04:00), as Today reads
-    /// it: at 01:00 the alarm that rings next is this morning's, and the calendar's "tomorrow" named the one a day
-    /// later (review 2026-12-17). The bedtime, the alarm line and the wind-down reminder all take this one anchor.
-    private static func tonightAnchor(_ now: Date) -> Date { Repository.logicalDay(now) }
-
+    /// The night ahead is planned from the LOGICAL day (rolling at 04:00), as Today's tile reads it: at 01:00 the
+    /// alarm that rings next is this morning's (review 2026-12-17). `ForgeToday.plannedBedtime` and `plannedWake`
+    /// apply the rollover themselves, so the card hands them the plain time; shifting it here as well moved the
+    /// night a day back between 04:00 and 08:00 (review 2026-12-18).
     private var tonightCard: some View {
-        let bed = ForgeToday.plannedBedtime(now: Self.tonightAnchor(Date()))
+        let now = Date()
+        let bed = ForgeToday.plannedBedtime(now: now)
+        let alarm = Self.wakeText(now: now)
         return NavigationLink(value: MoreDestination.alarms) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 12) {
@@ -302,7 +303,7 @@ struct ForgeSleepView: View {
                     }
                 }
                 Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
-                Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · alarm \(wakeText)")
+                Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · alarm \(alarm)")
                     .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -310,14 +311,13 @@ struct ForgeSleepView: View {
         .buttonStyle(LiquidPressStyle())
     }
 
+    /// The alarm the smart-alarm row names, the same one the Tonight card names.
+    private var wakeText: String { Self.wakeText(now: Date()) }
+
     /// Tomorrow's wake time from the same planner the bedtime comes from, on the same logical-day anchor.
-    private var wakeText: String {
-        let cal = Calendar.current
-        let anchor = Self.tonightAnchor(Date())
-        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: anchor)) ?? anchor
-        let minutes = WindDownNudge.wakeMinutes(forWeekday: cal.component(.weekday, from: tomorrow))
+    private static func wakeText(now: Date) -> String {
+        guard let wake = ForgeToday.plannedWake(now: now) else { return "" }
         // In the reader's clock, as the bedtime above it: "7:00 AM" beside "11:00 PM", not "07:00".
-        let wake = cal.date(byAdding: .minute, value: minutes, to: cal.startOfDay(for: tomorrow)) ?? tomorrow
         return wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
     }
 
@@ -673,7 +673,7 @@ struct ForgeSleepView: View {
     // MARK: Alarm and naps
 
     private var reminderText: String {
-        guard WindDownNudge.isEnabled, let bed = ForgeToday.plannedBedtime(now: Self.tonightAnchor(Date())) else {
+        guard WindDownNudge.isEnabled, let bed = ForgeToday.plannedBedtime(now: Date()) else {
             return String(localized: "Off")
         }
         let at = bed.addingTimeInterval(TimeInterval(-WindDownNudge.leadMinutes * 60))

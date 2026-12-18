@@ -66,8 +66,9 @@ struct ForgeTonightWidget: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let bed = ForgeToday.plannedBedtime(now: Date())
-        let wake = Self.wake
+        let now = Date()
+        let bed = ForgeToday.plannedBedtime(now: now)
+        let wake = ForgeToday.plannedWake(now: now) ?? now
         let wakeText = wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
         if let compact {
             return AnyView(ForgeCardTile(
@@ -127,14 +128,6 @@ struct ForgeTonightWidget: View {
         if minutes < 60 { return String(localized: "In \(minutes) min") }
         let left = ForgeTodayView.hoursMinutes(Double(minutes))
         return String(localized: "In \(left) h")
-    }
-
-    /// Tomorrow's wake time from the planner the bedtime counts back from.
-    private static var wake: Date {
-        let cal = Calendar.current
-        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date())) ?? Date()
-        let minutes = WindDownNudge.wakeMinutes(forWeekday: cal.component(.weekday, from: tomorrow))
-        return cal.date(byAdding: .minute, value: minutes, to: cal.startOfDay(for: tomorrow)) ?? tomorrow
     }
 }
 
