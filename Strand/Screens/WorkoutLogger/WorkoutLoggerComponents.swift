@@ -516,6 +516,8 @@ struct WorkoutRestDock: View {
     var effort: StrengthLiveEffort?
     var provider: WorkoutPhysiologyProvider = .none
     var watchFeed: WatchHeartRateFeed?
+    /// The gym coach's ready cue (W2-1); nil shows the timer's own word only.
+    var readiness: GymRestReadiness?
     @State private var showsRestPage = false
 
     var body: some View {
@@ -529,8 +531,7 @@ struct WorkoutRestDock: View {
             VStack(spacing: NoopMetrics.space2) {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(timer.kind == .timedSet ? "Time" : "Rest time")
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        caption
                         Text(ActiveSessionMiniBar.clock(remaining))
                             .font(StrandFont.number(30)).monospacedDigit()
                             .accessibilityLabel(Text(timer.kind == .timedSet ? "Time remaining" : "Rest remaining"))
@@ -565,6 +566,16 @@ struct WorkoutRestDock: View {
         }
     }
 
+    /// The word under the time: the timer's own, or "Ready" once the gym coach's cue says so.
+    @ViewBuilder private var caption: some View {
+        if let readiness {
+            GymRestCaption(readiness: readiness, fallback: timer.kind == .timedSet ? "Time" : "Rest time")
+        } else {
+            Text(timer.kind == .timedSet ? "Time" : "Rest time")
+                .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+        }
+    }
+
     /// The new design's dock: one slim row, the time left first and every control of the shipped dock.
     private func forgeDock(remaining: Int, total: Int) -> some View {
         HStack(spacing: NoopMetrics.space2) {
@@ -574,8 +585,7 @@ struct WorkoutRestDock: View {
                         .font(StrandFont.number(22)).monospacedDigit()
                         .foregroundStyle(StrandPalette.textPrimary)
                         .accessibilityLabel(Text(timer.kind == .timedSet ? "Time remaining" : "Rest remaining"))
-                    Text(timer.kind == .timedSet ? "Time" : "Rest time")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    caption
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -583,7 +593,8 @@ struct WorkoutRestDock: View {
             .buttonStyle(.plain)
             .accessibilityHint(Text("Opens the rest page"))
             .sheet(isPresented: $showsRestPage) {
-                ForgeRestPage(model: model, effort: effort, provider: provider, watchFeed: watchFeed)
+                ForgeRestPage(model: model, effort: effort, provider: provider, watchFeed: watchFeed,
+                              readiness: readiness)
                     .presentationDetents([.large])
             }
             Spacer(minLength: 0)
@@ -652,6 +663,7 @@ struct ForgeRestPage: View {
     var effort: StrengthLiveEffort?
     var provider: WorkoutPhysiologyProvider = .none
     var watchFeed: WatchHeartRateFeed?
+    var readiness: GymRestReadiness?
     @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
@@ -721,6 +733,7 @@ struct ForgeRestPage: View {
                                     .font(StrandFont.subhead.monospacedDigit())
                                     .foregroundStyle(StrandPalette.textSecondary)
                             }
+                            if let readiness { GymRestReadyLine(readiness: readiness) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

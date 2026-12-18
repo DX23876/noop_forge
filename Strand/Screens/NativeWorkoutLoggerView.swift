@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 import StrandAnalytics
 import StrandTraining
@@ -74,6 +75,9 @@ struct NativeWorkoutLoggerView: View {
     @State private var openExercises: Set<UUID> = []
     @State private var showingRoutinePicker = false
     @StateObject private var liveEffort = StrengthLiveEffort()
+    /// The gym coach's ready cue between sets (W2-1).
+    @StateObject private var restReadiness = GymRestReadiness()
+    @EnvironmentObject private var app: AppModel
     @AppStorage("training.activeWorkout.layout") private var layoutRaw = ActiveWorkoutLayout.list.rawValue
     @AppStorage("workoutKeepScreenOn") private var keepScreenOn = false
     @AppStorage(TrainingPreferences.effortKey) private var effortRaw = TrainingEffortPreference.rpe.rawValue
@@ -112,6 +116,10 @@ struct NativeWorkoutLoggerView: View {
                     if showsStrapTapHint { StrapTapHint() }
                     if let notice = model.strapNotice {
                         StrapTapNotice(text: notice) { model.dismissStrapNotice() }
+                    }
+                    if let day = model.lighterDay {
+                        GymLighterDayCard(day: day, onTake: { model.answerLighterDay(took: true) },
+                                          onDismiss: { model.answerLighterDay(took: false) })
                     }
                     if let offer = model.loadOffer { loadOfferCard(offer) }
                     workoutContent
@@ -160,7 +168,8 @@ struct NativeWorkoutLoggerView: View {
                     numberPadBar
                 } else if let timer = model.activeTimer {
                     WorkoutRestDock(timer: timer, model: model, effort: liveEffort,
-                                    provider: loggerProvider, watchFeed: session.watchHeartRate)
+                                    provider: loggerProvider, watchFeed: session.watchHeartRate,
+                                    readiness: restReadiness)
                 }
             }
             // Outside the dock's inset, so the backdrop also runs behind the dock.
@@ -302,11 +311,13 @@ struct NativeWorkoutLoggerView: View {
                 session.startLiveHeartRate()
                 liveEffort.start(repo: session.repository, draft: { [model] in model.draft },
                                  profile: session.profile)
+                startGymCoach()
             }
             .onDisappear {
                 guard !model.isRetrospective else { return }
                 session.stopLiveHeartRate()
                 liveEffort.stop()
+                restReadiness.stop()
             }
             #if os(iOS)
             .onAppear { UIApplication.shared.isIdleTimerDisabled = keepScreenOn }
@@ -326,6 +337,30 @@ struct NativeWorkoutLoggerView: View {
             }
             #endif
         }
+    }
+
+    /// The gym coach (W2-1): hands the model this session's history, asks the dial once, offers the lighter day at
+    /// the start and runs the ready cue from the live heart rate the header shows.
+    private func startGymCoach() {
+        model.coachPerformance = performance
+        let today = session.repository.days.first { $0.day == Repository.localDayKey(Date()) }
+        Task { @MainActor in
+            let allowed = await VoiceGate.book()?.gymCoachMayCoach() ?? false
+            model.coachAllowed = allowed
+            if allowed { await model.offerLighterDay(today: today) }
+        }
+        let watch = session.watchHeartRate
+        restReadiness.start(
+            bpm: { [model, app] in
+                switch model.draft.physiologyProvider ?? .none {
+                case .none: return nil
+                case .appleWatch: return watch.bpm
+                default: return app.bpm
+                }
+            },
+            timer: { [model] in model.activeTimer },
+            stored: { [liveEffort] in liveEffort.trace },
+            allowed: { [model] in model.coachAllowed })
     }
 
     private var layout: ActiveWorkoutLayout {
@@ -1749,14 +1784,25 @@ struct NativeWorkoutLoggerView: View {
         let weight = TrainingPreferences.formattedWeight(offer.weightKg, unit: weightUnit)
         return NoopCard(tint: StrandPalette.accent) {
             HStack(alignment: .center, spacing: 8) {
-                Image(systemName: offer.heavier ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                Image(systemName: offer.hint?.move == .keep ? "equal.circle.fill"
+                                  : offer.heavier ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
                     .foregroundStyle(StrandPalette.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Next set: \(weight)?").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text(offer.heavier ? "The last set left more in the tank than planned."
-                                       : "The last set was harder than planned.")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let hint = offer.hint {
+                        // The gym coach's rule of thumb: why, and what it rests on.
+                        Text(GymCoachText.weightReason(hint, unit: weightUnit))
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(GymCoachText.weightBasis(hint))
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(offer.heavier ? "The last set left more in the tank than planned."
+                                           : "The last set was harder than planned.")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 8)
                 Button("Use it") { model.acceptLoadOffer() }

@@ -107,6 +107,7 @@ import com.noop.analytics.Sport
 import com.noop.analytics.WorkoutSport
 import com.noop.core.CoreRead
 import com.noop.core.CorePrefs
+import com.noop.core.CoreGymCoach
 import com.noop.core.CoreTraining
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -118,6 +119,7 @@ import com.noop.ui.StartWorkoutSheet
 import com.noop.ui.rememberRequestLocation
 import com.noop.ui.sportIcon
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
@@ -590,7 +592,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.Session -> ForgeTrainingSession(s?.exercises.orEmpty(), onClose = close,
                         onSaved = { id -> page = TrainingPage.Saved(id); reload(); viewModel.loadWorkouts() },
                         strap = remember(viewModel) { StrapTapHost(claim = { viewModel.strapDoubleTapOverride = it },
-                                             confirm = { viewModel.buzz(1) }, log = viewModel::strapLog) })
+                                             confirm = { viewModel.buzz(1) }, log = viewModel::strapLog) },
+                        heartRate = { viewModel.bpm.value })
                     // A routine with no plan named joins the plan being followed, which the store
                     // decides once for both platforms.
                     is TrainingPage.Routine -> ForgeRoutineEditorPage(
@@ -1230,7 +1233,8 @@ private fun StarterPlans(onClose: () -> Unit) {
 @Composable
 private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose: () -> Unit,
                                  onSaved: (String) -> Unit = { onClose() },
-                                 strap: StrapTapHost? = null) {
+                                 strap: StrapTapHost? = null,
+                                 heartRate: () -> Int? = { null }) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // The rest after a completed set (`LiftSessionView.restBand`); the screen stays on while logging when asked.
@@ -1262,6 +1266,55 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     // The page's one line of passing news: why a strap double-tap did nothing
     // (`NativeWorkoutSessionModel.strapDoubleTap`), and that a change was not saved. Tapping it clears it.
     var strapNotice by remember { mutableStateOf<String?>(null) }
+    // Coaching in the gym (W2-1, iOS `NativeWorkoutSessionModel.loadOffer`, `lighterDay`, `GymRestReadiness`): the
+    // next weight after a set, the lighter day at the start and the ready cue, all decided and worded in the core.
+    var coachHint by remember { mutableStateOf<CoreGymCoach.Hint?>(null) }
+    var lighter by remember { mutableStateOf<CoreGymCoach.Lighter?>(null) }
+    var coach by remember { mutableStateOf(CoreGymCoach.State(false, null)) }
+    var cue by remember { mutableStateOf(CoreGymCoach.Cue.NONE) }
+    /** Live readings of this sitting (epoch seconds, bpm), about three hours at most, for the set's peak. */
+    val liveSamples = remember { ArrayDeque<Pair<Long, Int>>() }
+    val chargeName = stringResource(R.string.trends_charge)
+    LaunchedEffect(Unit) {
+        coach = core(context) { CoreGymCoach.state(emptyList()) }
+        if (coach.mayCoach) {
+            val dismissed = dismissedTrainingWorkouts(context)
+            lighter = core(context) { CoreGymCoach.lighterDay(chargeName, dismissed) }
+        }
+    }
+    LaunchedEffect(Unit) {
+        var tick = 0
+        while (true) {
+            val nowSec = System.currentTimeMillis() / 1000
+            heartRate()?.takeIf { it > 0 }?.let { bpm ->
+                if (liveSamples.lastOrNull()?.first != nowSec) liveSamples.addLast(nowSec to bpm)
+                while (liveSamples.size > 10_800) liveSamples.removeFirst()
+            }
+            // The session's level is read again every half minute, as the strap flushes.
+            if (tick % 30 == 29) {
+                val bpms = liveSamples.map { it.second }
+                coach = core(context) { CoreGymCoach.state(bpms) }
+            }
+            tick++
+            delay(1_000)
+        }
+    }
+    /** After a logged set: the next weight for that exercise, when the history has something to say. */
+    fun askCoach(exercise: String, set: String) = scope.launch {
+        if (!coach.mayCoach) return@launch
+        val dismissed = dismissedTrainingWorkouts(context)
+        // The unit the logger shows (`strengthUnits`): Training's own choice, else the app's unit system.
+        val pounds = when (com.noop.ui.NoopPrefs.of(context).getString("training.weightUnit", null)) {
+            "pounds" -> true
+            "kilograms" -> false
+            else -> com.noop.ui.UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL
+        }
+        val step = TrainingStepPrefs.weightIncrementKg(context)
+        val hint = core(context) {
+            CoreGymCoach.afterSet(exercise, set, step, if (pounds) "pounds" else "kilograms", dismissed)
+        }
+        if (hint != null || coachHint?.exercise == exercise) coachHint = hint
+    }
     /**
      * One change to the draft, through the core, which answers with the draft it SAVED. A nil answer is
      * therefore not nothing: the store refused the write (a busy timeout under a long backfill, a full
@@ -1310,7 +1363,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 after.exercises.forEach { e ->
                     e.sets.firstOrNull { set -> set.done && before?.exercises?.firstOrNull { it.id == e.id }
                         ?.sets?.firstOrNull { it.id == set.id }?.done == false }
-                        ?.let { startRest(e, it, restPause = step.segment == "restPause") }
+                        ?.let {
+                            startRest(e, it, restPause = step.segment == "restPause")
+                            lighter = null
+                            askCoach(e.id, it.id)
+                        }
                 }
                 host.log("Strength session: double-tap completed the next set")
             }
@@ -1551,8 +1608,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  onCopyDown = if (exercise.sets.drop(i + 1).any { !it.done && it.warmup == set.warmup }) {
                                      { change { CoreTraining.copySet(exercise.id, set.id) } }
                                  } else null) { updated ->
-                        change { CoreTraining.setValues(exercise.id, updated) }
-                        if (!set.done && updated.done) startRest(exercise, set)
+                        val saving = change { CoreTraining.setValues(exercise.id, updated) }
+                        if (!set.done && updated.done) {
+                            startRest(exercise, set)
+                            // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
+                            lighter = null
+                            saving.invokeOnCompletion { askCoach(exercise.id, set.id) }
+                        }
                     }
                 }
                 Row(Modifier.fillMaxWidth().heightIn(min = 40.dp)
@@ -1597,6 +1659,21 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Text(notice, style = Forge.type.subhead, color = Forge.colors.text)
                     }
                 }
+                lighter?.let { card ->
+                    GymLighterCard(card, onTake = {
+                        lighter = null
+                        change { CoreGymCoach.answerLighterDay(true) }
+                    }, onDismiss = {
+                        lighter = null
+                        scope.launch { core(context) { CoreGymCoach.answerLighterDay(false) } }
+                    })
+                }
+                coachHint?.let { hint ->
+                    GymHintCard(hint, onTake = {
+                        coachHint = null
+                        change { CoreGymCoach.acceptWeight(hint.exercise, hint.set, hint.weightKg) }
+                    }, onDismiss = { coachHint = null })
+                }
                 when (layout) {
                     "focus" -> d.exercises.getOrNull(d.activeIndex)?.let { exercise ->
                         val index = d.activeIndex
@@ -1622,7 +1699,18 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             }
         }
         rest?.let { r ->
-            RestDock(r, onChange = { rest = it },
+            // The ready cue (iOS `GymRestReadiness`): live readings against the set's peak and the session's level.
+            LaunchedEffect(r.startedAtMs, r.pausedLeftMs, coach.mayCoach) {
+                cue = CoreGymCoach.Cue.NONE
+                while (coach.mayCoach && r.pausedLeftMs == null) {
+                    val nowSec = System.currentTimeMillis() / 1000
+                    val recent = liveSamples.filter { it.first >= r.startedAtMs / 1000 - 120 }
+                    val floor = coach.floor
+                    cue = core(context) { CoreGymCoach.restCue(recent, r.startedAtMs / 1000, nowSec, floor) }
+                    delay(2_000)
+                }
+            }
+            RestDock(r, onChange = { rest = it }, cue = cue,
                      modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
     }
