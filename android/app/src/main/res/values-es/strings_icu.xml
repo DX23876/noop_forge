@@ -93,4 +93,11 @@
     <string name="icu_refused_from_intervals">Vino de intervals.icu.</string>
     <string name="icu_refused_window">Demasiado corto o demasiado largo para enviarlo.</string>
     <string name="icu_refused_no_data">No hay datos de frecuencia cardíaca de este entrenamiento.</string>
+    <string name="icu_last_checked">Última comprobación: %1$s</string>
+    <string name="icu_inbox_title">intervals.icu lleva tres días sin funcionar</string>
+    <string name="icu_inbox_message">%1$s sigue fallando. Abre Fuentes de datos, intervals.icu para ver por qué.</string>
+    <string name="icu_inbox_wellness">Enviar tus valores</string>
+    <string name="icu_inbox_upload">Subir entrenamientos</string>
+    <string name="icu_inbox_download">Obtener actividades</string>
+    <string name="icu_inbox_plan">Obtener tu plan</string>
 </resources>

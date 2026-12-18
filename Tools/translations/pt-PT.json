@@ -7092,5 +7092,6 @@
   "intervals.icu did not answer.": "O intervals.icu não respondeu.",
   "intervals.icu does not hand out activities that came from Strava.": "O intervals.icu não entrega atividades que vieram do Strava.",
   "intervals.icu has not worked for three days": "O intervals.icu não funciona há três dias",
-  "intervals.icu sent an answer Forge cannot read.": "O intervals.icu enviou uma resposta que o Forge não consegue ler."
+  "intervals.icu sent an answer Forge cannot read.": "O intervals.icu enviou uma resposta que o Forge não consegue ler.",
+  "Changed since, so this can no longer be undone.": "Foi alterado entretanto, por isso já não pode ser anulado."
 }

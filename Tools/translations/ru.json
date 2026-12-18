@@ -7070,5 +7070,6 @@
   "intervals.icu did not answer.": "intervals.icu не ответил.",
   "intervals.icu does not hand out activities that came from Strava.": "intervals.icu не отдаёт активности, пришедшие из Strava.",
   "intervals.icu has not worked for three days": "intervals.icu не работает уже три дня",
-  "intervals.icu sent an answer Forge cannot read.": "intervals.icu прислал ответ, который Forge не может прочитать."
+  "intervals.icu sent an answer Forge cannot read.": "intervals.icu прислал ответ, который Forge не может прочитать.",
+  "Changed since, so this can no longer be undone.": "С тех пор изменено, поэтому отменить уже нельзя."
 }

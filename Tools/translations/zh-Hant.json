@@ -7248,5 +7248,6 @@
   "intervals.icu did not answer.": "intervals.icu 沒有回應。",
   "intervals.icu does not hand out activities that came from Strava.": "intervals.icu 不提供來自 Strava 的活動。",
   "intervals.icu has not worked for three days": "intervals.icu 已經三天沒有成功",
-  "intervals.icu sent an answer Forge cannot read.": "intervals.icu 傳回了 Forge 無法讀取的回覆。"
+  "intervals.icu sent an answer Forge cannot read.": "intervals.icu 傳回了 Forge 無法讀取的回覆。",
+  "Changed since, so this can no longer be undone.": "之後已更改，因此無法再撤銷。"
 }

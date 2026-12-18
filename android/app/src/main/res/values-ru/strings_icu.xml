@@ -94,4 +94,11 @@
     <string name="icu_refused_from_intervals">Пришла из intervals.icu.</string>
     <string name="icu_refused_window">Слишком короткая или слишком длинная для отправки.</string>
     <string name="icu_refused_no_data">Нет данных о пульсе для этой тренировки.</string>
+    <string name="icu_last_checked">Последняя проверка: %1$s</string>
+    <string name="icu_inbox_title">intervals.icu не работает уже три дня</string>
+    <string name="icu_inbox_message">%1$s по-прежнему не удаётся. Открой Источники данных, intervals.icu, чтобы узнать причину.</string>
+    <string name="icu_inbox_wellness">Отправка твоих значений</string>
+    <string name="icu_inbox_upload">Загрузка тренировок</string>
+    <string name="icu_inbox_download">Получение активностей</string>
+    <string name="icu_inbox_plan">Получение твоего плана</string>
 </resources>

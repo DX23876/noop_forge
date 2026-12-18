@@ -94,4 +94,11 @@
     <string name="icu_refused_from_intervals">Pochodzi z intervals.icu.</string>
     <string name="icu_refused_window">Za krótki lub za długi, by go wysłać.</string>
     <string name="icu_refused_no_data">Brak danych o tętnie dla tego treningu.</string>
+    <string name="icu_last_checked">Ostatnio sprawdzono %1$s</string>
+    <string name="icu_inbox_title">intervals.icu nie działa od trzech dni</string>
+    <string name="icu_inbox_message">%1$s wciąż się nie udaje. Otwórz Źródła danych, intervals.icu, aby zobaczyć dlaczego.</string>
+    <string name="icu_inbox_wellness">Wysyłanie twoich wartości</string>
+    <string name="icu_inbox_upload">Przesyłanie treningów</string>
+    <string name="icu_inbox_download">Pobieranie aktywności</string>
+    <string name="icu_inbox_plan">Pobieranie twojego planu</string>
 </resources>

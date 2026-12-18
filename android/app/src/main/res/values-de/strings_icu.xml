@@ -92,4 +92,11 @@
     <string name="icu_refused_from_intervals">Kam von intervals.icu.</string>
     <string name="icu_refused_window">Zu kurz oder zu lang zum Senden.</string>
     <string name="icu_refused_no_data">Keine Herzfrequenzdaten für dieses Workout.</string>
+    <string name="icu_last_checked">Zuletzt geprüft %1$s</string>
+    <string name="icu_inbox_title">intervals.icu klappt seit drei Tagen nicht</string>
+    <string name="icu_inbox_message">%1$s schlägt immer wieder fehl. Unter Datenquellen, intervals.icu siehst du, warum.</string>
+    <string name="icu_inbox_wellness">Werte senden</string>
+    <string name="icu_inbox_upload">Workouts hochladen</string>
+    <string name="icu_inbox_download">Aktivitäten holen</string>
+    <string name="icu_inbox_plan">Deinen Plan holen</string>
 </resources>

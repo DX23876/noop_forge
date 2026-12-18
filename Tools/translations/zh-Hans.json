@@ -7194,5 +7194,6 @@
   "intervals.icu did not answer.": "intervals.icu 没有响应。",
   "intervals.icu does not hand out activities that came from Strava.": "intervals.icu 不提供来自 Strava 的活动。",
   "intervals.icu has not worked for three days": "intervals.icu 已经三天没有成功",
-  "intervals.icu sent an answer Forge cannot read.": "intervals.icu 返回了 Forge 无法读取的回复。"
+  "intervals.icu sent an answer Forge cannot read.": "intervals.icu 返回了 Forge 无法读取的回复。",
+  "Changed since, so this can no longer be undone.": "之后已更改，因此无法再撤销。"
 }

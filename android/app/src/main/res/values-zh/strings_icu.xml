@@ -91,4 +91,11 @@
     <string name="icu_refused_from_intervals">来自 intervals.icu。</string>
     <string name="icu_refused_window">太短或太长，无法发送。</string>
     <string name="icu_refused_no_data">这次训练没有心率数据。</string>
+    <string name="icu_last_checked">上次检查 %1$s</string>
+    <string name="icu_inbox_title">intervals.icu 已连续三天无法使用</string>
+    <string name="icu_inbox_message">%1$s 一直失败。打开 数据来源 › intervals.icu 查看原因。</string>
+    <string name="icu_inbox_wellness">发送你的数值</string>
+    <string name="icu_inbox_upload">上传训练</string>
+    <string name="icu_inbox_download">获取活动</string>
+    <string name="icu_inbox_plan">获取你的计划</string>
 </resources>
