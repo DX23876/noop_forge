@@ -278,7 +278,8 @@ object BackupSettingsBridge {
      * Re-apply a restored `settings.json` to this device. The caller ([DataBackup.importFrom]) invokes
      * this only AFTER the DB swap succeeded — never on a failed or rolled-back restore. Keys absent
      * from the payload leave the device's current values alone; the profile setters clamp to their
-     * normal ranges, so a hand-edited payload can't write absurd values.
+     * normal ranges, so a hand-edited payload can't write absurd values. Every write is on disk when this
+     * returns, because the restart that follows a restore may exit the process at once.
      */
     fun apply(context: Context, json: String) {
         val values = BackupSettingsCodec.decode(json)
@@ -286,12 +287,10 @@ object BackupSettingsBridge {
 
         ProfileStore.from(context).applyBackup(values)
 
-        (values["sleep.stagerMethod"] as? String)?.takeIf {
-            it in com.noop.ble.PuffinExperiment.SLEEP_METHODS
-        }?.let { com.noop.ble.PuffinExperiment.from(context).sleepStagerMethod = it }
-        (values["sleep.stagingRecipe"] as? String)?.takeIf {
-            it in com.noop.ble.PuffinExperiment.SLEEP_RECIPES
-        }?.let { com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe = it }
+        com.noop.ble.PuffinExperiment.from(context).applyRestoredSleep(
+            method = values["sleep.stagerMethod"] as? String,
+            recipe = values["sleep.stagingRecipe"] as? String,
+        )
         val editor = NoopPrefs.of(context).edit()
         (values["units.system"] as? String)?.let { editor.putString(NoopPrefs.KEY_UNIT_SYSTEM, it) }
         (values["units.distance"] as? String)?.let { editor.putString(NoopPrefs.KEY_DISTANCE_UNIT_SYSTEM, it) }
@@ -323,6 +322,8 @@ object BackupSettingsBridge {
             editor.remove(JOURNAL_LEGACY_HIDDEN_PREF)
             editor.remove(JOURNAL_CATALOG_V2_PREF)
         }
-        editor.apply()
+        // Synchronous, like every write of a restore: the app restarts right after (`Runtime.exit`), which can
+        // drop an asynchronous `apply()` before it reaches the disk.
+        editor.commit()
     }
 }

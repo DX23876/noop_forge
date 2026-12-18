@@ -100,6 +100,15 @@ class PuffinExperiment(
             prefs.edit().putString(KEY_SLEEP_STAGING_RECIPE, v).apply()
         }
 
+    /** A restore's sleep choices (`sleep.stagerMethod`, `sleep.stagingRecipe`), each only when known, written
+     *  synchronously: the app restarts right after a restore and can drop an asynchronous write. */
+    fun applyRestoredSleep(method: String?, recipe: String?) {
+        val editor = prefs.edit()
+        method?.takeIf { it in SLEEP_METHODS }?.let { editor.putString(KEY_SLEEP_STAGER_METHOD, it) }
+        recipe?.takeIf { it in SLEEP_RECIPES }?.let { editor.putString(KEY_SLEEP_STAGING_RECIPE, it) }
+        editor.commit()
+    }
+
     /** Complete shared-core pipeline. Explicit new choices override the legacy phase-engine flag. */
     var sleepStagerMethod: String
         get() = prefs.getString(KEY_SLEEP_STAGER_METHOD, null)?.takeIf { it in SLEEP_METHODS }
