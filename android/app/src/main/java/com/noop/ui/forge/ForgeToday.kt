@@ -917,7 +917,9 @@ private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: andr
                .semantics(mergeDescendants = true) { contentDescription = spoken }) {
         // The drawn ring may be a little wider than its slot; its glow overlaps the neighbour's, as on iOS.
         Box(Modifier.fillMaxWidth().height(diameter), contentAlignment = Alignment.Center) {
-            OrganicRing(score, tint, diameter, metric, Modifier.requiredSize(diameter), format)
+            // Before the first read the ring is loading, not empty: its quiet track without the dash (wave 3).
+            OrganicRing(score, tint, diameter, metric, Modifier.requiredSize(diameter), format,
+                        loading = ForgeLoadPhase.of(read = !loading, hasValue = score != null) == ForgeLoadPhase.Loading)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         // Sentence case, no tracking (calm-chrome round, 2026-12-14, as iOS's ring labels).
