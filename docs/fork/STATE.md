@@ -5,6 +5,15 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-17 evening (sleep edges against the lab, local only)
 
+
+## Checkpoint 2026-12-18 (branch `feature/nav-prototype`, intervals.icu)
+
+- intervals.icu lane built on iPhone and Android per `docs/fork/intervals-icu/PLAN.md`: wellness up, workouts up as FIT, activities down, plan down as heart-rate templates; automatic or on demand.
+- Checked: StrandCore 1,622, WhoopStore 1,135, StrandImport 445, Android 5,904 unit tests, i18n gate, Tools tests, iOS simulator build (local Xcode, not the pinned one), one photo of the page.
+- Not checked: a real intervals.icu account or the live API, macOS build, full `Tools/local-tests.sh`, Android emulator, device.
+- Known gaps: Android has no inbox entry for failures, no send button on the training-hub session page, uploads without GPS route.
+- Nothing pushed. Prototypes A to L still behind `--proto-today`.
+
 ## Release
 
 - Shipped: **13.1.1** (`v13.1.1-dx`, 2026-12-16, run 49729473635 on `e0d532394`, sideload source `b0b5808c0`):
