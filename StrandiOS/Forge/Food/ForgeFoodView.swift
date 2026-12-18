@@ -26,9 +26,10 @@ struct ForgeFoodView: View {
     @State private var scrolledPast = false
     /// Whether the page has scrolled under the status bar, which then gets the tabs' backdrop.
     @State private var underClock = false
-    /// The calendar day the page last knew as today. As the Nutrition tab the page lives as long as the app, so
-    /// past midnight it would still show yesterday; a page left on today moves on with the date (`followToday`).
-    @State private var knownToday = Repository.localDayKey(.now)
+    /// The day the page last knew as today: the logical day (04:00 roll), as Today's. As the Nutrition tab the page
+    /// lives as long as the app, so past 04:00 it would still show yesterday; a page left on today moves on with the
+    /// day (`followToday`).
+    @State private var knownToday = Repository.logicalDayKey(.now)
     @Environment(\.scenePhase) private var scenePhase
     @State private var showAdd = false
     /// Food blocks handed over (`FoodBlockInbox`, a queue), opened in the preview one after another.
@@ -405,7 +406,7 @@ struct ForgeFoodView: View {
 
     /// A page showing today moves to the new today once the date has changed; another day stays where it was put.
     private func followToday() {
-        let today = Repository.localDayKey(.now)
+        let today = Repository.logicalDayKey(.now)
         guard today != knownToday else { return }
         if model.day == knownToday { model.day = today }
         knownToday = today

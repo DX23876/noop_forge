@@ -56,13 +56,16 @@ enum FoodReminders {
     static func refresh(model: ForgeFoodModel, now: Date = .now) {
         let center = UNUserNotificationCenter.current()
         let calendar = Calendar.current
-        let today = Repository.localDayKey(now)
+        // The logical day (04:00 roll), the day the food log counts to: at 01:00 the look back that is planned is
+        // the evening before's, for the morning ahead, and that evening's reminder is past.
+        let logicalNow = Repository.logicalDay(now)
+        let today = Repository.logicalDayKey(now)
         center.removePendingNotificationRequests(withIdentifiers: [morningId, eveningId])
 
         // The one sleep window (`SleepWindow`: measured nights, else the alarm's wake time minus the need).
         let window = SleepWindowProvider.current
         if morningOn, let recap = model.tomorrowRecap(today: today), let content = morningContent(recap),
-           let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) {
+           let tomorrow = calendar.date(byAdding: .day, value: 1, to: logicalNow) {
             // Half an hour after the usual wake time, so it waits for the morning.
             let minutes = window.morningMinute
             var when = calendar.dateComponents([.year, .month, .day], from: tomorrow)
@@ -80,7 +83,7 @@ enum FoodReminders {
         if eveningOn, let gap = model.eveningGap(today: today) {
             let bed = window.bedtimeMinute
             let time = FoodNotice.eveningTime(usualBedtime: DateComponents(hour: bed / 60, minute: bed % 60))
-            var when = calendar.dateComponents([.year, .month, .day], from: now)
+            var when = calendar.dateComponents([.year, .month, .day], from: logicalNow)
             when.hour = time.hour
             when.minute = time.minute
             // Never in the two hours before bed nor in quiet hours (`TrainingNotificationPolicy`): what one meal

@@ -83,6 +83,7 @@ import com.noop.ui.HostedPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.noop.ui.logicalDayNow
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -169,7 +170,7 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
     var sub by remember { mutableStateOf(if (startLogging) CycleSub.Log else null) }
     var topic by remember { mutableStateOf<CycleTopic?>(null) }
     val days by viewModel.recentDays.collectAsState()
-    val charge = days.lastOrNull { it.day == LocalDate.now().toString() }?.recovery
+    val charge = days.lastOrNull { it.day == logicalDayNow().toString() }?.recovery
 
     when {
         sub == CycleSub.Log && loaded != null -> {
@@ -621,7 +622,7 @@ private fun CycleTemperatureCard(snap: CycleSnapshot) {
 @Composable
 private fun CycleCalendar(snap: CycleSnapshot) {
     val colors = Forge.colors
-    val today = LocalDate.now()
+    val today = logicalDayNow()
     val anchor = snap.startDate ?: today.minusDays(20)
     val first = anchor.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val days = (0 until 35).map { first.plusDays(it.toLong()) }
@@ -685,7 +686,7 @@ private fun CycleCalendar(snap: CycleSnapshot) {
 private fun CycleLogPage(viewModel: AppViewModel, loaded: CycleLoaded, onDone: () -> Unit) {
     val colors = Forge.colors
     val scope = rememberCoroutineScope()
-    val today = LocalDate.now()
+    val today = logicalDayNow()
     val key = today.toString()
     val existing = loaded.todayLog
     var draft by remember { mutableStateOf(existing) }

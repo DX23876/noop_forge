@@ -46,7 +46,7 @@ struct ForgeCycleView: View {
         .forgeDetailBar(title: String(localized: "Cycle"), showsTitle: scrolledPast)
         .task(id: "\(repo.cycleTrackingSeq)-\(repo.refreshSeq)") { await load() }
         .sheet(isPresented: $logging) {
-            ForgeCycleLogSheet(day: Repository.localDayKey(Date()), existing: log[Repository.localDayKey(Date())] ?? CycleLog.Day(),
+            ForgeCycleLogSheet(day: Repository.logicalDayKey(Date()), existing: log[Repository.logicalDayKey(Date())] ?? CycleLog.Day(),
                                starts: starts) {
                 await appModel.refreshV5Signals()
             }
@@ -63,7 +63,7 @@ struct ForgeCycleView: View {
         let today = Date()
         let from = Repository.localDayKey(today.addingTimeInterval(-180 * 86_400))
         starts = await repo.periodStarts()
-        log = await repo.cycleLog(from: from, to: Repository.localDayKey(today))
+        log = await repo.cycleLog(from: from, to: Repository.logicalDayKey(today))
         // Always re-read: a phase computed before the nights arrived would otherwise stay "learning".
         await appModel.refreshV5Signals()
         rebuild()
@@ -340,7 +340,7 @@ extension CycleSnapshot {
 
     static func make(result: CyclePhaseEngine.Result?, starts: [String], log: [String: CycleLog.Day],
                      days: [DailyMetric], today: Date, showFertile: Bool = false) -> CycleSnapshot {
-        make(result: result, starts: starts, log: log, days: days, today: Repository.localDayKey(today), showFertile: showFertile)
+        make(result: result, starts: starts, log: log, days: days, today: Repository.logicalDayKey(today), showFertile: showFertile)
     }
 
     /// The first day of this cycle as a local date.
@@ -677,16 +677,16 @@ struct ForgeCycleCalendar: View {
     private var weeks: [Date] {
         var cal = Calendar.current
         cal.firstWeekday = 2
-        let anchor = snap.startDate ?? cal.date(byAdding: .day, value: -20, to: Date())!
+        let anchor = snap.startDate ?? cal.date(byAdding: .day, value: -20, to: Repository.logicalDay(Date()))!
         let first = cal.dateInterval(of: .weekOfYear, for: anchor)?.start ?? anchor
         return (0..<35).compactMap { cal.date(byAdding: .day, value: $0, to: first) }
     }
 
     var body: some View {
         let days = weeks
-        let todayKey = Repository.localDayKey(Date())
+        let todayKey = Repository.logicalDayKey(Date())
         let next: Set<String> = Set(snap.nextWindow.map { w in
-            (w.lowerBound...w.upperBound).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: Date()) }.map(Repository.localDayKey)
+            (w.lowerBound...w.upperBound).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: Repository.logicalDay(Date())) }.map(Repository.localDayKey)
         } ?? [])
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {

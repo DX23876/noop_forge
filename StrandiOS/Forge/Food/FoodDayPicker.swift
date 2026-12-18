@@ -9,7 +9,9 @@ struct FoodDayPicker: View {
     @Bindable var model: ForgeFoodModel
     @State private var choosing = false
 
-    static func title(_ day: String, today: Date = .now) -> String {
+    static func title(_ day: String, now: Date = .now) -> String {
+        // Today and yesterday by the logical day (04:00 roll), the day the page opens on.
+        let today = Repository.logicalDay(now)
         if day == Repository.localDayKey(today) { return String(localized: "Today") }
         if let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today),
            day == Repository.localDayKey(yesterday) { return String(localized: "Yesterday") }
@@ -31,7 +33,7 @@ struct FoodDayPicker: View {
             }
             .accessibilityHint(Text("Choose a day"))
             if !model.isToday {
-                Button("Today") { model.day = Repository.localDayKey(.now) }
+                Button("Today") { model.day = Repository.logicalDayKey(.now) }
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Capsule().fill(ForgeColor.accent.opacity(0.15)))
@@ -47,7 +49,7 @@ struct FoodDayPicker: View {
         .animation(.easeOut(duration: 0.2), value: model.isToday)
         .sheet(isPresented: $choosing) {
             NavigationStack {
-                DatePicker("Choose a day", selection: chosenDate, in: ...Date.now, displayedComponents: .date)
+                DatePicker("Choose a day", selection: chosenDate, in: ...Repository.logicalDay(.now), displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .environment(\.locale, AppLanguage.activeLocale)
                     .padding(.horizontal, 16)

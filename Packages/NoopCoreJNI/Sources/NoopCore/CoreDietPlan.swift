@@ -160,7 +160,7 @@ enum CoreDietPlan {
                                 male: sex == "male" ? true : sex == "female" ? false : nil)
         let burn = double("burnKcal") ?? person.weightKg * 30
         let kcalPerKg = double("kcalPerKg")
-        let today = StoreReader.localDayKey(Date())
+        let today = LogicalDay.key(Date())
 
         switch op {
         case "food.planResolve":

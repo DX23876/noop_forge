@@ -92,6 +92,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
+import com.noop.ui.logicalDayNow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -118,15 +119,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     val scope = rememberCoroutineScope()
     // The pages the "All in Nutrition" list opens (energy, water), over the tab.
     val more = rememberMoreNavigator()
-    var day by remember { mutableStateOf(LocalDate.now()) }
+    var day by remember { mutableStateOf(logicalDayNow()) }
     // As the Nutrition tab the page can stay open past midnight; a page on today moves on with the date (iOS
     // `followToday`), another day stays where it was put. Re-stamped on every resume, as the journal does.
-    var knownToday by remember { mutableStateOf(LocalDate.now()) }
+    var knownToday by remember { mutableStateOf(logicalDayNow()) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                val today = LocalDate.now()
+                val today = logicalDayNow()
                 if (today != knownToday) {
                     if (day == knownToday) day = today
                     knownToday = today
@@ -233,7 +234,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             }
             // Once a day: the weekly look at the plan. Simple mode with Forge steering applies the change (with undo).
             CoreDietPlan.load(context)?.let { current ->
-                val today = LocalDate.now().toString()
+                val today = logicalDayNow().toString()
                 if (current.lastAdjustedDay != today) {
                     val outcome = CoreDietPlan.weekly(current, dietPerson(context), planInputs.first, planInputs.second,
                                                       CoreEnergyPlan.scaleCorrection(context))
@@ -312,7 +313,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         }
         withContext(Dispatchers.IO) {
             val profile = com.noop.ui.ProfileStore.from(context)
-            val today = LocalDate.now()
+            val today = logicalDayNow()
             week = CoreFood.week(day.toString(), today.toString(), false, profile.sex)
             quality = com.noop.core.CoreFoodNotes.quality(day.toString(), today.toString(), profile.sex, profile.age, profile.weightKg,
                                                           profile.heightCm, dietPlan?.form, goals?.kcal, goals?.proteinG,
@@ -378,7 +379,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         FoodPortionDialog(item, lastGrams[item.id], onDismiss = { favouritePick = null }) { line ->
             favouritePick = null
             scope.launch {
-                val at = if (day == LocalDate.now()) Instant.now().epochSecond
+                val at = if (day == logicalDayNow()) Instant.now().epochSecond
                          else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
                 withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.logCart(listOf(line), at, null)) }
                 reload()
@@ -470,11 +471,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             onEnd = { CoreDietPlan.save(context, null); dietPlan = null; planResolved = null; showPlan = false },
             onPlanChange = { CoreDietPlan.save(context, it); dietPlan = it },
             onWeekAccept = { planWeek?.let { w ->
-                val next = currentPlan.copy(adjustmentKcal = currentPlan.adjustmentKcal + w.changeKcal, lastAdjustedDay = LocalDate.now().toString())
+                val next = currentPlan.copy(adjustmentKcal = currentPlan.adjustmentKcal + w.changeKcal, lastAdjustedDay = logicalDayNow().toString())
                 CoreDietPlan.save(context, next); dietPlan = next; planWeekApplied = true } },
             onWeekDecline = { planWeek?.let { w ->
                 val back = if (planWeekApplied) currentPlan.adjustmentKcal - w.changeKcal else currentPlan.adjustmentKcal
-                val next = currentPlan.copy(adjustmentKcal = back, lastAdjustedDay = LocalDate.now().toString())
+                val next = currentPlan.copy(adjustmentKcal = back, lastAdjustedDay = logicalDayNow().toString())
                 CoreDietPlan.save(context, next); dietPlan = next; planWeek = null; planWeekApplied = false } })
         return
     }
@@ -600,7 +601,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         day = LocalDate.parse(it); history = false
                     }
                 }
-                q?.let { FoodNoteCard(it, isToday = day == LocalDate.now()) { showScore = true } }
+                q?.let { FoodNoteCard(it, isToday = day == logicalDayNow()) { showScore = true } }
                 // A day with nothing logged has no nutrients to show (iOS, design review 2026-11-28): no column of zeros.
                 if (s != null && s.meals.isNotEmpty()) {
                     FoodSectionHeader(stringResource(R.string.food_nutrients)) { showNutrients = true }
@@ -632,7 +633,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     FoodSectionHeader(stringResource(R.string.food_favourites))
                     FoodFavouritesBar(keptMeals, favouriteFoods, favouriteMotifs, onLogMeal = { kept ->
                         scope.launch {
-                            val at = if (day == LocalDate.now()) Instant.now().epochSecond
+                            val at = if (day == logicalDayNow()) Instant.now().epochSecond
                                      else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
                             withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, com.noop.core.CoreFoodNotes.log(kept.id, at)) }
                             haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
@@ -643,7 +644,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     })
                 }
                 // The fasting timer beside the meals (Forge wave 2, as iOS): a plain clock, started and ended here or from Log.
-                if (day == LocalDate.now()) {
+                if (day == logicalDayNow()) {
                     FoodSectionHeader(stringResource(R.string.w23_fasting))
                     FoodFastingCard(undo, revision)
                 }
@@ -738,8 +739,8 @@ internal fun mealName(kind: String): String = stringResource(when (kind) {
 
 @Composable
 private fun dayTitle(day: LocalDate): String = when (day) {
-    LocalDate.now() -> stringResource(R.string.food_today)
-    LocalDate.now().minusDays(1) -> stringResource(R.string.food_yesterday)
+    logicalDayNow() -> stringResource(R.string.food_today)
+    logicalDayNow().minusDays(1) -> stringResource(R.string.food_yesterday)
     else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()))
 }
 
@@ -763,11 +764,11 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
             Text(dayTitle(day), style = Forge.type.headline, color = colors.text)
             Icon(Icons.Rounded.CalendarMonth, null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
         }
-        if (day != LocalDate.now()) {
+        if (day != logicalDayNow()) {
             Text(stringResource(R.string.food_today), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.accent,
                  modifier = Modifier.clip(CircleShape).background(colors.accent.copy(alpha = 0.15f))
-                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDay(LocalDate.now()) }
+                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDay(logicalDayNow()) }
                      .padding(horizontal = 12.dp, vertical = 6.dp))
         }
         Spacer(Modifier.weight(1f))
@@ -779,7 +780,7 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
         val state = androidx.compose.material3.rememberDatePickerState(
             initialSelectedDateMillis = day.toEpochDay() * 86_400_000,
             selectableDates = object : androidx.compose.material3.SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis / 86_400_000 <= LocalDate.now().toEpochDay()
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis / 86_400_000 <= logicalDayNow().toEpochDay()
             })
         androidx.compose.material3.DatePickerDialog(onDismissRequest = { choosing = false }, confirmButton = {
             TextButton(onClick = {
@@ -883,7 +884,7 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                              modifier = Modifier.clickable(role = Role.Button) { showReason = true })
             }
             if (burned != null) {
-                EnergyFigure(stringResource(if (day == LocalDate.now()) R.string.food_burned_so_far else R.string.food_burned), kcalText(burned))
+                EnergyFigure(stringResource(if (day == logicalDayNow()) R.string.food_burned_so_far else R.string.food_burned), kcalText(burned))
             }
         }
     }
@@ -1167,7 +1168,7 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     }
     val atEpoch = remember(day, slot) {
         if (slot != null) slot.at
-        else if (day == LocalDate.now()) Instant.now().epochSecond
+        else if (day == logicalDayNow()) Instant.now().epochSecond
         else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
     }
 

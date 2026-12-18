@@ -41,6 +41,7 @@ import com.noop.core.CoreFood
 import com.noop.core.CoreRead
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.noop.ui.logicalDayNow
 import java.time.LocalDate
 
 /** Set once the first-visit setup has been closed, by Done, Later or Back. Same key as iOS `FoodProductDataPrefs.setupDoneKey`. */
@@ -119,7 +120,7 @@ internal fun FoodTodayCard(onOpen: () -> Unit, onAdd: () -> Unit) {
         summary = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             CoreFood.prepare()
-            CoreFood.day(LocalDate.now().toString())
+            CoreFood.day(logicalDayNow().toString())
         }
     }
     val totals = summary?.totals.orEmpty()
