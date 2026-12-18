@@ -129,7 +129,7 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                         var first = true
                         @Composable fun hubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onOpen: () -> Unit) {
-                            if (!first) HubDivider()
+                            if (!first) HubDivider(com.noop.ui.forge.MenuRowLabelInset)
                             first = false
                             HubRow(icon, tint, title, subtitle, onOpen)
                         }

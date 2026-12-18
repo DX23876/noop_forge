@@ -401,7 +401,7 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 pages.forEachIndexed { i, p ->
                     HubRow(p.icon, p.tint(), stringResource(p.titleRes), stringResource(p.subtitleRes)) { onOpen(p) }
-                    if (i < pages.lastIndex) HubDivider()
+                    if (i < pages.lastIndex) HubDivider(MenuRowLabelInset)
                 }
             }
         }
@@ -421,7 +421,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     // With a Health Connect watch as the active device there is no strap: its row and actions stay out, as iOS
     // `StrapOnly` keeps them out for the Apple Watch.
     val strapless = viewModel.watchActive()
-    val labelInset = ForgeMetrics.space4 + SettingsGlyphSize + ForgeMetrics.space3
+    val labelInset = MenuRowLabelInset
     @Composable
     fun group(title: Int, rows: List<@Composable () -> Unit>) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -518,13 +518,17 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(SettingsGlyphSize).drawBehind {
+        // The battery ring while a level is known; with none (nothing connected) the empty ring said nothing, so the
+        // row carries the strap's own symbol on its device tile instead, as every menu row (ForgeMenuIcon).
+        if (fraction == null) {
+            ForgeMenuIcon(ForgeSettingsPage.Strap.icon, MenuTopic.device.color(), SettingsGlyphSize)
+        } else Box(Modifier.size(SettingsGlyphSize).drawBehind {
             val w = ForgeMetrics.space1.toPx()
             val inset = w / 2
             val size = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
             drawArc(colors.inset, 0f, 360f, false, topLeft, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
-            if (fraction != null) drawArc(colors.charge.copy(alpha = ringAlpha), -90f, 360f * fraction, false, topLeft, size,
+            drawArc(colors.charge.copy(alpha = ringAlpha), -90f, 360f * fraction, false, topLeft, size,
                 style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
         })
         Column(Modifier.weight(1f)) {

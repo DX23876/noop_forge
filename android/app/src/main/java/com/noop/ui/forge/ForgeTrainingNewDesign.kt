@@ -292,8 +292,8 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
 @Composable
 internal fun TrainingGroupRow(icon: ImageVector, tint: Color, title: String, subtitle: String, divider: Boolean, onClick: () -> Unit) {
     val colors = Forge.colors
-    if (divider) Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-    // The symbol alone in its colour, as the Health and Sleep rows and iOS's `ForgeRow(plainMark:)` (critique 2026-11-28).
+    if (divider) Box(Modifier.padding(start = MenuRowLabelInset).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+    // The symbol on its tile, as every menu row (ForgeMenuIcon, the menu-colour rule of 2026-12-18).
     HealthLinkRow(icon, tint, title, subtitle, onClick)
 }
 

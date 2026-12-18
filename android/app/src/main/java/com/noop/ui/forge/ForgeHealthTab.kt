@@ -701,8 +701,9 @@ private fun RemoveBadge(modifier: Modifier, onClick: () -> Unit) {
 
 
 /**
- * One row of the Long term group, iOS's `ForgeRow` with `plainMark` value for value: the symbol alone in its colour
- * in a 28 frame, 12 to a 16 semibold title over a 13 subtitle, 16 by 12 of padding, a chevron (owner, 2026-11-28).
+ * One menu row, iOS's `ForgeRow` value for value: the symbol on its hue's tile ([ForgeMenuIcon], the menu-colour rule
+ * of 2026-12-18), 12 to a 16 semibold title over a 13 subtitle, 16 by 12 of padding, a chevron. A divider between two
+ * of these starts at [MenuRowLabelInset], under the title.
  */
 @Composable
 internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color,
@@ -711,9 +712,7 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        }
+        ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.size(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text,

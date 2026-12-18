@@ -180,13 +180,13 @@ private fun JournalHairline(start: androidx.compose.ui.unit.Dp = 0.dp) =
 private fun amountText(value: Double?): String = value?.let(JournalFormat::number) ?: ""
 private fun parseAmount(text: String): Double? = text.replace(',', '.').trim().toDoubleOrNull()
 
-/** The symbol of an entry in a soft square of its category's colour. */
+/**
+ * The symbol of an entry on its section's menu-hue tile, as on the day page (the menu-colour rule of 2026-12-18,
+ * [com.noop.ui.forge.ForgeMenuIcon]).
+ */
 @Composable
-private fun EntryBadge(entry: CoreJournal.Entry?, size: androidx.compose.ui.unit.Dp = 36.dp) {
-    val tint = JournalTint.category(entry?.category ?: "")
-    Box(Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-        Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.5f))
-    }
+private fun EntryBadge(entry: CoreJournal.Entry?) {
+    com.noop.ui.forge.ForgeMenuIcon(journalSymbol(entry?.symbol), JournalTint.menuSymbol(entry?.category))
 }
 
 // MARK: - Entry editor
@@ -1116,7 +1116,7 @@ internal fun JournalEntryPicker(entries: List<CoreJournal.Entry>, onPick: (Strin
             } else {
                 Row(Modifier.fillMaxWidth().clickable { onPick(entry.id, null); onDismiss() }.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    EntryBadge(entry, 32.dp)
+                    EntryBadge(entry)
                     Text(entry.name, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                     Text(entry.categoryName, style = NoopType.footnote, color = Palette.textTertiary)
                 }

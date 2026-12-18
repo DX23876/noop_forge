@@ -443,7 +443,7 @@ internal fun DestCard(dests: List<MoreDest>, onOpen: (MoreDest) -> Unit) {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         dests.forEachIndexed { i, d ->
             MoreHubRow(d.icon, destTint(d), stringResource(d.titleRes)) { onOpen(d) }
-            if (i < dests.lastIndex) HubDivider()
+            if (i < dests.lastIndex) HubDivider(MenuRowLabelInset)
         }
     }
 }

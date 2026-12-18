@@ -217,7 +217,7 @@ private fun YouTitleRow(onClose: () -> Unit) {
     }
 }
 
-/** A group of rows in one card, as iOS's `ForgeGroup` of `ForgeRow(plainMark:)`, each symbol in its menu hue. */
+/** A group of rows in one card, as iOS's `ForgeGroup` of `ForgeRow`, each symbol on its menu hue's tile. */
 @Composable
 private fun YouRows(rows: List<YouRow>) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(forgeCardSurface())) {
@@ -232,7 +232,7 @@ private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageV
     Journal(R.string.forge_more_journal, R.string.forge_you_journal_sub, Icons.Rounded.MenuBook, MenuTopic.journal),
     Goals(R.string.forge_you_my_goals, R.string.forge_you_goals_sub, Icons.Rounded.Flag, MenuTopic.goals);
 
-    /** The symbol's colour: its topic's hue (the menu-colour rule of 2026-12-18). */
+    /** The symbol's tile colour: its topic's hue (the menu-colour rule of 2026-12-18). */
     @Composable
     fun tint(): Color = topic.symbol()
 }
@@ -248,7 +248,8 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
             .clickable(role = Role.Button, onClick = onClick)) {
         if (tall) {
             Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(ForgeMetrics.space4), verticalArrangement = Arrangement.SpaceBetween) {
-                Icon(item.icon, null, tint = tint, modifier = Modifier.size(56.dp))
+                // A larger tile of the menu rows' shape (ForgeMenuIcon), the card's own symbol.
+                ForgeMenuIcon(item.icon, tint, 52.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     Text(stringResource(item.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
                          color = colors.text, maxLines = 1)
@@ -259,7 +260,7 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
         } else {
             Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = ForgeMetrics.space4),
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(item.icon, null, tint = tint, modifier = Modifier.size(36.dp))
+                ForgeMenuIcon(item.icon, tint, 36.dp)
                 // Hyphenated, so a long German word breaks at a syllable ("Gesundheits-akte") and not before its last letter.
                 Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
                      hyphens = androidx.compose.ui.text.style.Hyphens.Auto,

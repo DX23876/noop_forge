@@ -229,19 +229,20 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
     }
 }
 
+/** The grid's tile, the menu rows' shape at a size for a grid of four. */
+private val LogTileSize = 52.dp
+
 /**
- * One entry of the grid: its symbol plain in its menu hue over its label (iOS `direct` grid cell), no disc since the
- * menu-colour rule of 2026-12-18. The label keeps a two-line box, so a label that wraps does not push its row out of
- * line with the others.
+ * One entry of the grid: its symbol on a large tile of its menu hue over its label (iOS `direct` grid cell, the
+ * menu-colour rule of 2026-12-18, [ForgeMenuIcon]). The label keeps a two-line box, so a label that wraps does not
+ * push its row out of line with the others.
  */
 @Composable
 private fun LogSymbol(item: LogItem, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-            Icon(item.icon, contentDescription = null, tint = item.hue.symbol(), modifier = Modifier.size(28.dp))
-        }
+        ForgeMenuIcon(item.icon, item.hue.symbol(), LogTileSize)
         Text(stringResource(item.title), style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = colors.text,
              textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
     }
@@ -253,9 +254,7 @@ private fun AgainRow(item: LogItem, onClick: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick), contentPadding = 12.dp) {
         Row(Modifier.heightIn(min = 52.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                Icon(item.icon, contentDescription = null, tint = item.hue.symbol(), modifier = Modifier.size(24.dp))
-            }
+            ForgeMenuIcon(item.icon, item.hue.symbol(), 40.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.forge_log_again), style = Forge.type.caption, color = colors.textSecondary)
                 Text(stringResource(item.title), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -296,17 +295,15 @@ private fun WaterButton(title: Int, tint: Color, onClick: () -> Unit) {
 }
 
 /**
- * One of the coach's buttons (iOS `coachIcon`): the symbol plain in the coach's purple over its label, no disc since the
- * menu-colour rule of 2026-12-18. The three are one way in (the coach) and share its colour.
+ * One of the coach's buttons (iOS `coachIcon`): the symbol on the grid's tile in the coach's purple over its label
+ * ([ForgeMenuIcon]). The three are one way in (the coach) and share its colour.
  */
 @Composable
 private fun CoachButton(title: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = MenuTopic.coach.symbol(), modifier = Modifier.size(28.dp))
-        }
+        ForgeMenuIcon(icon, MenuTopic.coach.symbol(), LogTileSize)
         Text(stringResource(title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
     }
 }
