@@ -244,6 +244,8 @@ struct ForgeTodayView: View {
                             ForgeIllnessHintCard()
                             // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
                             StrapSyncWarningCard()
+                            // A trip's plan while the phone's zone moved, through the conversation ledger (wave 2).
+                            ForgeJetLagCard()
                             // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
                             // The strap's first history download and how far it is (package E).

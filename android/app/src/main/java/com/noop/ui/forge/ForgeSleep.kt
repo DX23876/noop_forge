@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.Edit
@@ -170,6 +171,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     }
     var customizing by remember { mutableStateOf(false) }
     var alarms by remember { mutableStateOf(false) }
+    // The jet-lag plan (wave 2), from "All in Sleep" as on iOS.
+    var jetLag by remember { mutableStateOf(false) }
     // The undo offer and the last refusal, held HERE rather than on a night's page: deleting a night takes
     // its page out of the pager, and with it any state that lived there, so the strip that offers to put
     // the night back was never shown at all.
@@ -211,6 +214,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val sections = remember(layoutRevision) {
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))
     }
+    ForgeJetLagOverlay(jetLag) { jetLag = false }
     if (alarms) {
         ForgeOverlayPage(onDismiss = { alarms = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
@@ -428,7 +432,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
             AllInGroup(stringResource(R.string.f_group_night), listOf(
                 AllInEntry(stringResource(R.string.nav_alarms), Icons.Rounded.Alarm) { alarms = true },
-                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add) { SleepArrival.requestAdd() }))))
+                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add) { SleepArrival.requestAdd() },
+                AllInEntry(stringResource(R.string.w2_jetlag_all_in), Icons.Rounded.Flight) { jetLag = true }))))
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }

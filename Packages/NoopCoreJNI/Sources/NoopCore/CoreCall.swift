@@ -486,6 +486,10 @@ public enum CoreCall {
             await TodayIllnessHint.recordDoesntFit(book: ConversationLedger.Book(store: store), day: day)
             return #"{"ok":true}"#
         }
+        // The jet-lag plan (Forge wave 2): the zone's look, Today's card, the page and the trip entered ahead.
+        if op.hasPrefix("jetlag."), let handled = await CoreJetLag.run(op, args: args, store: store, reader: reader) {
+            return handled
+        }
         // The conversation ledger (plan "lebendig"): every voice on Android asks the same book as the iPhone.
         if op.hasPrefix("conversation."), let handled = await CoreConversation.run(op, args: args, store: store) {
             return handled

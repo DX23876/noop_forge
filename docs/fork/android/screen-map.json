@@ -26,6 +26,10 @@
       "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "StrandiOS/Forge/StrapSyncWarningCard.swift", "StrandiOS/Forge/ForgeFirstSyncLine.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt", "android/app/src/main/java/com/noop/ui/forge/StrapSyncWarningCard.kt"]
     },
+    "jet-lag": {
+      "ios": ["StrandiOS/Forge/ForgeJetLag*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeJetLag*.kt", "android/app/src/main/java/com/noop/notif/JetLagNotifier.kt"]
+    },
     "sleep": {
       "ios": ["StrandiOS/Forge/ForgeSleepView.swift", "StrandiOS/Forge/ForgeNightBreakdown.swift", "Strand/Screens/SleepView.swift", "Strand/Screens/Sleep*.swift", "Strand/Screens/StagesCard.swift", "Strand/Screens/StagesVsTypicalCard.swift", "Strand/Screens/NightDetailCard.swift", "Strand/Screens/HoursVsNeededCard.swift", "Strand/Screens/AsleepDurationCard.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSleep*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNightFacts.kt", "android/app/src/main/java/com/noop/ui/Sleep*.kt"]

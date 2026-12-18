@@ -179,6 +179,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var devicesOpen by remember { mutableStateOf(false) }
     // The Strap tile opens the strap's battery page, as iOS's `TabRoute.battery` (2026-11-30).
     var batteryOpen by remember { mutableStateOf(false) }
+    var jetLagOpen by remember { mutableStateOf(false) }
     // The metric page a "Your cards" row opens, so each card reaches its own figure (#40).
     var cardMetric by remember { mutableStateOf<CoreRead.Metric?>(null) }
     var startWorkout by remember { mutableStateOf(false) }
@@ -325,6 +326,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false })
     if (liveSession) ForgeLiveSessionCover(viewModel, onClose = { liveSession = false })
     MoreOverlay(more, viewModel, onOpenSettings = { settingsOpen = true })
+    ForgeJetLagOverlay(jetLagOpen) { jetLagOpen = false }
     if (batteryOpen) {
         ForgeOverlayPage(onDismiss = { batteryOpen = false }) {
             androidx.activity.compose.BackHandler { batteryOpen = false }
@@ -494,6 +496,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             if (shown == today) healthAlert?.let { ForgeIllnessHint(it, today.toString()) }
             // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
             if (shown == today) StrapSyncWarningCard(viewModel) { devicesOpen = true }
+            // A trip's plan while the phone's zone moved, through the conversation ledger (iOS `ForgeJetLagCard`).
+            if (shown == today) ForgeJetLagCard { jetLagOpen = true }
             // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is
             // still empty. Read again after each analysis pass.
             if (shown == today) {
