@@ -379,7 +379,7 @@ struct IntervalsICUPreviewSheet: View {
                         }
                     }
                     if let sent = preview.sentCount {
-                        Text("Sent: \(sent) days")
+                        Text("Days sent: \(sent)")
                             .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
                             .padding(.horizontal, 6)

@@ -12,6 +12,7 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Tabata 8 × 20/10", "lang": ["de", "es", "fr", "it", "pt-PT", "pl", "zh-Hans", "zh-Hant"], "kind": "name", "reason": "Tabata is the protocol's name; the rest is numbers"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Experiment", "lang": ["de"], "kind": "cognate", "reason": "the same word in German"},
     {"catalog": "android/app/src/main/res", "key": "forge_mt_experiment", "lang": ["de"], "kind": "cognate", "reason": "the same word in German"},
+    {"catalog": "android/app/src/main/res", "key": "icu_plan_section", "lang": ["de", "es", "fr", "pl"], "kind": "cognate", "reason": "Plan is the same word in German, Spanish, French and Polish"},
     {"catalog": "android/app/src/main/res", "key": "conv_dial_important", "lang": ["fr"], "kind": "cognate", "reason": "important is the French word, as the catalog's Important"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Kettlebells", "lang": ["de", "fr", "pt-PT"], "kind": "term", "reason": "the equipment is called kettlebell in these languages"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Machines", "lang": ["fr"], "kind": "cognate", "reason": "machines is the French word"},

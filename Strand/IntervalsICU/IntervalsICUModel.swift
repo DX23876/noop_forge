@@ -204,7 +204,7 @@ final class IntervalsICUModel: ObservableObject {
                 let result = try await sync.sendWellness(days: current.requested)
                 await keep(sync)
                 if preview?.id == current.id { preview?.sentCount = result.sentDays.count }
-                report(String(localized: "Sent \(result.sentDays.count) days."), failed: false)
+                report(String(localized: "Days sent: \(result.sentDays.count)"), failed: false)
             } catch {
                 await keep(sync)
                 report(IntervalsICUText.error(error), failed: true)
