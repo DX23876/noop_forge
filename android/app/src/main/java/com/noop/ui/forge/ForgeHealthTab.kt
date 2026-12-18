@@ -316,37 +316,29 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         // the daily rhythm moved here from the long-term section.
                         ForgeAllInFooter(stringResource(R.string.f_all_in_health), listOf(
                             AllInGroup(stringResource(R.string.f_group_heart), listOfNotNull(
-                                MoreDest.Live.allIn(MenuTopic.heart.hue, onOpen = { open(it) }),
-                                // Seventeen rows and thirteen hues: no hue twice in one group, and four repeats across
-                                // groups (blue ECG and Trends, cyan Rhythm and Compare, purple Biomarkers and Insights,
-                                // red Live and Cycle). heart red is Live's in this group, hence the overrides here.
-                                AllInEntry(stringResource(R.string.f_heart_rate_day), Icons.Rounded.MonitorHeart, MenuHue.orange) { fullDayOpen = true },
-                                MoreDest.Ecg.allIn(MenuHue.blue, onOpen = { open(it) }),
+                                MoreDest.Live.allIn(MenuHue.orange, onOpen = { open(it) }),
+                                // More rows than hues: no hue twice in one group; the hues are iOS's, row for row.
+                                AllInEntry(stringResource(R.string.f_heart_rate_day), Icons.Rounded.MonitorHeart, MenuHue.yellow) { fullDayOpen = true },
+                                MoreDest.Ecg.allIn(MenuHue.cyan, onOpen = { open(it) }),
                                 // A watch never stores the R-R intervals the beat-to-beat picture reads (as iOS's list).
-                                if (MoreDest.BeatRhythm.shown(context)) MoreDest.BeatRhythm.allIn(MenuHue.cyan, onOpen = { open(it) }) else null)),
+                                if (MoreDest.BeatRhythm.shown(context)) MoreDest.BeatRhythm.allIn(MenuHue.indigo, onOpen = { open(it) }) else null)),
                             AllInGroup(stringResource(R.string.f_group_body), listOfNotNull(
                                 MoreDest.Weight.allIn(MenuTopic.body.hue, onOpen = { open(it) }),
-                                // body pink is Weight's
-                                MoreDest.Body.allIn(MenuHue.green, onOpen = { open(it) }),
-                                // body pink is Weight's; lab values read as insight
-                                MoreDest.Biomarkers.allIn(MenuTopic.coach.hue, onOpen = { open(it) }),
-                                // body pink is Weight's; the cycle page's own period red
-                                if (cycleOn) AllInEntry(stringResource(R.string.f_cycle), Icons.Rounded.CalendarMonth, MenuHue.red) { cycleOpen = true } else null)),
+                                MoreDest.Body.allIn(MenuHue.teal, onOpen = { open(it) }),
+                                MoreDest.Biomarkers.allIn(MenuHue.blue, onOpen = { open(it) }),
+                                if (cycleOn) AllInEntry(stringResource(R.string.f_cycle), Icons.Rounded.CalendarMonth, MenuHue.brown) { cycleOpen = true } else null)),
                             AllInGroup(stringResource(R.string.f_group_mind), listOf(
                                 MoreDest.Stress.allIn(MenuTopic.mind.hue, onOpen = { open(it) }),
-                                // mind mint is Stress's; breath and air
-                                MoreDest.Breathe.allIn(MenuHue.teal, onOpen = { open(it) }))),
+                                MoreDest.Breathe.allIn(MenuHue.indigo, onOpen = { open(it) }))),
                             AllInGroup(stringResource(R.string.f_group_over_time), listOfNotNull(
                                 if (MoreDest.AgeLess.shown(context)) MoreDest.AgeLess.allIn(MenuTopic.goals.hue, onOpen = { open(it) }) else null,
-                                // no topic of its own; a hue still free in this group
-                                AllInEntry(stringResource(R.string.nav_trends), Icons.Rounded.ShowChart, MenuHue.blue) { trendsOpen = true },
+                                AllInEntry(stringResource(R.string.nav_trends), Icons.Rounded.ShowChart, MenuTopic.neutral.hue) { trendsOpen = true },
                                 AllInEntry(stringResource(R.string.forge_hv_weekly), Icons.Rounded.CalendarMonth, MenuTopic.journal.hue) { weeklyOpen = true },
                                 if (MoreDest.RhythmAge.shown(context)) MoreDest.RhythmAge.allIn(MenuTopic.sleep.hue, lab = true, onOpen = { open(it) }) else null)),
                             AllInGroup(stringResource(R.string.f_group_discover), listOf(
                                 MoreDest.Insights.allIn(MenuTopic.coach.hue, onOpen = { open(it) }),
-                                AllInEntry(stringResource(R.string.f_all_metrics), Icons.Rounded.Explore, MenuTopic.neutral.hue) { open(MoreDest.Explore) },
-                                // neutral gray is All metrics'
-                                MoreDest.Compare.allIn(MenuHue.cyan, onOpen = { open(it) })))))
+                                AllInEntry(stringResource(R.string.f_all_metrics), Icons.Rounded.Explore, MenuTopic.device.hue) { open(MoreDest.Explore) },
+                                MoreDest.Compare.allIn(MenuTopic.water.hue, onOpen = { open(it) })))))
                     }
                 }
             }
