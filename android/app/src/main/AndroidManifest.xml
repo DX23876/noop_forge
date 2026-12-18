@@ -234,6 +234,14 @@
 
         <!-- Sign in with ChatGPT: the browser returns here once the loopback listener has read the callback
              (`ChatGPTLogin`). It only brings NOOP back to the front; the URL carries nothing. -->
+        <!-- The launcher shortcuts "Log water" and "Rate workout" (`QuickShortcuts`): no page of its own. -->
+        <activity
+            android:name="com.noop.ui.QuickLogActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name="com.noop.ui.ChatGPTReturnActivity"
             android:exported="true"
