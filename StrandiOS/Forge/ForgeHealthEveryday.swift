@@ -11,6 +11,9 @@ struct ForgeHealthEverydayTiles: View {
     @State private var weight: [(day: String, value: Double)] = []
     @State private var stress: [(day: String, value: Double)] = []
     @State private var mood: [(day: String, value: Double)] = []
+    /// The first read has finished: until then the tiles show the loading treatment, not a dash (`LoadPhase`). A
+    /// refresh keeps the figures on screen while it reads.
+    @State private var read = false
     /// Not read here: it redraws the tiles when the wearer changes their units.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
@@ -21,13 +24,13 @@ struct ForgeHealthEverydayTiles: View {
                 NavigationLink(value: TabRoute.weight) {
                     ForgeMetricTile(label: String(localized: "Weight"), value: weightText, unit: massUnit,
                                     trend: weight.suffix(30).map(\.value), tint: .indigo,
-                                    note: weight.last.map { Self.dayNote($0.day) })
+                                    note: weight.last.map { Self.dayNote($0.day) }, loading: !read)
                 }
                 .buttonStyle(LiquidPressStyle())
                 NavigationLink(value: TabRoute.stress) {
                     ForgeMetricTile(label: String(localized: "Stress"), value: stress.last.map { Self.oneDecimal($0.value) },
                                     unit: "/3", trend: stress.suffix(30).map(\.value), tint: .orange,
-                                    note: stress.last.map { Self.dayNote($0.day) })
+                                    note: stress.last.map { Self.dayNote($0.day) }, loading: !read)
                 }
                 .buttonStyle(LiquidPressStyle())
             }
@@ -35,7 +38,8 @@ struct ForgeHealthEverydayTiles: View {
                 NavigationLink(value: TabRoute.metricSourced(key: "mood", source: "noop-mood")) {
                     ForgeMetricTile(label: String(localized: "Mood"), value: mood.last.map { Self.oneDecimal($0.value) },
                                     unit: "/5", trend: mood.suffix(30).map(\.value), tint: .yellow,
-                                    note: mood.last.map { Self.dayNote($0.day) } ?? String(localized: "Log it with +"))
+                                    note: mood.last.map { Self.dayNote($0.day) } ?? (read ? String(localized: "Log it with +") : nil),
+                                    loading: !read)
                 }
                 .buttonStyle(LiquidPressStyle())
                 NavigationLink(value: MoreDestination.breathe) { breatheTile }
@@ -82,11 +86,20 @@ struct ForgeHealthEverydayTiles: View {
         return d.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
     }
 
+    /// The three measures are read side by side, and land together.
     private func load() async {
-        let own = await repo.exploreSeries(key: "weight", source: "noop-weight", days: 120)
-        weight = own.isEmpty ? await repo.exploreSeries(key: "weight", source: "apple-health", days: 120) : own
-        stress = await repo.exploreSeries(key: "stress", source: Repository.whoopSource, days: 60)
-        mood = await repo.exploreSeries(key: "mood", source: "noop-mood", days: 60)
+        async let own = repo.exploreSeries(key: "weight", source: "noop-weight", days: 120)
+        async let stressRead = repo.exploreSeries(key: "stress", source: Repository.whoopSource, days: 60)
+        async let moodRead = repo.exploreSeries(key: "mood", source: "noop-mood", days: 60)
+        let ownWeight = await own
+        let nextWeight = ownWeight.isEmpty
+            ? await repo.exploreSeries(key: "weight", source: "apple-health", days: 120) : ownWeight
+        let nextStress = await stressRead, nextMood = await moodRead
+        guard !Task.isCancelled else { return }
+        weight = nextWeight
+        stress = nextStress
+        mood = nextMood
+        read = true
     }
 }
 

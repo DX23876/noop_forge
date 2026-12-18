@@ -39,7 +39,8 @@ struct ForgeEffortDetailView: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(PuffinExperiment.watchEffortFillKey) private var watchEffortFill = false
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
-    @State private var todayWorkouts: [WorkoutRow] = []
+    /// Nil until today's sessions are read, so the card shows the loading treatment rather than "No workout yet".
+    @State private var todayWorkouts: [WorkoutRow]?
 
     /// Today's target, the one Today shows: the morning advice's capped target, else Charge's band, and none from a
     /// carried Charge (`TodaySnapshot.effortTarget`). `charge` is today's own Charge, nil when it was carried.
@@ -92,12 +93,20 @@ struct ForgeEffortDetailView: View {
                     } ?? "What added to it today")
                         .font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                         .padding(.horizontal, 4)
-                    if todayWorkouts.isEmpty {
+                    if todayWorkouts == nil {
+                        // Still reading today's sessions: the calm stand-in in the shape of the line, never the
+                        // "no workout" sentence for a day that may have one (`LoadPhase`).
+                        VStack(alignment: .leading, spacing: 8) {
+                            LoadingBar(width: 240, height: 12)
+                            LoadingBar(width: 180, height: 12)
+                        }
+                        .padding(.horizontal, 4)
+                    } else if let todayWorkouts, todayWorkouts.isEmpty {
                         Text("No workout yet today. Effort also counts everyday movement and heart rate through the day.")
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
                     } else {
                         VStack(spacing: 0) {
-                            ForEach(Array(todayWorkouts.enumerated()), id: \.offset) { index, row in
+                            ForEach(Array((todayWorkouts ?? []).enumerated()), id: \.offset) { index, row in
                                 if index > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
                                 NavigationLink(value: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) {
                                     workoutRow(row)
@@ -180,7 +189,11 @@ struct ForgeRestDetailView: View {
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
-    @State private var model: SleepModel?
+    /// The model this page read; until it lands, the one the store already holds (`peekPresentation`), so the
+    /// night's line and its factors draw on the first frame.
+    @State private var readModel: SleepModel?
+    @State private var readDone = false
+    private var model: SleepModel? { readDone ? readModel : sleepStore.peekPresentation(repo: repo)?.model }
 
     @State private var scrolledPast = false
 
@@ -264,7 +277,9 @@ struct ForgeRestDetailView: View {
         .forgeDetailBar(title: DomainTheme.rest.productName, showsTitle: scrolledPast)
         .task {
             let revision = SleepPresentationRevision(repo: repo)
-            model = (try? await sleepStore.presentation(repo: repo, revision: revision))?.model
+            guard let read = try? await sleepStore.presentation(repo: repo, revision: revision) else { return }
+            readModel = read.model
+            readDone = true
         }
     }
 

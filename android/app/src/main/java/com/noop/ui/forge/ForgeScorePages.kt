@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -233,8 +232,10 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     val todays = workouts.filter { java.time.Instant.ofEpochSecond(it.startTs).atZone(ZoneId.systemDefault()).toLocalDate() == today }
         .sortedByDescending { it.startTs }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val days by produceState(emptyList<Triple<String, Double, Double?>>(), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // The score pages open on what they read last (`ForgeTabCache`) and read again behind it, as iOS draws them
+    // from the daily rows in memory, so the chart does not pop in.
+    val days by produceCachedState("score.effort.days.${viewModel.activeStrapId}.$today", emptyList<Triple<String, Double, Double?>>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val from = today.minusDays(30).toString(); val to = today.toString()
             val charges = CoreRead.series(CoreRead.Metric.Charge, from, to).associate { it.day to it.value }
@@ -303,18 +304,21 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
     val colors = Forge.colors
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val recentDays by viewModel.recentDays.collectAsState()
-    val night by produceState<CoreRead.Night?>(null, coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the night, model and chart this page read last (`ForgeTabCache`), as iOS's Rest page draws the model
+    // the Sleep store already holds, and reads again behind them.
+    val strap = viewModel.activeStrapId
+    val night by produceCachedState<CoreRead.Night?>("score.rest.night.$strap", null, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = System.currentTimeMillis() / 1000
             CoreRead.nights(now - 3 * 86_400, now + 86_400).maxByOrNull { it.endTs }
         }
     }
-    val model by produceState<com.noop.ui.SleepModel?>(null, coreRevision, recentDays) {
-        value = withContext(Dispatchers.IO) { runCatching { nightDetailModel(viewModel, recentDays) }.getOrNull() }
+    val model by produceCachedState<com.noop.ui.SleepModel?>("score.rest.model.$strap", null, coreRevision, recentDays) {
+        withContext(Dispatchers.IO) { runCatching { nightDetailModel(viewModel, recentDays) }.getOrNull() }
     }
-    val days by produceState(emptyList<Pair<String, Double>>(), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    val days by produceCachedState("score.rest.days.$strap.${LocalDate.now()}", emptyList<Pair<String, Double>>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             val today = LocalDate.now()
             CoreRead.series(CoreRead.Metric.Rest, today.minusDays(30).toString(), today.toString()).takeLast(14).map { it.day to it.value }
         }
@@ -394,8 +398,9 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
     val drivers = remember(baselines, row, traits) { com.noop.ui.recoveryChargeDrivers(baselines, row, traits) }
     val tier = remember(baselines, row) { com.noop.ui.chargeConfidenceTier(baselines, row) }
     // Each driver's usual range from the 30 nights before the shown one, placed by the shared core.
-    val ranges by produceState(emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
-        value = withContext(Dispatchers.IO) {
+    val ranges by produceCachedState("score.charge.ranges.${viewModel.activeStrapId}.${row?.day}",
+                                     emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
+        withContext(Dispatchers.IO) {
             val r = row ?: return@withContext emptyMap()
             val before = recent.filter { it.day < r.day }.takeLast(30)
             fun figure(label: com.noop.analytics.ChargeDriverLabel, d: com.noop.data.DailyMetric): Double? = when (label) {
@@ -413,8 +418,8 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         }
     }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val days by produceState(emptyList<Pair<String, Double>>(), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    val days by produceCachedState("score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}", emptyList<Pair<String, Double>>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = LocalDate.now()
             CoreRead.series(CoreRead.Metric.Charge, now.minusDays(30).toString(), now.toString()).takeLast(14).map { it.day to it.value }

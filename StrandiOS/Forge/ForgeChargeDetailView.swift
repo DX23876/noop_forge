@@ -90,7 +90,10 @@ struct ForgeChargeDetailView: View {
     @EnvironmentObject private var repo: Repository
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
-    @State private var rest: Double?
+    /// Today's Rest from what the repository holds, read directly so the breakdown draws with it on the first frame.
+    private var rest: Double? {
+        DashboardRestScore.value(day: todayKey, days: repo.days, importedSleep: repo.importedSleep, restTraits: repo.restTraits)
+    }
     @State private var scrolledPast = false
 
     private var todayKey: String { Repository.logicalDayKey(Date()) }
@@ -232,9 +235,6 @@ struct ForgeChargeDetailView: View {
         }
         .background(ForgeBackground(tab: .today))
         .forgeDetailBar(title: DomainTheme.charge.productName, showsTitle: scrolledPast)
-        .task {
-            rest = DashboardRestScore.value(day: todayKey, days: repo.days, importedSleep: repo.importedSleep, restTraits: repo.restTraits)
-        }
     }
 }
 #endif
