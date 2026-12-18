@@ -43,6 +43,8 @@ struct ForgeWorkoutsView: View {
                 actions
                 calendarCard
                 weekNumbers
+                // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
+                ForgeWorkoutHeartRecovery()
                 ForEach(weeks, id: \.start) { week in
                     Text(Self.weekTitle(week.start, calendar: calendar))
                         .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
