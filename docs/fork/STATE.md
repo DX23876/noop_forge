@@ -189,6 +189,28 @@ Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
 
+## Checkpoint 2026-12-18 (branch `feature/nav-prototype`, wave 2, not pushed)
+
+Wave 2 of the Forge rounds (docs/fork/design/forge-rounds-2026-12-17.md) is built, merged and translated on
+`feature/nav-prototype`, on top of wave 1. Nine packages: gym coach rules of thumb (labelled heuristic, own
+voice), jet-lag plan (phone time zone only, card + page + one notification per trip), Control Center controls
+and Android Quick Settings tiles (sync strap, live heart rate), fasting timer (own table v126, Live Activity,
+Android ongoing notification, no streaks), long view (2 years and All in Trends drawn by the core, jump to a
+date, year letter in January and on demand, heart rate after training card), unlock announcements and
+"not yet" lines plus What works on the journal, "How accurate is Forge?" page (lab figures from
+`feature/forge-polish` 1148060f6, merged here), speed intervals (os_signpost / android.os.Trace) and a loading
+state that is not "no data", and the Android follow-ups of wave 1 (`check_platform_parity --debt` empty).
+Hidden patterns stay in the Lab after the real-data count (decisions.md 2026-12-18).
+
+Checked: StrandCore 1539, StrandAnalytics 3933, WhoopStore 1132, StrandDesign 275, NoopCoreJNI 824 tests;
+Tools 767; i18n gate PASS (191 iPhone keys in nine languages, 118 Android entries in eight, 15 plural sets);
+iOS simulator build under the local Xcode (not the pinned one); Android compileFullDebugKotlin and
+testFullDebugUnitTest (5900). Photo round in German: artifacts/round2 (not committed).
+Not checked: Tools/local-tests.sh, the macOS build, Android on an emulator, a real strap (ready cue, first-sync
+line), Control Center / Live Activity / Quick Settings tiles on a device, a real time zone change, speed numbers.
+Open owner questions: profileable Android release builds (manifest line), the gym thresholds, the jet-lag pace
+(about one hour a day, so 8 h east starts with a 06:00 local bedtime), the year letter rules.
+
 ## Checkpoint 2026-12-17 night (branch `feature/nav-prototype`, not pushed)
 
 Wave 1 of docs/fork/design/forge-rounds-2026-12-17.md is built: packages A (Today), B (undo and logging),
