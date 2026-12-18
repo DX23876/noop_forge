@@ -1666,6 +1666,7 @@ struct ForgeTodayView: View {
         case .backOnFeet: return String(localized: "Status")
         case .caughtUp: return String(localized: "Strap")
         case .firstCharge: return DomainTheme.charge.productName
+        case .learnedNew: return String(localized: "Learned")
         case .stepGoal, .stepsBelowUsual: return String(localized: "Steps")
         case .sleepCatchUp, .bedtimeTarget: return String(localized: "Sleep")
         case .streak: return String(localized: "Streak")

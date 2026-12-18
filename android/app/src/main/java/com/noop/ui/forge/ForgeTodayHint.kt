@@ -452,6 +452,7 @@ internal fun topicRes(kind: String): Int = when (kind) {
     "statusOverride", "backOnFeet" -> R.string.forge_mt_status
     "caughtUp" -> R.string.life_mt_strap
     "firstCharge" -> R.string.trends_charge
+    "learnedNew" -> R.string.w2_learned_topic
     "calibrating" -> R.string.forge_mt_calibrating
     "planDeviation" -> R.string.forge_mt_plan
     "weeklyTrainingGoal" -> R.string.forge_mt_weekly_goal

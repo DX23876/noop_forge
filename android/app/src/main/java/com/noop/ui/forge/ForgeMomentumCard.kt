@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.EmojiPeople
 import androidx.compose.material.icons.rounded.MoveToInbox
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.OfflineBolt
 import com.noop.R
 import com.noop.core.CoreMomentum
@@ -160,6 +161,8 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "backOnFeet" -> Icons.Rounded.EmojiPeople
     "caughtUp" -> Icons.Rounded.MoveToInbox
     "firstCharge" -> Icons.Rounded.OfflineBolt
+    // Forge rounds wave 2, after iOS `lightbulb.fill`: something Forge newly learned.
+    "learnedNew" -> Icons.Rounded.Lightbulb
     else -> Icons.Rounded.FavoriteBorder
 }
 
@@ -171,7 +174,7 @@ private val MOMENTUM_KINDS = setOf(
     "statusOverride", "calibrating", "planDeviation", "weeklyTrainingGoal", "milestone", "weightMilestone", "restDayNeeded",
     "recoveryRead", "trainingSuggestion", "stepGoal", "stepsBelowUsual", "sleepCatchUp", "streak", "hrvTrend", "healthAlert",
     "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn", "trainingAdvice", "trainingNote", "morningTalk",
-    "workoutMoment", "experimentReminder", "backOnFeet", "caughtUp", "firstCharge",
+    "workoutMoment", "experimentReminder", "backOnFeet", "caughtUp", "firstCharge", "learnedNew",
 )
 
 /**

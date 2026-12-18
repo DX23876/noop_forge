@@ -39,8 +39,10 @@ public enum ConversationVoices {
     /// lets through (`ConversationLedger.admit` rule 2) and so have no switch. What is no voice at all (an alarm the
     /// wearer set, `NotificationExemption`) is not on the page.
     public static let catalogue: [Voice] = {
+        // Inside the app: the morning talk, after a workout, in the gym (`GymCoach`) and what Forge newly learned
+        // (`ForgeUnlocks`).
         let inside = [Voice(kind: MomentumKind.morningTalk.rawValue), Voice(kind: MomentumKind.workoutMoment.rawValue),
-                      Voice(kind: GymCoach.voiceKind)]
+                      Voice(kind: GymCoach.voiceKind), Voice(kind: ForgeUnlocks.kind)]
         let pushes = NotificationVoice.allCases.filter(\.switchable).map { Voice(kind: $0.rawValue) }
         let urgent = NotificationVoice.allCases.filter { !$0.switchable }.map { voice in
             // The battery spoke under the message kinds before it had a voice of its own.

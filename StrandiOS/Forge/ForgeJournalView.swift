@@ -17,6 +17,9 @@ struct ForgeJournalView: View {
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @EnvironmentObject private var router: NavRouter
+    @EnvironmentObject private var repo: Repository
+    /// What works per behaviour (`JournalWhatWorksText`, Forge rounds wave 2), read again when the journal changes.
+    @State private var whatWorks: [JournalWhatWorksText.Line] = []
 
     /// Today's glass card and fill, so the journal's cards are Today's cards.
     static func style(opacity: Double) -> JournalStyle {
@@ -30,7 +33,10 @@ struct ForgeJournalView: View {
                 JournalDayCard(model: model, dayOffset: $offset, dayAnchor: dayKey)
                 // A closure link: the page also opens in the Log sheet's own stack, which knows no route values.
                 NavigationLink { InsightsHubView() } label: {
-                    JournalCard { whatWentTogether }
+                    JournalCard {
+                        whatWentTogether
+                        whatWorksLines
+                    }
                 }
                 .buttonStyle(.plain)
                 JournalCard { JournalReminderRow() }
@@ -53,6 +59,47 @@ struct ForgeJournalView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }
+        .task(id: model.revision) { await loadWhatWorks() }
+    }
+
+    private func loadWhatWorks() async {
+        guard let store = await repo.storeHandle() else { return }
+        let lines = await JournalWhatWorksText.lines(store: store, languageTag: JournalLanguage.tag)
+        if lines != whatWorks { whatWorks = lines }
+    }
+
+    /// Per behaviour the wearer logs: what went together, on how many days, and whether it holds up; or what is still
+    /// missing for a statement. The same lines as the learned page's "What works".
+    @ViewBuilder private var whatWorksLines: some View {
+        if !whatWorks.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(whatWorks, id: \.id) { line in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: line.name)
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text(verbatim: line.text)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(line.verdict == JournalWhatWorks.Verdict.tooFew.rawValue
+                                             ? StrandPalette.textTertiary : StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let note = line.note {
+                            Text(verbatim: note)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+                Text("What went together on your days, not what caused it.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 4)
+        }
     }
 
     private func refreshDay() {
@@ -87,7 +134,7 @@ struct ForgeJournalView: View {
             .frame(width: 44, height: 44)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ForgeColor.fill))
             VStack(alignment: .leading, spacing: 2) {
-                Text("What went together")
+                Text(whatWorks.isEmpty ? String(localized: "What went together") : String(localized: "What works"))
                     .font(StrandFont.body.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(verbatim: effectsLine)
@@ -104,6 +151,8 @@ struct ForgeJournalView: View {
     }
 
     private var effectsLine: String {
+        // The lines below say each entry's state and count; the header then only says where the tap leads.
+        if !whatWorks.isEmpty { return String(localized: "What went together with your scores") }
         let shown = Set(model.effects.filter(\.shown).map(\.behaviourId)).count
         if shown > 0 { return String(localized: "\(shown) entries went together with your days.") }
         if let next = model.progress.first {

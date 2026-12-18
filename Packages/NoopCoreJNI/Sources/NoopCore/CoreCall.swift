@@ -474,7 +474,8 @@ public enum CoreCall {
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {
             return handled
         }
-        if op.hasPrefix("coach.patterns"), let handled = await CoreHiddenPatterns.run(op, args: args, store: store) {
+        if op.hasPrefix("coach.patterns"),
+           let handled = await CoreHiddenPatterns.run(op, args: args, store: store, reader: reader) {
             return handled
         }
         // Today's one state line under the rings (`TodayStateLine`, plan "lebendig").

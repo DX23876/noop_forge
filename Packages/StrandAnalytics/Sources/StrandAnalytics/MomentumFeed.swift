@@ -90,6 +90,9 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
     case caughtUp
     /// The first Charge after the baseline formed, once, with what it was measured against.
     case firstCharge
+    /// Something Forge newly learned about the wearer ("From today Forge knows ..."), once, with what it rests on
+    /// (`ForgeUnlocks`, Forge rounds wave 2). News, not a task: it sits with the goal news.
+    case learnedNew
 
     /// Ordering tier, lower is more important. The comment above is the contract; this is it in code.
     public var tier: Int {
@@ -101,7 +104,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // The app speaking first: a question waiting for an answer, a session just finished. Both are about now
         // and gone by the evening, so they sit with the other time-critical rows.
         case .morningTalk, .workoutMoment, .firstCharge: return 1
-        case .milestone, .weightMilestone, .goalCheckIn, .experimentReminder: return 2
+        case .milestone, .weightMilestone, .goalCheckIn, .experimentReminder, .learnedNew: return 2
         case .restDayNeeded, .recoveryRead, .trainingSuggestion, .trainingAdvice, .trainingNote: return 3
         case .stepGoal, .stepsBelowUsual, .sleepCatchUp, .bedtimeTarget, .caughtUp: return 4
         case .streak, .hrvTrend, .cyclePhase:      return 5
@@ -121,7 +124,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         case .statusOverride, .planDeviation, .weeklyTrainingGoal, .restDayNeeded,
              .trainingSuggestion, .stepGoal, .stepsBelowUsual, .sleepCatchUp,
              .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn, .trainingAdvice, .trainingNote,
-             .morningTalk, .workoutMoment, .experimentReminder, .backOnFeet, .caughtUp, .firstCharge:
+             .morningTalk, .workoutMoment, .experimentReminder, .backOnFeet, .caughtUp, .firstCharge, .learnedNew:
             return false
         }
     }

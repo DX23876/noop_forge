@@ -31,6 +31,9 @@ import WhoopStore
 public enum LearnedAboutYou {
     public enum Source: String, Codable, Sendable, CaseIterable {
         case plan, activity, sleep, workouts, patterns, suggestions, memory, feedback, effects
+        /// What Forge newly knows, with the day it learned it, what works per behaviour, and what is still missing
+        /// (`ForgeUnlocks`, `JournalWhatWorks`; Forge rounds wave 2). Reports: nothing to correct here.
+        case unlocks, whatWorks, notYet
     }
 
     /// What the wearer may say about a line.
