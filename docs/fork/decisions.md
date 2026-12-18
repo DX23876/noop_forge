@@ -3690,7 +3690,8 @@ plan file of that session. The session decided these, each with its reason:
 
 The owner found the menus colourless after the calm-chrome direction (2026-12-14) and the unslop round
 (2026-12-17). Every menu and submenu (Settings, You, the "More about …" lists, the log sheet, About,
-Notifications, Help, journal lists) draws its row symbols plain, without tile or disc, in a fixed hue sequence by
-position on the page: blue, orange, green, pink, indigo, teal, red, purple, brown, mint, counted across the page's
-groups. Only meaning colours keep their own: destructive red, score colours, status. The "App icon colours" switch
-still turns them grey. iOS `MenuHues` (StrandDesign) and Android `ForgeMenuHues` hold the one order.
+Notifications, Help, journal lists) draws its row symbols plain, without tile or disc, in the colour of
+its topic, the same everywhere, as Apple Health does: heart red, sleep indigo, training orange, food green,
+water and data teal, coach purple, body pink, device blue, mind mint, journal brown, goals yellow. No hue twice
+on one page: where two rows share one, the less central row gets a deliberate override. Destructive red and score
+colours keep their own. The "App icon colours" switch still turns them grey. iOS `MenuTopic` (StrandDesign) and Android `ForgeMenuHues.kt` hold the one table.
