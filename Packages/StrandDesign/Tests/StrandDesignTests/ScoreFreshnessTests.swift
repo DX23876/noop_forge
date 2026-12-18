@@ -19,6 +19,17 @@ final class ScoreFreshnessTests: XCTestCase {
         XCTAssertEqual(ScoreFreshness.kind(scoreDay: "2026-12-07", asOf: now, now: now), .daysAgo(10))
     }
 
+    /// A score day is a logical (04:00) day: at 01:00 the scores of the day before are still today's.
+    func testTheSmallHoursStillBelongToTheDayBefore() {
+        let oneAM = noon("2026-12-18").addingTimeInterval(-11 * 3600)
+        XCTAssertEqual(ScoreFreshness.kind(scoreDay: "2026-12-17", asOf: oneAM, now: oneAM), .today)
+        XCTAssertTrue(ScoreFreshness.isFreshToday(scoreDay: "2026-12-17", asOf: oneAM, now: oneAM))
+        XCTAssertNil(ScoreFreshness.ageKind(of: "2026-12-17", asOf: oneAM, now: oneAM))
+        XCTAssertEqual(ScoreFreshness.kind(scoreDay: "2026-12-16", asOf: oneAM, now: oneAM), .yesterday)
+        let fiveAM = oneAM.addingTimeInterval(4 * 3600)
+        XCTAssertEqual(ScoreFreshness.kind(scoreDay: "2026-12-17", asOf: fiveAM, now: fiveAM), .yesterday)
+    }
+
     func testStaleAfterADayAndAHalf() {
         let asOf = noon("2026-12-15")
         XCTAssertFalse(ScoreFreshness.isStale(asOf: asOf, now: asOf.addingTimeInterval(35 * 3600)))

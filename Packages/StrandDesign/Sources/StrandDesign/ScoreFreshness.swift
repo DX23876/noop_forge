@@ -35,12 +35,18 @@ public enum ScoreFreshness {
         case builtDaysAgo(Int)
     }
 
+    /// The hour the app's day rolls (04:00 local): `LogicalDay.rolloverHour` in StrandCore, which this package cannot
+    /// import. A score day is a LOGICAL day key, so "today" is measured from the logical day of `now`, or every surface
+    /// would call today's scores "Yesterday" from midnight to 04:00. `NoopCoreTests` asserts the two stay equal.
+    static let dayRolloverHour = 4
+
     /// Prefers `scoreDay` (the day the scores are ABOUT), so the label reads "Today" / "Yesterday" / a weekday rather
     /// than implying live numbers; falls back to the build age of `asOf` when no day is known.
     static func kind(scoreDay: String?, asOf: Date, now: Date, calendar: Calendar = .current) -> Kind {
         if let scoreDay, let scored = dayKeyFormatter.date(from: scoreDay) {
+            let logicalNow = now.addingTimeInterval(-Double(dayRolloverHour) * 3_600)
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: scored),
-                                               to: calendar.startOfDay(for: now)).day ?? 0
+                                               to: calendar.startOfDay(for: logicalNow)).day ?? 0
             if days == 0 { return .today }
             if days == 1 { return .yesterday }
             // Within the last week a weekday name ("Mon") is the most readable; past that, a plain count.

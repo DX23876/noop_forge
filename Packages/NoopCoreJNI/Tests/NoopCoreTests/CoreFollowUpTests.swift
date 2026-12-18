@@ -49,5 +49,10 @@ final class CoreFollowUpTests: XCTestCase {
         let old = try reply(["scoreDay": "2026-12-15", "asOf": now - 40 * 3600, "now": now])
         XCTAssertEqual(old["stale"] as? Bool, true)
         XCTAssertEqual((old["charge"] as? [String: Any])?["kind"] as? String, "weekday")
+        // 01:00 still belongs to the 17th (the app's day rolls at 04:00): its scores are today's, not yesterday's.
+        let oneAM = now + 13 * 3600
+        let smallHours = try reply(["scoreDay": "2026-12-17", "asOf": oneAM, "now": oneAM])
+        XCTAssertNil(smallHours["charge"] as? [String: Any])
+        XCTAssertEqual(ScoreFreshness.dayRolloverHour, LogicalDay.rolloverHour, "one day boundary for scores and widgets")
     }
 }
