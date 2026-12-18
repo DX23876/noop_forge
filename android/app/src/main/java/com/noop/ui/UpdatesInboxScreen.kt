@@ -511,7 +511,36 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
                 }
             }
         }
+        YearLetterRow(onOpenLetter)
         MessageTopicSwitches()
+    }
+}
+
+/**
+ * "Your year in a letter" (wave 2, the long view; iOS `yearLetterRow`): the year letter on demand, built by the core,
+ * kept as read and opened as a letter. A note when the year holds too few days.
+ */
+@Composable
+private fun YearLetterRow(onOpenLetter: (String) -> Unit) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var missing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    Text(stringResource(R.string.forge_lv_your_year_inbox), style = NoopType.subhead, color = Palette.accent,
+         modifier = Modifier.padding(top = 4.dp).clickable {
+             scope.launch {
+                 val id = withContext(Dispatchers.IO) { com.noop.ui.forge.openYearLetter(context) }
+                 if (id != null) onOpenLetter(id) else missing = true
+             }
+         }.padding(vertical = 6.dp))
+    if (missing) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { missing = false },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { missing = false }) { Text(stringResource(R.string.forge_library_ok)) }
+            },
+            title = { Text(stringResource(R.string.forge_lv_not_enough_title)) },
+            text = { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.forge_lv_not_enough_body, com.noop.ui.forge.YEAR_SO_FAR_MINIMUM_DAYS, com.noop.ui.forge.YEAR_SO_FAR_MINIMUM_DAYS)) },
+        )
     }
 }
 
@@ -724,6 +753,7 @@ private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = 
     message.kind == "day-streak" -> Icons.Outlined.CalendarMonth
     message.kind == "personal-best" -> Icons.Outlined.EmojiEvents
     message.kind == "week-recap" -> Icons.Outlined.CalendarMonth
+    message.kind == "year-letter" -> Icons.Outlined.CalendarMonth
     message.kind == "coach-question" -> Icons.AutoMirrored.Outlined.Help
     message.kind == "coach-pattern" -> Icons.Outlined.Link
     message.kind == "coach-plan" -> Icons.AutoMirrored.Outlined.DirectionsRun
@@ -797,7 +827,7 @@ private fun handleRestore(
  * it" opens a chat that starts with the letter, then [onTalk] leads to the coach.
  */
 @Composable
-fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: () -> Unit, onDismiss: () -> Unit) {
+fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: (() -> Unit)?, onDismiss: () -> Unit) {
     // Read again whenever the inbox changes, so the coach's words written after the letter opened replace the app's.
     val revision = store.messagesRevision
     val loaded by androidx.compose.runtime.produceState<Pair<com.noop.core.CoreMessages.Letter, com.noop.core.CoreCoach.Identity?>?>(null, id, revision) {
@@ -817,11 +847,12 @@ fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: () -> Unit, onDism
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        CoachLetterPage(shown, identity, onTalk = if (!canChat) null else ({
+        // No "Talk about it" where the page that opened the letter cannot lead to the coach (null [onTalk]).
+        CoachLetterPage(shown, identity, onTalk = if (!canChat || onTalk == null) null else ({
             scope.launch {
                 withContext(Dispatchers.IO) { com.noop.core.CoreCoach.openLetter(shown.title, shown.paragraphs.joinToString("\n\n")) }
                 onDismiss()
-                onTalk()
+                onTalk?.invoke()
             }
         }), onClose = onDismiss, onAnswer = { yes ->
             // Kept on the letter and written to the journal for the day the letter asked about.

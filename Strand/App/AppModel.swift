@@ -2800,6 +2800,9 @@ final class AppModel: ObservableObject {
         await checkSleepDebt(reader: repo.storeReader(store))
         await checkDayStreak(reader: repo.storeReader(store))
         await checkWeekRecap(reader: repo.storeReader(store))
+        // The year letter, in the first two weeks of January only (`YearReviewRead.annual`); Kotlin twin:
+        // `YearLetterNotifier`.
+        await YearLetterDelivery.checkAnnual(repo: repo)
         await checkCoachMessages()
         checkHelpTip()
         await checkPatternLetters()

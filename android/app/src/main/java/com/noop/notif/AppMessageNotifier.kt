@@ -141,6 +141,7 @@ object MissingNightNotifier {
         SleepDebtNotifier.check(context)
         DayStreakNotifier.check(context)
         WeekRecapNotifier.check(context)
+        YearLetterNotifier.check(context)
         CoachMessageNotifier.check(context)
         DailyLetterNotifier.check(context)
         HelpTipNotifier.check(context)
@@ -245,6 +246,24 @@ object DayStreakNotifier {
  * The weekly review on the first day of the week (messages page plan B5): on the page, and as a notification from 09:00
  * only when the wearer switched that on. Twin of `AppModel.checkWeekRecap`.
  */
+/**
+ * The year letter offered by itself (wave 2, the long view): in the first two weeks of January, for a year with enough
+ * days, when the conversation ledger lets it speak (the core's `YearReviewRead.annual`). On the page only, never a
+ * notification. Twin of `YearLetterDelivery.checkAnnual`.
+ */
+object YearLetterNotifier {
+    private const val NOTIF_ID = 4231
+
+    fun check(context: Context) {
+        runCatching {
+            com.noop.core.CoreRead.open(context)
+            val dismissed = kotlinx.coroutines.runBlocking { com.noop.ui.forge.dismissedTrainingWorkouts(context) }
+            val letter = com.noop.core.CoreLongView.yearLetter(annual = true, dismissedWorkouts = dismissed) ?: return
+            AppMessageNotifier.raise(context, letter.kind, letter.numbers, NOTIF_ID, letter.id, mayNotify = false)
+        }
+    }
+}
+
 object WeekRecapNotifier {
     /** The same key the iPhone keeps the switch under (`WeekRecapRule.notifyKey`). */
     const val KEY_NOTIFY = "messages.weekRecapNotify"
