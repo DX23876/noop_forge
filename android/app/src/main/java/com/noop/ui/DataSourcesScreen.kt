@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SettingsInputAntenna
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.filled.LinkOff
@@ -114,7 +115,7 @@ import kotlinx.coroutines.withContext
  *                     wired to ActivityResult document launchers.
  */
 @Composable
-fun DataSourcesScreen(vm: AppViewModel) {
+fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val live by vm.live.collectAsStateWithLifecycle()
@@ -975,6 +976,40 @@ fun DataSourcesScreen(vm: AppViewModel) {
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { xiaomiImportLauncher.launch(arrayOf("*/*")) }
+        }
+        }
+
+        // --- intervals.icu (the wearer's own account; the page under Settings opens from here) ---
+        if (onOpenIntervalsICU != null) item {
+        SourceCard(
+            title = uiString(R.string.icu_title),
+            icon = Icons.Filled.Sync,
+            tint = Palette.accent,
+            subtitle = uiString(R.string.icu_ds_subtitle),
+        ) {
+            var icuConnected by remember { mutableStateOf(false) }
+            var icuName by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(Unit) {
+                withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    icuConnected = com.noop.core.CoreIntervalsICU.connected(context)
+                    icuName = com.noop.core.CoreIntervalsICU.athleteName(context)
+                }
+            }
+            StatePill(
+                title = when {
+                    !icuConnected -> uiString(R.string.icu_not_connected)
+                    icuName != null -> uiString(R.string.icu_connected_as, icuName ?: "")
+                    else -> uiString(R.string.icu_connected)
+                },
+                tone = if (icuConnected) StrandTone.Accent else StrandTone.Neutral,
+                showsDot = true,
+            )
+            BackupButton(
+                label = uiString(R.string.icu_open),
+                icon = Icons.Filled.Sync,
+                enabled = true,
+                modifier = Modifier.fillMaxWidth(),
+            ) { onOpenIntervalsICU() }
         }
         }
 

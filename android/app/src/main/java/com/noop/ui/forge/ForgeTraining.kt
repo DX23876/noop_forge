@@ -1479,6 +1479,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             // Every reader of the store reads again, the goal cards included: without it the tab kept "no workouts
             // this week" and the goal at 0/4 after a saved session (emulator walk-through 2026-11-27).
             com.noop.core.CoreShadow.noteDataChanged()
+            // intervals.icu: the core uploads the session now when uploads are on and automatic.
+            com.noop.ui.IntervalsICUAutoScheduler.afterWorkoutSaved(context)
             finished?.sessionId?.let(onSaved) ?: onClose()
             return
         }
