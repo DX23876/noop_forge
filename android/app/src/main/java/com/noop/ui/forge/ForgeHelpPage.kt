@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.ArrowCircleDown
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BedtimeOff
@@ -53,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreHelp
@@ -198,6 +200,20 @@ internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
                  modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
                      .minimumInteractiveComponentSize().size(16.dp))
         }
+    }
+}
+
+/**
+ * The strap's first history download on Today, as iOS's `ForgeFirstSyncLine` (package E, 2026-12-17): "Loading strap
+ * history: 40 %" while the first week runs and the strap hands over its history, so a new wearer sees that something is
+ * happening. The line and its percent are the core's (`CoreHelp.firstSyncLine`, `FirstWeekLine.historyPercent`).
+ */
+@Composable
+internal fun ForgeFirstSyncLine(text: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
+        Icon(Icons.Rounded.ArrowCircleDown, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
+        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
     }
 }
 

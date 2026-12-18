@@ -192,6 +192,16 @@ class Backfiller(
     var sessionRowsPersisted = 0
         private set
 
+    /**
+     * The newest heart-rate record a history chunk has banked, across sessions: how far the oldest-first drain has
+     * come, for the first-sync line on Today (`FirstWeekLine.historyPercent` in the core). Only history counts; live
+     * readings are stored elsewhere in time and would read as done. Display only, never a sync decision. Twin of the
+     * Swift `Backfiller.historyFrontierUnix`.
+     */
+    @Volatile
+    var historyFrontierUnix: Long? = null
+        private set
+
     /** #1008/#1118 PRE-STORAGE R-R census, accumulated across the session. Twin of the Swift fields.
      *  `offered` is what the decoder handed over; `inserted` is what survived the store's conflict key.
      *  The per-second histogram sums per chunk (a second split across chunks counts in both — an edge
@@ -744,6 +754,7 @@ class Backfiller(
                 // "persisted N rows (M with motion) across K night(s)" — the win-rate signal we never logged.
                 val (rows, motion, nights) = chunkTally(counts, decoded.gravity.map { it.ts } + decoded.hr.map { it.ts })
                 sessionRowsPersisted += rows
+                decoded.hr.maxOfOrNull { it.ts }?.let { newest -> historyFrontierUnix = maxOf(historyFrontierUnix ?: newest, newest) }
                 // #2019: the v26 optical census, folded per chunk. Counted on what the DECODER produced
                 // rather than on what the store kept, because an un-reconstructable window is a decode
                 // fact: the base is either on the wire or it is not.

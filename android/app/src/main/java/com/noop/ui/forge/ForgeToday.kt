@@ -490,6 +490,16 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // still empty. Read again after each analysis pass.
             if (shown == today) {
                 val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+                // The strap's first history download and how far it is (iOS `ForgeFirstSyncLine`, package E).
+                val syncLive by viewModel.live.collectAsState()
+                val firstSync by produceState<String?>(null, syncLive.backfilling, syncLive.historyOldestUnix,
+                                                       syncLive.historyNewestUnix, syncLive.historyFrontierUnix) {
+                    value = if (!syncLive.backfilling) null else withContext(Dispatchers.IO) {
+                        com.noop.core.CoreHelp.firstSyncLine(syncLive.historyOldestUnix, syncLive.historyNewestUnix,
+                                                             syncLive.historyFrontierUnix)
+                    }
+                }
+                firstSync?.let { ForgeFirstSyncLine(it) }
                 var firstWeekGone by remember { mutableStateOf(false) }
                 val firstWeek by produceState<Pair<String, Boolean>?>(null, revision) {
                     value = withContext(Dispatchers.IO) { com.noop.core.CoreHelp.firstWeek() }

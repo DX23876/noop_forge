@@ -257,6 +257,13 @@ data class LiveState(
      *  unknowable from the protocol, so no percent). Republished every ~10 chunks: the foreground
      *  service re-posts its notification on EVERY LiveState emission, so per-chunk would spam it. */
     val syncChunksThisSession: Int = 0,
+    /** The strap's banked window from its GET_DATA_RANGE reply (unix seconds), oldest and newest record, and the
+     *  newest record the history download has banked so far ([Backfiller.historyFrontierUnix]). Together they give
+     *  the first sync's percent on Today (`FirstWeekLine.historyPercent` in the core). Display only, never a sync
+     *  decision. Twin of the Swift `LiveState.strapRange` and `historyFrontierUnix`. */
+    val historyOldestUnix: Long? = null,
+    val historyNewestUnix: Long? = null,
+    val historyFrontierUnix: Long? = null,
     /** Wall-clock (unix seconds) of the last offload that ran to HISTORY_COMPLETE, or null if none
      *  this process. For a cloud-free app this is the honest "is sync actually working?" answer — the
      *  UI renders it as a relative "Last synced N ago". (PR #85) */
@@ -8872,6 +8879,13 @@ class WhoopBleClient(
                                 log("Strap banked history span: ${fmt.format(java.util.Date(oldestUnix * 1000L))} → newest " +
                                     "(~$spanDays day${if (spanDays == 1L) "" else "s"} of backlog, drained oldest-first)")
                             }
+                            // The window for the first sync's percent on Today (`FirstWeekLine.historyPercent`), as the
+                            // Swift `LiveState.recordStrapRange` keeps it: an oldest that did not decode keeps the last.
+                            val newestForWindow = it
+                            _state.update { s ->
+                                s.copy(historyNewestUnix = newestForWindow,
+                                       historyOldestUnix = oldestUnix?.takeIf { o -> o < newestForWindow } ?: s.historyOldestUnix)
+                            }
                             // CAPTURE-B parity: promote the CLOCK-DRIFT picture from the buried raw frames to
                             // one upfront line in the UNIVERSAL block - the strap-reported [oldest, newest]
                             // window vs wall clock with a FUTURE-DATE flag (#767 / #754 / #72 cluster). A
@@ -12673,7 +12687,9 @@ class WhoopBleClient(
         // coroutine, so the counter is race-free.
         ackedChunksThisSession += 1
         if (ackedChunksThisSession % 10 == 0) {
-            _state.update { it.copy(syncChunksThisSession = ackedChunksThisSession) }
+            // The download's frontier rides the same throttled update, for the first-sync line on Today.
+            _state.update { it.copy(syncChunksThisSession = ackedChunksThisSession,
+                                    historyFrontierUnix = backfiller.historyFrontierUnix) }
         }
         log("Backfill: acked chunk trim=$trim")
     }
