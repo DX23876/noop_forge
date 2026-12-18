@@ -681,10 +681,10 @@ struct RootTabView: View {
                 router.requestedDestination = nil
             case .morningLetter:
                 // The morning talk carries today's letter; it opens here, the same cover a letter used to pop in.
-                let today = Repository.logicalDayKey(Date())
-                if let letter = UpdateStore.shared.messageInbox.messages.first(where: {
-                    $0.kind == .morningLetter && $0.id.hasSuffix(today)
-                }) {
+                // The same lookup the morning talk offered it from, so the action never opens a dismissed letter.
+                let inbox = UpdateStore.shared.messageInbox
+                if let id = LivelyMomentsText.morningLetterID(in: inbox, now: Date()),
+                   let letter = inbox.messages.first(where: { $0.id == id }) {
                     UpdateStore.shared.markMessageRead(letter.id)
                     poppedLetter = letter
                 }

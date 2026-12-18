@@ -182,4 +182,19 @@ final class LivelyMomentsCoreTests: XCTestCase {
         XCTAssertEqual(LivelyMomentsText.morningLetterID(in: inbox, today: "2026-12-17"), "morning-letter:2026-12-17")
         XCTAssertNil(LivelyMomentsText.morningLetterID(in: inbox, today: "2026-12-18"))
     }
+
+    /// The letter is keyed by its 04:00 day, so at 01:30 the morning talk still offers the evening's day letter, and
+    /// a dismissed letter is offered neither by the talk nor by the action that opens it (review 2026-12-18).
+    func testMorningLetterLookupUsesTheLogicalDayAndSkipsADismissedLetter() {
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .morningLetter, id: "morning-letter:2026-12-17", title: "t", body: "b", now: 1)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let night = calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 1, minute: 30))!
+        XCTAssertEqual(LivelyMomentsText.morningLetterID(in: inbox, now: night), "morning-letter:2026-12-17")
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 4, minute: 30))!
+        XCTAssertNil(LivelyMomentsText.morningLetterID(in: inbox, now: morning))
+        inbox.dismiss("morning-letter:2026-12-17", now: 2)
+        XCTAssertNil(LivelyMomentsText.morningLetterID(in: inbox, now: night))
+    }
 }
