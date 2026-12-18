@@ -1,34 +1,89 @@
 import SwiftUI
 
-// MARK: - Menu symbol colours by position (owner decision 2026-12-18)
+// MARK: - Menu symbol colours by topic (owner decision 2026-12-18)
 //
 // Every menu row (Settings pages and hubs, the You page, the "More about" lists, the log sheet, About,
-// Notifications, Help, the journal's lists) draws its symbol plain, without a tile or disc, in one colour
-// from this fixed sequence, chosen by the row's position on the page. The count runs across the groups of
-// one page, so a page with up to ten coloured rows never repeats a colour. Rows whose colour carries a
-// meaning (destructive red, a score colour, a status) keep their own colour and do not advance the count.
-// Android mirrors the order in `ForgeMenuHues.kt`; `Tools/test_menu_hues_parity.py` pins the two.
+// Notifications, Help, the journal's lists) draws its symbol plain, without a tile or disc, in the colour of
+// its topic: the same colour for the same topic everywhere, on iOS and Android. No colour appears twice on
+// one page; where two rows of one page share a topic, the less central one names a free hue explicitly.
+// Destructive rows stay red, score rows keep their score colours. Android mirrors the table in
+// `ForgeMenuHues.kt`.
 
-/// The position sequence for menu row symbols.
+/// What a menu row is about, which decides the colour of its symbol.
+public enum MenuTopic: String, CaseIterable, Sendable {
+    /// Heart rate, vitals, live, ECG, heart rhythm, blood oxygen.
+    case heart
+    /// Sleep, alarms, wind-down, time zone and jet lag, quiet hours.
+    case sleep
+    /// Workouts, strength, cardio, training load, interval plans.
+    case training
+    /// Nutrition, meals, energy intake, power saving and battery.
+    case food
+    /// Hydration, Apple Health, data sources, sync and integrations.
+    case water
+    /// The coach, insights, what Forge learned, intelligence, the lab.
+    case coach
+    /// Cycle, body, weight, measurements, body photos.
+    case body
+    /// Strap, watch, ring, devices, connection, general settings, appearance.
+    case device
+    /// Stress, breathing, mood, mind.
+    case mind
+    /// Journal, notes, help, about, documentation.
+    case journal
+    /// Goals, achievements, records, momentum.
+    case goals
+    /// Only when nothing else fits and the page already uses the free hues.
+    case neutral
+
+    /// The hue of the topic.
+    public var role: AppleInspiredColorRole {
+        switch self {
+        case .heart: return .red
+        case .sleep: return .indigo
+        case .training: return .orange
+        case .food: return .green
+        case .water: return .teal
+        case .coach: return .purple
+        case .body: return .pink
+        case .device: return .blue
+        case .mind: return .mint
+        case .journal: return .brown
+        case .goals: return .yellow
+        case .neutral: return .gray
+        }
+    }
+
+    /// The colour of the topic, whatever the "App icon colours" switch says.
+    public var color: Color { role.color }
+}
+
+/// Menu symbol colours honouring the "App icon colours" switch.
 public enum MenuHues {
-    /// The ten hues in page order; index 10 starts again at blue.
-    public static let order: [AppleInspiredColorRole] = [
-        .blue, .orange, .green, .pink, .indigo, .teal, .red, .purple, .brown, .mint,
-    ]
+    /// A menu symbol's colour: the hue while the switch is on, the secondary text colour while it is off.
+    public static func color(_ role: AppleInspiredColorRole, enabled: Bool) -> Color {
+        enabled ? role.color : StrandPalette.textSecondary
+    }
+}
 
-    /// The role for a row at `index` (0-based) on its page. Wraps past the end; a negative index clamps to 0.
-    public static func role(at index: Int) -> AppleInspiredColorRole {
-        order[max(0, index) % order.count]
+/// Draws a menu symbol plain in its hue, or in the secondary text colour while the switch is off.
+private struct MenuHueModifier: ViewModifier {
+    let role: AppleInspiredColorRole
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var enabled = AppleInspiredColorsPrefs.defaultEnabled
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(MenuHues.color(role, enabled: enabled))
+    }
+}
+
+public extension View {
+    /// Draws a menu row's symbol in its topic's colour.
+    func menuHue(_ topic: MenuTopic) -> some View {
+        modifier(MenuHueModifier(role: topic.role))
     }
 
-    /// The colour for a row at `index` (0-based) on its page.
-    public static func color(at index: Int) -> Color {
-        role(at: index).color
-    }
-
-    /// The colour for a row at `index` honouring the "App icon colours" switch: off draws every menu
-    /// symbol in the secondary text colour.
-    public static func color(at index: Int, enabled: Bool) -> Color {
-        enabled ? color(at: index) : StrandPalette.textSecondary
+    /// Draws a menu row's symbol in an explicit hue: the override for the second row of one topic on a page.
+    func menuHue(_ role: AppleInspiredColorRole) -> some View {
+        modifier(MenuHueModifier(role: role))
     }
 }

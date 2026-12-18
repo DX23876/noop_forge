@@ -1,28 +1,28 @@
 import XCTest
 @testable import StrandDesign
 
-/// Menu symbols take their colour by position (2026-12-18). Pins the order Android mirrors, the wrap after
-/// ten, the clamp for a negative index, and that ten neighbours never share a colour.
+/// Menu symbols take the colour of their topic (2026-12-18). Pins the owner's table, which Android mirrors.
 final class MenuHuesTests: XCTestCase {
-    func testOrderIsTheOwnersSequence() {
-        XCTAssertEqual(MenuHues.order, [.blue, .orange, .green, .pink, .indigo, .teal, .red, .purple, .brown, .mint])
+    func testTopicTableIsTheOwnersTable() {
+        let table: [MenuTopic: AppleInspiredColorRole] = [
+            .heart: .red, .sleep: .indigo, .training: .orange, .food: .green, .water: .teal, .coach: .purple,
+            .body: .pink, .device: .blue, .mind: .mint, .journal: .brown, .goals: .yellow, .neutral: .gray,
+        ]
+        XCTAssertEqual(MenuTopic.allCases.count, table.count)
+        for topic in MenuTopic.allCases {
+            XCTAssertEqual(topic.role, table[topic], topic.rawValue)
+        }
     }
 
-    func testIndexWrapsAfterTen() {
-        XCTAssertEqual(MenuHues.role(at: 0), .blue)
-        XCTAssertEqual(MenuHues.role(at: 9), .mint)
-        XCTAssertEqual(MenuHues.role(at: 10), .blue)
-        XCTAssertEqual(MenuHues.role(at: 21), .orange)
+    func testTopicNamesMatchAndroid() {
+        XCTAssertEqual(MenuTopic.allCases.map(\.rawValue),
+                       ["heart", "sleep", "training", "food", "water", "coach", "body", "device", "mind",
+                        "journal", "goals", "neutral"])
     }
 
-    func testNegativeIndexClampsToFirst() {
-        XCTAssertEqual(MenuHues.role(at: -1), .blue)
-        XCTAssertEqual(MenuHues.role(at: -25), .blue)
-    }
-
-    func testTenRowsNeverRepeat() {
-        let roles = (0..<10).map { MenuHues.role(at: $0) }
-        XCTAssertEqual(Set(roles.map(\.rawValue)).count, 10)
-        XCTAssertFalse(roles.contains(.gray))
+    func testEveryTopicButNeutralHasItsOwnHue() {
+        let hues = MenuTopic.allCases.filter { $0 != .neutral }.map(\.role.rawValue)
+        XCTAssertEqual(Set(hues).count, hues.count)
+        XCTAssertFalse(hues.contains(AppleInspiredColorRole.gray.rawValue))
     }
 }
