@@ -18,6 +18,8 @@ struct ForgeWorkoutsView: View {
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     @State private var rows: [WorkoutRow] = []
+    /// Set after the first read, so the empty page's photograph does not flash before the sessions arrive.
+    @State private var loaded = false
     @State private var scrolledPast = false
     @EnvironmentObject private var intelligence: IntelligenceEngine
     /// The shared undo bar (decision 7, 2026-12-17): a deleted session leaves the page at once and is deleted when
@@ -64,6 +66,12 @@ struct ForgeWorkoutsView: View {
                     }
                 }
                 if rows.isEmpty {
+                    if loaded {
+                        // An empty list's picture, decorative only, gone with the first session.
+                        GoalHeroImage(name: "emptyWorkouts")
+                            .frame(height: 200)
+                            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                    }
                     Text("Workouts you record or import appear here.")
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
                 }
@@ -85,6 +93,7 @@ struct ForgeWorkoutsView: View {
         rows = (await repo.workoutRows(days: 91, reconcileHrCap: 0))
             .filter { !hidden.contains(Self.key($0)) }
             .sorted { $0.startTs > $1.startTs }
+        loaded = true
     }
 
     /// The session leaves the page at once and is deleted when the undo bar goes; its GPS route only after the row

@@ -275,7 +275,22 @@ struct UpdatesInboxView: View {
     /// It was the better of the two, so it became `ComingSoon`'s `.spacious` presentation rather than
     /// staying a second empty-state idiom sitting next to the shared one. Identical rendering; the
     /// glyph, headline and centred body are the same.
-    private var emptyState: some View {
+    @ViewBuilder private var emptyState: some View {
+        #if os(iOS)
+        // On iOS a photograph heads the empty inbox, decorative only; the picture lives in the iOS catalogue.
+        VStack(spacing: 14) {
+            GoalHeroImage(name: "emptyInbox")
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+            emptyMessage
+        }
+        .padding(.horizontal, 16)
+        #else
+        emptyMessage
+        #endif
+    }
+
+    private var emptyMessage: some View {
         ComingSoon(what: "New release notes and fresh data will land here.",
                    symbol: "bell.slash",
                    title: "You're all caught up.",

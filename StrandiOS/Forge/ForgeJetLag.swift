@@ -354,9 +354,9 @@ struct ForgeJetLagView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // The page's picture, as Forge pages head themselves with a photograph: a window at dusk, the evening a
-            // new time zone asks the body to sleep in (the sleep goals' photo). Decorative only.
-            GoalHeroImage(name: "goalPhoto_sleep")
+            // The page's picture, as Forge pages head themselves with a photograph: an airplane window at sunrise,
+            // the first morning in a new time zone. Decorative only.
+            GoalHeroImage(name: "jetLagHero")
                 .frame(height: 200)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
             VStack(alignment: .leading, spacing: 6) {

@@ -22,7 +22,10 @@ struct IntervalsICUView: View {
         ScreenScaffold(title: "intervals.icu",
                        subtitle: "Send your values and workouts to your own intervals.icu account, and fetch activities and your plan back.") {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                ProjectScene(name: "goalPhoto_run", height: 140)
+                // The page's own photograph, decorative only (it replaced the running goal's stand-in).
+                GoalHeroImage(name: "intervalsHero")
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 connectionGroup
                 if let message = model.message {
                     Text(verbatim: message)

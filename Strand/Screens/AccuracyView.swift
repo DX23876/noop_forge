@@ -22,6 +22,12 @@ struct AccuracyView: View {
         ScreenScaffold(title: "How accurate is Forge?",
                        subtitle: classicOnlySubtitle("What was checked against a sleep lab and what was not. Every figure says what it rests on.")) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                #if os(iOS)
+                // The page's photograph, decorative only; it lives in the iOS catalogue.
+                GoalHeroImage(name: "accuracyHero")
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                #endif
                 if NoopVisualStyle.skin == .forge {
                     Text(page.intro)
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

@@ -2147,16 +2147,16 @@ private struct DeviceStep: View {
         StepShell(title: String(localized: "What do you wear?"),
                   subtitle: String(localized: "NOOP works with a WHOOP strap, an Apple Watch or an Oura ring.")) {
             VStack(spacing: 12) {
-                choice(.strap, icon: "sensor.fill", role: "orange", title: String(localized: "WHOOP strap"),
+                choice(.strap, icon: "sensor.fill", role: "orange", photo: "deviceStrap", title: String(localized: "WHOOP strap"),
                        body: String(localized: "Connects over Bluetooth. Every score is measured by the strap."),
                        unusable: nil)
                 #if os(iOS)
                 // "Beta" until the watch has run on real data for a while (strapless plan, owner 2026-12-16).
-                choice(.appleWatch, icon: "applewatch", role: "teal", title: String(localized: "Apple Watch (Beta)"),
+                choice(.appleWatch, icon: "applewatch", role: "teal", photo: "deviceWatch", title: String(localized: "Apple Watch (Beta)"),
                        body: String(localized: "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same."),
                        unusable: AppleWatchAvailabilityReader.dataSourceStatus().reason
                         .map(AppleWatchAvailabilityReader.text))
-                choice(.oura, icon: "circle.circle", role: "indigo", title: String(localized: "Oura ring (Beta)"),
+                choice(.oura, icon: "circle.circle", role: "indigo", photo: "deviceRing", title: String(localized: "Oura ring (Beta)"),
                        body: String(localized: "NOOP takes the ring over and reads it directly over Bluetooth, without the Oura app. Tested on few rings so far."),
                        unusable: nil)
                 #endif
@@ -2164,13 +2164,21 @@ private struct DeviceStep: View {
         }
     }
 
-    private func choice(_ value: OnboardingDevice, icon: String, role: String, title: String, body: String,
-                        unusable: String?) -> some View {
+    /// `photo` names a picture in the iOS asset catalogue only, shown there in place of the icon tile; the Mac
+    /// keeps the icon, since its catalogue has no such picture.
+    private func choice(_ value: OnboardingDevice, icon: String, role: String, photo: String, title: String,
+                        body: String, unusable: String?) -> some View {
         Button {
             withAnimation(StrandMotion.gentle) { device = value }
         } label: {
             HStack(alignment: .top, spacing: 14) {
+                #if os(iOS)
+                GoalHeroImage(name: photo)
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+                #else
                 OnboardingIcon(symbol: icon, role: role, size: 32)
+                #endif
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     Text(unusable ?? body).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

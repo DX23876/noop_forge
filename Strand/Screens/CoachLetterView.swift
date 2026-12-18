@@ -28,9 +28,20 @@ struct CoachLetterView: View {
             StrandPalette.surfaceBase.ignoresSafeArea()
             if opened {
                 ScrollView {
-                    paper
-                        .padding(.horizontal, NoopMetrics.screenPadding)
-                        .padding(.vertical, 24)
+                    VStack(spacing: 16) {
+                        #if os(iOS)
+                        // The year letter heads itself with a photograph, decorative only; it lives in the iOS
+                        // catalogue, so the Mac shows the letter alone.
+                        if message.kind == .yearLetter {
+                            GoalHeroImage(name: "yearLetterHero")
+                                .frame(height: 200)
+                                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                        }
+                        #endif
+                        paper
+                    }
+                    .padding(.horizontal, NoopMetrics.screenPadding)
+                    .padding(.vertical, 24)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {

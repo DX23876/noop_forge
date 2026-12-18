@@ -241,6 +241,12 @@ struct WorkoutsView: View {
             if allRows.isEmpty {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                     if loaded {
+                        #if os(iOS)
+                        // An empty list's picture, decorative only; it lives in the iOS catalogue.
+                        GoalHeroImage(name: "emptyWorkouts")
+                            .frame(height: 200)
+                            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                        #endif
                         ComingSoon(what: "No workouts yet. They come from your WHOOP and Apple Health history. Import in Data Sources to bring them in, or add one you tracked elsewhere.",
                                    action: ("Open Data Sources", { router.openDataSources() }))
                     } else {

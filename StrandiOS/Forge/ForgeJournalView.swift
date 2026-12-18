@@ -20,6 +20,9 @@ struct ForgeJournalView: View {
     @EnvironmentObject private var repo: Repository
     /// What works per behaviour (`JournalWhatWorksText`, Forge rounds wave 2), read again when the journal changes.
     @State private var whatWorks: [JournalWhatWorksText.Line] = []
+    /// True while the journal holds no answer at all, so the page heads itself with a photograph; nil until read.
+    /// Once an answer exists it stays false for the page's life and the full read is not repeated.
+    @State private var journalEmpty: Bool?
 
     /// Today's glass card and fill, so the journal's cards are Today's cards.
     static func style(opacity: Double) -> JournalStyle {
@@ -30,6 +33,12 @@ struct ForgeJournalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                if journalEmpty == true {
+                    // An empty journal's picture, decorative only, gone with the first answer.
+                    GoalHeroImage(name: "emptyJournal")
+                        .frame(height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                }
                 JournalDayCard(model: model, dayOffset: $offset, dayAnchor: dayKey)
                 // A closure link: the page also opens in the Log sheet's own stack, which knows no route values.
                 NavigationLink { InsightsHubView() } label: {
@@ -59,7 +68,10 @@ struct ForgeJournalView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }
-        .task(id: model.revision) { await loadWhatWorks() }
+        .task(id: model.revision) {
+            await loadWhatWorks()
+            if journalEmpty != false { journalEmpty = await repo.journalEntries().isEmpty }
+        }
     }
 
     private func loadWhatWorks() async {

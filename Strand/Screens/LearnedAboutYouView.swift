@@ -96,6 +96,13 @@ struct LearnedAboutYouView: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            #if os(iOS)
+            // A photograph while nothing is learned yet, decorative only; the picture lives in the iOS catalogue.
+            GoalHeroImage(name: "emptyLearned")
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                .padding(.bottom, NoopMetrics.space2)
+            #endif
             Text("Nothing learned yet")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
