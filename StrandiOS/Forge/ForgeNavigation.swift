@@ -63,8 +63,12 @@ struct ForgeAllInEntry: Identifiable {
     let subtitle: String
     let symbol: String
     let target: Target
+    /// The topic whose colour the symbol takes (`MenuTopic`), written at each entry so a check can read them.
+    let topic: MenuTopic
     /// A Lab feature: the row says so before its subtitle.
     var lab = false
+    /// A free hue in place of the topic's, where another row of the same list already shows that colour.
+    var hue: AppleInspiredColorRole? = nil
     var id: String { title }
 }
 
@@ -80,6 +84,7 @@ struct ForgeAllInGroup: Identifiable {
 struct ForgeAllInFooter: View {
     let tab: ForgeTab
     let groups: [ForgeAllInGroup]
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     /// Whole titles, one key each, so a language can word "All in" per tab.
     private var title: LocalizedStringKey {
@@ -118,7 +123,9 @@ struct ForgeAllInFooter: View {
     }
 
     @ViewBuilder private func row(_ e: ForgeAllInEntry) -> some View {
-        let label = ForgeRow(systemImage: e.symbol, tint: ForgeColor.tabTint(tab), title: e.title,
+        // Each symbol plain in its topic's colour, no tile (menu colours, 2026-12-18).
+        let label = ForgeRow(systemImage: e.symbol, tint: MenuHues.color(e.hue ?? e.topic.role, enabled: colouredIcons),
+                             title: e.title,
                              subtitle: e.lab ? String(localized: "From the Lab · \(e.subtitle)") : e.subtitle,
                              compact: true, plainMark: true)
         switch e.target {
@@ -131,72 +138,74 @@ struct ForgeAllInFooter: View {
 }
 
 /// The groups of each tab's list. Every entry names the page it opens, and no page is listed under two tabs, except
-/// goals, which the owner wants under Training as well as on the "You" page (decision 2).
+/// goals, which the owner wants under Training as well as on the "You" page (decision 2). Every entry names its
+/// topic, and a `hue` where its list already shows the topic's colour: no colour twice in one list, except in
+/// Health's, which holds more rows than there are hues (each of its groups keeps its colours apart).
 enum ForgeAllIn {
     static func today(openInbox: @escaping () -> Void, arrange: @escaping () -> Void) -> [ForgeAllInGroup] {
         [ForgeAllInGroup(title: nil, entries: [
             ForgeAllInEntry(title: String(localized: "Charge"), subtitle: String(localized: "Why it is where it is"),
-                            symbol: "bolt.heart", target: .forge(.charge)),
+                            symbol: "bolt.heart", target: .forge(.charge), topic: .heart),
             ForgeAllInEntry(title: String(localized: "Momentum"), subtitle: String(localized: "What is next"),
-                            symbol: "bolt.horizontal", target: .more(.momentum)),
+                            symbol: "bolt.horizontal", target: .more(.momentum), topic: .goals),
             ForgeAllInEntry(title: String(localized: "Messages"), subtitle: String(localized: "Letters from the coach and app messages"),
-                            symbol: "bell", target: .action(openInbox)),
+                            symbol: "bell", target: .action(openInbox), topic: .coach),
             ForgeAllInEntry(title: String(localized: "Arrange Today"), subtitle: String(localized: "Choose and order the tiles"),
-                            symbol: "square.grid.2x2", target: .action(arrange)),
+                            symbol: "square.grid.2x2", target: .action(arrange), topic: .device),
         ])]
     }
 
     static func training(openSettings: @escaping () -> Void) -> [ForgeAllInGroup] {
         [ForgeAllInGroup(title: String(localized: "Train"), entries: [
             ForgeAllInEntry(title: String(localized: "This week's plan"), subtitle: String(localized: "What is planned for each day"),
-                            symbol: "calendar", target: .forge(.weekPlan)),
+                            symbol: "calendar", target: .forge(.weekPlan), topic: .training),
             ForgeAllInEntry(title: String(localized: "Routines and exercises"), subtitle: String(localized: "Plans, library and imports"),
-                            symbol: "list.bullet.rectangle", target: .more(.training)),
+                            symbol: "list.bullet.rectangle", target: .more(.training), topic: .training, hue: .brown),
             ForgeAllInEntry(title: String(localized: "Goals"), subtitle: String(localized: "Week, month and long term"),
-                            symbol: "flag", target: .tab(.goals)),
+                            symbol: "flag", target: .tab(.goals), topic: .goals),
          ]),
          ForgeAllInGroup(title: String(localized: "Understand"), entries: [
             ForgeAllInEntry(title: String(localized: "Workouts"), subtitle: String(localized: "Thirteen weeks at a glance"),
-                            symbol: "figure.run", target: .forge(.workouts)),
+                            symbol: "figure.run", target: .forge(.workouts), topic: .training, hue: .green),
             ForgeAllInEntry(title: String(localized: "Strength"), subtitle: String(localized: "Volume, sessions and muscles"),
-                            symbol: "dumbbell", target: .forge(.strength)),
+                            symbol: "dumbbell", target: .forge(.strength), topic: .training, hue: .indigo),
             ForgeAllInEntry(title: String(localized: "Muscles"), subtitle: String(localized: "Balance, fatigue and strength on a body map"),
-                            symbol: "figure.strengthtraining.traditional", target: .forge(.muscles)),
+                            symbol: "figure.strengthtraining.traditional", target: .forge(.muscles), topic: .body),
             ForgeAllInEntry(title: String(localized: "Endurance"), subtitle: String(localized: "Load, pace and bests"),
-                            symbol: "figure.run.circle", target: .tab(.cardio)),
+                            symbol: "figure.run.circle", target: .tab(.cardio), topic: .heart),
             ForgeAllInEntry(title: String(localized: "Training load"), subtitle: String(localized: "Both lanes against your usual"),
-                            symbol: "chart.bar", target: .tab(.trainingLoad)),
+                            symbol: "chart.bar", target: .tab(.trainingLoad), topic: .training, hue: .teal),
             ForgeAllInEntry(title: String(localized: "Fitness and progress"), subtitle: String(localized: "What your training builds"),
-                            symbol: "chart.line.uptrend.xyaxis", target: .forge(.fitnessProgress)),
+                            symbol: "chart.line.uptrend.xyaxis", target: .forge(.fitnessProgress), topic: .training, hue: .purple),
          ]),
          ForgeAllInGroup(title: String(localized: "Settings"), entries: [
             ForgeAllInEntry(title: TrainingFlagshipText.trainingSettings, subtitle: String(localized: "Sets, rest timers and weights"),
-                            symbol: "slider.horizontal.3", target: .action(openSettings)),
+                            symbol: "slider.horizontal.3", target: .action(openSettings), topic: .device),
          ])]
     }
 
     static func nutrition(openSettings: @escaping () -> Void) -> [ForgeAllInGroup] {
         [ForgeAllInGroup(title: nil, entries: [
             ForgeAllInEntry(title: String(localized: "Energy"), subtitle: String(localized: "Burned and eaten"),
-                            symbol: "flame", target: .tab(.energy)),
+                            symbol: "flame", target: .tab(.energy), topic: .food),
             ForgeAllInEntry(title: String(localized: "Energy plan"), subtitle: String(localized: "Maintenance, deficit and what it takes"),
-                            symbol: "target", target: .more(.energyPlan)),
+                            symbol: "target", target: .more(.energyPlan), topic: .goals),
             ForgeAllInEntry(title: String(localized: "Water"), subtitle: String(localized: "Today and the last week"),
-                            symbol: "drop", target: .tab(.hydration)),
+                            symbol: "drop", target: .tab(.hydration), topic: .water),
             ForgeAllInEntry(title: String(localized: "Food data"), subtitle: String(localized: "Targets, sources and reminders"),
-                            symbol: "slider.horizontal.3", target: .action(openSettings)),
+                            symbol: "slider.horizontal.3", target: .action(openSettings), topic: .device),
         ])]
     }
 
     static func sleep(addSleep: @escaping () -> Void) -> [ForgeAllInGroup] {
         [ForgeAllInGroup(title: nil, entries: [
             ForgeAllInEntry(title: String(localized: "Smart alarm"), subtitle: String(localized: "Wake window and wind-down"),
-                            symbol: "alarm", target: .more(.alarms)),
+                            symbol: "alarm", target: .more(.alarms), topic: .sleep),
             ForgeAllInEntry(title: String(localized: "Add a sleep"), subtitle: String(localized: "A night or a nap the strap missed"),
-                            symbol: "plus", target: .action(addSleep)),
+                            symbol: "plus", target: .action(addSleep), topic: .sleep, hue: .purple),
             ForgeAllInEntry(title: String(localized: "Plan a time zone change"),
                             subtitle: String(localized: "Light and sleep times for a trip"),
-                            symbol: "airplane", target: .forge(.jetLag)),
+                            symbol: "airplane", target: .forge(.jetLag), topic: .sleep, hue: .teal),
         ])]
     }
 
@@ -205,60 +214,60 @@ enum ForgeAllIn {
     static func health(cycle: Bool, ageless: Bool, dailyRhythm: Bool, beatToBeat: Bool = true) -> [ForgeAllInGroup] {
         var heart = [
             ForgeAllInEntry(title: String(localized: "Your vitals"), subtitle: String(localized: "Each vital against your usual"),
-                            symbol: "heart", target: .forge(.vitalBands)),
+                            symbol: "heart", target: .forge(.vitalBands), topic: .heart),
             ForgeAllInEntry(title: String(localized: "Live readings"), subtitle: String(localized: "Heart rate as it happens"),
-                            symbol: "waveform.path.ecg", target: .more(.live)),
+                            symbol: "waveform.path.ecg", target: .more(.live), topic: .heart, hue: .orange),
             ForgeAllInEntry(title: String(localized: "Heart rate"), subtitle: String(localized: "The whole day, beat by beat"),
-                            symbol: "chart.xyaxis.line", target: .tab(.fullDayChart)),
+                            symbol: "chart.xyaxis.line", target: .tab(.fullDayChart), topic: .heart, hue: .yellow),
             ForgeAllInEntry(title: String(localized: "ECG"), subtitle: String(localized: "Saved readings"),
-                            symbol: "heart.text.square", target: .more(.ecg)),
+                            symbol: "heart.text.square", target: .more(.ecg), topic: .heart, hue: .cyan),
         ]
         // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
         if beatToBeat {
             heart.append(ForgeAllInEntry(title: String(localized: "Heart rhythm"), subtitle: String(localized: "Beat to beat, experimental"),
-                                         symbol: "waveform.path", target: .more(.rhythm)))
+                                         symbol: "waveform.path", target: .more(.rhythm), topic: .heart, hue: .indigo))
         }
         var body = [
             ForgeAllInEntry(title: String(localized: "Weight"), subtitle: String(localized: "Weigh-ins and trend"),
-                            symbol: "scalemass", target: .tab(.weight)),
+                            symbol: "scalemass", target: .tab(.weight), topic: .body),
             ForgeAllInEntry(title: String(localized: "Body"), subtitle: String(localized: "Measurements and composition"),
-                            symbol: "figure.stand", target: .more(.body)),
+                            symbol: "figure.stand", target: .more(.body), topic: .body, hue: .teal),
             ForgeAllInEntry(title: String(localized: "Health records"), subtitle: String(localized: "Blood tests, blood pressure"),
-                            symbol: "testtube.2", target: .more(.labBook)),
+                            symbol: "testtube.2", target: .more(.labBook), topic: .body, hue: .blue),
         ]
         if cycle {
             body.append(ForgeAllInEntry(title: String(localized: "Cycle"), subtitle: String(localized: "Phase, period and your nights"),
-                                        symbol: "drop.circle", target: .forge(.cycle)))
+                                        symbol: "drop.circle", target: .forge(.cycle), topic: .body, hue: .brown))
         }
         let mind = [
             ForgeAllInEntry(title: String(localized: "Stress"), subtitle: String(localized: "Through the day"),
-                            symbol: "bolt.heart", target: .tab(.stress)),
+                            symbol: "bolt.heart", target: .tab(.stress), topic: .mind),
             ForgeAllInEntry(title: String(localized: "Mood"), subtitle: String(localized: "How your days felt"),
-                            symbol: "face.smiling", target: .tab(.metricSourced(key: "mood", source: "noop-mood"))),
+                            symbol: "face.smiling", target: .tab(.metricSourced(key: "mood", source: "noop-mood")), topic: .mind, hue: .green),
             ForgeAllInEntry(title: String(localized: "Breathe"), subtitle: String(localized: "Guided breathing"),
-                            symbol: "wind", target: .more(.breathe)),
+                            symbol: "wind", target: .more(.breathe), topic: .mind, hue: .indigo),
         ]
         var long = [
             ForgeAllInEntry(title: String(localized: "Trends"), subtitle: String(localized: "Charge, Effort and Rest over months"),
-                            symbol: "chart.line.uptrend.xyaxis", target: .tab(.trends)),
+                            symbol: "chart.line.uptrend.xyaxis", target: .tab(.trends), topic: .neutral),
             ForgeAllInEntry(title: String(localized: "Weekly report"), subtitle: String(localized: "Your week read back"),
-                            symbol: "calendar", target: .forge(.weeklyReport)),
+                            symbol: "calendar", target: .forge(.weeklyReport), topic: .journal),
         ]
         if ageless {
             long.insert(ForgeAllInEntry(title: "AgeLess", subtitle: String(localized: "Your health age and fitness age"),
-                                        symbol: "hourglass", target: .forge(.ageless)), at: 0)
+                                        symbol: "hourglass", target: .forge(.ageless), topic: .goals), at: 0)
         }
         if dailyRhythm {
             long.append(ForgeAllInEntry(title: String(localized: "Daily rhythm"), subtitle: String(localized: "Your rhythm age"),
-                                        symbol: "sun.and.horizon", target: .more(.rhythmAge), lab: true))
+                                        symbol: "sun.and.horizon", target: .more(.rhythmAge), topic: .sleep, lab: true))
         }
         let discover = [
             ForgeAllInEntry(title: String(localized: "What works"), subtitle: String(localized: "What went together with your scores"),
-                            symbol: "lightbulb", target: .more(.insightsHub)),
+                            symbol: "lightbulb", target: .more(.insightsHub), topic: .coach),
             ForgeAllInEntry(title: String(localized: "All metrics"), subtitle: String(localized: "Every measure and its history"),
-                            symbol: "square.grid.2x2", target: .more(.explore)),
+                            symbol: "square.grid.2x2", target: .more(.explore), topic: .device),
             ForgeAllInEntry(title: String(localized: "Compare"), subtitle: String(localized: "Measures side by side"),
-                            symbol: "arrow.left.arrow.right", target: .more(.compare)),
+                            symbol: "arrow.left.arrow.right", target: .more(.compare), topic: .water),
         ]
         return [ForgeAllInGroup(title: String(localized: "Heart"), entries: heart),
                 ForgeAllInGroup(title: String(localized: "Body"), entries: body),
