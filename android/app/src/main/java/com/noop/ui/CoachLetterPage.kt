@@ -87,6 +87,9 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                         .padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
+                    // The year letter opens on its own picture above the coach (`AppMessageKind.yearLetter`).
+                    // Decorative only.
+                    if (letter.kind == "year-letter") com.noop.ui.forge.ForgePagePhoto(R.drawable.year_letter_hero)
                     // The coach large at the top, as someone writing in person (owner 2026-12-13).
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                            verticalArrangement = Arrangement.spacedBy(8.dp)) {

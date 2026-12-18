@@ -107,6 +107,10 @@ internal fun ForgeJournalPage(
                 .padding(bottom = 48.dp).widthIn(max = ForgeMetrics.maxContentWidth),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PageTitle(title, onBack)
+            // A journal nobody has written in yet (nothing answered this week, today or ever compared) opens on its
+            // picture above the day to answer. Decorative only.
+            val unwritten = journal.week?.daysAnswered == 0 && journal.page?.answered == 0 && journal.effects.isEmpty()
+            if (unwritten) ForgePagePhoto(R.drawable.empty_journal)
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
             JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) {
                 WhatWentTogether(journal, whatWorks)

@@ -345,12 +345,8 @@ private fun JetLagActions(trip: CoreJetLag.Trip, onPlan: () -> Unit, onDecline: 
 
 @Composable
 private fun JetLagEmpty(onPlan: () -> Unit) {
-    // The page's picture, as iOS's empty state: a window at dusk, the evening a new time zone asks the body to sleep
-    // in (the sleep goals' photo). Decorative only.
-    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.goal_photo_sleep), contentDescription = null,
-        contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
-        modifier = Modifier.fillMaxWidth().height(200.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.cardRadius)))
+    // The page's own picture, the evening a new time zone asks the body to sleep in. Decorative only.
+    ForgePagePhoto(R.drawable.jet_lag_hero)
     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.w2_jetlag_empty_title),
              style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold), color = Forge.colors.text)

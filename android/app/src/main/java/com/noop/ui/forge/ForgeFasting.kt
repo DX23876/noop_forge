@@ -97,6 +97,8 @@ internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Int) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val running = s.running
             if (running == null) {
+                // Idle with no fast ended today or yesterday: the timer's picture above Start. Decorative only.
+                if (s.ended.none { it.id !in hidden }) ForgePagePhoto(R.drawable.fasting_hero)
                 val chosen = if (pickedSet) picked else s.lastTargetMinutes
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FastingIcon()

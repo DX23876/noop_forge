@@ -51,6 +51,8 @@ internal fun ForgeAccuracyPage(onBack: () -> Unit) {
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     SettingsColumn {
         PageTitle(page?.title ?: stringResource(R.string.w2_accuracy_title), onBack)
+        // The page's picture under its title. Decorative only.
+        ForgePagePhoto(R.drawable.accuracy_hero)
         val p = page ?: return@SettingsColumn
         Text(p.intro, style = Forge.type.subhead, color = colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
