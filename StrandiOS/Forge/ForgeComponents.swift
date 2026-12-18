@@ -18,23 +18,25 @@ struct ForgeGroup<Content: View>: View {
 }
 
 /// The inset hairline between two `ForgeRow`s, aligned with the row titles: 66 beside the tinted circle, 56 beside a
-/// plain mark (16 of padding, its 28, 12 of gap).
+/// plain mark (16 of padding, its 28, 12 of gap), `menuInset` beside a menu tile.
 struct ForgeRowDivider: View {
     var inset: CGFloat = 66
+
+    /// Beside a menu row's tile: 16 of padding, the tile, 12 of gap.
+    static let menuInset: CGFloat = 16 + MenuSymbolTile.rowSize + 12
 
     var body: some View {
         Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, inset)
     }
 }
 
-/// The iOS Settings tile: a glyph on a rounded square of its colour, for Settings rows and page badges. The glyph
-/// is white, or ink on a colour too bright for white to reach 3:1 (mint, yellow, cyan and the like), decided from
-/// the colour itself in the current appearance.
+/// The iOS Settings tile: a glyph on a rounded square of its colour, for Settings rows and page badges. Drawn by the
+/// one menu tile (`MenuSymbolTile`), so these tiles and the menus' cannot drift apart; a quiet page shows the symbol
+/// alone in its colour.
 struct ForgeSymbolTile: View {
     let symbol: String
     let tint: Color
     var size: CGFloat = 34
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.forgeQuietSymbols) private var quiet
 
     var body: some View {
@@ -45,23 +47,8 @@ struct ForgeSymbolTile: View {
                 .frame(width: size * 0.8)
                 .accessibilityHidden(true)
         } else {
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.5, weight: .semibold))
-                .foregroundStyle(Self.glyph(on: tint, dark: scheme == .dark))
-                .frame(width: size, height: size)
-                .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(tint.gradient))
-                .accessibilityHidden(true)
+            MenuSymbolTile(symbol: symbol, tint: tint, size: size, followsColourSwitch: false)
         }
-    }
-
-    /// White on a colour dark enough for it, ink otherwise (relative luminance above 0.45 needs ink).
-    static func glyph(on tint: Color, dark: Bool) -> Color {
-        let resolved = UIColor(tint).resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        guard resolved.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
-        func lin(_ c: CGFloat) -> CGFloat { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
-        let luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
-        return luminance > 0.45 ? StrandPalette.inkOnBright : .white
     }
 }
 
@@ -78,6 +65,9 @@ struct ForgeRow: View {
     var compact = false
     /// The symbol alone in its colour, as the Health tab's focus tiles above it (owner, 2026-11-28).
     var plainMark = false
+    /// A menu row (owner, 2026-12-18): the symbol on the shared menu tile in this hue, which also follows the "App
+    /// icon colours" switch, in place of `tint`.
+    var menuRole: AppleInspiredColorRole? = nil
     /// The plain mark's symbol and frame, grown with the text size beside them. Not private: a private stored
     /// property would make the memberwise initialiser every caller uses private too.
     @ScaledMetric(relativeTo: .callout) var plainMarkSize: CGFloat = 20
@@ -90,7 +80,9 @@ struct ForgeRow: View {
             // in every row read as generated art). Settings rows keep the iOS Settings tile. The tinted circle is
             // gone; `plainMark` is now every list row's look and stays only so callers need not change.
             Group {
-                if compact {
+                if let menuRole {
+                    MenuSymbolTile(symbol: systemImage, role: menuRole)
+                } else if compact {
                     ForgeSymbolTile(symbol: systemImage, tint: tint, size: 28)
                 } else {
                     Image(systemName: systemImage)

@@ -732,7 +732,6 @@ struct JournalCatalogSheet: View {
     @State private var showOwn = false
     @State private var showWordings = false
     @State private var shownMode: Mode?
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     private var current: Mode { shownMode ?? mode }
 
@@ -920,13 +919,11 @@ struct JournalCatalogSheet: View {
 
     private func catalogRow(_ entry: JournalBook.Entry) -> some View {
         HStack(spacing: 12) {
-            // The switch keeps the category's colour; the symbol is plain in its section's menu hue, no tile (menu
-            // colours, 2026-12-18).
+            // The switch keeps the category's colour; the symbol sits on the menu tile in its section's menu hue
+            // (menu colours, 2026-12-18).
             let tint = JournalTint.category(entry.category)
-            Image(systemName: entry.symbol)
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(MenuHues.color(JournalTint.menuRole(entry.category), enabled: colouredIcons))
-                .frame(width: 36, height: 36)
+            MenuSymbolTile(symbol: entry.symbol, role: JournalTint.menuRole(entry.category))
+                .frame(height: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.name).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 if entry.section == JournalSection.mostlySame.rawValue {

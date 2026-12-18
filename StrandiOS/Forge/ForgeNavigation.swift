@@ -84,8 +84,6 @@ struct ForgeAllInGroup: Identifiable {
 struct ForgeAllInFooter: View {
     let tab: ForgeTab
     let groups: [ForgeAllInGroup]
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
-
     /// Whole titles, one key each, so a language can word "All in" per tab.
     private var title: LocalizedStringKey {
         switch tab {
@@ -111,7 +109,7 @@ struct ForgeAllInFooter: View {
                         }
                         ForgeGroup {
                             ForEach(Array(group.entries.enumerated()), id: \.element.id) { i, e in
-                                if i > 0 { ForgeRowDivider() }
+                                if i > 0 { ForgeRowDivider(inset: ForgeRowDivider.menuInset) }
                                 row(e)
                             }
                         }
@@ -123,11 +121,12 @@ struct ForgeAllInFooter: View {
     }
 
     @ViewBuilder private func row(_ e: ForgeAllInEntry) -> some View {
-        // Each symbol plain in its topic's colour, no tile (menu colours, 2026-12-18).
-        let label = ForgeRow(systemImage: e.symbol, tint: MenuHues.color(e.hue ?? e.topic.role, enabled: colouredIcons),
+        // Each symbol on the menu tile in its topic's colour (menu colours, 2026-12-18).
+        let role = e.hue ?? e.topic.role
+        let label = ForgeRow(systemImage: e.symbol, tint: role.color,
                              title: e.title,
                              subtitle: e.lab ? String(localized: "From the Lab · \(e.subtitle)") : e.subtitle,
-                             compact: true, plainMark: true)
+                             compact: true, menuRole: role)
         switch e.target {
         case .forge(let r): NavigationLink(value: r) { label }.buttonStyle(.plain)
         case .tab(let r): NavigationLink(value: r) { label }.buttonStyle(.plain)

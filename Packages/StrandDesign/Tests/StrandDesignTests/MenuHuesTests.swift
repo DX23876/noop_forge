@@ -25,4 +25,16 @@ final class MenuHuesTests: XCTestCase {
         XCTAssertEqual(Set(hues).count, hues.count)
         XCTAssertFalse(hues.contains(AppleInspiredColorRole.gray.rawValue))
     }
+
+    func testTileGlyphIsWhiteOnDarkHuesAndInkOnBrightOnes() {
+        for role in [AppleInspiredColorRole.blue, .red, .indigo, .purple] {
+            XCTAssertEqual(MenuSymbolTile.glyph(on: role.color, dark: false), .white, role.rawValue)
+        }
+        XCTAssertNotEqual(MenuSymbolTile.glyph(on: AppleInspiredColorRole.yellow.color, dark: false), .white)
+    }
+
+    func testTileIsAppleSettingsSized() {
+        XCTAssertEqual(MenuSymbolTile.rowSize, 29)
+        XCTAssertEqual(MenuSymbolTile.cornerShare, 0.225, accuracy: 0.0001)
+    }
 }

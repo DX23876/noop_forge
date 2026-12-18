@@ -3,7 +3,8 @@ import StrandDesign
 
 /// The dimensions for settings rows, their glyph column and their controls.
 enum SettingsListMetrics {
-    static let tile: CGFloat = 30
+    /// The row tile's side: Apple's Settings size, from the one menu tile (`MenuSymbolTile`).
+    static let tile: CGFloat = MenuSymbolTile.rowSize
     static let gap: CGFloat = 13
     static let radius: CGFloat = 26
     static let rowHeight: CGFloat = 52
@@ -11,8 +12,8 @@ enum SettingsListMetrics {
     static var separatorInset: CGFloat { tile + gap }
 }
 
-/// The glyph of a row's tile. In the new design every menu symbol is drawn plain in the colour of its topic
-/// (`MenuTopic`, owner decision 2026-12-18): a row names its topic where the symbol alone is ambiguous, and
+/// The glyph of a row's tile. In the new design every menu symbol sits on an Apple Settings tile in the colour of
+/// its topic (`MenuTopic`, `MenuSymbolTile`, owner decisions 2026-12-18): a row names its topic where the symbol alone is ambiguous, and
 /// names an explicit `hue` where a second row of the same topic would repeat a colour on its page. `tint` is
 /// for a colour that means something (a destructive row in red) and wins over both.
 struct SettingsIcon {
@@ -99,13 +100,12 @@ extension EnvironmentValues {
     }
 }
 
-/// A settings glyph in a fixed column: plain in its topic's colour in the new design, on the classic tile
-/// outside it.
+/// A settings glyph in a fixed column: on the shared menu tile in its topic's colour in the new design
+/// (`MenuSymbolTile`), on the classic tile outside it.
 struct SettingsTile: View {
     let icon: SettingsIcon
     var size: CGFloat = SettingsListMetrics.tile
     @Environment(\.settingsTint) private var pageTint
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
@@ -114,8 +114,7 @@ struct SettingsTile: View {
         let tint = icon.subjectColor ?? pageTint
         Group {
             if NoopVisualStyle.skin == .forge {
-                glyph.foregroundStyle(colouredIcons ? tint : StrandPalette.textSecondary)
-                    .frame(width: size, height: size)
+                MenuSymbolTile(symbol: icon.symbol, tint: tint, size: size)
             } else {
                 glyph.foregroundStyle(tint.gradient)
                     .frame(width: size, height: size)

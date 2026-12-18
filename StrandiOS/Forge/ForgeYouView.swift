@@ -21,7 +21,6 @@ struct ForgeYouView: View {
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.forgeTab) private var tab
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
         ScrollView {
@@ -38,11 +37,11 @@ struct ForgeYouView: View {
                     row(ForgeYouRoute.learned, symbol: "lightbulb", hue: MenuTopic.coach.role,
                         title: String(localized: "What Forge learned"),
                         subtitle: String(localized: "What your answers taught the app"))
-                    ForgeRowDivider()
+                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
                     row(ForgeYouRoute.yourData, symbol: "externaldrive", hue: MenuTopic.water.role,
                         title: String(localized: "Your data"),
                         subtitle: String(localized: "Export, backup and delete"))
-                    ForgeRowDivider()
+                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
                     // Goals by topic, but the My goals tile holds yellow on this page; pink is free.
                     row(ForgeYouRoute.badges, symbol: "medal", hue: .pink, title: String(localized: "Achievements"),
                         subtitle: String(localized: "Badges and records"))
@@ -50,7 +49,7 @@ struct ForgeYouView: View {
                 ForgeGroup {
                     row(ForgeYouRoute.settings, symbol: "gearshape", hue: MenuTopic.device.role,
                         title: String(localized: "Settings"), subtitle: nil)
-                    ForgeRowDivider()
+                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
                     // The journal topic, but the Journal tile holds brown on this page; green is free.
                     row(MoreDestination.settingsPage(.help), symbol: "questionmark.circle", hue: .green,
                         title: String(localized: "Help"),
@@ -73,12 +72,13 @@ struct ForgeYouView: View {
         .settingsHeader("You") { dismiss() }
     }
 
-    /// One row: the symbol plain in its topic's colour, no colour twice on the page (menu colours, 2026-12-18).
+    /// One row: the symbol on the menu tile in its topic's colour, no colour twice on the page (menu colours,
+    /// 2026-12-18).
     private func row<Route: Hashable>(_ route: Route, symbol: String, hue: AppleInspiredColorRole, title: String,
                                       subtitle: String?) -> some View {
         NavigationLink(value: route) {
-            ForgeRow(systemImage: symbol, tint: MenuHues.color(hue, enabled: colouredIcons), title: title, subtitle: subtitle,
-                     compact: true, plainMark: true)
+            ForgeRow(systemImage: symbol, tint: hue.color, title: title, subtitle: subtitle,
+                     compact: true, menuRole: hue)
         }
         .buttonStyle(.plain)
     }
@@ -231,7 +231,6 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
 struct ForgeYouFeatureTile: View {
     let item: ForgeYouItem
     var tall = false
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: tall ? 24 : 20, style: .continuous) }
 
@@ -311,13 +310,8 @@ struct ForgeYouFeatureTile: View {
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)
         } else {
-            // Stand-in until the illustration exists: the symbol in the item's colour.
-            Image(systemName: item.symbol)
-                .font(.system(size: size * 0.62, weight: .regular))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(colouredIcons ? item.role.color : ForgeColor.accent)
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
+            // Stand-in until the illustration exists: the symbol on a larger menu tile in the item's colour.
+            MenuSymbolTile(symbol: item.symbol, role: item.role, size: (size * 0.7).rounded())
         }
     }
 }

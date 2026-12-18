@@ -224,7 +224,9 @@ struct ForgeHubRowLabel: View {
 
 /// The strap's row at the head of the index with its state under the name. Its own view, so the strap's
 /// ticks redraw only this row. The state is the one strap battery status (`StrapBatteryStatusReader`)
-/// the battery page and the strap settings show, so this row cannot claim a level they do not.
+/// the battery page and the strap settings show, so this row cannot claim a level they do not. The row carries
+/// the strap page's device tile like every other row (owner, 2026-12-18); the level and how fresh it is are in
+/// the line under the name, which is where the ring beside it used to repeat them.
 private struct ForgeStrapRow: View {
     var body: some View {
         StrapBatteryStatusReader { status, _ in
@@ -233,22 +235,8 @@ private struct ForgeStrapRow: View {
     }
 
     private func row(_ status: StrapBatteryStatus) -> some View {
-        let fraction = status.strapIsActive ? status.percent.map { CGFloat($0 / 100) } : nil
-        return HStack(spacing: SettingsListMetrics.gap) {
-            ZStack {
-                Circle().strokeBorder(ForgeColor.fill, lineWidth: NoopMetrics.space1)
-                if let fraction {
-                    // Full colour for a level from the live link; a level from an earlier link is drawn
-                    // quieter, so the ring never looks like a current reading it is not.
-                    Circle().trim(from: 0, to: fraction)
-                        .stroke(ForgeColor.charge.opacity(status.isLive ? 1 : 0.4),
-                                style: StrokeStyle(lineWidth: NoopMetrics.space1, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .padding(NoopMetrics.spaceHalf)
-                }
-            }
-            .frame(width: SettingsListMetrics.tile, height: SettingsListMetrics.tile)
-            .accessibilityHidden(true)
+        HStack(spacing: SettingsListMetrics.gap) {
+            SettingsTile(icon: SettingsPage.strap.menuIcon)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Strap").font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
                 Text(StrapBatteryCopy.summary(status)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
