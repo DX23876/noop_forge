@@ -2719,9 +2719,11 @@ extension WhoopStore {
         // its heart rate, nights and wrist temperature are now stored as streams and scored like a strap's.
         // Renames only a registry row that IS the watch, and the day ownerships pinned to it, so removing the
         // watch device can no longer reach the Health imports through `deleteAllData(deviceId:)`.
-        // Analysis migration required: yes, carried by AI-41. Registered last under its first name (written as v122
-        // on the strapless branch before main took v122 to v127), so a store that already ran it does not run it again.
-        migrator.registerMigration("v122-apple-watch-device-id") { db in
+        // Analysis migration required: yes, carried by AI-41. Written as v122 on the strapless branch before main
+        // took v122 to v127, and renumbered when the branches met, because the migration names stay sequential. A
+        // store that already ran it under the old name runs it once more, which changes nothing: it renames only a
+        // row that still carries the watch's old id.
+        migrator.registerMigration("v128-apple-watch-device-id") { db in
             try AppleWatchDeviceIdMigration.migrate(db)
         }
         return migrator
