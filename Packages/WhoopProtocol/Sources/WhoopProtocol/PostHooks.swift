@@ -485,8 +485,8 @@ func registerPostHooks() {
         // - bits 0-3 are the optical preset of the NEXT R11 frame: preset p gives slot-1 drive (descriptor
         //   u16 @3) 3:600, 5:900, 6:1150, 7:1400, 8:1750, 9:2200, 10:2750, 11:3350, in 24,219/24,219 pairs;
         // - bit 4 / bit 6: slot 1 lane A / lane B clipped high (more than 40 of its 50 samples at the
-        //   positive rail, 2^19 - 1), same record: 23 / 36 cases, 0 disagreements in 24,219 frames. Where the
-        //   firmware's cutoff lies below 40 samples is not known;
+        //   positive rail, 2^19 - 1), same record: 23 / 36 cases, 0 disagreements in 24,219 frames. Lane B pins
+        //   the cutoff at 41 (a frame with 40 samples at the rail is unflagged); lane A only bounds it to 36-41;
         // - bits 5 / 7 go with lane A / B running low: ">= 41 of 50 samples <= -131072" fits 24 / 27 cases with
         //   0 errors (any count 36-44 also fits), but the positives come from 3 runs, so they stay in the raw byte.
         // Version 24 only, never the fallback.
