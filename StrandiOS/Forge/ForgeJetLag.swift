@@ -406,7 +406,7 @@ struct ForgeJetLagEntrySheet: View {
                 .padding(16)
             }
             .background(ForgeBackground(tab: .sleep))
-            .navigationTitle(Text("Plan a trip"))
+            .navigationTitle(Text("Travel"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
