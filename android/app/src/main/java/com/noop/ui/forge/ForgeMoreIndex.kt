@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Build
@@ -195,6 +196,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     TrainingLoad(MoreCategory.HealthBody, R.string.forge_more_training_load, Icons.Rounded.BarChart,
                  listOf("strength load", "cardio load", "session RPE", "sRPE", "acute", "chronic", "training stress"),
                  searchOnly = true),
+    // The inbox behind Today's bell (package F, iOS's search entry "Messages" on Today): found by the search too.
+    Inbox(null, R.string.f_messages, Icons.Rounded.Notifications,
+          listOf("inbox", "messages", "letters", "coach letter", "updates", "notifications", "news"), searchOnly = true),
 }
 
 /** Each category page's rows in iOS order (`MoreCatalog.groups`); Goals is listed in Analysis as well as at the root. */
@@ -489,6 +493,12 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
     }
     // The Health Monitor is gone (navigation round 2026-12-17): its vitals are the Health tab's, its live heart rate
     // Live readings, its sync the strap page and its fitness age AgeLess. A route that still names it lands on the tab.
+    // The inbox is Today's (its bell): the search hands over there, as iOS's search opens `.forge(.inbox)`.
+    if (dest == MoreDest.Inbox) {
+        val select = LocalForgeTabSelect.current
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Today); ForgeHelpRequest.target = "updates" }
+        return
+    }
     if (dest == MoreDest.Health) {
         val select = LocalForgeTabSelect.current
         androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Health) }
@@ -590,7 +600,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Health, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
-            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad -> Unit
+            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox -> Unit
         }
     }
 }
