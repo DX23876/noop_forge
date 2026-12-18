@@ -44,6 +44,10 @@ public enum WorkoutSource: Equatable, Sendable {
     public static let ouraSource = "oura-api"
     /// The source of workouts synced from the Hevy API (`HevySource.id` in the app).
     public static let hevySource = "hevy"
+    /// The `source` column of an activity file fetched from the wearer's intervals.icu account. It is stored in the
+    /// activity-file namespace and classified as one; the source only records where it came from, so it is never
+    /// uploaded back (`IntervalsICUWorkoutExport`).
+    public static let intervalsICUSource = "intervals"
     /// The namespace of workouts Android imports from Health Connect (`HealthConnectImporter.HC_DEVICE`). Apple never
     /// writes it.
     public static let healthConnectSource = "health-connect"
@@ -63,6 +67,7 @@ public enum WorkoutSource: Equatable, Sendable {
         // silently overwriting the other's history.
         if s == hevySource { return .hevy }
         if s == "activity-file" { return .activityFile } // imported GPX / TCX / FIT activity file
+        if s == intervalsICUSource { return .activityFile } // an activity file fetched from intervals.icu
         if isAppleHealth(s) { return .apple }          // both spellings → Apple Health
         if s.contains("whoop") { return .whoop }
         return .apple
