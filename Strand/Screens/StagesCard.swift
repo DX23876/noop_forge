@@ -57,6 +57,15 @@ struct StageDetailView: View {
     /// The Sleep-chart shape (Settings → Appearance → Sleep chart), so the Today host card switches with
     /// the Sleep tab and Android's `StagesHostCard`. Display-only. (#sleep-chart-style)
     @AppStorage(SleepChartStyle.storageKey) private var sleepChartStyleRaw = SleepChartStyle.classic.rawValue
+    /// A shape that wins over the stored one: the iPhone Sleep page's Mac chart passes the stepped shape the wearer
+    /// picked there, so it never falls back to the rows its other choice already draws.
+    var styleOverride: SleepChartStyle? = nil
+
+    init(night: Night, intervals: [SleepInterval], styleOverride: SleepChartStyle? = nil) {
+        self.night = night
+        self.intervals = intervals
+        self.styleOverride = styleOverride
+    }
 
     var body: some View {
         // `stageCard` carries its own per-window `.task(id:)` HR load; clearing the
@@ -84,7 +93,7 @@ struct StageDetailView: View {
                 // #sleep-chart-style: Classic keeps the per-stage timeline ROWS (ryanAtriumAi #988);
                 // Filled/Ribbon draw the WHOOP-style stepped hypnogram with the breakdown rows as the
                 // legend — switching with the Sleep tab and Android's StagesHostCard.
-                let chartStyle = SleepChartStyle.resolve(sleepChartStyleRaw)
+                let chartStyle = styleOverride ?? SleepChartStyle.resolve(sleepChartStyleRaw)
                 switch chartStyle {
                 case .classic:
                     stageTimelineCard(s, subtitle: subtitle, intervals: intervals, night: night)
