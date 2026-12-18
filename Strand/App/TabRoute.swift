@@ -15,6 +15,18 @@ import StrandDesign
 // `tabRouteDestinations()`, and must register it exactly ONCE: the same value type resolving
 // against two registrations in one stack double-pushes (see MetricExplorerView, #38).
 
+/// The mark of a route that must not come back after a restart: one that carries the figures of the moment it was
+/// opened (Effort and Rest as the ring showed them) or opens a sheet. Every route stays `Codable` so a path can still
+/// be kept, but this payload refuses to encode, and `ForgeShellMemory` keeps a tab's stack only up to the page before
+/// the first such route: an overnight relaunch never shows the evening's Effort as today's, nor reopens an add sheet
+/// (review 2026-12-18).
+struct NotKeptAcrossLaunch: Hashable, Codable {
+    struct Refused: Error {}
+    init() {}
+    init(from decoder: Decoder) throws { throw Refused() }
+    func encode(to encoder: Encoder) throws { throw Refused() }
+}
+
 /// One first-hop destination reachable from a tab root. `Hashable` so it can ride a `NavigationPath`.
 /// `Codable` so a tab's open page survives a restart (`ForgeShellMemory`, navigation round 2026-12-17).
 enum TabRoute: Hashable, Codable {
@@ -27,7 +39,7 @@ enum TabRoute: Hashable, Codable {
     /// Health screen).
     case metric(String)
     /// Effort tapped on Today, including an explicitly uncomputed selected day.
-    case effort(DashboardEffortReadout)
+    case effort(DashboardEffortReadout, notKept: NotKeptAcrossLaunch = .init())
     /// One metric's detail by BOTH key and source. `steps` exists under several sources (my-whoop,
     /// apple-health, xiaomi-band); routing by bare key alone resolves whichever catalog entry is
     /// declared first, so a card's tap-through would silently depend on declaration order. This pins
@@ -44,7 +56,7 @@ enum TabRoute: Hashable, Codable {
     case sleep
     /// The Sleep screen with the "add a sleep" sheet already open: the Log sheet's Sleep entry, which
     /// used to open the tab and do nothing else (reported 2026-11-20).
-    case sleepAdd
+    case sleepAdd(notKept: NotKeptAcrossLaunch = .init())
     case health
     case hydration
     case coupled
@@ -103,7 +115,7 @@ extension View {
                 } else {
                     metricFallback
                 }
-            case .effort(let readout):
+            case .effort(let readout, _):
                 if let metric = MetricCatalog.all.first(where: { $0.key == HeroRingMetric.effort }) {
                     MetricDetailView(metric: metric, effortReadout: readout)
                 }

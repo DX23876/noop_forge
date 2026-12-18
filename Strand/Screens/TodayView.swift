@@ -5017,11 +5017,12 @@ struct TodayView: View {
             return
         }
         let sequence = repo.hydrationSeq
-        let day = Repository.localDayKey(Date())
+        // The 04:00 day a drink counts to (`HydrationRead.day`), as the phone's Today and the hydration page read it.
+        let day = HydrationRead.day(of: Date())
         let goal = repo.hydrationGoalML(profileSex: profile.sex)
         let total = await repo.hydrationTotal(day: day)
         guard !Task.isCancelled, hydrationEnabled, sequence == repo.hydrationSeq,
-              day == Repository.localDayKey(Date()) else { return }
+              day == HydrationRead.day(of: Date()) else { return }
         hydrationTotalML = total
         hydrationGoalML = goal
     }

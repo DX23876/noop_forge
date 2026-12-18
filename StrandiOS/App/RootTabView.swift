@@ -161,7 +161,7 @@ struct RootTabView: View {
         // Same for the redesign's pushed pages and sheets, which the board comparison captures one by one.
         if let i = args.firstIndex(of: "--demo-route"), i + 1 < args.count {
             // Effort and Rest take Today's values, so they are opened from the rings instead.
-            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd, "fitnessprogress": .fitnessProgress]
+            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress]
             // The cycle demo turns cycle tracking on; the seeder adds the cycle with `--demo-cycle`.
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
@@ -681,10 +681,10 @@ struct RootTabView: View {
                 router.requestedDestination = nil
             case .morningLetter:
                 // The morning talk carries today's letter; it opens here, the same cover a letter used to pop in.
-                let today = Repository.logicalDayKey(Date())
-                if let letter = UpdateStore.shared.messageInbox.messages.first(where: {
-                    $0.kind == .morningLetter && $0.id.hasSuffix(today)
-                }) {
+                // The same lookup the morning talk offered it from, so the action never opens a dismissed letter.
+                let inbox = UpdateStore.shared.messageInbox
+                if let id = LivelyMomentsText.morningLetterID(in: inbox, now: Date()),
+                   let letter = inbox.messages.first(where: { $0.id == id }) {
                     UpdateStore.shared.markMessageRead(letter.id)
                     poppedLetter = letter
                 }
@@ -1175,7 +1175,7 @@ struct RootTabView: View {
             case .weight: pushOnToday(TabRoute.weight)
             case .drink: pushOnToday(TabRoute.hydration)
             // Straight to adding, as the Health card's button; the page itself is one tap back.
-            case .energy: pushOnToday(ForgeRoute.foodAdd)
+            case .energy: pushOnToday(ForgeRoute.foodAdd())
             case .sleep:
                 // The Sleep tab with its own add sheet open (navigation round 2026-12-17): the old sleep page is
                 // no longer the way in. Before 2026-11-20 this opened the tab and stopped there.

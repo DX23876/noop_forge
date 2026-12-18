@@ -22,9 +22,13 @@ final class FastingLiveActivityController {
     /// Brings the activity in line with `running`: started for a fast, updated when its length moved or was
     /// reached, ended when no fast runs.
     func follow(_ running: FastingWindow?, now: Date = Date()) {
-        if activity == nil { activity = Activity<FastingActivityAttributes>.activities.first }
+        // iOS ends an activity on its own after about eight hours; an ended one takes no update, so a long fast
+        // follows it with a fresh one instead of holding on to it.
+        if let held = activity, !Self.isLive(held) { activity = nil }
+        if activity == nil { activity = Activity<FastingActivityAttributes>.activities.first(where: Self.isLive) }
         guard let running else {
             if let activity { end(activity) }
+            dismissEnded()
             return
         }
         let state = Self.state(running, now: now)
@@ -40,6 +44,7 @@ final class FastingLiveActivityController {
             }
         }
         guard authInfo.areActivitiesEnabled else { return }
+        dismissEnded()
         activity = try? Activity.request(attributes: FastingActivityAttributes(title: String(localized: "Fasting")),
                                          content: ActivityContent(state: state, staleDate: nil), pushType: nil)
     }
@@ -50,6 +55,21 @@ final class FastingLiveActivityController {
                      targetEnd: status.targetEndTs.map { Date(timeIntervalSince1970: TimeInterval($0)) },
                      leftLabel: String(localized: "Left"),
                      reachedLabel: status.targetReached ? String(localized: "Length reached") : nil)
+    }
+
+    /// Whether the activity still takes updates: running, or past its stale date but not ended.
+    private static func isLive(_ activity: Activity<FastingActivityAttributes>) -> Bool {
+        switch activity.activityState {
+        case .active, .stale: true
+        default: false
+        }
+    }
+
+    /// An ended card iOS still shows on the Lock Screen goes: beside a fresh one, or once the fast is over.
+    private func dismissEnded() {
+        for ended in Activity<FastingActivityAttributes>.activities where !Self.isLive(ended) {
+            Task { await ended.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 
     private func end(_ activity: Activity<FastingActivityAttributes>) {

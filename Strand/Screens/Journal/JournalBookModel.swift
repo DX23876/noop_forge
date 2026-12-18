@@ -236,8 +236,12 @@ final class JournalBookModel: ObservableObject {
     }
 
     /// The intake leaves the page at once and is removed when the undo bar goes (decision 7, 2026-12-17). Undo shows
-    /// it again as it was; a removal that fails shows it again and says so.
+    /// it again as it was; a removal that fails shows it again and says so. The removal holds the repository and the
+    /// day, not the model: the bar is written when the page goes away, often after the model is gone, and the entry
+    /// must still leave the store then.
     func removeIntakeWithUndo(_ id: String, label: String) {
+        guard let repo else { return }
+        let day = day
         hiddenIntakes.insert(id)
         publishIntakes()
         undo.offer(String(localized: "Removed: \(label)"),
@@ -247,10 +251,15 @@ final class JournalBookModel: ObservableObject {
                        self?.publishIntakes()
                    },
                    commit: { [weak self] in
-                       guard let self else { return false }
-                       let removed = await self.write { try await JournalBook.removeIntake(store: $0, id: id) }
+                       guard let store = await repo.storeHandle() else { return false }
+                       let removed: Bool
+                       do { try await JournalBook.removeIntake(store: store, id: id); removed = true } catch { removed = false }
+                       repo.journalWritten(day: day)
+                       guard let self else { return removed }
+                       self.revision += 1
                        self.hiddenIntakes.remove(id)
-                       self.publishIntakes()
+                       await self.loadDay()
+                       self.scheduleHistory()
                        return removed
                    })
     }

@@ -396,7 +396,7 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         bundle.trend = Self.trend(days: repo.days, scores: scores, now: now)
         bundle.chargeDrivers = Self.chargeDrivers(repo: repo, scores: scores)
         bundle.sleepNight = await sleepNight(repo: repo, now: now)
-        bundle.hydration = await Self.hydration(model: model, day: today)
+        bundle.hydration = await Self.hydration(model: model, day: today, now: now)
         bundle.caffeine = Self.caffeine(day: today, now: now)
         bundle.mood = await repo.mood(day: today)
         bundle.activityStatusId = ActivityStatusStore.load(now: now).state.rawValue
@@ -507,12 +507,15 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         return WatchStateBundle.SleepNight(bedtime: bedtime, wake: wake, segments: segments, debtMin: debt)
     }
 
-    static func hydration(model: AppModel, day: String) async -> WatchStateBundle.Hydration {
+    /// `day` is the watch's own calendar day, which the watch matches the block against; the total is the water of
+    /// the phone's 04:00 day (`HydrationRead.day`), the figure Today and the hydration page show, so between 00:00 and
+    /// 04:00 the wrist keeps the evening's water as the phone does instead of an empty new day.
+    static func hydration(model: AppModel, day: String, now: Date) async -> WatchStateBundle.Hydration {
         let repo = model.repo
         let custom = UserDefaults.standard.object(forKey: HydrationStore.customSizeKey) as? Int ?? HydrationStore.localCupML
         let presets = Array(Set([HydrationGoal.sipML, HydrationStore.localCupML, HydrationGoal.bottleML, custom]))
             .filter { $0 > 0 }.sorted().map(Double.init)
-        let total = await repo.hydrationTotal(day: day)
+        let total = await repo.hydrationTotal(day: HydrationRead.day(of: now))
         return WatchStateBundle.Hydration(day: day, totalMl: total,
                                           goalMl: Double(repo.hydrationGoalML(profileSex: model.profile.sex)),
                                           presetsMl: presets)

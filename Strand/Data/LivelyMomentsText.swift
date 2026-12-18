@@ -35,7 +35,7 @@ enum LivelyMomentsText {
             // The comparison stays unsaid once the wearer marked it "Not true" or "Forget" on the learned page.
             let feltMarked = await LearnedAboutYou.mark(of: "sleep.felt", store: reader.store) != nil
             let felt = morning.answer == nil || feltMarked ? nil : await LivelyMoments.feltSleep(reader: reader, now: now)
-            let letter = inbox.flatMap { morningLetterID(in: $0, today: today) } != nil
+            let letter = inbox.flatMap { morningLetterID(in: $0, now: now) } != nil
             let yesterdayOpen = morning.answer == nil ? false : await journalYesterdayOpen(reader: reader, now: now)
             out.append(message(morning, headline: headline, felt: felt, letter: letter, journalOpen: yesterdayOpen))
         }
@@ -168,7 +168,14 @@ enum LivelyMomentsText {
                                      priority: .progress, sort: .task)
     }
 
-    /// Today's morning letter in the list, if the coach wrote one.
+    /// Today's morning letter at `now`, the one lookup the morning talk's offer and the "Read today's letter" action
+    /// both make. A letter is keyed by its LOGICAL day (`CoachDailyLetters`, 04:00 rollover), so the day is that too:
+    /// with the calendar day the offer went missing between 00:00 and 04:00 (review 2026-12-18).
+    static func morningLetterID(in inbox: AppMessageInbox, now: Date) -> String? {
+        morningLetterID(in: inbox, today: LogicalDay.key(now))
+    }
+
+    /// Today's morning letter in the list, if the coach wrote one and the wearer did not dismiss it.
     static func morningLetterID(in inbox: AppMessageInbox, today: String) -> String? {
         inbox.messages.first { $0.kind == .morningLetter && $0.dismissedAt == nil && $0.id.hasSuffix(today) }?.id
     }

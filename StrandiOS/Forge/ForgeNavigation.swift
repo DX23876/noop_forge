@@ -463,8 +463,8 @@ private struct ForgeSleepAddRequest: ViewModifier {
 
 /// The open tab and each tab's pushed pages, kept in the scene's storage so they survive the system ending the app in
 /// the background (item 8 of the navigation round; Android keeps both the same way, with `rememberSaveable`). Only
-/// pages whose routes are `Codable` (`TabRoute`, `ForgeRoute`, `MoreDestination`) are kept; a stack holding anything
-/// else starts at its root, which is where it would have started before.
+/// pages whose routes are `Codable` (`TabRoute`, `ForgeRoute`, `MoreDestination`) are kept, and a stack is kept only
+/// up to the page before the first route marked `NotKeptAcrossLaunch` (figures of the moment, an add sheet).
 enum ForgeShellMemory {
     /// The tabs whose stacks are kept: the five tab tags. Tag 4 is the "You" sheet's stack, which opens closed.
     static let keptTabs = [0, 1, 2, 3, 5]
@@ -472,9 +472,22 @@ enum ForgeShellMemory {
     static func encode(_ paths: [NavigationPath]) -> Data {
         var kept: [String: NavigationPath.CodableRepresentation] = [:]
         for tab in keptTabs where paths.indices.contains(tab) && !paths[tab].isEmpty {
-            if let codable = paths[tab].codable { kept[String(tab)] = codable }
+            if let codable = keptPart(of: paths[tab]) { kept[String(tab)] = codable }
         }
         return (try? JSONEncoder().encode(kept)) ?? Data()
+    }
+
+    /// The longest part of `path` from its root that encodes: pages are taken off the top until none of the rest
+    /// refuses, so the stack ends just before its first `NotKeptAcrossLaunch` route. Nil when not even the first
+    /// page can be kept.
+    static func keptPart(of path: NavigationPath) -> NavigationPath.CodableRepresentation? {
+        var part = path
+        let encoder = JSONEncoder()
+        while !part.isEmpty {
+            if let codable = part.codable, (try? encoder.encode(codable)) != nil { return codable }
+            part.removeLast()
+        }
+        return nil
     }
 
     /// The stored stacks laid over `paths`; a stack that no longer decodes (a route renamed since) stays at its root.
