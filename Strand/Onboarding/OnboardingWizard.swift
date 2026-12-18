@@ -534,13 +534,30 @@ private struct WhatItDoesStep: View {
               body: String(localized: "Everything is stored on \(Platform.deviceNounPhrase). No account, no cloud, nobody reading along.")),
     ]
 
+    /// "How accurate is this?": the scores are introduced here, so what they rest on is one tap away.
+    @State private var showsAccuracy = false
+
     var body: some View {
         StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three things up front.")) {
             VStack(spacing: 14) {
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
                 }
+                Button { showsAccuracy = true } label: {
+                    Text(AccuracyText.onboardingLink)
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
+        }
+        .sheet(isPresented: $showsAccuracy) {
+            NavigationStack { AccuracyView(onClose: { showsAccuracy = false }) }
+                #if os(macOS)
+                .frame(minWidth: 480, minHeight: 560)
+                #endif
         }
     }
 

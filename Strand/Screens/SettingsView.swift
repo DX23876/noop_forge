@@ -523,6 +523,8 @@ struct SettingsPageContent: View, Equatable {
             #endif
         case .acknowledgements:
             AcknowledgementsView(onClose: dismissPresentedSheet)
+        case .accuracy:
+            NavigationStack { AccuracyView(onClose: dismissPresentedSheet) }
         case .howNoopWorks:
             HowNoopWorksView(onClose: dismissPresentedSheet)
         case .appleWatchSetup:

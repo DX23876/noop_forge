@@ -61,6 +61,18 @@ struct LearnedAboutYouView: View {
                         .settingsCaption()
                         .padding(.horizontal, 6)
                 }
+                // The page's footer: what Forge's figures rest on (wave 2, "How accurate is Forge?").
+                if words != nil {
+                    NavigationLink { AccuracyView() } label: {
+                        Text("How accurate is Forge?")
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(StrandPalette.accent)
+                            .frame(minHeight: 32)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 6)
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {

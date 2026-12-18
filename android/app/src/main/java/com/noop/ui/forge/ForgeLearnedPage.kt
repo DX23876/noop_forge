@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,6 +106,9 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         sections = withContext(Dispatchers.IO) { CoreLearned.lines(context) } ?: emptyList()
     }
+    // The footer's "How accurate is Forge?" opens over this page, as a pushed page does on the iPhone.
+    var accuracyOpen by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = accuracyOpen) { accuracyOpen = false }
     // Leaving the page ends the undo window: what a mark asks of the coach's memory runs now.
     DisposableEffect(Unit) {
         onDispose {
@@ -117,6 +122,10 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
         if (lines.isEmpty()) null else s.copy(lines = lines)
     }
 
+    if (accuracyOpen) {
+        ForgeAccuracyPage(onBack = { accuracyOpen = false })
+        return
+    }
     Box(Modifier.fillMaxSize()) {
         SettingsColumn {
             PageTitle(stringResource(R.string.learned_title), onBack)
@@ -143,6 +152,13 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
                     }
                     Text(stringResource(R.string.learned_footnote), style = Forge.type.footnote, color = colors.textSecondary,
                          modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                }
+            }
+            // The page's footer: what Forge's figures rest on (wave 2).
+            if (shown != null) {
+                TextButton(onClick = { accuracyOpen = true }) {
+                    Text(stringResource(R.string.w2_accuracy_title),
+                         style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
                 }
             }
             // Room under the last card for the undo bar.

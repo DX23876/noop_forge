@@ -83,6 +83,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.AlertDialog
@@ -388,6 +389,12 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
         TileLinkRow(Icons.Rounded.Description, ForgeTokens.Color.systemIndigo.resolve(),
                     stringResource(R.string.forge_provider_acknowledgements), stringResource(R.string.fsp6_ack_detail)) {
             onOpen(ForgeSettingsSub.Acknowledgements)
+        }
+        RowDivider()
+        // What was checked against a sleep lab and what was not (iOS: the row under Acknowledgements).
+        TileLinkRow(Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve(),
+                    stringResource(R.string.w2_accuracy_title), stringResource(R.string.w2_accuracy_settings_detail)) {
+            onOpen(ForgeSettingsSub.Accuracy)
         }
         RowDivider()
         // Check for updates: a single, user-initiated read of GitHub's public releases API.

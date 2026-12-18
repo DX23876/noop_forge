@@ -103,6 +103,33 @@ extension SettingsPageContent {
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("Acknowledgements")
 
+                // What was checked against a sleep lab and what was not (wave 2, "How accurate is Forge?").
+                Button {
+                    presentedSheet = .accuracy
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark.seal")
+                            .appleInspiredMenuIcon("intelligence")
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("How accurate is Forge?")
+                                .font(SettingsRowFont.title)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Text("What was checked in a sleep lab and what was not.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(LiquidPressStyle())
+
                 // Check for updates — a single, user-initiated read of GitHub's public releases API.
                 // No background polling, no auto-update; sends nothing about you, just reads the version.
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
