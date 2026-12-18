@@ -384,7 +384,10 @@ struct ForgeTodayView: View {
                 seenAt = Date().timeIntervalSince1970
             }
         }
-        .onAppear { seenBefore = seenAt }
+        .onAppear {
+            seenBefore = seenAt
+            NoopSignposts.todayAppeared()
+        }
         // The line under the rings follows the strap's clock: each tick of the warning card and each change of the
         // link reads it again, so "Strap quiet" and the card never disagree (item 4).
         .onChange(of: strapClock.reading) { _, _ in Task { await refreshStateLine() } }
@@ -2509,6 +2512,8 @@ struct ForgeTodayView: View {
         // refinement can only raise the ring, never pull it back. A read that changed nothing redraws nothing.
         guard !Task.isCancelled else { return }
         if next != snapshot { snapshot = next }
+        // Cold start to the first full Today, for Instruments (`NoopSignposts`); a no-op after the first time.
+        NoopSignposts.todayValuesShown()
         ForgeTodayRingsCache.save(next, day: todayKey)
         lastRead.read = .init(input: input, context: momentumContext, nightPending: nightPending, allDays: allDays,
                               todayKey: todayKey, now: now)

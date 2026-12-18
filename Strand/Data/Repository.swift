@@ -1406,6 +1406,8 @@ final class Repository: ObservableObject {
     }
 
     private func performRefresh(days nDays: Int) async {
+        // The first refresh, store open included, is the core's first snapshot (`NoopSignposts`, W2-7).
+        if !loaded { NoopSignposts.firstSnapshotBegan() }
         guard let store = await ensureStore() else { return }
         refreshGen &+= 1
         let myGen = refreshGen
@@ -1532,7 +1534,10 @@ final class Repository: ObservableObject {
         if sleepsChanged { self.sleeps = merged.sleeps }
         if vitalRowsChanged { self.vitalRows = merged.vitalRows }
         if freshnessChanged { self.freshness = merged.freshness }
-        if !loaded { self.loaded = true }
+        if !loaded {
+            self.loaded = true
+            NoopSignposts.firstSnapshotLoaded()
+        }
         // Drop the Explorer's cross-catalog memo rather than leaving it to be evicted lazily by a key
         // mismatch: its key is about to go stale, and lazy eviction only frees the memory when the NEXT
         // scan replaces it — so a user who opens Explore once and never returns keeps a whole catalog of

@@ -260,6 +260,8 @@ struct RootTabView: View {
                 if tag == selectedTab {
                     reselectTab(tag)
                 } else {
+                    // A tap on another tab to that tab's page on screen (`NoopSignposts`, W2-7).
+                    NoopSignposts.tabSwitchBegan(to: tag)
                     selectedTab = tag
                 }
             }
@@ -301,6 +303,7 @@ struct RootTabView: View {
                 guard let index = order.firstIndex(of: selectedTab) else { return }
                 let next = order[min(order.count - 1, max(0, index + (dx < 0 ? 1 : -1)))]
                 if next != selectedTab {
+                    NoopSignposts.tabSwitchBegan(to: next)
                     withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = next }
                 }
             }
@@ -396,7 +399,10 @@ struct RootTabView: View {
         .onChange(of: tabPaths) { _, paths in if shellRestored { storedPaths = ForgeShellMemory.encode(paths) } }
         .environment(\.forgeOpenCoach, pageCoachOpener)
         // The plus in every tab's header (decision 11) opens the same Add entry sheet as Today's.
-        .environment(\.forgeOpenLog, ForgeLogOpener { withAnimation(Self.sheetEase) { quickAction = .forgeLog } })
+        .environment(\.forgeOpenLog, ForgeLogOpener {
+            NoopSignposts.plusSheetBegan()
+            withAnimation(Self.sheetEase) { quickAction = .forgeLog }
+        })
         .confirmationDialog("Let the coach use your data for this?",
                             isPresented: Binding(get: { pendingAsk != nil }, set: { if !$0 { pendingAsk = nil } }),
                             titleVisibility: .visible) {
@@ -903,6 +909,8 @@ struct RootTabView: View {
             quickScreen(BreathingView())
         case .forgeLog:
             ForgeLogSheet(onPick: { choice in handleForgeLog(choice) }, acceptsPhotos: coach.acceptsPhotos)
+                // Plus tapped to the sheet's content on screen (`NoopSignposts`, W2-7).
+                .onAppear { NoopSignposts.plusSheetShown() }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         case .addWorkout:
@@ -993,6 +1001,8 @@ struct RootTabView: View {
                 if tag == selectedTab {
                     reselectTab(tag)
                 } else {
+                    // A tap on another tab to that tab's page on screen (`NoopSignposts`, W2-7).
+                    NoopSignposts.tabSwitchBegan(to: tag)
                     selectedTab = tag
                 }
             }
@@ -1004,7 +1014,10 @@ struct RootTabView: View {
             coach: coach,
             model: model,
             onProfile: { showAllFeatures = true },
-            onLog: { withAnimation(Self.sheetEase) { quickAction = .forgeLog } },
+            onLog: {
+                NoopSignposts.plusSheetBegan()
+                withAnimation(Self.sheetEase) { quickAction = .forgeLog }
+            },
             onWorkout: {
                 if model.activeWorkout != nil { session.present() }
                 else { withAnimation(Self.sheetEase) { quickAction = .workout } }
@@ -1048,6 +1061,7 @@ struct RootTabView: View {
                 Tab(value: 0) {
                     tabStack(forgeTodayRoot, path: $tabPaths[0], scrollSignal: scrollTop[0], registersMore: true)
                         .environment(\.forgeTab, .today)
+                        .onAppear { NoopSignposts.tabAppeared(0) }
                         .environment(\.dashboardIsActive, forgeTodayInView)
                 } label: {
                     forgeTabLabel("Today", symbol: "sun.max", selected: selectedTab == 0)
@@ -1055,6 +1069,7 @@ struct RootTabView: View {
                 Tab(value: 2) {
                     tabStack(forgeTrainingRoot, path: $tabPaths[2], scrollSignal: scrollTop[2], registersMore: true)
                         .environment(\.forgeTab, .training)
+                        .onAppear { NoopSignposts.tabAppeared(2) }
                         .environment(\.dashboardIsActive, selectedTab == 2)
                 } label: {
                     forgeTabLabel("Training", symbol: "figure.run", selected: selectedTab == 2)
@@ -1063,6 +1078,7 @@ struct RootTabView: View {
                     tabStack(forgeNutritionRoot, path: $tabPaths[Self.forgeNutritionTag],
                              scrollSignal: scrollTop[Self.forgeNutritionTag], registersMore: true)
                         .environment(\.forgeTab, .nutrition)
+                        .onAppear { NoopSignposts.tabAppeared(Self.forgeNutritionTag) }
                         .environment(\.dashboardIsActive, selectedTab == Self.forgeNutritionTag)
                 } label: {
                     forgeTabLabel("Nutrition", symbol: "fork.knife", selected: selectedTab == Self.forgeNutritionTag)
@@ -1070,6 +1086,7 @@ struct RootTabView: View {
                 Tab(value: 3) {
                     tabStack(forgeSleepRoot, path: $tabPaths[3], scrollSignal: scrollTop[3], registersMore: true)
                         .environment(\.forgeTab, .sleep)
+                        .onAppear { NoopSignposts.tabAppeared(3) }
                         .environment(\.dashboardIsActive, selectedTab == 3)
                 } label: {
                     forgeTabLabel("Sleep", symbol: "moon", selected: selectedTab == 3)
@@ -1077,6 +1094,7 @@ struct RootTabView: View {
                 Tab(value: 1) {
                     tabStack(forgeHealthRoot, path: $tabPaths[1], scrollSignal: scrollTop[1], registersMore: true)
                         .environment(\.forgeTab, .health)
+                        .onAppear { NoopSignposts.tabAppeared(1) }
                         .environment(\.dashboardIsActive, selectedTab == 1)
                 } label: {
                     forgeTabLabel("Health", symbol: "heart", selected: selectedTab == 1)
@@ -1084,11 +1102,16 @@ struct RootTabView: View {
             }
         } else {
             TabView(selection: nativeTabSelection) {
-                tab(forgeTodayRoot, "Today", "sun.max.fill", path: $tabPaths[0], scrollSignal: scrollTop[0], registersMore: true).environment(\.dashboardIsActive, forgeTodayInView).tag(0)
-                tab(forgeTrainingRoot, "Training", "figure.run", path: $tabPaths[2], scrollSignal: scrollTop[2], registersMore: true).environment(\.dashboardIsActive, selectedTab == 2).tag(2)
-                tab(forgeNutritionRoot, "Nutrition", "fork.knife", path: $tabPaths[Self.forgeNutritionTag], scrollSignal: scrollTop[Self.forgeNutritionTag], registersMore: true).environment(\.dashboardIsActive, selectedTab == Self.forgeNutritionTag).tag(Self.forgeNutritionTag)
-                tab(forgeSleepRoot, "Sleep", "moon.fill", path: $tabPaths[3], scrollSignal: scrollTop[3], registersMore: true).environment(\.dashboardIsActive, selectedTab == 3).tag(3)
-                tab(forgeHealthRoot, "Health", "heart.fill", path: $tabPaths[1], scrollSignal: scrollTop[1], registersMore: true).environment(\.dashboardIsActive, selectedTab == 1).tag(1)
+                tab(forgeTodayRoot, "Today", "sun.max.fill", path: $tabPaths[0], scrollSignal: scrollTop[0], registersMore: true).environment(\.dashboardIsActive, forgeTodayInView)
+                    .onAppear { NoopSignposts.tabAppeared(0) }.tag(0)
+                tab(forgeTrainingRoot, "Training", "figure.run", path: $tabPaths[2], scrollSignal: scrollTop[2], registersMore: true).environment(\.dashboardIsActive, selectedTab == 2)
+                    .onAppear { NoopSignposts.tabAppeared(2) }.tag(2)
+                tab(forgeNutritionRoot, "Nutrition", "fork.knife", path: $tabPaths[Self.forgeNutritionTag], scrollSignal: scrollTop[Self.forgeNutritionTag], registersMore: true).environment(\.dashboardIsActive, selectedTab == Self.forgeNutritionTag)
+                    .onAppear { NoopSignposts.tabAppeared(Self.forgeNutritionTag) }.tag(Self.forgeNutritionTag)
+                tab(forgeSleepRoot, "Sleep", "moon.fill", path: $tabPaths[3], scrollSignal: scrollTop[3], registersMore: true).environment(\.dashboardIsActive, selectedTab == 3)
+                    .onAppear { NoopSignposts.tabAppeared(3) }.tag(3)
+                tab(forgeHealthRoot, "Health", "heart.fill", path: $tabPaths[1], scrollSignal: scrollTop[1], registersMore: true).environment(\.dashboardIsActive, selectedTab == 1)
+                    .onAppear { NoopSignposts.tabAppeared(1) }.tag(1)
             }
         }
     }
