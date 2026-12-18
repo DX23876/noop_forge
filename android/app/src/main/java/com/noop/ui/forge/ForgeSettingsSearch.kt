@@ -105,6 +105,10 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "auto-backup")),
     SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.fsp6_ss_imports,
         listOf("Health Connect", "data sources", "WHOOP export", "CSV", "Mi Band", "storage", "clean up")),
+    // The intervals.icu page opens from the card in Data sources, on this page.
+    SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.icu_title,
+        listOf("intervals.icu", "intervals icu", "wellness upload", "send values", "upload workouts", "training plan",
+               "planned workouts", "fetch activities")),
     SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.nav_self_hosted_push,
         listOf("push", "server", "self-hosted", "agent", "AI agent", "Tailscale", "inbox", "meal suggestions", "webhook")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.forge_settings_guides,

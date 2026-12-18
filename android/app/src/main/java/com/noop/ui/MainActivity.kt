@@ -242,6 +242,8 @@ class MainActivity : ComponentActivity() {
         runCatching { BackupSync.reschedule(applicationContext) }
         // The automatic Hevy import: re-arm the worker on the chosen interval (cancelled when off or no key).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { HevyAutoImportScheduler.reschedule(applicationContext) } }
+        // The automatic intervals.icu runs: re-arm the worker (cancelled without a key or an automatic direction).
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { IntervalsICUAutoScheduler.reschedule(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { BackupSync.catchUpIfDue(applicationContext) }
         }

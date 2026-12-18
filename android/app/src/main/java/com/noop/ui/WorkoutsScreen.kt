@@ -1605,6 +1605,8 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
             }
             steps?.let { DetailRow("Steps", "${grouped(it.toDouble())} steps") }  // #398, on-foot sports
             if (!row.notes.isNullOrBlank()) DetailRow("Notes", UnitFormatter.volumeNoteInUnit(row.notes, com.noop.ui.forge.strengthUnits()))
+            // "Send to intervals.icu", its sent date or why it cannot go; nothing while not connected or uploads are off.
+            com.noop.ui.forge.IntervalsICUWorkoutAction(row)
 
             // #796 - per-session Effort contribution. The session's captured strain re-homed from a plain
             // value row into a prominent Effort-amber card (the big count-up value + the "This session"

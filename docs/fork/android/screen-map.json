@@ -137,6 +137,10 @@
     "help": {
       "ios": ["StrandiOS/Forge/ForgeHelpView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHelpPage.kt"]
+    },
+    "intervals-icu": {
+      "ios": ["StrandiOS/IntervalsICU/*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeIntervalsICU.kt"]
     }
   }
 }
