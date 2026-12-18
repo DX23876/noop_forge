@@ -877,9 +877,12 @@ private struct iOSRootView: View {
 
     /// DEBUG: launched with --demo-seed or --demo-data (the shared demo account Android seeds), skip the first-run gates (onboarding / terms / What's New) so the
     /// FULL shell with the tab bar renders populated for verification + screenshots. No-op in Release.
+    /// `--demo-fresh` skips the same gates and seeds nothing (every seeder keys on the other two arguments), so a fresh
+    /// install shows each page's empty state (docs/fork/demo-capture.md).
     private var demoBypass: Bool {
         #if DEBUG
-        return CommandLine.arguments.contains("--demo-seed") || CommandLine.arguments.contains("--demo-data")
+        let args = CommandLine.arguments
+        return args.contains("--demo-seed") || args.contains("--demo-data") || args.contains("--demo-fresh")
         #else
         return false
         #endif

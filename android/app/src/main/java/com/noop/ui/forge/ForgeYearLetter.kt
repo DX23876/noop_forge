@@ -20,3 +20,13 @@ internal fun openYearLetter(context: android.content.Context): String? {
     store.markMessageRead(posted.id)
     return posted.id
 }
+
+/**
+ * Demo builds only: the demo account's year so far as an unread letter in the inbox, posted once after the core wrote
+ * the account (`CoreRead.open`), as the iPhone's `--demo-data` posts it (`YearLetterDelivery.seedDemoInbox`). Does not
+ * open the core itself: the caller is the core's opening. Blocking.
+ */
+internal fun seedDemoYearLetter(context: android.content.Context) {
+    val letter = com.noop.core.CoreLongView.yearLetter(annual = false, dismissedWorkouts = emptyList()) ?: return
+    com.noop.ui.UpdateStore.from(context).postMessage(letter.kind, letter.numbers, letter.id)
+}

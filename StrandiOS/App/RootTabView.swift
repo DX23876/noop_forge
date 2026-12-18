@@ -64,6 +64,8 @@ struct RootTabView: View {
     @State private var showMorningJournal = false
     /// A letter from the coach that opens by itself once (`CoachLetterMode.popup`), after the morning sheet.
     @State private var poppedLetter: AppMessage?
+    /// A capture start (`--demo-route yearletter`) opens the year letter once the shell is up (DEBUG only).
+    @State private var demoOpensYearLetter = false
     @Environment(\.scenePhase) private var shellScenePhase
     /// Live Sessions (silent guardian). Owned by the SHELL now, not by Today: the entry moved off the Today
     /// dashboard into the quick-action menu, and the guardian wants the full screen, so it presents as a
@@ -161,7 +163,7 @@ struct RootTabView: View {
         // Same for the redesign's pushed pages and sheets, which the board comparison captures one by one.
         if let i = args.firstIndex(of: "--demo-route"), i + 1 < args.count {
             // Effort and Rest take Today's values, so they are opened from the rings instead.
-            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress]
+            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress, "jetlag": .jetLag]
             // The cycle demo turns cycle tracking on; the seeder adds the cycle with `--demo-cycle`.
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
@@ -184,6 +186,19 @@ struct RootTabView: View {
             case "log": _quickAction = State(initialValue: .forgeLog)
             case "journal": _quickAction = State(initialValue: .journal)
             case "journal-morning": _showMorningJournal = State(initialValue: true)
+            // "What Forge learned" and "How accurate is Forge?" on the You sheet's stack.
+            case "learned":
+                var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
+                paths[4].append(ForgeYouRoute.learned)
+                _tabPaths = State(initialValue: paths)
+                _showAllFeatures = State(initialValue: true)
+            case "accuracy":
+                var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
+                paths[4].append(DemoCaptureRoute.accuracy)
+                _tabPaths = State(initialValue: paths)
+                _showAllFeatures = State(initialValue: true)
+            // The year letter in the coach letter view, built as Trends' "Your year" builds it (`.task` below).
+            case "yearletter": _demoOpensYearLetter = State(initialValue: true)
             case let key where key.hasPrefix("sub-"):
                 // A Settings subpage by its name ("sub-storage"), opened over the page that links to it.
                 let subs: [String: (SettingsPage, SettingsSubpage)] = [
@@ -474,6 +489,11 @@ struct RootTabView: View {
             // A capture start (`--demo-tab`, `--demo-route`, `--demo-screen`) opens one page; the morning sheet would
             // cover it. Android's capture never shows it either. `journal-morning` opens it on purpose.
             let args = CommandLine.arguments
+            if demoOpensYearLetter {
+                demoOpensYearLetter = false
+                if poppedLetter == nil { poppedLetter = await YearLetterDelivery.onDemand(repo: model.repo) }
+                return
+            }
             if ["--demo-tab", "--demo-route", "--demo-screen"].contains(where: args.contains) { return }
             #endif
             if await JournalMorning.due(repo: model.repo) { showMorningJournal = true; return }
@@ -508,6 +528,11 @@ struct RootTabView: View {
                         route.destination
                             .background(StrandPalette.surfaceBase.ignoresSafeArea())
                             .navigationBarTitleDisplayMode(.inline)
+                    }
+                    .navigationDestination(for: DemoCaptureRoute.self) { route in
+                        switch route {
+                        case .accuracy: AccuracyView()
+                        }
                     }
                     .navigationDestination(for: ForgeSettingsRoute.self) { route in
                         switch route {
@@ -1883,6 +1908,13 @@ extension View {
             self
         }
     }
+}
+
+/// Pages a capture start pushes that have no route of their own in the app: "How accurate is Forge?" is reached by a
+/// link from "What Forge learned" and Settings. Exists in every configuration because the You sheet's stack names it;
+/// only a DEBUG start route ever pushes it. Analysis migration required: no.
+enum DemoCaptureRoute: Hashable {
+    case accuracy
 }
 
 extension RootTabView {

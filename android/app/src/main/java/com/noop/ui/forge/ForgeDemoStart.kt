@@ -28,7 +28,31 @@ import com.noop.ui.AppViewModel
 object ForgeDemoStart {
     const val EXTRA_TAB = "demo_tab"
     const val EXTRA_ROUTE = "demo_route"
+    /** Boolean extra, iOS `--demo-fresh`: past the terms, onboarding and What's New, with nothing seeded. */
+    const val EXTRA_FRESH = "demo_fresh"
     private const val TAG = "ForgeDemoStart"
+
+    /**
+     * True for a debug launch with [EXTRA_FRESH]: the demo flavour then writes no demo account (`CoreRead.open`), no
+     * demo person and no demo device, so every page shows its empty state. Set by [acceptFresh] before anything opens
+     * the core in the activity; a background job that opened it earlier in the same process has already seeded, so the
+     * reliable fresh start is a cleared app (`pm clear`) or the Full flavour, which never seeds.
+     */
+    @Volatile
+    var fresh = false
+        private set
+
+    /** Reads [EXTRA_FRESH] once from the launching intent and marks the first-run gates as passed (debug only). */
+    fun acceptFresh(context: Context, intent: android.content.Intent?) {
+        if (!BuildConfig.DEBUG || intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
+        fresh = true
+        com.noop.ui.NoopPrefs.of(context).edit()
+            .putString(com.noop.ui.NoopPrefs.KEY_ACCEPTED_TERMS_VERSION, com.noop.ui.Terms.CURRENT_VERSION)
+            .putString(com.noop.ui.NoopPrefs.KEY_ACCEPTED_TERMS_AT, java.time.Instant.now().toString())
+            .putBoolean(com.noop.ui.NoopPrefs.KEY_ONBOARDED, true)
+            .putString(com.noop.ui.NoopPrefs.KEY_LAST_SEEN_CHANGELOG, com.noop.ui.AppChangelog.CURRENT_VERSION)
+            .apply()
+    }
 
     /** Where a route lands once resolved. */
     internal sealed interface Target {
@@ -42,6 +66,10 @@ object ForgeDemoStart {
         object Battery : Target
         /** The You page behind the profile photo, which the shell opens itself. */
         object You : Target
+        /** The jet-lag plan (iOS `ForgeRoute.jetLag`). */
+        object JetLag : Target
+        /** The year letter in the coach letter view, built as Trends' "Your year" builds it (iOS `--demo-route yearletter`). */
+        object YearLetter : Target
     }
 
     /** Tab names as iOS's `--demo-tab` spells them. */
@@ -90,6 +118,7 @@ object ForgeDemoStart {
         "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
         "sub-equipment" to ForgeSettingsSub.Equipment, "sub-exercisemedia" to ForgeSettingsSub.ExerciseMedia,
         "howitworks" to ForgeSettingsSub.HowItWorks,
+        "learned" to ForgeSettingsSub.Learned, "accuracy" to ForgeSettingsSub.Accuracy,
     )
 
     /** Route names as iOS's `--demo-route` spells them; null when this app has no page for the name. */
@@ -111,13 +140,16 @@ object ForgeDemoStart {
             key == "weekly" -> Target.WeeklyReport
             key == "weekplan" -> Target.WeekPlan
             key == "battery" -> Target.Battery
+            key == "jetlag" -> Target.JetLag
+            key == "yearletter" -> Target.YearLetter
             else -> moreRoutes[key]?.let { Target.More(it) }
         }
     }
 
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
-        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery")
+        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery",
+              "jetlag", "yearletter")
 
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
@@ -211,7 +243,23 @@ object ForgeDemoStart {
                     ForgeStrapBatteryPage(viewModel, onBack = close, onDevices = { open = Target.Settings(null, ForgeSettingsSub.DevicesSources) })
                 }
             }
+            Target.JetLag -> ForgeJetLagOverlay(open = true, onClose = close)
+            Target.YearLetter -> DemoYearLetter(onClose = close)
             else -> Unit
         }
+    }
+
+    /// The year letter asked for as Trends asks for it (`openYearLetter`), opened in the letter view once built; closes
+    /// at once when the demo year holds too few days.
+    @Composable
+    private fun DemoYearLetter(onClose: () -> Unit) {
+        val context = LocalContext.current
+        var id by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            id = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { openYearLetter(context) }
+            if (id == null) onClose()
+        }
+        val shown = id ?: return
+        com.noop.ui.CoachLetterDialog(com.noop.ui.UpdateStore.from(context), shown, onTalk = null, onDismiss = onClose)
     }
 }
