@@ -710,7 +710,8 @@ internal fun JournalCatalogSheet(state: JournalBookState, mode: JournalCatalogMo
                 val rows = entries.filter { it.category == category }.sortedBy { it.sortIndex }
                 if (rows.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        JournalOverline(rows[0].categoryName, JournalTint.symbol(category))
+                        JournalOverline(rows[0].categoryName, JournalTint.symbol(category),
+                                        symbolTint = JournalTint.menuSymbol(category))
                         JournalList {
                             rows.forEachIndexed { index, entry ->
                                 if (index > 0) JournalHairline()

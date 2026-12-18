@@ -75,7 +75,7 @@ enum class ForgeLogChoice { CoachWrite, CoachSpeak, CoachPhoto, StartWorkout, Wo
     Fasting }
 
 /** [id] is what the sheet remembers as the entry picked last (iOS `forge.logSheet.lastItem`); stable across languages. */
-private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int, val icon: ImageVector)
+private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int, val icon: ImageVector, val hue: MenuHue)
 
 /**
  * The new design's "Log" sheet after iOS `ForgeLogSheet`: logging through the coach first (while the coach is on),
@@ -125,23 +125,35 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
     LaunchedEffect(waterOn) {
         if (waterOn && repo != null) waterMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull()
     }
+    // Each entry's symbol in its menu topic (ForgeMenuHues). Fifteen entries and thirteen hues: blood pressure
+    // repeats live heart rate's red and breathing repeats mood's mint, each the same meaning.
     val direct = listOf(
-        LogItem("startWorkout", ForgeLogChoice.StartWorkout, R.string.forge_qa_start_workout, Icons.AutoMirrored.Rounded.DirectionsRun),
-        LogItem("workout", ForgeLogChoice.Workout, R.string.forge_log_add_workout, Icons.AutoMirrored.Rounded.DirectionsWalk),
-        LogItem("weight", ForgeLogChoice.Weight, R.string.forge_log_weight, Icons.Rounded.Accessibility),
-        LogItem("status", ForgeLogChoice.Status, R.string.forge_log_status, Icons.Rounded.Bolt),
-        LogItem("journal", ForgeLogChoice.Journal, R.string.forge_log_journal, Icons.AutoMirrored.Rounded.MenuBook),
-        LogItem("drink", ForgeLogChoice.Drink, R.string.forge_log_drink, Icons.Rounded.WaterDrop),
-        LogItem("food", ForgeLogChoice.Food, R.string.forge_log_food, Icons.Rounded.Restaurant),
+        LogItem("startWorkout", ForgeLogChoice.StartWorkout, R.string.forge_qa_start_workout, Icons.AutoMirrored.Rounded.DirectionsRun,
+                MenuTopic.training.hue),
+        // training orange is Start workout's
+        LogItem("workout", ForgeLogChoice.Workout, R.string.forge_log_add_workout, Icons.AutoMirrored.Rounded.DirectionsWalk,
+                MenuHue.blue),
+        LogItem("weight", ForgeLogChoice.Weight, R.string.forge_log_weight, Icons.Rounded.Accessibility, MenuTopic.body.hue),
+        // no topic of its own; the bolt's yellow
+        LogItem("status", ForgeLogChoice.Status, R.string.forge_log_status, Icons.Rounded.Bolt, MenuHue.yellow),
+        LogItem("journal", ForgeLogChoice.Journal, R.string.forge_log_journal, Icons.AutoMirrored.Rounded.MenuBook,
+                MenuTopic.journal.hue),
+        LogItem("drink", ForgeLogChoice.Drink, R.string.forge_log_drink, Icons.Rounded.WaterDrop, MenuTopic.water.hue),
+        LogItem("food", ForgeLogChoice.Food, R.string.forge_log_food, Icons.Rounded.Restaurant, MenuTopic.food.hue),
+        // food green is Food's
         LogItem("fasting", ForgeLogChoice.Fasting, if (fasting) R.string.w23_end_fast else R.string.w23_start_fast,
-                Icons.Rounded.Timer),
-        LogItem("sleep", ForgeLogChoice.Sleep, R.string.forge_log_sleep, Icons.Rounded.Bedtime),
-        LogItem("bloodPressure", ForgeLogChoice.LabMarkers, R.string.forge_log_blood_pressure, Icons.Rounded.WaterDrop),
-        LogItem("mood", ForgeLogChoice.Journal, R.string.forge_log_mood, Icons.Rounded.Mood),
-        LogItem("records", ForgeLogChoice.LabMarkers, R.string.forge_log_health_records, Icons.Rounded.Science),
-        LogItem("medication", ForgeLogChoice.Journal, R.string.forge_log_medication, Icons.Rounded.MedicalServices),
-        LogItem("breathe", ForgeLogChoice.Breathe, R.string.forge_log_breathe, Icons.Rounded.Air),
-        LogItem("liveHR", ForgeLogChoice.LiveHeartRate, R.string.forge_log_live_hr, Icons.Rounded.Favorite),
+                Icons.Rounded.Timer, MenuHue.cyan),
+        LogItem("sleep", ForgeLogChoice.Sleep, R.string.forge_log_sleep, Icons.Rounded.Bedtime, MenuTopic.sleep.hue),
+        LogItem("bloodPressure", ForgeLogChoice.LabMarkers, R.string.forge_log_blood_pressure, Icons.Rounded.WaterDrop,
+                MenuTopic.heart.hue),
+        LogItem("mood", ForgeLogChoice.Journal, R.string.forge_log_mood, Icons.Rounded.Mood, MenuTopic.mind.hue),
+        LogItem("records", ForgeLogChoice.LabMarkers, R.string.forge_log_health_records, Icons.Rounded.Science,
+                MenuTopic.coach.hue),
+        LogItem("medication", ForgeLogChoice.Journal, R.string.forge_log_medication, Icons.Rounded.MedicalServices,
+                MenuTopic.neutral.hue),
+        LogItem("breathe", ForgeLogChoice.Breathe, R.string.forge_log_breathe, Icons.Rounded.Air, MenuTopic.mind.hue),
+        LogItem("liveHR", ForgeLogChoice.LiveHeartRate, R.string.forge_log_live_hr, Icons.Rounded.Favorite,
+                MenuTopic.heart.hue),
     )
     val section = Forge.type.title2.copy(fontWeight = FontWeight.Bold)
     // The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
@@ -218,17 +230,17 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
 }
 
 /**
- * One entry of the grid: its symbol on a neutral disc over its label (iOS `direct` grid cell). Every entry has the
- * same disc and the accent tint, since the sheet has no groups a colour could mark. The label keeps a two-line box,
- * so a label that wraps does not push its row out of line with the others.
+ * One entry of the grid: its symbol plain in its menu hue over its label (iOS `direct` grid cell), no disc since the
+ * menu-colour rule of 2026-12-18. The label keeps a two-line box, so a label that wraps does not push its row out of
+ * line with the others.
  */
 @Composable
 private fun LogSymbol(item: LogItem, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(56.dp).background(colors.surface, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(item.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+            Icon(item.icon, contentDescription = null, tint = item.hue.symbol(), modifier = Modifier.size(28.dp))
         }
         Text(stringResource(item.title), style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = colors.text,
              textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
@@ -241,8 +253,8 @@ private fun AgainRow(item: LogItem, onClick: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick), contentPadding = 12.dp) {
         Row(Modifier.heightIn(min = 52.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).background(colors.inset, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(item.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                Icon(item.icon, contentDescription = null, tint = item.hue.symbol(), modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.forge_log_again), style = Forge.type.caption, color = colors.textSecondary)
@@ -283,14 +295,17 @@ private fun WaterButton(title: Int, tint: Color, onClick: () -> Unit) {
     }
 }
 
-/** One of the coach's round buttons (iOS `coachIcon`): an accent symbol in a filled circle over its label. */
+/**
+ * One of the coach's buttons (iOS `coachIcon`): the symbol plain in the coach's purple over its label, no disc since the
+ * menu-colour rule of 2026-12-18. The three are one way in (the coach) and share its colour.
+ */
 @Composable
 private fun CoachButton(title: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Box(Modifier.size(60.dp).background(colors.surfaceTop, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = MenuTopic.coach.symbol(), modifier = Modifier.size(28.dp))
         }
         Text(stringResource(title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
     }

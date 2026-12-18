@@ -117,7 +117,7 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
             SectionHeader(section.title)
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 section.topics.forEachIndexed { i, topic ->
-                    HelpRow(topic, helpTint(section.id), page.labels["showMe"].orEmpty()) {
+                    HelpRow(topic, helpHue(topic.symbol).symbol(), page.labels["showMe"].orEmpty()) {
                         ForgeHelpRequest.target = topic.target
                     }
                     if (i < section.topics.lastIndex) HubDivider()
@@ -132,9 +132,7 @@ private fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: 
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.Top) {
-        Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-            Icon(helpIcon(topic.symbol), contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-        }
+        ForgeMenuIcon(helpIcon(topic.symbol), tint, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(topic.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -152,14 +150,33 @@ private fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: 
     }
 }
 
-@Composable
-private fun helpTint(section: String): Color = when (section) {
-    "today" -> Forge.colors.accent
-    "strap" -> ForgeTokens.Color.systemGreen.resolve()
-    "values" -> ForgeTokens.Color.systemTeal.resolve()
-    "training" -> ForgeTokens.Color.systemOrange.resolve()
-    "goalsCoach" -> ForgeTokens.Color.systemIndigo.resolve()
-    else -> ForgeTokens.Color.systemGray.resolve()
+/**
+ * A help topic's menu colour, by its symbol (`HelpTopic.symbol`): the topic it is about (ForgeMenuHues), with an
+ * explicit hue where its section already carries that colour. Twenty-one topics and thirteen hues, so no hue repeats
+ * inside a section, while the page as a whole repeats some.
+ */
+internal fun helpHue(symbol: String): MenuHue = when (symbol) {
+    "square.grid.2x2" -> MenuTopic.device.hue
+    "hand.tap" -> MenuHue.cyan                    // device blue is the tiles' in Today
+    "circle.circle" -> MenuHue.orange             // the three scores have no topic of their own
+    "lightbulb" -> MenuTopic.coach.hue
+    "sparkle" -> MenuTopic.goals.hue              // Momentum
+    "bell" -> MenuTopic.neutral.hue
+    "cross.case" -> MenuTopic.heart.hue           // sick, injured or a break
+    "square.and.pencil" -> MenuTopic.journal.hue
+    "battery.75percent" -> MenuTopic.food.hue     // battery is food's in the table
+    "antenna.radiowaves.left.and.right" -> MenuTopic.device.hue
+    "exclamationmark.shield" -> MenuTopic.neutral.hue
+    "calendar" -> MenuTopic.coach.hue             // the first days, while Forge learns your usual
+    "bed.double" -> MenuTopic.sleep.hue
+    "heart" -> MenuTopic.heart.hue
+    "figure.run" -> MenuTopic.training.hue
+    "arrow.down.circle" -> MenuTopic.water.hue
+    "flag" -> MenuTopic.goals.hue
+    "sparkles" -> MenuTopic.coach.hue
+    "externaldrive" -> MenuTopic.water.hue
+    "clock.arrow.circlepath" -> MenuHue.blue      // water teal is the backup's in the same section
+    else -> MenuTopic.neutral.hue
 }
 
 /** The topic's SF Symbol name (`HelpTopic.symbol`) as a Material icon. */

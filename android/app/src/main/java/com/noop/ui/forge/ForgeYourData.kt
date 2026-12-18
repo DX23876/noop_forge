@@ -95,30 +95,39 @@ internal object CoreYourData {
     }
 }
 
-/** Each fact's and route's picture, as iOS's symbols. */
+/**
+ * Each fact's and route's picture, as iOS's symbols, in its menu colour (ForgeMenuHues): the topic it is about, with an
+ * explicit hue where its section already carries that colour. What NOOP does not do stays neutral grey.
+ */
 @Composable
 private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
-    "heart" -> Icons.Rounded.Favorite to ForgeTokens.Color.systemRed.resolve()
-    "beats" -> Icons.Rounded.MonitorHeart to ForgeTokens.Color.systemPink.resolve()
-    "movement" -> Icons.Rounded.DirectionsWalk to ForgeTokens.Color.systemGreen.resolve()
-    "temperature" -> Icons.Rounded.Thermostat to ForgeTokens.Color.systemOrange.resolve()
-    "oxygen" -> Icons.Rounded.WaterDrop to ForgeTokens.Color.systemBlue.resolve()
-    "ecg" -> Icons.Rounded.MonitorHeart to ForgeTokens.Color.systemRed.resolve()
-    "logged" -> Icons.Rounded.Edit to ForgeTokens.Color.systemIndigo.resolve()
-    "device" -> Icons.Rounded.PhoneAndroid to ForgeTokens.Color.systemGray.resolve()
-    "server" -> Icons.Rounded.CloudOff to ForgeTokens.Color.systemGray.resolve()
-    "delete" -> Icons.Rounded.DeleteForever to ForgeTokens.Color.systemGray.resolve()
-    "coach" -> Icons.Rounded.AutoAwesome to ForgeTokens.Color.systemPurple.resolve()
-    "backupFolder" -> Icons.Rounded.Folder to ForgeTokens.Color.systemBlue.resolve()
-    "hevy" -> Icons.Rounded.FitnessCenter to ForgeTokens.Color.systemOrange.resolve()
-    "projectSharing" -> Icons.Rounded.ThumbUp to ForgeTokens.Color.systemTeal.resolve()
-    "updateCheck" -> Icons.Rounded.ArrowCircleDown to ForgeTokens.Color.systemGreen.resolve()
-    "manualExport" -> Icons.Rounded.Upload to ForgeTokens.Color.systemGray.resolve()
-    "account" -> Icons.Rounded.PersonOff to ForgeTokens.Color.systemGray.resolve()
-    "others" -> Icons.Rounded.Groups to ForgeTokens.Color.systemGray.resolve()
-    "diagnosis" -> Icons.Rounded.MedicalServices to ForgeTokens.Color.systemGray.resolve()
-    "tracking" -> Icons.Rounded.VisibilityOff to ForgeTokens.Color.systemGray.resolve()
-    else -> Icons.Rounded.Cloud to ForgeTokens.Color.systemGray.resolve()
+    // What the strap records.
+    "heart" -> Icons.Rounded.Favorite to MenuTopic.heart.color()
+    "beats" -> Icons.Rounded.MonitorHeart to MenuHue.pink.color()          // heart red is heart rate's
+    "movement" -> Icons.Rounded.DirectionsWalk to MenuTopic.training.color()
+    "temperature" -> Icons.Rounded.Thermostat to MenuHue.yellow.color()    // no topic of its own; warmth
+    "oxygen" -> Icons.Rounded.WaterDrop to MenuHue.blue.color()            // heart red is heart rate's
+    "ecg" -> Icons.Rounded.MonitorHeart to MenuHue.mint.color()            // heart red is heart rate's
+    "logged" -> Icons.Rounded.Edit to MenuTopic.journal.color()
+    // Where it is kept.
+    "device" -> Icons.Rounded.PhoneAndroid to MenuTopic.device.color()
+    "server" -> Icons.Rounded.CloudOff to MenuTopic.neutral.color()
+    "delete" -> Icons.Rounded.DeleteForever to ForgeTokens.Color.systemRed.resolve() // destructive, red by meaning
+    // Every way out.
+    "coach" -> Icons.Rounded.AutoAwesome to MenuTopic.coach.color()
+    "backupFolder" -> Icons.Rounded.Folder to MenuTopic.water.color()
+    "healthWriteBack" -> Icons.Rounded.Cloud to MenuHue.red.color()        // water teal is the backup's; the health store's heart
+    "shortcutsExport" -> Icons.Rounded.Cloud to MenuHue.cyan.color()       // water teal is the backup's
+    "hevy" -> Icons.Rounded.FitnessCenter to MenuTopic.training.color()
+    "projectSharing" -> Icons.Rounded.ThumbUp to MenuTopic.goals.color()   // thumbs and wishes for the roadmap
+    "updateCheck" -> Icons.Rounded.ArrowCircleDown to MenuTopic.device.color()
+    "manualExport" -> Icons.Rounded.Upload to MenuHue.indigo.color()       // water teal is the backup's
+    // What NOOP does not do: statements, not menu rows.
+    "account" -> Icons.Rounded.PersonOff to MenuTopic.neutral.color()
+    "others" -> Icons.Rounded.Groups to MenuTopic.neutral.color()
+    "diagnosis" -> Icons.Rounded.MedicalServices to MenuTopic.neutral.color()
+    "tracking" -> Icons.Rounded.VisibilityOff to MenuTopic.neutral.color()
+    else -> Icons.Rounded.Cloud to MenuTopic.neutral.color()
 }
 
 /**
@@ -246,9 +255,7 @@ private fun YourDataRow(r: CoreYourData.Row, onClick: (() -> Unit)?) {
             .semantics(mergeDescendants = true) {}
             .padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-        }
+        ForgeMenuIcon(icon, tint, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(r.title, style = Forge.type.body, color = colors.text)

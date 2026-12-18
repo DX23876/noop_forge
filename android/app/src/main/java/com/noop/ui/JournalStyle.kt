@@ -57,7 +57,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.noop.ui.forge.ForgeIconColors
 import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.MenuHue
+import com.noop.ui.forge.MenuTopic
 
 // The journal's look on Android (journal plan 2026-12-07), as the iPhone's JournalStyle and the parts of
 // JournalDayCard: the card with its optional wash, the section label, the ring of what is answered, the no and yes
@@ -82,14 +85,15 @@ internal fun JournalCard(modifier: Modifier = Modifier, wash: Color? = null, con
 }
 
 /**
- * A section header in sentence case, its symbol in the secondary text colour (iOS `JournalOverline`; calm chrome,
- * 2026-12-14: no uppercase tracked labels, no colour per section on the chrome; the rows' answers still carry it).
+ * A section header in sentence case (iOS `JournalOverline`), its symbol in [symbolTint]: a category's menu hue
+ * ([JournalTint.menuSymbol]) or, by default, the secondary text colour.
  */
 @Composable
-internal fun JournalOverline(text: String, symbol: ImageVector? = null, modifier: Modifier = Modifier) {
+internal fun JournalOverline(text: String, symbol: ImageVector? = null, modifier: Modifier = Modifier,
+                             symbolTint: Color = Palette.textSecondary) {
     Row(modifier.semantics(mergeDescendants = true) { heading() }, horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        if (symbol != null) Icon(symbol, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(14.dp))
+        if (symbol != null) Icon(symbol, contentDescription = null, tint = symbolTint, modifier = Modifier.size(14.dp))
         Text(text, style = NoopType.subhead.copy(fontWeight = FontWeight.SemiBold), color = Palette.textSecondary)
     }
 }
@@ -310,6 +314,30 @@ internal object JournalTint {
         "life" -> Palette.stressColor
         else -> Palette.accent
     }
+
+    /**
+     * The section's menu hue (the menu-colour rule of 2026-12-18, [com.noop.ui.forge.MenuTopic]): its topic, with an
+     * explicit hue where the journal already carries that colour, so no two sections share one.
+     */
+    fun menuHue(category: String): MenuHue = when (category) {
+        "drinks" -> MenuTopic.water.hue
+        "food" -> MenuTopic.food.hue
+        "supplements" -> MenuHue.cyan            // food green is Food's
+        "medication" -> MenuTopic.neutral.hue
+        "sleepEvening" -> MenuTopic.sleep.hue
+        "movement" -> MenuTopic.training.hue
+        "body" -> MenuTopic.body.hue
+        "mind" -> MenuTopic.mind.hue
+        "life" -> MenuHue.yellow                 // no topic of its own; coach purple is the experiments row's
+        "cycle" -> MenuHue.red                   // body pink is Body's; the period red
+        else -> MenuHue.blue                     // no topic of its own; a free hue
+    }
+
+    /** A section's or an entry's symbol colour: the section's menu hue, or the secondary text with colours off. */
+    @Composable
+    fun menuSymbol(category: String?): Color =
+        if (category == null || !ForgeIconColors.enabled) Palette.textSecondary
+        else menuHue(category).token.let { Color(if (Palette.isLight) it.light else it.dark) }
 
     fun symbol(category: String): ImageVector = when (category) {
         "drinks" -> Icons.Rounded.Coffee

@@ -120,7 +120,7 @@ internal fun ForgeJournalPage(
             // The old journal page's experiments, effects and activity costs, now part of this one.
             onExperiments?.let { open ->
                 JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = open)) {
-                    HealthLinkRow(Icons.Rounded.Science, Forge.colors.textSecondary,
+                    HealthLinkRow(Icons.Rounded.Science, MenuTopic.coach.symbol(),
                                   stringResource(R.string.f_journal_experiments), stringResource(R.string.f_journal_experiments_sub),
                                   open)
                 }

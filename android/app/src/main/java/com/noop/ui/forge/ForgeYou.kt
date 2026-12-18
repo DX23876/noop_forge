@@ -144,12 +144,15 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
             }
             // What the app knows about the person and what it keeps, then the achievements, as iOS: quiet rows in one colour.
             YouRows(listOf(
-                YouRow(Icons.Rounded.AutoAwesome, stringResource(R.string.learned_title)) { onSub(ForgeSettingsSub.Learned) },
-                YouRow(Icons.Rounded.Folder, stringResource(R.string.forge_your_data)) { onSub(ForgeSettingsSub.YourData) },
-                YouRow(Icons.Rounded.EmojiEvents, stringResource(R.string.forge_you_achievements), onBadges)))
+                YouRow(Icons.Rounded.AutoAwesome, stringResource(R.string.learned_title), MenuTopic.coach.hue) { onSub(ForgeSettingsSub.Learned) },
+                // journal brown is the Journal tile's; data kept and moved is water's
+                YouRow(Icons.Rounded.Folder, stringResource(R.string.forge_your_data), MenuTopic.water.hue) { onSub(ForgeSettingsSub.YourData) },
+                // goals yellow is the Goals tile's; the trophy's orange
+                YouRow(Icons.Rounded.EmojiEvents, stringResource(R.string.forge_you_achievements), MenuHue.orange, onBadges)))
             YouRows(listOf(
-                YouRow(Icons.Rounded.Settings, stringResource(R.string.nav_settings), onSettings),
-                YouRow(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.f_you_help)) { onPage(ForgeSettingsPage.Help) }))
+                YouRow(Icons.Rounded.Settings, stringResource(R.string.nav_settings), MenuTopic.device.hue, onSettings),
+                // journal brown is the Journal tile's
+                YouRow(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.f_you_help), MenuHue.mint) { onPage(ForgeSettingsPage.Help) }))
             Spacer(Modifier.size(ForgeMetrics.space4))
         }
     }
@@ -214,24 +217,24 @@ private fun YouTitleRow(onClose: () -> Unit) {
     }
 }
 
-/** A group of quiet rows in one card, as iOS's `ForgeGroup` of `ForgeRow(plainMark:)`. */
+/** A group of rows in one card, as iOS's `ForgeGroup` of `ForgeRow(plainMark:)`, each symbol in its menu hue. */
 @Composable
 private fun YouRows(rows: List<YouRow>) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(forgeCardSurface())) {
-        rows.forEach { HealthLinkRow(it.icon, Forge.colors.textSecondary, it.title, null, it.onClick) }
+        rows.forEach { HealthLinkRow(it.icon, it.hue.symbol(), it.title, null, it.onClick) }
     }
 }
 
-private class YouRow(val icon: ImageVector, val title: String, val onClick: () -> Unit)
+private class YouRow(val icon: ImageVector, val title: String, val hue: MenuHue, val onClick: () -> Unit)
 
-/** One of the two large tiles (iOS's `ForgeYouItem`): the journal and the goals, both in the one accent. */
-private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageVector) {
-    Journal(R.string.forge_more_journal, R.string.forge_you_journal_sub, Icons.Rounded.MenuBook),
-    Goals(R.string.forge_you_my_goals, R.string.forge_you_goals_sub, Icons.Rounded.Flag);
+/** One of the two large tiles (iOS's `ForgeYouItem`): the journal and the goals, each in its menu topic. */
+private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageVector, val topic: MenuTopic) {
+    Journal(R.string.forge_more_journal, R.string.forge_you_journal_sub, Icons.Rounded.MenuBook, MenuTopic.journal),
+    Goals(R.string.forge_you_my_goals, R.string.forge_you_goals_sub, Icons.Rounded.Flag, MenuTopic.goals);
 
-    /** One colour for both (calm-chrome round): the page no longer carries a colour per entry. */
+    /** The symbol's colour: its topic's hue (the menu-colour rule of 2026-12-18). */
     @Composable
-    fun tint(): Color = Forge.colors.accent
+    fun tint(): Color = topic.symbol()
 }
 
 /** A tile: the item's symbol, its name and, on the two large tiles, one line of what it holds, with a wash of its colour. */
