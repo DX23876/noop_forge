@@ -16,11 +16,11 @@
     <string name="forge_h_tomorrow_assumes_last_night">Se dormires cerca de %1$s esta noite, como na tua última noite.</string>
     <string name="forge_h_tomorrow_assumes_need">Se dormires cerca de %1$s esta noite, a tua necessidade de sono.</string>
     <plurals name="forge_h_tomorrow_estimate_from">
-        <item quantity="one">Uma estimativa a partir do esforço de hoje e das tuas últimas %1$d noites pontuadas, não uma medição.</item>
-        <item quantity="many">Uma estimativa a partir do esforço de hoje e das tuas últimas %1$d noites pontuadas, não uma medição.</item>
-        <item quantity="other">Uma estimativa a partir do esforço de hoje e das tuas últimas %1$d noites pontuadas, não uma medição.</item>
+        <item quantity="one">Uma estimativa a partir do Strain de hoje e das tuas últimas %1$d noites pontuadas, não uma medição.</item>
+        <item quantity="many">Uma estimativa a partir do Strain de hoje e das tuas últimas %1$d noites pontuadas, não uma medição.</item>
+        <item quantity="other">Uma estimativa a partir do Strain de hoje e das tuas últimas %1$d noites pontuadas, não uma medição.</item>
     </plurals>
-    <string name="forge_h_tomorrow_estimate_from_last_night">Uma estimativa a partir do esforço de hoje e da tua última noite pontuada, não uma medição.</string>
+    <string name="forge_h_tomorrow_estimate_from_last_night">Uma estimativa a partir do Strain de hoje e da tua última noite pontuada, não uma medição.</string>
     <string name="forge_h_tomorrow_building">O intervalo estreita à medida que chegam mais noites.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, estimativa. %2$s. %3$s</string>
     <string name="forge_h_partly_measured">Parcialmente medido</string>

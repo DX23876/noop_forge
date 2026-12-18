@@ -368,7 +368,7 @@
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Kalibrierung, %1$s von %2$s Nächten</string>
     <string name="l10n_coupled_screen_hoursminutes_asleepmin_slept_732a5b21">%1$s im Schlaf</string>
     <string name="l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15">%1$s benötigt</string>
-    <string name="l10n_coupled_screen_no_effort_yet_f622f99d">Noch keine Anstrengung</string>
+    <string name="l10n_coupled_screen_no_effort_yet_f622f99d">Noch kein Strain</string>
     <string name="l10n_coupled_screen_no_sleep_tracked_last_night_cd0dd79e">Letzte Nacht kein Schlaf erfasst</string>
     <string name="l10n_coupled_screen_recovery_b668d988">ERHOLUNG</string>
     <string name="l10n_coupled_screen_sleep_performance_4611539f">SCHLAFLEISTUNG</string>
@@ -611,7 +611,7 @@
     <string name="l10n_intelligence_screen_by_day_2e5d14ca">Nach Tag</string>
     <string name="l10n_intelligence_screen_charge_weighs_your_heart_rate_variability_026745e6">Recovery gewichtet deine Herzfrequenzvariabilität gegenüber deinem persönlichen Normalwert (~55%%), den Ruhepuls (~20%%), die Schlafqualität (~15%%), die Atmung (~5%%) und die Abweichung der Hauttemperatur (~5%%). Strain ist eine Belastung für Herz und Kreislauf von 0 bis %1$s aus der Zeit in den einzelnen Herzfrequenzbereichen. Sleep wird aus Bewegung und Herzfrequenz in Phasen eingeteilt. Die vollständige Neuberechnung aus den rohen Strömen des Straps auf dem Gerät kommt später, die Werte unten stammen aus den gespeicherten Tageswerten.</string>
     <string name="l10n_intelligence_screen_effort_8c974bc6">Strain</string>
-    <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560">Eine Schätzung aus der heutigen Anstrengung, deinem üblichen Schlaf und deinem Erholungs-Normalwert aus %1$s Nächten, keine Messung. Deine echte Recovery wird morgen früh aus deiner HRV beim Aufwachen gebildet.</string>
+    <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560">Eine Schätzung aus dem heutigen Strain, deinem üblichen Schlaf und deinem Erholungs-Normalwert aus %1$s Nächten, keine Messung. Deine echte Recovery wird morgen früh aus deiner HRV beim Aufwachen gebildet.</string>
     <string name="l10n_intelligence_screen_how_this_works_b895a8c3">Wie das funktioniert</string>
     <string name="l10n_intelligence_screen_intelligence_c698f940">Intelligenz</string>
     <string name="l10n_intelligence_screen_no_scored_days_in_this_window_03f1165b">Keine bewerteten Tage in diesem Fenster. Erweitere den Zeitraum oder importiere mehr Verlauf.</string>
@@ -723,7 +723,7 @@
     <string name="l10n_notifications_settings_screen_morning_recap_45ec05c5">Morgenrückblick</string>
     <string name="l10n_notifications_settings_screen_notifications_753a22b2">Mitteilungen</string>
     <string name="l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3">Nur vibrieren, wenn getragen</string>
-    <string name="l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b">Optimale Anstrengung erreicht</string>
+    <string name="l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b">Optimaler Strain erreicht</string>
     <string name="l10n_notifications_settings_screen_post_workout_summary_13e488f5">Zusammenfassung nach dem Training</string>
     <string name="l10n_notifications_settings_screen_quiet_hours_706b24d0">Ruhezeiten</string>
     <string name="l10n_notifications_settings_screen_set_448ab73b">Setz</string>
@@ -1132,7 +1132,7 @@
     <string name="l10n_app_changelog_dynamic_island_toggle_now_actually_turns_df387ee6">Dynamic Island Toggle schaltet es jetzt aus</string>
     <string name="l10n_app_changelog_editable_naps_a_richer_trends_report_471c1a69">Editable Nickerchen, ein reicherer Trends-Bericht und besserer Debug-Export</string>
     <string name="l10n_app_changelog_effort_explains_a_calm_day_zero_08bd9936">Effort erklärt eine Ruhe-Tag Null - und punktet auf der 5,0/MG</string>
-    <string name="l10n_app_changelog_effort_scale_fix_for_imported_data_aad0344d">Fix der Aufwandsskala für importierte Daten</string>
+    <string name="l10n_app_changelog_effort_scale_fix_for_imported_data_aad0344d">Fix der Strain-Skala für importierte Daten</string>
     <string name="l10n_app_changelog_estimated_steps_for_your_whoop_4_e961cade">Geschätzte Schritte für deinen WHOOP 4.0</string>
     <string name="l10n_app_changelog_everything_a_whole_new_look_hydration_0f648fc3">Alles: ein ganz neues Aussehen, Flüssigkeitszufuhr, automatische Workout-Erkennung und intelligenter Schlaf</string>
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Alles bleibt auf deinem Gerät</string>
@@ -1214,7 +1214,7 @@
     <string name="l10n_app_changelog_polish_matched_to_the_iphone_mac_cc34126b">Feinschliff – abgestimmt auf das iPhone- und Mac-Design</string>
     <string name="l10n_app_changelog_german_french_spanish_pull_to_sync_1109bda2">Deutsch, Französisch und Spanisch, Pull-to-Sync auf Today und viele Verbesserungen</string>
     <string name="l10n_app_changelog_hrv_accuracy_fix_oura_sleep_and_4ed31e39">HRV-Korrektur, Oura-Schlaf und -Bewegung, mehr 5/MG-Daten und ein stoppbarer Sync</string>
-    <string name="l10n_app_changelog_optimal_strain_alerts_faster_history_sync_6488a27a">Hinweise zur optimalen Anstrengung, schnellere Verlaufssynchronisierung und viele Genauigkeitskorrekturen</string>
+    <string name="l10n_app_changelog_optimal_strain_alerts_faster_history_sync_6488a27a">Hinweise zum optimalen Strain, schnellere Verlaufssynchronisierung und viele Genauigkeitskorrekturen</string>
     <string name="l10n_app_changelog_power_saving_that_protects_your_strap_57a32503">Energieeinsparung, die deinen Strap schützt, ein Gemini-powered Coach auf Android und reichere metrische Details</string>
     <string name="l10n_app_changelog_raw_spo_honest_units_and_a_55e83a59">Raw SpO2, ehrliche Einheiten und eine leichtere App</string>
     <string name="l10n_app_changelog_re_scan_actually_scans_on_android_22198c8c">Re-Scan tatsächlich scannt auf Android</string>

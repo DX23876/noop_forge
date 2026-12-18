@@ -18,12 +18,12 @@
     <string name="forge_h_tomorrow_assumes_last_night">Jeśli prześpisz dziś około %1$s, tak jak ostatniej nocy.</string>
     <string name="forge_h_tomorrow_assumes_need">Jeśli prześpisz dziś około %1$s, czyli swoje zapotrzebowanie na sen.</string>
     <plurals name="forge_h_tomorrow_estimate_from">
-        <item quantity="one">Szacunek na podstawie dzisiejszego wysiłku i ostatniej ocenionej nocy (%1$d), nie pomiar.</item>
-        <item quantity="few">Szacunek na podstawie dzisiejszego wysiłku i ostatnich ocenionych nocy (%1$d), nie pomiar.</item>
-        <item quantity="many">Szacunek na podstawie dzisiejszego wysiłku i ostatnich ocenionych nocy (%1$d), nie pomiar.</item>
-        <item quantity="other">Szacunek na podstawie dzisiejszego wysiłku i ostatnich ocenionych nocy (%1$d), nie pomiar.</item>
+        <item quantity="one">Szacunek na podstawie dzisiejszego Strain i ostatniej ocenionej nocy (%1$d), nie pomiar.</item>
+        <item quantity="few">Szacunek na podstawie dzisiejszego Strain i ostatnich ocenionych nocy (%1$d), nie pomiar.</item>
+        <item quantity="many">Szacunek na podstawie dzisiejszego Strain i ostatnich ocenionych nocy (%1$d), nie pomiar.</item>
+        <item quantity="other">Szacunek na podstawie dzisiejszego Strain i ostatnich ocenionych nocy (%1$d), nie pomiar.</item>
     </plurals>
-    <string name="forge_h_tomorrow_estimate_from_last_night">Szacunek na podstawie dzisiejszego wysiłku i ostatniej ocenionej nocy, nie pomiar.</string>
+    <string name="forge_h_tomorrow_estimate_from_last_night">Szacunek na podstawie dzisiejszego Strain i ostatniej ocenionej nocy, nie pomiar.</string>
     <string name="forge_h_tomorrow_building">Zakres się zawęża, gdy przybywa nocy.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, szacunek. %2$s. %3$s</string>
     <string name="forge_h_partly_measured">Częściowo zmierzone</string>

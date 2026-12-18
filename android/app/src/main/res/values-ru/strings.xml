@@ -131,7 +131,7 @@
     <string name="push_error_enqueue_failed">Не удалось поставить отправку в очередь.</string>
     <string name="action_live_hr">Пульс в реальном времени</string>
     <string name="action_start_workout">Начать тренировку</string>
-    <string name="action_log_journal">Запись в журнал</string>
+    <string name="action_log_journal">Запись в дневник</string>
     <string name="action_breathe">Дыхание</string>
     <string name="today_latest_workouts">Последние тренировки</string>
     <string name="today_customize_action">Настроить</string>
@@ -517,7 +517,7 @@
     <string name="l10n_devices_screen_feature_flag_probe_explainer_58eec30f">Просит браслет перечислить ИМЕНА флагов функций, известных его прошивке: START_FF_KEY_EXCHANGE (0x75), затем SEND_NEXT_FF (0x76), пока браслет не сообщит о завершении. Только чтение — значения флагов не записываются, и команды SET из этой пробы никогда не отправляются. Список показан здесь и записан в журнал браслета.</string>
     <string name="l10n_devices_screen_device_config_read_probe_103_re_837f46de">Проба чтения конфигурации устройства (#103 RE)…</string>
     <string name="l10n_devices_screen_device_config_read_probe_result_103_67d02ec9">Результат пробы чтения конфигурации устройства (#103)</string>
-    <string name="l10n_devices_screen_device_config_probe_explainer_dd23169f">Запрашивает у ремешка ЗНАЧЕНИЯ конфигурации: GET_DEVICE_CONFIG_VALUE (0x79) и GET_FF_VALUE (0x80), по одному ключу за обмен. Обеих команд в этой прошивке может просто не быть — выяснить это и есть цель пробы. Только чтение — никакое значение не записывается, а команды SET из этой пробы никогда не отправляются. Результат показан здесь и записан в журнал ремешка.</string>
+    <string name="l10n_devices_screen_device_config_probe_explainer_dd23169f">Запрашивает у браслета ЗНАЧЕНИЯ конфигурации: GET_DEVICE_CONFIG_VALUE (0x79) и GET_FF_VALUE (0x80), по одному ключу за обмен. Обеих команд в этой прошивке может просто не быть — выяснить это и есть цель пробы. Только чтение — никакое значение не записывается, а команды SET из этой пробы никогда не отправляются. Результат показан здесь и записан в журнал браслета.</string>
     <string name="l10n_devices_screen_battery_probe_explainer_2858bb6a">Две независимые таблицы протокола расходятся в коде расширенных данных о батарее (98 против 87). Здесь отправляется проверенная команда только для чтения 98, а полный сырой ответ браслета записывается в журнал. Ответ в формате батареи подтверждает 98 на вашей прошивке; короткая заглушка означает, что вопрос остаётся открытым. На браслет ничего не записывается. Пожалуйста, экспортируйте и пришлите журнал браслета после этого.</string>
     <string name="l10n_devices_screen_cancel_77dfd213">Отмена</string>
     <string name="l10n_devices_screen_close_bbfa773e">Закрыть</string>
@@ -606,9 +606,9 @@
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">Всё здесь — закономерность в ваших собственных записанных днях: связь с effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
     <string name="l10n_insights_hub_screen_insights_b4510362">Выводы</string>
     <string name="l10n_insights_hub_screen_log_alcohol_or_late_caffeine_with_dec9dadf">Отмечайте алкоголь или поздний кофеин с количеством, и NOOP построит персональную кривую дозы: how much each extra unit tends to move your numbers. Until then it shows typical patterns, clearly labelled as not yet yours.</string>
-    <string name="l10n_insights_hub_screen_not_enough_overlap_between_your_journal_0ebdd7a2">Недостаточно пересечений между вашими ответами в журнале и %1$s yet. Keep logging. Each behaviour needs days both with and without it before NOOP can read its effect.</string>
+    <string name="l10n_insights_hub_screen_not_enough_overlap_between_your_journal_0ebdd7a2">Недостаточно пересечений между вашими ответами в дневнике и %1$s yet. Keep logging. Each behaviour needs days both with and without it before NOOP can read its effect.</string>
     <string name="l10n_insights_hub_screen_per_extra_card_unitnoun_a92a5e91">На каждый дополнительный %1$s</string>
-    <string name="l10n_insights_hub_screen_reading_your_journal_and_outcomes_4a59af69">Анализирую журнал и результаты…</string>
+    <string name="l10n_insights_hub_screen_reading_your_journal_and_outcomes_4a59af69">Анализирую дневник и результаты…</string>
     <string name="l10n_insights_hub_screen_tomorrow_s_card_outcomename_ad70b7f9">%1$s завтра</string>
     <string name="l10n_insights_hub_screen_with_564f8c6e">С</string>
     <string name="l10n_insights_hub_screen_without_cb735356">Без</string>
@@ -625,7 +625,7 @@
     <string name="l10n_insights_screen_mark_done_0911cce7">Отметить выполненным</string>
     <string name="l10n_insights_screen_mark_done_today_471eb94a">Отметить выполненным сегодня</string>
     <string name="l10n_insights_screen_next_morning_61d1ea83">Следующее утро</string>
-    <string name="l10n_insights_screen_not_enough_overlap_between_your_journal_0ebdd7a2">Недостаточно пересечений между вашими ответами в журнале и %1$s to measure an effect yet. Keep logging. Effects need days both with and without each behaviour.</string>
+    <string name="l10n_insights_screen_not_enough_overlap_between_your_journal_0ebdd7a2">Недостаточно пересечений между вашими ответами в дневнике и %1$s to measure an effect yet. Keep logging. Effects need days both with and without each behaviour.</string>
     <string name="l10n_insights_screen_not_enough_overlapping_history_to_correlate_a552dbd4">Пока недостаточно общей истории, чтобы рассчитать связь между показателями.</string>
     <string name="l10n_insights_screen_pick_one_behaviour_you_log_one_bd34090e">Выберите одно отслеживаемое поведение, один результат и короткий период. NOOP compares the days you log the behaviour against your behaviour-free days before the start.</string>
     <string name="l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39">С учётом рейтинга и задержки: какие из ваших привычек действительно влияют на Recovery, плюс ваша личная реакция на дозу алкоголя и кофеина.</string>
@@ -881,8 +881,8 @@
     <string name="l10n_smart_alarm_screen_remind_me_to_wind_down_4839f0d0">Напомнить мне подготовиться ко сну</string>
     <string name="l10n_smart_alarm_screen_shorten_window_5bf5b37d">Сократить окно</string>
     <string name="l10n_smart_alarm_screen_strap_wake_alarm_1828fff3">Будильник браслета</string>
-    <string name="smart_alarm_check_strap_alarm">Проверить, что сохранено на ремешке</string>
-    <string name="smart_alarm_check_strap_alarm_help">Ответ ремешка появится в журнале ремешка и диагностическом экспорте вместе с полученными байтами.</string>
+    <string name="smart_alarm_check_strap_alarm">Проверить, что сохранено на браслете</string>
+    <string name="smart_alarm_check_strap_alarm_help">Ответ браслета появится в журнале браслета и диагностическом экспорте вместе с полученными байтами.</string>
     <string name="l10n_smart_alarm_screen_the_earliest_noop_will_wake_you_b641a2d4">Самое раннее время, когда NOOP вас разбудит.</string>
     <string name="l10n_smart_alarm_screen_the_guaranteed_alarm_fires_this_long_b0c51052">Гарантированный будильник срабатывает через столько времени после вашего самого раннего времени.</string>
     <string name="l10n_smart_alarm_screen_this_is_a_coarse_cue_from_d6bbabe7">Это грубый ориентир по пульсу, а не клиническое определение стадии сна. Если браслет isn\'t streaming (Bluetooth off, not worn, app killed), no early wake happens and the guaranteed alarm at the window\'s end still wakes you.</string>
@@ -1126,7 +1126,7 @@
     <string name="l10n_app_changelog_clearer_sync_status_a_responsive_compare_ee8925d0">Понятнее статус синхронизации и адаптивный экран сравнения</string>
     <string name="l10n_app_changelog_connect_a_heart_rate_strap_early_f12c6ba9">Подключение пульсометра (ранний доступ)</string>
     <string name="l10n_app_changelog_connection_sleep_fixes_a_focused_tune_69b01439">Исправления подключения и сна — точечная доработка</string>
-    <string name="l10n_app_changelog_continuous_hrv_capture_sharper_overnight_hrv_9a9ec94b">Непрерывный сбор ВСР — точнее ночная ВСР, восстановление и сон</string>
+    <string name="l10n_app_changelog_continuous_hrv_capture_sharper_overnight_hrv_9a9ec94b">Непрерывный сбор ВСР — точнее ночная ВСР, Recovery и Sleep</string>
     <string name="l10n_app_changelog_continuous_workouts_no_longer_split_plus_4db70213">Непрерывные тренировки больше не разделяются, плюс удаление сессии сна</string>
     <string name="l10n_app_changelog_coupled_view_workouts_rebuilt_journal_numbers_b347f97e">Совмещённый вид, переработанные тренировки, числа в Журнале</string>
     <string name="l10n_app_changelog_cross_platform_parity_android_now_scores_86654a6c">Кроссплатформенный паритет — Android теперь считает так же, как macOS и iOS</string>
@@ -1283,9 +1283,9 @@
     <string name="l10n_app_changelog_the_smoothness_release_faster_everywhere_plus_baf8a7fc">Выпуск о плавности: быстрее везде, плюс исправление памяти сна</string>
     <string name="l10n_app_changelog_the_test_centre_help_us_fix_af39aa17">Центр тестирования: помогите нам исправить ИМЕННО вашу проблему</string>
     <string name="l10n_app_changelog_tidier_today_gauges_5d1fe894">Аккуратнее индикаторы «Сегодня»</string>
-    <string name="l10n_app_changelog_tidier_today_hero_strap_renaming_smarter_34493c9c">Аккуратнее главный блок «Сегодня», переименование браслета, умнее журнал</string>
+    <string name="l10n_app_changelog_tidier_today_hero_strap_renaming_smarter_34493c9c">Аккуратнее главный блок «Сегодня», переименование браслета, умнее дневник</string>
     <string name="l10n_app_changelog_tidier_workout_names_correct_rest_duration_135cf67f">Аккуратнее названия тренировок, верная длительность Отдыха</string>
-    <string name="l10n_app_changelog_tidy_your_journal_remove_and_hide_aa1c0b94">Наведите порядок в журнале — удаляйте и скрывайте вопросы</string>
+    <string name="l10n_app_changelog_tidy_your_journal_remove_and_hide_aa1c0b94">Наведите порядок в дневнике — удаляйте и скрывайте вопросы</string>
     <string name="l10n_app_changelog_times_follow_your_12_24_hour_9c552783">Время следует вашей настройке 12/24 часа</string>
     <string name="l10n_app_changelog_today_header_date_fix_west_of_e5e7422d">Исправление даты в заголовке «Сегодня» (западнее UTC)</string>
     <string name="l10n_app_changelog_today_reflects_today_not_stale_imports_1a341a21">«Сегодня» отражает сегодня (а не устаревшие импорты)</string>
@@ -1331,7 +1331,7 @@
     <string name="l10n_app_changelog_your_macos_data_is_back_and_e5e3e3bd">Ваши данные macOS вернулись — и полный французский</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Ваши показатели формируются в течение нескольких ночей</string>
     <string name="l10n_app_changelog_your_whole_day_s_heart_rate_e57593f8">Пульс за весь ваш день — на панели</string>
-    <string name="l10n_app_changelog_your_whoop_journal_in_insights_clearer_88f5e21b">Ваш журнал WHOOP в Выводах, понятнее нажатия на метрики</string>
+    <string name="l10n_app_changelog_your_whoop_journal_in_insights_clearer_88f5e21b">Ваш дневник WHOOP в Выводах, понятнее нажатия на метрики</string>
     <string name="l10n_coach_screen_coach_b32c9ad3">ИИ-тренер</string>
     <!-- K5: scheduled Coach morning-brief notification. -->
     <string name="coach_brief_channel_name">Утренний брифинг тренера</string>
@@ -1358,7 +1358,7 @@
     <string name="coach_morning_brief_best_effort">Лучшее усилие: Android решает, когда разбудить фоновое приложение для генерации.</string>
     <string name="coach_copy_action">Копировать</string>
     <string name="coach_share_action">Поделиться</string>
-    <string name="coach_save_to_journal">Сохранить в журнал</string>
+    <string name="coach_save_to_journal">Сохранить в дневник</string>
     <string name="coach_listening">Слушаю…</string>
     <string name="coach_generating">Генерация…</string>
     <string name="coach_generate_now">Сгенерировать сейчас</string>
@@ -1445,17 +1445,17 @@
     <string name="l10n_hrv_snapshot_screen_hrv_reading_a2cf71f3">Измерение ВСР</string>
     <string name="l10n_insights_screen_charge_d4e1aee4">Recovery</string>
     <string name="l10n_insights_screen_insights_b4510362">Выводы</string>
-    <string name="l10n_insights_screen_insights_read_your_journal_and_outcomes_6ec8aaf9">Выводы читают ваш журнал и результаты</string>
+    <string name="l10n_insights_screen_insights_read_your_journal_and_outcomes_6ec8aaf9">Выводы читают ваш дневник и результаты</string>
     <string name="l10n_insights_screen_pre_filled_from_last_night_tap_ce81097c">Заполнено по прошлой ночи. Нажмите, чтобы подтвердить или изменить.</string>
-    <string name="l10n_insights_screen_reading_your_journal_and_outcomes_4a59af69">Анализирую журнал и результаты…</string>
+    <string name="l10n_insights_screen_reading_your_journal_and_outcomes_4a59af69">Анализирую дневник и результаты…</string>
     <string name="l10n_insights_screen_rest_b79e5f48">Sleep</string>
     <string name="l10n_insights_screen_rhr_04edf9b3">Пульс покоя</string>
-    <string name="l10n_journal_log_journal_57d7f743">Журнал</string>
-    <string name="l10n_journal_reminder_log_today_s_journal_cb33be3e">Заполнить журнал за сегодня</string>
-    <string name="l10n_journal_reminder_open_journal_bbd88cc1">Открыть журнал</string>
-    <string name="l10n_journal_reminder_journal_reminder_0fdc0d9c">Напоминание о журнале</string>
-    <string name="l10n_journal_reminder_show_a_today_card_reminding_you_to_log_your_journal_8228bc77">Показывать карточку на «Сегодня» с напоминанием заполнить журнал</string>
-    <string name="l10n_journal_reminder_journal_57d7f743">Журнал</string>
+    <string name="l10n_journal_log_journal_57d7f743">Дневник</string>
+    <string name="l10n_journal_reminder_log_today_s_journal_cb33be3e">Заполнить дневник за сегодня</string>
+    <string name="l10n_journal_reminder_open_journal_bbd88cc1">Открыть дневник</string>
+    <string name="l10n_journal_reminder_journal_reminder_0fdc0d9c">Напоминание о дневнике</string>
+    <string name="l10n_journal_reminder_show_a_today_card_reminding_you_to_log_your_journal_8228bc77">Показывать карточку на «Сегодня» с напоминанием заполнить дневник</string>
+    <string name="l10n_journal_reminder_journal_57d7f743">Дневник</string>
     <string name="l10n_journal_reminder_logged_today_0071a46c">Записано сегодня</string>
     <string name="l10n_journal_reminder_tap_a_day_to_catch_up_10d16728">Нажмите на день, чтобы наверстать</string>
     <string name="l10n_live_screen_avg_cdc93143">Сред.</string>
@@ -1600,7 +1600,7 @@
     <string name="l10n_sleep_screen_no_naps_recorded_for_this_day_b17c148f">За этот день дневной сон не зафиксирован.</string>
     <string name="l10n_sleep_screen_no_stage_breakdown_for_this_night_b74bf9c3">Нет разбивки по стадиям за эту ночь.</string>
     <string name="l10n_sleep_screen_no_stage_data_recorded_for_this_93a86806">Данные о стадиях сна за эту ночь не записаны.</string>
-    <string name="l10n_sleep_screen_open_journal_4bf0daee">Открыть Журнал</string>
+    <string name="l10n_sleep_screen_open_journal_4bf0daee">Открыть Дневник</string>
     <string name="l10n_sleep_screen_previous_night_9f339047">Предыдущая ночь</string>
     <string name="l10n_sleep_screen_recompute_a_night_to_clear_its_fd9e15c3">Пересчитайте ночь, чтобы снять метку удаления и заново просмотреть доступные сырые данные.</string>
     <string name="l10n_sleep_screen_recompute_this_deleted_sleep_night_2d2f46f6">Пересчитать эту удалённую ночь сна</string>
@@ -1748,7 +1748,7 @@
     <string name="l10n_app_changelog_battery_saver_quiets_the_gauges_translated_bdbe8650">Энергосбережение успокаивает индикаторы, переведённые уведомления Android и мгновенная загрузка графиков</string>
     <string name="l10n_health_screen_no_spo_import_or_health_value_408f8c55">Нет импортированных данных SpO₂ или значения из Health</string>
     <string name="l10n_health_screen_raw_counts_only_needs_an_import_d0e33552">Только сырые значения — нужен импорт</string>
-    <string name="l10n_app_changelog_water_and_caffeine_from_apple_health_5123b6b0">Вода и кофеин из Apple Health, точнее оценка Усилия и исправление пульса покоя Oura</string>
+    <string name="l10n_app_changelog_water_and_caffeine_from_apple_health_5123b6b0">Вода и кофеин из Apple Health, точнее оценка Усилия и исправление пульса в покое Oura</string>
     <string name="onboarding_cta_begin">Начать</string>
     <string name="onboarding_cta_continue">Продолжить</string>
     <string name="onboarding_cta_save_continue">Сохранить и продолжить</string>
@@ -1759,8 +1759,8 @@
     <string name="onboarding_local_data_body">Всё хранится на этом телефоне. Ни аккаунта, ни облака, никто не подглядывает.</string>
     <string name="onboarding_expectations_subtitle">Чтобы потом ничего не удивляло.</string>
     <string name="onboarding_expectation_independent_body">NOOP — личный открытый проект, а не приложение WHOOP, и он не связан с WHOOP. Он читает браслет, которым вы владеете, на вашем собственном устройстве. Относитесь к нему как к работающей, но незавершённой разработке, а не к готовому продукту.</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 протестирован и работает полностью. WHOOP 5.0/MG новее: живой пульс работает уже сегодня, но более глубокие метрики (восстановление, нагрузка, сон) для 5/MG всё ещё разбираются. NOOP всегда сообщает, что работает, а что ещё в разработке.</string>
-    <string name="onboarding_expectation_scores_body">Пульс в реальном времени доступен сразу. Восстановление, нагрузка и сон становятся точнее по мере того, как NOOP изучает вашу норму за первые ночи ношения. Хотите получить историю прямо сейчас? Импортируйте экспорт WHOOP в разделе «Источники данных» — она подгрузится примерно за минуту.</string>
+    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 протестирован и работает полностью. WHOOP 5.0/MG новее: живой пульс работает уже сегодня, но более глубокие метрики (Recovery, Strain, Sleep) для 5/MG всё ещё разбираются. NOOP всегда сообщает, что работает, а что ещё в разработке.</string>
+    <string name="onboarding_expectation_scores_body">Пульс в реальном времени доступен сразу. Recovery, Strain и Sleep становятся точнее по мере того, как NOOP изучает вашу норму за первые ночи ношения. Хотите получить историю прямо сейчас? Импортируйте экспорт WHOOP в разделе «Источники данных» — она подгрузится примерно за минуту.</string>
     <string name="onboarding_expectation_local_body">Ни аккаунта, ни облака, ни синхронизации. NOOP общается только с вашим браслетом и хранит всё локально. Ваши данные принадлежат только вам.</string>
     <string name="onboarding_bluetooth_subtitle">Телефон сейчас запросит доступ к Bluetooth.</string>
     <string name="onboarding_bluetooth_local_body">NOOP общается с браслетом напрямую по Bluetooth. Никакого сервера посередине: каждое измерение остаётся на этом устройстве.</string>
@@ -1800,7 +1800,7 @@
     <string name="onboarding_import_history_body">Выгрузка WHOOP заполнит восстановление, нагрузку, сон и тренировки. Health Connect может добавить шаги, пульс, ВСР, сон и вес из источников Android.</string>
     <string name="onboarding_notifications_subtitle">NOOP может слегка постучать по вашему запястью, когда телефону что-то от вас нужно. Смотреть на экран не придётся.</string>
     <string name="onboarding_notifications_status_body">NOOP держит Bluetooth-соединение открытым в фоне, чтобы данные оставались актуальными. Одно уведомление с низким приоритетом показывает, что связь есть. Ничего назойливого.</string>
-    <string name="onboarding_notifications_alerts">Подсказки по Нагрузке и умный будильник вибрируют на запястье одинаково.</string>
+    <string name="onboarding_notifications_alerts">Подсказки по Strain и умный будильник вибрируют на запястье одинаково.</string>
     <string name="onboarding_notifications_permission">Когда Android спросит, разрешите уведомления, чтобы NOOP мог держать вас в курсе.</string>
     <string name="onboarding_appearance_subtitle">Выберите внешний вид NOOP. Всё приложение обновляется при нажатии. Изменить это можно в любой момент в Настройках → Внешний вид.</string>
     <string name="onboarding_system">Системная</string>
@@ -1827,7 +1827,7 @@
         <item quantity="many">Исключено %1$d часов — вы двигались.</item>
         <item quantity="other">Исключено %1$d часа — вы двигались.</item>
     </plurals>
-    <string name="score_state_title_needs_strap">Нужен ремешок</string>
+    <string name="score_state_title_needs_strap">Нужен браслет</string>
     <string name="score_state_title_last_night">Прошлая ночь · %1$s</string>
     <string name="score_state_title_latest_sleep">Последний сон · %1$s</string>
     <string name="score_state_detail_needs_strap">Данных за сегодня нет. Был ли браслет надет и подключён ночью?</string>
@@ -1854,7 +1854,7 @@
     <string name="l10n_devices_screen_forget_device_d6eb6209">Забыть устройство…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Забыть устройство</string>
     <string name="l10n_devices_screen_forget_this_device_8dbbc3f3">Забыть это устройство?</string>
-    <string name="l10n_devices_screen_noop_removes_this_device_503aff9e">NOOP удаляет это устройство из вашего списка и стирает записанные здесь данные. Вы можете заново подключить ремешок, чтобы снова загрузить его недавнюю историю.</string>
+    <string name="l10n_devices_screen_noop_removes_this_device_503aff9e">NOOP удаляет это устройство из вашего списка и стирает записанные здесь данные. Вы можете заново подключить браслет, чтобы снова загрузить его недавнюю историю.</string>
     <string name="l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e">Автоматическое резервное копирование не выполнялось несколько дней. Проверьте, доступна ли папка для копий — перемещённая или отключённая облачная папка тихо останавливает копирование.</string>
     <string name="cycle_tracker_title">Отслеживание цикла</string>
     <string name="cycle_tracker_current_estimate">Текущая оценка</string>
@@ -2011,7 +2011,7 @@
     <string name="today_section_recovery_vitals">ПОКАЗАТЕЛИ ВОССТАНОВЛЕНИЯ</string>
     <string name="today_section_your_cards">ВАШИ КАРТОЧКИ</string>
     <string name="today_section_menstrual_cycle">Менструальный цикл</string>
-    <string name="today_section_journal">Журнал</string>
+    <string name="today_section_journal">Дневник</string>
     <string name="today_section_added_cards">Добавленные карточки</string>
     <string name="today_hr_window_today">Сегодня</string>
     <string name="today_hr_window_24h">24ч</string>
@@ -2070,7 +2070,7 @@
     <string name="today_card_hydration">Гидратация</string>
     <string name="today_card_hydration_subtitle">Жидкость за сегодня</string>
     <string name="today_card_coupled">Совмещённый вид</string>
-    <string name="today_card_coupled_subtitle">Восстановление, нагрузка и сон одним взглядом</string>
+    <string name="today_card_coupled_subtitle">Recovery, Strain и Sleep одним взглядом</string>
     <string name="today_metric_charge">Recovery</string>
     <string name="today_metric_effort">Strain</string>
     <string name="today_metric_rest">Sleep</string>
@@ -2177,7 +2177,7 @@
     <string name="scoring_guide_charge_body">Recovery ведёт ВСР в сравнении с вашей личной нормой, плюс пульс в покое, Sleep за прошлую ночь, частота дыхания и температура кожи. Более высокая ВСР означает больше Recovery. NOOP нужно несколько ночей, чтобы выучить вашу норму; до тех пор он показывает «Калибровка».</string>
     <string name="scoring_guide_charge_vs_whoop" formatted="false">Идея похожа на Recovery % у WHOOP, но наши веса и расчёт нормы независимы и открыто задокументированы.</string>
     <string name="scoring_guide_effort_headline">Strain: насколько интенсивно работало ваше сердце?</string>
-    <string name="scoring_guide_effort_body">Ваша сердечно-сосудистая нагрузка. Каждая минута пульса весит тем больше, чем ближе она к вашему максимуму: считается по резерву пульса (Карвонен) между вашим ночным пульсом покоя и максимумом, который NOOP узнаёт из ваших тренировок (или тем, что вы укажете). Нагрузка дня ложится на кривую 0-100, подобранную по 3760 тренировкам, с мягким потолком, поэтому лёгкие дни остаются низкими, а 100 недостижимо. Пульс ниже половины резерва не учитывается в дне, так что часы стояния и ходьбы не складываются в тяжёлый день. Тренировка по-прежнему учитывает свои более лёгкие минуты; день никогда не опускается ниже своей самой тяжёлой тренировки.</string>
+    <string name="scoring_guide_effort_body">Ваша сердечно-сосудистая нагрузка. Каждая минута пульса весит тем больше, чем ближе она к вашему максимуму: считается по резерву пульса (Карвонен) между вашим ночным пульсом в покое и максимумом, который NOOP узнаёт из ваших тренировок (или тем, что вы укажете). Нагрузка дня ложится на кривую 0-100, подобранную по 3760 тренировкам, с мягким потолком, поэтому лёгкие дни остаются низкими, а 100 недостижимо. Пульс ниже половины резерва не учитывается в дне, так что часы стояния и ходьбы не складываются в тяжёлый день. Тренировка по-прежнему учитывает свои более лёгкие минуты; день никогда не опускается ниже своей самой тяжёлой тренировки.</string>
     <string name="scoring_guide_effort_vs_whoop">Та же идея сердечно-сосудистой нагрузки, что и Day Strain у WHOOP (0–21). Кривая подобрана по собственному Strain WHOOP для 3760 тренировок, которыми поделились люди, а её верх пересчитан с 21 на 100, чтобы у всех трёх оценок была одна шкала.</string>
     <string name="scoring_guide_rest_headline">Sleep: насколько восстанавливающим был ваш сон?</string>
     <string name="scoring_guide_rest_body">Sleep объединяет длительность сна относительно вашей потребности, эффективность сна, восстанавливающие глубокий сон и REM, а также постоянство времени засыпания и подъёма.</string>
@@ -2310,7 +2310,7 @@
     <string name="l10n_body_clock_dial_card_last_night_6eaba4dd">Последняя ночь</string>
     <string name="l10n_body_clock_dial_card_your_clock_1b91f5ee">Ваши часы</string>
     <string name="vo2max_method_change_caption">Линия прерывается там, где метод оценки изменился или не был записан.</string>
-    <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">WHOOP 5, который остаётся на связи, ваши биологические часы на экране «Сон» и Журнал, отличающий «Нет» от пустоты</string>
+    <string name="l10n_app_changelog_a_whoop_5_that_stays_connected_7b490eee">WHOOP 5, который остаётся на связи, ваши биологические часы на экране «Сон» и Дневник, отличающий «Нет» от пустоты</string>
     <string name="l10n_app_changelog_choose_a_12_hour_clock_sleep_8a19db5c">Выбор 12-часового формата, сон с браслетов без записи движения и журнал браслета, который перестал гадать</string>
     <string name="l10n_settings_screen_skin_temperature_fc103030">Температура кожи</string>
     <string name="l10n_health_screen_no_measured_temperature_for_these_nights_showing_the_differe_69d4efae">Для этих ночей нет измеренной температуры — показано отклонение от вашей нормы. Синхронизация пересчитает недавние ночи и заполнит это.</string>
@@ -2399,7 +2399,7 @@
         <item quantity="many">%1$s тренировок</item>
         <item quantity="other">%1$s тренировки</item>
     </plurals>
-    <string name="l10n_today_screen_this_night_was_staged_from_heart_rate_4d0f1f9b">Эта ночь определена только по пульсу, без записанного движения, поэтому вариабельность сердечного ритма и пульс в покое измерить не удалось. Обычная причина — ремешок, сопряжённый не полностью.</string>
+    <string name="l10n_today_screen_this_night_was_staged_from_heart_rate_4d0f1f9b">Эта ночь определена только по пульсу, без записанного движения, поэтому вариабельность сердечного ритма и пульс в покое измерить не удалось. Обычная причина — браслет, сопряжённый не полностью.</string>
     <string name="units_body_measurements">Параметры тела</string>
     <string name="units_exercise_distance_pace">Дистанция и темп тренировки</string>
     <string name="units_kilometres">Километры</string>
@@ -2426,7 +2426,7 @@
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Экран «Сегодня», который вы составляете сами, стресс на главном экране и резервные копии, которые проверяют себя сами</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Оценено до %1$s. Для более поздних часов нужно больше измерений пульса.</string>
     <string name="l10n_health_screen_fitness_age_stops_here_vo_max_383d989a">Фитнес-возраст здесь останавливается. VO₂max — нет.</string>
-    <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Экран стресса, который успевает, показания WHOOP 5 в тех единицах, которые шлёт ремешок, и кольцо, которое перестаёт повторяться</string>
+    <string name="l10n_app_changelog_a_stress_screen_that_keeps_up_f7ec3f36">Экран стресса, который успевает, показания WHOOP 5 в тех единицах, которые шлёт браслет, и кольцо, которое перестаёт повторяться</string>
     <string name="l10n_settings_screen_ai_coach_130c3eab">ИИ-тренер</string>
     <string name="l10n_app_changelog_a_gym_log_book_on_your_e0f00272">Дневник тренировок на запястье, Coach, который можно выключить, и быстрая команда для синхронизации</string>
     <string name="l10n_live_screen_reconnect_ring_3111ab8f">Переподключить кольцо</string>
@@ -2440,7 +2440,7 @@
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Этой ночью эффективность высокая, но глубокого сна и REM очень мало. Скорее всего, это ошибка определения фаз, а не реальная нехватка восстановительного сна. Итоги сохранены, читайте распределение с осторожностью.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Завышает число интервалов R-R, поэтому значение не показано</string>
     <string name="l10n_settings_screen_check_current_name_read_only_acb2f01a">Запросить текущее имя (только чтение)</string>
-    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Переименование пока не поддерживается на WHOOP 5.0 и MG. NOOP может запросить у ремешка его текущее имя, и это решит, возможно ли переименование вообще.</string>
+    <string name="l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c">Переименование пока не поддерживается на WHOOP 5.0 и MG. NOOP может запросить у браслета его текущее имя, и это решит, возможно ли переименование вообще.</string>
     <string name="l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341">Экспериментально на WHOOP 5.0 и MG: эта команда никогда не подтверждалась на данном поколении. Она обратима, поэтому переименуйте ещё раз, если что-то пойдёт не так, и проверьте результат через Запросить текущее имя.</string>
     <string name="l10n_smart_alarm_screen_alarm_in_1_s_688166e3">Будильник через %1$s</string>
     <string name="l10n_smart_alarm_screen_alarm_in_less_than_a_minute_9821dce0">Будильник менее чем через минуту</string>
@@ -2480,7 +2480,7 @@
     <string name="raw_diag_ecg_probe">Проба включения ЭКГ WHOOP MG</string>
     <string name="raw_diag_ecg_probe_start">Начать запись ЭКГ</string>
     <string name="raw_diag_ecg_probe_stop">Остановить запись ЭКГ</string>
-    <string name="raw_diag_ecg_probe_running">На этом ремешке запись может всё ещё идти. Результат попадёт в strap log.</string>
+    <string name="raw_diag_ecg_probe_running">На этом браслете запись может всё ещё идти. Результат попадёт в strap log.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">«Сегодня» на ваш вкус, пульс для любого приложения и итальянский язык</string>
     <string name="forge_charge">Recovery</string>
     <string name="forge_source_workout_files">Файлы тренировок</string>
@@ -2658,7 +2658,7 @@
     <string name="forge_settings_transparent_cards">Прозрачные карточки</string>
     <string name="forge_settings_transparent_cards_detail">Позвольте фону просвечивать сквозь каждую карточку. Настройте степень чуть ниже.</string>
     <string name="forge_settings_card_transparency">Прозрачность карточек</string>
-    <string name="forge_settings_card_transparency_detail">Насколько прозрачны карточки (Пульс, Ключевые показатели, Показатели восстановления и др.). Слева = непрозрачно, справа = прозрачно.</string>
+    <string name="forge_settings_card_transparency_detail">Насколько прозрачны карточки (Пульс, Ключевые показатели, Показатели Recovery и др.). Слева = непрозрачно, справа = прозрачно.</string>
     <string name="forge_sp_on">Вкл.</string>
     <string name="forge_lab_rhythm">Суточный ритм</string>
     <string name="forge_lab_rhythm_detail">WHOOP 5.0 и MG. Как меняется ваш день в течение недели по сравнению с большим исследованием, в виде возраста ритма. Нужно три дня ношения днём и ночью. Бета, не медицинский возраст.</string>
@@ -2894,7 +2894,7 @@
     <string name="forge_tl_m_immediate">Измеренная нагрузка доступна сразу. Первое личное сравнение появится после 21 полного дня.</string>
     <string name="forge_tl_m_personal">Ваш обычный диапазон основан на устойчивом разбросе ваших собственных полных тренировочных недель.</string>
     <string name="forge_tl_maintaining">Уровень держится</string>
-    <string name="forge_tl_method_cardio">TRIMP Банистера: каждая минута учитывается по тому, насколько глубоко она зашла в ваш резерв пульса, — с резким ростом ближе к верху, — с пульсом покоя той недели и коэффициентом для вашего профиля. Данные браслета NOOP имеют приоритет; связанные с тренировкой данные Здоровья дополняют их только при неполной записи браслета.</string>
+    <string name="forge_tl_method_cardio">TRIMP Банистера: каждая минута учитывается по тому, насколько глубоко она зашла в ваш резерв пульса, — с резким ростом ближе к верху, — с пульсом в покое той недели и коэффициентом для вашего профиля. Данные браслета NOOP имеют приоритет; связанные с тренировкой данные Здоровья дополняют их только при неполной записи браслета.</string>
     <string name="forge_tl_method_session">RPE всей тренировки × длительность. Добавьте в деталях тренировки; пропущенные оценки не угадываются.</string>
     <string name="forge_tl_method_strength">Рабочие подходы с весом по близости к отказу. Тоннаж остаётся статистикой, а не нагрузкой.</string>
     <string name="forge_tl_moderate">Умеренный</string>
@@ -2921,7 +2921,7 @@
     <string name="forge_tl_recovering">Фаза восстановления</string>
     <string name="forge_tl_recovery">Восстановление</string>
     <string name="forge_tl_recovery_holding">Стабильно: отклонение в %1$d из %2$d ночей.</string>
-    <string name="forge_tl_recovery_strained">Показатели восстановления были неблагоприятными в %1$d из %2$d измеренных ночей.</string>
+    <string name="forge_tl_recovery_strained">Показатели Recovery были неблагоприятными в %1$d из %2$d измеренных ночей.</string>
     <string name="forge_tl_recovery_unknown">Пока слишком мало ночей с данными о восстановлении для оценки.</string>
     <string name="forge_tl_rests_on">На чём это основано</string>
     <string name="forge_tl_rhr">Пульс в покое</string>
@@ -2966,7 +2966,7 @@
     <string name="forge_tl_split_strength_sharp">Кардио намного больше обычного, а силовые почти исчезли. Верните силовую работу, прежде чем увеличивать кардио.</string>
     <string name="forge_tl_spread_ramp">Распределение и прирост</string>
     <string name="forge_tl_status_history">История статуса</string>
-    <string name="forge_tl_strained_recovery">Показатели восстановления отклонялись в несколько последних ночей. Держите нагрузку, а не повышайте её.</string>
+    <string name="forge_tl_strained_recovery">Показатели Recovery отклонялись в несколько последних ночей. Держите нагрузку, а не повышайте её.</string>
     <string name="forge_tl_strength_and_cardio">Сила и кардио</string>
     <string name="forge_tl_strength_development">Динамика силы</string>
     <string name="forge_tl_strength_load">Силовая нагрузка</string>
@@ -2983,9 +2983,9 @@
     <string name="forge_tl_very_high">Очень высокая</string>
     <string name="forge_tl_vo2_apple">Измерено Apple Watch во время прогулок и пробежек на улице.</string>
     <string name="forge_tl_vo2_eight_weeks">VO₂max, последние восемь недель</string>
-    <string name="forge_tl_vo2_empty">За последние восемь недель пока нет значений VO₂max. Они приходят из Apple Health или из еженедельной оценки NOOP, как только профиль и пульс покоя это позволят.</string>
-    <string name="forge_tl_vo2_estimator">Оценка NOOP (%s) по пульсу покоя и активности. Это оценка, а не лабораторный тест.</string>
-    <string name="forge_tl_vo2_noop">Оценка NOOP по пульсу покоя и активности. Это оценка, а не лабораторный тест.</string>
+    <string name="forge_tl_vo2_empty">За последние восемь недель пока нет значений VO₂max. Они приходят из Apple Health или из еженедельной оценки NOOP, как только профиль и пульс в покое это позволят.</string>
+    <string name="forge_tl_vo2_estimator">Оценка NOOP (%s) по пульсу в покое и активности. Это оценка, а не лабораторный тест.</string>
+    <string name="forge_tl_vo2_noop">Оценка NOOP по пульсу в покое и активности. Это оценка, а не лабораторный тест.</string>
     <string name="forge_tl_vs_usual">к вашему обычному</string>
     <string name="forge_tl_weighted_sets">%s взвешенных подходов</string>
     <string name="forge_tl_weighted_sets_unit">взвешенные подходы</string>
@@ -3283,7 +3283,7 @@
     <string name="forge_lifting_success">Импортировано тренировок: %1$d · пропущено: %2$d</string>
     <string name="forge_lifting_failed">Ошибка импорта. Выберите корректный CSV Hevy или JSON Liftosaur размером менее 64 МБ.</string>
     <string name="forge_hevy_title">Hevy (синхронизация через API)</string>
-    <string name="forge_hevy_detail">Синхронизация тренировок с Hevy: каждый сетап, реп и вес, а также уровень усталости, плюс список упражнений. Система NOOP обрабатывает данные и не записывает их в журнал Hevy. Объем нагрузки отображается отдельно и никогда не считается нагрузкой на сердце. Требует лицензии Hevy Pro — ключ находится на hevy.com/settings?developer.</string>
+    <string name="forge_hevy_detail">Синхронизация силовых тренировок из Hevy: каждый подход, повторение, вес и RPE, а также список упражнений. NOOP читает данные и никогда не записывает их в журнал Hevy. Объём нагрузки отображается отдельно и никогда не становится кардио-Strain. Требуется Hevy Pro: ключ находится на hevy.com/settings?developer.</string>
     <string name="forge_hevy_key">ключ API Hevy</string>
     <string name="forge_hevy_connect">Подключить</string>
     <string name="forge_hevy_sync">Синхронизировать сейчас</string>
@@ -3479,7 +3479,7 @@
     <string name="forge_goals_b_active_energy">Активные калории по оценке NOOP.</string>
     <string name="forge_goals_b_rest_days">Дни, когда тело отдыхает.</string>
     <string name="forge_goals_b_hydration_days">Дни, когда вы выполняете цель по воде.</string>
-    <string name="forge_goals_b_habit_days">Дни, когда вы соблюдаете привычку из журнала.</string>
+    <string name="forge_goals_b_habit_days">Дни, когда вы соблюдаете привычку из дневника.</string>
     <string name="forge_goals_b_strength_minutes">Минуты силовых, йоги, пилатеса и HIIT.</string>
     <string name="forge_goals_b_moderate_minutes">Минуты с умеренным пульсом, как их считает AgeLess.</string>
     <string name="forge_goals_b_vigorous_minutes">Минуты с высоким пульсом, как их считает AgeLess.</string>
@@ -3606,7 +3606,7 @@
     <string name="forge_gc_07">Силовые каждую неделю</string>
     <string name="forge_gc_08">Рабочие подходы в неделю</string>
     <string name="forge_gc_09">Повысить VO2max</string>
-    <string name="forge_gc_10">Снизить пульс покоя</string>
+    <string name="forge_gc_10">Снизить пульс в покое</string>
     <string name="forge_gc_11">Снизить пульс во сне</string>
     <string name="forge_gc_12">Повысить ВСР</string>
     <string name="forge_gc_13">Умеренная нагрузка каждую неделю</string>
@@ -3734,14 +3734,14 @@
     <string name="forge_momentum_subtitle">Что самое важное сейчас.</string>
     <string name="forge_momentum_loading">Работайте над тем, что важно</string>
     <string name="forge_momentum_empty">Ничего нет для опознавания сейчас</string>
-    <string name="forge_momentum_quiet">Момент стабильности проявляется только при наличии значимых действий. Носите ремешок и фиксируйте свой день — это уже будет отражено.</string>
+    <string name="forge_momentum_quiet">Момент стабильности проявляется только при наличии значимых действий. Носите браслет и фиксируйте свой день — это уже будет отражено.</string>
     <string name="forge_momentum_hide">Скрыть это сообщение сегодня</string>
     <string name="forge_momentum_swipe_hint">Смахните влево, чтобы скрыть это на сегодня.</string>
     <string name="forge_momentum_unavailable">Не удалось загрузить Momentum. Ничего не потеряно; открой «Сегодня» ещё раз, чтобы повторить.</string>
     <string name="forge_momentum_hide_failed">Не удалось скрыть это сообщение. Попробуйте ещё раз.</string>
     <string name="forge_backup_inputs_unavailable">Резервная копия не создана: не удалось полностью прочитать ваши записи. Попробуйте ещё раз.</string>
     <string name="forge_goals_habit_which">Какая привычка?</string>
-    <string name="forge_goals_habit_none">В журнале пока нет привычек. Сначала добавьте её в журнале.</string>
+    <string name="forge_goals_habit_none">В дневнике пока нет привычек. Сначала добавьте её в дневнике.</string>
     <string name="forge_goals_habit_do">Делать</string>
     <string name="forge_goals_habit_avoid">Избегать</string>
     <string name="forge_goals_habit_counts_yes">Считает дни с ответом «да».</string>
@@ -3754,8 +3754,8 @@
     <string name="forge_settings_today_cards">Карточки на «Сегодня»</string>
     <string name="forge_settings_water">Вода</string>
     <string name="forge_settings_water_detail">Журнал воды с дневной целью, которая растёт вместе с нагрузкой.</string>
-    <string name="forge_settings_journal_card">Карточка журнала</string>
-    <string name="forge_settings_journal_card_detail">Показывает последние 7 дней журнала и напоминает, если сегодня ещё не заполнено.</string>
+    <string name="forge_settings_journal_card">Карточка дневника</string>
+    <string name="forge_settings_journal_card_detail">Показывает последние 7 дней дневника и напоминает, если сегодня ещё не заполнено.</string>
     <string name="forge_ageless_title">AgeLess</string>
     <string name="forge_ageless_speed">Темп старения</string>
     <string name="forge_ageless_in6">Через 6 месяцев: %1$s, если последние 30 дней сохранятся</string>
@@ -3945,7 +3945,7 @@
     <string name="forge_lj_changes">Изменения этой цели</string>
     <string name="forge_lj_pace_ack">Пейс подтвердил: «%1$s»</string>
     <string name="forge_tc_skin_backfill">Заполнение абсолютных значений температуры кожи</string>
-    <string name="forge_tc_skin_backfill_detail">Пересчитывает абсолютные °C для ночей, до которых не доходит окно в 21 ночь, тем же алгоритмом, что и обычный расчёт. Только заполняет: измеренное значение никогда не перезаписывается. Результат смотрите в журнале ремешка.</string>
+    <string name="forge_tc_skin_backfill_detail">Пересчитывает абсолютные °C для ночей, до которых не доходит окно в 21 ночь, тем же алгоритмом, что и обычный расчёт. Только заполняет: измеренное значение никогда не перезаписывается. Результат смотрите в журнале браслета.</string>
     <string name="forge_tc_skin_backfilling">Заполнение…</string>
     <string name="forge_gn_title">Уведомления</string>
     <string name="forge_gn_reached">Дневная цель достигнута</string>
@@ -4310,7 +4310,7 @@
     <string name="forge_qa_live_hr">Пульс в реальном времени</string>
     <string name="forge_qa_start_workout">Начать тренировку</string>
     <string name="forge_tr_start_training">Начать тренировку</string>
-    <string name="forge_qa_log_journal">Запись в журнал</string>
+    <string name="forge_qa_log_journal">Запись в дневник</string>
     <string name="forge_qa_breathe">Дыхание</string>
     <string name="forge_qa_customize_home">Настроить главный экран</string>
     <string name="forge_qa_profile_settings">Профиль и настройки</string>
@@ -4658,10 +4658,10 @@
     <string name="forge_db_energy">Распределение энергии</string>
     <string name="forge_db_workouts">Другие тренировки</string>
     <string name="forge_db_heart">Пульс</string>
-    <string name="forge_db_vitals">Показатели восстановления</string>
+    <string name="forge_db_vitals">Показатели Recovery</string>
     <string name="forge_db_cards">Ваши карточки</string>
     <string name="forge_db_cycle">Менструальный цикл</string>
-    <string name="forge_db_journal">Журнал</string>
+    <string name="forge_db_journal">Дневник</string>
     <string name="forge_db_sources">Источники данных</string>
     <string name="forge_db_added">Добавленные карточки</string>
     <string name="forge_db_quick_actions">Быстрые действия</string>
@@ -4775,7 +4775,7 @@
     <string name="forge_library_any_region">Любая часть тела</string>
     <string name="forge_tile_rest_hr">Пульс покоя</string>
     <string name="forge_lab_strength_effort">Сила в усилии</string>
-    <string name="forge_lab_strength_effort_detail">Силовые тренировки, которые вы оцениваете после занятия, добавляют к усилию сверх пульса, тем больше, чем выше оценка и длиннее тренировка. Неоценённые тренировки ничего не добавляют. Откалибровано по WHOOP при предполагаемом усилии 7 из 10.</string>
+    <string name="forge_lab_strength_effort_detail">Силовые тренировки, которые вы оцениваете после занятия, добавляют к Strain сверх пульса, тем больше, чем выше оценка и длиннее тренировка. Неоценённые тренировки ничего не добавляют. Откалибровано по WHOOP при предполагаемом усилии 7 из 10.</string>
     <string name="forge_data_update_title">Обновление данных</string>
     <string name="forge_data_update_body">NOOP переносит вашу историю в новое хранилище. Это происходит один раз и может занять несколько минут. Не закрывайте приложение.</string>
     <string name="workout_export_title">Экспорт тренировки</string>
@@ -5471,7 +5471,7 @@
     <string name="forge_sl_less">меньше</string>
     <string name="forge_sl_n_of">%1$d из %2$d</string>
     <string name="forge_sl_wakeups">Пробуждения</string>
-    <string name="forge_sl_rhr_night">Пульс покоя ночью</string>
+    <string name="forge_sl_rhr_night">Пульс в покое ночью</string>
     <string name="forge_sl_hrv">ВСР</string>
     <string name="forge_sl_skin_temp">Температура кожи</string>
     <string name="forge_sl_breaths">Вдохов/мин</string>
@@ -5519,7 +5519,7 @@
     <string name="forge_hf_sleep">Сон</string>
     <string name="forge_hf_sleep_sub">Часы, регулярность, долг</string>
     <string name="forge_hf_vitals">Сердце и показатели</string>
-    <string name="forge_hf_vitals_sub">ВСР, пульс покоя, ЭКГ</string>
+    <string name="forge_hf_vitals_sub">ВСР, пульс в покое, ЭКГ</string>
     <string name="forge_hf_body">Тело и питание</string>
     <string name="forge_hf_body_sub">Вес, энергия, медкарта</string>
     <string name="forge_hf_mind">Психика и стресс</string>
@@ -5573,7 +5573,7 @@
     <string name="forge_refresh_hc_brought">Импортировано из Health Connect: новых или изменённых — %1$d.</string>
     <string name="forge_refresh_up_to_date">Всё актуально.</string>
     <string name="forge_refresh_no_source">Нет подключённых источников.</string>
-    <string name="forge_refresh_strap">Синхронизация ремешка…</string>
+    <string name="forge_refresh_strap">Синхронизация браслета…</string>
     <string name="forge_refresh_fetching">Получение…</string>
     <string name="forge_refresh_refreshed">Обновлено.</string>
     <string name="forge_refresh_brought">Получено нового: %1$d.</string>
@@ -5610,7 +5610,7 @@
     <string name="forge_sp_last14">Последние 14 дней</string>
     <string name="forge_sp_band">Затенённая полоса показывает цель, которую твой Recovery допускал в каждый день.</string>
     <string name="forge_sp_effort_how">Как считается Strain</string>
-    <string name="forge_sp_effort_how_text">Strain суммирует, насколько усердно работало сердце за день относительно твоего пульса покоя и максимума, включая тренировки. Цель берётся из утреннего Recovery: больше Recovery, больше запаса.</string>
+    <string name="forge_sp_effort_how_text">Strain суммирует, насколько усердно работало сердце за день относительно твоего пульса в покое и максимума, включая тренировки. Цель берётся из утреннего Recovery: больше Recovery, больше запаса.</string>
     <string name="forge_sp_history">История</string>
     <string name="forge_sp_asleep_span">%1$s ч сна, %2$s–%3$s</string>
     <string name="forge_sp_shaped">Что на это повлияло</string>
@@ -5681,7 +5681,7 @@
     <string name="forge_fl_breathe_sub">Дыхание с подсказками</string>
     <string name="forge_fl_works">Что работает</string>
     <string name="forge_fl_works_sub">Что помогает, что вредит</string>
-    <string name="forge_fl_journal">Журнал</string>
+    <string name="forge_fl_journal">Дневник</string>
     <string name="forge_fl_journal_sub">Привычки и эксперименты</string>
     <string name="forge_fl_momentum">Momentum</string>
     <string name="forge_fl_momentum_sub">Что сейчас важнее всего</string>
@@ -5799,7 +5799,7 @@
     <string name="forge_cy_breathing_exercises_daylight_and_regular">Дыхательные упражнения, дневной свет и режим сна многим помогают в эти дни. Если подавленность или раздражительность каждый месяц мешают работе или отношениям, обратись к врачу: это лечится.</string>
     <string name="forge_cy_calendar">Календарь</string>
     <string name="forge_cy_calm">Спокойствие</string>
-    <string name="forge_cy_charge_reads_hrv_and_resting">Recovery сравнивает ВСР и пульс покоя с твоей нормой, поэтому в эти дни часто чуть ниже. Это часть цикла, а не признак перетренированности.</string>
+    <string name="forge_cy_charge_reads_hrv_and_resting">Recovery сравнивает ВСР и пульс в покое с твоей нормой, поэтому в эти дни часто чуть ниже. Это часть цикла, а не признак перетренированности.</string>
     <string name="forge_cy_common_before_a_period_keep">Часто перед менструацией. Спокойные вечера и стабильное время отхода ко сну.</string>
     <string name="forge_cy_common_in_the_first_days">Часто в первые дни. Важное планируй на вторую половину дня.</string>
     <string name="forge_cy_compares_how_hard_your_sessions">Сравнивает, насколько тяжёлыми казались тренировки и сколько ты поднимала в каждой фазе, чтобы подсказать, когда можно поднажать.</string>
@@ -5920,8 +5920,8 @@
     <string name="forge_cy_your_cycle_makes_no_clear">Цикл не влияет на твои тренировки заметно.</string>
     <string name="forge_cy_your_last_cycles">Твои последние циклы</string>
     <string name="forge_cy_your_nightly_temperature_has_started">Ночная температура начала расти. Это сдвиг, который NOOP читает по твоим ночам.</string>
-    <string name="forge_cy_your_nights_cool_back_to">Ночи возвращаются к нижнему диапазону. Пульс покоя и ВСР возвращаются к привычным значениям первой половины.</string>
-    <string name="forge_cy_your_nights_run_at_your">Ночи идут на твоей обычной низкой температуре. Пульс покоя и ВСР на базовом уровне.</string>
+    <string name="forge_cy_your_nights_cool_back_to">Ночи возвращаются к нижнему диапазону. Пульс в покое и ВСР возвращаются к привычным значениям первой половины.</string>
+    <string name="forge_cy_your_nights_run_at_your">Ночи идут на твоей обычной низкой температуре. Пульс в покое и ВСР в пределах нормы.</string>
     <string name="forge_cy_your_nights_run_warmer_and">Ночи теплее, а сердце в покое работает чуть усерднее. Это обычный сдвиг этой фазы, не признак болезни.</string>
     <string name="forge_cy_your_nights_this_cycle">Твои ночи в этом цикле</string>
     <string name="forge_cy_your_sessions_in_this_phase">Тренировки в этой фазе обычно легче, чем в другой половине.</string>
@@ -5936,7 +5936,7 @@
     <string name="forge_cy_topic_mind">Психика</string>
     <string name="forge_cy_day_n_of_n">день %1$d из %2$d</string>
     <string name="forge_cy_nights_x_c">ночи %1$s</string>
-    <string name="forge_cy_resting_heart_rate_x_bpm">пульс покоя %1$s уд/мин</string>
+    <string name="forge_cy_resting_heart_rate_x_bpm">пульс в покое %1$s уд/мин</string>
     <string name="forge_cy_rise_on_day_n">подъём на день %1$d</string>
     <string name="forge_cy_skin_temperature_against_your_usual">температура кожи относительно обычной</string>
     <string name="forge_cy_against_the_first_half_of">По сравнению с первой половиной цикла: %1$s. Обычный сдвиг этой фазы, не признак болезни.</string>
@@ -6140,7 +6140,7 @@
     <string name="forge_log_yourself">Записать самому</string>
     <string name="forge_log_add_workout">Добавить тренировку</string>
     <string name="forge_log_weight">Вес</string>
-    <string name="forge_log_journal">Журнал</string>
+    <string name="forge_log_journal">Дневник</string>
     <string name="forge_log_drink">Напиток</string>
     <string name="forge_log_food">Еда</string>
     <string name="forge_log_sleep">Сон</string>
@@ -7077,7 +7077,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_roadmap_status_done">Готово</string>
     <string name="forge_roadmap_vote">Проголосовать</string>
     <string name="forge_roadmap_unvote">Убрать голос</string>
-    <string name="ground_truth_40_unconfirmed">На WHOOP 4.0 это никогда не подтверждалось на реальном устройстве. Если ничего не запишется, этот результат стоит отправить вместе с журналом ремешка.</string>
+    <string name="ground_truth_40_unconfirmed">На WHOOP 4.0 это никогда не подтверждалось на реальном устройстве. Если ничего не запишется, этот результат стоит отправить вместе с журналом браслета.</string>
     <string name="donation_what_title">Что это</string>
     <string name="donation_what">Сто раз в секунду браслет измеряет, как движется ваша рука в шести направлениях. Во время отмеченной вами тренировки NOOP записывает три отрезка по две минуты этих данных, и ничего больше.</string>
     <string name="donation_not_in_it">Не входит: имя, адрес электронной почты, идентификатор устройства, местоположение, маршрут, данные о сердце. Время отсчитывается от начала записи, а не от времени суток.</string>
@@ -7246,7 +7246,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sl_edit_failed_overlap">Эти часы не совпадают с записанными данными этой ночи, ничего не изменено.</string>
     <string name="forge_sl_edit_failed_missing">Сохранённая запись этой ночи не найдена, ничего не изменено.</string>
     <string name="forge_sl_edit_failed_write">Не удалось сохранить новое время сна. Ничего не изменено.</string>
-    <string name="forge_sl_add_no_raw">За эти часы у ремешка пока нет записей. Длительность засчитается, стадий не будет, а Recovery за этот день останется пустым, пока данные не придут.</string>
+    <string name="forge_sl_add_no_raw">За эти часы у браслета пока нет записей. Длительность засчитается, стадий не будет, а Recovery за этот день останется пустым, пока данные не придут.</string>
     <string name="forge_sl_add_anyway">Всё равно добавить</string>
     <string name="forge_sl_add_blocked">У вас уже есть сон с %1$s до %2$s. Два сна на одни и те же часы учтут их дважды.</string>
     <string name="forge_sl_add_edit_that">Изменить тот сон</string>
@@ -7372,7 +7372,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsw4_day_start">Начало дня</string>
     <string name="fsw4_falling_asleep">Засыпание</string>
     <string name="fsw4_midnight">Полночь</string>
-    <string name="fsw4_day_sleep_note">По умолчанию. Шаги и текущая нагрузка начинаются с начала основного сна, обнаруженного системой. Дневные отдыхи не начинаются новым днем; отсутствующие сны переходят на местное время рассвета.</string>
+    <string name="fsw4_day_sleep_note">По умолчанию. Шаги и текущий Strain начинаются с начала основного сна, обнаруженного системой. Дневные отдыхи не начинаются новым днем; отсутствующие сны переходят на местное время рассвета.</string>
     <string name="fsw4_day_midnight_note">Используется обычный локальный календарный день от 00:00 до 00:00.</string>
     <string name="fsw4_hrv_window">Диапазон HRV</string>
     <string name="fsw4_hrv_note">Глубокий сон даёт более низкие значения. Переключение пересчитывает последние ночи.</string>
@@ -7452,7 +7452,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp1_vo2_hint">Оценка по формуле, которая не проверена для ИМТ выше 40, поэтому она может быть заметно выше вашего реального значения. Измерение точнее: прогулка на улице с Apple Watch или лабораторное значение, введённое здесь.</string>
     <string name="fsp1_activity">Уровень активности</string>
     <string name="fsp1_activity_level">Уровень %1$d</string>
-    <string name="fsp1_activity_note">Калории тренировок масштабируются по вашей аэробной выносливости. Введённый VO₂max или измерение Apple Watch действует шесть месяцев с пересчётом на ваш текущий вес. Иначе он оценивается по пульсу покоя, телосложению и уровню активности. Изменения вступают в силу со следующей синхронизации браслета.</string>
+    <string name="fsp1_activity_note">Калории тренировок масштабируются по вашей аэробной выносливости. Введённый VO₂max или измерение Apple Watch действует шесть месяцев с пересчётом на ваш текущий вес. Иначе он оценивается по пульсу в покое, телосложению и уровню активности. Изменения вступают в силу со следующей синхронизации браслета.</string>
     <string name="fsp1_zones_row">Зоны пульса</string>
     <string name="fsp1_zones_standard">Стандартные диапазоны</string>
     <string name="fsp1_zones_custom">Свои · %1$s</string>
@@ -7543,7 +7543,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp2_hrs_starting">Запуск…</string>
     <string name="fsp2_chrv_title">Непрерывная ВСР</string>
     <string name="fsp2_chrv_nights">Только ночью</string>
-    <string name="fsp2_chrv_blurb">Держит поток данных от удара к удару включённым, а не только при открытом экране «В реальном времени». Больше деталей для ночной ВСР, восстановления и сна. Расходует больше заряда браслета.</string>
+    <string name="fsp2_chrv_blurb">Держит поток данных от удара к удару включённым, а не только при открытом экране «В реальном времени». Больше деталей для ночной ВСР, Recovery и Sleep. Расходует больше заряда браслета.</string>
     <string name="fsp2_chrv_nights_note">Записывает только в тихие часы (по умолчанию с 22:00 до 07:00), что примерно вдвое снижает расход заряда. Дневной стресс и дневной сон получают меньше замеров. Для замера днём используйте «Сделать измерение ВСР» на экране «В реальном времени».</string>
     <string name="fsp2_power_blurb">Браслет продолжает копить данные сам, поэтому ничего не теряется — NOOP просто обращается к нему реже, чтобы его хватило до зарядки.</string>
     <string name="fsp2_values_title">Значения по источникам</string>
@@ -7624,7 +7624,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp3_ba_toggle_help" formatted="false">Уведомлять при 15% и 100% заряда по одному разу за цикл.</string>
     <string name="fsp3_ba_predictive_help">Предупреждать раз за цикл, когда заряда остаётся примерно на сутки.</string>
     <string name="fsp3_st_title">Цель нагрузки.</string>
-    <string name="fsp3_st_blurb">Единственный ежедневный сигнал, когда усилия находятся на нижней границе оптимальной нагрузки дня, рассчитанной на основе восстановления.</string>
+    <string name="fsp3_st_blurb">Один сигнал в день, когда Strain достигает нижней границы оптимальной нагрузки дня, рассчитанной на основе Recovery.</string>
     <string name="fsp3_st_toggle">Уведомить, когда достигнут оптимальное усилие</string>
     <string name="fsp3_st_toggle_help">Публикации после синхронизации датчика и оценки NOOP в течение дня — не точное время crossing. Не более одного в день.</string>
     <string name="fsp3_tl_title">Оповещение о нагрузке</string>
@@ -8024,12 +8024,12 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_winddown_channel_desc">Необязательное вечернее напоминание начать успокаиваться перед сном.</string>
     <string name="notif_import_channel_name">Ход импорта</string>
     <string name="notif_import_channel_desc">Насколько продвинулся текущий импорт данных.</string>
-    <string name="notif_illness_channel_desc">Предупреждение, когда пульс покоя, ВСР, температура кожи или дыхание одновременно отклоняются от вашей нормы.</string>
+    <string name="notif_illness_channel_desc">Предупреждение, когда пульс в покое, ВСР, температура кожи или дыхание одновременно отклоняются от вашей нормы.</string>
     <string name="notif_inactivity_channel_desc">Напоминание подвигаться после долгого сидения.</string>
     <string name="notif_reports_channel_name">Ежедневные отчёты</string>
     <string name="notif_reports_channel_desc">Утренняя сводка и итог после тренировки, когда браслет синхронизируется.</string>
     <string name="notif_morning_title">Доброе утро: итоги прошлой ночи</string>
-    <string name="notif_morning_suffix">Восстановление по данным браслета, рассчитано после утренней синхронизации.</string>
+    <string name="notif_morning_suffix">Recovery по данным браслета, рассчитано после утренней синхронизации.</string>
     <string name="notif_workout_title">Тренировка записана: %1$s</string>
     <string name="notif_workout_suffix">Сводка после синхронизации браслета.</string>
     <string name="notif_duration_under_minute">меньше минуты</string>
@@ -8056,7 +8056,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fw_name_hrv">ВСР</string>
     <string name="fw_desc_hrv">Вариабельность пульса сегодня относительно вашей нормы.</string>
     <string name="fw_name_rhr">Пульс в покое</string>
-    <string name="fw_desc_rhr">Пульс покоя сегодня относительно вашей нормы.</string>
+    <string name="fw_desc_rhr">Пульс в покое сегодня относительно вашей нормы.</string>
     <string name="fw_name_charge_week">Неделя Recovery</string>
     <string name="fw_desc_charge_week">Recovery сегодня и последние семь дней одним взглядом.</string>
     <string name="fw_name_effort_week">Неделя Strain</string>
@@ -8396,7 +8396,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="journal_reminder">Ежедневное напоминание</string>
     <string name="journal_reminder_note">Только в дни без записи в дневнике.</string>
     <string name="journal_reminder_body">Сегодня ещё ничего не записано. Это займёт минуту.</string>
-    <string name="journal_reminder_title">Журнал</string>
+    <string name="journal_reminder_title">Дневник</string>
     <string name="journal_reminder_time">Время</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Тренировки по вашему плану</string>
     <string name="forge_workout_remove_import">Удалить из NOOP?</string>
@@ -8850,7 +8850,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tr_strength_plan">Силовой план</string>
     <string name="forge_tr_strength_plan_pitch">Упражнения, подходы и прогрессия под ваши дни</string>
     <string name="forge_tr_week_link">Неделя</string>
-    <string name="stress_expl_high_both">Пульс покоя повышен, а ВСР ниже нормы — классические признаки высокой активации. Отдайте приоритет отдыху, гидратации и лёгкому дню.</string>
+    <string name="stress_expl_high_both">Пульс в покое повышен, а ВСР ниже нормы — классические признаки высокой активации. Отдайте приоритет отдыху, гидратации и лёгкому дню.</string>
     <string name="stress_expl_high_hrv">ВСР значительно опустилась ниже вашей нормы, что указывает на повышенный стресс или усталость. Снизьте нагрузку и дайте телу время на восстановление.</string>
     <string name="stress_expl_high_rhr">Пульс в покое выше вашей нормы. Сегодня ваш организм испытывает нагрузку. Держите усилие лёгким.</string>
     <string name="stress_expl_high_other">Сегодня ваши вегетативные показатели смещены в сторону стресса. Отнеситесь к этому дню как к дню восстановления.</string>
@@ -8876,14 +8876,14 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO₂max %1$s</string>
     <string name="data_sources_intro">Всё остаётся на этом телефоне. Загрузите историю один раз, и она ваша.</string>
-    <string name="data_sources_whoop_subtitle">Восстановление, нагрузка, сон и тренировки хранятся локально. Импортируйте полный экспорт данных WHOOP (.zip) с app.whoop.com → Data Management, и вся история загрузится примерно за минуту.</string>
+    <string name="data_sources_whoop_subtitle">Recovery, Strain, Sleep и тренировки хранятся локально. Импортируйте полный экспорт данных WHOOP (.zip) с app.whoop.com → Data Management, и вся история загрузится примерно за минуту.</string>
     <string name="data_sources_apple_subtitle">Импортируйте пульс, ВСР, сон, SpO₂ и шаги из экспорта Apple Health. На iPhone: приложение «Здоровье» → нажмите на фото → «Экспортировать все данные о здоровье», затем импортируйте .zip сюда.</string>
     <string name="data_sources_hc_subtitle">Получайте шаги, пульс, ВСР, сон, SpO₂, вес и тренировки прямо из Health Connect на Android. Файл не нужен. Всё на устройстве; более полные данные WHOOP не перезаписываются, и ничего не записывается обратно, пока вы не включите возврат данных ниже.</string>
     <string name="data_sources_nutrition_subtitle">Импортируйте ежедневные калории, белки, углеводы, жиры и вес тела из CSV по питанию: экспорта MyFitnessPal или Cronometer либо любой таблицы со столбцом даты и этими значениями. Строки по приёмам пищи суммируются за день.</string>
-    <string name="data_sources_xiaomi_subtitle">Импортируйте всю историю Mi Band / Smart Band 8, 9 или 10 (шаги, пульс, пульс покоя, фазы сна, SpO₂, стресс и оценка сна) прямо из базы данных приложения Mi Fitness на устройстве. Полностью офлайн; без аккаунта Xiaomi и Bluetooth. Экспортируйте папку Mi Fitness (или её .db, либо .zip) с телефона и выберите её здесь.</string>
+    <string name="data_sources_xiaomi_subtitle">Импортируйте всю историю Mi Band / Smart Band 8, 9 или 10 (шаги, пульс, пульс в покое, фазы сна, SpO₂, стресс и оценка сна) прямо из базы данных приложения Mi Fitness на устройстве. Полностью офлайн; без аккаунта Xiaomi и Bluetooth. Экспортируйте папку Mi Fitness (или её .db, либо .zip) с телефона и выберите её здесь.</string>
     <string name="data_sources_lifting_subtitle">Импортируйте историю силовых тренировок из экспорта Hevy (CSV) или Liftosaur (JSON). Каждая тренировка становится силовой сессией с оценкой тренировочного объёма (вес × повторения). Это показатель объёма, а не измеренная нагрузка, поэтому он никогда не меняет ваш Effort.</string>
     <string name="data_sources_activity_subtitle">Импортируйте один экспортированный файл тренировки любого бренда (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) прямо с телефона. GPS-маршрут, дистанция, пульс и калории загружаются, если они есть в файле. Полностью офлайн; ничто не покидает телефон.</string>
-    <string name="data_sources_wearable_subtitle">Импортируйте собственный экспорт данных из Oura, Fitbit или Garmin: сон, пульс покоя, ВСР, шаги и другое, если они есть в экспорте. Скачайте его в приложении бренда (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), затем выберите файл здесь. Полностью офлайн; ничто не покидает телефон. Собственные оценки готовности или сна каждого бренда хранятся только для справки. Ваши оценки остаются вашими.</string>
+    <string name="data_sources_wearable_subtitle">Импортируйте собственный экспорт данных из Oura, Fitbit или Garmin: сон, пульс в покое, ВСР, шаги и другое, если они есть в экспорте. Скачайте его в приложении бренда (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), затем выберите файл здесь. Полностью офлайн; ничто не покидает телефон. Собственные оценки готовности или сна каждого бренда хранятся только для справки. Ваши оценки остаются вашими.</string>
     <string name="data_sources_broadcast_subtitle">Передавайте пульс с браслета в реальном времени по Bluetooth как стандартный датчик пульса, чтобы его могли считывать беговая дорожка в зале, велотренажёр, Zwift, Peloton или любое фитнес-приложение поблизости. Работает с любым WHOOP (4.0 или 5.0/MG), потому что вещает ваш телефон. Если ваш браслет или часы уже передают пульс напрямую на другое устройство, можно оставить выключенным. Только локальный Bluetooth. Ничто не покидает телефон. По умолчанию выключено.</string>
     <string name="data_sources_status_bonded_streaming">Сопряжён, идёт приём.</string>
     <string name="data_sources_status_live_hr">Пульс онлайн (сопряжение не завершено)</string>
@@ -9071,7 +9071,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tr_efficiency">Эффективность</string>
     <string name="forge_tr_consistency">Регулярность</string>
     <string name="forge_tr_restorative">Восстановительный</string>
-    <string name="forge_tr_resting_hr">Пульс покоя</string>
+    <string name="forge_tr_resting_hr">Пульс в покое</string>
     <string name="forge_tr_breathing">Дыхание</string>
     <string name="forge_tr_breaths_unit">вд./мин</string>
     <string name="forge_tr_usually">обычно %1$s %2$s</string>
@@ -9091,7 +9091,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="strap_sync_title_out_of_range">Браслет вне зоны досягаемости</string>
     <string name="strap_sync_last_contact">Последний контакт: %1$s. Поднесите телефон к браслету и ненадолго оставьте NOOP открытым.</string>
     <string name="strap_sync_bring_close">Поднесите телефон к браслету и ненадолго оставьте NOOP открытым.</string>
-    <string name="strap_sync_pairing_refused">Браслет отказывается сопрягаться, поэтому сон, шаги и восстановление остаются на нём. Закройте приложение WHOOP, удалите браслет в настройках Bluetooth телефона, постучите по нему, пока он не замигает синим, затем подключите его в разделе «Устройства».</string>
+    <string name="strap_sync_pairing_refused">Браслет отказывается сопрягаться, поэтому Sleep, шаги и Recovery остаются на нём. Закройте приложение WHOOP, удалите браслет в настройках Bluetooth телефона, постучите по нему, пока он не замигает синим, затем подключите его в разделе «Устройства».</string>
     <string name="strap_sync_none_since">Для сна, шагов и восстановления нужна его история, а с %1$s ничего не пришло.</string>
     <string name="strap_sync_none_yet">Для сна, шагов и восстановления нужна его история, а пока ничего не пришло.</string>
     <string name="strap_sync_retry_hint">Повторное подключение снова попробует установить связь.</string>
@@ -9215,7 +9215,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_remove_app">Удалить %1$s?</string>
     <string name="notif_remove_app_detail">Настройки оповещений на запястье для этого приложения будут сброшены. При следующем уведомлении оповещения могут включиться снова из-за настроек по умолчанию или прежних настроек звонков и будильников.</string>
     <string name="notif_daily_reports_detail">NOOP отправляет эти уведомления на телефон после синхронизации браслета.</string>
-    <string name="notif_morning_recap_detail">Каждое утро получайте оценки восстановления и сна.</string>
+    <string name="notif_morning_recap_detail">Каждое утро получайте оценки Recovery и Sleep.</string>
     <string name="notif_workout_summary_detail">Узнайте длительность тренировки, нагрузку и средний пульс, если данные доступны.</string>
     <string name="notif_quiet_start">Начало часов тишины</string>
     <string name="notif_quiet_end">Конец часов тишины</string>

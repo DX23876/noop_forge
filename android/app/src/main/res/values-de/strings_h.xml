@@ -17,10 +17,10 @@
     <string name="forge_h_tomorrow_assumes_last_night">Wenn du heute Nacht etwa %1$s schläfst, wie in deiner letzten Nacht.</string>
     <string name="forge_h_tomorrow_assumes_need">Wenn du heute Nacht etwa %1$s schläfst, deinen Schlafbedarf.</string>
     <plurals name="forge_h_tomorrow_estimate_from">
-        <item quantity="one">Eine Schätzung aus der heutigen Anstrengung und deinen letzten %1$d bewerteten Nächten, keine Messung.</item>
-        <item quantity="other">Eine Schätzung aus der heutigen Anstrengung und deinen letzten %1$d bewerteten Nächten, keine Messung.</item>
+        <item quantity="one">Eine Schätzung aus dem heutigen Strain und deinen letzten %1$d bewerteten Nächten, keine Messung.</item>
+        <item quantity="other">Eine Schätzung aus dem heutigen Strain und deinen letzten %1$d bewerteten Nächten, keine Messung.</item>
     </plurals>
-    <string name="forge_h_tomorrow_estimate_from_last_night">Eine Schätzung aus der heutigen Anstrengung und deiner letzten bewerteten Nacht, keine Messung.</string>
+    <string name="forge_h_tomorrow_estimate_from_last_night">Eine Schätzung aus dem heutigen Strain und deiner letzten bewerteten Nacht, keine Messung.</string>
     <string name="forge_h_tomorrow_building">Die Spanne wird enger, je mehr Nächte dazukommen.</string>
     <string name="forge_h_tomorrow_spoken">%1$s, Schätzung. %2$s. %3$s</string>
     <!-- Where a night came from and how much of it was measured (NightRecord). -->
