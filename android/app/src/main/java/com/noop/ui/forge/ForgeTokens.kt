@@ -54,6 +54,11 @@ object ForgeTokens {
         const val tileCorner: Float = 14f
         const val tilePadding: Float = 10f
     }
+    object MenuSymbolTile {
+        const val cornerShare: Float = 0.225f
+        const val glyphShare: Float = 0.6f
+        const val rowSize: Float = 29f
+    }
     object MuscleLoadMap {
         const val aspect: Float = 0.5f
     }
