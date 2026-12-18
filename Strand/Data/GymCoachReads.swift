@@ -25,14 +25,19 @@ enum GymCoachReads {
         mode == .weightReps || mode == .weightedBodyweight
     }
 
-    /// The next weight after set `setIndex` of exercise `exerciseIndex` was logged, or nil.
-    static func afterSet(draft: WorkoutDraft, exerciseIndex e: Int, setIndex s: Int,
-                         performance: TrainingPerformanceHistory, definition: TrainingExercise?,
-                         stepKg: Double) -> GymCoach.WeightHint? {
-        guard draft.exercises.indices.contains(e), readsWeight(definition?.mode) else { return nil }
+    /// The one offer after set `setIndex` of exercise `exerciseIndex` was logged (`GymCoach.nextSet`), or nil: the
+    /// logged reserve's offer first, else the history's. `performance` is nil when the dial keeps the gym coach quiet,
+    /// which silences the history rule only; the history is read for loaded repetition work only.
+    static func nextSet(draft: WorkoutDraft, exerciseIndex e: Int, setIndex s: Int,
+                        performance: TrainingPerformanceHistory?, definition: TrainingExercise?,
+                        stepKg: Double) -> GymCoach.NextSet? {
+        guard draft.exercises.indices.contains(e) else { return nil }
         let exercise = draft.exercises[e]
-        let history = pastSessions(performance.entries(for: exercise.exerciseId), before: draft.startedAt)
-        return GymCoach.nextWeight(history: history, sets: exercise.sets, completed: s, stepKg: stepKg)
+        let history = performance.flatMap { performance in
+            readsWeight(definition?.mode)
+                ? pastSessions(performance.entries(for: exercise.exerciseId), before: draft.startedAt) : nil
+        }
+        return GymCoach.nextSet(history: history, sets: exercise.sets, completed: s, stepKg: stepKg)
     }
 
     /// Whole days since any exercise working the session's main muscles was last logged, nil without such a session.
@@ -69,11 +74,6 @@ enum GymCoachReads {
 /// The words of the gym coach, the same on both phones. Every hint says that it is a rule of thumb and what it
 /// rests on.
 enum GymCoachText {
-    static func weightTitle(_ hint: GymCoach.WeightHint, unit: TrainingWeightUnit) -> String {
-        let weight = TrainingPreferences.formattedWeight(hint.weightKg, unit: unit)
-        return String(localized: "Next set: \(weight)?")
-    }
-
     static func weightReason(_ hint: GymCoach.WeightHint, unit: TrainingWeightUnit) -> String {
         let reference = TrainingPreferences.formattedWeight(hint.referenceKg, unit: unit)
         switch hint.reason {
@@ -96,6 +96,21 @@ enum GymCoachText {
         default: String(localized: "Rule of thumb from your last \(hint.pastSessions) sessions")
         }
     }
+
+    /// The one offer's words (`GymCoach.nextSet`), the same card on both phones: the question, why, and for the
+    /// history's offer what it rests on. The reserve's offer keeps the sentences it always had and no basis line.
+    static func nextSetTitle(_ next: GymCoach.NextSet, unit: TrainingWeightUnit) -> String {
+        let weight = TrainingPreferences.formattedWeight(next.weightKg, unit: unit)
+        return String(localized: "Next set: \(weight)?")
+    }
+
+    static func nextSetReason(_ next: GymCoach.NextSet, unit: TrainingWeightUnit) -> String {
+        if let hint = next.hint { return weightReason(hint, unit: unit) }
+        return next.move == .up ? String(localized: "The last set left more in the tank than planned.")
+                                : String(localized: "The last set was harder than planned.")
+    }
+
+    static func nextSetBasis(_ next: GymCoach.NextSet) -> String? { next.hint.map(weightBasis) }
 
     static var lighterTitle: String { String(localized: "A lighter day?") }
 

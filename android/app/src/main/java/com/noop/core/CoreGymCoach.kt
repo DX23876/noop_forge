@@ -11,9 +11,13 @@ import org.json.JSONObject
  * answer. Blocking; call off the main thread.
  */
 object CoreGymCoach {
-    /** The offer for the next set [set] of draft exercise [exercise], worded, with what it rests on. */
-    data class Hint(val exercise: String, val set: String, val weightKg: Double, val move: String,
-                    val title: String, val reason: String, val basis: String)
+    /**
+     * The one offer for the next set [set] of draft exercise [exercise] (`GymCoach.nextSet`), worded as on the iPhone.
+     * [source] is `reserve` (from the reserve logged for the set; no [basis]) or `history` (the gym coach's rule of
+     * thumb, with what it rests on).
+     */
+    data class Hint(val exercise: String, val set: String, val weightKg: Double, val move: String, val source: String,
+                    val title: String, val reason: String, val basis: String?)
 
     /** The lighter-day card: the question, the reason in one sentence, what taking it does, the rule-of-thumb line. */
     data class Lighter(val sessionStart: Long, val title: String, val reason: String, val proposal: String,
@@ -36,9 +40,13 @@ object CoreGymCoach {
         call("training.coach.afterSet", JSONObject().put("exercise", exercise).put("set", set).put("stepKg", stepKg)
             .put("unit", unit).put("dismissedWorkouts", JSONArray(dismissedWorkouts)))?.let(::parseHint)
 
-    /** Takes an offer; the open sets that rode along with that set follow. The saved draft, null when it did not save. */
-    fun acceptWeight(exercise: String, set: String, weightKg: Double): CoreTraining.Draft? =
-        call("training.coach.acceptWeight", JSONObject().put("exercise", exercise).put("set", set).put("weightKg", weightKg))
+    /**
+     * Takes an offer: the history's offer also moves the open sets that rode along with that set, the reserve's offer
+     * changes that set only. The saved draft, null when it did not save.
+     */
+    fun acceptWeight(hint: Hint): CoreTraining.Draft? =
+        call("training.coach.acceptWeight", JSONObject().put("exercise", hint.exercise).put("set", hint.set)
+            .put("weightKg", hint.weightKg).put("source", hint.source))
             ?.let(CoreTraining::parseDraft)
 
     fun lighterDay(chargeName: String, dismissedWorkouts: List<String>): Lighter? =
@@ -66,7 +74,8 @@ object CoreGymCoach {
         if (json == "null") return null
         val o = JSONObject(json)
         Hint(o.getString("exercise"), o.getString("set"), o.getDouble("weightKg"), o.getString("move"),
-             o.getString("title"), o.getString("reason"), o.getString("basis"))
+             o.optString("source", "history"), o.getString("title"), o.getString("reason"),
+             if (o.has("basis") && !o.isNull("basis")) o.getString("basis") else null)
     }.getOrNull()
 
     internal fun parseLighter(json: String): Lighter? = runCatching {

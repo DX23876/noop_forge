@@ -22,17 +22,14 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// Why the last strap double-tap or Watch "complete set" was not acted on, shown on the phone and the
     /// Lock Screen: the missing buzz alone does not say why. Cleared by the next completed set, or dismissed.
     @Published private(set) var strapNotice: String?
-    /// The load offered for the next set after a set with its reserve logged (`SessionRegulation.nextSetOffer`).
+    /// The one load offered for the next set (`GymCoach.nextSet`): from the reserve logged for the set, else the gym
+    /// coach's rule of thumb from this exercise's history. Android shows the same offer through the core.
     @Published private(set) var loadOffer: LoadOffer?
 
     struct LoadOffer: Equatable {
         let exerciseId: UUID
         let setId: UUID
-        let weightKg: Double
-        let heavier: Bool
-        /// Set for the gym coach's rule of thumb from this exercise's history (`GymCoach.nextWeight`); nil for the
-        /// offer read from the reserve the wearer logged.
-        var hint: GymCoach.WeightHint? = nil
+        let next: GymCoach.NextSet
     }
 
     /// The history the gym coach reads (`GymCoachReads`), handed over by the logger, which holds the session's
@@ -43,23 +40,16 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// The lighter day offered at the start (`GymCoach.lighterDay`), until it is answered or a set is logged.
     @Published private(set) var lighterDay: GymCoach.LighterDay?
 
-    /// Looks for an offer after set `setIndex` of exercise `exerciseIndex`; replaces any earlier one. The offer from a
-    /// logged reserve comes first; without one, the gym coach's rule of thumb from this exercise's history.
+    /// Looks for an offer after set `setIndex` of exercise `exerciseIndex`; replaces any earlier one. The core decides
+    /// (`GymCoach.nextSet`): the offer from a logged reserve comes first; without one, the gym coach's rule of thumb
+    /// from this exercise's history, only while the dial lets it speak.
     private func refreshLoadOffer(exerciseIndex: Int, setIndex: Int) {
         let exercise = draft.exercises[exerciseIndex]
         let step = TrainingPreferences.weightStep(for: exercise.equipmentSnapshot?.equipmentIds ?? [])
-        if let offer = SessionRegulation.nextSetOffer(sets: exercise.sets, completed: setIndex, weightStepKg: step) {
-            let current = exercise.sets[offer.setIndex].weightKg ?? exercise.sets[setIndex].weightKg ?? 0
-            loadOffer = LoadOffer(exerciseId: exercise.id, setId: exercise.sets[offer.setIndex].id,
-                                  weightKg: offer.weightKg, heavier: offer.weightKg > current)
-            return
-        }
-        if coachAllowed, let performance = coachPerformance,
-           let hint = GymCoachReads.afterSet(draft: draft, exerciseIndex: exerciseIndex, setIndex: setIndex,
-                                             performance: performance,
-                                             definition: definitions[exercise.exerciseId], stepKg: step) {
-            loadOffer = LoadOffer(exerciseId: exercise.id, setId: exercise.sets[hint.setIndex].id,
-                                  weightKg: hint.weightKg, heavier: hint.move == .up, hint: hint)
+        if let next = GymCoachReads.nextSet(draft: draft, exerciseIndex: exerciseIndex, setIndex: setIndex,
+                                            performance: coachAllowed ? coachPerformance : nil,
+                                            definition: definitions[exercise.exerciseId], stepKg: step) {
+            loadOffer = LoadOffer(exerciseId: exercise.id, setId: exercise.sets[next.setIndex].id, next: next)
             return
         }
         if loadOffer?.exerciseId == exercise.id { loadOffer = nil }
@@ -70,11 +60,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         guard let offer = loadOffer,
               let e = draft.exercises.firstIndex(where: { $0.id == offer.exerciseId }),
               let s = draft.exercises[e].sets.firstIndex(where: { $0.id == offer.setId }) else { loadOffer = nil; return }
-        if let hint = offer.hint, hint.setIndex == s {
-            GymCoach.accept(hint, exerciseIndex: e, in: &draft)
-        } else {
-            draft.exercises[e].sets[s].weightKg = offer.weightKg
-        }
+        GymCoach.accept(offer.next, exerciseIndex: e, setIndex: s, in: &draft)
         loadOffer = nil
         touchAndPersist()
     }
