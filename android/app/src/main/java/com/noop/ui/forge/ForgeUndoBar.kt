@@ -79,7 +79,10 @@ class ForgeUndoState internal constructor(private val context: Context) {
     var notice by mutableStateOf<Notice?>(null)
         private set
 
-    private class Pending(val id: Long, val undo: () -> Unit, val commit: suspend () -> Boolean, val failure: String)
+    private class Pending(val notice: Notice, val seconds: Double, val undo: () -> Unit,
+                          val commit: suspend () -> Boolean, val failure: String) {
+        val id: Long get() = notice.id
+    }
 
     private var pending: Pending? = null
     private var timer: Job? = null
@@ -91,12 +94,12 @@ class ForgeUndoState internal constructor(private val context: Context) {
      */
     fun offer(message: String, failure: String, undo: () -> Unit, commit: suspend () -> Boolean) {
         commitNow()
-        val id = ++counter
-        pending = Pending(id, undo, commit, failure)
         val screenReader = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)
             ?.isTouchExplorationEnabled == true
-        show(Notice(id, message, canUndo = true), CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY, 1, screenReader).seconds,
-             commitsOnExpiry = true)
+        val next = Pending(Notice(++counter, message, canUndo = true),
+                           CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY, 1, screenReader).seconds, undo, commit, failure)
+        pending = next
+        show(next.notice, next.seconds, commitsOnExpiry = true)
     }
 
     /** Takes the waiting delete back. */
@@ -118,6 +121,8 @@ class ForgeUndoState internal constructor(private val context: Context) {
             val written = runCatching { waiting.commit() }.getOrDefault(false)
             if (!written) {
                 waiting.undo()
+                // A later delete may be waiting on the bar by now: the failure takes the bar for its time, and that
+                // delete's bar and timer come back afterwards (`show`), so it still can be undone and still is written.
                 show(Notice(++counter, waiting.failure, canUndo = false),
                      CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY).failureSeconds, commitsOnExpiry = false)
             }
@@ -130,7 +135,8 @@ class ForgeUndoState internal constructor(private val context: Context) {
         timer = undoScope.launch {
             delay((seconds * 1000).toLong())
             if (notice?.id != next.id) return@launch
-            if (commitsOnExpiry) commitNow() else notice = null
+            if (commitsOnExpiry) commitNow()
+            else pending?.let { show(it.notice, it.seconds, commitsOnExpiry = true) } ?: run { notice = null }
         }
     }
 }
