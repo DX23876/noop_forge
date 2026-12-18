@@ -31,6 +31,19 @@ internal object ForgeTabCache {
     /** Marks [key] read. Called on the main thread by [produceCachedState] once its producer answered. */
     fun markRead(key: String) { if (read[key] != true) read[key] = true }
 
+    /** The strap the kept figures were read for; null until the shell names one. */
+    private var strap: String? = null
+
+    /**
+     * Ties what is kept to [id], the active strap: when it names another strap than the one the figures were read for,
+     * everything kept and every "read" mark is forgotten, so no tab opens on another strap's figures (W2-7).
+     */
+    fun belongTo(id: String?) {
+        if (id == strap) return
+        if (strap != null) { values.clear(); read.clear() }
+        strap = id
+    }
+
     @Suppress("UNCHECKED_CAST")
     fun <T : Any> get(key: String): T? = values[key] as T?
 

@@ -326,13 +326,20 @@ final class ForgeFoodModel {
     /// Bumped on every successful add, so the page can answer it with a tap of haptics.
     var savedRevision = 0
 
+    /// The Nutrition tab's model, kept for the app's life: the tab's page built again (the shell redrawn) starts from
+    /// the day it already read and reads again behind it. A Food page pushed from elsewhere has its own.
+    static let tabModel = ForgeFoodModel()
+
     func load(repo: Repository, profile: UserProfile) async {
         guard let store = await repo.storeHandle() else { return }
         // The day first, so the page fills before the catalogue and the energy plan have loaded.
         show(await FoodLog.day(store: store, day))
-        if !catalogReady {
-            do { try await FoodCatalog.shared.prepareBundled(); catalogReady = true } catch { catalogFailed = true }
-        }
+        // What needs no goal fills beside the energy plan: the meal pictures, the habit, the favourites, the week
+        // strip. The bundled catalogue and the fixed goal are read at the same time; none waits for another.
+        let adopting = UserDefaults.standard.double(forKey: FoodTargets.Keys.calories)
+        async let dayParts: Void = loadDayParts(store: store)
+        async let catalog: Void = prepareCatalog()
+        async let fixedRead = CalorieGoal.read(store: store, adopting: adopting)
         await energy.load(repo: repo, profile: profile)
         let planned = FoodTargets.calories(measuredMeanKcal: energy.burn.measuredMeanKcal,
                                            allDaysMeanKcal: energy.burn.allDaysMeanKcal,
@@ -340,7 +347,7 @@ final class ForgeFoodModel {
                                            dailyDeltaKcal: energy.targetDailyKcal)
         plannedCalories = planned
         // The fixed goal lives in the core; the value this phone kept before is handed over the first time (D2).
-        fixedKcal = await CalorieGoal.read(store: store, adopting: UserDefaults.standard.double(forKey: FoodTargets.Keys.calories))
+        fixedKcal = await fixedRead
         baseCalories = FoodTargets.calories(fixedKcal: fixedKcal, plan: planned)
         person = DietPerson(weightKg: profile.weightKg, heightCm: profile.heightCm > 0 ? profile.heightCm : nil,
                             age: profile.age > 0 ? Int(profile.age) : nil,
@@ -349,8 +356,11 @@ final class ForgeFoodModel {
         adoptBurnModel()
         kcalPerKg = energy.energyDensityKcalPerKg
         burnedByDay = energy.burnedByDay
-        await loadBody(repo: repo)
-        await loadTracker(repo: repo, store: store)
+        // Body and tracker write different parts of the model and read side by side.
+        async let body: Void = loadBody(repo: repo)
+        async let tracker: Void = loadTracker(repo: repo, store: store)
+        await body
+        await tracker
         #if DEBUG
         seedDemoPlanIfRequested()
         #endif
@@ -362,7 +372,9 @@ final class ForgeFoodModel {
         basalKcal = Calories.bmrKcalPerDay(profile: profile)
         references = FoodReference.values(profileSex: profile.sex, age: Int(profile.age), weightKg: profile.weightKg,
                                           heightCm: profile.heightCm, energyKcal: calories?.kcal)
-        await reload(store: store)
+        await dayParts
+        await catalog
+        await readGoalParts(store: store)
         loaded = true
         // Photos of carts that were never saved, once they are a day old.
         if let photos = FoodPhotoStore.appDefault, let kept = try? await store.allFoodPhotoIds() {
@@ -555,17 +567,41 @@ final class ForgeFoodModel {
 
     func reload(store: WhoopStore) async {
         show(await FoodLog.day(store: store, day))
+        await loadDayParts(store: store)
+        await readGoalParts(store: store)
+    }
+
+    /// Readings of the shown day that need no goal, side by side: the groups for the meal pictures, the habit, the
+    /// favourites, the week strip and an intake from elsewhere.
+    private func loadDayParts(store: WhoopStore) async {
+        let shown = day
+        async let groups: Void = resolveGroups(store: store)
+        async let habitRead: Void = findHabit(store: store)
+        async let favourites: Void = loadFavourites(store: store)
+        async let weekRead: Void = loadWeek(store: store)
+        async let other = FoodLog.otherIntake(store: store, shown)
+        await groups
+        await habitRead
+        await favourites
+        await weekRead
+        let intake = await other
+        if shown == day { otherIntake = intake }
+    }
+
+    /// Readings that stand on the goals: the widget, the notes and the nutrient report.
+    private func readGoalParts(store: WhoopStore) async {
         publishWidget()
-        await resolveGroups(store: store)
-        await findHabit(store: store)
-        await loadFavourites(store: store)
-        await loadWeek(store: store)
         await loadQuality(store: store)
-        otherIntake = await FoodLog.otherIntake(store: store, day)
         if !references.isEmpty {
             nutrients = await FoodNutrientReport.report(store: store, to: day, references: references)
             dayNutrients = FoodNutrientReport.report(entries: summary?.entries ?? [], from: day, to: day, references: references)
         }
+    }
+
+    /// The bundled catalogue, prepared once per model.
+    private func prepareCatalog() async {
+        guard !catalogReady else { return }
+        do { try await FoodCatalog.shared.prepareBundled(); catalogReady = true } catch { catalogFailed = true }
     }
 
     /// Today's eating for the Nutrition widget, written whenever today is read here, so a logged meal reaches the

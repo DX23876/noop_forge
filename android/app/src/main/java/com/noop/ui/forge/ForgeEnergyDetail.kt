@@ -88,20 +88,23 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
     val context = LocalContext.current
     var day by remember { mutableStateOf<String?>(null) }
     var comparison by remember { mutableStateOf("sevenDay") }
-    var detail by remember { mutableStateOf<CoreEnergyDetail.Detail?>(null) }
-    var loaded by remember { mutableStateOf(false) }
+    // The page opens on today as it last read it in this process (`ForgeTabCache`) and reads again behind it.
+    val openingKey = "energy.detail.${com.noop.ui.logicalDayNow()}"
+    var detail by remember { mutableStateOf(ForgeTabCache.get<CoreEnergyDetail.Detail>(openingKey)) }
+    var loaded by remember { mutableStateOf(detail != null) }
     var series by remember { mutableStateOf("burned") }
     var quality by remember { mutableStateOf(false) }
-    var scale by remember { mutableStateOf<CoreEnergyPlan.Scale?>(null) }
+    var scale by remember { mutableStateOf(ForgeTabCache.get<CoreEnergyPlan.Scale>("energy.scale")) }
     var scaleRevision by remember { mutableStateOf(0) }
     LaunchedEffect(day, comparison, scaleRevision) {
+        val opening = day == null && comparison == "sevenDay"
         detail = withContext(Dispatchers.IO) {
             CoreRead.open(context); CoreEnergyDetail.read(context, day, comparison, dismissedTrainingWorkouts(context))
-        }
+        }.also { if (opening) ForgeTabCache.put(openingKey, it) }
         loaded = true
     }
     LaunchedEffect(scaleRevision) {
-        scale = withContext(Dispatchers.IO) { CoreEnergyPlan.scale(context, dismissedTrainingWorkouts(context)) }
+        scale = ForgeTabCache.put("energy.scale", withContext(Dispatchers.IO) { CoreEnergyPlan.scale(context, dismissedTrainingWorkouts(context)) })
     }
     val scope = rememberCoroutineScope()
     fun scaleAction(action: String) {

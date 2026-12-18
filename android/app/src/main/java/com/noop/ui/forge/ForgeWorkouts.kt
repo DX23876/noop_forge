@@ -173,8 +173,9 @@ internal fun rememberSessionTitles(rows: List<WorkoutRow>): Map<String, String> 
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val from = rows.minOfOrNull { it.startTs } ?: 0L
     val to = rows.maxOfOrNull { it.startTs } ?: 0L
-    val titles by androidx.compose.runtime.produceState(emptyMap<String, String>(), from, to, rows.size, revision) {
-        value = if (rows.isEmpty()) emptyMap()
+    // Opens on the names it held for this span when the page was last shown, and reads again behind them.
+    val titles by produceCachedState("workouts.titles.$from.$to.${rows.size}", emptyMap<String, String>(), revision) {
+        if (rows.isEmpty()) emptyMap()
                 else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     com.noop.core.CoreWorkoutRows.sessionTitles(from, to + 1)
                 }

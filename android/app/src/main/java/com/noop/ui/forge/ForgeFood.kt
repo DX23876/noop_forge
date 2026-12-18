@@ -88,6 +88,7 @@ import com.noop.core.CoreFood
 import com.noop.core.CoreRead
 import com.noop.ingest.FoodHealthConnect
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -137,7 +138,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    var summary by remember { mutableStateOf<CoreFood.Day?>(null) }
+    // The day's figures open on what the page last read for it in this process (`ForgeTabCache`), so the Nutrition tab
+    // opened again draws its summary and goals at once and reads again behind them.
+    var summary by remember { mutableStateOf(ForgeTabCache.get<CoreFood.Day>("food.summary.$day")) }
     // Entries whose delete waits on the undo bar (decision 7, 2026-12-17): the core leaves them out of the day.
     var hiddenEntries by remember { mutableStateOf(emptySet<String>()) }
     val undo = rememberForgeUndoState()
@@ -166,11 +169,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // the plan's own day, then the plan without that day's context, then the fixed goal, then the energy
     // plan. The Today tile asks the same way, so the page and the tile cannot name different goals, and
     // this page no longer holds a second copy of that order (2026-11-19).
-    var goals by remember { mutableStateOf<CoreFood.Goals?>(null) }
+    var goals by remember { mutableStateOf(ForgeTabCache.get<CoreFood.Goals>("food.goals.$day")) }
     val goal = goals?.kcal
     var dayNutrients by remember { mutableStateOf<CoreFood.NutrientReport?>(null) }
     var pinned by remember { mutableStateOf(foodPinned(context)) }
-    var burnedByDay by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
+    var burnedByDay by remember { mutableStateOf(ForgeTabCache.get<Map<String, Double>>("food.burnedByDay") ?: emptyMap()) }
     var revision by remember { mutableIntStateOf(0) }
     // The first-visit setup (owner, 2026-11-09) comes first; a request to add (Today's Log sheet, the Health & body
     // card) is kept and opens the add page once the setup closes.
@@ -187,7 +190,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var editing by remember { mutableStateOf<CoreFood.Entry?>(null) }
     var nutrients by remember { mutableStateOf<CoreFood.NutrientReport?>(null) }
     var showNutrients by remember { mutableStateOf(false) }
-    var week by remember { mutableStateOf<CoreFood.Week?>(null) }
+    var week by remember { mutableStateOf(ForgeTabCache.get<CoreFood.Week>("food.week.$day")) }
     // Each day of the week strip measured against its own goal, from the same resolver as the shown day (iOS).
     var weekGoals by remember { mutableStateOf<Map<String, CoreFood.Goals>>(emptyMap()) }
     var habit by remember { mutableStateOf<CoreFood.Habit?>(null) }
@@ -223,7 +226,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             FoodHealthConnect.importDays(context)
             val plan = CoreEnergyPlan.plan(context, dismissedTrainingWorkouts(context))
             energyPlan = plan
-            burnedByDay = plan?.burnedByDay ?: emptyMap()
+            burnedByDay = ForgeTabCache.put("food.burnedByDay", plan?.burnedByDay) ?: emptyMap()
             planInputs = planInputs(plan)
             // The plan moves to the strap's current energy model once its history is recomputed (iOS
             // `adoptBurnModel`): Forge's old adjustments start from zero and the page says once what changed.
@@ -261,10 +264,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         }
     }
     LaunchedEffect(day, dietPlan, planInputs, burnedByDay, energyPlan, revision) {
-        goals = withContext(Dispatchers.IO) {
+        val shown = day
+        goals = ForgeTabCache.put("food.goals.$shown", withContext(Dispatchers.IO) {
             CoreDietPlan.dayGoal(context, dietPlan, dietPerson(context), planInputs.first, planInputs.second,
-                                 burnedByDay, day.toString(), dismissedTrainingWorkouts(context), energyPlan)
-        }
+                                 burnedByDay, shown.toString(), dismissedTrainingWorkouts(context), energyPlan)
+        })
     }
     // This week's suggestions (iOS `DietAdviceCard`), from the shared core over the same reads as the plan's day.
     LaunchedEffect(dietPlan, planInputs, burnedByDay, revision) {
@@ -293,9 +297,22 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         }
     }
     LaunchedEffect(day, revision, goal, hiddenEntries) {
+        // The figures first, kept for the next visit; the meal names, the hidden dishes and the nutrients after them,
+        // read side by side so none waits on another.
         summary = withContext(Dispatchers.IO) { CoreFood.day(day.toString(), hiddenEntries) }
-        potNames = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.dishNames() }
-        hiddenDishes = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.hiddenDishIds() }
+            .also { ForgeTabCache.put("food.summary.$day", it) }
+        val namesRead = async(Dispatchers.IO) { com.noop.core.CoreFoodBlock.dishNames() }
+        val dishesRead = async(Dispatchers.IO) { com.noop.core.CoreFoodBlock.hiddenDishIds() }
+        val nutrientsRead = async(Dispatchers.IO) {
+            val profile = com.noop.ui.ProfileStore.from(context)
+            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
+        }
+        val dayNutrientsRead = async(Dispatchers.IO) {
+            val profile = com.noop.ui.ProfileStore.from(context)
+            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal, span = "day")
+        }
+        potNames = namesRead.await()
+        hiddenDishes = dishesRead.await()
         // Today's eating for the Nutrition widget, as the iPhone's food model publishes it (2026-11-28).
         summary?.let { s ->
             withContext(Dispatchers.IO) {
@@ -303,18 +320,12 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                                       goals?.carbsG, goals?.fatG)
             }
         }
-        nutrients = withContext(Dispatchers.IO) {
-            val profile = com.noop.ui.ProfileStore.from(context)
-            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
-        }
-        dayNutrients = withContext(Dispatchers.IO) {
-            val profile = com.noop.ui.ProfileStore.from(context)
-            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal, span = "day")
-        }
+        nutrients = nutrientsRead.await()
+        dayNutrients = dayNutrientsRead.await()
         withContext(Dispatchers.IO) {
             val profile = com.noop.ui.ProfileStore.from(context)
             val today = logicalDayNow()
-            week = CoreFood.week(day.toString(), today.toString(), false, profile.sex)
+            week = ForgeTabCache.put("food.week.$day", CoreFood.week(day.toString(), today.toString(), false, profile.sex))
             quality = com.noop.core.CoreFoodNotes.quality(day.toString(), today.toString(), profile.sex, profile.age, profile.weightKg,
                                                           profile.heightCm, dietPlan?.form, goals?.kcal, goals?.proteinG,
                                                           CoreEnergyPlan.formulaLog(context), CoreEnergyPlan.measuredBasal(context))

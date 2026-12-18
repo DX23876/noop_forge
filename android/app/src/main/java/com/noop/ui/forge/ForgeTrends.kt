@@ -160,20 +160,24 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
     val summaryDays = (range.days ?: 365).coerceAtMost(365)
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    var summary by remember { mutableStateOf<CoreTrendsChange.Summary?>(null) }
-    LaunchedEffect(summaryDays, revision) {
+    // The summary and the series open on what the page last read in this process (`ForgeTabCache`), so Trends opened
+    // again draws its cards at once and reads again behind them; a figure is replaced only when the new read is in.
+    val summaryKey = "trends.summary.$summaryDays.${LocalDate.now()}"
+    var summary by remember(summaryKey) { mutableStateOf(ForgeTabCache.get<CoreTrendsChange.Summary>(summaryKey)) }
+    LaunchedEffect(summaryKey, revision) {
         // Opening waits for a session the screen may still be starting, so the first read is not refused.
-        summary = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(summaryDays) }
+        summary = ForgeTabCache.put(summaryKey, withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(summaryDays) })
     }
-    var series by remember { mutableStateOf<Map<CoreRead.Metric, List<CoreRead.Point>>?>(null) }
+    val seriesKey = "trends.series.${LocalDate.now()}"
+    var series by remember { mutableStateOf(ForgeTabCache.get<Map<CoreRead.Metric, List<CoreRead.Point>>>(seriesKey)) }
     LaunchedEffect(Unit) {
-        series = withContext(Dispatchers.IO) {
+        series = ForgeTabCache.put(seriesKey, withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val today = LocalDate.now()
             listOf(CoreRead.Metric.Charge, CoreRead.Metric.Effort, CoreRead.Metric.Rest, CoreRead.Metric.Hrv,
                    CoreRead.Metric.RestingHr, CoreRead.Metric.SleepMinutes)
                 .associateWith { CoreRead.series(it, "2000-01-01", today.toString()) }
-        }
+        })
     }
     val today = LocalDate.now()
     val colors = Forge.colors

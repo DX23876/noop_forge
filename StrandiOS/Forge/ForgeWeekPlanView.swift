@@ -18,10 +18,22 @@ struct ForgeWeekPlanView: View {
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
-    @State private var rows: [WorkoutRow] = []
+    /// The week's sessions, routines and conflicts as the last read of this run found them (`ForgeLastValues`), so
+    /// the page opened again draws the week at once while the plan library is read again behind it.
+    @State private var rows: [WorkoutRow] = ForgeWeekPlanView.kept?.rows ?? []
     @State private var scrolledPast = false
     /// Heavy leg days too close before a key run (Q73), each with the day that would suit better.
-    @State private var conflicts: [HybridWeek.Conflict] = []
+    @State private var conflicts: [HybridWeek.Conflict] = ForgeWeekPlanView.kept?.conflicts ?? []
+    /// The routines' titles by day from the last read, drawn until this visit's plan library is read.
+    @State private var routineTitles: [String: [String]] = ForgeWeekPlanView.kept?.routineTitles ?? [:]
+
+    private struct Kept {
+        let rows: [WorkoutRow]
+        let conflicts: [HybridWeek.Conflict]
+        let routineTitles: [String: [String]]
+    }
+
+    private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("weekPlan.page")) }
 
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
@@ -55,7 +67,7 @@ struct ForgeWeekPlanView: View {
                     : [WorkoutSource.localizedDisplaySport(p.sport), p.durationMin.map { String(localized: "\($0) min") }]
                         .compactMap { $0 }.joined(separator: " · ")
             }
-            if hub.loaded { planned += hub.routines(on: date).map(\.title) }
+            if hub.loaded { planned += hub.routines(on: date).map(\.title) } else { planned += routineTitles[key] ?? [] }
             return Day(date: date, done: done, planned: planned,
                        plannedEffort: proposals.compactMap(\.targetEffort).max(),
                        effort: effortByDay[key] ?? nil)
@@ -106,9 +118,18 @@ struct ForgeWeekPlanView: View {
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "This week's plan"), showsTitle: scrolledPast)
         .task(id: repo.refreshSeq) {
-            await hub.load(repo: repo, session: session, weekStartsOn: weekStart)
-            rows = await repo.workoutRows(days: 8, reconcileHrCap: 0)
+            // The plan library and the sessions read side by side; the conflicts need the library.
+            let repo = repo, hub = hub, session = session, weekStart = weekStart
+            async let hubRead: Void = hub.load(repo: repo, session: session, weekStartsOn: weekStart)
+            let read = await repo.workoutRows(days: 8, reconcileHrCap: 0)
+            if !Task.isCancelled { rows = read }
+            await hubRead
             await loadConflicts()
+            guard !Task.isCancelled, hub.loaded else { return }
+            routineTitles = Dictionary(days.map { (Repository.localDayKey($0), hub.routines(on: $0).map(\.title)) },
+                                       uniquingKeysWith: { first, _ in first })
+            ForgeLastValues.keep(Kept(rows: rows, conflicts: conflicts, routineTitles: routineTitles),
+                                 ForgeLastValues.dayKey("weekPlan.page"))
         }
     }
 

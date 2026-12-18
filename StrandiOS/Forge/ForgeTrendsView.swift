@@ -20,23 +20,53 @@ struct ForgeTrendsView: View {
 
     @State private var range: TrendsView.Range = .quarter
     @State private var score: Score = .charge
-    @State private var metrics: [String: TrendsView.ResolvedMetric] = [:]
+    /// The last prepared measures of this run when they were for the range the page opens on (`Kept`), so the page
+    /// opened again draws its charts at once; prepared again behind them only when their inputs moved.
+    @State private var metrics: [String: TrendsView.ResolvedMetric] = ForgeTrendsView.keptOpening?.metrics ?? [:]
     /// How much stored data stands behind each prepared measure, counted once with the metrics and the same
     /// clock (`DataBasis.count`), so the line under a chart and the chart cannot disagree.
-    @State private var basis: [String: DataBasis] = [:]
+    @State private var basis: [String: DataBasis] = ForgeTrendsView.keptOpening?.basis ?? [:]
     @State private var calendarMode: CalendarMode = .charge
     /// The wear calendar's days, classified by the core from stored tables once the view is chosen.
     @State private var wearDays: [WearCalendar.Day] = []
-    @State private var metricsKey: String?
-    @State private var restByDay: [String: Double] = [:]
-    @State private var rows: [TrendsChangeSummary.Row] = []
-    @State private var rowsLoaded = false
+    @State private var metricsKey: String? = ForgeTrendsView.keptOpening?.metricsKey
+    @State private var restByDay: [String: Double] = ForgeTrendsView.kept?.restByDay ?? [:]
+    @State private var rows: [TrendsChangeSummary.Row] = ForgeTrendsView.keptOpening?.rows ?? []
+    @State private var rowsLoaded = ForgeTrendsView.keptOpening?.rows != nil
     @State private var weekOffset = 0
     @State private var showingReport = false
     @State private var scrolledPast = false
     /// The stored days before the app's live window (`repo.days`, the last 120 days), read once per refresh
     /// (`TrendHistoryRead`, the same merge Android's series read), so a year, two years and all history reach back.
-    @State private var olderDays: [DailyMetric] = []
+    @State private var olderDays: [DailyMetric] = ForgeTrendsView.kept?.olderDays ?? []
+
+    /// What the page last read and prepared in this run, kept in memory (`ForgeLastValues`).
+    private struct Kept {
+        var restByDay: [String: Double] = [:]
+        var olderDays: [DailyMetric] = []
+        var range: TrendsView.Range?
+        var metrics: [String: TrendsView.ResolvedMetric] = [:]
+        var basis: [String: DataBasis] = [:]
+        var metricsKey: String?
+        var span: Int?
+        var rows: [TrendsChangeSummary.Row]?
+    }
+
+    private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("trends")) }
+
+    /// The kept preparation when it was for the range the page opens on, else only the read inputs.
+    private static var keptOpening: Kept? {
+        guard var k = kept else { return nil }
+        if k.range != .quarter { k.metrics = [:]; k.basis = [:]; k.metricsKey = nil }
+        if k.span != min(TrendsView.Range.quarter.days ?? 365, 365) { k.rows = nil }
+        return k
+    }
+
+    private static func keep(_ change: (inout Kept) -> Void) {
+        var k = kept ?? Kept()
+        change(&k)
+        ForgeLastValues.keep(k, ForgeLastValues.dayKey("trends"))
+    }
     /// All stored days, oldest first: the older history, then the live window, which wins its own days.
     private var history: [DailyMetric] { olderDays.isEmpty ? repo.days : olderDays + repo.days }
     /// The day picked with "Jump to date" (a day key), shown as its own card in "Week by week"; nil for none.
@@ -100,12 +130,16 @@ struct ForgeTrendsView: View {
             Text("A letter about your year needs at least \(YearReview.soFarMinimumDays) days with data in this year.")
         }
         .task(id: "\(repo.refreshSeq)") {
-            if let first = repo.days.first?.day, let store = await repo.storeHandle() {
-                olderDays = await TrendHistoryRead.days(reader: repo.storeReader(store), before: first)
-            }
-            let series = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource)
+            // The older history and the Rest series side by side. The charts keep what they show until the new
+            // preparation is ready: its key moves with the refresh, so nothing is cleared first.
+            let repo = repo
+            async let olderRead = Self.readOlderDays(repo: repo)
+            async let restRead = repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource)
+            let (older, series) = await (olderRead, restRead)
+            guard !Task.isCancelled else { return }
+            if let older { olderDays = older }
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            metricsKey = nil
+            Self.keep { $0.olderDays = olderDays; $0.restByDay = restByDay }
             await prepareMetrics()
         }
         .task(id: "\(range.rawValue)") { await prepareMetrics() }
@@ -118,7 +152,15 @@ struct ForgeTrendsView: View {
             guard !Task.isCancelled else { return }
             rows = loaded
             rowsLoaded = true
+            let shownSpan = self.span
+            Self.keep { $0.rows = loaded; $0.span = shownSpan }
         }
+    }
+
+    /// The stored days before the live window, nil when there is no live window or no store yet.
+    private static func readOlderDays(repo: Repository) async -> [DailyMetric]? {
+        guard let first = repo.days.first?.day, let store = await repo.storeHandle() else { return nil }
+        return await TrendHistoryRead.days(reader: repo.storeReader(store), before: first)
     }
 
     private func prepareMetrics() async {
@@ -134,6 +176,7 @@ struct ForgeTrendsView: View {
         metrics = prepared
         basis = counted
         metricsKey = key
+        Self.keep { $0.metrics = prepared; $0.basis = counted; $0.metricsKey = key; $0.range = range }
     }
 
     /// Each prepared measure's data basis over the window it actually shows (the widened one when the chosen

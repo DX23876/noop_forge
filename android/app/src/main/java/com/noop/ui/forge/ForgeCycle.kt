@@ -51,7 +51,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -143,9 +142,11 @@ internal fun rememberCycle(viewModel: AppViewModel, reload: Int, learning: Boole
     val enabled by viewModel.cycleTrackingEnabled.collectAsState()
     val starts by viewModel.periodStarts.collectAsState()
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val loaded by produceState<CycleLoaded?>(null, enabled, starts, coreRevision, reload, learning, showFertile) {
-        if (!enabled) { value = null; return@produceState }
-        value = withContext(Dispatchers.IO) {
+    // Opens on what it held when the cycle was last shown in this process (`produceCachedState`) and reads again
+    // behind it; switched off, it holds nothing.
+    val loaded by produceCachedState<CycleLoaded?>("cycle.loaded.$enabled.$learning.$showFertile.${com.noop.ui.logicalDayNow()}", null,
+                                                   starts, coreRevision, reload) {
+        if (!enabled) null else withContext(Dispatchers.IO) {
             val out = runCatching { CoreCycle.read(context, showFertile, learning, dismissedTrainingWorkouts(context)) }.getOrNull()
                 ?: return@withContext null
             val snap = CycleSnapshot.from(out.snapshot)

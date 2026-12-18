@@ -79,7 +79,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -127,28 +126,32 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reload by remember { mutableIntStateOf(0) }
-    val texts by produceState<CoreTrainingFlagship.Texts?>(null) {
-        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
+    // Each read below opens on what it held when the tab was last shown (`produceCachedState`) and reads again behind
+    // it, so a return to Training draws the plans, the Studio and the cards at once.
+    val texts by produceCachedState<CoreTrainingFlagship.Texts?>("training.flagship.texts", null) {
+        withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
     }
     val hold = guidance?.safety?.noProgression ?: false
     // The guidance read writes the plan days, so a new or changed plan shows them once that read is through.
     val synced by com.noop.core.TrainingGuidanceHolder.loads.collectAsState()
-    val plans by produceState(emptyList<CoreTrainingFlagship.Plan>(), reload, guidance?.today, hold, synced) {
-        value = withContext(Dispatchers.IO) {
+    val plans by produceCachedState("training.flagship.plans.$hold", emptyList<CoreTrainingFlagship.Plan>(),
+                                    reload, guidance?.today, synced) {
+        withContext(Dispatchers.IO) {
             listOfNotNull(CoreTrainingFlagship.plan(context, "walk", hold), CoreTrainingFlagship.plan(context, "run", hold))
         }
     }
     // The followed strength plan, the strength side of iOS's "Your plans" (design round 2026-12-02).
-    val strength by produceState<com.noop.core.CorePlans.Plan?>(null, reload, guidance?.today) {
+    val strength by produceCachedState<com.noop.core.CorePlans.Plan?>("training.flagship.strength.${onNewStrength != null}", null,
+                                                                      reload, guidance?.today) {
         // Unless it holds a Studio plan's routines: the Studio card shows those (iOS `strengthProgram`).
-        value = if (onNewStrength == null) null
+        if (onNewStrength == null) null
                 else withContext(Dispatchers.IO) {
                     com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier }
                 }
     }
     // The Training Studio: the followed plan first, then its drafts (iOS `studio.load` and `studio.loadAgeLess`).
-    val studio by produceState<JSONObject?>(null, reload, guidance?.today, hold) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreStudio.load(context) }
+    val studio by produceCachedState<JSONObject?>("training.flagship.studio", null, reload, guidance?.today, hold) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreStudio.load(context) }
     }
     val studioActive = studio?.has("active") == true
     val studioDrafts = studio?.optJSONArray("drafts")?.length() ?: 0
@@ -749,8 +752,8 @@ internal fun ForgeSafetySettings(onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var revision by remember { mutableIntStateOf(0) }
-    val t by produceState<CoreTrainingFlagship.Texts?>(null) {
-        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
+    val t by produceCachedState<CoreTrainingFlagship.Texts?>("training.flagship.texts", null) {
+        withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
     }
     val answers = remember(revision) { CoreTrainingFlagship.safetyAnswers(context) }
     val texts = t ?: return
@@ -794,8 +797,8 @@ private fun Answer(title: String, caption: String, value: Boolean?, t: CoreTrain
 @Composable
 internal fun ForgeModeSettings(current: String, onChanged: () -> Unit) {
     val context = LocalContext.current
-    val t by produceState<CoreTrainingFlagship.Texts?>(null) {
-        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
+    val t by produceCachedState<CoreTrainingFlagship.Texts?>("training.flagship.texts", null) {
+        withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
     }
     val texts = t ?: return
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
@@ -954,8 +957,9 @@ private fun PlanChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 @Composable
 internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onStartWalk: () -> Unit) {
     val context = LocalContext.current
-    val profile by produceState<com.noop.core.CoreFitness.Profile?>(null, revision) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.profile(context) }
+    // Opens on the profile it held when the tab was last shown, and reads again behind it.
+    val profile by produceCachedState<com.noop.core.CoreFitness.Profile?>("training.fitnessProfile", null, revision) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreFitness.profile(context) }
     }
     val p = profile ?: return
     val colors = Forge.colors
@@ -1016,8 +1020,9 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
  *  capsule and either a scale from worse to better or a count towards the first impression. */
 @Composable
 internal fun ForgeWhatWorksCard(revision: Int) {
-    val data by produceState<com.noop.core.CoreFitness.WhatWorks?>(null, revision) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.whatWorks() }
+    // Opens on what it held when the tab was last shown, and reads again behind it.
+    val data by produceCachedState<com.noop.core.CoreFitness.WhatWorks?>("training.whatWorks", null, revision) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreFitness.whatWorks() }
     }
     val w = data ?: return
     if (w.rows.isEmpty()) return
@@ -1134,8 +1139,8 @@ private fun EffectScale(difference: Double, low: Double, high: Double, tint: and
 private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStartWalk: () -> Unit) {
     val context = LocalContext.current
     var bump by remember { mutableStateOf(0) }
-    val data by produceState<com.noop.core.CoreFitness.SelfTestsView?>(null, revision, bump) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.selfTests(context) }
+    val data by produceCachedState<com.noop.core.CoreFitness.SelfTestsView?>("training.selfTests", null, revision, bump) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreFitness.selfTests(context) }
     }
     val v = data ?: return
     val colors = Forge.colors

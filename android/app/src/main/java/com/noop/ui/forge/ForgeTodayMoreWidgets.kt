@@ -36,7 +36,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -165,8 +164,9 @@ internal fun TodayWeekPlanForge(viewModel: AppViewModel, onOpen: () -> Unit) {
             .filter { it >= start && it <= start.plusDays(6) }.toSet()
     }
     val scale = remember { com.noop.ui.UnitPrefs.effortScale(context).raw }
-    val planned by produceState(emptySet<LocalDate>(), coreRevision, start) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the planned days it held when Today was last shown, and reads again behind them.
+    val planned by produceCachedState("today.w.weekPlanned.$start", emptySet<LocalDate>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             runCatching {
                 CoreRead.open(context)
                 val agreed = CoreCoach.plan(scale)?.agreed.orEmpty()
@@ -255,8 +255,9 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val today = com.noop.ui.logicalDayNow()
-    val loaded by produceState<Pair<List<NextDay>, Map<String, String>>?>(null, coreRevision, today) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the week it held when Today was last shown, and reads again behind it.
+    val loaded by produceCachedState<Pair<List<NextDay>, Map<String, String>>?>("today.w.nextSession.$today", null, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val s = com.noop.core.CoreTraining.snapshot(days = 14) ?: return@withContext emptyList<NextDay>() to emptyMap()
             val byId = s.routines.associateBy { it.id }
@@ -322,7 +323,12 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                     }
                 }
             }
-        } else if (loaded != null) {
+        } else if (loaded == null) {
+            // Before the first read: quiet bars where the routine will be, never "nothing planned" (W2-7).
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ForgeLoadingBar(160.dp, 16.dp); ForgeLoadingBar(90.dp, 10.dp)
+            }
+        } else {
             ForgeTileEmpty(Icons.Rounded.CalendarMonth, stringResource(R.string.forge_nx_none), trainingAccent)
             Spacer(Modifier.height(ForgeMetrics.space3))
             Row(Modifier.heightIn(min = 40.dp).background(trainingAccent, CircleShape).clickable(onClick = onOpenTraining)
