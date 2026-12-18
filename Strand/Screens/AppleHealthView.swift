@@ -71,7 +71,7 @@ struct AppleHealthView: View {
         let to = Repository.localDayKey(now)
         var count: Int?
         if let store = await repo.storeHandle(),
-           let rows = try? await store.appleDaily(deviceId: model.appleDeviceId, from: from, to: to) {
+           let rows = try? await store.appleDaily(deviceId: Repository.appleHealthSource, from: from, to: to) {
             count = Set(rows.map(\.day)).count
         }
         switch (stopped, count) {
