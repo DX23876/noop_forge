@@ -283,7 +283,8 @@ struct WorkoutsView: View {
                 sessionsSection(rows: windowRows)
             }
         }
-        .pagePicture("figure.run", accent: "flame.fill", tint: StrandPalette.effortColor)
+        // No page picture: the orange disc with its runner and badge beside the title was decoration only, and
+        // the calm-chrome direction keeps coloured discs out of page heads (unslop round 2026-12-18).
         .forgeUndoBar(undo)
         // The new design's Training area: its controls in the one Training green.
         .environment(\.appleInspiredControlColor,

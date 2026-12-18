@@ -336,7 +336,9 @@ struct ForgeTodayView: View {
                     .padding(.bottom, 16)
                     dayList
                     // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
-                    ForgeTodayAllIn().padding(.horizontal, NoopMetrics.todayMargin).padding(.bottom, 24)
+                    // The room for the tab bar's fade (`ForgeTodayEdges`) ends the page here, under the list, not
+                    // between the day and the list, where an empty day left a third of a screen blank.
+                    ForgeTodayAllIn().padding(.horizontal, NoopMetrics.todayMargin).padding(.bottom, 130)
                 }
                 .padding(.top, 6)
                 .environment(\.forgeSurfaceOpacity, surfaceOpacity)
@@ -648,7 +650,7 @@ struct ForgeTodayView: View {
             }
         }
         .padding(.horizontal, NoopMetrics.todayMargin)
-        .padding(.bottom, 130)
+        .padding(.bottom, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -2747,30 +2749,42 @@ enum ForgeRecentSleep {
 /// they show fully. The top edge joins in once the rings have scrolled away.
 private struct ForgeTodayEdges: View {
     let heroHidden: Bool
+    /// The pinned score bar's foot under the safe area: its 4 pt gap and 44 pt height (`pinnedBar`), and 4 pt of air.
+    static let pinnedBarFoot: CGFloat = 52
+    /// How far under the bar the cards fade back in.
+    static let topFade: CGFloat = 44
 
     var body: some View {
-        Color.clear
-            .overlay { ForgeBackground(tab: .today, showsMotif: true) }
-            .mask {
-                VStack(spacing: 0) {
-                    LinearGradient(stops: heroHidden
-                                   ? [.init(color: .black, location: 0.6), .init(color: .clear, location: 1)]
-                                   : [.init(color: .clear, location: 0), .init(color: .clear, location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                        // Deep enough that the pinned score bar sits on the page's own background, not over a
-                        // card's title (design review 2026-11-28: it covered "…Einheit sein").
-                        .frame(height: 150)
-                    Color.clear
-                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.6)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .frame(height: 120)
+        GeometryReader { proxy in
+            // Opaque down to the bar's foot, measured from the top of the screen, so the bar sits on the page's own
+            // picture and never over the top edge of a tile row (unslop round 2026-12-18). A fixed 90 pt stopped
+            // above the bar's foot on a phone with a Dynamic Island.
+            let solid = proxy.safeAreaInsets.top + Self.pinnedBarFoot
+            let depth = solid + Self.topFade
+            Color.clear
+                .overlay { ForgeBackground(tab: .today, showsMotif: true) }
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(stops: heroHidden
+                                       ? [.init(color: .black, location: 0), .init(color: .black, location: solid / depth),
+                                          .init(color: .clear, location: 1)]
+                                       : [.init(color: .clear, location: 0), .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: depth)
+                        Color.clear
+                        LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.6)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 120)
+                    }
                 }
-            }
-            // One flat image, so scrolling under it only blends it instead of masking it again on each frame.
-            .drawingGroup()
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+                // One flat image, so scrolling under it only blends it instead of masking it again on each frame.
+                .drawingGroup()
+                .ignoresSafeArea()
+        }
+        // The reader spans the whole screen and still reports the insets it ignores, so `solid` knows the clock's height.
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

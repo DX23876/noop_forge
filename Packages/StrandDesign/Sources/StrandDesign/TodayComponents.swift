@@ -179,7 +179,9 @@ public struct TodayMetricTile<Accessory: View>: View {
         Text(caption)
             .font(StrandFont.footnote)
             .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.textSecondary : StrandPalette.textTertiary)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+            // Two lines in the new design, so a German line such as "Aus deiner Herzfrequenz" wraps in a small
+            // tile instead of ending in "Aus deiner Herzf…" (unslop round 2026-12-18).
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : (NoopVisualStyle.skin == .forge ? 2 : 1))
             .minimumScaleFactor(0.7)
     }
 

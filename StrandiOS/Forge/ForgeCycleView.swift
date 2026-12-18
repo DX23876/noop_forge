@@ -30,7 +30,8 @@ struct ForgeCycleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Cycle"), scrolledPast: $scrolledPast, picture: PagePicture(symbol: "drop.fill", accent: "moon.fill", tint: .pink))
+                // No page picture: the red disc with its drop was decoration only (unslop round 2026-12-18).
+                ForgeDetailHeader(overline: nil, title: String(localized: "Cycle"), scrolledPast: $scrolledPast)
                 if !cycleEnabled {
                     optIn
                 } else if let snap {
@@ -98,10 +99,11 @@ struct ForgeCycleView: View {
                 appModel.cycleAwarenessEnabled = true
                 Task { await appModel.refreshV5Signals(); await load() }
             } label: {
+                // In the page's own accent, the period red the dial and the log use, not the app's blue.
                 Text("Turn on cycle tracking")
-                    .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
+                    .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.onCyclePeriod)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(ForgeColor.accent))
+                    .background(Capsule().fill(ForgeColor.cyclePeriod))
             }
             .buttonStyle(.plain)
             footer

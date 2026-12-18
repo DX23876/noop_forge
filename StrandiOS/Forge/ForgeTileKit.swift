@@ -173,18 +173,21 @@ struct ForgeWeekStrip: View {
 /// What an empty tile says: its symbol on a soft disc of its colour and one line, so an empty tile reads as waiting
 /// rather than as broken.
 struct ForgeTileEmpty: View {
-    let symbol: String
+    /// nil where the tile's header already shows the same symbol right above the line (unslop round 2026-12-18).
+    let symbol: String?
     let text: String
     let tint: Color
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(.subheadline, weight: .semibold))
-                // In the measure's colour without a disc (calm-chrome round, 2026-12-14).
-                .foregroundStyle(tint)
-                .frame(width: 24, height: 36)
-                .accessibilityHidden(true)
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(.subheadline, weight: .semibold))
+                    // In the measure's colour without a disc (calm-chrome round, 2026-12-14).
+                    .foregroundStyle(tint)
+                    .frame(width: 24, height: 36)
+                    .accessibilityHidden(true)
+            }
             Text(verbatim: text)
                 .font(ForgeFont.caption)
                 .foregroundStyle(ForgeColor.secondary)

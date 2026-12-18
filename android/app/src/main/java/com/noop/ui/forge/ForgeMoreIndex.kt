@@ -660,7 +660,7 @@ private fun MoreDest.picture(): PagePicture? {
         MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air, ForgeTokens.StrandPalette.metricCyan.resolve())
         MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart, ForgeTokens.StrandPalette.metricRose.resolve())
         MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
-        MoreDest.Workouts -> PagePicture(Icons.Rounded.DirectionsRun, Icons.Rounded.LocalFireDepartment, c.effort)
+        // Workouts has none: its orange disc with a runner and a badge was decoration only (unslop round 2026-12-18, as iOS).
         MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())
         else -> null
     }

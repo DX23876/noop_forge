@@ -684,8 +684,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(onOpen = openDest) else null,
                             AllInEntry(stringResource(R.string.food_data_title), Icons.Rounded.Settings) { settings = true }))))
                 }
-                // Room under the last row for the fixed button.
-                Spacer(Modifier.height(64.dp))
+                // Room under the last row for the fixed button: its height, the gap under it and one above it, so
+                // the favourites on a short day scroll clear of it (unslop round 2026-12-18, as iOS's inset).
+                Spacer(Modifier.height(FOOD_ADD_BUTTON_HEIGHT + ForgeMetrics.space2 + ForgeMetrics.space3))
             }
         }
         if (!history) FoodAddButton(Modifier.align(Alignment.BottomCenter)) { addTo(null) }
@@ -1850,6 +1851,9 @@ private fun GoalStepper(title: String, value: String, minus: () -> Unit, plus: (
     }
 }
 
+/** The fixed add button's height; the page keeps this much room, and its gaps, under its last row. */
+private val FOOD_ADD_BUTTON_HEIGHT = 48.dp
+
 /** Adding, right under the plate it fills, as iOS's `addButton`: in reach without scrolling to the meals. */
 @Composable
 private fun FoodAddButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -1857,7 +1861,7 @@ private fun FoodAddButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val fill = Forge.colors.nutritionAccent
     val ink = Forge.colors.onNutritionAccent
     Box(modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = ForgeMetrics.space2), contentAlignment = Alignment.Center) {
-        Row(Modifier.shadow(12.dp, CircleShape).heightIn(min = 48.dp).clip(CircleShape).background(fill)
+        Row(Modifier.shadow(12.dp, CircleShape).heightIn(min = FOOD_ADD_BUTTON_HEIGHT).clip(CircleShape).background(fill)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
                 .padding(horizontal = 24.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

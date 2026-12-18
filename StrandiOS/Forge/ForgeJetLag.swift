@@ -354,6 +354,11 @@ struct ForgeJetLagView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The page's picture, as Forge pages head themselves with a photograph: a window at dusk, the evening a
+            // new time zone asks the body to sleep in (the sleep goals' photo). Decorative only.
+            GoalHeroImage(name: "goalPhoto_sleep")
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
             VStack(alignment: .leading, spacing: 6) {
                 Text("No trip planned").font(ForgeFont.rounded(30, .semibold)).foregroundStyle(ForgeColor.text)
                 Text("Crossing time zones? Enter where you are going and when, and Forge plans light and sleep day by day from your usual nights. When your phone changes time zone by two hours or more, Forge offers this by itself.")

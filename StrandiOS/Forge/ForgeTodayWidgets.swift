@@ -2040,7 +2040,8 @@ struct ForgeEnergyWidget: View {
                                 })
                 if let summary, summary.totalBurnedSoFar == nil, eaten == nil {
                     // Nothing measured yet: one quiet line, not a large empty ring taking the tile's height.
-                    ForgeTileEmpty(symbol: "flame.fill", text: String(localized: "Nothing recorded today yet."),
+                    // The flame stands in the header right above; a second one here said it twice.
+                    ForgeTileEmpty(symbol: nil, text: String(localized: "Nothing recorded today yet."),
                                    tint: StrandPalette.forgeEnergyActive)
                 } else if let summary {
                     HStack(spacing: 16) {
