@@ -19,7 +19,26 @@ object CoreLearned {
 
     /** The page's sections, marked lines left out; null when the core could not answer. */
     fun lines(context: Context): List<Section>? =
-        parse(SwiftCore.call("learned.lines", JSONObject().put("lang", CoreShadow.languageTag(context)).toString()))
+        parse(SwiftCore.call("learned.lines", JSONObject().put("lang", CoreShadow.languageTag(context))
+            // The owner's patterns switch lives in Kotlin's preferences, as for the Momentum feed.
+            .put("patternsShown", context.getSharedPreferences(CorePatternSuggestions.PREFS, Context.MODE_PRIVATE)
+                .getBoolean(CorePatternSuggestions.SHOW_KEY, false))
+            .toString()))
+
+    /** One behaviour's "What works" line (`JournalWhatWorksText.Line`): [verdict] is `clear`, `tendency`,
+     *  `noDifference`, `unchanged` or `tooFew`. */
+    data class WhatWorksLine(val id: String, val name: String, val verdict: String, val text: String, val note: String?)
+
+    /** What works per behaviour the wearer logs, worded by the core as on the iPhone's journal; empty without it. */
+    fun whatWorks(context: Context): List<WhatWorksLine> {
+        val raw = SwiftCore.call("learned.whatWorks", JSONObject().put("lang", CoreShadow.languageTag(context)).toString())
+        val rows = runCatching { JSONObject(raw ?: return emptyList()).optJSONArray("lines") }.getOrNull() ?: return emptyList()
+        return (0 until rows.length()).mapNotNull { i ->
+            val o = rows.optJSONObject(i) ?: return@mapNotNull null
+            WhatWorksLine(o.optString("id"), o.optString("name"), o.optString("verdict"), o.optString("text"),
+                          if (o.isNull("note") || !o.has("note")) null else o.optString("note"))
+        }
+    }
 
     /** Marks a line at once ([NOT_TRUE] or [FORGOTTEN]); null takes the mark back, the undo. */
     fun mark(id: String, mark: String?): Boolean {

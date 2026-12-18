@@ -38,9 +38,12 @@ enum LearnedAboutYouText {
     }
 
     /// The page's sections, the marked lines left out. `name` names a journal factor in the wearer's language.
+    /// `patternsShown` is the owner's patterns switch where the host keeps it itself (Android), else read from the
+    /// defaults; `languageTag` words the steps of an amount ("per drink").
     @MainActor
     static func words(reader: StoreReader, name: (String) -> String, now: Date = Date(),
-                      dismissedDetectedSpans: [String] = []) async -> Words {
+                      dismissedDetectedSpans: [String] = [], patternsShown: Bool? = nil,
+                      languageTag: String = JournalLanguage.tag) async -> Words {
         let store = reader.store
         await commit(store: store)
         let marks = await LearnedAboutYou.marks(store: store)
@@ -52,8 +55,16 @@ enum LearnedAboutYouText {
         // filtered by the mark: new feedback after "Not true" shows the rule again, as the coach then follows it again.
         lines[.plan] = await planLines(store: store, now: now)
         lines[.memory] = memoryLines(now: now).filter { marks[$0.id] == nil }
-        let order: [LearnedAboutYou.Source] = [.effects, .plan, .feedback, .activity, .sleep, .workouts, .patterns,
-                                               .suggestions, .memory]
+        // What Forge newly knows, what works per behaviour and what is still missing (Forge rounds wave 2).
+        let learned = await ForgeUnlocksText.learnedLines(
+            reader: reader, now: now,
+            patternsShown: patternsShown ?? UserDefaults.standard.bool(forKey: PatternSuggestionsText.showKey),
+            languageTag: languageTag, name: name)
+        lines[.unlocks] = learned.unlocks
+        lines[.whatWorks] = learned.whatWorks
+        lines[.notYet] = learned.notYet
+        let order: [LearnedAboutYou.Source] = [.unlocks, .effects, .whatWorks, .plan, .feedback, .activity, .sleep,
+                                               .workouts, .patterns, .suggestions, .memory, .notYet]
         return Words(sections: order.compactMap { source in
             guard let rows = lines[source], !rows.isEmpty else { return nil }
             return Section(source: source.rawValue, title: title(source), lines: rows)
@@ -91,6 +102,9 @@ enum LearnedAboutYouText {
         case .memory: return String(localized: "What you told the coach")
         case .feedback: return String(localized: "What you said about the coach")
         case .effects: return String(localized: "What your answers changed")
+        case .unlocks: return String(localized: "What Forge knows now")
+        case .whatWorks: return String(localized: "What works")
+        case .notYet: return String(localized: "Not yet")
         }
     }
 

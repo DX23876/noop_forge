@@ -10,6 +10,10 @@ import WhoopStore
 /// - `learned.mark` `{id, mark}`: `mark` is `notTrue` or `forgotten`, null or empty takes the mark back (the undo).
 /// - `learned.commit` `{id?}`: after the undo window, what a mark asks of a source with no lossless undo (a coach
 ///   memory fact leaves the memory).
+/// - `learned.whatWorks` `{lang}`: `{"lines":[{"id","name","verdict","text","note"}]}`, what works per behaviour for the
+///   Forge journal's card (`JournalWhatWorksText`, Forge rounds wave 2).
+///
+/// `learned.lines` takes `patternsShown`, the owner's patterns switch, which lives in Kotlin's preferences.
 enum CoreLearned {
     static func run(_ op: String, args: [String: Any], reader: StoreReader) async -> String? {
         let store = reader.store
@@ -21,8 +25,12 @@ enum CoreLearned {
             let dismissed = args["dismissedWorkouts"] as? [String] ?? []
             let words = await LearnedAboutYouText.words(reader: reader, name: {
                 JournalAnswers.displayName($0, languageTag: lang, settings: settings)
-            }, dismissedDetectedSpans: dismissed)
+            }, dismissedDetectedSpans: dismissed, patternsShown: args["patternsShown"] as? Bool ?? false,
+               languageTag: lang)
             return CoreRead.json(words)
+        case "learned.whatWorks":
+            let lang = (args["lang"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? JournalLanguage.tag
+            return CoreRead.json(["lines": await JournalWhatWorksText.lines(store: store, languageTag: lang)])
         case "learned.mark":
             guard let id = args["id"] as? String, !id.isEmpty else { return #"{"ok":false}"# }
             let raw = args["mark"] as? String ?? ""

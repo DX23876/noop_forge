@@ -55,11 +55,16 @@ enum LivelyMomentsText {
         }
         LivelyMoments.RepeatGuard.save(log, defaults)
         // Running experiments (package 8), under the owner's patterns switch like the rest of them.
-        if patternsShown ?? defaults.bool(forKey: PatternSuggestionsText.showKey) {
+        let showsPatterns = patternsShown ?? defaults.bool(forKey: PatternSuggestionsText.showKey)
+        if showsPatterns {
             out += await experimentReminders(store: reader.store, today: today)
         }
         // The life events (plan "lebendig", step 4): back on your feet, caught up, the first Charge.
         out += await LifeEventsText.messages(reader: reader, now: now, defaults: defaults)
+        // Something Forge newly learned, at most one a day (`ForgeUnlocks`, Forge rounds wave 2).
+        if let learned = await ForgeUnlocksText.message(reader: reader, now: now, patternsShown: showsPatterns) {
+            out.append(learned)
+        }
         return out
     }
 
