@@ -150,13 +150,16 @@ internal fun ForgeWeekStrip(days: List<ForgeWeekDay>, tint: Color) {
 
 /** What an empty widget says, as iOS's `ForgeTileEmpty`: its symbol on a soft disc of its colour and one line. */
 @Composable
-internal fun ForgeTileEmpty(icon: ImageVector, text: String, tint: Color) {
+internal fun ForgeTileEmpty(icon: ImageVector?, text: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        // In the measure's colour without a disc (calm-chrome round, 2026-12-14, as iOS).
-        Box(Modifier.size(width = 24.dp, height = 36.dp), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        // No symbol where the tile's header already shows the same one right above (unslop round 2026-12-18, as iOS).
+        if (icon != null) {
+            // In the measure's colour without a disc (calm-chrome round, 2026-12-14, as iOS).
+            Box(Modifier.size(width = 24.dp, height = 36.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(ForgeMetrics.space3))
         }
-        Spacer(Modifier.width(ForgeMetrics.space3))
         Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.weight(1f))
     }
 }

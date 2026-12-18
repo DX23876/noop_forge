@@ -1096,7 +1096,8 @@ internal fun TodayEnergy(compact: TileSize? = null) {
             ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (s.total == null) {
-                ForgeTileEmpty(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_ew_nothing), activeTint)
+                // The flame stands in the header right above; a second one here said it twice (as iOS).
+                ForgeTileEmpty(null, stringResource(R.string.forge_ew_nothing), activeTint)
             } else {
                 Text(stringResource(R.string.forge_ed_kcal, kcal(s.total)), style = Forge.type.title1, color = Forge.colors.text)
                 Spacer(Modifier.height(ForgeMetrics.space2))
