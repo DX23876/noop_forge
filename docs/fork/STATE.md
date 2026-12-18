@@ -189,6 +189,26 @@ Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
 
+## Checkpoint 2026-12-18 afternoon (branch `feature/nav-prototype`, wave 3, not pushed)
+
+Wave 3 closes the rest of the Forge rounds: water, food and the cycle page on the 4 a.m. day (LogicalDay
+moved into StrandCore; stored rows keep the day they were written under), the answer beside the figure it
+fed on Training Load and Sleep, "After your correction: Sleep 78 instead of 71" once on a corrected night,
+missed-goal answers that failed come back and say so, Today's rings draw a quiet track while loading,
+one next-weight offer for both phones (GymCoach.nextSet), and a translation pass (score names in sentences
+in eight languages, one word per term in it, pl and ru, German Effort sentences say Strain).
+Android release builds are profileable (owner's yes). The broken iPhone pull of 2026-12-18 is deleted.
+
+Checked: Tools/local-tests.sh passed on tree of 08bb6ff31's successor (all package legs, macOS StrandTests,
+iOS build and StrandiOSTests, Android builds, under the local Xcode, not the pinned one); it caught a macOS
+compile error (AppleHealthView read an iOS-only model) and two stale tests (Health Monitor removal,
+"target Strain"), all fixed. Android unit tests 5903, Tools 767, i18n gate PASS. Photos: artifacts/round3.
+Not checked: a real strap, a real time zone change, Control Center / Live Activity / tiles on a device,
+the answer and correction lines on real data (demo data has neither).
+Open for the owner: the --proto-today prototypes before any push to main; whether the dial should also
+quiet the RIR weight offer; Apple Health and watch water still on calendar days; strap and Lab Book terms
+in it and pl.
+
 ## Checkpoint 2026-12-18 (branch `feature/nav-prototype`, wave 2, not pushed)
 
 Wave 2 of the Forge rounds (docs/fork/design/forge-rounds-2026-12-17.md) is built, merged and translated on
