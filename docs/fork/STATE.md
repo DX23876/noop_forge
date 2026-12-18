@@ -6,6 +6,21 @@ history lives in git and in [`decisions.md`](decisions.md).
 Last updated: 2026-12-17 evening (sleep edges against the lab, local only)
 
 
+## Checkpoint 2026-12-18 evening (branch `feature/nav-prototype`, review fixes and strapless merged, not pushed)
+
+- Code review of the whole branch: 32 findings in `docs/fork/reviews/2026-12-18-nav-prototype.md`, all fixed by
+  five agents and merged.
+- `feature/strapless-devices` merged in (`330c4a995`), so one phone build carries everything. The watch's
+  registry move is `v128-apple-watch-device-id` (was v122 on the strapless branch; idempotent, a store that ran
+  it as v122 runs it once more without change). Both halves of AI-41 (food journal, watch) ride on the one
+  unshipped bump; the watch half moves no strap wearer's day. Apple Watch reads "(Beta)" in setup.
+- Checked: iOS simulator build (local Xcode, not the pinned one), package tests (StrandCore 1713, WhoopStore
+  1141, StrandImport 461, StrandAnalytics 3954, NoopCoreJNI 832), Tools tests 775, i18n gate, doc comment lint,
+  Android compile and 5904 unit tests, photos of setup, Live (strap path), Today, Devices.
+- Not checked: the Live page in a running watch session (the unsigned simulator build has no Apple Health),
+  macOS build, full `Tools/local-tests.sh`, devices, a real intervals.icu account.
+- Image prompts for 14 pictures in `artifacts/bilder/PROMPTS.md` (untracked); the owner makes them.
+
 ## Checkpoint 2026-12-18 (branch `feature/nav-prototype`, intervals.icu)
 
 - intervals.icu lane built on iPhone and Android per `docs/fork/intervals-icu/PLAN.md`: wellness up, workouts up as FIT, activities down, plan down as heart-rate templates; automatic or on demand.
