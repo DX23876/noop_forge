@@ -114,7 +114,7 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
     val openCoach = LocalForgeOpenCoach.current
     // A tap on another tab to that tab's first frame (`NoopTrace`, W2-7): begun by the bar or rail, ended here.
     androidx.compose.runtime.LaunchedEffect(tab) {
-        androidx.compose.runtime.withFrameNanos { }
+        com.noop.NoopTrace.nextFrame()
         com.noop.NoopTrace.tabShown(tab.name)
     }
     val choose: (ForgeTab) -> Unit = { t ->

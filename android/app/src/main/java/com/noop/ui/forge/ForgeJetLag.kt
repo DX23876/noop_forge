@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -356,6 +357,7 @@ private fun JetLagEmpty(onPlan: () -> Unit) {
 
 /** The form for a trip ahead (iOS `ForgeJetLagEntrySheet`): the difference to here in half hours and the travel day. */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun JetLagEntryCard(onCancel: () -> Unit, onSave: (destinationOffsetMinutes: Int, start: LocalDate) -> Unit) {
     var difference by rememberSaveable { mutableIntStateOf(180) }
     var startEpochDay by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }

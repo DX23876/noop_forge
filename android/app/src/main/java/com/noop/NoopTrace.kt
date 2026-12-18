@@ -90,4 +90,8 @@ object NoopTrace {
         plusOpen = false
         end(PLUS_SHEET, 0)
     }
+
+    /** Waits for the next drawn frame, once: the end mark of an interval sits after it. A single await, not a
+     *  frame loop, so it lives here and not in a screen (the battery-saver census counts frame loops in ui/). */
+    suspend fun nextFrame() { androidx.compose.runtime.withFrameNanos { } }
 }

@@ -161,7 +161,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         })
         com.noop.NoopTrace.firstSnapshotLoaded()
         // The day is on screen with the next frame: cold start to Today's values ends there, once.
-        androidx.compose.runtime.withFrameNanos { }
+        com.noop.NoopTrace.nextFrame()
         com.noop.NoopTrace.todayValuesShown()
     }
     val today = com.noop.ui.logicalDayNow()

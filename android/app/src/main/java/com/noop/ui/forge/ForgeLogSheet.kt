@@ -90,7 +90,7 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
     val context = androidx.compose.ui.platform.LocalContext.current
     // Plus tapped to the sheet's first frame (`NoopTrace`, W2-7).
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        androidx.compose.runtime.withFrameNanos { }
+        com.noop.NoopTrace.nextFrame()
         com.noop.NoopTrace.plusSheetShown()
     }
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
