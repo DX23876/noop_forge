@@ -49,8 +49,9 @@ From the command line the same recording is
 
 The sections are async trace sections (`Trace.beginAsyncSection`), which exist from Android 10.
 
-1. Install a debug build. App trace sections are recorded only for an app that is debuggable or profileable; the
-   release build declares neither today (see "Open" below).
+1. Install a debug or a release build. App trace sections are recorded only for an app that is debuggable or
+   profileable; the release build is profileable from Android 10 on (`<profileable android:shell="true"/>`,
+   owner's yes 2026-12-18), without being debuggable.
 2. Android Studio, Profiler, **System Trace**, or Perfetto (`ui.perfetto.dev`, "Record new trace") with
    "Atrace userspace annotations" on and the app's package (`io.github.dx23876.noop`) under "App tracing".
 3. The sections appear on the app's process track under their names.
@@ -130,5 +131,4 @@ loaded only when the model is installed, but at this size it is not worth the ri
 ## Open
 
 - Fill "First numbers" from the first recording on both phones, Release and Debug named.
-- Android release builds cannot be traced as they are. Adding `<profileable android:shell="true"/>` to the
-  manifest's application would allow it without making the app debuggable; that is the owner's call.
+- Android release builds are profileable since 2026-12-18 (the owner's yes), so a release recording is possible.

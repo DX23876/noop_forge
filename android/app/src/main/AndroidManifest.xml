@@ -198,6 +198,9 @@
         android:theme="@style/Theme.NOOP"
         tools:targetApi="34"
         android:enableOnBackInvokedCallback="true">
+        <!-- Lets Perfetto and Android Studio's profiler record the speed intervals (`NoopTrace`) in a release
+             build without making it debuggable (owner's yes, 2026-12-18). Android 10 and newer. -->
+        <profileable android:shell="true" tools:targetApi="29" />
 
         <!--
           MainActivity no longer carries the LAUNCHER intent-filter itself. The home-screen entry
