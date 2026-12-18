@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 
 // Analysis migration required: no. Bookkeeping of one backup file; no stored or derived value changes.
 
@@ -47,6 +48,63 @@ public enum RestoreSafetyNet {
         }
         clear(defaults: defaults)
         return current.path
+    }
+
+    /// A restore that did not land, or one about to run without a copy of its own: a copy still waiting for its
+    /// restore belongs to no restore any more. Left in place, the next restore that lands would mark it and offer
+    /// an undo back to the data from before an earlier attempt. Its record goes and its path is answered for the
+    /// caller to delete. A copy whose restore landed stays: its undo is still true (an undo that failed keeps it
+    /// for another try, and a restore that lands without a copy removes it through `restoreLanded`).
+    @discardableResult
+    public static func dropUnused(defaults: UserDefaults = .standard) -> String? {
+        guard let current = record(defaults: defaults), current.restoredAt == nil else { return nil }
+        clear(defaults: defaults)
+        return current.path
+    }
+
+    /// Tables NOOP fills by itself on a new install, before the wearer has any data: migration, stream and analysis
+    /// bookkeeping and the strap registry. Rows only here are nothing a safety copy would keep.
+    static let machineryTables: Set<String> = [
+        "grdb_migrations", "cursors", "rawStreamCounter", "device", "pairedDevice", "analysisInputRevision",
+        "analysisDeviceRevision", "dayScanFingerprint", "hostInputOwnership", "dayOwnership",
+    ]
+
+    /// The one unnamed, empty training plan a migration seeds in every store (v90-training-program): it counts as the
+    /// wearer's only once there is another plan or this one was named or given notes, targets or a block.
+    static let seededPlanIsAllSQL = """
+        SELECT COUNT(*) <= 1 AND NOT EXISTS (
+          SELECT 1 FROM trainingProgram
+          WHERE title != '' OR notes IS NOT NULL OR targetsJSON != '{}' OR blockJSON IS NOT NULL)
+        FROM trainingProgram
+        """
+
+    /// Whether the store at `path` holds nothing a safety copy would keep (a new install): no file, or no row in
+    /// any table but `machineryTables`. Then no copy is written and no undo offered, on both platforms (Android
+    /// opens an empty store at first launch, so the file alone does not tell). Anything unreadable counts as
+    /// data, so a doubt always writes the copy.
+    public static func nothingToKeep(databaseAt path: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: path) else { return true }
+        var configuration = Configuration()
+        configuration.readonly = true
+        do {
+            let queue = try DatabaseQueue(path: path, configuration: configuration)
+            return try queue.read { try nothingToKeep(in: $0) }
+        } catch {
+            return false
+        }
+    }
+
+    static func nothingToKeep(in db: Database) throws -> Bool {
+        let tables = try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'")
+        for table in tables where !table.hasPrefix("sqlite_") && !machineryTables.contains(table) {
+            if table == "trainingProgram" {
+                if try Bool.fetchOne(db, sql: seededPlanIsAllSQL) != true { return false }
+                continue
+            }
+            let sql = "SELECT EXISTS (SELECT 1 FROM \(table.quotedDatabaseIdentifier))"
+            if try Bool.fetchOne(db, sql: sql) == true { return false }
+        }
+        return true
     }
 
     public static func record(defaults: UserDefaults = .standard) -> Record? {
