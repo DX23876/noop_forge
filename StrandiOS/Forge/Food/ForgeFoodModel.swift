@@ -749,10 +749,15 @@ final class ForgeFoodModel {
         guard let store = await repo.storeHandle() else { return false }
         let removed = await FoodPot.delete(store: store, ids: Array(ids))
         await FoodHealthSync.removed(removed)
+        await deleted(ids, store: store)
+        return !removed.isEmpty
+    }
+
+    /// The page after a delete: the ids no longer hidden, the pots and the day read again.
+    private func deleted(_ ids: Set<String>, store: WhoopStore) async {
         hiddenIds.subtract(ids)
         await loadPots(store: store)
         await reload(store: store)
-        return !removed.isEmpty
     }
 
     // MARK: Deleting with the undo bar (decision 7, 2026-12-17)
@@ -782,7 +787,15 @@ final class ForgeFoodModel {
                    failure: whole ? String(localized: "Not deleted. Your meal is still there.")
                                   : String(localized: "Not deleted. Your entry is still there."),
                    undo: { [weak self] in self?.unhide(ids) },
-                   commit: { [weak self] in await self?.delete(ids: ids, repo: repo) ?? false })
+                   commit: { [weak self] in
+                       // The bar is written when the page goes away, often after this model is gone: the delete
+                       // holds the repository and the ids, and only the page refresh needs the model.
+                       guard let store = await repo.storeHandle() else { return false }
+                       let removed = await FoodPot.delete(store: store, ids: Array(ids))
+                       await FoodHealthSync.removed(removed)
+                       await self?.deleted(ids, store: store)
+                       return !removed.isEmpty
+                   })
     }
 
     private func unhide(_ ids: Set<String>) {
