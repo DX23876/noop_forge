@@ -4,12 +4,12 @@ import StrandImport
 /// What the button mode shows before it sends: per day, exactly the fields and values that would go. Built from the
 /// records `IntervalsICUSync` sends, so the preview and the request cannot disagree.
 ///
-/// `label` is English source text and `key` the wire name; a host words the label in the app language by the key.
-/// Values are written without locale (a dot for decimals), the same on both phones, like `FastingTimer.durationText`.
+/// Each item names its field by `key`, the wire name (`IntervalsICUWellnessField`); the host words the label in the
+/// app language from the key, so the core carries no English label. Values are written without locale (a dot for
+/// decimals, a unit symbol), the same on both phones, like `FastingTimer.durationText`.
 public enum IntervalsICUWellnessPreview {
     public struct Item: Codable, Equatable, Sendable {
         public let key: String
-        public let label: String
         public let value: String
     }
 
@@ -22,25 +22,8 @@ public enum IntervalsICUWellnessPreview {
     public static func days(_ records: [IntervalsICUWellness], pounds: Bool = false) -> [Day] {
         records.sorted { $0.id < $1.id }.map { record in
             Day(day: record.id, items: record.presentFields.map { field in
-                Item(key: field.rawValue, label: label(field),
-                     value: text(field, record.value(of: field)!, pounds: pounds))
+                Item(key: field.rawValue, value: text(field, record.value(of: field)!, pounds: pounds))
             })
-        }
-    }
-
-    public static func label(_ field: IntervalsICUWellnessField) -> String {
-        switch field {
-        case .hrv: return "Heart rate variability"
-        case .restingHR: return "Resting heart rate"
-        case .sleepSecs: return "Time asleep"
-        case .sleepScore: return "Sleep score"
-        case .avgSleepingHR: return "Average heart rate asleep"
-        case .spO2: return "Blood oxygen"
-        case .respiration: return "Breathing rate"
-        case .weight: return "Weight"
-        case .steps: return "Steps"
-        case .readiness: return "Recovery as readiness"
-        case .kcalConsumed: return "Calories eaten"
         }
     }
 
