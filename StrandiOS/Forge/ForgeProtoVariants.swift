@@ -219,7 +219,7 @@ struct ProtoTodayMood: View {
     private var chart: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Charge, two weeks").font(.system(.footnote, design: .rounded, weight: .semibold))
+                Text("\(DomainTheme.charge.productName), two weeks").font(.system(.footnote, design: .rounded, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.55))
                 Spacer()
                 if let avg = average { Text("avg \(avg)").font(.system(.footnote, design: .rounded)).foregroundStyle(.white.opacity(0.55)) }

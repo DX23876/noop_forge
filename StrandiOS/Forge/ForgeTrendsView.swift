@@ -294,11 +294,13 @@ struct ForgeTrendsView: View {
     enum Score: String, CaseIterable, Identifiable {
         case charge, effort, rest
         var id: String { rawValue }
+        /// The score's name as Today's rings say it (`DomainTheme.productName`): the name the wearer chose,
+        /// never the retired Charge, Effort and Rest that `WeeklyMetric.label` still carries for the narration.
         var title: String {
             switch self {
-            case .charge: WeeklyMetric.charge.label
-            case .effort: WeeklyMetric.effort.label
-            case .rest: WeeklyMetric.rest.label
+            case .charge: DomainTheme.charge.productName
+            case .effort: DomainTheme.effort.productName
+            case .rest: DomainTheme.rest.productName
             }
         }
         var color: Color {
@@ -783,7 +785,7 @@ struct ForgeTrendsView: View {
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Picker(selection: $calendarMode) {
-                        Text("Charge").tag(CalendarMode.charge)
+                        Text(verbatim: DomainTheme.charge.productName).tag(CalendarMode.charge)
                         Text("Worn").tag(CalendarMode.worn)
                     } label: {
                         Text("Calendar view")

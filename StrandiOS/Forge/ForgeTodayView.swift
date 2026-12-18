@@ -1662,7 +1662,7 @@ struct ForgeTodayView: View {
         case .milestone: return String(localized: "Goal")
         case .weightMilestone: return String(localized: "Weight")
         case .restDayNeeded: return String(localized: "Rest day")
-        case .recoveryRead: return String(localized: "Recovery")
+        case .recoveryRead: return DomainTheme.charge.productName
         case .trainingSuggestion, .trainingAdvice, .trainingNote, .workoutMoment: return String(localized: "Training")
         case .morningTalk: return String(localized: "Good morning")
         case .experimentReminder: return String(localized: "Experiment")
