@@ -3695,3 +3695,7 @@ its topic, the same everywhere, as Apple Health does: heart red, sleep indigo, t
 water and data teal, coach purple, body pink, device blue, mind mint, journal brown, goals yellow. No hue twice
 on one page: where two rows share one, the less central row gets a deliberate override. Destructive red and score
 colours keep their own. The "App icon colours" switch still turns them grey. iOS `MenuTopic` (StrandDesign) and Android `ForgeMenuHues.kt` hold the one table.
+Same evening, seen on the phone: plain symbols looked ragged next to Apple's (each symbol its own width and
+weight). The owner chose Apple's Settings look for every menu in the app: each menu symbol white and filled on a
+rounded square tile in its topic hue, 29 pt in list rows. Topics, overrides and the no-repeat rule are unchanged.
+This takes back the 2026-11-28 "no coloured squares in list rows" for menus.
