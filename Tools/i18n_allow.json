@@ -7,6 +7,7 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "android/app/src/main/res", "key": "w2_missed_no", "lang": ["es", "it"], "kind": "cognate", "reason": "no is the Spanish and Italian word"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "8 × 400 m", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "unit", "reason": "an interval workout written in numbers and metres"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Tabata 8 × 20/10", "lang": ["de", "es", "fr", "it", "pt-PT", "pl", "zh-Hans", "zh-Hant"], "kind": "name", "reason": "Tabata is the protocol's name; the rest is numbers"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Experiment", "lang": ["de"], "kind": "cognate", "reason": "the same word in German"},

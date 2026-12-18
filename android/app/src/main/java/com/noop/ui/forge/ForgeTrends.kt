@@ -788,7 +788,7 @@ private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String
     )
     val date = LocalDate.parse(key)
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMyyyy"), locale)),
+        Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, JUMP_DAY_SKELETON), locale)),
              style = Forge.type.headline, color = colors.text)
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (figures.all { it.second == null }) {
@@ -1538,3 +1538,6 @@ private fun changeMeaning(row: CoreTrendsChange.Row): String {
     }
     return StudioText.t(key)
 }
+
+/** The jump-to-date card's date: weekday, day, month and year in the wearer's locale order. */
+private const val JUMP_DAY_SKELETON = "EEEEdMMMMyyyy"
