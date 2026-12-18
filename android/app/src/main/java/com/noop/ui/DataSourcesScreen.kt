@@ -222,6 +222,11 @@ fun DataSourcesScreen(vm: AppViewModel) {
     // Why the last Health Connect attempt went nowhere, on the card rather than in a toast that is gone
     // before the wearer has read it. Null while nothing has gone wrong.
     var hcNote by remember { mutableStateOf<String?>(null) }
+    // How the last Health Connect import ended, under its button, as iOS says how the Apple Health history import
+    // ended (package E, 2026-12-17): the days in the chosen time that now hold Health Connect data. Null until an
+    // import started here has finished; `hcDoneDays` null when the count could not be read.
+    var hcDone by remember { mutableStateOf(false) }
+    var hcDoneDays by remember { mutableStateOf<Int?>(null) }
     // ah-delete (#616): drives the "Remove Apple Health imported data" confirm dialog.
     var confirmDeleteApple by remember { mutableStateOf(false) }
     var confirmDisconnectHc by remember { mutableStateOf(false) }
@@ -234,11 +239,12 @@ fun DataSourcesScreen(vm: AppViewModel) {
      * screen's own scope and died with the composition. What stays here is what is this screen's:
      * the busy flag and the counts.
      */
-    fun runImport(block: suspend () -> ImportSummary) {
+    fun runImport(onFinished: (suspend (ImportSummary) -> Unit)? = null, block: suspend () -> ImportSummary) {
         val started = ImportRunner.run(context, vm, onDone = { summary ->
             refreshCounts()
             startedHere = false
             Toast.makeText(context, summary.message, Toast.LENGTH_LONG).show()
+            onFinished?.invoke(summary)
         }, block = block)
         if (started) {
             startedHere = true
@@ -337,7 +343,16 @@ fun DataSourcesScreen(vm: AppViewModel) {
                 // An earlier refusal's note must not stay under a card whose import is now running: that is
                 // one card stating two different things about the same grant.
                 hcNote = null
-                runImport { HealthConnectImporter.importAll(context, vm.repo, ProfileStore.from(context).heightCm) }
+                hcDone = false
+                runImport(onFinished = { summary ->
+                    // A failed import keeps its own note and problems below; the end line says only what was kept.
+                    if (!summary.failed) {
+                        val today = java.time.LocalDate.now()
+                        val from = today.minusMonths(NoopPrefs.importMonths(context)).toString()
+                        hcDoneDays = runCatching { vm.repo.appleDailyCount("health-connect", from, today.toString()) }.getOrNull()
+                        hcDone = true
+                    }
+                }) { HealthConnectImporter.importAll(context, vm.repo, ProfileStore.from(context).heightCm) }
             } else {
                 hcNote = context.getString(R.string.cx_hc_not_granted)
                 Toast.makeText(context, context.getString(R.string.cx_hc_not_granted), Toast.LENGTH_LONG).show()
@@ -730,6 +745,12 @@ fun DataSourcesScreen(vm: AppViewModel) {
                 ) { startHealthConnect() }
                 hcNote?.let {
                     Text(it, style = NoopType.footnote, color = Palette.statusWarning,
+                         modifier = Modifier.fillMaxWidth())
+                }
+                if (hcDone && importProgress == null) {
+                    Text(hcDoneDays?.let { uiPlural(R.plurals.w2_hc_import_done_days, it, it) }
+                             ?: uiString(R.string.w2_hc_import_done),
+                         style = NoopType.footnote, color = Palette.textSecondary,
                          modifier = Modifier.fillMaxWidth())
                 }
                 // Where the import has got to, on the page it was started from. The same sentence the

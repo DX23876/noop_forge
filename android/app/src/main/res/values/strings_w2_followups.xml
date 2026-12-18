@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wave 2, package W2-9: the Android side of the iOS work wave 1 left open. English only; the coordinator translates. -->
+<resources>
+    <!-- How the Health Connect import ended (iOS AppleHealthView importSummary). -->
+    <string name="w2_hc_import_done">Import done.</string>
+    <plurals name="w2_hc_import_done_days">
+        <item quantity="one">Import done. NOOP now has Health Connect data for %d day of that time.</item>
+        <item quantity="other">Import done. NOOP now has Health Connect data for %d days of that time.</item>
+    </plurals>
+</resources>
