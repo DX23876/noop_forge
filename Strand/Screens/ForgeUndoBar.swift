@@ -42,6 +42,7 @@ final class ForgeUndoQueue: ObservableObject {
 
     private struct Pending {
         let id: UUID
+        let message: String
         let undo: @MainActor () -> Void
         let commit: @MainActor () async -> Bool
         let failure: String
@@ -59,9 +60,14 @@ final class ForgeUndoQueue: ObservableObject {
                commit: @escaping @MainActor () async -> Bool) {
         commitNow()
         let id = UUID()
-        pending = Pending(id: id, undo: undo, commit: commit, failure: failure)
-        show(Notice(id: id, message: message, canUndo: true), for: UndoDelete.duration(screenReader: Self.screenReader),
-             commitsOnExpiry: true)
+        let waiting = Pending(id: id, message: message, undo: undo, commit: commit, failure: failure)
+        pending = waiting
+        showPending(waiting)
+    }
+
+    private func showPending(_ waiting: Pending) {
+        show(Notice(id: waiting.id, message: waiting.message, canUndo: true),
+             for: UndoDelete.duration(screenReader: Self.screenReader), commitsOnExpiry: true)
     }
 
     /// Takes the waiting delete back.
@@ -76,16 +82,21 @@ final class ForgeUndoQueue: ObservableObject {
     /// Writes the waiting delete now: the bar's time ran out, another delete came, or the screen went away.
     func commitNow() {
         guard let pending else { return }
-        timer?.cancel()
         self.pending = nil
-        if notice?.id == pending.id { notice = nil }
+        // A failure notice standing over the waiting delete keeps its own time.
+        if notice?.id == pending.id {
+            timer?.cancel()
+            notice = nil
+        }
         Task { await self.write(pending) }
     }
 
-    private func write(_ pending: Pending) async {
-        guard await pending.commit() == false else { return }
-        pending.undo()
-        show(Notice(id: UUID(), message: pending.failure, canUndo: false), for: UndoDelete.failureSeconds,
+    /// A failed write says so for a moment. When a later delete is already waiting, its bar and its time come back
+    /// after the notice, so the failure never writes or drops the delete that came after it.
+    private func write(_ written: Pending) async {
+        guard await written.commit() == false else { return }
+        written.undo()
+        show(Notice(id: UUID(), message: written.failure, canUndo: false), for: UndoDelete.failureSeconds,
              commitsOnExpiry: false)
     }
 
@@ -96,7 +107,13 @@ final class ForgeUndoQueue: ObservableObject {
         timer = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled, let self, self.notice?.id == next.id else { return }
-            if commitsOnExpiry { self.commitNow() } else { self.notice = nil }
+            if commitsOnExpiry {
+                self.commitNow()
+            } else if let waiting = self.pending {
+                self.showPending(waiting)
+            } else {
+                self.notice = nil
+            }
         }
     }
 
