@@ -129,6 +129,8 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
         val weekOfFormat = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), DAY_MONTH_ONLY), Locale.getDefault())
         CalendarCard(rows, first, today, ::dayOf)
         WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) })
+        // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
+        ForgeHeartRecoveryCard()
         rows.groupBy { weekStart(dayOf(it)) }.toSortedMap(compareByDescending { it }).forEach { (start, week) ->
             Text(when (start) {
                 thisWeek -> stringResource(R.string.forge_wk_this_week)

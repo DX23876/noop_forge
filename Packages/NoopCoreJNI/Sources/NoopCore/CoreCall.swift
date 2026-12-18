@@ -517,6 +517,10 @@ public enum CoreCall {
             return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
+        // The year letter and heart-rate recovery over time (wave 2, the long view).
+        if op.hasPrefix("longview."), let handled = await CoreLongView.run(op, args: args, store: store, reader: reader) {
+            return handled
+        }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
         if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {

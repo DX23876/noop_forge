@@ -77,6 +77,10 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     /// the evening at wind-down with one journal question. Written by the coach only, kept seven days.
     case morningLetter = "morning-letter"
     case eveningLetter = "evening-letter"
+    /// The year read back from what is stored (wave 2, `YearReview`): offered by itself once, in the first two weeks of
+    /// January for a year with enough days, and on demand from Trends and the inbox. Words from its figures
+    /// (`YearLetterText`), never a notification.
+    case yearLetter = "year-letter"
 
     var priority: AppMessagePriority {
         switch self {
@@ -84,7 +88,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .backupFailing, .notWorn, .restingHRUp, .skinTempUp,
              .sleepDebt:
             return .important
-        case .goalAchieved, .goalReview, .weekRecap: return .progress
+        case .goalAchieved, .goalReview, .weekRecap, .yearLetter: return .progress
         // The plan offer is the coach's one message that may notify (plan C3).
         case .coachPlan: return .important
         // The daily letters may notify; each has its own switch (`CoachDailyLetters`).
@@ -105,7 +109,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .inactivity, .personalBest: return "activity"
         case .smartAlarm: return "sleep"
         case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
-        case .weekRecap: return "data"
+        case .weekRecap, .yearLetter: return "data"
         case .backupDeviceOnly, .backupFailing: return "data"
         case .coachQuestion, .coachPattern, .coachPlan, .coachSuggestion, .experimentResult, .morningLetter,
              .eveningLetter: return "coach"
@@ -124,6 +128,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
              .coachPlan, .helpTip, .didYouKnow, .morningLetter, .eveningLetter: return 7 * day
         case .coachSuggestion, .experimentResult: return 14 * day
+        // As long as the list keeps anything (`AppMessageInbox.keepSeconds`).
+        case .yearLetter: return 30 * day
         case .dayStreak: return 2 * day
         }
     }
@@ -142,8 +148,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .coachQuestion, .coachPattern, .coachPlan: return "coach"
         // The answers are on the coach's memory page; the letter says so.
         case .coachSuggestion, .experimentResult: return nil
-        // A daily letter opens as a letter.
-        case .morningLetter, .eveningLetter: return nil
+        // A daily letter and the year letter open as a letter.
+        case .morningLetter, .eveningLetter, .yearLetter: return nil
         // The topic's own place, read from the message id (`HelpTips.topic(ofMessage:)`).
         case .helpTip, .didYouKnow: return nil
         }
@@ -169,6 +175,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .experimentResult: return "testtube.2"
         case .morningLetter: return "sun.horizon"
         case .eveningLetter: return "moon.stars"
+        case .yearLetter: return "calendar.badge.checkmark"
         default: break
         }
         switch topic {
@@ -190,7 +197,7 @@ extension AppMessageKind {
     /// weekly review, a suggestion and an experiment's result.
     var isLetter: Bool {
         self == .weekRecap || self == .coachSuggestion || self == .experimentResult || self == .morningLetter
-            || self == .eveningLetter
+            || self == .eveningLetter || self == .yearLetter
     }
 }
 
@@ -354,7 +361,8 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
         // morning talk card, which carries the letter for whoever wants to read it.
         guard let i = messages.indices.first(where: {
             let m = messages[$0]
-            return m.kind.isLetter && m.kind != .morningLetter && !m.isRead && m.poppedAt == nil && m.dismissedAt == nil && m.expiresAt > now
+            // The year letter waits in the inbox: the ledger let it speak there, not over the page.
+            return m.kind.isLetter && m.kind != .morningLetter && m.kind != .yearLetter && !m.isRead && m.poppedAt == nil && m.dismissedAt == nil && m.expiresAt > now
                 && m.createdAt >= now - 2 * 86_400 && Self.letterIsSettled(m, now: now)
         }) else { return nil }
         messages[i].poppedAt = now
@@ -481,6 +489,7 @@ enum AppMessageText {
             return personalBest(seconds: int("seconds"), previousSeconds: int("previousSeconds"), meters: numbers["meters"] ?? 1000)
         case .goalMilestone: return nil
         case .weekRecap: return weekRecap(numbers)
+        case .yearLetter: return YearLetterText.words(numbers)
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
              .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult, .morningLetter,
              .eveningLetter: return nil

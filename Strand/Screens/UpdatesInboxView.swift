@@ -23,6 +23,9 @@ struct UpdatesInboxView: View {
     @State private var planChecks = PlanChecks()
     /// The letter open as a page (`CoachLetterView`), over the inbox.
     @State private var openLetter: AppMessage?
+    /// The year letter asked for here (`YearLetterDelivery.onDemand`): building, or too few days to write one.
+    @State private var yearLetterLoading = false
+    @State private var yearLetterMissing = false
 
     private var unread: [UpdateItem] { updateStore.sortedItems.filter { !$0.read } }
     private var read: [UpdateItem] { updateStore.sortedItems.filter { $0.read } }
@@ -179,7 +182,34 @@ struct UpdatesInboxView: View {
                     ForEach(messages) { message in messageRow(message) }
                 }
             }
+            yearLetterRow
             MessageTopicSwitches()
+        }
+    }
+
+    /// "Your year": the year letter on demand, built from what is stored and opened as a letter (wave 2, the long
+    /// view). Offered by itself only once a year (`YearReviewRead.annual`); here any day.
+    private var yearLetterRow: some View {
+        Button {
+            guard !yearLetterLoading else { return }
+            yearLetterLoading = true
+            Task {
+                let letter = await YearLetterDelivery.onDemand(repo: repo)
+                yearLetterLoading = false
+                if let letter { openLetter = letter } else { yearLetterMissing = true }
+            }
+        } label: {
+            Label("Your year in a letter", systemImage: "calendar.badge.checkmark")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.accent)
+        }
+        .buttonStyle(.plain)
+        .disabled(yearLetterLoading)
+        .padding(.top, 4)
+        .alert(Text("Not enough days yet"), isPresented: $yearLetterMissing) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("A letter about your year needs at least \(YearReview.soFarMinimumDays) days with data in this year.")
         }
     }
 
