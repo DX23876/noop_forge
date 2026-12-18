@@ -140,6 +140,8 @@ struct ForgeFoodView: View {
             openAddOnArrival()
         }
         .sensoryFeedback(.success, trigger: model.savedRevision)
+        // A meal logged while a fast runs asks once whether it ended the fast; read again after a save or a sheet.
+        .forgeFastingQuestion(trigger: "\(model.savedRevision)|\(showAdd)|\(addSlot == nil)|\(favouritePick == nil)|\(inboxBlock == nil)")
         .sensoryFeedback(.selection, trigger: model.day)
         .task {
             followToday()
@@ -217,6 +219,12 @@ struct ForgeFoodView: View {
             FoodFavouritesBar(meals: model.savedMeals, foods: model.favouriteFoods,
                               logMeal: logSavedMeal, pickFood: pickFavourite,
                               editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
+        }
+        // The fasting timer beside the meals (Forge wave 2): a plain clock, started and ended here or from Log.
+        if model.isToday {
+            FoodSectionHeader(title: String(localized: "Fasting"))
+                .padding(.top, 16)
+            FoodFastingCard(fasting: ForgeFastingModel.shared, undo: model.undo)
         }
         FoodSectionHeader(title: String(localized: "Meals"))
             .padding(.top, 16)

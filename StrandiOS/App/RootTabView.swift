@@ -1160,6 +1160,8 @@ struct RootTabView: View {
                 tabPaths[3] = NavigationPath()
                 router.presentSleepAdd = true
             case .labMarkers: routedPillar = .labBook
+            // The sheet already started or ended the fast; the Nutrition page shows its clock.
+            case .fasting: pushOnToday(ForgeRoute.food)
             }
         }
     }

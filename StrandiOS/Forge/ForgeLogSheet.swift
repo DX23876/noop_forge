@@ -13,6 +13,8 @@ enum ForgeLogChoice: Hashable {
     /// A photo for the coach to read (PNG, base64), when the provider can read one.
     case coachPhoto(String)
     case workout, weight, journal, drink, energy, sleep, labMarkers, breathe, liveHeartRate
+    /// The fasting timer: the sheet starts or ends the fast itself, the shell then shows it on the Nutrition page.
+    case fasting
     /// A live session now, or back to the one running; `workout` adds one that already happened.
     case startWorkout
     /// The wearer's own day status: active, sick, injured or on a break.
@@ -35,6 +37,8 @@ struct ForgeLogSheet: View {
     /// The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
     @State private var stacks: [JournalStack] = []
     @State private var appliedStack: String?
+    /// The one fast the core stores, so the entry reads "Start fast" or "End fast".
+    @ObservedObject private var fasting = ForgeFastingModel.shared
 
     private struct Item: Identifiable {
         /// Stable across languages: the title is translated, this is what the sheet remembers.
@@ -57,6 +61,9 @@ struct ForgeLogSheet: View {
             Item(id: "journal", choice: .journal, title: String(localized: "Journal"), systemImage: "book.fill", tint: .brown),
             Item(id: "drink", choice: .drink, title: String(localized: "Drink"), systemImage: "drop.fill", tint: StrandPalette.metricCyan),
             Item(id: "food", choice: .energy, title: String(localized: "Food"), systemImage: "fork.knife", tint: .orange),
+            Item(id: "fasting", choice: .fasting,
+                 title: fasting.running == nil ? String(localized: "Start fast") : String(localized: "End fast"),
+                 systemImage: "timer", tint: ForgeColor.food),
             Item(id: "sleep", choice: .sleep, title: String(localized: "Sleep"), systemImage: "moon.fill", tint: ForgeColor.rest),
             Item(id: "bloodPressure", choice: .labMarkers, title: String(localized: "Blood pressure"), systemImage: "drop.fill", tint: .red),
             Item(id: "mood", choice: .journal, title: String(localized: "Mood"), systemImage: "face.smiling.inverse", tint: .yellow),
@@ -144,6 +151,7 @@ struct ForgeLogSheet: View {
             Task { await handlePhoto(item) }
         }
         .task { stacks = (try? await repo.storeHandle()?.journalStacks()) ?? [] }
+        .task { await fasting.load(repo: repo) }
         .task(id: hydrationEnabled) {
             guard hydrationEnabled else { return }
             waterML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
@@ -160,7 +168,12 @@ struct ForgeLogSheet: View {
     }
 
     private func pick(_ item: Item) {
-        lastItemID = item.id
+        if item.choice == .fasting {
+            // Starting or ending a fast is no entry to log again; the sheet runs it and the shell shows the clock.
+            Task { await fasting.toggle(repo: repo) }
+        } else {
+            lastItemID = item.id
+        }
         onPick(item.choice)
     }
 

@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -69,7 +70,9 @@ import com.noop.R
  * already exists, so the sheet only gathers the entry points. The coach's Photo shows only while its provider reads
  * images, as on iOS.
  */
-enum class ForgeLogChoice { CoachWrite, CoachSpeak, CoachPhoto, StartWorkout, Workout, Weight, Status, Journal, Drink, Food, Sleep, LabMarkers, Breathe, LiveHeartRate }
+enum class ForgeLogChoice { CoachWrite, CoachSpeak, CoachPhoto, StartWorkout, Workout, Weight, Status, Journal, Drink, Food, Sleep, LabMarkers, Breathe, LiveHeartRate,
+    /** The fasting timer: the sheet starts or ends the fast itself, the shell then shows it on the Nutrition page. */
+    Fasting }
 
 /** [id] is what the sheet remembers as the entry picked last (iOS `forge.logSheet.lastItem`); stable across languages. */
 private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int, val icon: ImageVector, val tint: Color)
@@ -88,10 +91,26 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
     // The entry picked last is offered again on top (iOS `forge.logSheet.lastItem`, same key).
     var lastId by remember { mutableStateOf(prefs.getString("forge.logSheet.lastItem", "") ?: "") }
+    // Whether a fast runs, so the entry reads "Start fast" or "End fast".
+    var fasting by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        fasting = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreFasting.state(context.applicationContext)?.running != null
+        }
+    }
+    val pickScope = rememberCoroutineScope()
     val pick: (LogItem) -> Unit = { item ->
-        lastId = item.id
-        prefs.edit().putString("forge.logSheet.lastItem", item.id).apply()
-        onPick(item.choice)
+        if (item.choice == ForgeLogChoice.Fasting) {
+            // Starting or ending a fast is no entry to log again; the sheet runs it and the shell shows the clock.
+            pickScope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { toggleFast(context.applicationContext) }
+                onPick(item.choice)
+            }
+        } else {
+            lastId = item.id
+            prefs.edit().putString("forge.logSheet.lastItem", item.id).apply()
+            onPick(item.choice)
+        }
     }
     // The water counter shows while water is tracked; it logs through the same store the water page uses.
     val tracking = remember { com.noop.ui.NoopPrefs.hydrationTracking(context) }
@@ -109,6 +128,8 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
         LogItem("journal", ForgeLogChoice.Journal, R.string.forge_log_journal, Icons.AutoMirrored.Rounded.MenuBook, ForgeTokens.Color.systemBrown.resolve()),
         LogItem("drink", ForgeLogChoice.Drink, R.string.forge_log_drink, Icons.Rounded.WaterDrop, ForgeTokens.Color.systemCyan.resolve()),
         LogItem("food", ForgeLogChoice.Food, R.string.forge_log_food, Icons.Rounded.Restaurant, ForgeTokens.Color.systemOrange.resolve()),
+        LogItem("fasting", ForgeLogChoice.Fasting, if (fasting) R.string.w23_end_fast else R.string.w23_start_fast,
+                Icons.Rounded.Timer, colors.food),
         LogItem("sleep", ForgeLogChoice.Sleep, R.string.forge_log_sleep, Icons.Rounded.Bedtime, colors.rest),
         LogItem("bloodPressure", ForgeLogChoice.LabMarkers, R.string.forge_log_blood_pressure, Icons.Rounded.WaterDrop, ForgeTokens.Color.systemRed.resolve()),
         LogItem("mood", ForgeLogChoice.Journal, R.string.forge_log_mood, Icons.Rounded.Mood, ForgeTokens.Color.systemYellow.resolve()),
