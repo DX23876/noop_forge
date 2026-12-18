@@ -25,6 +25,12 @@ enum GymCoachReads {
         mode == .weightReps || mode == .weightedBodyweight
     }
 
+    /// The equipment the weight step of a session's exercise is read for, the same for the logger's − / + step and the
+    /// gym coach on both phones: what the session took over (`equipmentSnapshot`), else the exercise's own.
+    static func equipmentIds(_ exercise: NativeWorkoutExercise, definition: TrainingExercise?) -> [String] {
+        exercise.equipmentSnapshot?.equipmentIds ?? definition?.equipmentIds ?? []
+    }
+
     /// The one offer after set `setIndex` of exercise `exerciseIndex` was logged (`GymCoach.nextSet`), or nil: the
     /// logged reserve's offer first, else the history's. `performance` is nil when the dial keeps the gym coach quiet,
     /// which silences the history rule only; the history is read for loaded repetition work only.

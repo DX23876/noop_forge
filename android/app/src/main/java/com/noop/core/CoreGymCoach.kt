@@ -35,10 +35,15 @@ object CoreGymCoach {
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
 
-    fun afterSet(exercise: String, set: String, stepKg: Double, unit: String,
-                 dismissedWorkouts: List<String>): Hint? =
-        call("training.coach.afterSet", JSONObject().put("exercise", exercise).put("set", set).put("stepKg", stepKg)
-            .put("unit", unit).put("dismissedWorkouts", JSONArray(dismissedWorkouts)))?.let(::parseHint)
+    /**
+     * The offer after a logged set. `stepPrefs` holds what Android stores for the weight step (`unit`, `system`,
+     * `stepKg`, `stepLbKg`, `platesKg`, `platesLbKg`; `TrainingStepPrefs.coreArgs`); the core resolves the step.
+     */
+    fun afterSet(exercise: String, set: String, stepPrefs: JSONObject, dismissedWorkouts: List<String>): Hint? {
+        val args = JSONObject(stepPrefs.toString()).put("exercise", exercise).put("set", set)
+            .put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+        return call("training.coach.afterSet", args)?.let(::parseHint)
+    }
 
     /**
      * Takes an offer: the history's offer also moves the open sets that rode along with that set, the reserve's offer

@@ -45,7 +45,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// from this exercise's history, only while the dial lets it speak.
     private func refreshLoadOffer(exerciseIndex: Int, setIndex: Int) {
         let exercise = draft.exercises[exerciseIndex]
-        let step = TrainingPreferences.weightStep(for: exercise.equipmentSnapshot?.equipmentIds ?? [])
+        let step = TrainingPreferences.weightStep(for: GymCoachReads.equipmentIds(exercise,
+                                                                                  definition: definitions[exercise.exerciseId]))
         if let next = GymCoachReads.nextSet(draft: draft, exerciseIndex: exerciseIndex, setIndex: setIndex,
                                             performance: coachAllowed ? coachPerformance : nil,
                                             definition: definitions[exercise.exerciseId], stepKg: step) {

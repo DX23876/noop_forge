@@ -42,7 +42,41 @@ public enum CoreGymCoach {
         cache = (draft, exercises, performance)
     }
 
-    static func unit(_ raw: String?) -> TrainingWeightUnit { raw == "lb" || raw == "pounds" ? .pounds : .kilograms }
+    /// What Android stores for the weight step, handed over as stored so the core resolves it by the iPhone's rule
+    /// (`TrainingPreferences.resolveWeightUnit`, then `weightStep(for:unit:configuredKg:platePairs:steps:)`): the
+    /// Training unit choice (nil when unset), the app's unit system, the step and the plate list kept per unit, and the
+    /// per-kind steps when any were set.
+    struct StepPrefs {
+        var unit: String?
+        var system: String?
+        var stepKg: Double?
+        var stepLbKg: Double?
+        var platesKg: String?
+        var platesLbKg: String?
+        var steps: WeightSteps?
+        var imperialSteps: WeightSteps?
+
+        static func from(_ args: [String: Any]) -> StepPrefs {
+            func number(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
+            func text(_ key: String) -> String? { (args[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+            return StepPrefs(unit: text("unit"), system: text("system"), stepKg: number("stepKg"),
+                             stepLbKg: number("stepLbKg"), platesKg: text("platesKg"), platesLbKg: text("platesLbKg"),
+                             steps: WeightSteps.decode(text("weightSteps")),
+                             imperialSteps: WeightSteps.decode(text("weightStepsImperial")))
+        }
+
+        var resolvedUnit: TrainingWeightUnit {
+            TrainingPreferences.resolveWeightUnit(storedRaw: unit ?? "", systemRaw: system ?? "")
+        }
+
+        func step(for equipmentIds: [String]) -> Double {
+            let pounds = resolvedUnit == .pounds
+            return TrainingPreferences.weightStep(for: equipmentIds, unit: resolvedUnit,
+                                                  configuredKg: pounds ? stepLbKg : stepKg,
+                                                  platePairs: pounds ? platesLbKg : platesKg,
+                                                  steps: pounds ? imperialSteps : steps)
+        }
+    }
 
     /// The one offer for the next set (`GymCoach.nextSet`), worded as the iPhone words it. `source` is `reserve` (from
     /// the logged reserve; no basis line) or `history` (the gym coach's rule of thumb, with what it rests on).
@@ -52,10 +86,10 @@ public enum CoreGymCoach {
     }
 
     /// The offer after a logged set, or nil: the logged reserve's offer first, then, while the dial lets the gym coach
-    /// speak, the one from this exercise's history. `stepKg` is the step the wearer set (Settings › Training), which
-    /// the equipment's own step overrides where one is known (`WeightIncrement`).
-    static func afterSet(store: WhoopStore, reader: StoreReader, exercise: String, set: String, stepKg: Double,
-                         unit raw: String?, dismissed: [String]) async -> Hint? {
+    /// speak, the one from this exercise's history. The step comes from `prefs` by the iPhone's rule, for the
+    /// equipment the logger's − / + step reads (the session's snapshot, else the exercise's own).
+    static func afterSet(store: WhoopStore, reader: StoreReader, exercise: String, set: String, prefs: StepPrefs,
+                         dismissed: [String]) async -> Hint? {
         guard let draft = (try? await store.workoutDraft()) ?? nil,
               let e = draft.exercises.firstIndex(where: { $0.id.uuidString == exercise }),
               let s = draft.exercises[e].sets.firstIndex(where: { $0.id.uuidString == set }) else { return nil }
@@ -69,11 +103,10 @@ public enum CoreGymCoach {
             performance = nil
         }
         let definition = exercises.first { $0.id == draft.exercises[e].exerciseId }
-        let step = WeightIncrement.step(equipmentIds: definition?.equipmentIds ?? [], platePairsKg: [],
-                                        steps: nil, fallbackKg: stepKg)
+        let step = prefs.step(for: GymCoachReads.equipmentIds(draft.exercises[e], definition: definition))
         guard let next = GymCoachReads.nextSet(draft: draft, exerciseIndex: e, setIndex: s, performance: performance,
                                                definition: definition, stepKg: step) else { return nil }
-        let u = unit(raw)
+        let u = prefs.resolvedUnit
         return Hint(exercise: exercise, set: draft.exercises[e].sets[next.setIndex].id.uuidString,
                     weightKg: next.weightKg, move: next.move.rawValue, source: next.hint == nil ? "reserve" : "history",
                     title: GymCoachText.nextSetTitle(next, unit: u), reason: GymCoachText.nextSetReason(next, unit: u),
@@ -161,9 +194,8 @@ public enum CoreGymCoach {
         switch op {
         case "training.coach.afterSet":
             return CoreRead.json(await afterSet(store: store, reader: reader, exercise: args["exercise"] as? String ?? "",
-                                                set: args["set"] as? String ?? "",
-                                                stepKg: (args["stepKg"] as? NSNumber)?.doubleValue ?? 2.5,
-                                                unit: args["unit"] as? String, dismissed: dismissed))
+                                                set: args["set"] as? String ?? "", prefs: StepPrefs.from(args),
+                                                dismissed: dismissed))
         case "training.coach.acceptWeight":
             return CoreRead.json(await acceptWeight(store: store, exercise: args["exercise"] as? String ?? "",
                                                     set: args["set"] as? String ?? "",

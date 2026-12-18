@@ -1432,9 +1432,8 @@ struct NativeWorkoutLoggerView: View {
             return TrainingPreferences.weightStep(for: [])
         }
         let entry = model.draft.exercises[exerciseIndex]
-        let equipment = entry.equipmentSnapshot?.equipmentIds
-            ?? exercises.first { $0.id == entry.exerciseId }?.equipmentIds ?? []
-        return TrainingPreferences.weightStep(for: equipment)
+        return TrainingPreferences.weightStep(for: GymCoachReads.equipmentIds(
+            entry, definition: exercises.first { $0.id == entry.exerciseId }))
     }
 
     /// While the field has focus it shows exactly what was typed, so "12." stays on the screen on the way

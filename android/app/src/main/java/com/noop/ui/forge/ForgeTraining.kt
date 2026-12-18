@@ -1306,16 +1306,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
      */
     fun askCoach(exercise: String, set: String) = scope.launch {
         val dismissed = dismissedTrainingWorkouts(context)
-        // The unit the logger shows (`strengthUnits`): Training's own choice, else the app's unit system.
-        val pounds = when (com.noop.ui.NoopPrefs.of(context).getString("training.weightUnit", null)) {
-            "pounds" -> true
-            "kilograms" -> false
-            else -> com.noop.ui.UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL
-        }
-        val step = TrainingStepPrefs.weightIncrementKg(context)
-        val hint = core(context) {
-            CoreGymCoach.afterSet(exercise, set, step, if (pounds) "pounds" else "kilograms", dismissed)
-        }
+        // The stored unit, step and plates; the core resolves the step and the unit by the iPhone's rule.
+        val stepPrefs = TrainingStepPrefs.coreArgs(context)
+        val hint = core(context) { CoreGymCoach.afterSet(exercise, set, stepPrefs, dismissed) }
         if (hint != null || coachHint?.exercise == exercise) coachHint = hint
     }
     /**
