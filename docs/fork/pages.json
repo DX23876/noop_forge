@@ -388,7 +388,7 @@
       "group": "settings",
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:more-intervalsicu"},
+      "ios": {"status": "opens", "launch": "route:intervalsicu", "aliases": ["route:more-intervalsicu"]},
       "android": {"status": "missing", "reason": "ForgeSettingsSub.IntervalsICU has no start route in ForgeDemoStart yet"}
     },
     {
