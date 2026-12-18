@@ -920,7 +920,9 @@ struct JournalCatalogSheet: View {
 
     private func catalogRow(_ entry: JournalBook.Entry) -> some View {
         HStack(spacing: 12) {
-            // Plain in its section's menu hue, no tile (menu colours, 2026-12-18).
+            // The switch keeps the category's colour; the symbol is plain in its section's menu hue, no tile (menu
+            // colours, 2026-12-18).
+            let tint = JournalTint.category(entry.category)
             Image(systemName: entry.symbol)
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(MenuHues.color(JournalTint.menuRole(entry.category), enabled: colouredIcons))
