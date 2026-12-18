@@ -681,7 +681,7 @@ struct ForgeWaterWidget: View {
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.derivedReload) {
-            totalML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
+            totalML = await repo.hydrationTotal(day: Repository.logicalDayKey(Date()))
             week = await repo.hydrationHistory(days: 7).map(\.value)
         }
     }

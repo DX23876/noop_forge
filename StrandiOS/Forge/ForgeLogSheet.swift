@@ -154,7 +154,7 @@ struct ForgeLogSheet: View {
         .task { await fasting.load(repo: repo) }
         .task(id: hydrationEnabled) {
             guard hydrationEnabled else { return }
-            waterML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
+            waterML = await repo.hydrationTotal(day: Repository.logicalDayKey(Date()))
         }
     }
 
@@ -230,7 +230,7 @@ struct ForgeLogSheet: View {
             Task {
                 // Read back the combined total, the figure shown before the tap (imported water included).
                 await repo.logHydration(amountMl: ml)
-                let total = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
+                let total = await repo.hydrationTotal(day: Repository.logicalDayKey(Date()))
                 withAnimation(.smooth) { waterML = total }
             }
         } label: {

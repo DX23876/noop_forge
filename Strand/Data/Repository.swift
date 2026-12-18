@@ -866,12 +866,13 @@ final class Repository: ObservableObject {
     /// used solely to pick which stored row is Today and to anchor the Today HR-trend window start; stored
     /// row keys are never rewritten.
     nonisolated static func logicalDay(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> Date {
-        now.addingTimeInterval(-Double(rolloverHour) * 3_600)
+        LogicalDay.date(now, rolloverHour: rolloverHour)
     }
 
-    /// `yyyy-MM-dd` key for the logical day of `now` (see `logicalDay`).
+    /// `yyyy-MM-dd` key for the logical day of `now` (see `logicalDay`), and the day a logged moment (a drink,
+    /// a meal, a cycle entry) belongs to. The core's `LogicalDay.key`, the one definition of the boundary.
     nonisolated static func logicalDayKey(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> String {
-        localDayKey(logicalDay(now, rolloverHour: rolloverHour))
+        LogicalDay.key(now, rolloverHour: rolloverHour)
     }
 
     /// Whether a running day total last stored for `day` is today's. A total still being counted has no older

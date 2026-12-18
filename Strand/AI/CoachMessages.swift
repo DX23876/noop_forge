@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 
 /// The coach's own messages on the messages page (Nachrichtenseite plan, part C), shared by both phones.
