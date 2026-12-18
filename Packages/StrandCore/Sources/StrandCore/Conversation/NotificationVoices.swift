@@ -271,6 +271,8 @@ public enum NotificationExemption: String, CaseIterable, Sendable {
     case importProgress
     /// The phone's own notifications the wearer chose to mirror to the strap.
     case wristMirror
+    /// The running fasting timer the wearer started (Android's ongoing notification, the iPhone's Live Activity).
+    case fastingTimer
 }
 
 extension ConversationLedger.Book {

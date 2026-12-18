@@ -2679,6 +2679,23 @@ extension WhoopStore {
                 )
                 """)
         }
+        // The fasting timer (fork, Forge wave 2, 2026-12-18): one row per fast the wearer started, `endTs` NULL while it
+        // runs. `mealAt` is the first meal logged during the fast while its question is unanswered, `endAsked` that the
+        // question was asked. The wearer's own input; nothing derived. Analysis migration required: no.
+        migrator.registerMigration("v126-fasting-window") { db in
+            try db.execute(sql: """
+                CREATE TABLE fastingWindow (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  startTs INTEGER NOT NULL,
+                  endTs INTEGER,
+                  targetMinutes INTEGER,
+                  mealAt INTEGER,
+                  endAsked INTEGER NOT NULL DEFAULT 0,
+                  createdTs INTEGER NOT NULL
+                )
+                """)
+            try db.create(index: "idx_fastingWindow_startTs", on: "fastingWindow", columns: ["startTs"])
+        }
         return migrator
     }
 }

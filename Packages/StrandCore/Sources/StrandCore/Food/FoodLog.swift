@@ -246,7 +246,11 @@ public enum FoodLog {
 
     @discardableResult
     public static func save(store: WhoopStore, _ entries: [FoodLogEntry]) async -> Bool {
-        (try? await store.saveFoodLogEntries(entries)) ?? false
+        let saved = (try? await store.saveFoodLogEntries(entries)) ?? false
+        // A meal eaten during a running fast: the next screen asks once whether it ended the fast (`FastingTimer`).
+        if saved { await FastingTimer.noteMeal(store: store, loggedAt: entries.map(\.loggedAt),
+                                               now: Int(Date().timeIntervalSince1970)) }
+        return saved
     }
 
     @discardableResult
