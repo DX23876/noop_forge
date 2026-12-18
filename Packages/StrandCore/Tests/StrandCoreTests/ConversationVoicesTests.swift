@@ -61,6 +61,21 @@ final class ConversationVoicesTests: XCTestCase {
         XCTAssertTrue(V.writes(kind: "morningTalk", state: .alwaysOn).isEmpty)
     }
 
+    func testRarerIsOfferedOnlyWhereItCanBeKept() {
+        let journal = NotificationVoice.journal.rawValue
+        XCTAssertTrue(V.writes(kind: journal, state: .rarer).isEmpty)
+        XCTAssertFalse(V.writes(kind: journal, state: .off).isEmpty)
+        let rows = V.rows(preferences: L.Preferences(voicesRarer: [journal, "morningTalk"]), entries: [])
+        XCTAssertEqual(row(rows, journal)?.state, .on, "a rarer left from before reads as on")
+        XCTAssertEqual(row(rows, journal)?.offersRarer, false)
+        XCTAssertEqual(row(rows, "morningTalk")?.state, .rarer)
+        XCTAssertEqual(row(rows, "morningTalk")?.offersRarer, true)
+        for voice in [NotificationVoice.windDown, .food, .weight, .trainingPlan, .coachCheckIn, .cycle] {
+            XCTAssertEqual(row(rows, voice.rawValue)?.offersRarer, false, voice.rawValue)
+        }
+        XCTAssertEqual(row(rows, "illness")?.offersRarer, false)
+    }
+
     func testAPauseShowsOnlyWhileItRuns() {
         XCTAssertEqual(V.pauseEnd(now: 100), 100 + 7 * 86_400)
         XCTAssertEqual(V.activePause(L.Preferences(pausedUntil: 500), now: 400), 500)

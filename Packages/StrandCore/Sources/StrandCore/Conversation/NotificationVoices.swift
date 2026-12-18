@@ -82,8 +82,9 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
         case .food: return P(topic: "food", moment: .day, priority: .important, sort: .task)
         case .weight: return P(topic: "body", moment: .day, priority: .important, sort: .task)
         case .trainingPlan: return P(topic: "training", moment: .day, priority: .important, sort: .task)
-        // After a workout one voice asks: the rating card inside, or this notification outside.
-        case .workoutRating: return P(topic: "training", moment: .afterWorkout, priority: .progress, sort: .task)
+        // After a workout one voice asks: the rating card inside, or this notification outside. Its own topic, so a
+        // few swiped rating questions rest only the rating, not every training voice.
+        case .workoutRating: return P(topic: "rating", moment: .afterWorkout, priority: .progress, sort: .task)
         case .activitySuggestion: return P(topic: "training", moment: .day, priority: .progress, sort: .task)
         case .strainTarget: return P(topic: "training", moment: .day, priority: .info, sort: .glance)
         case .trainingLoad: return P(topic: "training", moment: .day, priority: .progress, sort: .news)
@@ -105,6 +106,22 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
 
     /// False for a voice that speaks only for something urgent: no switch, the dial lets it through.
     public var switchable: Bool { profile.priority < .urgent }
+
+    /// A reminder the wearer set to a time. It is theirs, not the app's: fatigue never rests it and swiping it away
+    /// counts toward no topic's run (`ConversationLedger.admit` rule 5); the dial, a pause and its switch still hold.
+    public var wearerTimed: Bool {
+        switch self {
+        case .windDown, .journal, .food, .weight, .trainingPlan: return true
+        default: return false
+        }
+    }
+
+    /// Whether "Rarer" (at most once a week) can hold this voice. Not for the reminders the wearer timed, nor for the
+    /// check-in and the cycle reminders: the phones plan those ahead on a repeating trigger or for several days at
+    /// once, where a once-a-week rule cannot be kept, so the voices page offers only on and off for them.
+    public var offersRarer: Bool {
+        switchable && !wearerTimed && self != .coachCheckIn && self != .cycle
+    }
 
     /// The ledger's question for one notification of this voice. `id` is unique per saying (a day, a session, a
     /// message); `momentKey` is the session start after a workout; `moment` overrides the voice's own (a coach note
@@ -170,6 +187,20 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
     public static func morningOwner(over voice: NotificationVoice, enabled: Set<NotificationVoice>) -> NotificationVoice? {
         guard let mine = morningOrder.firstIndex(of: voice) else { return nil }
         return morningOrder[..<mine].first { enabled.contains($0) }
+    }
+
+    /// `morningOwner` among the voices the wearer's standing choices let speak on `day`: a switched-on voice the dial,
+    /// a pause running at `now` or its own switch keeps silent holds nothing, so it cannot make the others yield. Only
+    /// the standing choices, not the day's ledger: a scheduler that plans a repeating morning reminder from this
+    /// answer must get the same answer tomorrow; whether the morning was already taken is each voice's own ask. One
+    /// rule for the iPhone and Android, which gather `enabled` from their own settings.
+    public static func morningOwner(over voice: NotificationVoice, enabled: Set<NotificationVoice>, day: String,
+                                    at now: Int, preferences: ConversationLedger.Preferences) -> NotificationVoice? {
+        let speaking = enabled.filter { other in
+            other == voice || other.mayPlan(id: "\(other.rawValue).morning.\(day)", fireDay: day, fireAt: now,
+                                            entries: [], preferences: preferences)
+        }
+        return morningOwner(over: voice, enabled: speaking)
     }
 
     // MARK: - Planned ahead
@@ -284,6 +315,13 @@ extension ConversationLedger.Book {
         try? await store.recordConversation(ConversationEntryRow(
             id: c.id, kind: c.kind, topic: c.topic, moment: c.moment.rawValue, channel: c.channel.rawValue,
             day: day, factKey: c.factKey, saidAt: at))
+    }
+
+    /// The morning voice that holds the morning over `voice` on `day` (`NotificationVoice.morningOwner`), from the
+    /// wearer's choices in the store.
+    public func morningOwner(over voice: NotificationVoice, enabled: Set<NotificationVoice>, day: String,
+                             at now: Int) async -> NotificationVoice? {
+        NotificationVoice.morningOwner(over: voice, enabled: enabled, day: day, at: now, preferences: await preferences())
     }
 
     /// Whether a notification of `voice` planned for `fireAt` would be let through (`NotificationVoice.mayPlan`).

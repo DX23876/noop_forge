@@ -182,7 +182,8 @@ private fun StateMenu(voice: CoreConversation.Voice, onSelect: (String) -> Unit)
                  .semantics { contentDescription = voice.name; stateDescription = voice.stateTitle }
                  .padding(vertical = ForgeMetrics.space2))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            switchStates.forEach { state ->
+            // "Rarer" only where the core can keep it (`NotificationVoice.offersRarer`).
+            switchStates.filter { it != "rarer" || voice.offersRarer }.forEach { state ->
                 DropdownMenuItem(
                     text = { Text(stringResource(stateOption(state))) },
                     trailingIcon = if (state == voice.state) {

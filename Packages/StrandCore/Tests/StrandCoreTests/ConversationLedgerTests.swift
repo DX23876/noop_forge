@@ -146,4 +146,112 @@ final class ConversationLedgerTests: XCTestCase {
         let after = await book.ask(cand("morningTalk.\(today)", kind: "morningTalk", moment: .morning), today: today, now: 4)
         XCTAssertEqual(after, .silent(.putAway))
     }
+
+    // MARK: - Review fixes (2026-12-18)
+
+    func testAPauseHoldsARepostOfTheSameSaying() {
+        let said = [entry("a", kind: "x")]
+        XCTAssertEqual(L.admit(cand("a", kind: "x"), entries: said, preferences: .init(pausedUntil: 100), today: today,
+                               now: 50), .silent(.paused))
+        XCTAssertEqual(L.admit(cand("a", kind: "x"), entries: said, preferences: .init(), today: today, now: 50), .speak)
+        // The dial still lets the same saying keep its place; only urgent things pass a pause.
+        XCTAssertEqual(L.admit(cand("a", kind: "x"), entries: said, preferences: .init(level: .quiet), today: today,
+                               now: 50), .speak)
+        XCTAssertEqual(L.admit(cand("a", kind: "x", priority: .urgent), entries: said,
+                               preferences: .init(pausedUntil: 100), today: today, now: 50), .speak)
+    }
+
+    func testTheBudgetIsSpentOnlyByWhatWasNiceToKnow() {
+        let z = cand("z", kind: "z", topic: "z")
+        func five(_ kind: String, channel: L.Channel = .push) -> [ConversationEntryRow] {
+            (0..<5).map { entry("\(kind).\($0)", kind: kind, topic: "t\($0)", channel: channel) }
+        }
+        // Reminders the wearer timed and tasks spend nothing.
+        XCTAssertEqual(L.admit(z, entries: five(NotificationVoice.journal.rawValue), preferences: .init(), today: today,
+                               now: 0), .speak)
+        XCTAssertEqual(L.admit(z, entries: five(NotificationVoice.workoutRating.rawValue), preferences: .init(),
+                               today: today, now: 0), .speak)
+        // Cards that ask a question or matter spend nothing either.
+        XCTAssertEqual(L.admit(z, entries: five("morningTalk", channel: .card), preferences: .init(), today: today,
+                               now: 0), .speak)
+        XCTAssertEqual(L.admit(z, entries: five(LifeEvents.backOnFeetKind, channel: .card), preferences: .init(),
+                               today: today, now: 0), .speak)
+        // What was only nice to know spends it, a notification or a card.
+        XCTAssertEqual(L.admit(z, entries: five(NotificationVoice.strainTarget.rawValue), preferences: .init(),
+                               today: today, now: 0), .silent(.budget))
+        XCTAssertEqual(L.admit(z, entries: five(ForgeUnlocks.kind, channel: .card), preferences: .init(), today: today,
+                               now: 0), .silent(.budget))
+    }
+
+    func testAReminderTheWearerTimedNeitherRestsNorRestsItsTopic() {
+        let plan = NotificationVoice.trainingPlan
+        let swiped = ["2026-12-10", "2026-12-11", "2026-12-12"].enumerated().map { i, d in
+            entry("plan.\(d)", kind: plan.rawValue, topic: "training", day: d, at: i, dismissed: i + 1)
+        }
+        // Three swiped plan reminders do not rest the training voices,
+        XCTAssertEqual(L.admit(NotificationVoice.trainingLoad.candidate(id: "load.1"), entries: swiped,
+                               preferences: .init(), today: today, now: 0), .speak)
+        // nor the plan reminder itself, even when the topic rests for another reason.
+        let advice = ["2026-12-10", "2026-12-11", "2026-12-12"].enumerated().map { i, d in
+            entry("advice.\(d)", kind: "morningAdvice", topic: "training", day: d, at: i, dismissed: i + 1)
+        }
+        XCTAssertEqual(L.admit(NotificationVoice.trainingLoad.candidate(id: "load.1"), entries: advice,
+                               preferences: .init(), today: today, now: 0), .silent(.resting))
+        XCTAssertEqual(L.admit(plan.candidate(id: "plan.new"), entries: advice, preferences: .init(), today: today,
+                               now: 0), .speak)
+    }
+
+    func testThreeSwipedRatingsRestOnlyTheRating() {
+        let rating = NotificationVoice.workoutRating
+        XCTAssertEqual(rating.profile.topic, "rating")
+        let swiped = ["2026-12-10", "2026-12-11", "2026-12-12"].enumerated().map { i, d in
+            entry("\(rating.rawValue).\(i)", kind: rating.rawValue, topic: rating.profile.topic, day: d, at: i,
+                  dismissed: i + 1)
+        }
+        XCTAssertEqual(L.admit(rating.candidate(id: NotificationVoice.ratingEntryID(startTs: 9)), entries: swiped,
+                               preferences: .init(), today: today, now: 0), .silent(.resting))
+        for voice in [NotificationVoice.trainingLoad, .activitySuggestion, .trainingPlan] {
+            XCTAssertEqual(L.admit(voice.candidate(id: "\(voice.rawValue).1"), entries: swiped, preferences: .init(),
+                                   today: today, now: 0), .speak, voice.rawValue)
+        }
+    }
+
+    func testRarerHoldsOnlyAVoiceThatOffersIt() {
+        let lastWeek = [entry("journal.old", kind: NotificationVoice.journal.rawValue, day: "2026-12-14")]
+        let prefs = L.Preferences(voicesRarer: [NotificationVoice.journal.rawValue])
+        XCTAssertFalse(NotificationVoice.journal.offersRarer)
+        XCTAssertEqual(L.admit(NotificationVoice.journal.candidate(id: "journal.new"), entries: lastWeek,
+                               preferences: prefs, today: today, now: 0), .speak)
+        XCTAssertTrue(NotificationVoice.goals.offersRarer)
+        let goals = [entry("goal.old", kind: NotificationVoice.goals.rawValue, day: "2026-12-14")]
+        XCTAssertEqual(L.admit(NotificationVoice.goals.candidate(id: "goal.new"), entries: goals,
+                               preferences: L.Preferences(voicesRarer: [NotificationVoice.goals.rawValue]), today: today,
+                               now: 0), .silent(.rarer))
+    }
+
+    func testTwoVoicesAskingAtOnceTakeTheMorningOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        let book = L.Book(store: store)
+        let verdicts = await withTaskGroup(of: L.Verdict.self) { group in
+            for i in 0..<8 {
+                group.addTask {
+                    await book.ask(self.cand("v\(i).\(self.today)", kind: "v\(i)", moment: .morning, channel: .push),
+                                   today: self.today, now: i)
+                }
+            }
+            return await group.reduce(into: []) { $0.append($1) }
+        }
+        XCTAssertEqual(verdicts.filter(\.speaks).count, 1)
+        let said = try await store.conversationEntries(fromDay: today)
+        XCTAssertEqual(said.count, 1)
+    }
+
+    func testPruneKeepsTheWindowTheRulesRead() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.recordConversation(entry("old", kind: "x", day: "2026-10-01"))
+        try await store.recordConversation(entry("new", kind: "x", day: "2026-12-01"))
+        await L.Book(store: store).prune(today: today)
+        let kept = try await store.conversationEntries(fromDay: "2000-01-01").map(\.id)
+        XCTAssertEqual(kept, ["new"])
+    }
 }

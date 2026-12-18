@@ -59,20 +59,40 @@ extension WhoopStore {
     /// Writes an entry that was said, keeping what an earlier write of the same id already recorded (seen, answered,
     /// acted, put away): saying the same card again never wipes the wearer's reaction to it.
     public func recordConversation(_ e: ConversationEntryRow) async throws {
+        try syncWrite { db in try Self.insertConversation(db, e) }
+    }
+
+    /// Reads the entries said on or after `fromDay` and the wearer's choices, lets `decide` answer from them, and
+    /// records the entry it returns, all in one write transaction: two voices asking at once cannot both read the
+    /// moment free and both take it.
+    public func decideConversation<T: Sendable>(
+        fromDay: String,
+        _ decide: @Sendable ([ConversationEntryRow], [String: String]) -> (T, ConversationEntryRow?)
+    ) async throws -> T {
         try syncWrite { db in
-            try db.execute(sql: """
-                INSERT INTO conversationEntry
-                  (id, kind, topic, moment, channel, day, factKey, saidAt, seenAt, answeredAt, answer, actedAt, dismissedAt)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(id) DO UPDATE SET
-                  seenAt = COALESCE(conversationEntry.seenAt, excluded.seenAt),
-                  answeredAt = COALESCE(excluded.answeredAt, conversationEntry.answeredAt),
-                  answer = COALESCE(excluded.answer, conversationEntry.answer),
-                  actedAt = COALESCE(excluded.actedAt, conversationEntry.actedAt),
-                  dismissedAt = COALESCE(excluded.dismissedAt, conversationEntry.dismissedAt)
-                """, arguments: [e.id, e.kind, e.topic, e.moment, e.channel, e.day, e.factKey, e.saidAt, e.seenAt,
-                                 e.answeredAt, e.answer, e.actedAt, e.dismissedAt])
+            let entries = try Row.fetchAll(db, sql: "SELECT * FROM conversationEntry WHERE day >= ? ORDER BY saidAt, id",
+                                           arguments: [fromDay]).map(Self.conversationRow)
+            var prefs: [String: String] = [:]
+            for r in try Row.fetchAll(db, sql: "SELECT key, value FROM conversationPreference") { prefs[r["key"]] = r["value"] }
+            let (answer, record) = decide(entries, prefs)
+            if let record { try Self.insertConversation(db, record) }
+            return answer
         }
+    }
+
+    static func insertConversation(_ db: Database, _ e: ConversationEntryRow) throws {
+        try db.execute(sql: """
+            INSERT INTO conversationEntry
+              (id, kind, topic, moment, channel, day, factKey, saidAt, seenAt, answeredAt, answer, actedAt, dismissedAt)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              seenAt = COALESCE(conversationEntry.seenAt, excluded.seenAt),
+              answeredAt = COALESCE(excluded.answeredAt, conversationEntry.answeredAt),
+              answer = COALESCE(excluded.answer, conversationEntry.answer),
+              actedAt = COALESCE(excluded.actedAt, conversationEntry.actedAt),
+              dismissedAt = COALESCE(excluded.dismissedAt, conversationEntry.dismissedAt)
+            """, arguments: [e.id, e.kind, e.topic, e.moment, e.channel, e.day, e.factKey, e.saidAt, e.seenAt,
+                             e.answeredAt, e.answer, e.actedAt, e.dismissedAt])
     }
 
     /// Marks a reaction on an entry already said. `nil` arguments leave the stored value alone; a missing id is a

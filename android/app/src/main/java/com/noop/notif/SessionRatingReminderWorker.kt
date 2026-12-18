@@ -1,8 +1,6 @@
 package com.noop.notif
 
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
@@ -109,16 +107,16 @@ class SessionRatingReminderWorker(context: Context, parameters: WorkerParameters
                 val notifications = NotificationManagerCompat.from(context)
                 if (!notifications.areNotificationsEnabled()) return
                 val localized = AppLanguagePrefs.wrap(context)
-                val manager = context.getSystemService(NotificationManager::class.java)
-                manager.createNotificationChannel(NotificationChannel(CHANNEL,
-                    localized.getString(R.string.forge_rating_reminder_channel), answer.importance))
+                // One channel per stage (`ConversationGate.stageChannel`): a channel keeps its first importance.
+                val channel = ConversationGate.stageChannel(context, CHANNEL,
+                    localized.getString(R.string.forge_rating_reminder_channel), answer)
                 val intent = appLaunchIntent(context).putExtra(SessionRatingNavigation.EXTRA, candidate.sessionId)
                 // Distinct data keeps sessions apart without relying on a platform hash as identity.
                 intent.data = android.net.Uri.Builder().scheme("noop").authority("session-rating")
                     .appendPath(candidate.sessionId).build()
                 val pending = PendingIntent.getActivity(context, 0, intent,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                val builder = NotificationCompat.Builder(context, CHANNEL)
+                val builder = NotificationCompat.Builder(context, channel)
                     .setSmallIcon(R.drawable.ic_stat_heart)
                     .setContentTitle(localized.getString(R.string.forge_rating_reminder_title))
                     .setContentText(localized.getString(R.string.forge_rating_reminder_body, candidate.sport))
