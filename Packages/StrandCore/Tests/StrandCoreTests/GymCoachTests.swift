@@ -110,6 +110,107 @@ final class GymCoachTests: XCTestCase {
         XCTAssertEqual(draft.exercises[0].sets.map(\.weightKg), [60, 62.5, 62.5, 70])
     }
 
+    // MARK: The one offer (W3-C)
+
+    func rir(_ kg: Double?, _ reps: Int?, rir: Double) -> NativeWorkoutSet {
+        NativeWorkoutSet(index: 0, weightKg: kg, reps: reps, effort: TrainingEffortRating(scale: .rir, value: rir),
+                         isCompleted: true)
+    }
+
+    func testALoggedReserveOffersTheLoadItImplies() {
+        // Five in the tank against a target of two: more than the reporting error, and over twelve reps to failure, so
+        // the fixed +2.5 % step, rounded down to the plate step.
+        let easy = G.nextSet(history: nil, sets: [rir(60, 8, rir: 5), set(60, 8)], completed: 0, stepKg: 1.25)
+        XCTAssertEqual(easy, G.NextSet(setIndex: 1, weightKg: 61.25, move: .up, source: .reserve))
+        XCTAssertNil(easy?.hint)
+        // Nothing left (RPE 10): today's estimate at the target reserve, 76 kg × 0.75 = 57 kg, down to 55 kg.
+        let hard = G.nextSet(history: nil, sets: [set(60, 8, done: true, rpe: 10), set(60, 8)], completed: 0, stepKg: 2.5)
+        XCTAssertEqual(hard, G.NextSet(setIndex: 1, weightKg: 55, move: .down, source: .reserve))
+    }
+
+    func testTheReserveComesBeforeTheHistory() {
+        // Six reps at RPE 10 where eight were planned: the history would go back to last time's 57.5 kg, the logged
+        // reserve says 52.5 kg. The reserve speaks.
+        let history = [past(1, [(57.5, 8), (57.5, 8)])]
+        let sets = [set(60, 6, done: true, rpe: 10), set(60, 8)]
+        XCTAssertEqual(G.nextWeight(history: history, sets: sets, completed: 0, stepKg: 2.5)?.weightKg, 57.5)
+        XCTAssertEqual(G.nextSet(history: history, sets: sets, completed: 0, stepKg: 2.5),
+                       G.NextSet(setIndex: 1, weightKg: 52.5, move: .down, source: .reserve))
+    }
+
+    func testAReserveOnTargetLeavesItToTheHistory() {
+        let history = [past(1, [(60, 8), (60, 8)])]
+        let sets = [rir(60, 8, rir: 3), set(60, 8)]
+        let next = G.nextSet(history: history, sets: sets, completed: 0, stepKg: 2.5)
+        XCTAssertEqual(next?.weightKg ?? 0, 62.5, accuracy: 1e-9)
+        XCTAssertEqual(next?.move, .up)
+        XCTAssertEqual(next?.hint?.reason, .reachedLastTime)
+        XCTAssertEqual(next?.hint?.pastSessions, 1)
+        // The dial keeps the gym coach quiet (no history passed): nothing.
+        XCTAssertNil(G.nextSet(history: nil, sets: sets, completed: 0, stepKg: 2.5))
+    }
+
+    /// Pins the iPhone's behaviour before the rule moved here: the reserve offer first, with "heavier" read against the
+    /// next set's weight (or the logged one), and the history hint only without it. Swept over weights, repetitions,
+    /// reserves, steps and histories, the one function gives exactly that.
+    func testTheOneOfferMatchesThePhonesFormerOrder() {
+        func former(_ history: [G.PastSession]?, _ sets: [NativeWorkoutSet], _ step: Double) -> G.NextSet? {
+            if let offer = SessionRegulation.nextSetOffer(sets: sets, completed: 0, weightStepKg: step) {
+                let current = sets[offer.setIndex].weightKg ?? sets[0].weightKg ?? 0
+                return G.NextSet(setIndex: offer.setIndex, weightKg: offer.weightKg, move: offer.weightKg > current ? .up : .down,
+                                 source: .reserve)
+            }
+            guard let history, let hint = G.nextWeight(history: history, sets: sets, completed: 0, stepKg: step) else { return nil }
+            return G.NextSet(setIndex: hint.setIndex, weightKg: hint.weightKg, move: hint.move, source: .history(hint))
+        }
+        let histories: [[G.PastSession]?] = [nil, [], [past(1, [(60, 8), (60, 8)])], [past(1, [(57.5, 8)])],
+                                             [past(1, [(60, 8), (60, 6)])]]
+        var offers = 0
+        for weight in [40.0, 57.5, 60, 62.5] {
+            for reps in [1, 5, 6, 7, 8, 10, 12] {
+                for effort: TrainingEffortRating? in [nil, .init(scale: .rir, value: 0), .init(scale: .rir, value: 2),
+                                                      .init(scale: .rir, value: 4), .init(scale: .rir, value: 6),
+                                                      .init(scale: .rpe, value: 7), .init(scale: .rpe, value: 10)] {
+                    for nextWeight: Double? in [nil, 60, 65] {
+                        for step in [1.25, 2.5, 5] {
+                            let sets = [NativeWorkoutSet(index: 0, weightKg: weight, reps: reps, effort: effort, isCompleted: true),
+                                        NativeWorkoutSet(index: 1, weightKg: nextWeight, reps: 8)]
+                            for history in histories {
+                                let now = G.nextSet(history: history, sets: sets, completed: 0, stepKg: step)
+                                XCTAssertEqual(now, former(history, sets, step))
+                                if now != nil { offers += 1 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(offers, 100)
+    }
+
+    func testTakingTheReserveOfferChangesThatSetOnly() {
+        var draft = WorkoutDraft(title: "t", startedAt: 0, plannedDay: "2026-12-18", exercises: [
+            NativeWorkoutExercise(exerciseId: "bench", sets: [set(60, 8, done: true), set(60, 8), set(60, 8)]),
+        ])
+        G.accept(G.NextSet(setIndex: 1, weightKg: 55, move: .down, source: .reserve), exerciseIndex: 0, setIndex: 1,
+                 in: &draft)
+        XCTAssertEqual(draft.exercises[0].sets.map(\.weightKg), [60, 55, 60])
+        // The history offer moves the sets that rode along; found at another index, only the set it was for.
+        let hint = G.WeightHint(setIndex: 1, weightKg: 62.5, move: .up, reason: .reachedLastTime, referenceKg: 60,
+                                targetReps: 8, pastSessions: 1)
+        var other = WorkoutDraft(title: "t", startedAt: 0, plannedDay: "2026-12-18", exercises: [
+            NativeWorkoutExercise(exerciseId: "bench", sets: [set(60, 8, done: true), set(60, 8), set(60, 8)]),
+        ])
+        let next = G.NextSet(setIndex: 1, weightKg: 62.5, move: .up, source: .history(hint))
+        G.accept(next, exerciseIndex: 0, setIndex: 1, in: &other)
+        XCTAssertEqual(other.exercises[0].sets.map(\.weightKg), [60, 62.5, 62.5])
+        var moved = WorkoutDraft(title: "t", startedAt: 0, plannedDay: "2026-12-18", exercises: [
+            NativeWorkoutExercise(exerciseId: "bench", sets: [set(60, 8, done: true), set(60, 8), set(60, 8)]),
+        ])
+        G.accept(next, exerciseIndex: 0, setIndex: 2, in: &moved)
+        XCTAssertEqual(moved.exercises[0].sets.map(\.weightKg), [60, 60, 62.5])
+    }
+
     // MARK: Ready
 
     func samples(_ values: [(Int, Int)]) -> [G.HeartSample] { values.map { G.HeartSample(ts: $0.0, bpm: $0.1) } }
