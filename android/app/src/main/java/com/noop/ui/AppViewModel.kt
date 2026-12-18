@@ -1336,6 +1336,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                       else rows.metricRow?.let { RestScorer.restFromDaily(it, restTraits.value)?.roundToInt() },
                             effortPct = if (rings != null) rings.effort?.roundToInt() else rows.metricRow?.strain?.roundToInt(),
                             effortScore = if (rings != null) rings.effort else rows.metricRow?.strain,
+                            // The nights a carried Charge and Rest come from, so the widgets name their age.
+                            chargeDay = rings?.chargeCarriedDay,
+                            restDay = rings?.restCarriedDay,
                             heartRate = live.heartRate,
                             // The ACTIVE device's charge (#2075): a ring reports its own and does not
                             // funnel into live.batteryPct, so publishing that put the strap's number on

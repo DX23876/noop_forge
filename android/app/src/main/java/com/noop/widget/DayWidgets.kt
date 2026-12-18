@@ -19,6 +19,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.action.actionStartActivity
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
@@ -195,6 +197,38 @@ private fun Ring(value: Int?, shown: String?, label: String, tint: Color, ink: W
     }
 }
 
+/**
+ * A tap on one ring of a widget opens that score's own page, as iOS's `WidgetScoreLink` (package F, 2026-12-17):
+ * Charge opens Charge, Effort opens Effort, Rest opens Rest, instead of whatever page the app was left on. Today's
+ * hero takes the request once (`ForgeToday`), the way [WeightNavigation] opens the weight page.
+ */
+object ScoreNavigation {
+    const val EXTRA = "noop.openScore"
+    /** `charge`, `effort` or `rest` (`CoreRead.Metric.key`) until Today has opened it. */
+    val open = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    fun accept(intent: android.content.Intent?) {
+        val key = intent?.getStringExtra(EXTRA) ?: return
+        open.value = key
+        intent.removeExtra(EXTRA)
+    }
+}
+
+private fun openScoreIntent(context: Context, key: String): android.content.Intent =
+    android.content.Intent(context, MainActivity::class.java).putExtra(ScoreNavigation.EXTRA, key)
+        // A distinct data per ring, so the three taps stay three intents and do not collapse into one.
+        .setData(android.net.Uri.parse("noop://metric/$key"))
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+/** The age of the scores beside them, as iOS's `WidgetScoreAge`: nothing while they are today's. */
+@Composable
+private fun ScoreAge(age: String?, ink: WidgetInk, sizeSp: Int) {
+    if (age == null) return
+    val context = LocalContext.current
+    Text(age, maxLines = 1,
+         modifier = GlanceModifier.semantics { contentDescription = context.getString(R.string.w2_scores_from, age) },
+         style = TextStyle(color = ColorProvider(ink.secondary), fontSize = sizeSp.sp, fontWeight = FontWeight.Medium))
+}
+
 @Composable
 private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, brief: String?) {
     val context = LocalContext.current
@@ -203,31 +237,39 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
     val wide = size.width >= 200.dp
     // The rings take the room the widget has: its height less the label and the padding (and the coach's line on
     // Forge Today), and in a row of three no more than a third of the width.
-    val byHeight = size.height.value - 12f - 18f - (if (forge && brief != null && wide) 44f else 0f)
+    val byHeight = size.height.value - 12f - 18f - (if (forge && brief != null && wide) 44f else 0f) -
+        (if ((if (wide) snap.scoresAge else snap.chargeAge) != null) 14f else 0f)
     val byWidth = if (wide) size.width.value / 3f - 12f else size.width.value - 12f
     val ringSize = minOf(byHeight, byWidth).toInt().coerceIn(32, 160)
     val charge = snap.recoveryPct
     val chargeTint = charge?.let { ink.charge(it.toDouble()) } ?: ink.green
     val effortShown = effortText(snap.effortScore)
     Column(
+        // The small widget is Charge alone, so all of it opens Charge (iOS `widgetURL(WidgetScoreLink.charge)`).
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
-            .clickable(actionStartActivity<MainActivity>()).padding(6.dp),
+            .clickable(if (wide) actionStartActivity<MainActivity>()
+                       else androidx.glance.appwidget.action.actionStartActivity(openScoreIntent(context, "charge")))
+            .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (!wide) {
             Ring(charge, null, context.getString(R.string.fw_charge), chargeTint, ink, ringSize)
+            ScoreAge(snap.chargeAge, ink, 9)
         } else {
+            // Each ring opens its own score's page.
+            fun open(key: String) = androidx.glance.appwidget.action.actionStartActivity(openScoreIntent(context, key))
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) {
+                Box(GlanceModifier.defaultWeight().clickable(open("charge")), contentAlignment = Alignment.Center) {
                     Ring(charge, null, context.getString(R.string.fw_charge), chargeTint, ink, ringSize)
                 }
-                Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) {
+                Box(GlanceModifier.defaultWeight().clickable(open("effort")), contentAlignment = Alignment.Center) {
                     Ring(snap.effortPct, effortShown, context.getString(R.string.fw_effort), ink.effort, ink, ringSize)
                 }
-                Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) {
+                Box(GlanceModifier.defaultWeight().clickable(open("rest")), contentAlignment = Alignment.Center) {
                     Ring(snap.restPct, null, context.getString(R.string.fw_rest), ink.rest, ink, ringSize)
                 }
             }
+            ScoreAge(snap.scoresAge, ink, 10)
             if (forge && brief != null) {
                 Spacer(GlanceModifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Top) {

@@ -808,6 +808,13 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
     val effortBand = day?.effort?.let { e -> effortTarget?.let { t -> stringResource(effortTargetWord(e, t)) } }
     // Each ring opens its trend, as iOS's `HeroScoreCell` pushes its `detailRoute`.
     var open by remember { mutableStateOf<CoreRead.Metric?>(null) }
+    // A widget ring's tap opens the same page, once (`ScoreNavigation`, iOS `WidgetScoreLink`).
+    val widgetScore by com.noop.widget.ScoreNavigation.open.collectAsState()
+    LaunchedEffect(widgetScore) {
+        val key = widgetScore ?: return@LaunchedEffect
+        com.noop.widget.ScoreNavigation.open.value = null
+        CoreRead.Metric.entries.firstOrNull { it.key == key }?.let { open = it }
+    }
     ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
         Box(Modifier.fillMaxWidth()) {
             BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
