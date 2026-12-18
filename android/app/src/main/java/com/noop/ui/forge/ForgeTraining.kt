@@ -543,15 +543,18 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // left the header's sliders.
         if (ForgeDesign.preview) ForgeAllInFooter(stringResource(R.string.f_all_in_training), listOf(
             AllInGroup(stringResource(R.string.f_group_train), listOf(
-                AllInEntry(stringResource(R.string.forge_tr_goals), Icons.Rounded.TrackChanges) { more.push(MoreRoute.Dest(MoreDest.Goals)) },
-                AllInEntry(stringResource(R.string.forge_history_title), Icons.Rounded.History) { page = TrainingPage.History },
-                AllInEntry(stringResource(R.string.forge_library_title), Icons.Rounded.Search) { page = TrainingPage.Library })),
+                AllInEntry(stringResource(R.string.forge_tr_goals), Icons.Rounded.TrackChanges, MenuTopic.goals.hue) { more.push(MoreRoute.Dest(MoreDest.Goals)) },
+                AllInEntry(stringResource(R.string.forge_history_title), Icons.Rounded.History, MenuTopic.journal.hue) { page = TrainingPage.History },
+                // training orange is Strength's; the neighbouring blue for the reference list
+                AllInEntry(stringResource(R.string.forge_library_title), Icons.Rounded.Search, MenuHue.blue) { page = TrainingPage.Library })),
             AllInGroup(stringResource(R.string.f_group_understand), listOf(
-                AllInEntry(stringResource(R.string.forge_th_strength), Icons.Rounded.FitnessCenter) { page = TrainingPage.Strength },
-                AllInEntry(stringResource(R.string.forge_th_muscle_analytics), Icons.Rounded.FitnessCenter) { page = TrainingPage.Muscles },
-                AllInEntry(stringResource(R.string.forge_tl_cardio), Icons.Rounded.Speed) { page = TrainingPage.Cardio },
-                AllInEntry(stringResource(R.string.forge_w_training_load), Icons.Rounded.Speed) { page = TrainingPage.Load },
-                AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune) { tuning = true }))))
+                AllInEntry(stringResource(R.string.forge_th_strength), Icons.Rounded.FitnessCenter, MenuTopic.training.hue) { page = TrainingPage.Strength },
+                AllInEntry(stringResource(R.string.forge_th_muscle_analytics), Icons.Rounded.FitnessCenter, MenuTopic.body.hue) { page = TrainingPage.Muscles },
+                // training orange is Strength's; endurance is the heart's work
+                AllInEntry(stringResource(R.string.forge_tl_cardio), Icons.Rounded.Speed, MenuTopic.heart.hue) { page = TrainingPage.Cardio },
+                // training orange is Strength's; the load read against your usual is an insight
+                AllInEntry(stringResource(R.string.forge_w_training_load), Icons.Rounded.Speed, MenuTopic.coach.hue) { page = TrainingPage.Load },
+                AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.neutral.hue) { tuning = true }))))
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 

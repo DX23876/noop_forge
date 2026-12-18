@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.dp
 // accent colour, a note with its mark, a pill button and the head of a page that is not an index page.
 
 /**
- * iOS `SettingsNavRow`: a 30 dp tile in [tint] with its white symbol, the title over a detail line, then a chevron, or
- * the arrow of a link that leaves the app when [external]. A null [tint] draws the plain symbol in the secondary text
- * colour instead, as iOS does on a page with `settingsNeutralIcons` (Notifications).
+ * iOS `SettingsNavRow`: the plain symbol in [tint] (no tile since the menu-colour rule of 2026-12-18, [ForgeMenuHues]),
+ * the title over a detail line, then a chevron, or the arrow of a link that leaves the app when [external]. A null
+ * [tint] draws the symbol in the secondary text colour.
  */
 @Composable
 internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail: String?, external: Boolean = false,
@@ -47,15 +47,7 @@ internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail:
             .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
             .padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
-        if (tint == null) {
-            Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
-            }
-        } else {
-            Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-            }
-        }
+        ForgeMenuIcon(icon, tint ?: colors.textSecondary, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Forge.type.body, color = colors.text)
@@ -72,22 +64,20 @@ internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail:
 }
 
 /**
- * iOS `AboutRowLabel`: a plain symbol in the secondary colour (no tile, calm chrome 2026-12-14), the title over an
+ * iOS `AboutRowLabel`: a plain symbol (no tile) in [tint], its menu hue, or the secondary colour without one, the title over an
  * optional detail line (in [detailColor] when given), then a chevron, the arrow of a link that leaves the app when
  * [external], a spinner while [busy], or nothing when [trailing] is false.
  */
 @Composable
 internal fun GlyphLinkRow(icon: ImageVector, title: String, detail: String?, external: Boolean = false,
                           busy: Boolean = false, trailing: Boolean = true, detailColor: Color? = null,
-                          onClick: () -> Unit) {
+                          tint: Color? = null, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
             .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
             .padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-        }
+        ForgeMenuIcon(icon, tint ?: colors.textSecondary, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Forge.type.body, color = colors.text)

@@ -210,17 +210,8 @@ private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        if (followsIconColors) ForgeMenuIcon(icon, tint, SettingsGlyphSize)
-        else Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
-            if (ForgeDesign.preview) {
-                Icon(icon, contentDescription = null, tint = if (ForgeIconColors.enabled) tint else colors.textSecondary,
-                     modifier = Modifier.size(16.dp))
-            } else {
-                Box(Modifier.matchParentSize().background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                }
-            }
-        }
+        // The menu-colour rule (ForgeMenuHues, 2026-12-18): the symbol plain in its colour, no tile, on every hub row.
+        ForgeMenuIcon(icon, tint, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(title, style = Forge.type.body, color = colors.text)

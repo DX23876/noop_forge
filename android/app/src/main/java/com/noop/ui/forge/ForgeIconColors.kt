@@ -1,9 +1,7 @@
 package com.noop.ui.forge
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,9 +15,8 @@ import androidx.compose.ui.unit.Dp
 
 /**
  * Fork (DX23876), 2026-11-30: "Coloured icons", iOS `AppleInspiredColorsPrefs` under the same key. On (the default),
- * the identity icons of More, its categories and the device row sit on a coloured tile with a white symbol; off,
- * the symbol stands alone in the app's accent, as iOS's `appleInspiredMenuIcon` draws it without colours. Charts,
- * warnings and the Settings index keep their own colours either way, as on iOS.
+ * every menu symbol is drawn plain in its [ForgeMenuHues] hue (no tile since 2026-12-18); off, every menu symbol is
+ * the secondary text colour. Charts, warnings and meaning colours keep their own colours either way, as on iOS.
  */
 object ForgeIconColors {
     const val KEY = "noop.moreRowAppleHealthColors"
@@ -37,17 +34,15 @@ object ForgeIconColors {
     }
 }
 
-/** iOS `appleInspiredMenuIcon`: a tile of [size] (corner 0.28 of it) with the white symbol at half the size, or with
- *  the switch off the symbol alone in the accent. */
+/**
+ * iOS `appleInspiredMenuIcon` under the menu-colour rule of 2026-12-18 ([ForgeMenuHues]): the symbol plain in a box of
+ * [size], no tile, in [tint] with "Coloured icons" on, in the secondary text colour with it off.
+ */
 @Composable
 internal fun ForgeMenuIcon(icon: ImageVector, tint: Color, size: Dp) {
-    if (ForgeIconColors.enabled) {
-        Box(Modifier.size(size).background(tint, RoundedCornerShape(size * 0.28f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
-        }
-    } else {
-        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(size * 0.5f))
-        }
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null,
+             tint = if (ForgeIconColors.enabled) tint else Forge.colors.textSecondary,
+             modifier = Modifier.size(size * 0.6f))
     }
 }
