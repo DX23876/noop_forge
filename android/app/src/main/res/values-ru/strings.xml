@@ -2486,7 +2486,7 @@
     <string name="forge_source_workout_files">Файлы тренировок</string>
     <string name="forge_source_nutrition">Питание</string>
     <string name="forge_source_cached">Кэшированный</string>
-    <string name="forge_effort">Нагрузка</string>
+    <string name="forge_effort">Strain</string>
     <string name="forge_rest">Sleep</string>
     <string name="forge_key_metrics">Ключевые показатели</string>
     <string name="forge_hrv">ВСР</string>

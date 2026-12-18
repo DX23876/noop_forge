@@ -443840,7 +443840,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge and Effort"
+            "value" : "Recovery and Strain"
           }
         },
         "es" : {
@@ -840806,7 +840806,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your first Charge: %lld."
+            "value" : "Your first Recovery: %lld."
           }
         },
         "de" : {
@@ -845993,13 +845993,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Based on %lld night, Charge carried over from %@."
+                  "value" : "Based on %lld night, Recovery carried over from %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Based on %lld nights, Charge carried over from %@."
+                  "value" : "Based on %lld nights, Recovery carried over from %@."
                 }
               }
             }
@@ -846578,7 +846578,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Based on 1 night, Charge carried over from %@."
+            "value" : "Based on 1 night, Recovery carried over from %@."
           }
         },
         "de" : {
@@ -848114,7 +848114,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Day %lld with your strap. Your earlier nights already give NOOP your usual values, so Charge compares you with yourself from the start."
+            "value" : "Day %lld with your strap. Your earlier nights already give NOOP your usual values, so Recovery compares you with yourself from the start."
           }
         },
         "de" : {
@@ -869226,7 +869226,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge was highest in %@, %lld on average over %lld days, and lowest in %@, %lld over %lld days."
+            "value" : "Recovery was highest in %@, %lld on average over %lld days, and lowest in %@, %lld over %lld days."
           }
         },
         "de" : {
@@ -871542,7 +871542,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From today, Forge knows your own baseline for Charge."
+            "value" : "From today, Forge knows your own baseline for Recovery."
           }
         },
         "de" : {
@@ -875142,7 +875142,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On half of the %lld days with a Charge it lay between %lld and %lld."
+            "value" : "On half of the %lld days with a Recovery it lay between %lld and %lld."
           }
         },
         "de" : {
@@ -875227,13 +875227,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "On half of the %lld day with an Effort it lay between %@ and %@."
+                  "value" : "On half of the %lld day with a Strain it lay between %@ and %@."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "On half of the %lld days with an Effort it lay between %@ and %@."
+                  "value" : "On half of the %lld days with a Strain it lay between %@ and %@."
                 }
               }
             }
@@ -880410,7 +880410,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your own baseline for Charge."
+            "value" : "Your own baseline for Recovery."
           }
         },
         "de" : {
@@ -880922,7 +880922,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge %lld instead of %lld"
+            "value" : "Recovery %lld instead of %lld"
           }
         },
         "de" : {
@@ -880986,7 +880986,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest %lld instead of %lld"
+            "value" : "Sleep %lld instead of %lld"
           }
         },
         "de" : {
