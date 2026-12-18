@@ -8906,6 +8906,11 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_sl_edit_failed_restart">恢复的备份在 NOOP 重新启动后才会生效。请退出并重新打开 NOOP，然后再次更改时间。没有更改任何内容。</string>
     <string name="forge_sl_graph_title">睡眠阶段图</string>
     <string name="forge_sl_chart_choice">选择阶段图表</string>
+    <string name="forge_sl_hyp_title">阶段明细</string>
+    <string name="forge_sl_hyp_style">风格</string>
+    <string name="forge_sl_hyp_fill">填充</string>
+    <string name="forge_sl_hyp_garmin_fill">Garmin 填充</string>
+    <string name="forge_sl_hyp_ribbon">色带</string>
     <string name="forge_sl_graph_hint">轻点一个阶段，与你近 30 天的常见范围比较。</string>
     <string name="forge_sl_graph_typical">%1$s · 通常为 %2$s 至 %3$s，%4$s。</string>
     <string name="forge_sl_graph_no_history">%1$s：%2$s。记录的夜晚还不够，无法给出常见范围。</string>

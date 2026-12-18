@@ -9164,6 +9164,11 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sl_edit_failed_restart">Восстановленная резервная копия вступает в силу после перезапуска NOOP. Закройте и снова откройте NOOP, затем измените время ещё раз. Ничего не изменено.</string>
     <string name="forge_sl_graph_title">График фаз</string>
     <string name="forge_sl_chart_choice">Выбрать график фаз</string>
+    <string name="forge_sl_hyp_title">Структура стадий</string>
+    <string name="forge_sl_hyp_style">Стиль</string>
+    <string name="forge_sl_hyp_fill">Заливка</string>
+    <string name="forge_sl_hyp_garmin_fill">Заливка Garmin</string>
+    <string name="forge_sl_hyp_ribbon">Лента</string>
     <string name="forge_sl_graph_hint">Нажмите на фазу, чтобы сравнить её с обычными значениями за 30 дней.</string>
     <string name="forge_sl_graph_typical">%1$s · обычно от %2$s до %3$s, %4$s.</string>
     <string name="forge_sl_graph_no_history">%1$s: %2$s. Пока мало ночей для обычного диапазона.</string>

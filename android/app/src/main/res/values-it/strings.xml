@@ -9064,6 +9064,11 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_sl_edit_failed_restart">Un backup ripristinato ha effetto dopo il riavvio di NOOP. Esci e riapri NOOP, poi cambia di nuovo gli orari. Non è stato cambiato nulla.</string>
     <string name="forge_sl_graph_title">Grafico delle fasi</string>
     <string name="forge_sl_chart_choice">Scegli il grafico delle fasi</string>
+    <string name="forge_sl_hyp_title">Dettaglio fasi</string>
+    <string name="forge_sl_hyp_style">Stile</string>
+    <string name="forge_sl_hyp_fill">Pieno</string>
+    <string name="forge_sl_hyp_garmin_fill">Riempimento Garmin</string>
+    <string name="forge_sl_hyp_ribbon">Nastro</string>
     <string name="forge_sl_graph_hint">Tocca una fase per confrontarla con i tuoi valori abituali degli ultimi 30 giorni.</string>
     <string name="forge_sl_graph_typical">%1$s · di solito da %2$s a %3$s, %4$s.</string>
     <string name="forge_sl_graph_no_history">%1$s: %2$s. Non ci sono ancora abbastanza notti per un intervallo abituale.</string>

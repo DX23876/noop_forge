@@ -1456,6 +1456,7 @@
     {"catalog": "android/app/src/main/res", "key": "forge_sg_motivation", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "android/app/src/main/res", "key": "forge_sg_motivation", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "android/app/src/main/res", "key": "forge_sl_highlights", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
+    {"catalog": "android/app/src/main/res", "key": "forge_sl_hyp_style", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "android/app/src/main/res", "key": "forge_sl_max", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "android/app/src/main/res", "key": "forge_sl_max", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "android/app/src/main/res", "key": "forge_sl_max", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
