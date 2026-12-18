@@ -3685,3 +3685,12 @@ plan file of that session. The session decided these, each with its reason:
 | Watch-only days take the watch's own active energy plus basal, under AI-41. | Owner's decision of 2026-12-09; the strap model has no strap data to price those days. |
 | Not rebuilt for a watch: minute HRV, the rhythm picture, blood pressure, raw-data donation, strap battery and offload, ECG on Android. | The watch gives no beat-to-beat stream or optical trace, and Health Connect holds no ECG. |
 
+
+## 2026-12-18: coloured menu symbols, no colour twice in one menu
+
+The owner found the menus colourless after the calm-chrome direction (2026-12-14) and the unslop round
+(2026-12-17). Every menu and submenu (Settings, You, the "More about …" lists, the log sheet, About,
+Notifications, Help, journal lists) draws its row symbols plain, without tile or disc, in a fixed hue sequence by
+position on the page: blue, orange, green, pink, indigo, teal, red, purple, brown, mint, counted across the page's
+groups. Only meaning colours keep their own: destructive red, score colours, status. The "App icon colours" switch
+still turns them grey. iOS `MenuHues` (StrandDesign) and Android `ForgeMenuHues` hold the one order.
