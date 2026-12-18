@@ -333,11 +333,14 @@ internal object JournalTint {
         else -> MenuHue.blue                     // no topic of its own; a free hue
     }
 
-    /** A section's or an entry's symbol colour: the section's menu hue, or the secondary text with colours off. */
+    /**
+     * A section's or an entry's symbol colour: the section's menu hue (the neutral grey for an entry without a
+     * section), or the secondary text with colours off. An entry row draws it as the tile under its symbol.
+     */
     @Composable
     fun menuSymbol(category: String?): Color =
-        if (category == null || !ForgeIconColors.enabled) Palette.textSecondary
-        else menuHue(category).token.let { Color(if (Palette.isLight) it.light else it.dark) }
+        if (!ForgeIconColors.enabled) Palette.textSecondary
+        else (category?.let(::menuHue) ?: MenuTopic.neutral.hue).token.let { Color(if (Palette.isLight) it.light else it.dark) }
 
     fun symbol(category: String): ImageVector = when (category) {
         "drinks" -> Icons.Rounded.Coffee

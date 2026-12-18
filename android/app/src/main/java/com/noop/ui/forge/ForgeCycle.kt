@@ -234,7 +234,7 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
         val result = viewModel.v5Signals.collectAsState().value?.cycle
         if (result != null) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                TrainingGroupRow(Icons.Rounded.CalendarMonth, colors.textSecondary, stringResource(R.string.forge_cy_cycle_history),
+                TrainingGroupRow(Icons.Rounded.CalendarMonth, MenuTopic.neutral.color(), stringResource(R.string.forge_cy_cycle_history),
                                  snap.historyLine.text(), false) { sub = CycleSub.History }
             }
         }

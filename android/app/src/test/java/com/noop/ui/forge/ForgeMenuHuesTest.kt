@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -38,5 +39,22 @@ class ForgeMenuHuesTest {
         assertSame(ForgeTokens.Color.systemMint, MenuHue.mint.token)
         assertSame(ForgeTokens.Color.systemBrown, MenuHue.brown.token)
         assertSame(ForgeTokens.Color.systemGray, MenuHue.gray.token)
+    }
+
+    @Test
+    fun theTileGlyphIsWhiteUnlessTheHueIsTooBrightForIt() {
+        val ink = Color(ForgeTokens.StrandPalette.inkOnBright.light)
+        fun light(h: MenuHue) = glyphOn(Color(h.token.light))
+        fun dark(h: MenuHue) = glyphOn(Color(h.token.dark))
+        // iOS `ForgeSymbolTile.glyph(on:dark:)`: ink above a relative luminance of 0.45, white below it.
+        assertEquals(ink, light(MenuHue.yellow))
+        assertEquals(ink, dark(MenuHue.yellow))
+        assertEquals(ink, dark(MenuHue.mint))
+        assertEquals(ink, dark(MenuHue.cyan))
+        for (h in listOf(MenuHue.blue, MenuHue.indigo, MenuHue.purple, MenuHue.red, MenuHue.pink, MenuHue.brown,
+                         MenuHue.gray)) {
+            assertEquals(h.name, Color.White, light(h))
+            assertEquals(h.name, Color.White, dark(h))
+        }
     }
 }

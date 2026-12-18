@@ -120,7 +120,7 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
                     HelpRow(topic, helpHue(topic.symbol).symbol(), page.labels["showMe"].orEmpty()) {
                         ForgeHelpRequest.target = topic.target
                     }
-                    if (i < section.topics.lastIndex) HubDivider()
+                    if (i < section.topics.lastIndex) HubDivider(MenuRowLabelInset)
                 }
             }
         }

@@ -186,7 +186,10 @@ internal fun SettingsColumn(scroll: androidx.compose.foundation.ScrollState = re
     )
 }
 
-internal val SettingsGlyphSize = 30.dp
+internal val SettingsGlyphSize = MenuTileSize
+
+/** Where a menu row's label starts in a card with [ForgeMetrics.space4] of side padding: the divider's inset under it. */
+internal val MenuRowLabelInset = ForgeMetrics.space4 + MenuTileSize + ForgeMetrics.space3
 
 /** One hub row as iOS draws it: glyph, title over subtitle, chevron. */
 @Composable
@@ -210,7 +213,7 @@ private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        // The menu-colour rule (ForgeMenuHues, 2026-12-18): the symbol plain in its colour, no tile, on every hub row.
+        // The menu-colour rule (ForgeMenuHues, revision 2 of 2026-12-18): the symbol on its hue's tile, on every hub row.
         ForgeMenuIcon(icon, tint, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
@@ -354,10 +357,7 @@ internal fun <T> SettingsChoiceRow(
     Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(ForgeMetrics.space4),
-                     tint = if (ForgeIconColors.enabled) tint ?: colors.accent else colors.textSecondary)
-            }
+            ForgeMenuIcon(icon, tint ?: colors.accent, SettingsGlyphSize)
             Text(title, style = Forge.type.body, color = colors.text)
         }
         Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(2.dp).selectableGroup()) {

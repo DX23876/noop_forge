@@ -294,7 +294,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             TrendsMoreRow(Icons.Rounded.EventRepeat, colors.effort, StudioText.t("Training history"),
                           StudioText.t("Strength, cardio and session load over months and years")) { history = true }
-            HorizontalDivider(Modifier.padding(start = 56.dp), color = colors.divider)
+            HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = colors.divider)
             // The year letter on demand (iOS `openYearLetter`): built by the core, kept in the inbox as read, opened.
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             TrendsMoreRow(Icons.Rounded.EventAvailable, colors.accent, stringResource(R.string.forge_lv_your_year),
@@ -304,7 +304,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                     if (id != null) yearLetterId = id else yearLetterMissing = true
                 }
             }
-            HorizontalDivider(Modifier.padding(start = 56.dp), color = colors.divider)
+            HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = colors.divider)
             TrendsMoreRow(Icons.Rounded.Description, colors.accent, StudioText.t("Export trends report"),
                           StudioText.t("A one-page PDF to keep or share")) { reportOpen = true }
         }
@@ -588,10 +588,8 @@ private fun TrendsMoreRow(icon: ImageVector, tint: Color, title: String, subtitl
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).background(tint, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(16.dp))
-        }
-        Spacer(Modifier.width(12.dp))
+        ForgeMenuIcon(icon, tint, MenuTileSize)
+        Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body, color = colors.text)
             Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary)

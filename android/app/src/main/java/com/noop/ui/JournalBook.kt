@@ -806,11 +806,11 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.weight(1f).clickable(enabled = hasDetails && canEdit) { open(JournalFocus.Entry) },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // The entry's symbol plain in its section's menu hue, no disc (the menu-colour rule of 2026-12-18);
-                    // it keeps its 32 dp box so the names and the intake chips stay where they were (iOS `icon`).
-                    val iconTint = if (isNo) Palette.textTertiary else JournalTint.menuSymbol(entry?.category)
-                    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                        Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
+                    // The entry's symbol on its section's menu-hue tile (the menu-colour rule of 2026-12-18,
+                    // ForgeMenuIcon), faded on a no; it keeps its 32 dp box so the names and the intake chips stay
+                    // where they were (iOS `icon`).
+                    Box(Modifier.size(32.dp).alpha(if (isNo) 0.4f else 1f), contentAlignment = Alignment.Center) {
+                        com.noop.ui.forge.ForgeMenuIcon(journalSymbol(entry?.symbol), JournalTint.menuSymbol(entry?.category))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

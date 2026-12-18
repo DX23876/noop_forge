@@ -266,9 +266,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             guidance?.bodyCare?.forEach { (part, text) ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Healing, contentDescription = null, tint = colors.effort, modifier = Modifier.size(24.dp))
-                    }
+                    // On the same tile as the rows under it, so the names line up (ForgeMenuIcon).
+                    ForgeMenuIcon(Icons.Rounded.Healing, colors.effort, MenuTileSize)
                     Spacer(Modifier.width(ForgeMetrics.space3))
                     Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
                          modifier = Modifier.weight(1f))
@@ -279,7 +278,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                         }
                     }) { Text(t.remove, color = green, fontWeight = FontWeight.SemiBold) }
                 }
-                Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                Box(Modifier.padding(start = MenuRowLabelInset).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
             }
             TrainingGroupRow(Icons.Rounded.Healing, colors.effort, t.goEasyOn, m.goEasyRowCaption, false) { caring = true }
             TrainingGroupRow(Icons.Rounded.LocalHospital, colors.cyclePeriod, t.unwellTitle, m.unwellRowCaption, true) {

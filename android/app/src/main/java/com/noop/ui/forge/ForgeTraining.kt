@@ -1850,15 +1850,18 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
             }
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            TrainingGroupRow(Icons.Rounded.Add, Forge.colors.effort, stringResource(R.string.forge_th_browse_starters), "", false) { onOpen(TrainingPage.Starters) }
-            TrainingGroupRow(Icons.Rounded.FitnessCenter, Forge.colors.effort, stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
-            TrainingGroupRow(Icons.Rounded.Search, Forge.colors.effort, stringResource(R.string.forge_library_title),
+            // Six rows on tiles: one hue each (the menu-colour rule, ForgeMenuHues), not six times the effort orange.
+            TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", false) { onOpen(TrainingPage.Starters) }
+            TrainingGroupRow(Icons.Rounded.FitnessCenter, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
+            // no topic of its own; a free hue
+            TrainingGroupRow(Icons.Rounded.Search, MenuHue.blue.color(), stringResource(R.string.forge_library_title),
                              stringResource(R.string.forge_library_subtitle), true) { onOpen(TrainingPage.Library) }
-            TrainingGroupRow(Icons.Rounded.History, Forge.colors.effort, stringResource(R.string.forge_history_title),
+            TrainingGroupRow(Icons.Rounded.History, MenuTopic.journal.color(), stringResource(R.string.forge_history_title),
                              stringResource(R.string.forge_history_subtitle), true) { onOpen(TrainingPage.History) }
-            TrainingGroupRow(Icons.Rounded.FitnessCenter, Forge.colors.effort, stringResource(R.string.forge_th_muscle_analytics),
+            TrainingGroupRow(Icons.Rounded.FitnessCenter, MenuTopic.body.color(), stringResource(R.string.forge_th_muscle_analytics),
                              stringResource(R.string.forge_th_explore_muscles), true) { onOpen(TrainingPage.Muscles) }
-            TrainingGroupRow(Icons.Rounded.Add, Forge.colors.effort, stringResource(R.string.forge_lifting_title),
+            // water teal is the Hevy import's; another import in the neighbouring hue
+            TrainingGroupRow(Icons.Rounded.Add, MenuHue.cyan.color(), stringResource(R.string.forge_lifting_title),
                              stringResource(R.string.forge_lifting_detail), true) { onOpen(TrainingPage.Import) }
         }
     }
