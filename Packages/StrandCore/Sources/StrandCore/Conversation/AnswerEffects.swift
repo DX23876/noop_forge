@@ -83,3 +83,39 @@ extension ConversationLedger.Book {
                                      ignoring: ignoring)
     }
 }
+
+extension AnswerEffects.Effect {
+    /// The rated session's start (epoch seconds) for a training-load effect, from its ledger id
+    /// (`workoutMoment.<start>`); nil for any other place.
+    public var sessionStart: Int? {
+        guard place == .trainingLoad, let dot = id.lastIndex(of: ".") else { return nil }
+        return Int(id[id.index(after: dot)...])
+    }
+}
+
+extension AnswerEffects {
+    /// The answer a figure names beside itself ("With your rating from yesterday", wave 3), only when that answer fed
+    /// the figure: a session rating only when the rated session lies in the days the figure sums (`sinceDay` on, the
+    /// session load's last seven days), a morning answer as it is. One resolver for the training and the sleep page on
+    /// both phones, with the day supplied, so the pages and the learned page never disagree.
+    public static func feeding(_ place: Place, effects: [Effect], sinceDay: String? = nil,
+                               dayOf: (Int) -> String) -> Effect? {
+        effects.first { e in
+            guard e.place == place else { return false }
+            guard place == .trainingLoad, let sinceDay else { return true }
+            guard let start = e.sessionStart else { return false }
+            return dayOf(start) >= sinceDay
+        }
+    }
+}
+
+extension ConversationLedger.Book {
+    /// Yesterday's answer that fed the figure at `place` today, nil when none did. The session load sums the
+    /// `TrainingLoad.recentWindow` days up to today, so a rating of an older session feeds it no longer.
+    public func answerFeeding(_ place: AnswerEffects.Place, today: String) async -> AnswerEffects.Effect? {
+        let effects = await answerEffects(today: today)
+        let since = place == .trainingLoad ? ConversationLedger.day(today, minus: TrainingLoad.recentWindow - 1) : nil
+        return AnswerEffects.feeding(place, effects: effects, sinceDay: since,
+                                     dayOf: { StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval($0))) })
+    }
+}
