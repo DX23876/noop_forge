@@ -389,7 +389,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:more-intervalsicu"},
-      "android": {"status": "missing", "reason": "the Android intervals.icu screen is built in the same UI wave; name its start route when both sides are merged"}
+      "android": {"status": "missing", "reason": "ForgeSettingsSub.IntervalsICU has no start route in ForgeDemoStart yet"}
     },
     {
       "id": "sub-testcentre",

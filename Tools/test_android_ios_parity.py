@@ -51,6 +51,8 @@ SLEEP = f"{FORGE}/ForgeSleep.kt"
 # iOS `MoreDestination` (StrandiOS/App/RootTabView.swift).
 MORE_WITNESS = {
     "category": (MORE, "MoreRoute.Category"),
+    # The intervals.icu page; Android opens it one level below Data sources in Settings.
+    "intervalsICU": (SETTINGS, "ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage("),
     "profile": (MORE_TAB, "ProfileRow("),
     "devices": (MORE_TAB, "DevicesScreen("),
     "training": (MORE, "MoreDest.Training ->"),
@@ -99,11 +101,7 @@ MORE_APPLE_ONLY = {
     "siriShortcuts": "Siri and App Intents",
     "shortcutsExport": "the Shortcuts app",
 }
-MORE_GAPS: dict[str, str] = {
-    # The intervals.icu page (docs/fork/intervals-icu/PLAN.md): its Android screen is built in parallel from the same
-    # core facade; move this to MORE_WITNESS with that screen's name once both sides are merged.
-    "intervalsICU": "Android intervals.icu screen, built in the same UI wave",
-}
+MORE_GAPS: dict[str, str] = {}
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).
 SETTINGS_WITNESS = {
