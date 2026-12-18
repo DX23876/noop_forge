@@ -493,6 +493,8 @@ public enum CoreCall {
             await FoodDemoSeed.seedIfEmpty(store: store, days: 28)
             // The journal after the mornings it leans on; a journal that already holds answers is left alone.
             await JournalDemoSeed.seedIfEmpty(store: store)
+            // The pages the account alone leaves empty, as the iPhone demo fills them (`DemoExtrasSeed`).
+            await DemoExtrasSeed.seedIfNeeded(store: store)
             // Meals and workouts into the journal at once, not only at the next daily pass.
             await JournalSources.run(reader: reader)
             return CoreRead.json(["seeded": wrote])

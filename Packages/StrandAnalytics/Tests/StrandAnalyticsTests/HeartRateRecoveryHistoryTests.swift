@@ -1,4 +1,5 @@
 import XCTest
+import WhoopProtocol
 @testable import StrandAnalytics
 
 final class HeartRateRecoveryHistoryTests: XCTestCase {
@@ -6,11 +7,17 @@ final class HeartRateRecoveryHistoryTests: XCTestCase {
         .init(startTs: ts, day: "2026-12-01", sport: "Running", endHR: 170, dropOneMinute: drop, dropTwoMinutes: nil)
     }
 
-    func testDropsAreTheEndPulseMinusTheReadingsAfter() {
-        let r = HeartRateRecovery.Result(endHR: 168, after1Minute: 140, after2Minutes: 120, after5Minutes: 100)
+    func testDropsAreTheEngineDrops() throws {
+        // The engine's result carries the drops already (end pulse minus the reading), as the workout page shows them.
+        let samples = (0...600).map { t -> HRSample in
+            HRSample(ts: 10_000 + t, bpm: t <= 300 ? 168 : 168 - min(48, (t - 300) * 28 / 60))
+        }
+        let r = try XCTUnwrap(HeartRateRecovery.calculate(samples: samples, workoutStart: 9_000, workoutEnd: 10_300,
+                                                           maxHR: 190))
+        XCTAssertEqual(r.after1Minute, 28)
         let s = HeartRateRecoveryHistory.Session(startTs: 1, day: "2026-12-01", sport: "Running", result: r)
         XCTAssertEqual(s?.dropOneMinute, 28)
-        XCTAssertEqual(s?.dropTwoMinutes, 48)
+        XCTAssertEqual(s?.dropTwoMinutes, r.after2Minutes)
         XCTAssertNil(HeartRateRecoveryHistory.Session(startTs: 1, day: "d", sport: "s",
                                                       result: .init(endHR: 160, after1Minute: nil, after2Minutes: nil,
                                                                     after5Minutes: 90)))

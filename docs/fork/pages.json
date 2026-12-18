@@ -725,6 +725,42 @@
       "android": {"status": "opens", "launch": "route:health"}
     },
     {
+      "id": "jetlag",
+      "title": "Time zones (jet-lag plan)",
+      "group": "jet-lag",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:jetlag"},
+      "android": {"status": "opens", "launch": "route:jetlag"}
+    },
+    {
+      "id": "learned",
+      "title": "What Forge learned",
+      "group": "learned-about-you",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:learned"},
+      "android": {"status": "opens", "launch": "route:learned"}
+    },
+    {
+      "id": "accuracy",
+      "title": "How accurate is Forge?",
+      "group": "accuracy",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:accuracy"},
+      "android": {"status": "opens", "launch": "route:accuracy"}
+    },
+    {
+      "id": "yearletter",
+      "title": "Year letter (coach letter view)",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:yearletter"},
+      "android": {"status": "opens", "launch": "route:yearletter"}
+    },
+    {
       "id": "inbox",
       "title": "Messages (letters and app messages, one inbox)",
       "group": null,

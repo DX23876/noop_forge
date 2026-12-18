@@ -28,10 +28,12 @@ public enum HeartRateRecoveryHistory {
             self.dropOneMinute = dropOneMinute; self.dropTwoMinutes = dropTwoMinutes
         }
 
-        /// From the engine's result: the drops are the end pulse minus the readings after one and two minutes.
+        /// From the engine's result, whose `after1Minute` and `after2Minutes` already ARE the drops (the end pulse minus
+        /// the reading then; the workout page prints them as "−24"). Subtracting them from the end pulse again turned a
+        /// 31-beat fall into "130", the reading itself (seen with the demo pulse, 2026-12-18).
         public init?(startTs: Int, day: String, sport: String, result: HeartRateRecovery.Result) {
-            let one = result.after1Minute.map { result.endHR - $0 }
-            let two = result.after2Minutes.map { result.endHR - $0 }
+            let one = result.after1Minute
+            let two = result.after2Minutes
             guard one != nil || two != nil else { return nil }
             self.init(startTs: startTs, day: day, sport: sport, endHR: result.endHR, dropOneMinute: one,
                       dropTwoMinutes: two)

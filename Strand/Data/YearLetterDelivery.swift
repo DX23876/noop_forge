@@ -48,4 +48,21 @@ enum YearLetterDelivery {
         else { return nil }
         return post(letter, markRead: true)
     }
+
+    #if DEBUG
+    /// The demo account's year so far as an unread letter in the inbox (`--demo-data`), so the inbox and the letter
+    /// page can be photographed without waiting for January. Built by the same core read as `onDemand`; nothing is
+    /// posted when the inbox already holds a year letter. Android posts the same letter after its demo seed
+    /// (`seedDemoYearLetter`). Called right after the seed, from the store's own open, with the store already set.
+    static func seedDemoInbox(repo: Repository) async {
+        guard !UpdateStore.shared.messageInbox.messages.contains(where: { $0.kind == .yearLetter }),
+              let store = await repo.storeHandle() else { return }
+        let table = goalTable()
+        guard let letter = await YearReviewRead.onDemand(reader: repo.storeReader(store),
+                                                         today: StoreReader.localDayKey(Date()), goals: { table[$0] },
+                                                         dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans)
+        else { return }
+        post(letter, markRead: false)
+    }
+    #endif
 }

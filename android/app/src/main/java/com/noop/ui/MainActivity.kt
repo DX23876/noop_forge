@@ -131,6 +131,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug capture start `demo_fresh`: the gates passed, nothing seeded. First, before anything opens the core.
+        com.noop.ui.forge.ForgeDemoStart.acceptFresh(this, intent)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.widget.ScoreNavigation.accept(intent)
@@ -194,7 +196,7 @@ class MainActivity : ComponentActivity() {
         // 46-to-108 range and this phone 76 ms over 53 to 105, from what was supposed to be one account.
         // Both seeders refuse a store that already holds days, so it was never a conflict, only a race —
         // and a race decides which account the wearer gets.
-        if (BuildConfig.ENABLE_DEMO) {
+        if (BuildConfig.ENABLE_DEMO && !com.noop.ui.forge.ForgeDemoStart.fresh) {
             // The demo account's body, from the same shared dataset, because a history without a person
             // leaves the calorie goal, the zones and the body pages with nothing to start from.
             //

@@ -953,6 +953,11 @@ final class Repository: ObservableObject {
             _ = await FoodDemoSeed.seedIfEmpty(store: opened, days: 28)
             // And the same four months of journal answers, leaning on the mornings just written.
             _ = await JournalDemoSeed.seedIfEmpty(store: opened)
+            // The pages the account alone leaves empty (a planned trip, ended fasts, the pulse after runs, felt
+            // sessions), the same rows the Android demo writes.
+            _ = await DemoExtrasSeed.seedIfNeeded(store: opened)
+            // And the year so far as a letter in the inbox, which is this app's own store.
+            await YearLetterDelivery.seedDemoInbox(repo: self)
         }
         #endif
         return opened
