@@ -46,7 +46,9 @@ public enum OuraRespScale {
     /// True when this device's `respSample` rows are the ring's per-window RATE (milli-bpm) rather than
     /// a WHOOP raw ADC waveform.
     public static func isRingRateStream(deviceId: String) -> Bool {
-        DeviceBrandCatalog.isOura(deviceId)
+        // An Apple Watch's respiratory rate is the same kind of row: the device's own per-window rate,
+        // stored in milli-bpm by `HealthStreamMapping`.
+        DeviceBrandCatalog.isOura(deviceId) || HealthPlatformDevice.isHealthPlatform(deviceId)
     }
 
     /// The number to PLOT for one stored row: breaths/min for a ring, the raw ADC count verbatim for a

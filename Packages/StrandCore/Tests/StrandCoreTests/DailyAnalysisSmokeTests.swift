@@ -434,7 +434,9 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         XCTAssertTrue(before.contains(day) && before.contains(todayKey), "both days scored first: \(before)")
 
         // New data for today only, then the raw read breaks.
-        try await store.insert(Streams(hr: [HRSample(ts: Int(Date().timeIntervalSince1970) - 60, bpm: 72)]),
+        // One minute after the last stored reading (08:00 today), so it is new data at any time of day: a
+        // reading at "now" lay before that end in the small hours and did not count as new.
+        try await store.insert(Streams(hr: [HRSample(ts: start + 32 * 3_600 + 60, bpm: 72)]),
                                deviceId: "my-whoop")
         let raw = try DatabaseQueue(path: path)
         try await raw.write { try $0.execute(sql: "ALTER TABLE ppgHrSample RENAME TO ppgHrSampleBroken") }

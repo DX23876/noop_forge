@@ -756,7 +756,8 @@
     <string name="l10n_notifications_settings_screen_test_appname_buzz_dbae5be3">Проверить вибрацию %1$s</string>
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Тест вибрации</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Уведомления на запястье</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Браслет измеряет, NOOP Forge показывает, что с этим делать. Всё остаётся на этом телефоне.</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Браслет или часы измеряют, NOOP Forge показывает, что с этим делать. Всё остаётся на этом телефоне.</string>
+    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Для доставки на запястье нужен доступ к уведомлениям, чтобы NOOP мог видеть, какие приложения уведомляют you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Перед подключением</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Тихий постоянный статус</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">О вас</string>
@@ -1755,7 +1756,7 @@
     <string name="onboarding_cta_enter">Войти в NOOP</string>
     <string name="onboarding_three_promises">Три вещи для начала.</string>
     <string name="onboarding_recovery_body">Recovery, Strain и Sleep показывают, насколько ты готов, сколько сделал и как спал.</string>
-    <string name="onboarding_live_hr_body">Подключи WHOOP, нагрудный датчик или тренажёр и смотри каждый удар сразу. История из WHOOP, Apple Health, Oura, Fitbit или Garmin переедет с тобой.</string>
+    <string name="onboarding_live_hr_body">Подключите WHOOP, нагрудный датчик или тренажёр и видьте каждый удар в реальном времени. Нет браслета? Подойдут и часы. История из WHOOP, Apple Health, Oura, Fitbit или Garmin перейдёт с вами.</string>
     <string name="onboarding_local_data_body">Всё хранится на этом телефоне. Ни аккаунта, ни облака, никто не подглядывает.</string>
     <string name="onboarding_expectations_subtitle">Чтобы потом ничего не удивляло.</string>
     <string name="onboarding_expectation_independent_body">NOOP — личный открытый проект, а не приложение WHOOP, и он не связан с WHOOP. Он читает браслет, которым вы владеете, на вашем собственном устройстве. Относитесь к нему как к работающей, но незавершённой разработке, а не к готовому продукту.</string>
@@ -1763,6 +1764,8 @@
     <string name="onboarding_expectation_scores_body">Пульс в реальном времени доступен сразу. Recovery, Strain и Sleep становятся точнее по мере того, как NOOP изучает вашу норму за первые ночи ношения. Хотите получить историю прямо сейчас? Импортируйте экспорт WHOOP в разделе «Источники данных» — она подгрузится примерно за минуту.</string>
     <string name="onboarding_expectation_local_body">Ни аккаунта, ни облака, ни синхронизации. NOOP общается только с вашим браслетом и хранит всё локально. Ваши данные принадлежат только вам.</string>
     <string name="onboarding_bluetooth_subtitle">Телефон сейчас запросит доступ к Bluetooth.</string>
+    <string name="onboarding_expectation_watch_title">Часы тоже подойдут</string>
+    <string name="onboarding_expectation_watch_body">Без браслета NOOP берёт сон и измерения часов из Health Connect. Оценки считаются по тем же формулам и близки к оценкам браслета, но не совпадают.</string>
     <string name="onboarding_bluetooth_local_body">NOOP общается с браслетом напрямую по Bluetooth. Никакого сервера посередине: каждое измерение остаётся на этом устройстве.</string>
     <string name="onboarding_bluetooth_permission">Когда Android спросит, разрешите Bluetooth, чтобы NOOP мог искать и подключаться.</string>
     <string name="onboarding_whoop_pairing_mode">WHOOP 5.0/MG может потребовать режим сопряжения в первый раз, при закрытом официальном приложении WHOOP.</string>
@@ -3675,6 +3678,8 @@
     <string name="forge_gc_76">Нужны данные о шагах</string>
     <string name="forge_gc_77">Нужны пять ночей подряд, записанных браслетом</string>
     <string name="forge_gc_78">Нужны ночи, записанные браслетом</string>
+    <string name="forge_gc_watch_77">Нужны пять ночей подряд, записанных часами</string>
+    <string name="forge_gc_watch_78">Нужны ночи, записанные часами</string>
     <string name="forge_gc_79">Носите Apple Watch на прогулках или введите лабораторное значение.</string>
     <string name="forge_gc_80">Нужен замер жира, с умных весов или введённый в разделе «Тело»</string>
     <string name="forge_gc_81">Нужен замер безжировой массы с умных весов</string>
@@ -7627,6 +7632,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp3_st_blurb">Один сигнал в день, когда Strain достигает нижней границы оптимальной нагрузки дня, рассчитанной на основе Recovery.</string>
     <string name="fsp3_st_toggle">Уведомить, когда достигнут оптимальное усилие</string>
     <string name="fsp3_st_toggle_help">Публикации после синхронизации датчика и оценки NOOP в течение дня — не точное время crossing. Не более одного в день.</string>
+    <string name="fsp3_st_toggle_help_watch">Приходит, когда данные часов попадают в NOOP и NOOP оценивает день, а не в ту секунду, когда вы его достигли. Не чаще одного раза в день.</string>
     <string name="fsp3_tl_title">Оповещение о нагрузке</string>
     <string name="fsp3_tl_blurb">Одно уведомление, когда силовая или кардионагрузка за последние семь дней станет значительно выше обычной, — тот же диапазон, что показывает «Тренировочная нагрузка».</string>
     <string name="fsp3_tl_toggle">Уведомлять, когда нагрузка значительно выше обычной</string>
@@ -8027,7 +8033,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_illness_channel_desc">Предупреждение, когда пульс в покое, ВСР, температура кожи или дыхание одновременно отклоняются от вашей нормы.</string>
     <string name="notif_inactivity_channel_desc">Напоминание подвигаться после долгого сидения.</string>
     <string name="notif_reports_channel_name">Ежедневные отчёты</string>
-    <string name="notif_reports_channel_desc">Утренняя сводка и итог после тренировки, когда браслет синхронизируется.</string>
+    <string name="notif_reports_channel_desc">Утренняя сводка и итог после тренировки, когда данные уже получены.</string>
     <string name="notif_morning_title">Доброе утро: итоги прошлой ночи</string>
     <string name="notif_morning_suffix">Recovery по данным браслета, рассчитано после утренней синхронизации.</string>
     <string name="notif_workout_title">Тренировка записана: %1$s</string>
@@ -9056,6 +9062,64 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="cx_add_workout_subtitle">Запишите сессию, отслеженную в другом месте.</string>
     <string name="cx_edit_workout_subtitle">Измените детали этой сессии.</string>
 
+    <string name="watch_settings_devices">Устройства</string>
+    <string name="watch_alarm_needs_strap">Будильнику браслета нужен браслет. NOOP не может поставить будильник на часах с этого телефона. Будильник телефона выше звонит в конце вашего окна как обычный будильник. Держите запасной будильник для того, что нельзя пропустить.</string>
+    <string name="watch_alarm_plain_explainer">У часов нет потока пульса в реальном времени, в котором можно искать лёгкий сон. Будильник телефона звонит в конце вашего окна как обычный будильник. Держите запасной будильник для того, что нельзя пропустить.</string>
+    <string name="watch_breathe_haptic_hint">У часов есть собственное дыхательное упражнение с вибрацией. Откройте его на часах.</string>
+    <string name="watch_stress_empty">Истории стресса пока нет. Дневная оценка стресса появится после нескольких ночей пульса с вашего устройства.</string>
+    <string name="watch_stress_hourly_title">По часам, оценка</string>
+    <string name="watch_stress_hourly_body">Ваше устройство измеряет пульс раз в несколько минут. Каждый час оценивается по этим измерениям, а часы, когда вы ходили, не учитываются. Час со слишком малым числом измерений остаётся пустым.</string>
+    <string name="watch_steps_auto_note">Автоматически берётся счёт, который есть в Health Connect.</string>
+    <string name="watch_hrs_phone_blurb">Работает как стандартный Bluetooth-датчик пульса. Передаёт пульс в реальном времени, который получает NOOP. Для этого нужен браслет или нагрудный ремень: часы не передают пульс весь день. Передача идёт, пока вы её не выключите.</string>
+    <string name="watch_hrs_no_hr">Пульса в реальном времени пока нет. Для передачи нужен браслет или нагрудный ремень.</string>
+    <string name="watch_sleep_settings_note">Фазы сна и ночная ВСР берутся с ваших часов, поэтому настройки сна для браслета не действуют.</string>
+    <string name="energy_scale_proposal_watch">Ваши весы показывают %1$s ккал в день, ваши часы %2$s. Подогнать значения часов под весы?</string>
+    <string name="energy_scale_offstate_watch">Выключено. Дни показывают то, что измерили ваши часы.</string>
+    <string name="energy_scale_missing_watch">Ваши весы могут проверить ваши часы через шесть недель: %1$d из 21 полностью записанного дня, %2$d из 10 взвешиваний.</string>
+    <string name="energy_scale_early_same_watch">Первый взгляд: ваши весы и часы пока совпадают. Уверенность только через шесть недель.</string>
+    <string name="energy_scale_early_more_watch">Первый взгляд: ваши весы показывают примерно на %1$d %% больше, чем часы. Уверенность только через шесть недель.</string>
+    <string name="energy_scale_early_less_watch">Первый взгляд: ваши весы показывают примерно на %1$d %% меньше, чем часы. Уверенность только через шесть недель.</string>
+    <string name="diet_burn_watch">Измерено вашими часами</string>
+    <string name="onboarding_device_title">Что вы носите?</string>
+    <string name="onboarding_device_subtitle">NOOP работает с браслетом WHOOP, часами или кольцом Oura.</string>
+    <string name="onboarding_device_strap_title">Браслет WHOOP</string>
+    <string name="onboarding_device_strap_body">Подключается по Bluetooth. Каждую оценку измеряет браслет.</string>
+    <string name="onboarding_device_watch_title">Часы (бета)</string>
+    <string name="onboarding_device_watch_body">Браслет не нужен. NOOP считывает пульс, сон и активность ваших часов из Health Connect и оценивает их по тем же формулам. Оценки близки к оценкам браслета, но не совпадают.</string>
+    <string name="onboarding_device_oura_title">Кольцо Oura (бета)</string>
+    <string name="onboarding_device_oura_body">NOOP берёт кольцо под своё управление и считывает его напрямую по Bluetooth, без приложения Oura. Пока проверено на немногих кольцах.</string>
+    <string name="onboarding_watch_title">Ваши часы</string>
+    <string name="onboarding_watch_subtitle">Подключите Health Connect. Три привычки делают оценки настолько хорошими, насколько позволяют часы.</string>
+    <string name="onboarding_watch_night_title">Носите их ночью</string>
+    <string name="onboarding_watch_night_body">Ваши оценки и сон строятся по ночам, которые записывают часы.</string>
+    <string name="onboarding_watch_sleep_title">Пусть часы отслеживают ваш сон</string>
+    <string name="onboarding_watch_sleep_body">В приложении самих часов включите отслеживание сна и разрешите передавать его в Health Connect.</string>
+    <string name="onboarding_watch_charge_title">Заряжайте утром или вечером</string>
+    <string name="onboarding_watch_charge_body">Не ночью, чтобы не пропадала ни одна ночь.</string>
+    <string name="onboarding_watch_differs_title">Чем это отличается от браслета</string>
+    <string name="onboarding_watch_differs_body">Днём часы измеряют реже, поэтому нагрузка дня определяется грубее. Стресс по часам с часами недоступен.</string>
+    <string name="onboarding_ring_title">Ваше кольцо Oura</string>
+    <string name="onboarding_ring_subtitle">NOOP считывает само кольцо. Для этого сначала нужно одно решение.</string>
+    <string name="onboarding_ring_takeover_title">NOOP берёт кольцо под своё управление</string>
+    <string name="onboarding_ring_takeover_body">Сначала сбросьте кольцо в приложении Oura. Затем NOOP установит собственный ключ, и приложение Oura перестанет работать с этим кольцом. Чтобы вернуться, снова сопрягите его в приложении Oura.</string>
+    <string name="onboarding_ring_private_title">Ничто не покидает ваш телефон</string>
+    <string name="onboarding_ring_private_body">NOOP общается с кольцом напрямую по Bluetooth. Без аккаунта Oura, без сервера.</string>
+    <string name="onboarding_ring_night_title">Носите его ночью</string>
+    <string name="onboarding_ring_night_body">Ваши оценки и сон строятся по ночам, которые записывает кольцо.</string>
+    <string name="onboarding_ring_keep_title">Лучше оставить приложение Oura?</string>
+    <string name="onboarding_ring_keep_body">Пропустите это и позже импортируйте экспорт Oura в разделе Источники данных.</string>
+    <string name="onboarding_ring_take_over">Взять моё кольцо под управление</string>
+    <string name="onboarding_ring_connected">Кольцо подключено</string>
+    <string name="onboarding_notifications_subtitle_nostrap">Разрешите уведомления, чтобы напоминания NOOP доходили до вас.</string>
+    <string name="onboarding_notifications_watch_title">На запястье</string>
+    <string name="onboarding_notifications_watch_body">Напоминания NOOP приходят на часы, как любое уведомление с этого телефона. Тянуться за телефоном не нужно.</string>
+    <string name="onboarding_notifications_watch_alerts">Подсказки о нагрузке и напоминания появляются на часах сразу, как только срабатывают.</string>
+    <string name="onboarding_notifications_ring_title">На телефоне</string>
+    <string name="onboarding_notifications_ring_body">Кольцо не умеет вибрировать, поэтому напоминания NOOP приходят уведомлениями на этот телефон.</string>
+    <string name="onboarding_notifications_ring_alerts">Подсказки о нагрузке и напоминания появляются сразу, как только срабатывают.</string>
+    <string name="onboarding_notifications_nostrap_local">Всё остаётся на этом телефоне: без аккаунта, без облака.</string>
+
+    <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
     <string name="forge_load_usual_range">Ваш обычный диапазон</string>
     <string name="forge_load_history">История нагрузки</string>
     <string name="forge_load_comparison_history">История сравнения</string>
@@ -9269,4 +9333,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="learned_correct">Исправить</string>
     <string name="learned_entry_sub">Чему твои ответы научили приложение и как это исправить.</string>
     <string name="life_mt_strap">Браслет</string>
+    <string name="wearable_source_title">Носимое устройство</string>
+    <string name="wearable_source_blurb">NOOP читает одно носимое устройство из Health Connect, чтобы данные двух никогда не смешивались. «Автоматически» оставляет то, что измерило больше всего ночей. При смене последние месяцы этого устройства читаются заново.</string>
 </resources>

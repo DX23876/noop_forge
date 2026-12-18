@@ -117,6 +117,9 @@ import com.noop.core.StudioText
 fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}, forge: Boolean = false,
                  onAskCoach: ((title: String, summary: String) -> Unit)? = null) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
+    // A Health Connect watch is the active device: it reads heart rate only every few minutes, so its hour-by-hour
+    // view is an estimate (said under it) and the advanced card is left to a strap, as on iOS.
+    val watch = vm.watchActive()
 
     // #698: the liquid day-of-sky backdrop is gated on the same "Day-cycle background" setting as Today,
     // so turning it off falls back to the flat theme canvas on every liquid screen alike.
@@ -233,10 +236,10 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}, forge: Boolean = 
                 model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
             )
             model != null -> StressContent(
-                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
+                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe, watch,
             )
             !storedLoaded || !built.first -> item { StressLoading() }
-            else -> item { StressEmpty() }
+            else -> item { StressEmpty(watch) }
         }
     }
 }
@@ -339,6 +342,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     stressIndex: StressIndex.Components?,
     freqHrv: HrvFreqDomain.Bands?,
     onBreathe: () -> Unit,
+    watch: Boolean = false,
 ) {
     // 1 · HERO — the count-up PipBar + band + one plain-English line, all in one card
     //     (the needle/semicircle gauge is gone, matching the iOS redesign: a big WHITE
@@ -349,7 +353,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     // 1b · ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card shown
     //      only when at least one engine returned a value. It sits BELOW the hero and never alters
     //      the hero, the markers or the timeline.
-    if (hasAdvancedReadouts(stressIndex, freqHrv)) {
+    if (hasAdvancedReadouts(stressIndex, freqHrv) && !watch) {
         item { StressAdvancedCard(stressIndex, freqHrv, modifier = Modifier.staggeredAppear(1)) }
     }
 
@@ -385,6 +389,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
         // Read finished and the day has no usable intraday HR. Staying silent is deliberate and unchanged:
         // an empty result is a fact about the day, not something still in flight.
         else -> Unit
+    }
+    // A watch's hours are estimated from a reading every few minutes; the note says so under them.
+    if (watch) {
+        item { WatchHourlyNote(modifier = Modifier.staggeredAppear(2)) }
     }
 
     // 4 · Trend over the chosen window.
@@ -1859,11 +1867,26 @@ private fun StressLoading() {
 }
 
 @Composable
-private fun StressEmpty() {
+private fun StressEmpty(watch: Boolean = false) {
     DataPendingNote(
         title = uiString(R.string.l10n_stress_screen_no_stress_history_yet_ec962e3c),
-        body = "No stress history yet. Import your WHOOP export in Data Sources to see it.",
+        body = if (watch) uiString(R.string.watch_stress_empty)
+               else "No stress history yet. Import your WHOOP export in Data Sources to see it.",
     )
+}
+
+/** Under the hour-by-hour view while a watch is the active device: its hours are estimated (iOS `watchHourlyNote`). */
+@Composable
+private fun WatchHourlyNote(modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        SectionHeader(stringResource(R.string.forge_st_timeline), overline = stringResource(R.string.forge_st_intraday))
+        NoopCard(tint = Palette.stressColor) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(uiString(R.string.watch_stress_hourly_title), style = NoopType.headline, color = Palette.textPrimary)
+                Text(uiString(R.string.watch_stress_hourly_body), style = NoopType.footnote, color = Palette.textSecondary)
+            }
+        }
+    }
 }
 
 // MARK: - Stress band

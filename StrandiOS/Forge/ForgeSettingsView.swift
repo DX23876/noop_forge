@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandCore
 import StrandDesign
 import StrandAnalytics
 
@@ -24,6 +25,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
 
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var watch: WatchSessionBridge
+    @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
     @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
@@ -53,10 +55,12 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    NavigationLink(value: ForgeSettingsRoute.strap) {
-                        ForgeStrapRow()
+                    StrapOnly {
+                        NavigationLink(value: ForgeSettingsRoute.strap) {
+                            ForgeStrapRow()
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 // Goals live on the "You" page since 2026-12-05; one home, not two.
                 group("Plan and coach") {
@@ -64,15 +68,27 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
                 }
                 // One "Strap" entry above holds the strap, its actions, battery and recording and the devices
-                // (navigation round 2026-12-17); the watch keeps its own row while one is paired.
-                if watch.hasPairedWatch {
+                // (navigation round 2026-12-17); the watch keeps its own row while one is paired or is the wearer's
+                // device. The row is the NOOP app on the watch, named so, because the watch can be the data source
+                // (through Apple Health) while that app is not installed: when this installation cannot use it, the
+                // row is greyed out with the one reason `AppleWatchAvailability` gives (signature, bundle, pairing).
+                if watch.hasPairedWatch || repo.activeDeviceIsAppleWatch {
                     SettingsList {
+                    if case .unusable(let reason) = AppleWatchAvailability.watchApp(
+                        AppleWatchAvailabilityReader.facts(watch: watch)) {
+                        ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .gray),
+                                         title: Text("NOOP on Apple Watch"),
+                                         subtitle: Text(verbatim: AppleWatchAvailabilityReader.text(reason)))
+                            .opacity(0.5)
+                            .accessibilityElement(children: .combine)
+                    } else {
                         NavigationLink(value: ForgeSettingsRoute.appleWatch) {
                             ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
-                                             title: Text("Apple Watch"),
+                                             title: Text("NOOP on Apple Watch"),
                                              subtitle: Text("Start page, zones, splits, animations"))
                         }
                         .buttonStyle(.plain)
+                    }
                     }
                 }
                 group("Look and language") {

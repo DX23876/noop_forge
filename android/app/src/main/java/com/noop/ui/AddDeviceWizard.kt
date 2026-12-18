@@ -154,11 +154,13 @@ fun AddDeviceWizard(
      *  instead (import a file)" link and every honest Oura failure offer this, so the destructive takeover
      *  is never the only door. Defaults to a plain close so existing call sites keep compiling. */
     onUseFileImport: () -> Unit = onClose,
+    /** Opens at the Oura takeover's gate instead of the type list: the setup's Oura step hands over to it (iOS `startAt`). */
+    startAtOura: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
 
     var step by remember { mutableStateOf(WizardStep.Type) }
-    var type by remember { mutableStateOf<DeviceType?>(null) }
+    var type by remember { mutableStateOf<DeviceType?>(if (startAtOura) DeviceType.Oura else null) }
 
     // --- Oura factory-reset-and-adopt sub-flow (the Oura type drives its own step machine; section 2 of
     // docs/superpowers/specs/2026-06-29-oura-onboarding-ux.md). Inert for every other device type. ---

@@ -161,7 +161,10 @@ extension Repository {
         //
         // Once per day per session, and cheap when there is nothing to do: the refresh reads today's
         // heart-rate buckets and returns immediately when the strap has not offloaded any.
-        if derivedByDay[todayKey] == nil, repairedTodayEnergyOn != todayKey {
+        // A watch wearer's day without a model row is one only the watch measured, which takes the watch's own
+        // calories (`EnergyModelRefresh.watchOnlyDays`); asking the model to price it would change nothing.
+        let watchActive = HealthPlatformDevice.isHealthPlatform(deviceId)
+        if derivedByDay[todayKey] == nil, repairedTodayEnergyOn != todayKey, !watchActive {
             repairedTodayEnergyOn = todayKey
             await refreshWhoopEnergyModel(days: 1, profile: profile)
             derivedByDay = await derivedRows()
@@ -200,6 +203,9 @@ extension Repository {
             stride: appleReference.stride)
         // The scale's correction (`BurnCorrection`), from the day the wearer agreed to it.
         inputs.scaleCorrection = EnergyPlanStore.scaleCorrection
+        if watchActive {
+            inputs.watchOnlyDays = Set(strapByDay.keys).union([todayKey]).subtracting(derivedByDay.keys)
+        }
         // What digesting each completely logged day cost; the rest take the standard tenth (`Digestion`).
         if let store {
             inputs.digestionByDay = await NutritionReads.digestionByDay(store: store, from: cutoff, to: todayKey)

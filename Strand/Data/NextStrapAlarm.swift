@@ -10,6 +10,17 @@ import StrandAnalytics
 /// alarm in two formats.
 enum NextStrapAlarm {
 
+    /// The wake window handed to the Apple Watch when it is the active device (NOOP without a strap, 2026-12-09):
+    /// the watch rings at the set time and keeps ringing until it is stopped, at most ten minutes. A plain alarm,
+    /// not a smart one: the watch app cannot read sleep stages while the night is running.
+    static let watchRingMinutes = 10
+    static func watchWindow(fire: Date?) -> [Double]? {
+        guard let fire else { return nil }
+        let t = fire.timeIntervalSince1970
+        return [t, t + Double(watchRingMinutes * 60)]
+    }
+
+
     /// Whether an alarm set in NOOP reaches the strap at all. A WHOOP 5/MG only takes one with the Puffin
     /// experiments on; without them nothing buzzes, so nothing may promise that it will.
     static func willArm(whoop5Detected: Bool) -> Bool {

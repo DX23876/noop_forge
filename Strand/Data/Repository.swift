@@ -188,6 +188,9 @@ final class Repository: ObservableObject {
     /// hypnogram) instead of the generic "On-device", and flag the split as the ring's RAW on-device stages.
     /// Not a stored value and never crosses `.noopbak`, so no Android twin is required.
     var activeDeviceIsOura: Bool { DeviceBrandCatalog.isOura(deviceId) }
+    /// True when the Apple Watch is the active device (NOOP without a strap): its nights are Apple's own,
+    /// so the sleep surfaces name it as their source instead of "On-device".
+    var activeDeviceIsAppleWatch: Bool { deviceId == HealthPlatformDevice.appleWatch }
     private var store: WhoopStore?
 
     /// Daily metrics (recovery/strain/sleep/HRV/RHR…) over the recent window, oldest→newest.
@@ -2856,6 +2859,12 @@ final class Repository: ObservableObject {
     func scoreProvenanceTag(resolvedSource: String, day: String, metricKey: String) async -> String? {
         guard resolvedSource.hasSuffix("-noop"), let store = await ensureStore() else { return nil }
         return try? await store.scoreInputSource(deviceId: resolvedSource, day: day, key: metricKey)
+    }
+
+    /// `scoreProvenanceTag` for every day of one computed series at once, keyed by day.
+    func scoreProvenanceTags(resolvedSource: String, metricKey: String) async -> [String: String] {
+        guard resolvedSource.hasSuffix("-noop"), let store = await ensureStore() else { return [:] }
+        return (try? await store.scoreInputSources(deviceId: resolvedSource, key: metricKey)) ?? [:]
     }
 
 

@@ -734,6 +734,9 @@ struct ForgeEnergyRing: View {
 /// The scale against the strap (owner decisions 2026-11-27, Q10, Q33): its proposal with both figures, the
 /// correction in use with a way to switch it off, or what the scale still needs.
 struct ForgeScaleCard: View {
+    /// The Apple Watch is the active device: the copy names it where it says what measured the days.
+    @EnvironmentObject private var repo: Repository
+    private var watch: Bool { repo.activeDeviceIsAppleWatch }
     let snapshot: ScaleCorrectionUpdate.Snapshot
     let act: (Repository.ScaleAction) -> Void
 
@@ -748,11 +751,18 @@ struct ForgeScaleCard: View {
 
     /// The early look's direction in words, as the core decided it (`ScaleCorrectionUpdate.earlyWords`), never a
     /// figure to act on.
-    static func earlyLook(direction: String, percent: Int) -> String {
+    static func earlyLook(direction: String, percent: Int, watch: Bool = false) -> String {
+        if watch {
+            switch direction {
+            case "more": return String(localized: "First look: your scale reads about \(percent) % more than your Apple Watch. Sure only after six weeks.")
+            case "less": return String(localized: "First look: your scale reads about \(percent) % less than your Apple Watch. Sure only after six weeks.")
+            default: return String(localized: "First look: your scale and your Apple Watch agree so far. Sure only after six weeks.")
+            }
+        }
         switch direction {
-        case "more": String(localized: "First look: your scale reads about \(percent) % more than the strap. Sure only after six weeks.")
-        case "less": String(localized: "First look: your scale reads about \(percent) % less than the strap. Sure only after six weeks.")
-        default: String(localized: "First look: your scale and the strap agree so far. Sure only after six weeks.")
+        case "more": return String(localized: "First look: your scale reads about \(percent) % more than the strap. Sure only after six weeks.")
+        case "less": return String(localized: "First look: your scale reads about \(percent) % less than the strap. Sure only after six weeks.")
+        default: return String(localized: "First look: your scale and the strap agree so far. Sure only after six weeks.")
         }
     }
 
@@ -763,7 +773,8 @@ struct ForgeScaleCard: View {
                 switch snapshot.status {
                 case "proposed":
                     if let scaleKcal = snapshot.scaleKcal, let strapKcal = snapshot.strapKcal {
-                        Text("Your weigh-ins say \(kcal(scaleKcal)) kcal a day, the strap \(kcal(strapKcal)). Adjust the strap to your weigh-ins?")
+                        Text(watch ? "Your weigh-ins say \(kcal(scaleKcal)) kcal a day, your Apple Watch \(kcal(strapKcal)). Adjust the watch figures to your weigh-ins?"
+                                   : "Your weigh-ins say \(kcal(scaleKcal)) kcal a day, the strap \(kcal(strapKcal)). Adjust the strap to your weigh-ins?")
                             .font(.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     }
                     HStack {
@@ -781,7 +792,7 @@ struct ForgeScaleCard: View {
                     }
                     Button("Switch off") { act(.off) }.buttonStyle(.bordered)
                 case "off":
-                    Text("Off. Days show what the strap measured.")
+                    Text(watch ? "Off. Days show what your Apple Watch measured." : "Off. Days show what the strap measured.")
                         .font(.body).foregroundStyle(ForgeColor.text)
                     Button("Switch on again") { act(.on) }.buttonStyle(.bordered)
                 default:
@@ -792,12 +803,13 @@ struct ForgeScaleCard: View {
                             Text("Your weigh-ins still swing too much for a reliable figure.")
                         } else {
                             // Counters stop at their target: "28 of 21" read as a mistake.
-                            Text("Your weigh-ins can check the strap's calorie figure after six weeks: \(min(snapshot.completeDays, 21)) of 21 fully logged days, \(min(snapshot.weighIns, 10)) of 10 weigh-ins.")
+                            Text(watch ? "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: \(min(snapshot.completeDays, 21)) of 21 fully logged days, \(min(snapshot.weighIns, 10)) of 10 weigh-ins."
+                                       : "Your weigh-ins can check the strap's calorie figure after six weeks: \(min(snapshot.completeDays, 21)) of 21 fully logged days, \(min(snapshot.weighIns, 10)) of 10 weigh-ins.")
                         }
                     }
                     .font(.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                     if let direction = snapshot.earlyDirection, !snapshot.holding, !snapshot.tooUncertain {
-                        Text(Self.earlyLook(direction: direction, percent: snapshot.earlyPercent ?? 0))
+                        Text(Self.earlyLook(direction: direction, percent: snapshot.earlyPercent ?? 0, watch: watch))
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

@@ -730,7 +730,8 @@
     <string name="l10n_notifications_settings_screen_test_appname_buzz_dbae5be3">Test %1$s Buzz</string>
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Testvibration</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Handgelenk-Hinweise</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Dein Strap misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf diesem Handy.</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Dein Strap oder deine Uhr misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf diesem Handy.</string>
+    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Für die Zustellung ans Handgelenk braucht NOOP Zugriff auf Benachrichtigungen, um zu lesen, welche Apps dich benachrichtigen. Nichts verlässt dieses Gerät. Deine Auswahl wird jetzt gespeichert und gilt von selbst, sobald der Zugriff erteilt ist.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Bevor wir verbinden</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Unauffälliger Verbindungsstatus</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Über dich</string>
@@ -1742,14 +1743,16 @@
     <string name="onboarding_cta_enter">NOOP starten</string>
     <string name="onboarding_three_promises">Drei Dinge vorweg.</string>
     <string name="onboarding_recovery_body">Recovery, Strain und Sleep zeigen, wie bereit du bist, wie viel du getan hast und wie gut du geschlafen hast.</string>
-    <string name="onboarding_live_hr_body">Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit.</string>
+    <string name="onboarding_live_hr_body">Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Kein Strap? Eine Uhr geht auch. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit.</string>
     <string name="onboarding_local_data_body">Alles liegt auf diesem Handy. Kein Konto, keine Cloud, niemand liest mit.</string>
     <string name="onboarding_expectations_subtitle">Damit dich später nichts überrascht.</string>
-    <string name="onboarding_expectation_independent_body">NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap, der dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist.</string>
+    <string name="onboarding_expectation_independent_body">NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap oder eine Uhr, die dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. NOOP sagt dir immer, was schon geht.</string>
     <string name="onboarding_expectation_scores_body">Der Live-Puls ist sofort da. Erholung, Belastung und Schlaf werden in den ersten Nächten genauer, während NOOP lernt, was bei dir normal ist. Deinen früheren Verlauf holst du über einen WHOOP-Export unter „Datenquellen“, das dauert etwa eine Minute.</string>
-    <string name="onboarding_expectation_local_body">Kein Konto, keine Cloud. NOOP spricht nur mit deinem Strap und speichert alles bei dir.</string>
+    <string name="onboarding_expectation_local_body">Kein Konto, keine Cloud. NOOP liest nur deinen Strap oder deine Uhr und speichert alles bei dir.</string>
     <string name="onboarding_bluetooth_subtitle">Dein Handy fragt gleich nach Bluetooth.</string>
+    <string name="onboarding_expectation_watch_title">Eine Uhr geht auch</string>
+    <string name="onboarding_expectation_watch_body">Ohne Strap übernimmt NOOP Schlaf und Messwerte deiner Uhr aus Health Connect. Die Werte nutzen dieselben Formeln und kommen nah an die eines Straps heran, sie sind nicht gleich.</string>
     <string name="onboarding_bluetooth_local_body">NOOP spricht direkt per Bluetooth mit deinem Strap. Kein Server dazwischen: Jeder Messwert bleibt auf diesem Gerät.</string>
     <string name="onboarding_bluetooth_permission">Erlaube NOOP den Bluetooth-Zugriff, wenn Android danach fragt, damit die App nach deinem Strap suchen und sich damit verbinden kann.</string>
     <string name="onboarding_whoop_pairing_mode">Beim ersten Verbinden musst du dein WHOOP 5.0/MG möglicherweise in den Kopplungsmodus versetzen. Die offizielle WHOOP-App sollte dabei geschlossen sein.</string>
@@ -3718,6 +3721,8 @@
     <string name="forge_gc_76">Braucht Schrittdaten</string>
     <string name="forge_gc_77">Braucht fünf Nächte am Stück, aufgezeichnet vom Strap</string>
     <string name="forge_gc_78">Braucht Nächte, die dein Strap aufgezeichnet hat</string>
+    <string name="forge_gc_watch_77">Braucht fünf Nächte am Stück, aufgezeichnet von deiner Uhr</string>
+    <string name="forge_gc_watch_78">Braucht Nächte, die deine Uhr aufgezeichnet hat</string>
     <string name="forge_gc_79">Trag beim Gehen deine Apple Watch oder trag einen Laborwert ein.</string>
     <string name="forge_gc_80">Braucht einen Körperfettwert, von einer smarten Waage oder in Körper eingetragen</string>
     <string name="forge_gc_81">Braucht einen Wert für fettfreie Masse von einer smarten Waage</string>
@@ -7562,6 +7567,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_st_blurb">Einmal täglich ein Hinweis, wenn dein Strain das untere Ende des heutigen optimalen Bereichs erreicht, berechnet aus deiner Erholung.</string>
     <string name="fsp3_st_toggle">Benachrichtigen, wenn die optimale Belastung erreicht ist</string>
     <string name="fsp3_st_toggle_help">Erscheint, nachdem dein Strap synchronisiert hat und NOOP den Tag bewertet hat, nicht in der Sekunde des Überschreitens. Höchstens einmal pro Tag.</string>
+    <string name="fsp3_st_toggle_help_watch">Erscheint, sobald die Daten deiner Uhr bei NOOP angekommen sind und NOOP den Tag bewertet hat, nicht in der Sekunde des Überschreitens. Höchstens einmal pro Tag.</string>
     <string name="fsp3_tl_title">Trainingslast-Hinweis</string>
     <string name="fsp3_tl_blurb">Eine Mitteilung, wenn deine Kraft- oder Cardio-Last der letzten sieben Tage deutlich über dein Übliches steigt. Es ist derselbe Bereich, den Trainingslast zeigt.</string>
     <string name="fsp3_tl_toggle">Benachrichtigen, wenn ein Bereich deutlich über dem Üblichen liegt</string>
@@ -7954,7 +7960,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_illness_channel_desc">Ein Hinweis, wenn Ruhepuls, HRV, Hauttemperatur oder Atmung gemeinsam von deinem Normalwert abweichen.</string>
     <string name="notif_inactivity_channel_desc">Ein Anstoß, dich nach langem Sitzen zu bewegen.</string>
     <string name="notif_reports_channel_name">Tägliche Berichte</string>
-    <string name="notif_reports_channel_desc">Ein Rückblick am Morgen und eine Zusammenfassung nach dem Training, sobald dein Strap synchronisiert hat.</string>
+    <string name="notif_reports_channel_desc">Ein Rückblick am Morgen und eine Zusammenfassung nach dem Training, sobald deine Daten da sind.</string>
     <string name="notif_morning_title">Guten Morgen: deine letzte Nacht</string>
     <string name="notif_morning_suffix">Erholung von deinem Strap, berechnet, nachdem er heute Morgen synchronisiert hat.</string>
     <string name="notif_workout_title">Workout erfasst: %1$s</string>
@@ -8912,6 +8918,64 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="cx_add_workout_subtitle">Erfasse eine Sitzung, die du woanders aufgezeichnet hast.</string>
     <string name="cx_edit_workout_subtitle">Passe die Details dieser Sitzung an.</string>
 
+    <string name="watch_settings_devices">Geräte</string>
+    <string name="watch_alarm_needs_strap">Der Strap-Wecker braucht einen Strap. NOOP kann von diesem Telefon aus keinen Alarm auf einer Uhr stellen. Der Telefonwecker oben klingelt am Ende deines Zeitfensters als einfacher Wecker. Halte für Wichtiges einen Ersatzwecker bereit.</string>
+    <string name="watch_alarm_plain_explainer">Mit einer Uhr gibt es keinen Live-Herzschlag, in dem sich leichter Schlaf finden ließe. Der Telefonwecker klingelt am Ende deines Zeitfensters als einfacher Wecker. Halte für Wichtiges einen Ersatzwecker bereit.</string>
+    <string name="watch_breathe_haptic_hint">Eine Uhr hat eine eigene Atemübung mit Vibration. Öffne sie auf deiner Uhr.</string>
+    <string name="watch_stress_empty">Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deinem Wearable.</string>
+    <string name="watch_stress_hourly_title">Stunde für Stunde, geschätzt</string>
+    <string name="watch_stress_hourly_body">Dein Wearable misst deinen Puls alle paar Minuten. Jede Stunde wird aus diesen Messungen geschätzt. Stunden, in denen du gegangen bist, bleiben außen vor. Eine Stunde mit zu wenigen Messungen bleibt leer.</string>
+    <string name="watch_steps_auto_note">Automatisch nimmt die Zahl, die Health Connect hat.</string>
+    <string name="watch_hrs_phone_blurb">Verhält sich wie ein Standard-Bluetooth-Herzfrequenzsensor. Teilt die Live-Herzfrequenz, die NOOP empfängt. Dafür braucht es einen Strap oder einen Brustgurt, denn eine Uhr streamt nicht den ganzen Tag eine. Teilt, bis du es ausschaltest.</string>
+    <string name="watch_hrs_no_hr">Noch keine Live-Herzfrequenz. Zum Teilen braucht es einen Strap oder einen Brustgurt.</string>
+    <string name="watch_sleep_settings_note">Deine Schlafphasen und die nächtliche HRV kommen von deiner Uhr, deshalb gelten die Schlafeinstellungen für einen Strap nicht.</string>
+    <string name="energy_scale_proposal_watch">Deine Waage sagt %1$s kcal am Tag, deine Uhr %2$s. Die Werte der Uhr an deine Waage anpassen?</string>
+    <string name="energy_scale_offstate_watch">Aus. Die Tage zeigen, was deine Uhr gemessen hat.</string>
+    <string name="energy_scale_missing_watch">Deine Waage kann deine Uhr nach sechs Wochen prüfen: %1$d von 21 vollständig erfassten Tagen, %2$d von 10 Wägungen.</string>
+    <string name="energy_scale_early_same_watch">Erster Eindruck: Waage und Uhr stimmen bisher überein. Sicher erst nach sechs Wochen.</string>
+    <string name="energy_scale_early_more_watch">Erster Eindruck: Deine Waage zeigt etwa %1$d %% mehr als deine Uhr. Sicher erst nach sechs Wochen.</string>
+    <string name="energy_scale_early_less_watch">Erster Eindruck: Deine Waage zeigt etwa %1$d %% weniger als deine Uhr. Sicher erst nach sechs Wochen.</string>
+    <string name="diet_burn_watch">Von der Uhr gemessen</string>
+    <string name="onboarding_device_title">Was trägst du?</string>
+    <string name="onboarding_device_subtitle">NOOP funktioniert mit einem WHOOP-Strap, einer Uhr oder einem Oura-Ring.</string>
+    <string name="onboarding_device_strap_title">WHOOP-Strap</string>
+    <string name="onboarding_device_strap_body">Verbindet sich über Bluetooth. Jeder Wert wird vom Strap gemessen.</string>
+    <string name="onboarding_device_watch_title">Uhr (Beta)</string>
+    <string name="onboarding_device_watch_body">Kein Strap nötig. NOOP liest Herzfrequenz, Schlaf und Aktivität deiner Uhr aus Health Connect und bewertet sie mit denselben Formeln. Die Werte kommen nah an die eines Straps heran, sie sind nicht gleich.</string>
+    <string name="onboarding_device_oura_title">Oura-Ring (Beta)</string>
+    <string name="onboarding_device_oura_body">NOOP übernimmt den Ring und liest ihn direkt über Bluetooth, ohne die Oura-App. Bisher an wenigen Ringen getestet.</string>
+    <string name="onboarding_watch_title">Deine Uhr</string>
+    <string name="onboarding_watch_subtitle">Verbinde Health Connect. Drei Gewohnheiten machen die Werte so gut, wie die Uhr es erlaubt.</string>
+    <string name="onboarding_watch_night_title">Nachts tragen</string>
+    <string name="onboarding_watch_night_body">Deine Werte und dein Schlaf entstehen aus den Nächten, die die Uhr aufzeichnet.</string>
+    <string name="onboarding_watch_sleep_title">Die Uhr den Schlaf erfassen lassen</string>
+    <string name="onboarding_watch_sleep_body">Schalte in der App deiner Uhr die Schlaferfassung ein und lass sie mit Health Connect teilen.</string>
+    <string name="onboarding_watch_charge_title">Morgens oder abends laden</string>
+    <string name="onboarding_watch_charge_body">Nicht nachts, damit keine Nacht fehlt.</string>
+    <string name="onboarding_watch_differs_title">Was anders ist als bei einem Strap</string>
+    <string name="onboarding_watch_differs_body">Die Uhr misst tagsüber seltener, deshalb ist die Tagesbelastung gröber. Stress pro Stunde gibt es mit einer Uhr nicht.</string>
+    <string name="onboarding_ring_title">Dein Oura-Ring</string>
+    <string name="onboarding_ring_subtitle">NOOP liest den Ring selbst. Dafür braucht es zuerst eine Entscheidung.</string>
+    <string name="onboarding_ring_takeover_title">NOOP übernimmt den Ring</string>
+    <string name="onboarding_ring_takeover_body">Setze den Ring zuerst in der Oura-App zurück. NOOP installiert dann einen eigenen Schlüssel, und die Oura-App funktioniert mit diesem Ring nicht mehr. Um zurückzugehen, koppelst du ihn erneut in der Oura-App.</string>
+    <string name="onboarding_ring_private_title">Nichts verlässt dein Telefon</string>
+    <string name="onboarding_ring_private_body">NOOP spricht direkt über Bluetooth mit dem Ring. Kein Oura-Konto, kein Server.</string>
+    <string name="onboarding_ring_night_title">Nachts tragen</string>
+    <string name="onboarding_ring_night_body">Deine Werte und dein Schlaf entstehen aus den Nächten, die der Ring aufzeichnet.</string>
+    <string name="onboarding_ring_keep_title">Lieber die Oura-App behalten?</string>
+    <string name="onboarding_ring_keep_body">Überspringe das und importiere den Oura-Export später unter Datenquellen.</string>
+    <string name="onboarding_ring_take_over">Meinen Ring übernehmen</string>
+    <string name="onboarding_ring_connected">Ring verbunden</string>
+    <string name="onboarding_notifications_subtitle_nostrap">Erlaube Benachrichtigungen, damit NOOPs Erinnerungen dich erreichen.</string>
+    <string name="onboarding_notifications_watch_title">An deinem Handgelenk</string>
+    <string name="onboarding_notifications_watch_body">NOOPs Erinnerungen erreichen deine Uhr wie jede Benachrichtigung dieses Telefons. Du musst nicht danach greifen.</string>
+    <string name="onboarding_notifications_watch_alerts">Belastungshinweise und Erinnerungen erscheinen auf deiner Uhr, sobald sie ausgelöst werden.</string>
+    <string name="onboarding_notifications_ring_title">Auf deinem Telefon</string>
+    <string name="onboarding_notifications_ring_body">Der Ring kann nicht vibrieren, deshalb kommen NOOPs Erinnerungen als Benachrichtigungen auf diesem Telefon an.</string>
+    <string name="onboarding_notifications_ring_alerts">Belastungshinweise und Erinnerungen erscheinen, sobald sie ausgelöst werden.</string>
+    <string name="onboarding_notifications_nostrap_local">Alles bleibt auf diesem Telefon: kein Konto, keine Cloud.</string>
+
+    <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
     <string name="forge_load_usual_range">Dein üblicher Bereich</string>
     <string name="forge_load_history">Belastungsverlauf</string>
     <string name="forge_load_comparison_history">Vergleichsgrundlage</string>
@@ -9123,4 +9187,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="learned_entry_sub">Was deine Antworten der App beigebracht haben und wie du es korrigierst.</string>
     <!-- Plan "lebendig" step 4: the Momentum subject of "Caught up: N nights saved." -->
     <string name="life_mt_strap">Strap</string>
+    <string name="wearable_source_title">Tracker</string>
+    <string name="wearable_source_blurb">NOOP liest ein Wearable aus Health Connect, damit sich zwei nie vermischen. Automatisch behält das, das die meisten Nächte gemessen hat. Ein Wechsel liest die letzten Monate dieses Wearables neu ein.</string>
 </resources>

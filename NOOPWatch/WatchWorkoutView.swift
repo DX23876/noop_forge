@@ -42,7 +42,6 @@ struct WatchWorkoutView: View {
         .watchCanvas()
         .onAppear { synchronizeCompanion(companion.strengthWorkout) }
         .onChange(of: companion.strengthWorkout) { _, state in synchronizeCompanion(state) }
-        .onChange(of: workout.bpm) { _, bpm in companion.sendTelemetry(bpm: bpm, sampleCount: workout.sampleCount) }
         .alert("End workout", isPresented: $confirmingFinish) {
             Button("End", role: .destructive) {
                 if companion.strengthWorkout == nil { workout.end() } else { companion.send(.finish) }

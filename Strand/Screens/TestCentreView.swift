@@ -163,6 +163,10 @@ struct TestCentreView: View {
     /// SettingsView gate (#22): a confident 4.0 owner never sees controls that cannot touch their strap.
     private var is5MG: Bool { selectedWhoopModelRaw == WhoopModel.whoop5mg.rawValue }
 
+    /// True while the Apple Watch is the active device: the strap probes (connection, battery, raw data,
+    /// 5/MG diagnostics) have nothing to talk to, so they stay out of the page.
+    private var watchActive: Bool { model.repo.activeDeviceIsAppleWatch }
+
     /// The "whole app" report profile for the section-3 manual Report button. master is not a registry
     /// mode (it has no wear-and-capture flow), so the deep-link self-applies the test:all label via this.
     static let masterReportMode = TestMode(
@@ -188,8 +192,8 @@ struct TestCentreView: View {
                 // (`Whoop5RawImu`, the 1917-byte REALTIME_RAW_DATA shape) but has never been seen on
                 // real 4.0 hardware, and a card nobody can reach is a decoder nobody can confirm.
                 // The card says so rather than implying it works.
-                rawDataCollectorCard.staggeredAppear(index: 2)
-                if is5MG { fiveMGProtocolDiagnosticsCard.staggeredAppear(index: 3) }
+                if !watchActive { rawDataCollectorCard.staggeredAppear(index: 2) }
+                if is5MG, !watchActive { fiveMGProtocolDiagnosticsCard.staggeredAppear(index: 3) }
                 if ouraPaired { ouraCard.staggeredAppear(index: 2) }
                 exportCard.staggeredAppear(index: 2)
                 experimentalAlgorithmsCard.staggeredAppear(index: 3)
@@ -243,7 +247,8 @@ struct TestCentreView: View {
                 Text("Each test logs extra detail for one part of the app while you wear the strap, then bundles it for a bug report.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                let modes = TestCentreLayout.visibleModes(is5MG: is5MG)
+                let modes = TestCentreLayout.visibleModes(is5MG: is5MG && !watchActive)
+                    .filter { !watchActive || ($0.domain != .connection && $0.domain != .battery) }
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     ForEach(Array(modes.enumerated()), id: \.element.id) { idx, mode in
                         if idx > 0 { Divider().overlay(StrandPalette.hairline) }
@@ -794,11 +799,13 @@ struct TestCentreView: View {
                 SettingsSubLink(title: "Test modes", hint: Text("Per area: strap, sleep, workouts and more")) {
                     ScreenScaffold(title: "Test modes") { domainModesCard }
                 }
-                SettingsSubLink(title: "Raw-data collector",
-                                hint: Text(is5MG ? "5.0 and MG" : "4.0, unconfirmed on real hardware")) {
-                    RawDataCollectorView()
+                if !watchActive {
+                    SettingsSubLink(title: "Raw-data collector",
+                                    hint: Text(is5MG ? "5.0 and MG" : "4.0, unconfirmed on real hardware")) {
+                        RawDataCollectorView()
+                    }
                 }
-                if is5MG {
+                if is5MG, !watchActive {
                     SettingsSubLink(title: "Protocol diagnostics", hint: Text("5.0 and MG")) {
                         ScreenScaffold(title: "Protocol diagnostics") { fiveMGProtocolDiagnosticsCard }
                     }

@@ -21,6 +21,8 @@ struct AutomationsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var behavior: BehaviorStore
     @EnvironmentObject var profile: ProfileStore
+    /// The Apple Watch is the active device: no strap, so the strap-only cards below stay out of the page.
+    @EnvironmentObject var repo: Repository
     // PERF: this screen does NOT observe `LiveState`. Its only live-dependent pixel is the "Strap
     // bonded / not connected" pill inside the double-tap card, which is now the `BondStatePill` leaf
     // that owns its own `@EnvironmentObject live`. Observing `live` at this level would re-render the
@@ -92,7 +94,7 @@ struct AutomationsView: View {
     var body: some View {
         switch scope {
         case .cycle: if cycleOptInApplies { cycleCard }
-        case .naps: napReviewCard
+        case .naps: if !repo.activeDeviceIsAppleWatch { napReviewCard }
         case .rhythm: rhythmCard
         case .all, .strapActions: fullPage
         // Every row on Notifications is something NOOP tells you; one colour per row said nothing (calm chrome,
@@ -116,7 +118,7 @@ struct AutomationsView: View {
                 CounterpartSettingsEntry.dial
                 #if os(iOS)
                 LiveNotificationSettingsCard()
-                wristAlertsCard
+                if !repo.activeDeviceIsAppleWatch { wristAlertsCard }
                 quietHoursCard
                 #endif
             }
@@ -126,20 +128,20 @@ struct AutomationsView: View {
                 wearCard
             }
             // Heart-rate ceiling and stress check-ins are things NOOP tells you, so they sit with the alerts.
-            if scope != .strapActions {
+            if scope != .strapActions, !repo.activeDeviceIsAppleWatch {
                 coachingCard
             }
             // #766: the strap's silent wake-alarm card used to sit here, which let users conflate it with
             // the wind-down reminder. It's moved to the dedicated Alarms screen (SmartAlarmView) so every
             // wake/wind-down control lives in one place. Automations is just inputs-to-actions now.
             if scope != .strapActions {
-                if scope == .all { napReviewCard }
-                inactivityCard
+                if scope == .all, !repo.activeDeviceIsAppleWatch { napReviewCard }
+                if !repo.activeDeviceIsAppleWatch { inactivityCard }
                 illnessCard
-                if scope == .all { healthInsightsCard } else { fertileReminderCard }
-                batteryCard
+                if scope != .all { fertileReminderCard } else if cycleOptInApplies || rhythmOffered { healthInsightsCard }
+                if !repo.activeDeviceIsAppleWatch { batteryCard }
                 #if os(iOS)
-                syncReminderCard
+                if !repo.activeDeviceIsAppleWatch { syncReminderCard }
                 #endif
                 strainTargetCard
                 trainingLoadAlertCard
@@ -758,13 +760,13 @@ struct AutomationsView: View {
             SettingsRowStack {
                 if cycleOptInApplies {
                     cycleRows
-                    rowDivider
                     if !cycleHidden && cycleAwareness {
-                        fertileRows
                         rowDivider
+                        fertileRows
                     }
+                    if rhythmOffered { rowDivider }
                 }
-                rhythmRows
+                if rhythmOffered { rhythmRows }
             }
         }
     }
@@ -787,6 +789,10 @@ struct AutomationsView: View {
             }
         }
     }
+
+    /// The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores; a watch wearer
+    /// is offered it only while it is still on, so it can be turned off.
+    private var rhythmOffered: Bool { !repo.activeDeviceIsAppleWatch || rhythmEnabled }
 
     private var rhythmCard: some View {
         Section2(icon: "waveform.path", title: String(localized: "Rhythm"), active: rhythmEnabled) {
@@ -906,7 +912,9 @@ struct AutomationsView: View {
                  blurb: String(localized: "A once-a-day nudge when your Effort reaches the low end of today's optimal strain range, worked out from your recovery."),
                  active: behavior.strainTargetNudge) {
             ToggleRow(symbol: "flag.checkered", label: String(localized: "Notify when optimal strain is reached"),
-                      help: String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
+                      help: repo.activeDeviceIsAppleWatch
+                        ? String(localized: "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.")
+                        : String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
                       isOn: $behavior.strainTargetNudge)
                 .onChangeCompat(of: behavior.strainTargetNudge) { on in
                     if on {

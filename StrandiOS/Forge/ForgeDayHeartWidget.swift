@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandDesign
+import StrandCore
 import StrandAnalytics
 import WhoopStore
 
@@ -11,12 +12,13 @@ import WhoopStore
 /// Adopted from DX23876/noop#58 by @sondrealf.
 ///
 /// All figures come from one resolver (`DayHeartSummary`) over the one clock `reload` read, so the curve, its
-/// figures and the stress line describe the same window. The card opens the Deep Timeline. It shows a pulse in the
-/// header only while a strap streams one, marked as now: a banked average from hours ago would read as the
-/// current pulse.
+/// figures and the stress line describe the same window. The card opens the Deep Timeline. Its header shows the one
+/// live resolver's pulse (`LiveHeartRateHub`): marked "Now" while a strap or an Apple Watch session streams it, and
+/// with its age when it is a watch wearer's newest Apple Health reading. A banked average from hours ago is never
+/// shown there, since it would read as the current pulse.
 struct ForgeDayHeartWidget: View {
     @EnvironmentObject private var repo: Repository
-    @EnvironmentObject private var live: LiveState
+    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var profile: ProfileStore
     @State private var buckets: [HRBucket] = []
     @State private var sleepSpan: OverviewHRChart.SleepSpan?
@@ -35,12 +37,6 @@ struct ForgeDayHeartWidget: View {
 
     private var points: [TrendPoint] {
         buckets.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
-    }
-
-    /// The live pulse while a strap streams one; nothing otherwise.
-    private var liveBpm: Int? {
-        guard live.connected, let hr = live.heartRate, hr > 0 else { return nil }
-        return hr
     }
 
     var body: some View {
@@ -95,12 +91,17 @@ struct ForgeDayHeartWidget: View {
                 }
             }
             Spacer(minLength: 0)
-            if let bpm = liveBpm {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("Now").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    Text("\(bpm)").font(ForgeFont.figure(17)).foregroundStyle(StrandPalette.metricRose)
-                        .contentTransition(.numericText())
-                    Text("bpm").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
+                if let reading = hub.reading {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(verbatim: reading.source.isLive ? String(localized: "Now")
+                                                             : LiveHeartRateCopy.age(reading, at: hub.resolvedAt))
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        Text("\(reading.bpm)").font(ForgeFont.figure(17))
+                            .foregroundStyle(reading.source.isLive ? StrandPalette.metricRose : ForgeColor.secondary)
+                            .contentTransition(.numericText())
+                        Text("bpm").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
             }
         }

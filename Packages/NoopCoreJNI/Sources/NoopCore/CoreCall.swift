@@ -220,6 +220,38 @@ public enum CoreCall {
         func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
+        case "healthPlatform.chooseInSetup":
+            // Setup ended with the watch chosen: it is the device now where it may, not after the first import.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            let id = string("deviceId").isEmpty ? HealthPlatformDevice.healthConnectWatch : string("deviceId")
+            guard let active = try? await HealthPlatformIngest.chooseInSetup(
+                deviceId: id, brand: "Health Connect", model: "Watch", sourceKind: .healthConnectWatch, store: store)
+            else { return #"{"error":"failed"}"# }
+            return active ? #"{"ok":true,"active":true}"# : #"{"ok":true,"active":false}"#
+        case "healthPlatform.ingest":
+            // A watch read through Health Connect (NOOP without a strap): its single readings and nights,
+            // stored under the health-platform device by the core's mapping, as on Apple.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            guard let payload = args["input"], JSONSerialization.isValidJSONObject(payload),
+                  let data = try? JSONSerialization.data(withJSONObject: payload),
+                  let input = try? JSONDecoder().decode(HealthPlatformIngest.Input.self, from: data)
+            else { return #"{"error":"invalid"}"# }
+            let id = string("deviceId").isEmpty ? HealthPlatformDevice.healthConnectWatch : string("deviceId")
+            guard HealthPlatformDevice.isHealthPlatform(id) else { return #"{"error":"invalid"}"# }
+            do {
+                let r = try await HealthPlatformIngest.ingest(input, deviceId: id, store: store)
+                try await HealthPlatformIngest.register(r, deviceId: id, hasHrv: !(input.hrv ?? []).isEmpty,
+                                                        store: store)
+                // What was read and what was found beside it, for Android's picker and its next read.
+                struct Answer: Encodable {
+                    let heartRate: Int, nights: Int, switched: Bool
+                    let source: String?, sourceName: String?
+                    let candidates: [HealthWearableSource.Candidate]
+                }
+                return CoreRead.json(Answer(heartRate: r.heartRate, nights: r.nights, switched: r.switched,
+                                            source: r.source?.key, sourceName: r.source?.name,
+                                            candidates: r.candidates))
+            } catch { return #"{"error":"writeFailed"}"# }
         case "device.deleteData":
             // "Delete this device's data" and "Forget": the core's copy goes first, as `DeviceRegistry.forget`
             // does on Apple, so a failure leaves both stores holding the device.

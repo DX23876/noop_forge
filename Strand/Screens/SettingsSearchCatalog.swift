@@ -427,11 +427,16 @@ enum SettingsSearchCatalog {
 
     /// The entries matching a raw query field, in catalog order (which is screen order — an unranked
     /// list keeps the layout the user already learned). An empty query returns everything.
-    static func matching(_ query: String) -> [SettingsSearchEntry] {
+    static func matching(_ query: String, watchActive: Bool = false) -> [SettingsSearchEntry] {
         entries.filter { entry in
-            SearchMatch.matches(query: query, in: entry.searchTerms)
+            !(watchActive && strapOnlyEntries.contains(entry.id))
+                && SearchMatch.matches(query: query, in: entry.searchTerms)
         }
     }
+
+    /// Entries that only act on a strap. While the Apple Watch is the active device search leaves them
+    /// out, the same rows the Settings hub hides for it, so search never leads to a page that cannot work.
+    static let strapOnlyEntries: Set<SettingsSectionID> = [.strap, .strapActions, .batteryRecording]
 
     /// True when this section should stay on screen for the given query.
     static func section(_ id: SettingsSectionID, matches query: String) -> Bool {

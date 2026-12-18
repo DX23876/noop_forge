@@ -202,6 +202,74 @@ final class WatchLink: NSObject, WCSessionDelegate {
                                       replyHandler: nil, errorHandler: nil)
     }
 
+    // MARK: Live heart rate for the phone
+
+    /// Until when the phone wants the wrist's heart rate (its last keep-alive plus the timeout). Main queue.
+    @ObservationIgnored private var phoneWantsHeartRateUntil: Date?
+    @ObservationIgnored private var phoneRequestWatchdog: Timer?
+
+    /// Whether the phone asked for the heart rate within the last `keepAliveTimeout`.
+    func phoneWantsHeartRate(now: Date = Date()) -> Bool {
+        (phoneWantsHeartRateUntil ?? .distantPast) > now
+    }
+
+    /// The phone asked (a keep-alive, or `startWatchApp` itself). Main queue.
+    func phoneAskedForHeartRate(workout: Bool) {
+        phoneWantsHeartRateUntil = Date().addingTimeInterval(WatchLiveHeartRateLink.keepAliveTimeout)
+        guard phoneRequestWatchdog == nil else { return }
+        // Checked every few seconds; a running workout session keeps the app (and this timer) alive with the
+        // wrist down.
+        phoneRequestWatchdog = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            self?.checkPhoneHeartRateRequest()
+        }
+    }
+
+    /// The phone no longer wants the heart rate: stop streaming, and end the session it started (never saved,
+    /// `WatchWorkoutSession.endPhoneRequested`; the message's save flag is ignored). Main queue.
+    func phoneStoppedHeartRate() {
+        clearPhoneRequest()
+        WatchWorkoutSession.shared.endPhoneRequested()
+    }
+
+    /// The phone stopped asking without saying so (closed, out of range): after the timeout, the session it
+    /// started ends as `phoneStoppedHeartRate` would have ended it.
+    private func checkPhoneHeartRateRequest() {
+        guard !phoneWantsHeartRate() else { return }
+        clearPhoneRequest()
+        WatchWorkoutSession.shared.endPhoneRequested()
+    }
+
+    private func clearPhoneRequest() {
+        phoneWantsHeartRateUntil = nil
+        phoneRequestWatchdog?.invalidate()
+        phoneRequestWatchdog = nil
+    }
+
+    /// One new heart rate of the running session. The phone's strength companion gets its telemetry as before;
+    /// any other session sends a live sample while the phone asks for one (a session the phone started always
+    /// does). Nothing is queued: `sendMessage` reaches a reachable phone or is dropped. Main queue.
+    func streamHeartRate(bpm: Int, sampleCount: Int, purpose: WatchSessionDescriptor.Purpose) {
+        if purpose == .companion {
+            sendTelemetry(bpm: bpm, sampleCount: sampleCount)
+            return
+        }
+        guard purpose == .phoneRequested || phoneWantsHeartRate() else { return }
+        guard WCSession.isSupported() else { return }
+        let session = WCSession.default
+        guard session.activationState == .activated, session.isReachable else { return }
+        let kind: WatchLiveHeartRateSample.Session
+        switch purpose {
+        case .phoneRequested: kind = .phoneRequested
+        case .cardio: kind = .cardio
+        case .strength: kind = .strength
+        case .companion: kind = .companion
+        }
+        let sample = WatchLiveHeartRateSample(bpm: bpm, sampleCount: sampleCount,
+                                              recordedAtTs: Date().timeIntervalSince1970, session: kind)
+        guard let data = try? JSONEncoder().encode(sample) else { return }
+        session.sendMessage([WatchLiveHeartRateLink.sampleKey: data], replyHandler: nil, errorHandler: nil)
+    }
+
     // MARK: Receiving
 
     private func activate() {
@@ -243,6 +311,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     private func apply(context: [String: Any]) {
+        if context[WatchSmartAlarm.messageKey] != nil { WatchSmartAlarm.shared.apply(message: context) }
         if let data = context[WatchLinkKey.bundle] as? Data {
             do {
                 let env = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data)
@@ -325,6 +394,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        // The phone's live heart-rate request carries nothing else: handled here, before `apply(context:)`,
+        // which would read the missing strength state as "the phone's strength session ended".
+        let keepAlive = message[WatchLiveHeartRateLink.keepAliveKey] as? Bool
+        let stop = message[WatchLiveHeartRateLink.stopKey] as? Bool
+        if keepAlive != nil || stop != nil {
+            DispatchQueue.main.async {
+                if let keepAlive { self.phoneAskedForHeartRate(workout: keepAlive) }
+                if stop != nil { self.phoneStoppedHeartRate() }
+            }
+            return
+        }
         if let data = message[WatchLinkKey.ack] as? Data { apply(ack: data) }
         apply(context: message)
     }

@@ -1338,7 +1338,7 @@ struct RootTabView: View {
     @ViewBuilder
     private var moreSearchResults: some View {
         let screens = MoreCatalog.matching(moreQuery)
-        let settings = SettingsSearchCatalog.matching(moreQuery)
+        let settings = SettingsSearchCatalog.matching(moreQuery, watchActive: repo.activeDeviceIsAppleWatch)
 
         if screens.isEmpty && settings.isEmpty {
             // An honest dead end rather than a blank screen. No "did you mean" — the matcher is

@@ -672,7 +672,8 @@
     <string name="l10n_notifications_settings_screen_test_appname_buzz_dbae5be3">测试 %1$s 的震动感</string>
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">测试震动</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">手腕震动提醒</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">腕带负责测量，NOOP Forge 告诉你怎么用。所有数据都留在这部手机。</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">腕带或手表负责测量，NOOP Forge 告诉你怎么用。所有数据都留在这部手机。</string>
+    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">手环震动提醒需要系统“通知读取权限”，以便 NOOP 知道是哪个 App 在发通知 you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">连接之前</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">安静持续地关注你的状态</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">关于您</string>
@@ -1636,7 +1637,7 @@
     <string name="onboarding_cta_enter">进入 NOOP</string>
     <string name="onboarding_three_promises">先说三件事。</string>
     <string name="onboarding_recovery_body">Recovery、Strain 和 Sleep 告诉你状态如何、做了多少、睡得怎样。</string>
-    <string name="onboarding_live_hr_body">连接 WHOOP、胸带或健身器材，实时看到每一次心跳。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。</string>
+    <string name="onboarding_live_hr_body">连接 WHOOP、胸带或健身器材，实时看到每一次心跳。没有手环？手表也可以。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。</string>
     <string name="onboarding_local_data_body">所有数据都保存在这部手机。无需账号，没有云端，也没人偷看。</string>
     <string name="onboarding_expectations_subtitle">免得之后有意外。</string>
     <string name="onboarding_expectation_independent_body">NOOP 是一个个人开放项目：它不是 WHOOP 应用，也与 WHOOP 无关。它只在你自己的设备上读取你拥有的手环。请将它视为一个功能强大但仍在开发中的项目，而不是成品。</string>
@@ -1644,6 +1645,8 @@
     <string name="onboarding_expectation_scores_body">实时心率可立即查看。随着 NOOP 在最初几晚的佩戴中了解你的基线，Recovery、Strain 和 Sleep数据会越来越准确。想立即查看历史数据？请在“数据来源”中导入 WHOOP 导出文件，大约一分钟即可回填。</string>
     <string name="onboarding_expectation_local_body">无需账号、无需云端、无需同步。NOOP 只与你的手环通信，一切都保留在本地。你的数据只属于你。</string>
     <string name="onboarding_bluetooth_subtitle">手机稍后会请求蓝牙权限。</string>
+    <string name="onboarding_expectation_watch_title">手表也可以</string>
+    <string name="onboarding_expectation_watch_body">没有手环时，NOOP 从 Health Connect 获取手表的睡眠和测量数据。分数使用相同的公式，接近手环的结果，但并不相同。</string>
     <string name="onboarding_bluetooth_local_body">NOOP 通过蓝牙直接连接你的腕带。中间没有服务器：每个读数都留在这台设备上。</string>
     <string name="onboarding_bluetooth_permission">当 Android 提示时，请允许使用 Bluetooth，以便 NOOP 扫描并连接你的手环。</string>
     <string name="onboarding_whoop_pairing_mode">首次连接 WHOOP 5.0/MG 时，可能需要在关闭官方 WHOOP 应用后让手环进入配对模式。</string>
@@ -3664,6 +3667,8 @@
     <string name="forge_gc_76">需要步数数据</string>
     <string name="forge_gc_77">需要手环连续记录五晚</string>
     <string name="forge_gc_78">需要手环记录的夜间数据</string>
+    <string name="forge_gc_watch_77">需要手表连续记录五晚</string>
+    <string name="forge_gc_watch_78">需要手表记录的夜间数据</string>
     <string name="forge_gc_79">步行时佩戴 Apple Watch，或输入实验室数值。</string>
     <string name="forge_gc_80">需要体脂数据，来自智能秤或在身体页面输入</string>
     <string name="forge_gc_81">需要智能秤的去脂体重数据</string>
@@ -7480,6 +7485,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp3_st_blurb">当你的 Strain 达到今天最佳负荷范围的下限时，每天提醒一次，该范围根据你的 Recovery 计算。</string>
     <string name="fsp3_st_toggle">当最佳负荷达到时通知。</string>
     <string name="fsp3_st_toggle_help">在手环同步后，在 NOOP 分数计算当天（非精确秒数）。每天最多一次。</string>
+    <string name="fsp3_st_toggle_help_watch">手表数据到达 NOOP 且 NOOP 完成当天评分后发送，而不是在你达到的那一秒。每天最多一次。</string>
     <string name="fsp3_tl_title">训练负荷提醒</string>
     <string name="fsp3_tl_blurb">当你过去七天的力量或有氧负荷明显高于平常时发送一次通知——与训练负荷显示的区间相同。</string>
     <string name="fsp3_tl_toggle">当某类负荷明显高于平常时通知</string>
@@ -7868,7 +7874,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_illness_channel_desc">当静息心率、HRV、皮肤温度或呼吸一起偏离你的基线时提醒你。</string>
     <string name="notif_inactivity_channel_desc">久坐之后提醒你活动一下。</string>
     <string name="notif_reports_channel_name">每日报告</string>
-    <string name="notif_reports_channel_desc">手环同步后，提供早间回顾和运动后总结。</string>
+    <string name="notif_reports_channel_desc">数据到达后，提供早间回顾和运动后总结。</string>
     <string name="notif_morning_title">早上好：昨晚回顾</string>
     <string name="notif_morning_suffix">Recovery 来自你的手环，今早同步后计算。</string>
     <string name="notif_workout_title">已记录锻炼：%1$s</string>
@@ -8798,6 +8804,64 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="cx_add_workout_subtitle">记录一次你在别处追踪的会话。</string>
     <string name="cx_edit_workout_subtitle">调整本次会话的详情。</string>
 
+    <string name="watch_settings_devices">设备</string>
+    <string name="watch_alarm_needs_strap">手环闹钟需要手环。NOOP 无法从这部手机在手表上设置闹钟。上方的手机闹钟会在你的时间窗口结束时作为普通闹钟响起。重要的事请另设一个备用闹钟。</string>
+    <string name="watch_alarm_plain_explainer">手表没有实时心跳数据流，无法从中发现浅睡。手机闹钟会在你的时间窗口结束时作为普通闹钟响起。重要的事请另设一个备用闹钟。</string>
+    <string name="watch_breathe_haptic_hint">手表有自己带振动的呼吸练习。请在手表上打开它。</string>
+    <string name="watch_stress_empty">还没有压力记录。穿戴设备记录几晚心率后会出现每日压力分数。</string>
+    <string name="watch_stress_hourly_title">逐小时（估算）</string>
+    <string name="watch_stress_hourly_body">你的穿戴设备每隔几分钟测一次脉搏。每个小时都根据这些读数估算，走路的小时不计入。读数太少的小时保持空白。</string>
+    <string name="watch_steps_auto_note">自动：使用 Health Connect 中的计数。</string>
+    <string name="watch_hrs_phone_blurb">作为标准蓝牙心率传感器使用。共享 NOOP 正在接收的实时心率，这需要手环或胸带：手表不会整天传输实时心率。共享会持续到你关闭为止。</string>
+    <string name="watch_hrs_no_hr">尚无实时心率。共享需要手环或胸带。</string>
+    <string name="watch_sleep_settings_note">你的睡眠阶段和夜间 HRV 来自你的手表，因此适用于手环的睡眠设置不适用。</string>
+    <string name="energy_scale_proposal_watch">你的体重秤显示每天 %1$s 千卡，你的手表显示 %2$s。要把手表的数值调整到与体重秤一致吗？</string>
+    <string name="energy_scale_offstate_watch">已关闭。每天显示你的手表测得的数值。</string>
+    <string name="energy_scale_missing_watch">体重秤可在六周后核对你的手表：已完整记录 %1$d / 21 天，称重 %2$d / 10 次。</string>
+    <string name="energy_scale_early_same_watch">初步结果：你的体重秤和手表目前一致。六周后才能确定。</string>
+    <string name="energy_scale_early_more_watch">初步结果：你的体重秤读数比手表高约 %1$d %%。六周后才能确定。</string>
+    <string name="energy_scale_early_less_watch">初步结果：你的体重秤读数比手表低约 %1$d %%。六周后才能确定。</string>
+    <string name="diet_burn_watch">手表测得</string>
+    <string name="onboarding_device_title">你戴的是什么？</string>
+    <string name="onboarding_device_subtitle">NOOP 支持 WHOOP 手环、手表或 Oura 戒指。</string>
+    <string name="onboarding_device_strap_title">WHOOP 手环</string>
+    <string name="onboarding_device_strap_body">通过蓝牙连接。每个分数都由手环测得。</string>
+    <string name="onboarding_device_watch_title">手表（测试版）</string>
+    <string name="onboarding_device_watch_body">无需手环。NOOP 从 Health Connect 读取手表的心率、睡眠和活动，并用相同的公式打分。分数接近手环的结果，但并不相同。</string>
+    <string name="onboarding_device_oura_title">Oura 戒指（测试版）</string>
+    <string name="onboarding_device_oura_body">NOOP 接管戒指，直接通过蓝牙读取，无需 Oura 应用。目前只在少数戒指上测试过。</string>
+    <string name="onboarding_watch_title">你的手表</string>
+    <string name="onboarding_watch_subtitle">连接 Health Connect。三个习惯能让分数达到手表所能提供的最好水平。</string>
+    <string name="onboarding_watch_night_title">夜里佩戴</string>
+    <string name="onboarding_watch_night_body">你的分数和睡眠来自手表记录的夜晚。</string>
+    <string name="onboarding_watch_sleep_title">让手表记录你的睡眠</string>
+    <string name="onboarding_watch_sleep_body">在手表自带的应用中开启睡眠记录，并允许它共享到 Health Connect。</string>
+    <string name="onboarding_watch_charge_title">早上或晚上充电</string>
+    <string name="onboarding_watch_charge_body">不要在夜里充，这样就不会缺少任何一晚。</string>
+    <string name="onboarding_watch_differs_title">与手环的不同</string>
+    <string name="onboarding_watch_differs_body">手表在白天测量得较少，因此当天的负荷较粗略。手表不提供逐小时压力。</string>
+    <string name="onboarding_ring_title">你的 Oura 戒指</string>
+    <string name="onboarding_ring_subtitle">NOOP 直接读取戒指。这需要先做一个决定。</string>
+    <string name="onboarding_ring_takeover_title">NOOP 接管戒指</string>
+    <string name="onboarding_ring_takeover_body">请先在 Oura 应用中重置戒指。之后 NOOP 会安装自己的密钥，Oura 应用将不再适用于这枚戒指。若要恢复，请在 Oura 应用中重新配对。</string>
+    <string name="onboarding_ring_private_title">没有任何内容离开你的手机</string>
+    <string name="onboarding_ring_private_body">NOOP 直接通过蓝牙与戒指通信。无需 Oura 账户，无需服务器。</string>
+    <string name="onboarding_ring_night_title">夜里佩戴</string>
+    <string name="onboarding_ring_night_body">你的分数和睡眠来自戒指记录的夜晚。</string>
+    <string name="onboarding_ring_keep_title">更想保留 Oura 应用？</string>
+    <string name="onboarding_ring_keep_body">跳过此步，稍后在数据来源中导入 Oura 的导出文件。</string>
+    <string name="onboarding_ring_take_over">接管我的戒指</string>
+    <string name="onboarding_ring_connected">戒指已连接</string>
+    <string name="onboarding_notifications_subtitle_nostrap">允许通知，这样 NOOP 的提醒才能送达你。</string>
+    <string name="onboarding_notifications_watch_title">在你的手腕上</string>
+    <string name="onboarding_notifications_watch_body">NOOP 的提醒会像这部手机的任何通知一样送到你的手表。无需掏出手机。</string>
+    <string name="onboarding_notifications_watch_alerts">强度提示和提醒一触发就会显示在你的手表上。</string>
+    <string name="onboarding_notifications_ring_title">在你的手机上</string>
+    <string name="onboarding_notifications_ring_body">戒指无法振动，因此 NOOP 的提醒会作为通知出现在这部手机上。</string>
+    <string name="onboarding_notifications_ring_alerts">强度提示和提醒一触发就会显示。</string>
+    <string name="onboarding_notifications_nostrap_local">一切都留在这部手机上：无账户，无云端。</string>
+
+    <!-- NOOP without a strap: a Health Connect watch as the active device, and the setup's device choice. -->
     <string name="forge_load_usual_range">你的常规范围</string>
     <string name="forge_load_history">负荷历史</string>
     <string name="forge_load_comparison_history">对比依据</string>
@@ -9005,4 +9069,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="learned_correct">更正</string>
     <string name="learned_entry_sub">你的回答教给应用的内容，以及如何更正。</string>
     <string name="life_mt_strap">手环</string>
+    <string name="wearable_source_title">穿戴设备</string>
+    <string name="wearable_source_blurb">NOOP 只从 Health Connect 读取一个穿戴设备，两个设备的数据绝不混在一起。“自动”保留测量夜晚最多的那个。更换后会重新读取该设备最近几个月的数据。</string>
 </resources>

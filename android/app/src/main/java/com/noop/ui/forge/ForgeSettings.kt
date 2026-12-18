@@ -7,6 +7,7 @@ import com.noop.ingest.WhoopCsvExporter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noop.ui.watchActive
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.runtime.CompositionLocalProvider
 import com.noop.ui.LightTokens
@@ -410,6 +411,9 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     val colors = Forge.colors
     LaunchedEffect(Unit) { ForgeBackground.load(context) }
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
+    // With a Health Connect watch as the active device there is no strap: its row and actions stay out, as iOS
+    // `StrapOnly` keeps them out for the Apple Watch.
+    val strapless = viewModel.watchActive()
     val labelInset = ForgeMetrics.space4 + SettingsGlyphSize + ForgeMetrics.space3
     @Composable
     fun group(title: Int, rows: List<@Composable () -> Unit>) {
@@ -451,15 +455,17 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
             }
-            HubDivider(labelInset)
-            StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
+            if (!strapless) {
+                HubDivider(labelInset)
+                StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
+            }
         }
         group(R.string.forge_hub_plan_coach, listOf(
             page(ForgeSettingsPage.Training),
             page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
-        group(R.string.forge_set_strap_devices, listOf(
+        group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
             // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
-            page(ForgeSettingsPage.StrapActions),
+            if (strapless) null else page(ForgeSettingsPage.StrapActions),
             { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
                      StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
         val language = AppLanguagePrefs.selected(context)
@@ -750,7 +756,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
-            DevicesSourcesSettings(onOpen)
+            DevicesSourcesSettings(viewModel.watchActive(), onOpen, viewModel::pickWearable)
         }
         ForgeSettingsSub.FusedRecord -> ValuesBySourcePage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.HowNoopWorks -> Hosted(stringResource(sub.titleRes), onBack) { HowNoopWorksScreen(onClose = onBack) }

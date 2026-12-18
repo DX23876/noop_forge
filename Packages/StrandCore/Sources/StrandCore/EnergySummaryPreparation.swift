@@ -24,6 +24,9 @@ public enum EnergySummaryPreparation {
         /// What digesting each completely logged day cost (`NutritionReads.digestionByDay`); every other day
         /// takes the standard tenth.
         public var digestionByDay: [String: Double] = [:]
+        /// Days only the wearer's watch measured (`EnergyModelRefresh.watchOnlyDays`): their energy is the
+        /// health platform's own day, never the retired whole-day estimate the analysis stored beside it.
+        public var watchOnlyDays: Set<String> = []
 
         public init(appleByDay: [String: AppleDaily], strapByDay: [String: DailyMetric],
                     derivedByDay: [String: WhoopDailyEnergyRow], strapActiveByDay: [String: Double],
@@ -66,7 +69,7 @@ public enum EnergySummaryPreparation {
             // the legacy denominator is the larger (low-confidence PPG stretches are dropped from the
             // bucket model but counted by `energyCoverageSeconds`), the basal top-up it implies is too
             // big and `max(0, total - basal)` silently eats the day's active energy.
-            let legacyEnergy = day == todayKey
+            let legacyEnergy = day == todayKey || source.watchOnlyDays.contains(day)
                 ? nil
                 : strap?.activeKcalEst.map { ($0, strap?.energyCoverageSeconds) }
             let strapEnergy: (kcal: Double, seconds: Int?)? = derived.map {

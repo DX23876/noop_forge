@@ -338,6 +338,7 @@ struct ForgeTodayWidgetArea: View {
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var repo: Repository
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// At the accessibility text sizes three tiles to a row cut their figures off ("51 bp…"); two fit.
     private var columns: Int {
@@ -346,10 +347,14 @@ struct ForgeTodayWidgetArea: View {
     }
 
     /// The placed widgets on show: AgeLess only while AgeLess is switched on, the cycle only for those it is
-    /// for while tracking is on, so a widget with nothing to draw never holds an empty row.
+    /// for while tracking is on, the strap's battery only while a strap is the active device, so a widget
+    /// with nothing to draw never holds an empty row.
     private var shown: [ForgeTodayWidget] {
         let cycle = cycleEnabled && ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex)
-        return store.widgets.filter { ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) }
+        let watch = repo.activeDeviceIsAppleWatch
+        return store.widgets.filter {
+            ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
+        }
     }
 
     /// Columns a tile takes in a row: two for a medium tile (the whole row when there are only two).
@@ -732,13 +737,19 @@ struct ForgeBeatingHeart: View {
 }
 
 /// The heart rate right now as a small tile, with a heart beating at that rate. Opens the Live page. Over two
-/// columns it also draws the pulse as a line: the last minute and a half while the strap streams, today's
-/// five-minute trace while it does not.
+/// columns it also draws the pulse as a line: the last minute and a half while a strap or a watch session streams,
+/// today's five-minute trace while nothing does.
+///
+/// The figure is the one live resolver's (`LiveHeartRateHub`): a streaming strap, else a running Apple Watch
+/// session, else for a watch wearer the newest Apple Health reading, captioned with its age.
 struct ForgeLiveHeartWidget: View {
     var showsCurve = false
+    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var repo: Repository
     @State private var samples: [Double] = []
+    /// The source the line above was drawn from, so a switch from the strap to the watch starts a new line.
+    @State private var sampleSource: LiveHeartRateSource?
     @State private var banked: [Double] = []
     private let maxSamples = 90
 
@@ -748,33 +759,26 @@ struct ForgeLiveHeartWidget: View {
         return line.count >= 2 ? line : nil
     }
 
-    /// The same gate the Live card reads: no number without a connected strap reporting one.
-    private var bpm: Int? {
-        guard live.connected, let hr = live.heartRate, hr > 0 else { return nil }
-        return hr
-    }
-
     var body: some View {
-        NavigationLink(value: MoreDestination.live) {
-            // Without a strap streaming there is no number to give, so the tile says why instead of a dash.
-            ForgeTodayTile(label: String(localized: "Live"), symbol: "waveform.path.ecg",
-                           value: bpm.map { "\($0)" }, unit: "bpm",
-                           caption: bpm == nil ? (live.connected ? String(localized: "Waiting for a pulse") : String(localized: "Strap not connected")) : nil,
-                           tint: StrandPalette.metricRose, trend: curve)
-                .overlay(alignment: .bottomTrailing) {
-                    if bpm != nil {
-                        ForgeBeatingHeart(bpm: bpm)
-                            .padding(12)
-                            .accessibilityHidden(true)
+        LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
+            NavigationLink(value: MoreDestination.live) {
+                // Without a figure the tile says why instead of a dash.
+                ForgeTodayTile(label: String(localized: "Live"), symbol: "waveform.path.ecg",
+                               value: hub.reading.map { "\($0.bpm)" }, unit: "bpm",
+                               caption: caption(hub),
+                               tint: hub.reading?.source.isLive == false ? StrandPalette.textSecondary
+                                                                        : StrandPalette.metricRose,
+                               trend: curve)
+                    .overlay(alignment: .bottomTrailing) {
+                        if let bpm = hub.live?.bpm {
+                            ForgeBeatingHeart(bpm: bpm)
+                                .padding(12)
+                                .accessibilityHidden(true)
+                        }
                     }
-                }
-        }
-        .buttonStyle(LiquidPressStyle())
-        .onChange(of: live.heartRate) { _, hr in
-            guard showsCurve else { return }
-            guard let hr, hr > 0, live.connected else { samples.removeAll(); return }
-            samples.append(Double(hr))
-            if samples.count > maxSamples { samples.removeFirst(samples.count - maxSamples) }
+            }
+            .buttonStyle(LiquidPressStyle())
+            .onChange(of: hub.reading) { _, reading in record(reading) }
         }
         .task(id: showsCurve ? repo.refreshSeq : -1) {
             guard showsCurve else { banked = []; return }
@@ -782,6 +786,30 @@ struct ForgeLiveHeartWidget: View {
             banked = await repo.hrBuckets(from: Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970),
                                           to: Int(now.timeIntervalSince1970), bucketSeconds: 300).map(\.bpm)
         }
+    }
+
+    /// The strap's figure needs no caption (as before); a watch's says so, an Apple Health one gives its age.
+    private func caption(_ hub: LiveHeartRateHub) -> String? {
+        guard let reading = hub.reading else {
+            if hub.wearer == .appleWatch { return String(localized: "No heart rate in the last hour") }
+            return live.connected ? String(localized: "Waiting for a pulse") : String(localized: "Strap not connected")
+        }
+        switch reading.source {
+        case .strap: return nil
+        case .watch, .healthRecent: return LiveHeartRateCopy.source(reading, at: hub.resolvedAt)
+        }
+    }
+
+    /// Appends a live reading to the short line; an Apple Health figure or a change of source starts it over.
+    private func record(_ reading: LiveHeartRateReading?) {
+        guard showsCurve else { return }
+        guard let reading, reading.source.isLive else { samples.removeAll(); sampleSource = nil; return }
+        if reading.source != sampleSource {
+            samples.removeAll()
+            sampleSource = reading.source
+        }
+        samples.append(Double(reading.bpm))
+        if samples.count > maxSamples { samples.removeFirst(samples.count - maxSamples) }
     }
 }
 

@@ -94,6 +94,7 @@ import com.noop.ui.RhythmConsent
 import com.noop.ui.cycleOptInApplies
 import com.noop.ui.rememberEnabledChannels
 import com.noop.ui.rememberWristAlertsEnabled
+import com.noop.ui.watchActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -522,7 +523,8 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
             onOpen(ForgeSettingsSub.ConversationDial)
         }
     }
-    BatteryCard(viewModel)
+    // With a watch as the active device there is no strap to buzz or charge: the battery alerts stay out, as on iOS.
+    if (!viewModel.watchActive()) BatteryCard(viewModel)
     DailyReportsCard()
     HealthAlertsCard(viewModel, onOpen)
     ReportNotificationsCard()
@@ -1019,6 +1021,8 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
     var strain by remember { mutableStateOf(NoopPrefs.strainTargetEnabled(context)) }
     var inactivity by remember { mutableStateOf(InactivityPrefs.enabled(context)) }
     var load by remember { mutableStateOf(TrainingLoadNotifier.enabled(context)) }
+    // A watch wearer has no strap to buzz: the inactivity reminder stays out, as on iOS.
+    val watch = viewModel.watchActive()
     fun setLoad(value: Boolean) {
         load = value
         if (value) scope.launch(Dispatchers.IO) { TrainingLoadNotifier.enable(context) } else TrainingLoadNotifier.disable(context)
@@ -1052,17 +1056,20 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
             strain = it
             NoopPrefs.setStrainTargetEnabled(context, it)
         }
+        if (strain && watch) DependentSettings { Help(stringResource(R.string.fsp3_st_toggle_help_watch)) }
         if (strain) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
-        RowDivider()
-        ToggleRow(
-            stringResource(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba),
-            stringResource(R.string.fsp3_in_enable_help), inactivity,
-        ) {
-            inactivity = it
-            InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
+        if (!watch) {
+            RowDivider()
+            ToggleRow(
+                stringResource(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba),
+                stringResource(R.string.fsp3_in_enable_help), inactivity,
+            ) {
+                inactivity = it
+                InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
+            }
+            if (inactivity) DependentSettings { InactivityOptions() }
+            if (inactivity) WristChannelShortcut(InactivityNotifier.CHANNEL_ID)
         }
-        if (inactivity) DependentSettings { InactivityOptions() }
-        if (inactivity) WristChannelShortcut(InactivityNotifier.CHANNEL_ID)
         RowDivider()
         val ratingIds = listOf("off", "whenUseful", "always")
         val ratingLabels = listOf(stringResource(R.string.forge_rating_reminder_off),

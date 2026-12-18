@@ -102,7 +102,7 @@ internal fun ForgeDietBurnCard(day: CoreDietPlan.PlanDay, onScale: Boolean, onBa
             if (day.expenditure == "estimate" && real != null) {
                 val top = maxOf(real, day.strapKcal ?: 0.0, 1.0)
                 BurnBar(stringResource(R.string.diet_burn_food), real, top, colors.charge)
-                day.strapKcal?.let { BurnBar(stringResource(R.string.diet_burn_strap), it, top, colors.effort) }
+                day.strapKcal?.let { BurnBar(stringResource(if (com.noop.ui.rememberWatchActive()) R.string.diet_burn_watch else R.string.diet_burn_strap), it, top, colors.effort) }
                 Text(burnComparison(real, day.strapKcal), style = Forge.type.subhead, color = colors.text)
                 Text(stringResource(R.string.diet_burn_from_days, day.completeDays), style = Forge.type.footnote, color = colors.textSecondary)
                 BurnButton(stringResource(if (onScale) R.string.diet_burn_back else R.string.diet_burn_base)) { onBase(!onScale) }

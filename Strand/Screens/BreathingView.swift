@@ -32,6 +32,8 @@ private struct BreathingContent: View {
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
+    /// The Apple Watch is the active device: no strap to buzz, the watch app has its own breathing exercise.
+    @EnvironmentObject private var repo: Repository
     /// When the user has Reduce Motion on, the large repeating inhale/exhale orb zoom is
     /// suppressed — the breath is cued by the phase word + haptics instead. (a11y)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -236,10 +238,14 @@ private struct BreathingContent: View {
         }
         .onAppear {
             model.startRealtimeHR()
+            model.liveHeartRate.acquire(.breathing)
             controllerBox.prepare(model: model, live: live)
             if audioCues { tonePlayer.activate() }
         }
-        .onDisappear { model.stopRealtimeHR(); stop(); controller.stop(); tonePlayer.deactivate() }
+        .onDisappear {
+            model.stopRealtimeHR(); model.liveHeartRate.release(.breathing)
+            stop(); controller.stop(); tonePlayer.deactivate()
+        }
     }
 
     // MARK: - Mode switch
@@ -336,7 +342,7 @@ private struct BreathingContent: View {
                 durationPills
                 Divider().overlay(StrandPalette.hairline)
                 audioCueToggle
-                if live.bonded {
+                if live.bonded, !repo.activeDeviceIsAppleWatch {
                     Divider().overlay(StrandPalette.hairline)
                     Button { model.buzz(loops: 1) } label: {
                         HStack {
@@ -612,7 +618,7 @@ private struct BreathingContent: View {
                 }
 
                 VStack(spacing: 2) {
-                    if let bpm = model.bpm {
+                    if let bpm = model.liveBPM {
                         CountUpText(value: Double(bpm),
                                     format: { "\(Int($0.rounded()))" },
                                     font: StrandFont.number(40),
@@ -644,11 +650,13 @@ private struct BreathingContent: View {
                 running ? stop() : start()
             }
 
-            NoopButton("Test buzz", systemImage: "waveform.path", kind: .secondary) {
-                model.buzz(loops: 1)
+            if !repo.activeDeviceIsAppleWatch {
+                NoopButton("Test buzz", systemImage: "waveform.path", kind: .secondary) {
+                    model.buzz(loops: 1)
+                }
+                .disabled(!live.bonded)
+                .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
             }
-            .disabled(!live.bonded)
-            .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
         }
     }
 
@@ -706,7 +714,7 @@ private struct BreathingContent: View {
     private var readoutRow: some View {
         HStack(spacing: NoopMetrics.gap) {
             readoutTile(label: String(localized: "Heart rate"),
-                        value: model.bpm.map { "\($0)" } ?? "—",
+                        value: model.liveBPM.map { "\($0)" } ?? "—",
                         unit: "bpm",
                         accent: StrandPalette.metricRose,
                         caption: live.worn ? String(localized: "Live") : String(localized: "Strap not worn"))
@@ -823,7 +831,9 @@ private struct BreathingContent: View {
         HStack(spacing: 10) {
             Image(systemName: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarningForeground)
-            Text("Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
+            Text(repo.activeDeviceIsAppleWatch
+                 ? "For haptic guidance, open the breathing exercise in the NOOP app on your Apple Watch."
+                 : "Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1400,7 +1410,7 @@ private struct CalmModeView: View {
     }
 
     /// L2 needs the encrypted channel (haptic-first) and a resting-band HR to read H₀.
-    private var canRun: Bool { controller.canBuzz && (model.bpm.map { $0 >= 55 && $0 <= 120 } ?? false) }
+    private var canRun: Bool { controller.canBuzz && (model.liveBPM.map { $0 >= 55 && $0 <= 120 } ?? false) }
 
     private var startCard: some View {
         StrandCard {
@@ -1436,7 +1446,7 @@ private struct CalmModeView: View {
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    if let bpm = model.bpm {
+                    if let bpm = model.liveBPM {
                         CountUpText(value: Double(bpm),
                                     format: { "\(Int($0.rounded()))" },
                                     font: StrandFont.number(48),

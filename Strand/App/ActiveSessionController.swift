@@ -109,13 +109,15 @@ final class ActiveSessionController: ObservableObject {
         }
         // Republish only on the edge of a cardio session starting or ending, never per heart-rate sample.
         app.$activeWorkout
-            .map { $0 != nil }
-            .removeDuplicates()
-            .sink { [weak self] active in
+            .map { $0?.sport }
+            .removeDuplicates { ($0 == nil) == ($1 == nil) }
+            .sink { [weak self] sport in
                 guard let self else { return }
+                let active = sport != nil
                 // A cardio session records live samples, so the session — not whichever screen is open —
                 // keeps the strap's realtime stream armed until it ends. Minimizing no longer starves it.
-                if active { self.holdCardioHeartRate() } else { self.releaseCardioHeartRate() }
+                // The sport is the value being written (this sink runs before `activeWorkout` holds it).
+                if let sport { self.holdCardioHeartRate(sport: sport) } else { self.releaseCardioHeartRate() }
                 self.publishActivity()
                 if !active, self.strength == nil, self.app.workoutCompletion == nil { self.isPresented = false }
                 self.objectWillChange.send()
@@ -143,7 +145,7 @@ final class ActiveSessionController: ObservableObject {
             .store(in: &cancellables)
         // The system surfaces follow the live values, at most every two seconds: heart rate for both kinds,
         // distance for a GPS session. Elapsed time and rest countdowns are rendered by the system itself.
-        app.$bpm.map { _ in () }
+        app.liveHeartRate.$reading.map { _ in () }
             .merge(with: app.gpsRecorder.$distanceM.map { _ in () })
             .merge(with: watchHeartRate.$bpm.map { _ in () })
             .throttle(for: .seconds(2), scheduler: RunLoop.main, latest: true)
@@ -597,7 +599,7 @@ final class ActiveSessionController: ObservableObject {
             return LiveWorkoutActivitySnapshot(
                 kind: .cardio, title: WorkoutSource.localizedDisplaySport(workout.sport), startedAt: workout.start,
                 pausedAt: workout.pausedAt, pausedSeconds: workout.pausedDuration,
-                bpm: app.bpm, zone: zone(app.bpm),
+                bpm: app.workoutLiveBpm, zone: zone(app.workoutLiveBpm),
                 // A static ActivityKit snapshot cannot expire a pace on missing updates; keep the
                 // lock screen to durable distance/time rather than leave a stale current pace there.
                 distanceM: hasRoute ? gps.distanceM : nil, paceSecPerKm: nil,
@@ -611,16 +613,20 @@ final class ActiveSessionController: ObservableObject {
 
     private var cardioHeartRateHeld = false
 
-    private func holdCardioHeartRate() {
+    /// Held for the whole cardio session: the strap's realtime stream, and for a watch wearer the Apple Watch's
+    /// session (`LiveHeartRateHub`), which the watch keeps in Health when the workout ends.
+    private func holdCardioHeartRate(sport: String) {
         guard !cardioHeartRateHeld else { return }
         cardioHeartRateHeld = true
         app.startRealtimeHR()
+        app.liveHeartRate.acquire(.cardioWorkout, sport: sport)
     }
 
     private func releaseCardioHeartRate() {
         guard cardioHeartRateHeld else { return }
         cardioHeartRateHeld = false
         app.stopRealtimeHR()
+        app.liveHeartRate.release(.cardioWorkout)
     }
 
     private var liveHeartRateHeld = false

@@ -39,6 +39,10 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     /// Whether an Apple Watch is paired with this iPhone, so Settings shows the Apple Watch page only
     /// to someone who has one.
     @Published private(set) var hasPairedWatch = false
+    /// NOOP's watch app is installed on the paired watch (`WCSession.isWatchAppInstalled`).
+    @Published private(set) var isWatchAppInstalled = false
+    /// The session has activated once, so `hasPairedWatch` and `isWatchAppInstalled` are known facts.
+    @Published private(set) var watchStateKnown = false
 
     /// An unchanged bundle is sent again at most this often (so the watch's "as of" age stays honest);
     /// a bundle whose content changed goes at once. Application context is not budgeted like complication
@@ -130,6 +134,22 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             .store(in: &cancellables)
     }
 
+    // MARK: - Live heart rate (WatchLiveHeartRateLink)
+
+    /// Repeats the phone's request for the watch's heart rate. Dropped when the watch app is not reachable:
+    /// a request that arrives late asks for nothing, and the watch's own timeout covers a gap.
+    func sendLiveHeartRateKeepAlive(workout: Bool) {
+        guard let session, session.activationState == .activated, session.isPaired, session.isReachable else { return }
+        session.sendMessage([WatchLiveHeartRateLink.keepAliveKey: workout], replyHandler: nil, errorHandler: nil)
+    }
+
+    /// Nothing on the phone wants the heart rate any more. When the watch is out of reach the message is
+    /// lost and the watch ends the session after `WatchLiveHeartRateLink.keepAliveTimeout` on its own.
+    func sendLiveHeartRateStop(save: Bool) {
+        guard let session, session.activationState == .activated, session.isPaired, session.isReachable else { return }
+        session.sendMessage([WatchLiveHeartRateLink.stopKey: save], replyHandler: nil, errorHandler: nil)
+    }
+
     func sendStrengthWorkoutState(_ state: StrengthWorkoutCompanionState?) {
         strengthWorkoutState = state
         guard let session, session.activationState == .activated else { return }
@@ -194,6 +214,31 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     /// Hands the bundle (and the legacy snapshot) to WatchConnectivity. False when nothing was sent, so
     /// the gate state is not advanced by a push that never left the phone.
+    /// The key the watch reads its wake window under (`WatchSmartAlarm.messageKey` on the watch).
+    static let watchAlarmKey = "smartAlarmWindow"
+
+    /// The next alarm as a window for the watch, only while the Apple Watch is the active device: a strap
+    /// wearer's alarm buzzes on the strap, and one alarm must not ring twice. Resolved through the same
+    /// `NextStrapAlarm.date` the Alarms screen and Today read, "Use the phone's alarm" included.
+    private func watchWakeWindow(now: Date = Date()) -> [Double]? {
+        guard let model = AppModel.shared,
+              model.deviceRegistry?.activeDeviceId == HealthPlatformDevice.appleWatch else { return nil }
+        return NextStrapAlarm.watchWindow(fire: NextStrapAlarm.date(
+            enabled: model.behavior.smartAlarmEnabled, willArm: true,
+            minutes: model.behavior.smartAlarmMinutes, weekdays: model.behavior.smartAlarmWeekdays,
+            overrides: WindDownNudge.perDayWakeOverrides,
+            followsPhone: followsPhoneAlarm(model), phoneAlarmEpoch: model.behavior.phoneAlarmEpoch, from: now))
+    }
+
+    /// "Use the phone's alarm", as the Alarms screen reads it, so the watch rings when the screen says it will.
+    private func followsPhoneAlarm(_ model: AppModel) -> Bool {
+        #if os(iOS)
+        model.behavior.smartAlarmFollowsPhone
+        #else
+        false
+        #endif
+    }
+
     @discardableResult
     private func send(_ bundle: WatchStateBundle, snapshot snap: WatchScoreSnapshot,
                       comparable: WatchStateBundle) -> Bool {
@@ -212,6 +257,12 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             context[WatchLinkKey.bundle] = bundleData
             context[WatchScoreSnapshot.contextKey] = try JSONEncoder().encode(snap)
             context[WatchScoreSnapshot.forgeDesignKey] = forgeDesign
+            // The watch alarm (`WatchSmartAlarm` on the watch) for a wearer whose active device is the watch.
+            if let window = watchWakeWindow() {
+                context[Self.watchAlarmKey] = window
+            } else {
+                context.removeValue(forKey: Self.watchAlarmKey)
+            }
             try session.updateApplicationContext(context)
             // The complication budget (~50 a day) is spent only when something a complication draws moved.
             if session.isComplicationEnabled,
@@ -302,7 +353,8 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             effortCalibrating: hasAnyDay && effort == nil,
             rest: rest,
             restCalibrating: hasAnyDay && rest == nil,
-            hr: model.bpm ?? model.live.heartRate,
+            // The one live resolver (`LiveHeartRateHub`): a strap or a streaming watch, never an old Health figure.
+            hr: model.liveHeartRate.live?.bpm,
             sleepSummary: sleepSummary(for: rings.metricRow),
             asOf: now,
             // The day the rings are ABOUT, the day Today shows them for, so the watch labels recency by it.
@@ -827,6 +879,8 @@ extension WatchSessionBridge: WCSessionDelegate {
         Task { @MainActor in
             self.isWatchReachable = session.isReachable
             self.hasPairedWatch = paired
+            self.isWatchAppInstalled = installed
+            self.watchStateKnown = true
             if !installed { self.forgetSentFiles() }
             self.observeIfNeeded()
             if let model = AppModel.shared { await self.pushLatest(from: model, force: true) }
@@ -845,6 +899,8 @@ extension WatchSessionBridge: WCSessionDelegate {
         let paired = session.isPaired
         Task { @MainActor in
             self.hasPairedWatch = paired
+            self.isWatchAppInstalled = installed
+            self.watchStateKnown = true
             if !installed {
                 self.forgetSentFiles()
             } else if let model = AppModel.shared {
@@ -900,7 +956,16 @@ extension WatchSessionBridge: WCSessionDelegate {
            let telemetry = try? JSONDecoder().decode(StrengthWorkoutCompanionTelemetry.self, from: data) {
             Task { @MainActor in
                 AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry)
+                AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: telemetry.bpm)
                 replyHandler(["accepted": true])
+            }
+            return
+        }
+        if let data = message[WatchLiveHeartRateLink.sampleKey] as? Data,
+           let sample = try? JSONDecoder().decode(WatchLiveHeartRateSample.self, from: data) {
+            Task { @MainActor in
+                AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: sample.bpm)
+                replyHandler([:])
             }
             return
         }
@@ -936,7 +1001,17 @@ extension WatchSessionBridge: WCSessionDelegate {
         }
         if let data = message[StrengthWorkoutCompanionTelemetry.messageKey] as? Data,
            let telemetry = try? JSONDecoder().decode(StrengthWorkoutCompanionTelemetry.self, from: data) {
-            Task { @MainActor in AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry) }
+            Task { @MainActor in
+                AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry)
+                // The companion's heart rate is the wrist's too: the same figure on every live surface.
+                AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: telemetry.bpm)
+            }
+            return
+        }
+        // A live sample from any session running on the watch, while the phone asks for it.
+        if let data = message[WatchLiveHeartRateLink.sampleKey] as? Data,
+           let sample = try? JSONDecoder().decode(WatchLiveHeartRateSample.self, from: data) {
+            Task { @MainActor in AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: sample.bpm) }
             return
         }
         if message[WatchLinkKey.requestLatest] != nil || message[WatchScoreSnapshot.requestLatestKey] != nil {

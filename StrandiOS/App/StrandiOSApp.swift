@@ -9,6 +9,7 @@ import StrandPush
 import StrandTraining
 import WhoopStore
 import WhoopProtocol
+import HealthKit
 
 /// Owns the long-lived iOS services without forwarding their high-frequency `objectWillChange` streams
 /// into the `App` scene. Live HR, repository snapshots and HealthKit progress are observed by the small
@@ -234,6 +235,13 @@ struct StrandiOSApp: App {
         }
         model.isStrengthCompanionReachable = { [weak services] in
             services?.watch.isWatchReachable == true
+        }
+        // The Apple Watch's live heart rate, on demand (Live, a cardio workout, a Live Session), and the newest
+        // Apple Health reading for a watch wearer when no session streams (`LiveHeartRateHub`).
+        let heartRateStore = HKHealthStore()
+        model.liveHeartRate.driver = WatchLiveHeartRateDriver(bridge: services.watch, store: heartRateStore)
+        model.liveHeartRate.fetchHealthRecent = {
+            await WatchLiveHeartRateDriver.latestHealthHeartRate(store: heartRateStore)
         }
         // Live cardio runs as a system workout session where the OS offers one (iOS 26+). Reattach one the
         // system kept alive across a relaunch, or end it if NOOP restored no workout to go with it.
@@ -575,6 +583,9 @@ struct StrandiOSApp: App {
                     watch.activate()
                     await watch.pushLatest(from: model)
                 }
+                #if DEBUG
+                .task { await health.debugSeedIfRequested() }
+                #endif
         }
         // HealthKit authorization is intentionally NOT requested on launch. The system permission
         // dialog without prior in-app rationale violates Apple HIG / App Review guidance — the user
@@ -807,6 +818,8 @@ private struct iOSRootView: View {
             if !onboarded && !demoBypass {
                 OnboardingWizard(onFinished: {
                     onboarded = true
+                    // The watch chosen in setup is the device from now on, not only after the first Health import.
+                    Task { await model.applySetupDeviceChoice() }
                     // A brand-new user just saw the expectations in onboarding — don't also pop the
                     // changelog at them; mark them current.
                     lastSeenChangelog = AppChangelog.currentVersion

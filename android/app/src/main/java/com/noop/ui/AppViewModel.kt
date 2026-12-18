@@ -172,6 +172,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Setup ended with the watch chosen: register it and switch to it where the core allows. */
+    fun chooseWatchFromSetup() {
+        viewModelScope.launch {
+            val active = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.noop.core.CoreHealthPlatform.chooseInSetup()
+            }
+            if (active) setActiveDevice(com.noop.core.CoreHealthPlatform.DEVICE_ID)
+        }
+    }
+
     /** Pairing outlives the page that started it: the page closes as soon as the strap is picked. */
     fun registerDeviceInBackground(device: com.noop.data.PairedDeviceRow, makeActive: Boolean) {
         viewModelScope.launch { registerDevice(device, makeActive) }
@@ -2358,6 +2368,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             onResult(message)
         }
+    }
+
+    /**
+     * The wearer picked another wearable in Health Connect ([com.noop.core.WearableSourcePrefs]): its last four
+     * months are read again, the window the core clears from the wearable read before (`HealthWearableSource`).
+     * The iPhone twin re-reads 120 days on the same pick.
+     */
+    fun pickWearable(key: String) {
+        com.noop.core.WearableSourcePrefs.setPreferred(appContext, key)
+        viewModelScope.launch { runHealthConnectImport(months = 4) }
     }
 
     // MARK: - "Fetch now" from every connected source (the pull gesture)

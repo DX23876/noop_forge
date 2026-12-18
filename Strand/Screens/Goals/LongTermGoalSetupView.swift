@@ -362,7 +362,8 @@ struct LongTermGoalSetupView: View {
                                                             hasWeight: currentWeight != nil || ProfileStore.persistedWeightKg > 0,
                                                             noMaxStrength: GoalCatalog.noMaxStrength(
                                                                 safetyJSON: UserDefaults.standard.string(forKey: TrainingSafety.settingsKey),
-                                                                age: Int(ProfileStore.persistedAnalyticsProfile.age)))
+                                                                age: Int(ProfileStore.persistedAnalyticsProfile.age)),
+                                                            appleWatchActive: repo.activeDeviceIsAppleWatch)
                 Button {
                     guard availability == .available else { return }
                     template = item

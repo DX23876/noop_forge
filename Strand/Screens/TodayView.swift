@@ -993,6 +993,9 @@ struct TodayView: View {
         if rawSource == spo2CandidateAttributionSource {
             return PuffinExperiment.spo2CandidateCaption
         }
+        // A watch's own rows and the scores NOOP computed from them name the watch (NOOP without a strap):
+        // "On-device" would hide that the inputs came from a watch, not a strap.
+        if let watch = ScoreProvenance.healthPlatformName(sourceId: rawSource) { return watch }
         if rawSource.hasSuffix("-noop") { return String(localized: "On-device") }
         if rawSource == deviceId || rawSource == Repository.whoopSource { return Self.whoopBrandName }
         if rawSource == Repository.appleHealthSource { return "Apple Health" }
@@ -1039,14 +1042,14 @@ struct TodayView: View {
     /// separate from the cross-lane `provenanceDisplayLabel` so the Today-only "Apple Watch" relabel never
     /// leaks into the Kotlin-mirrored footer mapping.
     static func isWatchSource(_ rawSource: String?, appleHealthSource: String) -> Bool {
-        rawSource == appleHealthSource
+        rawSource == appleHealthSource || rawSource == HealthPlatformDevice.appleWatch
     }
 
     /// PURE (unit-testable), the Today chip label for a resolved source, relabelling the Apple-Health
     /// source as "Apple Watch" (the device the audience knows) and otherwise deferring to the shared
     /// provenance label so Whoop / on-device read identically to the footer.
     static func todayProvenanceChipLabel(rawSource: String, deviceId: String, appleHealthSource: String) -> String {
-        if rawSource == appleHealthSource { return "Apple Watch" }
+        if isWatchSource(rawSource, appleHealthSource: appleHealthSource) { return "Apple Watch" }
         return provenanceDisplayLabel(rawSource: rawSource, deviceId: deviceId)
     }
 

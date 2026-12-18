@@ -150,6 +150,10 @@ struct SettingsPageContent: View, Equatable {
     /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
     /// [PuffinExperiment.whoop4Spo2CandidateKey].
     @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
+    /// [PuffinExperiment.watchParallelKey]: score the Apple Watch's own days beside the strap's.
+    @AppStorage(PuffinExperiment.watchParallelKey) private var watchParallelEnabled = false
+    /// [PuffinExperiment.watchEffortFillKey]: fill the gaps between a watch's readings for Effort.
+    @AppStorage(PuffinExperiment.watchEffortFillKey) private var watchEffortFillEnabled = false
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     // #477 Power saving moved OUT of this screen into `PowerSavingView` — a first-class More row on
@@ -814,28 +818,36 @@ struct SettingsPageContent: View, Equatable {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 rowDivider
-                // HRV window (#141) — Whole night (NOOP's long-standing value) or DEEP sleep only
-                // (WHOOP-style, reads lower). Unlike the Effort scale this CHANGES the number, so a switch
-                // re-scores + re-baselines (like a sleep edit).
-                FormRow(label: "HRV window") {
-                    hrvWindowPicker
+                // The three sleep settings below act on a strap's own night: the HRV window, the stager and
+                // the motion wake check. A watch night keeps Apple's stages and Apple's HRV, so for a watch
+                // wearer they would change nothing.
+                if model.repo.activeDeviceIsAppleWatch {
+                    Text("Your sleep stages and night HRV come from your Apple Watch, so the sleep settings for a strap do not apply.")
+                        .settingsCaption()
+                } else {
+                    // HRV window (#141) — Whole night (NOOP's long-standing value) or DEEP sleep only
+                    // (WHOOP-style, reads lower). Unlike the Effort scale this CHANGES the number, so a switch
+                    // re-scores + re-baselines (like a sleep edit).
+                    FormRow(label: "HRV window") {
+                        hrvWindowPicker
+                    }
+                    Text("Deep sleep gives lower values. Switching recalculates your recent nights.")
+                        .settingsCaption()
+                    rowDivider
+                    FormRow(label: "Sleep stage method") {
+                        sleepStageMethodPicker
+                    }
+                    Text("Current waits a little longer before it counts you as asleep. Previous starts the night a little sooner. Classic is the original method with its own stages. Switching recalculates recent nights.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    rowDivider
+                    wakeCheckToggle
+                    Text("Counts a wake-up only if you walked or changed position. A heart-rate rise alone stays light sleep. Skipped on nights with too little motion data. Applies from the next night.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Deep sleep gives lower values. Switching recalculates your recent nights.")
-                    .settingsCaption()
-                rowDivider
-                FormRow(label: "Sleep stage method") {
-                    sleepStageMethodPicker
-                }
-                Text("Current waits a little longer before it counts you as asleep. Previous starts the night a little sooner. Classic is the original method with its own stages. Switching recalculates recent nights.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                rowDivider
-                wakeCheckToggle
-                Text("Counts a wake-up only if you walked or changed position. A heart-rate rise alone stays light sleep. Skipped on nights with too little motion data. Applies from the next night.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -888,6 +900,23 @@ struct SettingsPageContent: View, Equatable {
                             await model.repo.refresh()
                         }
                     }
+                #if os(iOS)
+                labToggle("applewatch", "Score the watch alongside", isOn: $watchParallelEnabled,
+                          blurb: "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap.")
+                    .onChangeCompat(of: watchParallelEnabled) { on in
+                        if on { Task { await model.intelligence.scoreWatchAlongsideNow() } }
+                    }
+                labToggle("waveform.path.ecg", "Estimate Effort between watch readings", isOn: $watchEffortFillEnabled,
+                          blurb: "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. NOOP estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.")
+                    .onChangeCompat(of: watchEffortFillEnabled) { on in
+                        SparseHeartRateFill.setEnabled(on)
+                        Task {
+                            await model.intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "watch-effort-fill")
+                            if watchParallelEnabled { await model.intelligence.scoreWatchAlongsideNow() }
+                            await model.repo.refresh()
+                        }
+                    }
+                #endif
             }
             SettingsListGroup(title: "Sleep stages (test)",
                               info: Text("Which method sorts your night into light, deep, REM and awake. Switching recalculates all nights; your recorded data and your sleep corrections stay.")) {
