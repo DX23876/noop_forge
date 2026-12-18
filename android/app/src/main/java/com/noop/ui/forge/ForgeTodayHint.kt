@@ -459,7 +459,7 @@ internal fun topicRes(kind: String): Int = when (kind) {
     "milestone" -> R.string.forge_mt_goal
     "weightMilestone" -> R.string.forge_mt_weight
     "restDayNeeded" -> R.string.forge_mt_rest_day
-    "recoveryRead" -> R.string.forge_mt_recovery
+    "recoveryRead" -> R.string.forge_charge
     "trainingSuggestion", "trainingAdvice", "trainingNote", "workoutMoment" -> R.string.forge_mt_training
     "morningTalk" -> R.string.forge_mt_morning
     "experimentReminder" -> R.string.forge_mt_experiment

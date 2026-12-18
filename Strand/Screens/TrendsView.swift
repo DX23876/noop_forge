@@ -614,16 +614,16 @@ struct TrendsView: View {
     private func forgeScoreCards(recovery: ResolvedMetric, strain: ResolvedMetric) -> some View {
         let rest = metrics["rest"] ?? emptyMetric
         VStack(spacing: NoopMetrics.gap) {
-            forgeScoreCard(title: WeeklyMetric.charge.label, metricKey: "recovery", points: recovery.points,
+            forgeScoreCard(title: DomainTheme.charge.productName, metricKey: "recovery", points: recovery.points,
                            gradient: StrandPalette.recoveryGradient, tip: StrandPalette.chargeBright,
                            color: StrandPalette.chargeColor, higherIsBetter: true, range: 0...106,
                            fmt: { "\(Int($0.rounded()))" })
-            forgeScoreCard(title: WeeklyMetric.effort.label, metricKey: "strain", points: strain.points,
+            forgeScoreCard(title: DomainTheme.effort.productName, metricKey: "strain", points: strain.points,
                            gradient: gradient(StrandPalette.effortColor), tip: StrandPalette.effortColor,
                            color: StrandPalette.effortColor, higherIsBetter: nil,
                            range: valueRange(strain.points, fallback: 0...100),
                            fmt: { UnitFormatter.effortDisplay($0, scale: effortScale) })
-            forgeScoreCard(title: WeeklyMetric.rest.label, metricKey: "sleep_performance", points: rest.points,
+            forgeScoreCard(title: DomainTheme.rest.productName, metricKey: "sleep_performance", points: rest.points,
                            gradient: gradient(StrandPalette.restColor), tip: StrandPalette.restColor,
                            color: StrandPalette.restColor, higherIsBetter: true, range: 0...106,
                            fmt: { "\(Int($0.rounded()))" })
