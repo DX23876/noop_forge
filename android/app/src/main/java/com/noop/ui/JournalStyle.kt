@@ -57,7 +57,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.noop.ui.forge.ForgeTokens
 
 // The journal's look on Android (journal plan 2026-12-07), as the iPhone's JournalStyle and the parts of
@@ -82,15 +81,16 @@ internal fun JournalCard(modifier: Modifier = Modifier, wash: Color? = null, con
     }
 }
 
-/** A quiet section label with its symbol in the section's colour. */
+/**
+ * A section header in sentence case, its symbol in the secondary text colour (iOS `JournalOverline`; calm chrome,
+ * 2026-12-14: no uppercase tracked labels, no colour per section on the chrome; the rows' answers still carry it).
+ */
 @Composable
-internal fun JournalOverline(text: String, symbol: ImageVector? = null, tint: Color = Palette.textSecondary,
-                             modifier: Modifier = Modifier) {
+internal fun JournalOverline(text: String, symbol: ImageVector? = null, modifier: Modifier = Modifier) {
     Row(modifier.semantics(mergeDescendants = true) { heading() }, horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        if (symbol != null) Icon(symbol, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-        Text(text.uppercase(), style = NoopType.footnote, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp,
-            color = Palette.textSecondary)
+        if (symbol != null) Icon(symbol, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(16.dp))
+        Text(text, style = NoopType.headline, color = Palette.textPrimary)
     }
 }
 

@@ -275,7 +275,7 @@ struct JournalDayCard: View {
 
     @ViewBuilder private var stackRow: some View {
         VStack(alignment: .leading, spacing: 12) {
-            JournalOverline(text: String(localized: "Your sets"), symbol: "square.stack.3d.up.fill", tint: StrandPalette.accent)
+            JournalOverline(text: String(localized: "Your sets"), symbol: "square.stack.3d.up.fill")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(model.stacks) { stack in
@@ -324,7 +324,7 @@ struct JournalDayCard: View {
     private func groupSection(_ group: JournalBook.Group, page: JournalBook.DayPage) -> some View {
         let tint = JournalTint.category(group.category)
         return VStack(alignment: .leading, spacing: 8) {
-            JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category), tint: tint)
+            JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category))
                 .padding(.horizontal, 4)
                 .padding(.top, 8)
             tiles(group.rows, tint: tint, page: page)
@@ -390,8 +390,7 @@ struct JournalDayCard: View {
                 withAnimation(.easeInOut(duration: 0.25)) { showMostlySame.toggle() }
             } label: {
                 HStack(spacing: 8) {
-                    JournalOverline(text: String(localized: "Mostly the same"), symbol: "equal.circle.fill",
-                                    tint: StrandPalette.textSecondary)
+                    JournalOverline(text: String(localized: "Mostly the same"), symbol: "equal.circle.fill")
                     Spacer()
                     Text(verbatim: "\(page.mostlySame.count)")
                         .font(StrandFont.subhead.monospacedDigit())
@@ -534,23 +533,22 @@ private struct JournalPageLoader: ViewModifier {
     }
 }
 
-/// A quiet section label with its symbol in the section's colour.
+/// A section header in sentence case, its symbol in the secondary text colour (calm chrome, 2026-12-14: no
+/// uppercase tracked labels, no colour per section on the chrome; the rows' answers still carry it).
 struct JournalOverline: View {
     let text: String
     var symbol: String?
-    var tint: Color = StrandPalette.textSecondary
 
     var body: some View {
         HStack(spacing: 8) {
             if let symbol {
                 Image(systemName: symbol)
-                    .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(tint)
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
-            Text(verbatim: text.uppercased())
-                .font(.system(.footnote, weight: .semibold))
-                .tracking(1.4)
-                .foregroundStyle(StrandPalette.textSecondary)
+            Text(verbatim: text)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -775,13 +773,13 @@ struct JournalEntryRow: View, Equatable {
         return .open
     }
 
-    /// The entry's symbol in a soft circle of its section's colour.
+    /// The entry's symbol, plain in the secondary text colour (calm chrome: no coloured disc). It keeps its 32 pt
+    /// box, so the names and the intake chips below stay where they were.
     private var icon: some View {
         Image(systemName: entry?.symbol ?? "circle")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(isNo ? StrandPalette.textTertiary : tint)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(isNo ? StrandPalette.textTertiary : StrandPalette.textSecondary)
             .frame(width: 32, height: 32)
-            .background(Circle().fill((isNo ? StrandPalette.textTertiary : tint).opacity(0.18)))
             .accessibilityHidden(true)
     }
 

@@ -51,11 +51,22 @@ private struct SettingsTintKey: EnvironmentKey {
     static let defaultValue: Color = .blue
 }
 
+private struct SettingsNeutralIconsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /// The colour of the tiles on the current Settings page.
     var settingsTint: Color {
         get { self[SettingsTintKey.self] }
         set { self[SettingsTintKey.self] = newValue }
+    }
+
+    /// Whether the page draws every row symbol in the secondary text colour, whatever the coloured-icons switch
+    /// says: a page whose rows are all one subject (the Notifications page) gains nothing from a colour per row.
+    var settingsNeutralIcons: Bool {
+        get { self[SettingsNeutralIconsKey.self] }
+        set { self[SettingsNeutralIconsKey.self] = newValue }
     }
 }
 
@@ -64,6 +75,7 @@ struct SettingsTile: View {
     let icon: SettingsIcon
     var size: CGFloat = SettingsListMetrics.tile
     @Environment(\.settingsTint) private var pageTint
+    @Environment(\.settingsNeutralIcons) private var neutralIcons
     @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
@@ -73,7 +85,7 @@ struct SettingsTile: View {
         let tint = icon.subjectColor ?? pageTint
         Group {
             if NoopVisualStyle.skin == .forge {
-                glyph.foregroundStyle(colouredIcons ? tint : StrandPalette.textSecondary)
+                glyph.foregroundStyle(colouredIcons && !neutralIcons ? tint : StrandPalette.textSecondary)
                     .frame(width: size, height: size)
             } else {
                 glyph.foregroundStyle(tint.gradient)

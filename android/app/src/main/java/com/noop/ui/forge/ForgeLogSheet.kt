@@ -75,7 +75,7 @@ enum class ForgeLogChoice { CoachWrite, CoachSpeak, CoachPhoto, StartWorkout, Wo
     Fasting }
 
 /** [id] is what the sheet remembers as the entry picked last (iOS `forge.logSheet.lastItem`); stable across languages. */
-private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int, val icon: ImageVector, val tint: Color)
+private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int, val icon: ImageVector)
 
 /**
  * The new design's "Log" sheet after iOS `ForgeLogSheet`: logging through the coach first (while the coach is on),
@@ -126,22 +126,22 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
         if (waterOn && repo != null) waterMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull()
     }
     val direct = listOf(
-        LogItem("startWorkout", ForgeLogChoice.StartWorkout, R.string.forge_qa_start_workout, Icons.AutoMirrored.Rounded.DirectionsRun, colors.effort),
-        LogItem("workout", ForgeLogChoice.Workout, R.string.forge_log_add_workout, Icons.AutoMirrored.Rounded.DirectionsWalk, colors.effort),
-        LogItem("weight", ForgeLogChoice.Weight, R.string.forge_log_weight, Icons.Rounded.Accessibility, ForgeTokens.Color.systemPink.resolve()),
-        LogItem("status", ForgeLogChoice.Status, R.string.forge_log_status, Icons.Rounded.Bolt, colors.charge),
-        LogItem("journal", ForgeLogChoice.Journal, R.string.forge_log_journal, Icons.AutoMirrored.Rounded.MenuBook, ForgeTokens.Color.systemBrown.resolve()),
-        LogItem("drink", ForgeLogChoice.Drink, R.string.forge_log_drink, Icons.Rounded.WaterDrop, ForgeTokens.Color.systemCyan.resolve()),
-        LogItem("food", ForgeLogChoice.Food, R.string.forge_log_food, Icons.Rounded.Restaurant, ForgeTokens.Color.systemOrange.resolve()),
+        LogItem("startWorkout", ForgeLogChoice.StartWorkout, R.string.forge_qa_start_workout, Icons.AutoMirrored.Rounded.DirectionsRun),
+        LogItem("workout", ForgeLogChoice.Workout, R.string.forge_log_add_workout, Icons.AutoMirrored.Rounded.DirectionsWalk),
+        LogItem("weight", ForgeLogChoice.Weight, R.string.forge_log_weight, Icons.Rounded.Accessibility),
+        LogItem("status", ForgeLogChoice.Status, R.string.forge_log_status, Icons.Rounded.Bolt),
+        LogItem("journal", ForgeLogChoice.Journal, R.string.forge_log_journal, Icons.AutoMirrored.Rounded.MenuBook),
+        LogItem("drink", ForgeLogChoice.Drink, R.string.forge_log_drink, Icons.Rounded.WaterDrop),
+        LogItem("food", ForgeLogChoice.Food, R.string.forge_log_food, Icons.Rounded.Restaurant),
         LogItem("fasting", ForgeLogChoice.Fasting, if (fasting) R.string.w23_end_fast else R.string.w23_start_fast,
-                Icons.Rounded.Timer, colors.food),
-        LogItem("sleep", ForgeLogChoice.Sleep, R.string.forge_log_sleep, Icons.Rounded.Bedtime, colors.rest),
-        LogItem("bloodPressure", ForgeLogChoice.LabMarkers, R.string.forge_log_blood_pressure, Icons.Rounded.WaterDrop, ForgeTokens.Color.systemRed.resolve()),
-        LogItem("mood", ForgeLogChoice.Journal, R.string.forge_log_mood, Icons.Rounded.Mood, ForgeTokens.Color.systemYellow.resolve()),
-        LogItem("records", ForgeLogChoice.LabMarkers, R.string.forge_log_health_records, Icons.Rounded.Science, ForgeTokens.Color.systemPurple.resolve()),
-        LogItem("medication", ForgeLogChoice.Journal, R.string.forge_log_medication, Icons.Rounded.MedicalServices, ForgeTokens.Color.systemMint.resolve()),
-        LogItem("breathe", ForgeLogChoice.Breathe, R.string.forge_log_breathe, Icons.Rounded.Air, ForgeTokens.Color.systemTeal.resolve()),
-        LogItem("liveHR", ForgeLogChoice.LiveHeartRate, R.string.forge_log_live_hr, Icons.Rounded.Favorite, colors.heart),
+                Icons.Rounded.Timer),
+        LogItem("sleep", ForgeLogChoice.Sleep, R.string.forge_log_sleep, Icons.Rounded.Bedtime),
+        LogItem("bloodPressure", ForgeLogChoice.LabMarkers, R.string.forge_log_blood_pressure, Icons.Rounded.WaterDrop),
+        LogItem("mood", ForgeLogChoice.Journal, R.string.forge_log_mood, Icons.Rounded.Mood),
+        LogItem("records", ForgeLogChoice.LabMarkers, R.string.forge_log_health_records, Icons.Rounded.Science),
+        LogItem("medication", ForgeLogChoice.Journal, R.string.forge_log_medication, Icons.Rounded.MedicalServices),
+        LogItem("breathe", ForgeLogChoice.Breathe, R.string.forge_log_breathe, Icons.Rounded.Air),
+        LogItem("liveHR", ForgeLogChoice.LiveHeartRate, R.string.forge_log_live_hr, Icons.Rounded.Favorite),
     )
     val section = Forge.type.title2.copy(fontWeight = FontWeight.Bold)
     // The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
@@ -217,17 +217,21 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
     }
 }
 
-/** One entry of the grid: its symbol in a tinted circle over its label (iOS `direct` grid cell). */
+/**
+ * One entry of the grid: its symbol on a neutral disc over its label (iOS `direct` grid cell). Every entry has the
+ * same disc and the accent tint, since the sheet has no groups a colour could mark. The label keeps a two-line box,
+ * so a label that wraps does not push its row out of line with the others.
+ */
 @Composable
 private fun LogSymbol(item: LogItem, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(56.dp).background(item.tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(56.dp).background(colors.surface, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(item.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
         }
         Text(stringResource(item.title), style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = colors.text,
-             textAlign = TextAlign.Center, maxLines = 2)
+             textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
     }
 }
 
@@ -237,8 +241,8 @@ private fun AgainRow(item: LogItem, onClick: () -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick), contentPadding = 12.dp) {
         Row(Modifier.heightIn(min = 52.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).background(item.tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(item.icon, contentDescription = null, tint = item.tint, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(40.dp).background(colors.inset, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(item.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.forge_log_again), style = Forge.type.caption, color = colors.textSecondary)
