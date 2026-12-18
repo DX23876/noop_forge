@@ -133,6 +133,70 @@ public enum CoreGoals {
         public var past: [Past] = []
         /// Today's one quiet goals line (`GoalTodayLine`, Forge round 2026-12-17 decision 2), nil without a goal.
         public var todayLine: String? = nil
+        /// "Still open from the last days" (`MissedGoalsBlock`, goals plan §17j): one question per daily goal NOOP could
+        /// not see done, its most recent open day first (`GoalMissedQuestions`), not yet answered.
+        public var missed: [Missed] = []
+    }
+
+    /// One next-day question, worded as the iPhone block words it: "Done yesterday?" or "Done on Monday?", and for
+    /// a journal-linked goal the note that the answer lands in the journal.
+    public struct Missed: Encodable {
+        public var id: String, actionId: String, title: String, kind: String, day: String
+        public var question: String, journalNote: String?
+    }
+
+    @MainActor
+    static func missed(_ recent: [GoalActionOccurrence], now: Date, calendar: Calendar) -> [Missed] {
+        let answered = GoalMissedQuestions.parse(GoalPreferences.standard.string(forKey: GoalMissedQuestions.answeredKey) ?? "")
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now).map { GoalActionEvaluator.dayKey($0, calendar: calendar) }
+        return GoalMissedQuestions.onePerGoal(recent.filter { !answered.contains($0.id) }).map { o in
+            let question: String
+            if o.day == yesterday {
+                question = String(localized: "Done yesterday?")
+            } else {
+                let weekday = PeriodGoalTracker.date(o.day, calendar: calendar)?.formatted(.dateTime.weekday(.wide)) ?? o.day
+                question = String(localized: "Done on \(weekday)?")
+            }
+            let journal = GoalMissedQuestions.journalAnswer(o.action.requirement, yes: true) != nil
+            let a = action(o)
+            return Missed(id: o.id, actionId: a.actionId, title: o.action.title, kind: a.kind, day: o.day,
+                          question: question,
+                          journalNote: journal ? String(localized: "Your answer is saved in your journal.") : nil)
+        }
+    }
+
+    /// Records a next-day answer as the iPhone does (`GoalMissedQuestions.answer`): the journal entry for a
+    /// journal-linked goal, the late tick for any other goal on Yes, then the question marked answered. The answered
+    /// list lives in the goal preferences, so it travels with the goals as on the iPhone.
+    @MainActor
+    public static func answerMissed(store: WhoopStore, actionId: String, day: String, yes: Bool,
+                                    now: Date = Date()) async -> Change {
+        guard let uuid = UUID(uuidString: actionId) else { return Change(ok: false, error: "invalid") }
+        do {
+            let requirement = try await CoreGoalState.read(store: store) { context in
+                context.actions.actions.first { $0.id == uuid }?.requirement
+            }
+            guard let requirement else { return Change(ok: false, error: "noGoal") }
+            let journal = GoalMissedQuestions.journalAnswer(requirement, yes: yes)
+            if let journal {
+                try await JournalBook.answer(store: store, day: day, named: journal.question,
+                                             answer: journal.answeredYes, note: nil)
+            }
+            let calendar = TrainingPreferences.weekCalendar
+            return try await CoreGoalState.change(store: store) { context in
+                let id = "\(uuid.uuidString):\(day)"
+                if journal == nil, yes, !context.actions.checkoffs.contains(where: { $0.id == id }) {
+                    context.actions.toggleManual(uuid, day: day, now: now)
+                }
+                let key = GoalMissedQuestions.answeredKey
+                context.preferences.set(GoalMissedQuestions.adding(
+                    id, to: context.preferences.string(forKey: key) ?? "",
+                    today: GoalActionEvaluator.dayKey(now, calendar: calendar), calendar: calendar), forKey: key)
+                return Change(ok: true, error: nil)
+            }
+        } catch {
+            return Change(ok: false, error: "conflict")
+        }
     }
 
     public struct Past: Encodable {
@@ -237,7 +301,8 @@ public enum CoreGoals {
                               .map { g in Past(id: g.id.uuidString, title: g.title, status: g.status.rawValue,
                                                closedOn: g.closure.map { StoreReader.localDayKey($0.date) },
                                                reason: g.closure?.reason?.isEmpty == false ? g.closure?.reason : nil) },
-                          todayLine: GoalTodayLine.text(spot))
+                          todayLine: GoalTodayLine.text(spot),
+                          missed: missed(model.recentActions, now: now, calendar: source.calendar))
         }
     }
 

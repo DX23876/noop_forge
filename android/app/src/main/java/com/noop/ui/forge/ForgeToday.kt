@@ -1132,7 +1132,7 @@ internal fun TodayGoals(forge: Boolean = false) {
             withContext(Dispatchers.IO) { CoreGoals.toggleAction(action.actionId, action.day) }
             revision++
         }
-    }, onOpenGoal = { openGoal = it }, forge = forge)
+    }, onOpenGoal = { openGoal = it }, forge = forge, onMissedAnswered = { revision++ })
     openGoal?.let { start ->
         ForgeOverlayPage(onDismiss = { openGoal = null; revision++ }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeGoalsPage(onBack = { openGoal = null; revision++ }, initialPage = start) }
