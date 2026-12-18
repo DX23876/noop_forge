@@ -75,6 +75,9 @@ enum ForgeColor {
     static let cycleFollicular = dyn(0x21877B, 0x5FD3C4)
     static let cycleShift = dyn(0xB07A0C, 0xE8B64A)
     static let cycleFertile = dyn(0x4E9F2E, 0x9BDB6B)
+    /// Text on a period-red fill, the cycle page's primary button: white on the light red (4.5:1), black on the
+    /// bright dark-mode pink (8.5:1).
+    static let onCyclePeriod = dyn(0xFFFFFF, 0x000000)
 
     /// Food: calories in ember red, the three macronutrients in their own luminous hues (magenta, azure, yellow), so
     /// the four rings of the Food page never blur into each other and a ring is never mistaken for a score. Android's `ForgePalette` carries the same values.

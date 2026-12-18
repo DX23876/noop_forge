@@ -59,6 +59,8 @@ data class ForgeColors(
     val onAccent: Color = Color.White,
     /** Charge's ink for words and small marks on a pale charge wash (iOS `ForgeColor.chargeInk`). */
     val chargeInk: Color = Color(0xFF0E5C4A),
+    /** Text on a period-red fill, the cycle page's primary button (iOS `ForgeColor.onCyclePeriod`). */
+    val onCyclePeriod: Color = Color.White,
 )
 
 @Immutable
@@ -202,6 +204,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     trendSky = TrendInk.sky.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
     chargeInk = if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
+    onCyclePeriod = CycleInk.onPeriod.pick(dark),
     )
 }
 
@@ -219,6 +222,8 @@ private object CycleInk {
     val follicular = ForgeColor(light = 0xFF21877B, dark = 0xFF5FD3C4)
     val shift = ForgeColor(light = 0xFFB07A0C, dark = 0xFFE8B64A)
     val fertile = ForgeColor(light = 0xFF4E9F2E, dark = 0xFF9BDB6B)
+    /** Text on the period red: white on the light red, black on the bright dark-mode pink (iOS `onCyclePeriod`). */
+    val onPeriod = ForgeColor(light = 0xFFFFFFFF, dark = 0xFF000000)
 }
 
 /** The food log's hues (iOS `ForgeTheme.swift`, decision 2026-11-08); hand-set there too, not design-system tokens. */

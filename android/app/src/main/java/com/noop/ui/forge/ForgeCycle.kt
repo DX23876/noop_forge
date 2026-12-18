@@ -298,9 +298,10 @@ private fun CycleOptIn(onTurnOn: () -> Unit, showFertile: Boolean) {
         Spacer(Modifier.height(ForgeMetrics.space3))
         Text(stringResource(R.string.forge_cy_log_your_period_and_noop), style = Forge.type.body, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
+        // In the page's own accent, the period red the dial and the log use, not the app's blue (as iOS).
         Text(stringResource(R.string.forge_cy_turn_on_cycle_tracking), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
-             color = colors.surface, textAlign = TextAlign.Center,
-             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).background(colors.accent, CircleShape)
+             color = colors.onCyclePeriod, textAlign = TextAlign.Center,
+             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).background(colors.cyclePeriod, CircleShape)
                  .clickable(role = Role.Button, onClick = onTurnOn).padding(vertical = 14.dp))
         Spacer(Modifier.height(ForgeMetrics.space3))
         CycleFooter(showFertile)
