@@ -337,11 +337,14 @@ internal fun SettingRow(label: String, control: @Composable () -> Unit) {
     }
 }
 
-/** A short Settings choice, with the same outlined selection and glyph column as on iOS. */
+/**
+ * A short Settings choice, with the same outlined selection and glyph column as on iOS. [tint] is the symbol's menu
+ * colour ([MenuTopic]); without one it is the accent.
+ */
 @Composable
 internal fun <T> SettingsChoiceRow(
     title: String, icon: ImageVector, options: List<T>, selected: T,
-    label: @Composable (T) -> String, onSelect: (T) -> Unit,
+    label: @Composable (T) -> String, tint: Color? = null, onSelect: (T) -> Unit,
 ) {
     if (!ForgeDesign.preview) {
         SettingRow(title) { MenuPicker(label(selected), options, label, onSelect) }
@@ -353,7 +356,7 @@ internal fun <T> SettingsChoiceRow(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(ForgeMetrics.space4),
-                     tint = if (ForgeIconColors.enabled) colors.accent else colors.textSecondary)
+                     tint = if (ForgeIconColors.enabled) tint ?: colors.accent else colors.textSecondary)
             }
             Text(title, style = Forge.type.body, color = colors.text)
         }

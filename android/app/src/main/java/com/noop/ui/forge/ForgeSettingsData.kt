@@ -263,25 +263,27 @@ internal fun DataBackupSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSu
     }
     // "Your data" leads the page: what is recorded, where it is kept and every way it can leave (iOS `yourDataEntry`).
     SettingsCard(title = null, blurb = null) {
-        TileLinkRow(Icons.Rounded.PanTool, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_your_data),
+        // Symbols in their menu topics (ForgeMenuHues); no hue twice on this page.
+        TileLinkRow(Icons.Rounded.PanTool, MenuTopic.journal.color(), stringResource(R.string.forge_your_data),
                     stringResource(R.string.forge_your_data_sub)) { onOpen(ForgeSettingsSub.YourData) }
         // What the app learned from the wearer's answers (iOS `CounterpartSettingsEntry.learned`).
-        TileLinkRow(Icons.Rounded.Lightbulb, ForgeTokens.Color.systemYellow.resolve(),
+        TileLinkRow(Icons.Rounded.Lightbulb, MenuTopic.coach.color(),
                     stringResource(R.string.learned_title), stringResource(R.string.learned_entry_sub)) {
             onOpen(ForgeSettingsSub.Learned)
         }
     }
     SettingsCard(title = stringResource(R.string.fsw4_backup_group), blurb = words["subtitle"]) {
-        TileLinkRow(Icons.Rounded.CloudSync, ForgeTokens.Color.systemIndigo.resolve(),
+        TileLinkRow(Icons.Rounded.CloudSync, MenuTopic.water.color(),
                     words["title"] ?: stringResource(R.string.fsw4_backup_sync),
                     if (failing) words["settingsFailing"] else words["settingsDetail"]) { onOpen(ForgeSettingsSub.BackupSync) }
     }
     SettingsCard(title = stringResource(R.string.fsw4_imports_group), blurb = stringResource(R.string.fsw4_imports_blurb)) {
         // Where the space goes and a one-tap clean-up (iOS `StorageView`), after Data sources as on iOS.
-        TileLinkRow(Icons.Rounded.Storage, ForgeTokens.Color.systemIndigo.resolve(), stringResource(R.string.nav_data_sources),
+        // water teal is Backup & sync's; the neighbouring blue
+        TileLinkRow(Icons.Rounded.Storage, MenuHue.blue.color(), stringResource(R.string.nav_data_sources),
                     stringResource(R.string.forge_settings_data_sources_detail)) { onOpen(ForgeSettingsSub.DataSources) }
         RowDivider()
-        TileLinkRow(Icons.Rounded.Dns, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.fsp5_storage_title),
+        TileLinkRow(Icons.Rounded.Dns, MenuTopic.neutral.color(), stringResource(R.string.fsp5_storage_title),
                     stringResource(R.string.fsp5_storage_subtitle)) { onOpen(ForgeSettingsSub.Storage) }
         // Self-hosted push moved into the Lab (decision 13, navigation round 2026-12-17).
     }
