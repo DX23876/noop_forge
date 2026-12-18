@@ -98,8 +98,8 @@ public enum IntervalsICUActivityImport {
     /// The window of the first run, in days.
     public static let firstRunDays = 90
     /// How far before the last run a later run looks again, in days: an activity a watch synced to intervals.icu
-    /// late still starts before the last run. The ledger keeps the overlap from importing anything twice.
-    public static let overlapDays = 2
+    /// days late still starts before the last run. The ledger keeps the overlap from importing anything twice.
+    public static let overlapDays = 14
     /// The store cursor holding the last complete run (unix seconds).
     public static let lastRunCursor = "intervalsICU:activitiesLastRun"
 

@@ -22,6 +22,12 @@ final class IntervalsICUActivitiesTests: XCTestCase {
         XCTAssertEqual(IntervalsICUActivities.fileRequest(activityID: "a/b c").path, "/api/v1/activity/a%2Fb%20c/file")
     }
 
+    func testTheFileRequestAcceptsAFileAndTheOthersJSON() {
+        XCTAssertEqual(IntervalsICUActivities.fileRequest(activityID: "i987").accept, "*/*")
+        XCTAssertEqual(IntervalsICUActivities.listRequest(athleteID: "i1", oldest: "2026-12-01", newest: nil).accept,
+                       "application/json")
+    }
+
     func testTheUploadIsOneMultipartFilePartWithTheMetadataInTheQuery() {
         let fit = Data([0x0E, 0x20, 0x00, 0xFF, 0x0D, 0x0A])
         let request = IntervalsICUActivities.uploadRequest(

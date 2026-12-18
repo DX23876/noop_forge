@@ -1,6 +1,7 @@
 package com.noop.core
 
 import android.content.Context
+import com.noop.R
 import com.noop.data.SecurePrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,6 +24,9 @@ object CoreIntervalsICU {
     private const val SETTINGS = "settings"
     private const val STATUS = "status"
     private const val ATHLETE_NAME = "athleteName"
+    /** The day the three-day failure line last went to the inbox, and that line's id. */
+    private const val INBOX_DAY = "inboxDay"
+    private const val INBOX_ITEM = "inboxItem"
 
     /** The four directions, by the core's raw value (`IntervalsICUDirection`). */
     const val WELLNESS = "wellness"
@@ -51,9 +55,13 @@ object CoreIntervalsICU {
         }
     }
 
+    /**
+     * One direction's status (the core's `IntervalsICUDirectionStatus`): [lastSuccessAt] is the last run without
+     * error ("Last checked"), [lastSentAt] the last one that moved something ("Last sent").
+     */
     data class DirectionStatus(val lastSuccessAt: Long?, val lastAttemptAt: Long?, val lastError: String?,
                                val failingSince: Long?, val lastCount: Int?, val lastSkipped: Map<String, Int>,
-                               val lastFailed: Map<String, Int>) {
+                               val lastFailed: Map<String, Int>, val lastSentAt: Long? = null) {
         companion object {
             val EMPTY = DirectionStatus(null, null, null, null, null, emptyMap(), emptyMap())
         }
@@ -156,9 +164,21 @@ object CoreIntervalsICU {
     private fun statusJson(context: Context): JSONObject =
         prefs(context).getString(STATUS, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
 
-    /** Keeps the status an answer carries, as every answer that has one must be stored again. */
+    /**
+     * Keeps the status an answer carries, as every answer that has one must be stored again: the directions the op
+     * recorded (`touched`) replace theirs in the stored status, the others stay as another op may have left them.
+     */
+    @Synchronized
     private fun keepStatus(context: Context, reply: JSONObject) {
-        reply.optJSONObject("status")?.let { prefs(context).edit().putString(STATUS, it.toString()).apply() }
+        val status = reply.optJSONObject("status") ?: return
+        val touched = reply.optJSONArray("touched")
+        val kept = if (touched == null) status else statusJson(context).also { stored ->
+            for (i in 0 until touched.length()) {
+                val direction = touched.optString(i)
+                status.optJSONObject(direction)?.let { stored.put(direction, it) }
+            }
+        }
+        prefs(context).edit().putString(STATUS, kept.toString()).apply()
     }
 
     private fun parseSettings(o: JSONObject): Settings {
@@ -175,7 +195,8 @@ object CoreIntervalsICU {
             m.keys().asSequence().associateWith { m.optInt(it) }
         } ?: emptyMap()
         return DirectionStatus(o.long("lastSuccessAt"), o.long("lastAttemptAt"), o.text("lastError"),
-                               o.long("failingSince"), o.int("lastCount"), counts("lastSkipped"), counts("lastFailed"))
+                               o.long("failingSince"), o.int("lastCount"), counts("lastSkipped"), counts("lastFailed"),
+                               o.long("lastSentAt"))
     }
 
     /** The settings with every switch spelled out (the core's `normalized`). */
@@ -305,7 +326,43 @@ object CoreIntervalsICU {
         zoneArgs(context, args)
         val reply = call("intervalsICU.automaticRun", args)
         keepStatus(context, reply)
+        runCatching { noteLongFailures(context) }
         reply.optJSONObject("counts")?.optInt(DOWNLOAD) ?: 0
+    }
+
+    /**
+     * A direction that has kept failing for three days (the core's `needsInbox`) gets one inbox line a day, as on the
+     * iPhone (`IntervalsICUAutoRunner.noteLongFailures`); the page says the same under that direction. The line of an
+     * earlier day goes, so a long outage stays one line.
+     */
+    private suspend fun noteLongFailures(context: Context) {
+        val inbox = call("intervalsICU.status.read", JSONObject().put("status", statusJson(context)))
+            .optJSONArray("inbox") ?: return
+        val named = (0 until inbox.length()).map { inbox.optString(it) }.toSet()
+        val failing = DIRECTIONS.filter { it in named }
+        if (failing.isEmpty()) return
+        val day = java.time.LocalDate.now().toString()
+        val prefs = prefs(context)
+        if (prefs.getString(INBOX_DAY, null) == day) return
+        val names = failing.joinToString(", ") { context.getString(directionName(it)) }
+        val item = com.noop.ui.UpdateItem(kind = com.noop.ui.UpdateKind.STRAP_ALERT,
+                                          title = context.getString(R.string.icu_inbox_title),
+                                          message = context.getString(R.string.icu_inbox_message, names))
+        // The inbox is the bell's snapshot state: changed on the main thread, as the screens read it.
+        withContext(Dispatchers.Main) {
+            val store = com.noop.ui.UpdateStore.from(context)
+            prefs.getString(INBOX_ITEM, null)?.let { store.remove(it) }
+            store.post(item)
+        }
+        prefs.edit().putString(INBOX_DAY, day).putString(INBOX_ITEM, item.id).apply()
+    }
+
+    /** A direction as the inbox line names it (the iPhone's `IntervalsICUText.direction`). */
+    private fun directionName(direction: String): Int = when (direction) {
+        WELLNESS -> R.string.icu_inbox_wellness
+        UPLOAD -> R.string.icu_inbox_upload
+        DOWNLOAD -> R.string.icu_inbox_download
+        else -> R.string.icu_inbox_plan
     }
 
     // MARK: one workout

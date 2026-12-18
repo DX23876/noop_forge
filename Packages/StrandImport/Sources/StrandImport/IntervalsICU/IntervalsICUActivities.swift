@@ -89,7 +89,7 @@ public enum IntervalsICUActivities {
 
     /// `GET /api/v1/activity/{id}/file`: the original file as it was uploaded (FIT, TCX or GPX, possibly gzipped).
     public static func fileRequest(activityID: String) -> IntervalsICURequest {
-        IntervalsICURequest(method: .get, path: "/api/v1/activity/\(pathSegment(activityID))/file")
+        IntervalsICURequest(method: .get, path: "/api/v1/activity/\(pathSegment(activityID))/file", accept: "*/*")
     }
 
     /// `POST /api/v1/athlete/{id}/activities` with the FIT file as the multipart part `file`, and the activity's

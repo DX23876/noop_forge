@@ -37,9 +37,16 @@
     <string name="icu_mode_morning">Every morning automatically</string>
     <string name="icu_mode_automatic">Automatically</string>
     <string name="icu_last_sent">Last sent %1$s</string>
+    <string name="icu_last_checked">Last checked %1$s</string>
     <string name="icu_last_run">Last run %1$s</string>
     <string name="icu_last_error">Last attempt: %1$s</string>
     <string name="icu_failing_days">This has not worked for three days. Check the connection above.</string>
+    <string name="icu_inbox_title">intervals.icu has not worked for three days</string>
+    <string name="icu_inbox_message">%1$s has kept failing. Open Data sources, intervals.icu to see why.</string>
+    <string name="icu_inbox_wellness">Sending your values</string>
+    <string name="icu_inbox_upload">Uploading workouts</string>
+    <string name="icu_inbox_download">Fetching activities</string>
+    <string name="icu_inbox_plan">Fetching your plan</string>
     <string name="icu_today">Today</string>
     <string name="icu_yesterday">Yesterday</string>
 

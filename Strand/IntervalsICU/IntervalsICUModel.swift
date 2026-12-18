@@ -239,18 +239,23 @@ final class IntervalsICUModel: ObservableObject {
         }
     }
 
-    /// Stores the status the core kept and shows it.
+    /// Stores what the core recorded, merged by direction into the stored status (an automatic run may have saved
+    /// another direction meanwhile), and shows it.
     private func keep(_ sync: IntervalsICUSync) async {
-        let kept = await sync.status
-        kept.save()
-        status = kept
+        status = IntervalsICUStatus.saveChanges(await sync.statusChanges)
     }
 
     // MARK: - Status lines
 
-    /// "Last sent 2 hours ago" style line for a direction, nil before its first success.
+    /// "Last checked 2 hours ago" / "Last fetched" line for a direction: its last run without error, nil before
+    /// the first.
     func lastSuccess(_ direction: IntervalsICUDirection) -> Date? {
         status[direction].lastSuccessAt.map { Date(timeIntervalSince1970: TimeInterval($0)) }
+    }
+
+    /// "Last sent 2 hours ago": the last run that sent something, nil before the first.
+    func lastSent(_ direction: IntervalsICUDirection) -> Date? {
+        status[direction].lastSentAt.map { Date(timeIntervalSince1970: TimeInterval($0)) }
     }
 
     /// The last error of a direction in words, nil while it works.

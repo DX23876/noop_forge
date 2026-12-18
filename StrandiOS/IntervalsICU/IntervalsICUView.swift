@@ -111,7 +111,7 @@ struct IntervalsICUView: View {
                     .disabled(model.isBusy)
                 }
             }
-            statusLines(.wellness, success: { String(localized: "Last sent \($0)") })
+            sentStatusLines(.wellness)
         }
     }
 
@@ -126,7 +126,7 @@ struct IntervalsICUView: View {
                     modeRow(.upload, title: String(localized: "Upload"))
                 }
             }
-            statusLines(.upload, success: { String(localized: "Last sent \($0)") })
+            sentStatusLines(.upload)
         }
     }
 
@@ -235,15 +235,37 @@ struct IntervalsICUView: View {
         .frame(minHeight: SettingsListMetrics.rowHeight - 16)
     }
 
+    /// A sending direction's lines: when something last went, and when it last checked and found nothing new.
+    private func sentStatusLines(_ direction: IntervalsICUDirection) -> some View {
+        let sent = model.lastSent(direction)
+        // Only when the last good run is later than the last one that sent something.
+        let checked = model.lastSuccess(direction).flatMap { checked -> Date? in
+            if let sent, sent >= checked { return nil }
+            return checked
+        }
+        return statusLines(direction, success: { String(localized: "Last sent \($0)") }, last: sent,
+                           checked: checked)
+    }
+
     /// The last success and the last error of a direction, under its card.
     @ViewBuilder
     private func statusLines(_ direction: IntervalsICUDirection, success: (String) -> String) -> some View {
-        let last = model.lastSuccess(direction)
+        statusLines(direction, success: success, last: model.lastSuccess(direction), checked: nil)
+    }
+
+    /// `last` in `success`'s words, `checked` as "Last checked", then the last error.
+    @ViewBuilder
+    private func statusLines(_ direction: IntervalsICUDirection, success: (String) -> String, last: Date?,
+                             checked: Date?) -> some View {
         let error = model.lastError(direction)
-        if last != nil || error != nil {
+        if last != nil || checked != nil || error != nil {
             VStack(alignment: .leading, spacing: 2) {
                 if let last {
                     Text(verbatim: success(last.formatted(.relative(presentation: .named))))
+                        .settingsCaption()
+                }
+                if let checked {
+                    Text(verbatim: String(localized: "Last checked \(checked.formatted(.relative(presentation: .named)))"))
                         .settingsCaption()
                 }
                 if let error {

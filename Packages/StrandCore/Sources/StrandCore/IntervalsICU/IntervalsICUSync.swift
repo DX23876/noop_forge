@@ -101,8 +101,11 @@ public actor IntervalsICUSync {
     public let settings: IntervalsICUSettings
     /// The kept plan the plan runner writes and the start sheet reads; nil when no plan runner was set up.
     public nonisolated let planCache: IntervalsICUPlanCache?
-    /// The status after this actor's runs; the host saves it.
+    /// The status after this actor's runs. A host that may run two syncs at once saves `statusChanges` instead
+    /// (`IntervalsICUStatus.saveChanges`), so one run's save never undoes another direction's.
     public internal(set) var status: IntervalsICUStatus
+    /// The directions this actor's runs recorded an outcome for.
+    public private(set) var touchedDirections: Set<IntervalsICUDirection> = []
     /// What the last run of workouts up or activities down on this actor left out and why, by direction.
     public internal(set) var lastSummaries: [IntervalsICUDirection: IntervalsICUTransferSummary] = [:]
 
@@ -131,6 +134,24 @@ public actor IntervalsICUSync {
         else { throw IntervalsICUError.notConnected }
         return IntervalsICUContext(transport: transport, credentials: credentials, reader: reader, settings: settings,
                                    now: now)
+    }
+
+    /// What this actor's runs changed in the status: each direction they recorded, as it stands now. Merged into
+    /// the stored status by direction, it leaves the directions another run recorded meanwhile as that run left
+    /// them.
+    public var statusChanges: [IntervalsICUDirection: IntervalsICUDirectionStatus] {
+        Dictionary(uniqueKeysWithValues: touchedDirections.map { ($0, status[$0]) })
+    }
+
+    func recordSuccess(_ direction: IntervalsICUDirection, count: Int, now: Int,
+                       summary: IntervalsICUTransferSummary? = nil) {
+        status.recordSuccess(direction, count: count, now: now, summary: summary)
+        touchedDirections.insert(direction)
+    }
+
+    func recordFailure(_ direction: IntervalsICUDirection, error: IntervalsICUError, now: Int) {
+        status.recordFailure(direction, error: error, now: now)
+        touchedDirections.insert(direction)
     }
 
     // MARK: - Connection
@@ -165,7 +186,7 @@ public actor IntervalsICUSync {
         let at = Int(now.timeIntervalSince1970)
         let context: IntervalsICUContext
         do { context = try self.context(now: now) }
-        catch let error as IntervalsICUError { status.recordFailure(.wellness, error: error, now: at); throw error }
+        catch let error as IntervalsICUError { recordFailure(.wellness, error: error, now: at); throw error }
 
         let records = await builder.records(days: days, today: IntervalsICUWellnessBuilder.dayKey(now),
                                             settings: settings)
@@ -184,7 +205,7 @@ public actor IntervalsICUSync {
             outgoing.append((record, hash))
         }
         guard !outgoing.isEmpty else {
-            status.recordSuccess(.wellness, count: 0, now: at)
+            recordSuccess(.wellness, count: 0, now: at)
             return result
         }
 
@@ -192,7 +213,7 @@ public actor IntervalsICUSync {
             _ = try await context.send(IntervalsICU.wellnessBulk(credentials: context.credentials,
                                                                   records: outgoing.map(\.record)))
         } catch let error as IntervalsICUError {
-            status.recordFailure(.wellness, error: error, now: at)
+            recordFailure(.wellness, error: error, now: at)
             throw error
         }
         for item in outgoing {
@@ -202,7 +223,7 @@ public actor IntervalsICUSync {
                                                            payloadHash: item.hash, updatedAt: at)
         }
         result.sentDays = outgoing.map(\.record.id)
-        status.recordSuccess(.wellness, count: result.sentDays.count, now: at)
+        recordSuccess(.wellness, count: result.sentDays.count, now: at)
         return result
     }
 
@@ -242,11 +263,11 @@ public actor IntervalsICUSync {
         let at = Int(now.timeIntervalSince1970)
         do {
             let outcome = try await runner.runReporting(try context(now: now), automatic: automatic)
-            status.recordSuccess(direction, count: outcome.count, now: at, summary: outcome.summary)
+            recordSuccess(direction, count: outcome.count, now: at, summary: outcome.summary)
             lastSummaries[direction] = outcome.summary
             return outcome.count
         } catch let error as IntervalsICUError {
-            status.recordFailure(direction, error: error, now: at)
+            recordFailure(direction, error: error, now: at)
             throw error
         }
     }

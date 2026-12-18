@@ -19,9 +19,10 @@ public struct IntervalsICUUploadRunner: IntervalsICUDirectionRunner {
     /// How far back a run looks at most, in days: the whole window of the first run, and the limit of every later
     /// one, so switching automatic upload on after months does not send a season of workouts at once.
     public static let maximumDays = 14
-    /// How far before the last run a later run looks again, in days: a strap session the wearer confirms a day late
-    /// still started before the last run. The ledger keeps the overlap from sending anything twice.
-    public static let overlapDays = 2
+    /// How far before the last run a later run looks again, in days: a strap session the wearer confirms days late
+    /// still started before the last run. As far as a run looks at all; the ledger keeps the overlap from sending
+    /// anything twice.
+    public static let overlapDays = 14
 
     public let direction = IntervalsICUDirection.upload
     /// The route and pauses the host keeps outside the store (Apple's route files); none gives a heart-rate file.

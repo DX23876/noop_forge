@@ -10,7 +10,8 @@ import WhoopStore
 ///
 /// What Kotlin keeps and passes in, as Hevy's lane does: the API key from its encrypted store (`key`, never stored or
 /// logged by the core), the settings and the status as JSON objects in its own SharedPreferences (`settings`,
-/// `status`). An op that changes the status answers the new one under `status`, for Kotlin to store again.
+/// `status`). An op that changes the status answers the new one under `status` and the directions it recorded under
+/// `touched`, for Kotlin to merge into what it stores by direction (another op may have stored another meanwhile).
 /// Common arguments: `athleteId` (falls back to `settings.athleteID`), `key`, `settings`, `status`,
 /// `suppressedWakeDays` (wake days of deleted nights), `pounds` (preview weight in lb), `now` (unix seconds, tests),
 /// `maxHR` and `zoneBpmEdges` (the wearer's zones, which the plan's heart-rate targets are read against; without
@@ -82,9 +83,15 @@ extension CoreCall {
             let count = min(max((args["count"] as? NSNumber)?.intValue ?? 2, 1), 31)
             return IntervalsICUWellnessBuilder.recentDays(count: count, today: IntervalsICUWellnessBuilder.dayKey(now))
         }
-        func failure(_ error: Error, _ status: IntervalsICUStatus) -> String {
+        /// The status after `sync`'s runs and the directions they recorded.
+        func statusFields(_ sync: IntervalsICUSync) async -> [String: Any] {
+            ["status": icuJSON(await sync.status),
+             "touched": await sync.touchedDirections.map(\.rawValue).sorted()]
+        }
+        func failure(_ error: Error, _ sync: IntervalsICUSync) async -> String {
             let code = (error as? IntervalsICUError)?.rawValue ?? (error is CancellationError ? "cancelled" : "network")
-            return icuObject(["error": code, "status": icuJSON(status)])
+            let fields: [String: Any] = ["error": code]
+            return icuObject(fields.merging(await statusFields(sync)) { first, _ in first })
         }
 
         switch op {
@@ -135,8 +142,8 @@ extension CoreCall {
             let answer: String
             do {
                 let result = try await sync.sendWellness(days: days())
-                answer = icuObject(["result": icuJSON(result), "status": icuJSON(await sync.status)])
-            } catch { answer = failure(error, await sync.status) }
+                answer = icuObject(["result": icuJSON(result)].merging(await statusFields(sync)) { first, _ in first })
+            } catch { answer = await failure(error, sync) }
             await CoreIntervalsICU.shared.end()
             return answer
 
@@ -150,7 +157,8 @@ extension CoreCall {
             var answer: [String: Any] = [
                 "ran": result.wellness != nil, "result": result.wellness.map { icuJSON($0) } ?? NSNull(),
                 "counts": result.counts, "errors": result.errors,
-                "stoppedBy": result.stoppedBy.map { $0 as Any } ?? NSNull(), "status": icuJSON(await sync.status)]
+                "stoppedBy": result.stoppedBy.map { $0 as Any } ?? NSNull()]
+            answer.merge(await statusFields(sync)) { first, _ in first }
             if result.stoppedBy == IntervalsICUError.unauthorized.rawValue { answer["error"] = result.stoppedBy }
             await CoreIntervalsICU.shared.end()
             return icuObject(answer)
@@ -178,9 +186,9 @@ extension CoreCall {
                     out["count"] = count.map { $0 as Any } ?? NSNull()
                     out["summary"] = await sync.lastSummaries[direction].map(icuSummary) ?? NSNull()
                 }
-                out["status"] = icuJSON(await sync.status)
+                out.merge(await statusFields(sync)) { first, _ in first }
                 answer = icuObject(out)
-            } catch { answer = failure(error, await sync.status) }
+            } catch { answer = await failure(error, sync) }
             await CoreIntervalsICU.shared.end()
             return answer
 
@@ -198,9 +206,9 @@ extension CoreCall {
                 case .alreadySent: out["outcome"] = "alreadySent"
                 case .refused(let reason): out["outcome"] = "refused"; out["reason"] = reason.rawValue
                 }
-                out["status"] = icuJSON(await sync.status)
+                out.merge(await statusFields(sync)) { first, _ in first }
                 answer = icuObject(out)
-            } catch { answer = failure(error, await sync.status) }
+            } catch { answer = await failure(error, sync) }
             await CoreIntervalsICU.shared.end()
             return answer
 

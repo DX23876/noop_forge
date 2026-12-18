@@ -105,8 +105,9 @@ final class IntervalsICUWellnessSyncTests: XCTestCase {
         XCTAssertFalse(status.needsInbox(.wellness, now: 100 + 3 * 86_400 - 1))
         XCTAssertTrue(status.needsInbox(.wellness, now: 100 + 3 * 86_400))
         status.recordSuccess(.wellness, count: 2, now: 300)
-        XCTAssertEqual(status.wellness, IntervalsICUDirectionStatus(lastSuccessAt: 300, lastAttemptAt: 300,
-                                                                    lastError: nil, failingSince: nil, lastCount: 2))
+        XCTAssertEqual(status.wellness, IntervalsICUDirectionStatus(lastSuccessAt: 300, lastSentAt: 300,
+                                                                    lastAttemptAt: 300, lastError: nil,
+                                                                    failingSince: nil, lastCount: 2))
         XCTAssertEqual(status.upload, IntervalsICUDirectionStatus())
         XCTAssertEqual(IntervalsICUStatus.decode(status.encoded), status)
     }

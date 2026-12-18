@@ -119,10 +119,11 @@ final class IntervalsICUFacadeTests: XCTestCase {
 
     // MARK: - Workouts up
 
-    func testTheUploadWindowIsFourteenDaysAtMostWithTwoDaysOfOverlap() {
+    func testTheUploadWindowIsFourteenDaysAtMostWithFourteenDaysOfOverlap() {
         let now = 2_000_000_000
         XCTAssertEqual(IntervalsICUUploadRunner.window(lastRun: nil, now: now).from, now - 14 * 86_400)
-        XCTAssertEqual(IntervalsICUUploadRunner.window(lastRun: now - 3_600, now: now).from, now - 3_600 - 2 * 86_400)
+        // A strap session confirmed a week late is still in the window of the next run.
+        XCTAssertEqual(IntervalsICUUploadRunner.window(lastRun: now - 3_600, now: now).from, now - 14 * 86_400)
         XCTAssertEqual(IntervalsICUUploadRunner.window(lastRun: now - 90 * 86_400, now: now).from, now - 14 * 86_400)
         XCTAssertEqual(IntervalsICUUploadRunner.window(lastRun: nil, now: now).to, now)
     }
@@ -157,7 +158,7 @@ final class IntervalsICUFacadeTests: XCTestCase {
         XCTAssertEqual(count, 0)
         let cursor = try await store.cursor(IntervalsICUUploadRunner.lastRunCursor)
         let nowTs = Int(now.timeIntervalSince1970)
-        XCTAssertEqual(cursor, min(workout.startTs + 2 * 86_400, nowTs))
+        XCTAssertEqual(cursor, min(workout.startTs + 14 * 86_400, nowTs))
         XCTAssertLessThanOrEqual(IntervalsICUUploadRunner.window(lastRun: cursor, now: nowTs).from, workout.startTs)
         let status = await sync.status
         XCTAssertEqual(status.upload.lastFailed, ["server": 1])
@@ -397,5 +398,137 @@ final class IntervalsICUFacadeTests: XCTestCase {
         let older = try XCTUnwrap(IntervalsICUStatus.decode(Data(#"{"download":{"lastCount":3,"lastSuccessAt":9}}"#.utf8)))
         XCTAssertEqual(older.download.lastCount, 3)
         XCTAssertNil(older.download.lastSkipped)
+    }
+
+    // MARK: - Review fixes (2026-12-18)
+
+    /// A workout that went up and was then given another sport is the same workout: no second upload, and the
+    /// button reads "sent" for it.
+    func testARelabelledWorkoutIsNotSentAgain() async throws {
+        let (store, workout) = try await seededStore()
+        let transport = ScriptedTransport([uploadKey: ok(#"{"id":"i910","activities":[{"id":"i910"}]}"#)])
+        let sync = makeSync(store, transport, settings: settings(automatic: [.upload]))
+        let first = try await sync.run(.upload, automatic: true)
+        XCTAssertEqual(first, 1)
+
+        _ = try await store.deleteWorkouts(deviceId: "my-whoop", sport: workout.sport, from: workout.startTs,
+                                           to: workout.startTs)
+        let relabelled = WorkoutRow(startTs: workout.startTs, endTs: workout.endTs, sport: "Cycling",
+                                    source: workout.source, durationS: workout.durationS, energyKcal: workout.energyKcal,
+                                    avgHr: workout.avgHr, maxHr: workout.maxHr, strain: workout.strain,
+                                    distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        try await store.upsertWorkouts([relabelled], deviceId: "my-whoop")
+        let newID = IntervalsICUWorkoutExport.stableID(for: relabelled)
+        XCTAssertNotEqual(newID, IntervalsICUWorkoutExport.stableID(for: workout))
+        XCTAssertEqual(IntervalsICUWorkoutExport.sessionKey(ofWorkoutID: newID),
+                       IntervalsICUWorkoutExport.sessionKey(ofWorkoutID: IntervalsICUWorkoutExport.stableID(for: workout)))
+
+        let pending = try await IntervalsICUWorkoutExport.pendingWorkoutIDs(
+            reader: reader(store), ledger: store, from: workout.startTs - 1, to: workout.endTs)
+        XCTAssertEqual(pending, [])
+        let again = try await sync.run(.upload, automatic: true)
+        XCTAssertEqual(again, 0)
+        let state = await sync.workoutUploadState(id: newID)
+        XCTAssertEqual(state, .sent(at: Int(now.timeIntervalSince1970), remoteID: "i910"))
+        let tapped = try await sync.uploadWorkout(id: newID)
+        XCTAssertEqual(tapped, .alreadySent)
+        XCTAssertEqual(transport.keys, [uploadKey])
+    }
+
+    /// Answers every upload after a pause, as a slow network would, and counts the uploads.
+    final class SlowUploads: IntervalsICUTransport, @unchecked Sendable {
+        private let lock = NSLock()
+        private var posts = 0
+
+        func send(_ request: IntervalsICURequest) async throws -> IntervalsICUResponse {
+            if request.method == .post {
+                lock.withLock { posts += 1 }
+                try await Task.sleep(nanoseconds: 300_000_000)
+            }
+            return IntervalsICUResponse(status: 200, body: Data(#"{"id":"i950","activities":[{"id":"i950"}]}"#.utf8))
+        }
+
+        var postCount: Int { lock.withLock { posts } }
+    }
+
+    /// The automatic upload after a save and a tap on the button that start together post the workout once.
+    func testTwoUploadsOfOneWorkoutPostItOnce() async throws {
+        let (store, workout) = try await seededStore()
+        let id = IntervalsICUWorkoutExport.stableID(for: workout)
+        let transport = SlowUploads()
+        let automatic = IntervalsICUSync.standard(
+            transport: transport, credentials: credentials, reader: reader(store), settings: settings(automatic: [.upload]),
+            planCacheDirectory: cacheDirectory(), zones: zones, clock: { [now] in now })
+        let button = IntervalsICUSync.standard(
+            transport: transport, credentials: credentials, reader: reader(store), settings: settings(),
+            planCacheDirectory: cacheDirectory(), zones: zones, clock: { [now] in now })
+
+        let run = Task { try await automatic.run(.upload, automatic: true) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        let inFlight = await IntervalsICUUploadFlight.shared.isInFlight(id)
+        XCTAssertTrue(inFlight)
+        let tapped = try await button.uploadWorkout(id: id)
+        let count = try await run.value
+        XCTAssertEqual(count, 1)
+        XCTAssertEqual(tapped, .alreadySent)
+        XCTAssertEqual(transport.postCount, 1)
+        let landed = await IntervalsICUUploadFlight.shared.isInFlight(id)
+        XCTAssertFalse(landed)
+        await IntervalsICUUploadFlight.shared.waitUntilLanded(id)   // returns at once when nothing is in flight
+    }
+
+    /// "Last sent" moves only when something went; "Last checked" (`lastSuccessAt`) moves on every good run. An
+    /// older copy without `lastSentAt` takes it from a last success that moved something.
+    func testLastSentMovesOnlyWhenSomethingWent() throws {
+        var status = IntervalsICUStatus()
+        status.recordSuccess(.wellness, count: 2, now: 100)
+        status.recordSuccess(.wellness, count: 0, now: 200)
+        XCTAssertEqual(status.wellness.lastSentAt, 100)
+        XCTAssertEqual(status.wellness.lastSuccessAt, 200)
+        status.recordFailure(.wellness, error: .network, now: 300)
+        XCTAssertEqual(status.wellness.lastSentAt, 100)
+        XCTAssertEqual(IntervalsICUStatus.decode(status.encoded), status)
+
+        let older = try XCTUnwrap(IntervalsICUStatus.decode(Data(
+            #"{"upload":{"lastCount":2,"lastSuccessAt":9},"wellness":{"lastCount":0,"lastSuccessAt":8}}"#.utf8)))
+        XCTAssertEqual(older.upload.lastSentAt, 9)
+        XCTAssertNil(older.wellness.lastSentAt)
+    }
+
+    /// Two syncs that end close together each keep the direction they recorded: a save merges by direction.
+    func testTwoRunsSavingTheStatusKeepEachOthersDirections() async throws {
+        let (store, _) = try await seededStore()
+        let suite = "icu-status-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var before = IntervalsICUStatus()
+        before.recordSuccess(.plan, count: 3, now: 50)
+        before.save(to: defaults)
+
+        let transport = ScriptedTransport([uploadKey: ok(#"{"id":"i920","activities":[{"id":"i920"}]}"#)])
+        let wellness = makeSync(store, transport, settings: settings(), status: .load(defaults))
+        let upload = makeSync(store, transport, settings: settings(), status: .load(defaults))
+        _ = try await wellness.sendWellness(days: ["2026-12-18"])
+        _ = try await upload.run(.upload, automatic: false)
+        let fromUpload = await upload.statusChanges
+        let fromWellness = await wellness.statusChanges
+        XCTAssertEqual(Set(fromUpload.keys), [.upload])
+        XCTAssertEqual(Set(fromWellness.keys), [.wellness])
+        IntervalsICUStatus.saveChanges(fromUpload, defaults: defaults)
+        let stored = IntervalsICUStatus.saveChanges(fromWellness, defaults: defaults)
+        XCTAssertEqual(stored.upload.lastCount, 1)
+        XCTAssertEqual(stored.wellness.lastCount, 1)
+        XCTAssertEqual(stored.plan.lastCount, 3)
+        XCTAssertEqual(IntervalsICUStatus.load(defaults), stored)
+    }
+
+    /// A "+" in a query value reaches intervals.icu as a plus, not as a space.
+    func testAPlusInAQueryValueIsEscaped() {
+        let url = IntervalsICUURLSessionTransport.url(for: IntervalsICURequest(
+            method: .post, path: "/api/v1/athlete/i1/activities", query: ["name": "Run + strides", "x": "a+b"]))
+        XCTAssertEqual(url?.absoluteString,
+                       "https://intervals.icu/api/v1/athlete/i1/activities?name=Run%20%2B%20strides&x=a%2Bb")
+        XCTAssertEqual(URLComponents(url: url!, resolvingAgainstBaseURL: false)?.queryItems?.first?.value,
+                       "Run + strides")
     }
 }
