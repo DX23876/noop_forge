@@ -102,6 +102,8 @@ extension Repository {
         linked.workout = .init(deviceId: deviceId, startTs: confirmed.startTs, sport: confirmed.sport)
         await recordActivityAnswer(linked)
         await refresh()
+        // A confirmed strap session is the wearer's own recording: it goes to intervals.icu when upload is automatic.
+        IntervalsICUAutoRunner.afterWorkoutSaved(repo: self)
     }
 
     /// Undo: deletes the answer and the confirmed session it saved, if it saved one.

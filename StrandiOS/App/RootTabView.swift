@@ -1404,6 +1404,8 @@ enum MoreDestination: Hashable, Codable {
     case body, energyPlan
     case ageless, rhythmAge
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, selfHostedPush, noopLimitations
+    /// The intervals.icu page (Data sources › intervals.icu).
+    case intervalsICU
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
     /// How it works, the guide page (`ForgeHelpView`).
     case howItWorks
@@ -1452,6 +1454,7 @@ enum MoreDestination: Hashable, Codable {
         case .appleHealth:     AppleHealthView()
         case .miBand:          XiaomiBandView()
         case .dataSources:     DataSourcesView()
+        case .intervalsICU:    IntervalsICUView()
         case .noopLimitations: NoopLimitationsView()
         case .backupSync:      BackupSyncView()
         case .shortcutsExport: ShortcutExportSettingsView()
@@ -1901,6 +1904,7 @@ extension RootTabView {
             "trainingload": .trainingLoad, "body": .body, "energyplan": .energyPlan, "ageless": .ageless,
             "rhythmage": .rhythmAge, "fusedrecord": .fusedRecord, "applehealth": .appleHealth, "miband": .miBand,
             "datasources": .dataSources, "backupsync": .backupSync, "shortcutsexport": .shortcutsExport, "selfhostedpush": .selfHostedPush,
+            "intervalsicu": .intervalsICU,
             "nooplimitations": .noopLimitations, "alarms": .alarms, "automations": .automations,
             "testcentre": .testCentre, "sirishortcuts": .siriShortcuts, "powersaving": .powerSaving,
             "settings": .settings, "settingssearch": .settingsSearch("")]

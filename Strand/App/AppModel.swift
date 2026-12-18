@@ -414,7 +414,11 @@ final class AppModel: ObservableObject {
         // app session, so there's no retain-cycle risk worth a weak dance here. (Sleep overhaul §2.5.)
         let analysisHost = AppAnalysisHost()
         analysisHost.diagnosticSink = { [live] line, domain in live.append(log: line, domain: domain) }
-        analysisHost.passFinishedSink = { [repo] in repo.noteAnalysisPassFinished() }
+        analysisHost.passFinishedSink = { [repo] in
+            repo.noteAnalysisPassFinished()
+            // intervals.icu's automatic directions run after a finished analysis pass, throttled inside.
+            IntervalsICUAutoRunner.afterAnalysisPass(repo: repo)
+        }
         self.intelligence = IntelligenceEngine(repo: repo, profile: profile, deviceId: deviceId, host: analysisHost)
         // Workouts & GPS test mode (Test Centre): wire the Repository (auto-detect inputs/why + cross-source
         // dedup decisions) and the GPS recorder (fix-progress) tagged sinks to the SAME shareable strap log.
@@ -1670,6 +1674,8 @@ final class AppModel: ObservableObject {
                 ActiveWorkoutPersistence.clear()
                 gpsRecorder.journal.clear()
                 lastWorkout = recording.row
+                // The saved session goes to intervals.icu when workout upload is on and automatic.
+                IntervalsICUAutoRunner.afterWorkoutSaved(repo: repo)
                 let personalBest = try? await repo.personalBest(for: recording)
                 if let best = personalBest {
                     // A note on the messages page too (plan B4), so it is still there after the summary closes.

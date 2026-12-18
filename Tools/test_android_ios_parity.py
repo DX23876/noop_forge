@@ -99,7 +99,11 @@ MORE_APPLE_ONLY = {
     "siriShortcuts": "Siri and App Intents",
     "shortcutsExport": "the Shortcuts app",
 }
-MORE_GAPS: dict[str, str] = {}
+MORE_GAPS: dict[str, str] = {
+    # The intervals.icu page (docs/fork/intervals-icu/PLAN.md): its Android screen is built in parallel from the same
+    # core facade; move this to MORE_WITNESS with that screen's name once both sides are merged.
+    "intervalsICU": "Android intervals.icu screen, built in the same UI wave",
+}
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).
 SETTINGS_WITNESS = {

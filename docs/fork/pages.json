@@ -383,6 +383,15 @@
       "android": {"status": "opens", "launch": "route:sub-datasources", "aliases": ["route:datasources"]}
     },
     {
+      "id": "sub-intervalsicu",
+      "title": "intervals.icu",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:more-intervalsicu"},
+      "android": {"status": "missing", "reason": "the Android intervals.icu screen is built in the same UI wave; name its start route when both sides are merged"}
+    },
+    {
       "id": "sub-testcentre",
       "title": "Test Centre",
       "group": "settings",
