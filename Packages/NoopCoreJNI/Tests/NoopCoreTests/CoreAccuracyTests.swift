@@ -30,6 +30,19 @@ final class CoreAccuracyTests: XCTestCase {
         XCTAssertEqual(AccuracyText.basis(.wearanize), "Lab set: Wearanize+ (Radboud University), 88 nights")
     }
 
+    /// The lab sets stand once per section (not under every row) and every line names the rows it stands behind, so
+    /// each figure still says what it rests on.
+    func testEachSectionNamesItsLabSetsOnceWithTheRowsBehindThem() {
+        let sleep = AccuracyText.section(.sleep)
+        XCTAssertEqual(sleep.sources, [
+            "Lab set: sleep-accel (PhysioNet), 31 people, one night each. Used for: Falling asleep, Waking up, Time asleep, Deep sleep",
+            "Lab set: Wearanize+ (Radboud University), 88 nights. Used for: Falling asleep, Waking up, Time asleep, Awake in the night, Dream sleep",
+        ])
+        XCTAssertEqual(AccuracyText.section(.heart).sources, [])
+        XCTAssertEqual(AccuracyText.section(.yourData).sources, [])
+        XCTAssertEqual(AccuracyText.section(.unknowns).sources.count, 2)
+    }
+
     /// The sentences round the written figures and nothing else.
     func testTheSentencesSayTheWrittenFiguresRounded() {
         func text(_ claim: AccuracyClaims.Claim) -> String { AccuracyText.row(claim).text }
@@ -50,7 +63,7 @@ final class CoreAccuracyTests: XCTestCase {
     func testThePageNamesNoOtherAppAndCallsNoReadingAnEstimate() {
         let page = AccuracyText.page()
         let words = ([page.title, page.intro, page.footer] + page.sections.flatMap { s in
-            [s.title, s.note ?? ""] + s.rows.flatMap { [$0.title, $0.text, $0.limit ?? ""] + $0.basis }
+            [s.title, s.note ?? ""] + s.sources + s.rows.flatMap { [$0.title, $0.text, $0.limit ?? ""] + $0.basis }
         }).joined(separator: "\n")
         for other in ["WHOOP app", "Apple Watch", "Oura", "Garmin", "Fitbit", "Polar", "Empatica", "better than"] {
             XCTAssertFalse(words.localizedCaseInsensitiveContains(other), "the page names \(other)")

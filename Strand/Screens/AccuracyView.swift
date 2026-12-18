@@ -60,6 +60,18 @@ struct AccuracyView: View {
             if let note = section.note {
                 Text(note).settingsCaption().padding(.horizontal, 6)
             }
+            // The lab sets once per section, each naming the rows it stands behind, instead of under every row.
+            if !section.sources.isEmpty {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    ForEach(section.sources, id: \.self) { line in
+                        Text(line)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.horizontal, 6)
+            }
         }
     }
 
@@ -95,12 +107,6 @@ struct AccuracyView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let limit = row.limit {
                 Text(limit).settingsCaption()
-            }
-            ForEach(row.basis, id: \.self) { line in
-                Text(line)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

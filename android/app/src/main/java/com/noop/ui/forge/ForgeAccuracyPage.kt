@@ -66,13 +66,20 @@ internal fun ForgeAccuracyPage(onBack: () -> Unit) {
                 Text(it, style = Forge.type.footnote, color = colors.textSecondary,
                      modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
             }
+            // The lab sets once per section, each naming the rows it stands behind, instead of under every row (iOS).
+            if (section.sources.isNotEmpty()) {
+                Column(Modifier.padding(horizontal = ForgeMetrics.space1),
+                       verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    section.sources.forEach { Text(it, style = Forge.type.footnote, color = colors.textTertiary) }
+                }
+            }
         }
         Text(p.footer, style = Forge.type.footnote, color = colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
     }
 }
 
-/** One entry: its title, the plain result, what it does not cover, then the lab sets it rests on. */
+/** One entry: its title, the plain result and what it does not cover. Its lab sets stand once under the section. */
 @Composable
 private fun AccuracyRow(row: CoreAccuracy.Row, onOpen: (() -> Unit)?) {
     val colors = Forge.colors
@@ -85,7 +92,6 @@ private fun AccuracyRow(row: CoreAccuracy.Row, onOpen: (() -> Unit)?) {
             Text(row.title, style = Forge.type.body, color = colors.text)
             Text(row.text, style = Forge.type.subhead, color = colors.textSecondary)
             row.limit?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
-            row.basis.forEach { Text(it, style = Forge.type.footnote, color = colors.textTertiary) }
         }
         if (onOpen != null) {
             Spacer(Modifier.width(ForgeMetrics.space2))
