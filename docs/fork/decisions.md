@@ -3583,3 +3583,18 @@ the phone: since 13.1.0 phone use counts as awake and ends a night the wearer li
 (`e51af4248`). Not measurable in a sleep lab; the tester's next log is the check.
 
 Analysis migration required: no (tool and documentation only; the app is unchanged)
+
+## 2026-12-18 — Hidden patterns stay in the Lab after the real-data count
+
+The owner's rule was: no patterns for everyone without a count on real data first. The count ran on the
+newest complete real copy (data through 2026-11-28; a fresh pull over Wi-Fi came back truncated), with the
+branch's own pass (`HiddenPatterns.findingsAndWatchList`, about 1,600 candidates per search,
+Benjamini-Hochberg q 0.10, effect at least 0.25 spread, morning-before check, five-occasion follow-up).
+Result: two hypotheses surfaced in early dated searches and both were rejected by their follow-up; nothing
+is confirmed, checking or watched on the full history (the best test would need q 0.26). A circular-shift
+null on the same data gives about one false "holds up" in 20 to 30 long histories, matching the code's own
+figure. Decision: the show switch stays in the Lab (default off); the pass keeps running for everyone. If it
+is ever shown to all, show only confirmed rows and suggest only from a pattern that held at two successive
+weekly searches. Recount after a clean USB pull once the in-app journal has a few months of answers.
+
+Analysis migration required: no
