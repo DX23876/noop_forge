@@ -315,11 +315,12 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         // holds, one tap each, in place of the Vitals, Body and Mind area pages. The weekly report and
                         // the daily rhythm moved here from the long-term section.
                         ForgeAllInFooter(stringResource(R.string.f_all_in_health), listOf(
-                            AllInGroup(stringResource(R.string.f_group_heart), listOf(
+                            AllInGroup(stringResource(R.string.f_group_heart), listOfNotNull(
                                 MoreDest.Live.allIn(onOpen = { open(it) }),
                                 AllInEntry(stringResource(R.string.f_heart_rate_day), Icons.Rounded.MonitorHeart) { fullDayOpen = true },
                                 MoreDest.Ecg.allIn(onOpen = { open(it) }),
-                                MoreDest.BeatRhythm.allIn(onOpen = { open(it) }))),
+                                // A watch never stores the R-R intervals the beat-to-beat picture reads (as iOS's list).
+                                if (MoreDest.BeatRhythm.shown(context)) MoreDest.BeatRhythm.allIn(onOpen = { open(it) }) else null)),
                             AllInGroup(stringResource(R.string.f_group_body), listOfNotNull(
                                 MoreDest.Weight.allIn(onOpen = { open(it) }),
                                 MoreDest.Body.allIn(onOpen = { open(it) }),

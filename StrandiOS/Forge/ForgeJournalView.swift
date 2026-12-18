@@ -20,9 +20,11 @@ struct ForgeJournalView: View {
     @EnvironmentObject private var repo: Repository
     /// What works per behaviour (`JournalWhatWorksText`, Forge rounds wave 2), read again when the journal changes.
     @State private var whatWorks: [JournalWhatWorksText.Line] = []
-    /// True while the journal holds no answer at all, so the page heads itself with a photograph; nil until read.
-    /// Once an answer exists it stays false for the page's life and the full read is not repeated.
-    @State private var journalEmpty: Bool?
+    /// A journal nobody writes in (nothing answered this week or today, no effect worked out) heads itself with a
+    /// photograph. The same rule as Android's `ForgeJournalPage`, read from what the page already loaded.
+    private var unwritten: Bool {
+        model.week?.daysAnswered == 0 && model.page?.answered == 0 && model.effects.isEmpty
+    }
 
     /// Today's glass card and fill, so the journal's cards are Today's cards.
     static func style(opacity: Double) -> JournalStyle {
@@ -33,8 +35,8 @@ struct ForgeJournalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if journalEmpty == true {
-                    // An empty journal's picture, decorative only, gone with the first answer.
+                if unwritten {
+                    // An unwritten journal's picture, decorative only, gone with the first answer.
                     GoalHeroImage(name: "emptyJournal")
                         .frame(height: 200)
                         .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
@@ -70,7 +72,6 @@ struct ForgeJournalView: View {
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }
         .task(id: model.revision) {
             await loadWhatWorks()
-            if journalEmpty != false { journalEmpty = await repo.journalEntries().isEmpty }
         }
     }
 

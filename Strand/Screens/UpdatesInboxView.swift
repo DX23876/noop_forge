@@ -284,7 +284,7 @@ struct UpdatesInboxView: View {
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
             emptyMessage
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, NoopMetrics.screenPadding)
         #else
         emptyMessage
         #endif

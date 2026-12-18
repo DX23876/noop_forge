@@ -274,10 +274,13 @@ struct ForgeTodayView: View {
                                 // own leaf, so this body does not tick with the live stream): a strap can be
                                 // connected and streaming while no day has been scored yet, and the card used
                                 // to say "Offline" through it. Above it a photograph of the first night still to
-                                // come, decorative only, gone with the first scored day.
-                                GoalHeroImage(name: "emptyFirstNight")
-                                    .frame(height: 200)
-                                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                                // come, decorative only, gone with the first scored day. It shows a strap on the
+                                // nightstand, so a watch wearer does not get it.
+                                StrapOnly {
+                                    GoalHeroImage(name: "emptyFirstNight")
+                                        .frame(height: 200)
+                                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                                }
                                 FirstRunConnectionCard()
                             }
                             // The rings and the day's answer share one card, as on Android and in the prototype:

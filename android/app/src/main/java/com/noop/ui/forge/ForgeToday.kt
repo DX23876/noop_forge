@@ -1262,8 +1262,9 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
     val cyan = ForgeTokens.Color.systemTeal.resolve()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cyan.copy(alpha = 0.12f)).padding(20.dp),
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // The first night's picture above the title, in place of a strap symbol. Decorative only.
-        ForgePagePhoto(R.drawable.empty_first_night)
+        // The first night's picture above the title, in place of a strap symbol. Decorative only. It shows a strap on
+        // the nightstand, so a watch wearer does not get it (as iOS's `StrapOnly`).
+        if (!com.noop.ui.rememberWatchActive()) ForgePagePhoto(R.drawable.empty_first_night)
         Text(stringResource(R.string.forge_first_title), style = Forge.type.title2, color = colors.text)
         Text(stringResource(if (connected) R.string.forge_first_connected else R.string.forge_first_offline),
              style = Forge.type.caption, color = colors.textSecondary,
