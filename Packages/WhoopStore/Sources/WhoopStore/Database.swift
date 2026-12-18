@@ -2696,6 +2696,24 @@ extension WhoopStore {
                 """)
             try db.create(index: "idx_fastingWindow_startTs", on: "fastingWindow", columns: ["startTs"])
         }
+        // The intervals.icu ledger (fork, 2026-12-18, docs/fork/intervals-icu/PLAN.md): what Forge sent to or took from
+        // the wearer's own intervals.icu account, one row per (kind, local_key), so an unchanged day is not sent again,
+        // an own upload is never pulled back and the settings page can say what went. A ledger, not health data:
+        // downloaded activities live in the workout tables. Analysis migration required: no.
+        migrator.registerMigration("v127-intervals-icu-link") { db in
+            try db.execute(sql: """
+                CREATE TABLE intervals_icu_link (
+                  kind TEXT NOT NULL,
+                  local_key TEXT NOT NULL,
+                  remote_id TEXT NOT NULL,
+                  day TEXT,
+                  payload_hash TEXT,
+                  updated_at INTEGER NOT NULL,
+                  PRIMARY KEY (kind, local_key)
+                )
+                """)
+            try db.create(index: "idx_intervals_icu_link_kind_day", on: "intervals_icu_link", columns: ["kind", "day"])
+        }
         return migrator
     }
 }
