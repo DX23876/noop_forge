@@ -322,6 +322,13 @@
             </intent-filter>
         </receiver>
 
+        <!-- Forge wave 2: a time zone change looks for a trip and may send the one jet-lag notification. -->
+        <receiver android:name="com.noop.notif.JetLagZoneReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name="com.noop.notif.PhoneCallReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.PHONE_STATE" />

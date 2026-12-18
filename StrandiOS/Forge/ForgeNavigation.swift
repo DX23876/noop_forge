@@ -194,6 +194,9 @@ enum ForgeAllIn {
                             symbol: "alarm", target: .more(.alarms)),
             ForgeAllInEntry(title: String(localized: "Add a sleep"), subtitle: String(localized: "A night or a nap the strap missed"),
                             symbol: "plus", target: .action(addSleep)),
+            ForgeAllInEntry(title: String(localized: "Plan a time zone change"),
+                            subtitle: String(localized: "Light and sleep times for a trip"),
+                            symbol: "airplane", target: .forge(.jetLag)),
         ])]
     }
 

@@ -40,6 +40,8 @@ enum ForgeRoute: Hashable, Codable {
     case foodAdd
     /// Training › Fitness & progress: what the training builds (design round 2026-12-02).
     case fitnessProgress
+    /// The jet-lag plan: a trip's days of light and sleep, or the form for one ahead (Forge wave 2).
+    case jetLag
 }
 
 extension View {
@@ -64,6 +66,7 @@ extension View {
             case .food: ForgeFoodView(onAsk: onAsk)
             case .foodAdd: ForgeFoodView(onAsk: onAsk, opensAdd: true)
             case .fitnessProgress: TrainingLoadView(page: .fitness)
+            case .jetLag: ForgeJetLagView()
             }
         }
     }

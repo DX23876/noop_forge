@@ -42,6 +42,8 @@ enum StaleBatteryBackgroundScheduler {
                 JournalReminder.refresh()
                 // The dial's pause may have ended while the app stayed closed: its reminders come back.
                 await VoiceGate.refresh()
+                // A time zone the phone moved into while the app stayed closed: the one jet-lag notification.
+                await JetLagWatch.check(background: true)
                 await operation()
                 guard !Task.isCancelled else { return }
                 completion.finish(success: true)
