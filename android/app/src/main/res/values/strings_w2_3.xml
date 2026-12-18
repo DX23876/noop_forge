@@ -15,6 +15,7 @@
     <string name="w23_no_length">No set length</string>
     <string name="w23_hours">%1$d h</string>
     <string name="w23_fasted">Fasted %1$s</string>
+    <string name="w23_time_range">%1$s – %2$s</string>
     <string name="w23_delete">Delete</string>
     <string name="w23_deleted_fast">Deleted: fast of %1$s</string>
     <string name="w23_not_deleted_fast">Not deleted. Your fast is still there.</string>

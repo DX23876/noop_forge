@@ -174,7 +174,7 @@ private fun FastingEndedRow(line: CoreFasting.Line, onDelete: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.w23_fasted, line.durationText), style = Forge.type.body, color = Forge.colors.text)
-            Text("${clockText(line.startTs)} – ${clockText(line.endTs)}", style = Forge.type.footnote,
+            Text(stringResource(R.string.w23_time_range, clockText(line.startTs), clockText(line.endTs)), style = Forge.type.footnote,
                  color = Forge.colors.textSecondary)
         }
         IconButton(onClick = onDelete) {

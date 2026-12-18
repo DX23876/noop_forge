@@ -1,6 +1,5 @@
 package com.noop.tiles
 
-import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
@@ -18,7 +17,6 @@ import com.noop.R
  */
 internal object StrapTileActions {
     /** Opens NOOP from a tile and closes the shade (the strap connects when the app comes up). */
-    @SuppressLint("StartActivityAndCollapseDeprecated")
     fun openApp(service: TileService) {
         val intent = com.noop.ui.appLaunchIntent(service)
         if (Build.VERSION.SDK_INT >= 34) {

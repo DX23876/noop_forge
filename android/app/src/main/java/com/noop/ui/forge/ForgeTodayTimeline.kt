@@ -332,7 +332,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
                 }
                 is TodayTimeline.Entry.Fast -> RailRow(time(context, e.endTs), Forge.colors.food, last, onClick = { onOpen(MoreDest.Food) }) {
                     FactRow(Icons.Rounded.Timer, Forge.colors.food, stringResource(R.string.w23_fasted, e.line.durationText),
-                            "${time(context, e.line.startTs)} – ${time(context, e.line.endTs)}", null, "")
+                            stringResource(R.string.w23_time_range, time(context, e.line.startTs), time(context, e.line.endTs)), null, "")
                 }
                 is TodayTimeline.Entry.Ecg -> RailRow(time(context, e.endTs), Forge.colors.accent, last, onClick = { onOpen(MoreDest.Ecg) }) {
                     FactRow(Icons.Rounded.MonitorHeart, Forge.colors.accent, stringResource(R.string.forge_tl_ecg), e.reading.title,
