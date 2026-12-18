@@ -551,7 +551,6 @@
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Vibración de prueba</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Alertas de muñeca</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Tu correa o tu reloj mide, NOOP Forge te muestra qué hacer con ello. Todo se queda en este teléfono.</string>
-    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Wrist delivery needs Notification Access para que NOOP pueda leer qué aplicaciones notificar you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Antes de conectar</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Un estado tranquilo y continuo</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Sobre ti</string>

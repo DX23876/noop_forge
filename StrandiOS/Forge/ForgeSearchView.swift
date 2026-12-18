@@ -11,7 +11,6 @@ struct ForgeSearchView: View {
     @AppStorage("forge.search.recent") private var recentRaw = ""
     @FocusState private var focused: Bool
     @State private var scrolledPast = false
-    @EnvironmentObject private var repo: Repository
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
     /// Daily rhythm is found only while its Lab switch is on and the strap can feed it (`RhythmAgeFeature.isShown`).
     @State private var dailyRhythmShown = false

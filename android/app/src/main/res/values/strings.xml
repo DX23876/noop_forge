@@ -838,9 +838,6 @@
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Test buzz</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Wrist Alerts</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Your strap or watch measures, NOOP Forge shows what to do with it. Everything stays on this phone.</string>
-    <string name="l10n_notifications_settings_screen_uses_the_same_quiet_hours_and_03badcac">Uses the same quiet-hours and worn-only rules.</string>
-    <string name="l10n_notifications_settings_screen_voip_calls_96c5a102">VoIP calls</string>
-    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Wrist delivery needs Notification Access so NOOP can read which apps notify you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Before we connect</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">A quiet, ongoing status</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">About you</string>

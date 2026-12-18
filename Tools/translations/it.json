@@ -7250,5 +7250,7 @@
   "These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far.": "Queste sono stime indipendenti calcolate sul tuo dispositivo a partire dai tuoi dati Apple Health, non consulenza medica. Le etichette di affidabilità mostrano quanto NOOP sa finora.",
   "Your wearable (%@) reads your pulse every few minutes. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.": "Il tuo dispositivo indossabile (%@) misura il polso ogni pochi minuti. Ogni ora è stimata da quelle misurazioni e le ore in cui hai camminato sono escluse. Un'ora con troppe poche misurazioni resta vuota.",
   "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (%@).": "Ancora nessuno storico dello stress. Il punteggio giornaliero di stress appare dopo qualche notte di frequenza cardiaca dal tuo dispositivo indossabile (%@).",
-  "Apple Watch (Beta)": "Apple Watch (beta)"
+  "Apple Watch (Beta)": "Apple Watch (beta)",
+  "Your weigh-ins say %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your weigh-ins?": "Le tue pesate dicono %@ kcal al giorno, il tuo Apple Watch %@. Adattare i valori dell’orologio alle tue pesate?",
+  "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins.": "Dopo sei settimane le tue pesate possono verificare le calorie del tuo Apple Watch: %lld di 21 giorni registrati per intero, %lld di 10 pesate."
 }

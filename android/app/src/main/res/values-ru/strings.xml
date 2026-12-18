@@ -757,7 +757,6 @@
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Тест вибрации</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Уведомления на запястье</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Браслет или часы измеряют, NOOP Forge показывает, что с этим делать. Всё остаётся на этом телефоне.</string>
-    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Для доставки на запястье нужен доступ к уведомлениям, чтобы NOOP мог видеть, какие приложения уведомляют you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Перед подключением</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Тихий постоянный статус</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">О вас</string>

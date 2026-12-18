@@ -7257,5 +7257,7 @@
   "These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far.": "这些是在你的设备上根据你的 Apple 健康数据计算的独立估算值，并非医疗建议。置信度标签显示 NOOP 目前了解多少。",
   "Your wearable (%@) reads your pulse every few minutes. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.": "你的穿戴设备（%@）每隔几分钟测一次脉搏。每小时根据这些测量估算，步行的小时不计入。测量太少的小时保持空白。",
   "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (%@).": "还没有压力记录。你的穿戴设备（%@）记录几晚心率后，每日压力分数就会出现。",
-  "Apple Watch (Beta)": "Apple Watch（测试版）"
+  "Apple Watch (Beta)": "Apple Watch（测试版）",
+  "Your weigh-ins say %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your weigh-ins?": "你的称重显示每天 %@ 千卡，你的 Apple Watch 显示 %@。要按称重校准手表的数值吗？",
+  "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins.": "六周后，你的称重可以核对 Apple Watch 的卡路里数值：已完整记录 %lld/21 天，称重 %lld/10 次。"
 }

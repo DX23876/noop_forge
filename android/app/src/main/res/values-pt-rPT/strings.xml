@@ -696,7 +696,6 @@
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Teste o buzz</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Alertas de pulso</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">A sua pulseira ou o seu relógio mede, o NOOP Forge mostra o que fazer com isso. Tudo fica neste telemóvel.</string>
-    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">A entrega do pulso necessita de acesso à notificação para que o NOOP possa ler quais as aplicações que notificam you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Antes de ligar</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Um estado tranquilo e contínuo</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Sobre si</string>

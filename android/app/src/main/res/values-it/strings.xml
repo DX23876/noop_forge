@@ -799,7 +799,6 @@
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Prova vibrazione</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Avvisi al polso</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">La tua fascia o il tuo orologio misura, NOOP Forge ti mostra cosa farne. Tutto resta su questo telefono.</string>
-    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">L\'invio al polso richiede l\'Accesso alle notifiche, così NOOP può sapere quali app inviano notifiche you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Prima di collegare</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Uno stato discreto e continuo</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Su di te</string>

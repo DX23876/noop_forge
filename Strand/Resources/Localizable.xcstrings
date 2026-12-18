@@ -886862,71 +886862,6 @@
         }
       }
     },
-    "Charge %@%%" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery %@%%"
-          }
-        }
-      }
-    },
     "Charge it in the morning or evening" : {
       "localizations" : {
         "en" : {
@@ -889371,65 +889306,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "午睡偵測"
-          }
-        }
-      }
-    },
-    "New here?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neu hier?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Nuevo por aquí?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau ici ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sei nuovo qui?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowy tutaj?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo por aqui?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Впервые здесь?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初次使用？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初次使用？"
           }
         }
       }
@@ -893431,7 +893307,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updates"
+            "value" : "Neuigkeiten"
           }
         },
         "es" : {
@@ -895429,6 +895305,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch（測試版）"
+          }
+        }
+      }
+    },
+    "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach sechs Wochen können deine Wiegungen den Kalorienwert deiner Apple Watch prüfen: %lld von 21 vollständig erfassten Tagen, %lld von 10 Wiegungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras seis semanas, tus pesajes pueden comprobar las calorías de tu Apple Watch: %lld de 21 días registrados por completo, %lld de 10 pesajes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après six semaines, tes pesées peuvent vérifier les calories de ton Apple Watch : %lld sur 21 jours entièrement saisis, %lld sur 10 pesées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo sei settimane le tue pesate possono verificare le calorie del tuo Apple Watch: %lld di 21 giorni registrati per intero, %lld di 10 pesate."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po sześciu tygodniach Twoje ważenia mogą sprawdzić kalorie z Apple Watch: %lld z 21 w pełni zapisanych dni, %lld z 10 ważeń."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Após seis semanas, as tuas pesagens podem verificar as calorias do teu Apple Watch: %lld de 21 dias registados por completo, %lld de 10 pesagens."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через шесть недель твои взвешивания смогут проверить калории Apple Watch: %lld из 21 полностью записанного дня, %lld из 10 взвешиваний."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六周后，你的称重可以核对 Apple Watch 的卡路里数值：已完整记录 %lld/21 天，称重 %lld/10 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六週後，你的稱重可以核對 Apple Watch 的卡路里數值：已完整記錄 %lld/21 天，稱重 %lld/10 次。"
+          }
+        }
+      }
+    },
+    "Your weigh-ins say %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your weigh-ins?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wiegungen sagen %@ kcal am Tag, deine Apple Watch %@. Die Werte der Uhr an deine Wiegungen anpassen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your weigh-ins say %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your weigh-ins?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus pesajes indican %@ kcal al día; tu Apple Watch, %@. ¿Ajustar las cifras del reloj a tus pesajes?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes pesées indiquent %@ kcal par jour, ton Apple Watch %@. Ajuster les chiffres de la montre à tes pesées ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue pesate dicono %@ kcal al giorno, il tuo Apple Watch %@. Adattare i valori dell’orologio alle tue pesate?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ważenia mówią %@ kcal dziennie, Twój Apple Watch %@. Dopasować wartości zegarka do ważeń?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas pesagens indicam %@ kcal por dia, o teu Apple Watch %@. Ajustar os valores do relógio às tuas pesagens?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По твоим взвешиваниям выходит %@ ккал в день, по Apple Watch %@. Подогнать данные часов под взвешивания?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的称重显示每天 %@ 千卡，你的 Apple Watch 显示 %@。要按称重校准手表的数值吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的稱重顯示每天 %@ 大卡，你的 Apple Watch 顯示 %@。要依稱重校準手錶的數值嗎？"
           }
         }
       }

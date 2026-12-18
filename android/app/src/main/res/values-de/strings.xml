@@ -731,7 +731,6 @@
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Testvibration</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Handgelenk-Hinweise</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Dein Strap oder deine Uhr misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf diesem Handy.</string>
-    <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Für die Zustellung ans Handgelenk braucht NOOP Zugriff auf Benachrichtigungen, um zu lesen, welche Apps dich benachrichtigen. Nichts verlässt dieses Gerät. Deine Auswahl wird jetzt gespeichert und gilt von selbst, sobald der Zugriff erteilt ist.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Bevor wir verbinden</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Unauffälliger Verbindungsstatus</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Über dich</string>
