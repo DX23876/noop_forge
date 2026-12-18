@@ -2288,6 +2288,10 @@ struct ForgeTodayView: View {
     }
 
     private func load() async {
+        // The rings and the day stand on the store's first refresh: before it lands `repo.days` is empty, and a read
+        // then drew three "no data" rings over a full history until the refresh caught up (W2-7). `reloadKey` moves
+        // when it lands, which reads again; until then the rings keep their loading look or the cached ones.
+        guard repo.loaded else { return }
         let now = Date()
         // The rings come from the one block the widget and the watch read too (`TodaySnapshot`), over the same
         // Rest series the nights below are labelled from, and the same days every later step reads.

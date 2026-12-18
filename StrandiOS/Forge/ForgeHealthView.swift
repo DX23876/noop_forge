@@ -42,6 +42,10 @@ struct ForgeHealthView: View {
     /// What the snapshot is keyed on: the data refresh, the logical day and the reader's units.
     private var vitalsKey: ForgeVitalsReadout.Key { vitals.key(repo: repo, now: Date()) }
 
+    /// The vitals snapshot is built from the loaded store for the current key: until then the tiles are loading,
+    /// not empty (W2-7). A snapshot built before the store's first refresh holds no rows.
+    private var vitalsCurrent: Bool { repo.loaded && vitals.snapshot?.key == vitalsKey }
+
     private static func ordered(_ all: [BodyVitalReading]) -> [BodyVitalReading] {
         all
             // The raw optical reading is an experimental instrument; an empty one is noise on this tab.
@@ -63,7 +67,8 @@ struct ForgeHealthView: View {
             // Three to a row leave no room for the state words; the hero above still names what is out.
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
                             trend: r.sparkline, tint: r.metricColor,
-                            badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132, note: line)
+                            badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
+                            loading: !vitalsCurrent)
         }
         .buttonStyle(LiquidPressStyle())
     }
@@ -401,7 +406,8 @@ extension ForgeHealthView {
             if let r = all.first(where: { $0.key == t.rawValue }) {
                 vitalTile(r, compact: compact)
             } else {
-                ForgeMetricTile(label: tileTitle(t, all: all), value: nil, unit: "", minHeight: compact ? 96 : 132)
+                ForgeMetricTile(label: tileTitle(t, all: all), value: nil, unit: "", minHeight: compact ? 96 : 132,
+                                loading: !vitalsCurrent)
             }
         } else if t == .ageless {
             NavigationLink(value: ForgeRoute.ageless) {

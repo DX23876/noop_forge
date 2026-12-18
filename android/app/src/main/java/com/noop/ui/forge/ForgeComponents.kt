@@ -64,6 +64,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -250,7 +252,16 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                       overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.padding(top = ForgeMetrics.space2 + ForgeMetrics.space1))
-        if (value == null) {
+        // Loading is not empty (`ForgeLoadPhase`, W2-7): before the page's first read, a calm bar in the figure's place.
+        if (ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = value != null) == ForgeLoadPhase.Loading) {
+            val loadingLabel = stringResource(R.string.forge_a_loading)
+            Box(Modifier.semantics { contentDescription = loadingLabel }, contentAlignment = Alignment.BottomStart) {
+                // Held at the height of a value line, as the empty tile below, so the row keeps its height.
+                Text(noData, style = Forge.type.title1, color = Color.Transparent, maxLines = 1, softWrap = false,
+                     modifier = Modifier.width(1.dp).clearAndSetSemantics {})
+                ForgeLoadingBar(64.dp, 22.dp, Modifier.padding(bottom = 4.dp))
+            }
+        } else if (value == null) {
             // Held at the height of a value line, so a tile without data stays as tall as its neighbour.
             Box(contentAlignment = Alignment.BottomStart) {
                 Text(noData, style = Forge.type.title1, color = Color.Transparent, maxLines = 1, softWrap = false,

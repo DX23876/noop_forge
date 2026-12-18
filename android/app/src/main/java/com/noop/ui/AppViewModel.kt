@@ -72,6 +72,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -865,6 +866,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var todayVo2maxCache: Double? = null
 
     /**
+     * Whether [recentDays] has answered at least once (W2-7): until then an empty list means "still loading", not "no
+     * readings", and a page says so with placeholders (`ForgeLoadPhase`) rather than an empty-state sentence.
+     */
+    private val _recentDaysRead = MutableStateFlow(false)
+    val recentDaysRead: StateFlow<Boolean> = _recentDaysRead
+
+    /**
      * Recent daily metrics (newest last), backing the Today grid + illness watch.
      * MERGED: imported "my-whoop" rows win per day; on-device computed "my-whoop-noop"
      * rows (from the shared core's scoring pass) gap-fill, so recovery/strain/sleep populate from
@@ -884,6 +892,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 else com.noop.core.CoreDailyRows.rows(room.first().day, room.last().day, deviceId) ?: room
             }
             .flowOn(Dispatchers.IO)
+            .onEach { _recentDaysRead.value = true }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Room's merge against the core's for the recent window: every disagreeing (day, field), for the Lab check. */

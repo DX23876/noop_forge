@@ -558,6 +558,10 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         .distinct().sorted()
     val skinTempPreferred = remember { com.noop.ui.UnitPrefs.skinTempPreferred(context) }
     val massUnits = com.noop.ui.UnitPrefs.system(context)
+    // Whether the measures' histories and the last night have come back once (W2-7): until then an empty tile is
+    // loading, not "No data yet" (`ForgeLoadPhase`, provided to every tile below as `LocalForgeLoading`).
+    var factsRead by remember { mutableStateOf(false) }
+    var sleepRead by remember { mutableStateOf(false) }
     val factSeries by produceState(emptyMap<String, CoreTile.History>(), date, factPlaced, coreRevision, massUnits) {
         value = if (factPlaced.isEmpty()) emptyMap() else withContext(Dispatchers.IO) {
             factPlaced.associateWith { raw ->
@@ -572,6 +576,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 }.getOrDefault(CoreTile.History.none)
             }
         }
+        factsRead = true
     }
     val sleepMinutes by produceState<Double?>(null, date, widgets.any { it.key == TodayWidget.SLEEP_KEY }, coreRevision) {
         value = if (widgets.none { it.key == TodayWidget.SLEEP_KEY }) null else withContext(Dispatchers.IO) {
@@ -579,6 +584,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
             CoreRead.nights(end - 3 * 86_400, end).maxByOrNull { it.endTs }?.minutes
                 ?.let { m -> (m["light"] ?: 0.0) + (m["deep"] ?: 0.0) + (m["rem"] ?: 0.0) }?.takeIf { it > 0 }
         }
+        sleepRead = true
     }
 
     // The cards' own headings (Training load, Goals, Momentum, Cycle) were written for the shipped Today, where they
@@ -586,7 +592,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     // titles take the text colour. Scene-white headings all but vanished on a light canvas.
     val colors = Forge.colors
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalSceneInk provides SceneInk(colors.text, colors.textSecondary, colors.textTertiary, colors.dark)) {
+        LocalSceneInk provides SceneInk(colors.text, colors.textSecondary, colors.textTertiary, colors.dark),
+        LocalForgeLoading provides !(keyTiles.read && factsRead && sleepRead)) {
     // Arranging is watched on the whole area, not on one tile: a tile that trades places mid-drag moves to another
     // slot (or row), and a gesture on the tile itself would end there.
     var areaOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }

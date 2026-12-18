@@ -19,6 +19,17 @@ import java.util.concurrent.ConcurrentHashMap
  */
 internal object ForgeTabCache {
     private val values = ConcurrentHashMap<String, Any>()
+    /** The keys a [produceCachedState] read has answered in this process, observed by composition (W2-7). */
+    private val read = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+
+    /**
+     * Whether [key]'s read has come back at least once in this process: until then a figure it carries is loading,
+     * not empty. Read in composition, so a page that asks recomposes when the answer turns true.
+     */
+    fun isRead(key: String): Boolean = read[key] == true
+
+    /** Marks [key] read. Called on the main thread by [produceCachedState] once its producer answered. */
+    fun markRead(key: String) { if (read[key] != true) read[key] = true }
 
     @Suppress("UNCHECKED_CAST")
     fun <T : Any> get(key: String): T? = values[key] as T?
@@ -54,6 +65,7 @@ internal fun <T> produceCachedState(cacheKey: String, initialValue: T, vararg ke
         val value = producer()
         ForgeTabCache.put(cacheKey, (value as Any?) ?: CachedNone)
         result.value = value
+        ForgeTabCache.markRead(cacheKey)
     }
     return result
 }

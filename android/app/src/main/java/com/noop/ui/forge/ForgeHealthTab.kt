@@ -67,6 +67,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -102,6 +103,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     val context = LocalContext.current
     val colors = Forge.colors
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
+    // The days have answered once (W2-7): until then the vitals are loading, not "No readings yet".
+    val daysRead by viewModel.recentDaysRead.collectAsStateWithLifecycle()
     val spo2CandidateByDay by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
     val hrvOverCountByDay by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
     var settingsOpen by remember { mutableStateOf(false) }
@@ -177,7 +180,12 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                             Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.headline,
                                  color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })
-                            Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
+                            if (!daysRead) {
+                                // Loading is not empty (`ForgeLoadPhase`): a quiet bar where the count will stand.
+                                val loadingLabel = stringResource(R.string.forge_a_loading)
+                                ForgeLoadingBar(160.dp, 14.dp, Modifier.padding(vertical = 3.dp)
+                                    .semantics { contentDescription = loadingLabel })
+                            } else Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
                                  else StudioText.t("%lld of %lld in your usual range", inRange, scored.size),
                                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
                         }
@@ -238,8 +246,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                         val tap = { if (editingTiles) tilePick = key else openMeasure(key) }
                                         val interaction = Modifier.fillMaxSize().combinedClickable(
                                             role = Role.Button, onClick = tap, onLongClick = onHold, onLongClickLabel = editLabel)
-                                        if (vital != null) VitalTile(vital, interaction)
-                                        else MeasureTile(viewModel, key, interaction)
+                                        androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !daysRead) {
+                                            if (vital != null) VitalTile(vital, interaction)
+                                            else MeasureTile(viewModel, key, interaction)
+                                        }
                                         if (editingTiles) {
                                             RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }
                                             Row(Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
@@ -498,10 +508,15 @@ private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
 @Composable
 private fun VitalTile(v: Vital, modifier: Modifier) {
     val colors = Forge.colors
+    // Loading is not empty (`ForgeLoadPhase`, W2-7): before the days' first read a quiet bar, not a dash.
+    val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = v.value != null)
     ForgeCard(modifier, contentPadding = 14.dp) {
         Text(v.label, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space1))
-        Text(
+        if (phase == ForgeLoadPhase.Loading) {
+            val loadingLabel = stringResource(R.string.forge_a_loading)
+            ForgeLoadingBar(64.dp, 26.dp, Modifier.padding(vertical = 4.dp).semantics { contentDescription = loadingLabel })
+        } else Text(
             buildAnnotatedString {
                 append(v.value?.let(v.format) ?: "–")
                 if (v.value != null && v.unit.isNotEmpty()) {
@@ -567,6 +582,8 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val context = LocalContext.current
     val colors = Forge.colors
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    // The series has come back once (W2-7): until then the tile is loading, not "No data yet" (`ForgeLoadPhase`).
+    var read by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val points by androidx.compose.runtime.produceState(emptyList<Pair<String?, Double>>(), key, revision) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { null to it.age } }.getOrNull().orEmpty()
@@ -582,6 +599,7 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
                     .getOrDefault(emptyList())
             }
         }
+        read = true
     }
     val values = points.map { it.second }
     val last = values.lastOrNull().takeIf { key != "steps" || com.noop.ui.isRunningDay(points.lastOrNull()?.first) }
@@ -596,9 +614,11 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     } }
     val unit = when (key) { "weight" -> com.noop.ui.UnitFormatter.massUnit(units); "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
-    MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
-               modifier,
-               below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.takeLast(60), tint) } })
+    androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !read) {
+        MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
+                   modifier,
+                   below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.takeLast(60), tint) } })
+    }
 }
 
 @Composable

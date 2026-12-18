@@ -185,18 +185,27 @@ struct ForgeMetricTile: View {
     var minHeight: CGFloat = 132
     /// A quiet line under the figure: which night it is from, or the last figure and its night under a dash.
     var note: String? = nil
+    /// The tile's first read has not finished (W2-7): a quiet bar stands in the figure's place, not a dash.
+    var loading = false
 
     var body: some View {
+        let phase = LoadPhase.of(read: !loading, hasValue: value != nil)
         VStack(alignment: .leading, spacing: 6) {
             // Two lines before an ellipsis: a long German name ("Herzfrequenzvariabilität") read cut in a half-width
             // tile (design review 2026-11-28).
             Text(label).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
                 .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                if value != nil {
-                    Text(unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+            if phase == .loading {
+                LoadingBar(width: 64, height: 24).padding(.vertical, 5)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("loading"))
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(value ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if value != nil {
+                        Text(unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
             }
             if let note {
