@@ -355,8 +355,8 @@ struct BackupSyncView: View {
                 HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
                     // A status, not a topic: the shield says how the backups stand in the status colours.
                     SettingsTile(icon: SettingsIcon(failing ? "exclamationmark.shield.fill" : (lastMs > 0 ? "checkmark.shield.fill" : "externaldrive.fill"),
-                                                    tint: failing ? StrandPalette.statusCritical
-                                                        : (lastMs > 0 ? StrandPalette.statusPositive : nil)),
+                                                    tint: failing ? Optional(StrandPalette.statusCritical)
+                                                        : (lastMs > 0 ? Optional(StrandPalette.statusPositive) : nil)),
                                  size: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Last backup")
