@@ -94,7 +94,10 @@ struct AutomationsView: View {
         case .cycle: if cycleOptInApplies { cycleCard }
         case .naps: napReviewCard
         case .rhythm: rhythmCard
-        case .all, .strapActions, .notifications: fullPage
+        case .all, .strapActions: fullPage
+        // Every row on Notifications is something NOOP tells you; one colour per row said nothing (calm chrome,
+        // 2026-12-14). The live previews at the top keep theirs: they show what each notification looks like.
+        case .notifications: fullPage.environment(\.settingsNeutralIcons, true)
         }
     }
 

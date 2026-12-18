@@ -516,7 +516,8 @@ internal fun FeatureShortcut(
 internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     // How much the app says on its own leads the page: every voice below asks it first (iOS `CounterpartSettingsEntry.dial`).
     SettingsCard(title = null, blurb = null) {
-        TileLinkRow(androidx.compose.material.icons.Icons.Rounded.Forum, ForgeTokens.Color.systemOrange.resolve(),
+        // Plain symbol in the secondary colour: no colour per row on this page (iOS `settingsNeutralIcons`).
+        TileLinkRow(androidx.compose.material.icons.Icons.Rounded.Forum, null,
                     stringResource(R.string.conv_dial_title), stringResource(R.string.conv_dial_entry_sub)) {
             onOpen(ForgeSettingsSub.ConversationDial)
         }

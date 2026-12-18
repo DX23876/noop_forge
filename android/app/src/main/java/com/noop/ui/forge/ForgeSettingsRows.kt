@@ -36,18 +36,25 @@ import androidx.compose.ui.unit.dp
 
 /**
  * iOS `SettingsNavRow`: a 30 dp tile in [tint] with its white symbol, the title over a detail line, then a chevron, or
- * the arrow of a link that leaves the app when [external].
+ * the arrow of a link that leaves the app when [external]. A null [tint] draws the plain symbol in the secondary text
+ * colour instead, as iOS does on a page with `settingsNeutralIcons` (Notifications).
  */
 @Composable
-internal fun TileLinkRow(icon: ImageVector, tint: Color, title: String, detail: String?, external: Boolean = false,
+internal fun TileLinkRow(icon: ImageVector, tint: Color?, title: String, detail: String?, external: Boolean = false,
                          busy: Boolean = false, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
             .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
             .padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+        if (tint == null) {
+            Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
+            }
+        } else {
+            Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+            }
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
