@@ -12,9 +12,9 @@ enum ForgeRoute: Hashable, Codable {
     case charge
     /// Effort as the Today ring shows it, with the Charge its target comes from.
     /// `charge` is today's own Charge, nil when the ring carries an earlier night's: a carried night sets no target.
-    case effort(stored: Double?, charge: Double?)
+    case effort(stored: Double?, charge: Double?, notKept: NotKeptAcrossLaunch = .init())
     /// Rest as the ring shows it, with whose night it is when it is carried.
-    case rest(Double?, carriedCaption: String? = nil)
+    case rest(Double?, carriedCaption: String? = nil, notKept: NotKeptAcrossLaunch = .init())
     case weeklyReport
     /// Training › Strength and its body map.
     case strength
@@ -37,7 +37,7 @@ enum ForgeRoute: Hashable, Codable {
     /// The food log for a day (decision 2026-11-08).
     case food
     /// The food log with its add sheet open: Today's Log sheet and the Health card's button.
-    case foodAdd
+    case foodAdd(notKept: NotKeptAcrossLaunch = .init())
     /// Training › Fitness & progress: what the training builds (design round 2026-12-02).
     case fitnessProgress
     /// The jet-lag plan: a trip's days of light and sleep, or the form for one ahead (Forge wave 2).
@@ -49,8 +49,8 @@ extension View {
         navigationDestination(for: ForgeRoute.self) { route in
             switch route {
             case .charge: ForgeChargeDetailView(onAsk: onAsk)
-            case .effort(let stored, let charge): ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk)
-            case .rest(let rest, let caption): ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk)
+            case .effort(let stored, let charge, _): ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk)
+            case .rest(let rest, let caption, _): ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk)
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
             case .muscles: ForgeMusclesView()

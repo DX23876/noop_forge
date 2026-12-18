@@ -357,7 +357,7 @@ struct DietAdviceCard: View {
             NavigationLink(value: TabRoute.weight) { Text(DietText.adviceAction(s.action)) }
                 .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
         case .openLog:
-            NavigationLink(value: ForgeRoute.foodAdd) { Text(DietText.adviceAction(s.action)) }
+            NavigationLink(value: ForgeRoute.foodAdd()) { Text(DietText.adviceAction(s.action)) }
                 .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
         }
     }
