@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -53,7 +55,13 @@ internal val MenuTileSize = 29.dp
 @Composable
 internal fun ForgeMenuIcon(icon: ImageVector, tint: Color, size: Dp = MenuTileSize) {
     if (ForgeIconColors.enabled) {
-        Box(Modifier.size(size).background(tint, RoundedCornerShape(size * 0.225f)), contentAlignment = Alignment.Center) {
+        // Apple's soft light from above, a tone shift inside the one hue, and a hairline edge in the same hue (iOS
+        // `MenuSymbolTile.tile`).
+        val shape = RoundedCornerShape(size * 0.225f)
+        Box(Modifier.size(size).background(tint, shape)
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0f))), shape)
+                .border(0.5.dp, Color.Black.copy(alpha = 0.08f), shape),
+            contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = glyphOn(tint), modifier = Modifier.size(size * 0.6f))
         }
     } else {

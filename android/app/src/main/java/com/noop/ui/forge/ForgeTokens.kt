@@ -12,6 +12,9 @@ data class ForgeFont(val size: Float, val weight: Int, val rounded: Boolean)
 @Suppress("unused", "ObjectPropertyName")
 object ForgeTokens {
     object Color {
+        val menuTileCyan = ForgeColor(light = 0xFF1E96D9, dark = 0xFF2EA6E6)
+        val menuTileMint = ForgeColor(light = 0xFF00ADA5, dark = 0xFF1DB8B0)
+        val menuTileTeal = ForgeColor(light = 0xFF0E9AB5, dark = 0xFF1FA6C0)
         val systemBlue = ForgeColor(light = 0xFF007AFF, dark = 0xFF0A84FF)
         val systemBrown = ForgeColor(light = 0xFFA2845E, dark = 0xFFAC8E68)
         val systemCyan = ForgeColor(light = 0xFF32ADE6, dark = 0xFF64D2FF)

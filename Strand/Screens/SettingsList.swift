@@ -41,7 +41,7 @@ struct SettingsIcon {
     /// Symbols of rows that delete or erase: red wherever they appear.
     static let destructiveSymbols: Set<String> = ["trash", "trash.fill", "xmark.bin.fill", "exclamationmark.octagon.fill"]
 
-    var subjectColor: Color? { tint ?? menuRole?.color }
+    var subjectColor: Color? { tint ?? menuRole?.menuColor }
 
     /// The topic a symbol stands for wherever it appears. A symbol that can mean two things is left out, and
     /// its rows name their topic.

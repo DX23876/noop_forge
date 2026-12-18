@@ -60,14 +60,14 @@ public enum MenuTopic: String, CaseIterable, Sendable {
     }
 
     /// The colour of the topic, whatever the "App icon colours" switch says.
-    public var color: Color { role.color }
+    public var color: Color { role.menuColor }
 }
 
 /// Menu symbol colours honouring the "App icon colours" switch.
 public enum MenuHues {
     /// A menu symbol's colour: the hue while the switch is on, the secondary text colour while it is off.
     public static func color(_ role: AppleInspiredColorRole, enabled: Bool) -> Color {
-        enabled ? role.color : StrandPalette.textSecondary
+        enabled ? role.menuColor : StrandPalette.textSecondary
     }
 }
 
@@ -94,7 +94,7 @@ public struct MenuSymbolTile: View {
 
     /// A menu symbol in an explicit hue.
     public init(symbol: String, role: AppleInspiredColorRole, size: CGFloat = MenuSymbolTile.rowSize) {
-        self.init(symbol: symbol, tint: role.color, size: size)
+        self.init(symbol: symbol, tint: role.menuColor, size: size)
     }
 
     /// A menu symbol in its topic's hue.
@@ -123,10 +123,20 @@ public struct MenuSymbolTile: View {
                     .font(.system(size: size * Self.glyphShare, weight: .semibold))
                     .foregroundStyle(Self.glyph(on: tint, dark: scheme == .dark))
                     .frame(width: size, height: size)
-                    .background(RoundedRectangle(cornerRadius: size * Self.cornerShare, style: .continuous).fill(tint))
+                    .background(tile)
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// The tile: its hue with Apple's soft light from above, a tone shift inside the one hue (never a second hue),
+    /// and a hairline edge in the same hue so it holds on a white or black list.
+    private var tile: some View {
+        let shape = RoundedRectangle(cornerRadius: size * Self.cornerShare, style: .continuous)
+        return shape.fill(tint)
+            .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.24), .white.opacity(0)],
+                                               startPoint: .top, endPoint: .bottom)))
+            .overlay(shape.strokeBorder(.black.opacity(0.08), lineWidth: 0.5))
     }
 
     /// White on a colour dark enough for it, ink otherwise (relative luminance above 0.45 needs ink: mint,

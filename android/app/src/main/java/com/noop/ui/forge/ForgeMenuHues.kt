@@ -18,8 +18,8 @@ import androidx.compose.ui.graphics.Color
 /** A system hue, as iOS's `AppleInspiredColorRole`, each one an existing system colour token. */
 enum class MenuHue(val token: ForgeColor) {
     blue(ForgeTokens.Color.systemBlue),
-    teal(ForgeTokens.Color.systemTeal),
-    cyan(ForgeTokens.Color.systemCyan),
+    teal(ForgeTokens.Color.menuTileTeal),
+    cyan(ForgeTokens.Color.menuTileCyan),
     indigo(ForgeTokens.Color.systemIndigo),
     purple(ForgeTokens.Color.systemPurple),
     pink(ForgeTokens.Color.systemPink),
@@ -27,7 +27,7 @@ enum class MenuHue(val token: ForgeColor) {
     orange(ForgeTokens.Color.systemOrange),
     yellow(ForgeTokens.Color.systemYellow),
     green(ForgeTokens.Color.systemGreen),
-    mint(ForgeTokens.Color.systemMint),
+    mint(ForgeTokens.Color.menuTileMint),
     brown(ForgeTokens.Color.systemBrown),
     gray(ForgeTokens.Color.systemGray);
 

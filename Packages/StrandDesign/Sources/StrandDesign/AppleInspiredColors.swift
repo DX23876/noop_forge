@@ -29,6 +29,17 @@ public enum AppleInspiredColorRole: String, Equatable, Sendable {
         case .gray: return .systemGray
         }
     }
+
+    /// The colour of a menu symbol and its tile: Apple's hue, with teal, mint and cyan one step deeper so a menu's
+    /// light hues stand as strong as its blue and orange (owner, 2026-12-18).
+    public var menuColor: Color {
+        switch self {
+        case .teal: return .menuTileTeal
+        case .mint: return .menuTileMint
+        case .cyan: return .menuTileCyan
+        default: return color
+        }
+    }
 }
 
 /// Central semantic palette for leading identity icons and their primary controls. IDs describe a
