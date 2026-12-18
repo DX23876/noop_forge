@@ -634,6 +634,10 @@ object HealthConnectImporter {
         // #949: imported water, ml per local day. Separate from `acc` because it is written to the
         // hydration source (HydrationStore), not the health-connect aggregates.
         val hydrationMl = HashMap<String, Double>()
+        // The water window in LOGICAL days (rolling at 04:00, `HydrationStore.dayKey`), the days hand-logged water and
+        // Today use: a drink at 01:30 counts to the evening before, imported or tapped. One reading of the clock for
+        // the read range and the window written below, so the two cannot straddle a rollover.
+        val hydrationToday = com.noop.ui.logicalDayNow(zone)
         // Whether the water read actually COMPLETED. Distinct from "found nothing": the write below
         // replaces the stored figure, so a swallowed read error must not be mistaken for an authoritative
         // zero and wipe 30 days of imported water.
@@ -960,20 +964,21 @@ object HealthConnectImporter {
             // because a phone and a watch both measure THE SAME walk; two apps writing water are logging
             // DIFFERENT drinks — a smart bottle and a manual entry are two real glasses, not one counted
             // twice. Taking the max here would silently drop whichever app logged less.
-            val hydrationStart = LocalDate.now(zone).minusDays(HYDRATION_WINDOW_DAYS - 1)
-                .atStartOfDay(zone).toInstant()
+            val hydrationStart = hydrationToday.minusDays(HYDRATION_WINDOW_DAYS - 1)
+                .atTime(com.noop.ui.LOGICAL_DAY_ROLLOVER_TIME).atZone(zone).toInstant()
             hydrationReadOk = readSelected(
                 HydrationRecord::class, TimeRangeFilter.between(hydrationStart, end),
             ) { r ->
                 // #1002: hydration deliberately keeps the PHONE's zone, unlike every other record here.
-                // Its write is a windowed REPLACE: `windowDays` below is built from LocalDate.now(zone),
+                // Its write is a windowed REPLACE: `windowDays` below is built from `hydrationToday`,
                 // and HydrationStore.importWindow keeps only keys IN that window — anything else is
                 // dropped, not merged. Keying a record by its own offset can move it a day off the phone
                 // zone, so a drink near either edge of the window would land outside it and be silently
                 // discarded. Losing water quietly in a replace path is a worse bug than the one this fixes
                 // (see #986). Correcting it properly means making the window offset-aware too, which is a
                 // change to shared code with an iOS twin, so it is left for its own PR.
-                val day = dayOf(r.startTime, null)
+                // The logical day in the phone's zone, as a tapped drink is keyed (`HydrationStore.log`).
+                val day = HydrationStore.dayKey(r.startTime.epochSecond)
                 hydrationMl[day] = (hydrationMl[day] ?: 0.0) + r.volume.inMilliliters
             }
         } catch (e: Exception) {
@@ -997,9 +1002,8 @@ object HealthConnectImporter {
             HealthPermission.getReadPermission(HydrationRecord::class) in granted &&
             NoopPrefs.hydrationTracking(context)
         ) {
-            val today = LocalDate.now(zone)
             val windowDays = (0 until HYDRATION_WINDOW_DAYS.toInt())
-                .map { today.minusDays(it.toLong()).toString() }
+                .map { hydrationToday.minusDays(it.toLong()).toString() }
             try {
                 HydrationStore.setImported(repo, HydrationStore.importWindow(windowDays, hydrationMl))
             } catch (e: Exception) {
