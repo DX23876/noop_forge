@@ -46,31 +46,29 @@ struct ForgeLogSheet: View {
         let choice: ForgeLogChoice
         let title: String
         let systemImage: String
-        /// The entry's own colour, as the measure it logs is drawn elsewhere in the app.
-        var tint: Color = ForgeColor.accent
     }
 
     /// The prototype's order. Blood pressure and biomarkers open the lab book (blood pressure is one of its
     /// paired markers); mood and medication open the journal, where both are logged.
     private var direct: [Item] {
         [
-            Item(id: "startWorkout", choice: .startWorkout, title: String(localized: "Start workout"), systemImage: "figure.run", tint: ForgeColor.effort),
-            Item(id: "workout", choice: .workout, title: String(localized: "Add workout"), systemImage: "figure.walk", tint: ForgeColor.effort),
-            Item(id: "weight", choice: .weight, title: String(localized: "Weight"), systemImage: "figure.stand", tint: .pink),
-            Item(id: "status", choice: .status, title: String(localized: "Status"), systemImage: "bolt.fill", tint: ForgeColor.charge),
-            Item(id: "journal", choice: .journal, title: String(localized: "Journal"), systemImage: "book.fill", tint: .brown),
-            Item(id: "drink", choice: .drink, title: String(localized: "Drink"), systemImage: "drop.fill", tint: StrandPalette.metricCyan),
-            Item(id: "food", choice: .energy, title: String(localized: "Food"), systemImage: "fork.knife", tint: .orange),
+            Item(id: "startWorkout", choice: .startWorkout, title: String(localized: "Start workout"), systemImage: "figure.run"),
+            Item(id: "workout", choice: .workout, title: String(localized: "Add workout"), systemImage: "figure.walk"),
+            Item(id: "weight", choice: .weight, title: String(localized: "Weight"), systemImage: "figure.stand"),
+            Item(id: "status", choice: .status, title: String(localized: "Status"), systemImage: "bolt.fill"),
+            Item(id: "journal", choice: .journal, title: String(localized: "Journal"), systemImage: "book.fill"),
+            Item(id: "drink", choice: .drink, title: String(localized: "Drink"), systemImage: "drop.fill"),
+            Item(id: "food", choice: .energy, title: String(localized: "Food"), systemImage: "fork.knife"),
             Item(id: "fasting", choice: .fasting,
                  title: fasting.running == nil ? String(localized: "Start fast") : String(localized: "End fast"),
-                 systemImage: "timer", tint: ForgeColor.food),
-            Item(id: "sleep", choice: .sleep, title: String(localized: "Sleep"), systemImage: "moon.fill", tint: ForgeColor.rest),
-            Item(id: "bloodPressure", choice: .labMarkers, title: String(localized: "Blood pressure"), systemImage: "drop.fill", tint: .red),
-            Item(id: "mood", choice: .journal, title: String(localized: "Mood"), systemImage: "face.smiling.inverse", tint: .yellow),
-            Item(id: "records", choice: .labMarkers, title: String(localized: "Health records"), systemImage: "flask.fill", tint: .purple),
-            Item(id: "medication", choice: .journal, title: String(localized: "Medication"), systemImage: "cross.case.fill", tint: .mint),
-            Item(id: "breathe", choice: .breathe, title: String(localized: "Breathe"), systemImage: "wind", tint: .teal),
-            Item(id: "liveHR", choice: .liveHeartRate, title: String(localized: "Live heart rate"), systemImage: "heart.fill", tint: StrandPalette.metricRose),
+                 systemImage: "timer"),
+            Item(id: "sleep", choice: .sleep, title: String(localized: "Sleep"), systemImage: "moon.fill"),
+            Item(id: "bloodPressure", choice: .labMarkers, title: String(localized: "Blood pressure"), systemImage: "drop.fill"),
+            Item(id: "mood", choice: .journal, title: String(localized: "Mood"), systemImage: "face.smiling.inverse"),
+            Item(id: "records", choice: .labMarkers, title: String(localized: "Health records"), systemImage: "flask.fill"),
+            Item(id: "medication", choice: .journal, title: String(localized: "Medication"), systemImage: "cross.case.fill"),
+            Item(id: "breathe", choice: .breathe, title: String(localized: "Breathe"), systemImage: "wind"),
+            Item(id: "liveHR", choice: .liveHeartRate, title: String(localized: "Live heart rate"), systemImage: "heart.fill"),
         ]
     }
 
@@ -124,16 +122,20 @@ struct ForgeLogSheet: View {
                     ForEach(direct) { item in
                         Button { pick(item) } label: {
                             VStack(spacing: 6) {
+                                // One neutral disc and one tint for every entry (calm chrome, 2026-12-14): the sheet
+                                // has no groups, so a colour per entry said nothing.
                                 Image(systemName: item.systemImage)
                                     .font(.system(.title3, weight: .semibold))
-                                    .foregroundStyle(item.tint)
+                                    .foregroundStyle(ForgeColor.accent)
                                     .frame(width: 56, height: 56)
-                                    .background(Circle().fill(item.tint.opacity(0.14)))
+                                    .background(Circle().fill(ForgeColor.card))
+                                // Every label keeps a two-line box, so a label that wraps
+                                // ("Health records") does not push its row out of line with the others.
                                 Text(item.title)
                                     .font(.system(.caption, weight: .medium))
                                     .foregroundStyle(ForgeColor.text)
                                     .multilineTextAlignment(.center)
-                                    .lineLimit(2)
+                                    .lineLimit(2, reservesSpace: true)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity)
@@ -183,9 +185,9 @@ struct ForgeLogSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: item.systemImage)
                     .font(.system(.body, weight: .semibold))
-                    .foregroundStyle(item.tint)
+                    .foregroundStyle(ForgeColor.accent)
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(item.tint.opacity(0.14)))
+                    .background(Circle().fill(ForgeColor.raised))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Log again").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     Text(item.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
