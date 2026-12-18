@@ -3598,3 +3598,15 @@ is ever shown to all, show only confirmed rows and suggest only from a pattern t
 weekly searches. Recount after a clean USB pull once the in-app journal has a few months of answers.
 
 Analysis migration required: no
+
+## 2026-12-18 — intervals.icu lane
+
+The owner asked for an intervals.icu integration for every wearer, in all four directions (wellness up,
+workouts up, activities down, planned workouts down), with sending "automatic or on button press,
+selectable". Auth is the wearer's personal API key (the documented basic-auth scheme), because OAuth would
+need a client secret the open-source app cannot keep. Automatic sending is accepted as the second
+continuous outbound stream and the first to a third-party service; the button with a preview is the
+default. Forge Strain is never sent as training load, Recovery only as opt-in `readiness`. Plan:
+`docs/fork/intervals-icu/PLAN.md`; scope sentence in `docs/SCOPE.md`.
+
+Analysis migration required: no
