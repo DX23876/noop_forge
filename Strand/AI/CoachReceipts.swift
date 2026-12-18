@@ -42,16 +42,20 @@ struct CoachWriteReceipt: Codable, Equatable, Identifiable, Sendable {
     let count: Int?
     /// Set once the wearer took it back.
     var undoneAt: Date?
+    /// Set when undo found the entry changed since (the wearer answered the journal again): taking it back would
+    /// overwrite their newer answer, so it can no longer be undone.
+    var outdatedAt: Date?
 
     init(id: UUID = UUID(), kind: Kind, at: Date, day: String? = nil, value: Double? = nil, name: String? = nil,
          unit: String? = nil, yes: Bool? = nil, ref: String, journal: JournalBook.WriteChange? = nil,
-         count: Int? = nil, undoneAt: Date? = nil) {
+         count: Int? = nil, undoneAt: Date? = nil, outdatedAt: Date? = nil) {
         self.id = id; self.kind = kind; self.at = at; self.day = day; self.value = value; self.name = name
         self.unit = unit; self.yes = yes; self.ref = ref; self.journal = journal; self.count = count
-        self.undoneAt = undoneAt
+        self.undoneAt = undoneAt; self.outdatedAt = outdatedAt
     }
 
-    var isUndone: Bool { undoneAt != nil }
+    /// No control any more: taken back, or changed since so that it can no longer be taken back.
+    var isClosed: Bool { undoneAt != nil || outdatedAt != nil }
 }
 
 /// The receipt's words, one source for the iPhone, the Mac and Android.
@@ -93,8 +97,11 @@ enum CoachReceiptText {
         }
     }
 
-    /// The line once taken back.
+    /// The line once taken back, or once it can no longer be.
     static func undoneLine(_ r: CoachWriteReceipt) -> String {
+        if r.undoneAt == nil, r.outdatedAt != nil {
+            return String(localized: "Changed since, so this can no longer be undone.")
+        }
         switch r.kind {
         case .heldBack:
             return String(localized: "Marked as not true. The coach may suggest \(r.name ?? "") again.")
@@ -168,9 +175,11 @@ extension AICoachEngine {
     @discardableResult
     func actOnReceipt(_ receiptID: UUID, in messageID: UUID) async -> Bool {
         guard let mIdx = messages.firstIndex(where: { $0.id == messageID }),
-              let receipt = messages[mIdx].receipts.first(where: { $0.id == receiptID }), !receipt.isUndone,
+              let receipt = messages[mIdx].receipts.first(where: { $0.id == receiptID }), !receipt.isClosed,
               let store = await repo.storeHandle() else { return false }
         var done = false
+        // A journal answer the wearer changed since cannot be taken back (`JournalBook.mayUndo`): the receipt says so.
+        var outdated = false
         switch receipt.kind {
         case .weight:
             done = await repo.deleteWeight(id: receipt.ref)
@@ -183,25 +192,26 @@ extension AICoachEngine {
             done = (try? await store.deleteLabMarker(id: receipt.ref)) ?? false
             if done { await repo.refresh() }
         case .journal:
-            if let change = receipt.journal {
-                done = (try? await JournalBook.undo(change, store: store)) != nil
+            if let change = receipt.journal, let undone = try? await JournalBook.undo(change, store: store) {
+                done = undone
+                outdated = !undone
                 if done { await repo.refresh() }
             }
         case .heldBack:
             done = (try? await LearnedAboutYou.setMark(.notTrue, id: receipt.ref, store: store)) != nil
         }
-        guard done else { return false }
+        guard done || outdated else { return false }
         // The message may have moved while the store was written; find it again.
-        guard let idx = messages.firstIndex(where: { $0.id == messageID }) else { return true }
+        guard let idx = messages.firstIndex(where: { $0.id == messageID }) else { return done }
         var msgs = messages
         msgs[idx] = msgs[idx].withReceipts(msgs[idx].receipts.map { r in
             guard r.id == receiptID else { return r }
-            var undone = r
-            undone.undoneAt = Date()
-            return undone
+            var closed = r
+            if done { closed.undoneAt = Date() } else { closed.outdatedAt = Date() }
+            return closed
         })
         messages = msgs
-        return true
+        return done
     }
 
     /// The question before a weigh-in far from the trend (`CoachWeightCheck`), as the tool's answer to the model; nil

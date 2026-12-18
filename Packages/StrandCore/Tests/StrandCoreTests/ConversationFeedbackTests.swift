@@ -149,6 +149,32 @@ final class ConversationFeedbackTests: XCTestCase {
         XCTAssertTrue(JournalBook.change(before: restored, after: restored).isEmpty)
     }
 
+    func testUndoRefusesOnceTheWearerChangedTheDay() async throws {
+        let store = try await WhoopStore.inMemory()
+        let day = "2026-12-16"
+        try await JournalBook.answer(store: store, day: day, id: "magnesium", answer: true, amount: 300, unit: "mg")
+        let before = await JournalBook.ownEvents(store: store, day: day)
+        try await JournalBook.answer(store: store, day: day, id: "magnesium", answer: false)
+        let change = JournalBook.change(before: before, after: await JournalBook.ownEvents(store: store, day: day))
+        // The wearer answers the behaviour again after the coach's write: the coach's entry is replaced.
+        try await JournalBook.answer(store: store, day: day, id: "magnesium", answer: true, amount: 200, unit: "mg")
+        let theirs = await JournalBook.ownEvents(store: store, day: day)
+        let undone = try await JournalBook.undo(change, store: store)
+        XCTAssertFalse(undone)
+        let after = await JournalBook.ownEvents(store: store, day: day)
+        XCTAssertEqual(after, theirs)
+
+        // An entry still there but edited since refuses too.
+        var edited = try XCTUnwrap(change.addedEvents?.first)
+        edited.note = "changed"
+        XCTAssertFalse(JournalBook.mayUndo(change, current: [edited]))
+        XCTAssertTrue(JournalBook.mayUndo(change, current: change.addedEvents ?? []))
+        // A receipt written before the added entries were kept only checks that they are there.
+        let old = JournalBook.WriteChange(added: change.added, replaced: change.replaced)
+        XCTAssertTrue(JournalBook.mayUndo(old, current: [edited]))
+        XCTAssertFalse(JournalBook.mayUndo(old, current: []))
+    }
+
     // MARK: - Weight check
 
     func history(_ kg: Double, days: Int, now: Date) -> [(date: Date, value: Double)] {
