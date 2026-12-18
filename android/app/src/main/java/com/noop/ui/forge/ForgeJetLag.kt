@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -343,6 +345,12 @@ private fun JetLagActions(trip: CoreJetLag.Trip, onPlan: () -> Unit, onDecline: 
 
 @Composable
 private fun JetLagEmpty(onPlan: () -> Unit) {
+    // The page's picture, as iOS's empty state: a window at dusk, the evening a new time zone asks the body to sleep
+    // in (the sleep goals' photo). Decorative only.
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.goal_photo_sleep), contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
+        modifier = Modifier.fillMaxWidth().height(200.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.cardRadius)))
     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.w2_jetlag_empty_title),
              style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
