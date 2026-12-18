@@ -1779,28 +1779,24 @@ struct NativeWorkoutLoggerView: View {
     // asked post-workout by `SessionRPECard`, already wired into `StrengthWorkoutSummaryView` below,
     // with its own reminder if it's skipped there. Asking it again mid-session would be a second,
     // unsynced answer to the same question, so this card is notes only while the workout is running.
-    /// The offer for the next set after a set with its reserve logged: the load and one tap to take it.
+    /// The one offer for the next set (`GymCoach.nextSet`, worded by `GymCoachText` as on Android): the load, why,
+    /// what the history's offer rests on, and one tap to take it.
     private func loadOfferCard(_ offer: NativeWorkoutSessionModel.LoadOffer) -> some View {
-        let weight = TrainingPreferences.formattedWeight(offer.weightKg, unit: weightUnit)
-        return NoopCard(tint: StrandPalette.accent) {
+        NoopCard(tint: StrandPalette.accent) {
             HStack(alignment: .center, spacing: 8) {
-                Image(systemName: offer.hint?.move == .keep ? "equal.circle.fill"
-                                  : offer.heavier ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                Image(systemName: offer.next.move == .keep ? "equal.circle.fill"
+                                  : offer.next.move == .up ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
                     .foregroundStyle(StrandPalette.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Next set: \(weight)?").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    if let hint = offer.hint {
-                        // The gym coach's rule of thumb: why, and what it rests on.
-                        Text(GymCoachText.weightReason(hint, unit: weightUnit))
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(GymCoachText.weightBasis(hint))
+                    Text(GymCoachText.nextSetTitle(offer.next, unit: weightUnit))
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Text(GymCoachText.nextSetReason(offer.next, unit: weightUnit))
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let basis = GymCoachText.nextSetBasis(offer.next) {
+                        // The gym coach's rule of thumb: what it rests on.
+                        Text(basis)
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text(offer.heavier ? "The last set left more in the tank than planned."
-                                           : "The last set was harder than planned.")
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

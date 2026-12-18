@@ -1267,7 +1267,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     // (`NativeWorkoutSessionModel.strapDoubleTap`), and that a change was not saved. Tapping it clears it.
     var strapNotice by remember { mutableStateOf<String?>(null) }
     // Coaching in the gym (W2-1, iOS `NativeWorkoutSessionModel.loadOffer`, `lighterDay`, `GymRestReadiness`): the
-    // next weight after a set, the lighter day at the start and the ready cue, all decided and worded in the core.
+    // one next weight after a set (W3-C: the logged reserve's offer first, else the history's), the lighter day at the
+    // start and the ready cue, all decided and worded in the core.
     var coachHint by remember { mutableStateOf<CoreGymCoach.Hint?>(null) }
     var lighter by remember { mutableStateOf<CoreGymCoach.Lighter?>(null) }
     var coach by remember { mutableStateOf(CoreGymCoach.State(false, null)) }
@@ -1299,9 +1300,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             delay(1_000)
         }
     }
-    /** After a logged set: the next weight for that exercise, when the history has something to say. */
+    /**
+     * After a logged set, or a reserve logged for one: the one next weight for that exercise (`GymCoach.nextSet`), the
+     * logged reserve's offer first, else the history's while the dial lets the gym coach speak (the core checks it).
+     */
     fun askCoach(exercise: String, set: String) = scope.launch {
-        if (!coach.mayCoach) return@launch
         val dismissed = dismissedTrainingWorkouts(context)
         // The unit the logger shows (`strengthUnits`): Training's own choice, else the app's unit system.
         val pounds = when (com.noop.ui.NoopPrefs.of(context).getString("training.weightUnit", null)) {
@@ -1671,7 +1674,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 coachHint?.let { hint ->
                     GymHintCard(hint, onTake = {
                         coachHint = null
-                        change { CoreGymCoach.acceptWeight(hint.exercise, hint.set, hint.weightKg) }
+                        change { CoreGymCoach.acceptWeight(hint) }
                     }, onDismiss = { coachHint = null })
                 }
                 when (layout) {
@@ -1744,7 +1747,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     }
     effortRequest?.let { (exerciseId, set) ->
         EffortPickerSheet(effortScale, set.effortValue?.takeIf { set.effortScale == effortScale },
-            onPick = { value -> change { CoreTraining.setEffort(exerciseId, set.id, effortScale, value) } },
+            onPick = { value ->
+                val saving = change { CoreTraining.setEffort(exerciseId, set.id, effortScale, value) }
+                // A reserve logged for a done set can change the next set's offer, as on the iPhone.
+                if (set.done) saving.invokeOnCompletion { askCoach(exerciseId, set.id) }
+            },
             onDismiss = { effortRequest = null })
     }
     finishProblem?.let { problem ->

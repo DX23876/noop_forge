@@ -4,9 +4,9 @@ import StrandCore
 import StrandTraining
 import WhoopStore
 
-/// Coaching in the gym for Android's strength session (W2-1, `GymCoach`): the next weight after a set, the lighter day
-/// at the start and the ready cue between sets, read and worded by the same shared code the iPhone uses
-/// (`GymCoachReads`, `GymCoachText`). Kotlin passes what only it knows (live heart rate, the weight unit and step it
+/// Coaching in the gym for Android's strength session (W2-1, `GymCoach`): the one next-weight offer after a set (W3-C:
+/// the logged reserve's first, else the history's), the lighter day at the start and the ready cue between sets, read
+/// and worded by the same shared code the iPhone uses (`GymCoachReads`, `GymCoachText`). Kotlin passes what only it knows (live heart rate, the weight unit and step it
 /// shows, the score name) and draws the answer.
 public enum CoreGymCoach {
     /// The history before a session does not change while it runs, so it is read once per draft.
@@ -44,39 +44,58 @@ public enum CoreGymCoach {
 
     static func unit(_ raw: String?) -> TrainingWeightUnit { raw == "lb" || raw == "pounds" ? .pounds : .kilograms }
 
+    /// The one offer for the next set (`GymCoach.nextSet`), worded as the iPhone words it. `source` is `reserve` (from
+    /// the logged reserve; no basis line) or `history` (the gym coach's rule of thumb, with what it rests on).
     struct Hint: Encodable {
-        let exercise: String, set: String, weightKg: Double, move: String
-        let title: String, reason: String, basis: String
+        let exercise: String, set: String, weightKg: Double, move: String, source: String
+        let title: String, reason: String, basis: String?
     }
 
-    /// The offer after a logged set, or nil. `stepKg` is the step the wearer set (Settings › Training), which the
-    /// equipment's own step overrides where one is known (`WeightIncrement`).
+    /// The offer after a logged set, or nil: the logged reserve's offer first, then, while the dial lets the gym coach
+    /// speak, the one from this exercise's history. `stepKg` is the step the wearer set (Settings › Training), which
+    /// the equipment's own step overrides where one is known (`WeightIncrement`).
     static func afterSet(store: WhoopStore, reader: StoreReader, exercise: String, set: String, stepKg: Double,
                          unit raw: String?, dismissed: [String]) async -> Hint? {
-        guard await ConversationLedger.Book(store: store).gymCoachMayCoach(),
-              let draft = (try? await store.workoutDraft()) ?? nil,
+        guard let draft = (try? await store.workoutDraft()) ?? nil,
               let e = draft.exercises.firstIndex(where: { $0.id.uuidString == exercise }),
               let s = draft.exercises[e].sets.firstIndex(where: { $0.id.uuidString == set }) else { return nil }
-        let (exercises, performance) = await context(store: store, reader: reader, draft: draft, dismissed: dismissed)
+        let may = await ConversationLedger.Book(store: store).gymCoachMayCoach()
+        let exercises: [TrainingExercise], performance: TrainingPerformanceHistory?
+        if may {
+            (exercises, performance) = await context(store: store, reader: reader, draft: draft, dismissed: dismissed)
+        } else {
+            // The dial keeps the history quiet; the reserve's offer needs only the exercise's equipment for its step.
+            exercises = (try? await store.trainingExercises()) ?? []
+            performance = nil
+        }
         let definition = exercises.first { $0.id == draft.exercises[e].exerciseId }
         let step = WeightIncrement.step(equipmentIds: definition?.equipmentIds ?? [], platePairsKg: [],
                                         steps: nil, fallbackKg: stepKg)
-        guard let hint = GymCoachReads.afterSet(draft: draft, exerciseIndex: e, setIndex: s, performance: performance,
-                                                definition: definition, stepKg: step) else { return nil }
+        guard let next = GymCoachReads.nextSet(draft: draft, exerciseIndex: e, setIndex: s, performance: performance,
+                                               definition: definition, stepKg: step) else { return nil }
         let u = unit(raw)
-        return Hint(exercise: exercise, set: draft.exercises[e].sets[hint.setIndex].id.uuidString,
-                    weightKg: hint.weightKg, move: hint.move.rawValue, title: GymCoachText.weightTitle(hint, unit: u),
-                    reason: GymCoachText.weightReason(hint, unit: u), basis: GymCoachText.weightBasis(hint))
+        return Hint(exercise: exercise, set: draft.exercises[e].sets[next.setIndex].id.uuidString,
+                    weightKg: next.weightKg, move: next.move.rawValue, source: next.hint == nil ? "reserve" : "history",
+                    title: GymCoachText.nextSetTitle(next, unit: u), reason: GymCoachText.nextSetReason(next, unit: u),
+                    basis: GymCoachText.nextSetBasis(next))
     }
 
-    /// Takes an offer: the set gets the weight and the open sets that rode along with it follow. The saved draft.
-    static func acceptWeight(store: WhoopStore, exercise: String, set: String, weightKg: Double) async -> WorkoutDraft? {
+    /// Takes an offer (`GymCoach.accept`): the history's offer also moves the open sets that rode along with that set,
+    /// the reserve's offer changes that set only, as on the iPhone. The saved draft.
+    static func acceptWeight(store: WhoopStore, exercise: String, set: String, weightKg: Double,
+                             source: String) async -> WorkoutDraft? {
         guard var draft = (try? await store.workoutDraft()) ?? nil else { return nil }
         guard let e = draft.exercises.firstIndex(where: { $0.id.uuidString == exercise }),
               let s = draft.exercises[e].sets.firstIndex(where: { $0.id.uuidString == set }) else { return draft }
-        let hint = GymCoach.WeightHint(setIndex: s, weightKg: weightKg, move: .keep, reason: .shortToday,
-                                       referenceKg: weightKg, targetReps: 1, pastSessions: 0)
-        GymCoach.accept(hint, exerciseIndex: e, in: &draft)
+        let next: GymCoach.NextSet
+        if source == "reserve" {
+            next = GymCoach.NextSet(setIndex: s, weightKg: weightKg, move: .keep, source: .reserve)
+        } else {
+            let hint = GymCoach.WeightHint(setIndex: s, weightKg: weightKg, move: .keep, reason: .shortToday,
+                                           referenceKg: weightKg, targetReps: 1, pastSessions: 0)
+            next = GymCoach.NextSet(setIndex: s, weightKg: weightKg, move: .keep, source: .history(hint))
+        }
+        GymCoach.accept(next, exerciseIndex: e, setIndex: s, in: &draft)
         draft.updatedAt = Int(Date().timeIntervalSince1970)
         guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
         return draft
@@ -148,7 +167,8 @@ public enum CoreGymCoach {
         case "training.coach.acceptWeight":
             return CoreRead.json(await acceptWeight(store: store, exercise: args["exercise"] as? String ?? "",
                                                     set: args["set"] as? String ?? "",
-                                                    weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0))
+                                                    weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0,
+                                                    source: args["source"] as? String ?? "history"))
         case "training.coach.lighterDay":
             return CoreRead.json(await lighterDay(store: store, reader: reader,
                                                   chargeName: args["chargeName"] as? String ?? "Charge",

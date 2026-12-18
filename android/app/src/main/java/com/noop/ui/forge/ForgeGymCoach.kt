@@ -35,7 +35,10 @@ import com.noop.core.CoreGymCoach
  * come from the core (`CoreGymCoach`); each card says it is a rule of thumb and what it rests on.
  */
 
-/** The next weight after a set: the offer, why, what it rests on, "Use it" and a cross that leaves the set as planned. */
+/**
+ * The one next weight after a set (the logged reserve's offer, else the history's): the offer, why, what the history's
+ * offer rests on, "Use it" and a cross that leaves the set as planned. iOS: `loadOfferCard`.
+ */
 @Composable
 internal fun GymHintCard(hint: CoreGymCoach.Hint, onTake: () -> Unit, onDismiss: () -> Unit) {
     val icon = when (hint.move) {
@@ -54,7 +57,7 @@ internal fun GymLighterCard(lighter: CoreGymCoach.Lighter, onTake: () -> Unit, o
 }
 
 @Composable
-private fun GymOfferCard(icon: ImageVector, title: String, reason: String, basis: String,
+private fun GymOfferCard(icon: ImageVector, title: String, reason: String, basis: String?,
                          onTake: () -> Unit, onDismiss: () -> Unit) {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -62,7 +65,7 @@ private fun GymOfferCard(icon: ImageVector, title: String, reason: String, basis
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = Forge.type.subhead, color = Forge.colors.text)
                 Text(reason, style = Forge.type.caption, color = Forge.colors.textSecondary)
-                Text(basis, style = Forge.type.caption, color = Forge.colors.textTertiary)
+                basis?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary) }
             }
             Text(stringResource(R.string.forge_gym_use_it), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.colors.onAccent,

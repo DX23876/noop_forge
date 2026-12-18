@@ -174,6 +174,68 @@ public enum GymCoach {
         NativeWorkoutEngine.editSet(hint.setIndex, ofExercise: exerciseIndex, in: &draft) { $0.weightKg = hint.weightKg }
     }
 
+    // MARK: - The one next-weight offer both phones show
+
+    /// The single offer after a logged set, whichever rule made it. Both phones ask `nextSet` and draw this, so the
+    /// iPhone and Android never suggest two different weights for the same set.
+    public struct NextSet: Equatable, Sendable {
+        public enum Source: Equatable, Sendable {
+            /// The reserve the wearer logged for this set (RIR, or RPE read as 10 − RPE): `SessionRegulation.nextSetOffer`.
+            case reserve
+            /// This exercise's own logged history: `nextWeight`, with its reason and what it rests on.
+            case history(WeightHint)
+        }
+
+        /// The index of the set the offer is for, in the exercise's sets.
+        public let setIndex: Int
+        public let weightKg: Double
+        /// Up or down against what that set holds now; `keep` only from the history rule.
+        public let move: WeightMove
+        public let source: Source
+
+        public init(setIndex: Int, weightKg: Double, move: WeightMove, source: Source) {
+            self.setIndex = setIndex
+            self.weightKg = weightKg
+            self.move = move
+            self.source = source
+        }
+
+        /// The history rule's hint, nil for the offer read from the logged reserve.
+        public var hint: WeightHint? {
+            if case .history(let hint) = source { return hint }
+            return nil
+        }
+    }
+
+    /// The offer after set `index` was logged, or nil. The reserve rule comes first: a set with its reserve logged
+    /// that was clearly easier or harder than the target gets `SessionRegulation.nextSetOffer`. Without such an offer
+    /// (no reserve logged, or one inside the reporting error) the history rule (`nextWeight`) speaks, but only when
+    /// `history` is given: the caller passes nil when the dial keeps the gym coach quiet or the exercise is not loaded
+    /// repetition work. `stepKg` is the exercise's step, used by both rules. Nothing is stored; the wearer decides.
+    public static func nextSet(history: [PastSession]?, sets: [NativeWorkoutSet], completed index: Int,
+                               stepKg: Double) -> NextSet? {
+        if let offer = SessionRegulation.nextSetOffer(sets: sets, completed: index, weightStepKg: stepKg) {
+            let current = sets[offer.setIndex].weightKg ?? sets[index].weightKg ?? 0
+            return NextSet(setIndex: offer.setIndex, weightKg: offer.weightKg,
+                           move: offer.weightKg > current ? .up : .down, source: .reserve)
+        }
+        guard let history, let hint = nextWeight(history: history, sets: sets, completed: index, stepKg: stepKg)
+        else { return nil }
+        return NextSet(setIndex: hint.setIndex, weightKg: hint.weightKg, move: hint.move, source: .history(hint))
+    }
+
+    /// Takes an offer for the set now at `setIndex` (found again by its id, since sets may have moved). The history
+    /// rule's offer also moves the open sets that rode along with it (`accept(_:exerciseIndex:in:)`); the reserve
+    /// offer, or a history offer whose set moved, sets that one set's weight only.
+    public static func accept(_ next: NextSet, exerciseIndex e: Int, setIndex s: Int, in draft: inout WorkoutDraft) {
+        guard draft.exercises.indices.contains(e), draft.exercises[e].sets.indices.contains(s) else { return }
+        if let hint = next.hint, hint.setIndex == s {
+            accept(hint, exerciseIndex: e, in: &draft)
+        } else {
+            draft.exercises[e].sets[s].weightKg = next.weightKg
+        }
+    }
+
     // MARK: - 2. Ready between sets
 
     /// One live heart-rate reading.
