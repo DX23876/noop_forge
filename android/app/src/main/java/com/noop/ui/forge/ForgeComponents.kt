@@ -81,6 +81,17 @@ import com.noop.ui.CardAppearance
 private const val DRAWS_CARD_WASH = false
 
 /**
+ * A page's picture: a photo across the width, rounded like a card and cropped from the top, above an empty state's
+ * title or at the head of a page. Decorative only, so a screen reader skips it.
+ */
+@Composable
+fun ForgePagePhoto(@androidx.annotation.DrawableRes photo: Int, modifier: Modifier = Modifier, height: Dp = 200.dp) {
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(photo), contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
+        modifier = modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
+}
+
+/**
  * A card as the iOS screens draw it (`NoopCardChrome` with iOS's quiet edges and quiet rims): an opaque raised
  * surface with no rim, resting on a soft shadow in the light appearance and on its fill alone in the dark. A
  * [glass] card (Today's hero, the tab bar) shows the scene behind it instead, blurred under the translucent [fill]

@@ -8,8 +8,6 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.RadioButtonChecked
-import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -1640,15 +1638,15 @@ private fun DeviceStep(device: OnboardingDevice, onChange: (OnboardingDevice) ->
         subtitle = uiString(R.string.onboarding_device_subtitle),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DeviceChoice(OnboardingDevice.Strap, device, Icons.Rounded.Sensors, "orange",
+            DeviceChoice(OnboardingDevice.Strap, device, R.drawable.device_strap,
                          uiString(R.string.onboarding_device_strap_title), uiString(R.string.onboarding_device_strap_body),
                          unusable = null, onChange = onChange)
-            DeviceChoice(OnboardingDevice.Watch, device, Icons.Rounded.Watch, "teal",
+            DeviceChoice(OnboardingDevice.Watch, device, R.drawable.device_watch,
                          uiString(R.string.onboarding_device_watch_title), uiString(R.string.onboarding_device_watch_body),
                          unusable = if (healthConnectAvailable) null
                                     else uiString(R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d),
                          onChange = onChange)
-            DeviceChoice(OnboardingDevice.Oura, device, Icons.Rounded.RadioButtonChecked, "indigo",
+            DeviceChoice(OnboardingDevice.Oura, device, R.drawable.device_ring,
                          uiString(R.string.onboarding_device_oura_title), uiString(R.string.onboarding_device_oura_body),
                          unusable = null, onChange = onChange)
         }
@@ -1656,15 +1654,18 @@ private fun DeviceStep(device: OnboardingDevice, onChange: (OnboardingDevice) ->
 }
 
 @Composable
-private fun DeviceChoice(value: OnboardingDevice, chosen: OnboardingDevice, icon: ImageVector, role: String, title: String,
-                         body: String, unusable: String?, onChange: (OnboardingDevice) -> Unit) {
+private fun DeviceChoice(value: OnboardingDevice, chosen: OnboardingDevice, @androidx.annotation.DrawableRes photo: Int,
+                         title: String, body: String, unusable: String?, onChange: (OnboardingDevice) -> Unit) {
     val selected = chosen == value
     Box(Modifier.alpha(if (unusable != null) 0.5f else 1f)
             .then(if (unusable == null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { onChange(value) } else Modifier)
             .semantics { this.selected = selected }) {
         NoopCard(padding = 14.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                OnboardingIcon(icon, role, 32.dp)
+                // The device itself as a rounded square photo; a greyed choice fades with the card. Decorative only.
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(photo), contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(title, style = NoopType.headline, color = Palette.textPrimary)
                     Text(unusable ?: body, style = NoopType.subhead, color = Palette.textSecondary)

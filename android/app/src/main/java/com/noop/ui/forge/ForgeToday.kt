@@ -2,7 +2,6 @@
 package com.noop.ui.forge
 
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlendMode
@@ -1263,9 +1262,8 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
     val cyan = ForgeTokens.Color.systemTeal.resolve()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cyan.copy(alpha = 0.12f)).padding(20.dp),
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(72.dp).clip(CircleShape).background(cyan.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Icon(androidx.compose.material.icons.Icons.Rounded.Sensors, null, tint = cyan, modifier = Modifier.size(36.dp))
-        }
+        // The first night's picture above the title, in place of a strap symbol. Decorative only.
+        ForgePagePhoto(R.drawable.empty_first_night)
         Text(stringResource(R.string.forge_first_title), style = Forge.type.title2, color = colors.text)
         Text(stringResource(if (connected) R.string.forge_first_connected else R.string.forge_first_offline),
              style = Forge.type.caption, color = colors.textSecondary,

@@ -133,11 +133,14 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
             when {
                 shown == null -> Unit
-                shown.isEmpty() -> ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-                    Text(stringResource(R.string.learned_empty_title),
-                         style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-                    Spacer(Modifier.size(ForgeMetrics.space1))
-                    Text(stringResource(R.string.learned_empty_body), style = Forge.type.subhead, color = colors.textSecondary)
+                shown.isEmpty() -> {
+                    ForgePagePhoto(R.drawable.empty_learned)
+                    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+                        Text(stringResource(R.string.learned_empty_title),
+                             style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                        Spacer(Modifier.size(ForgeMetrics.space1))
+                        Text(stringResource(R.string.learned_empty_body), style = Forge.type.subhead, color = colors.textSecondary)
+                    }
                 }
                 else -> {
                     shown.forEach { section ->

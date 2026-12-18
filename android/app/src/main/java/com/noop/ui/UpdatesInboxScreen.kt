@@ -55,7 +55,6 @@ import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
@@ -433,12 +432,8 @@ private fun EmptyInboxState() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            Icons.Outlined.NotificationsOff,
-            contentDescription = null,
-            tint = Palette.textTertiary,
-            modifier = Modifier.size(34.dp),
-        )
+        // The empty inbox's own picture in place of a bell. Decorative only.
+        com.noop.ui.forge.ForgePagePhoto(R.drawable.empty_inbox)
         Text(uiString(R.string.l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469), style = NoopType.headline, color = Palette.textPrimary)
         Text(
             uiString(R.string.l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576),

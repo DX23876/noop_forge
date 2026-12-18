@@ -2,7 +2,6 @@ package com.noop.ui.forge
 
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
@@ -38,10 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -94,10 +89,8 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
     }
     SettingsColumn {
         PageTitle(stringResource(R.string.icu_title), onBack)
-        // The page's picture: an endurance ride, from the goal photos. Decorative only.
-        Image(painterResource(R.drawable.goal_photo_ride), contentDescription = null, contentScale = ContentScale.Crop,
-              alignment = Alignment.Center,
-              modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
+        // The page's own picture above the connection. Decorative only.
+        ForgePagePhoto(R.drawable.intervals_hero)
         Text(stringResource(R.string.icu_intro), style = Forge.type.subhead, color = Forge.colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         val s = snapshot
