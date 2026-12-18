@@ -4569,6 +4569,9 @@ public final class DailyAnalysis {
         }
         markPostLoopPhase("journal-effects")
 
+        // The conversation ledger keeps only the window its rules read (`ConversationLedger.windowDays`).
+        await ConversationLedger.Book(store: store).prune(today: StoreReader.localDayKey(Date()))
+
         // Training Studio: the personal athlete model, once a day after this pass stored the scores it reads.
         try? await runAthleteModelPass(store: store, now: Date(), force: false)
         markPostLoopPhase("athlete-model")

@@ -780,7 +780,7 @@ enum CoreCoach {
                 }
                 out.receipts = m.receipts.map { r in
                     Receipt(id: r.id.uuidString, line: CoachReceiptText.line(r), action: CoachReceiptText.actionTitle(r),
-                            undone: r.isUndone, undoneLine: CoachReceiptText.undoneLine(r), held: r.kind == .heldBack)
+                            undone: r.isClosed, undoneLine: CoachReceiptText.undoneLine(r), held: r.kind == .heldBack)
                 }
                 out.saved = m.memoryWrites.compactMap { id in CoachMemory.shared.facts.first(where: { $0.id == id }) }.map { f in
                     Saved(id: f.id.uuidString,

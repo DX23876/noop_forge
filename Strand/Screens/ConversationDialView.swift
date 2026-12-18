@@ -164,7 +164,10 @@ struct ConversationDialView: View {
                 Task { await change { await $0.setVoice(row.kind, state: state) } }
             })) {
                 Text("On").tag(ConversationVoices.State.on)
-                Text("Rarer (a week between)").tag(ConversationVoices.State.rarer)
+                // "Rarer" only where the core can keep it (`NotificationVoice.offersRarer`).
+                if row.offersRarer {
+                    Text("Rarer (a week between)").tag(ConversationVoices.State.rarer)
+                }
                 Text("Off").tag(ConversationVoices.State.off)
             } label: {
                 Text(ConversationVoicesText.name(row.kind))

@@ -22,9 +22,12 @@ public enum ConversationVoices {
         public let kinds: [String]
         /// False for a voice that speaks only for something urgent: the ledger always lets it through.
         public let switchable: Bool
+        /// Whether its switch offers "Rarer" (`NotificationVoice.offersRarer`); otherwise only on and off.
+        public let offersRarer: Bool
 
-        public init(kind: String, kinds: [String]? = nil, switchable: Bool = true) {
+        public init(kind: String, kinds: [String]? = nil, switchable: Bool = true, offersRarer: Bool? = nil) {
             self.kind = kind; self.kinds = kinds ?? [kind]; self.switchable = switchable
+            self.offersRarer = switchable && (offersRarer ?? true)
         }
     }
 
@@ -43,7 +46,9 @@ public enum ConversationVoices {
         // (`ForgeUnlocks`).
         let inside = [Voice(kind: MomentumKind.morningTalk.rawValue), Voice(kind: MomentumKind.workoutMoment.rawValue),
                       Voice(kind: GymCoach.voiceKind), Voice(kind: ForgeUnlocks.kind)]
-        let pushes = NotificationVoice.allCases.filter(\.switchable).map { Voice(kind: $0.rawValue) }
+        let pushes = NotificationVoice.allCases.filter(\.switchable).map {
+            Voice(kind: $0.rawValue, offersRarer: $0.offersRarer)
+        }
         let urgent = NotificationVoice.allCases.filter { !$0.switchable }.map { voice in
             // The battery spoke under the message kinds before it had a voice of its own.
             Voice(kind: voice.rawValue,
@@ -59,9 +64,11 @@ public enum ConversationVoices {
         public let state: State
         /// The day it last spoke (a day key), nil when the ledger holds none.
         public let lastDay: String?
+        /// Whether the switch offers "Rarer"; the page shows only on and off otherwise.
+        public let offersRarer: Bool
 
-        public init(kind: String, state: State, lastDay: String?) {
-            self.kind = kind; self.state = state; self.lastDay = lastDay
+        public init(kind: String, state: State, lastDay: String?, offersRarer: Bool = true) {
+            self.kind = kind; self.state = state; self.lastDay = lastDay; self.offersRarer = offersRarer
         }
     }
 
@@ -69,7 +76,8 @@ public enum ConversationVoices {
     public static func state(of voice: Voice, preferences p: ConversationLedger.Preferences) -> State {
         guard voice.switchable else { return .alwaysOn }
         if p.voicesOff.contains(voice.kind) { return .off }
-        if p.voicesRarer.contains(voice.kind) { return .rarer }
+        // A "rarer" left from before a voice stopped offering it reads as on, as the ledger treats it.
+        if p.voicesRarer.contains(voice.kind), voice.offersRarer { return .rarer }
         return .on
     }
 
@@ -78,14 +86,17 @@ public enum ConversationVoices {
                             entries: [ConversationEntryRow]) -> [Row] {
         catalogue.map { voice in
             let last = entries.filter { voice.kinds.contains($0.kind) }.map(\.day).max()
-            return Row(kind: voice.kind, state: state(of: voice, preferences: preferences), lastDay: last)
+            return Row(kind: voice.kind, state: state(of: voice, preferences: preferences), lastDay: last,
+                       offersRarer: voice.offersRarer)
         }
     }
 
-    /// The preference writes that set `kind` to `state`, nil value meaning "remove". None for an urgent voice or a
-    /// kind not on the page, so no switch can be set that the page does not show.
+    /// The preference writes that set `kind` to `state`, nil value meaning "remove". None for an urgent voice, a kind
+    /// not on the page or "Rarer" on a voice that does not offer it, so no switch can be set that the page does not
+    /// show.
     public static func writes(kind: String, state: State) -> [(key: String, value: String?)] {
-        guard catalogue.contains(where: { $0.kind == kind && $0.switchable }), state != .alwaysOn else { return [] }
+        guard let voice = catalogue.first(where: { $0.kind == kind && $0.switchable }), state != .alwaysOn,
+              state != .rarer || voice.offersRarer else { return [] }
         return [(ConversationLedger.Preferences.offKey(kind), state == .off ? "1" : nil),
                 (ConversationLedger.Preferences.rarerKey(kind), state == .rarer ? "1" : nil)]
     }

@@ -331,6 +331,10 @@ class NoopApplication : Application() {
     companion object {
         @Volatile private var instance: NoopApplication? = null
 
+        /** The process's application, for a helper with no context of its own (`ConversationGate`); null before
+         *  attach. */
+        internal fun current(): NoopApplication? = instance
+
         /** Resolve app-owned UI copy from composable and non-composable presentation helpers alike. */
         fun localizedString(@StringRes id: Int, vararg formatArgs: Any): String {
             val app = checkNotNull(instance) { "NoopApplication is not attached" }

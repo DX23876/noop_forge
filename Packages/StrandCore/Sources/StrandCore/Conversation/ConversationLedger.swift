@@ -1,5 +1,6 @@
 // i18n: data
 import Foundation
+import StrandAnalytics
 import WhoopStore
 
 /// The conversation ledger (plan "lebendig", 2026-12-17): the one place every voice of the app asks before it speaks
@@ -8,16 +9,18 @@ import WhoopStore
 /// candidate, "may this be said now?", from what was already said and how the wearer reacted, and keeps the record.
 ///
 /// The rules, in the order they are applied:
-/// 1. Something already said keeps its place (showing the same card again is not saying it again); something the
-///    wearer put away stays away.
+/// 1. Something the wearer put away stays away; something already said keeps its place (showing the same card again
+///    is not saying it again), unless a pause began since.
 /// 2. Urgent things (a health signal, a strap about to lose data) always pass; everything below follows the wearer.
 /// 3. The wearer's dial and pause: `quiet` lets only urgent things through, `important` only important ones.
-/// 4. A voice turned off is silent; a voice made rarer speaks at most once a week.
-/// 5. Fatigue: a topic put away three times running without an answer rests a week, then again three weeks.
+/// 4. A voice turned off is silent; a voice made rarer speaks at most once a week (where it offers that,
+///    `NotificationVoice.offersRarer`).
+/// 5. Fatigue: a topic put away three times running without an answer rests a week, then again three weeks. A
+///    reminder the wearer timed is theirs, not the app's: it neither rests nor counts toward a topic's run.
 /// 6. One voice per moment: the morning, the time after a workout and the evening each belong to the first voice
 ///    that spoke in them; later voices of the same moment stay silent.
 /// 7. One fact, one carrier: a fact already stated today by another voice is not stated again.
-/// 8. A day budget across every channel for what is only nice to know.
+/// 8. A day budget across every channel for what is only nice to know, spent only by what was itself nice to know.
 ///
 /// Pure rules over plain values, so both platforms and the tests read the same answer. The store calls are in
 /// `ConversationLedger.Book`.
@@ -136,14 +139,15 @@ public enum ConversationLedger {
         // The wearer's ratings (`ConversationFeedback`) are kept in the same book but were never said: they take no
         // moment, spend no budget and are no answer to a topic's run.
         let entries = all.filter { $0.kind != ConversationFeedback.kind }
-        // 1. Already said: it keeps its place, unless put away.
-        if let said = entries.first(where: { $0.id == c.id }) {
-            return said.dismissedAt == nil ? .speak : .silent(.putAway)
-        }
+        // 1. Put away stays away; already said keeps its place, unless a pause runs now (a retry of the same saying
+        //    is no way around a pause).
+        let said = entries.first(where: { $0.id == c.id })
+        if said?.dismissedAt != nil { return .silent(.putAway) }
         // 2. Urgent passes.
         if c.priority == .urgent { return .speak }
         // 3. Dial and pause.
         if let until = p.pausedUntil, until > now { return .silent(.paused) }
+        if said != nil { return .speak }
         switch p.level {
         case .quiet: return .silent(.dial)
         case .important where c.priority < .important && c.sort != .task: return .silent(.dial)
@@ -151,13 +155,13 @@ public enum ConversationLedger {
         }
         // 4. Voice off or rarer.
         if p.voicesOff.contains(c.kind) { return .silent(.voiceOff) }
-        if p.voicesRarer.contains(c.kind),
+        if p.voicesRarer.contains(c.kind), offersRarer(c.kind),
            let last = entries.filter({ $0.kind == c.kind }).map(\.day).max(),
            dayGap(from: last, to: today).map({ $0 < rarerDays }) ?? false {
             return .silent(.rarer)
         }
-        // 5. Fatigue per topic.
-        if resting(topic: c.topic, entries: entries, today: today) { return .silent(.resting) }
+        // 5. Fatigue per topic; a reminder the wearer timed does not rest.
+        if !wearerTimed(c.kind), resting(topic: c.topic, entries: entries, today: today) { return .silent(.resting) }
         // 6. One voice per owned moment.
         // Something kept for later (the inbox, the timeline) never takes a moment and is never kept out of one. Inside
         // the app one voice holds the moment; outside it (a notification) one voice too, and none once the wearer has
@@ -178,15 +182,39 @@ public enum ConversationLedger {
         }
         // 8. Day budget for what is only nice to know.
         if surface != nil && c.priority < .important && c.sort != .task {
-            let spoken = entries.filter {
-                $0.day == today && $0.channel != Channel.inbox.rawValue && $0.channel != Channel.timeline.rawValue
-            }.count
+            let spoken = entries.filter { $0.day == today && spendsBudget($0) }.count
             if spoken >= dayBudget(p.level) { return .silent(.budget) }
         }
         return .speak
     }
 
     enum Surface { case inside, outside }
+
+    /// Whether a said entry spent the day budget: what was only nice to know (below important, no task) and said
+    /// where it is heard (not the inbox or the timeline). A reminder the wearer timed, a card that is a task, an
+    /// important or urgent notice spend none of it. The row keeps no priority, so it is read from the voice's kind:
+    /// a notification's voice (`NotificationVoice`) or one of the cards that never spend (`budgetFreeCards`); any
+    /// other kind counts, the quieter answer.
+    static func spendsBudget(_ e: ConversationEntryRow) -> Bool {
+        guard let channel = Channel(rawValue: e.channel), surface(channel) != nil else { return false }
+        if let voice = NotificationVoice(rawValue: e.kind) {
+            return voice.profile.priority < .important && voice.profile.sort != .task
+        }
+        return !budgetFreeCards.contains(e.kind)
+    }
+
+    /// The cards inside the app that are tasks or important (the morning talk and the workout moment ask a
+    /// question; the life events and the illness hint matter), so showing them spends no budget.
+    static let budgetFreeCards: Set<String> = [
+        MomentumKind.morningTalk.rawValue, MomentumKind.workoutMoment.rawValue, TodayIllnessHint.ledgerKind,
+        JetLag.cardKind, GymCoach.voiceKind, LifeEvents.backOnFeetKind, LifeEvents.firstChargeKind,
+    ]
+
+    /// A reminder the wearer set to a time (`NotificationVoice.wearerTimed`).
+    static func wearerTimed(_ kind: String) -> Bool { NotificationVoice(rawValue: kind)?.wearerTimed ?? false }
+
+    /// Whether "Rarer" applies to a kind; every voice that is no notification offers it.
+    static func offersRarer(_ kind: String) -> Bool { NotificationVoice(rawValue: kind)?.offersRarer ?? true }
 
     /// Where a channel speaks: inside the open app (a card, a cover, a sheet) or outside it (a notification). The inbox
     /// and the timeline only keep things for later and never take a moment: nil.
@@ -208,7 +236,8 @@ public enum ConversationLedger {
     /// Whether a topic rests: its last `fatigueRun` entries before today were all put away unanswered, and the last of
     /// them is closer than the rest period (a week, three weeks once it rested before).
     public static func resting(topic: String, entries: [ConversationEntryRow], today: String) -> Bool {
-        let past = entries.filter { $0.topic == topic && $0.day < today }.sorted { $0.saidAt < $1.saidAt }
+        let past = entries.filter { $0.topic == topic && $0.day < today && !wearerTimed($0.kind) }
+            .sorted { $0.saidAt < $1.saidAt }
         guard past.count >= fatigueRun else { return false }
         let run = past.suffix(fatigueRun)
         guard run.allSatisfy({ $0.dismissedAt != nil && $0.answeredAt == nil && $0.actedAt == nil }),
@@ -254,18 +283,17 @@ extension ConversationLedger {
         public let store: WhoopStore
         public init(store: WhoopStore) { self.store = store }
 
-        /// Asks for `c` and, when it may speak, records it as said. Returns the verdict.
+        /// Asks for `c` and, when it may speak, records it as said. Returns the verdict. Reading, deciding and
+        /// recording are one store transaction, so two voices of one moment asking at once cannot both speak.
         @discardableResult
         public func ask(_ c: Candidate, today: String, now: Int = Int(Date().timeIntervalSince1970)) async -> Verdict {
-            let entries = (try? await store.conversationEntries(fromDay: ConversationLedger.day(today, minus: windowDays))) ?? []
-            let prefs = Preferences(stored: (try? await store.conversationPreferences()) ?? [:])
-            let verdict = admit(c, entries: entries, preferences: prefs, today: today, now: now)
-            if verdict.speaks, !entries.contains(where: { $0.id == c.id }) {
-                try? await store.recordConversation(ConversationEntryRow(
+            (try? await store.decideConversation(fromDay: ConversationLedger.day(today, minus: windowDays)) { entries, stored in
+                let verdict = admit(c, entries: entries, preferences: Preferences(stored: stored), today: today, now: now)
+                guard verdict.speaks, !entries.contains(where: { $0.id == c.id }) else { return (verdict, nil) }
+                return (verdict, ConversationEntryRow(
                     id: c.id, kind: c.kind, topic: c.topic, moment: c.moment.rawValue, channel: c.channel.rawValue,
                     day: today, factKey: c.factKey, saidAt: now))
-            }
-            return verdict
+            }) ?? admit(c, entries: [], preferences: Preferences(), today: today, now: now)
         }
 
         /// Asks without recording: for a voice that only wants to know whether it WOULD speak (a scheduler deciding

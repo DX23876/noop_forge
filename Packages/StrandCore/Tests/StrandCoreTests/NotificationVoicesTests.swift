@@ -76,6 +76,23 @@ final class NotificationVoicesTests: XCTestCase {
                        .speak)
     }
 
+    func testAMorningVoiceTheWearerSilencedHoldsNothing() {
+        let both: Set<N> = [.morningLetter, .coachBrief]
+        XCTAssertEqual(N.morningOwner(over: .coachBrief, enabled: both, day: today, at: 0, preferences: .init()),
+                       .morningLetter)
+        // The letter switched off, the brief says the morning.
+        let off = L.Preferences(voicesOff: [N.morningLetter.rawValue])
+        XCTAssertNil(N.morningOwner(over: .coachBrief, enabled: both, day: today, at: 0, preferences: off))
+        // "Important only" silences both morning voices: the letter holds nothing.
+        XCTAssertNil(N.morningOwner(over: .coachBrief, enabled: both, day: today, at: 0,
+                                    preferences: L.Preferences(level: .important)))
+        // A pause that has ended holds nothing any more.
+        XCTAssertNil(N.morningOwner(over: .coachBrief, enabled: both, day: today, at: 50,
+                                    preferences: L.Preferences(pausedUntil: 100)))
+        XCTAssertEqual(N.morningOwner(over: .coachBrief, enabled: both, day: today, at: 150,
+                                      preferences: L.Preferences(pausedUntil: 100)), .morningLetter)
+    }
+
     func testThePushAfterAWorkoutYieldsToTheCardThatAlreadyAsked() {
         let card = ConversationEntryRow(id: "workoutMoment.1700000000", kind: "workoutMoment", topic: "training",
                                         moment: "afterWorkout", channel: "card", day: today, saidAt: 0)

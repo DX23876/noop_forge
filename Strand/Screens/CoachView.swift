@@ -1212,11 +1212,11 @@ struct CoachView: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(receipt.isUndone ? CoachReceiptText.undoneLine(receipt) : CoachReceiptText.line(receipt))
+                            Text(receipt.isClosed ? CoachReceiptText.undoneLine(receipt) : CoachReceiptText.line(receipt))
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            if !receipt.isUndone {
+                            if !receipt.isClosed {
                                 Button {
                                     Task { await coach.actOnReceipt(receipt.id, in: message.id) }
                                 } label: {

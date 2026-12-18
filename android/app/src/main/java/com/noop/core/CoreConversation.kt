@@ -12,9 +12,12 @@ object CoreConversation {
     data class Preferences(val level: String, val pausedUntil: Long?, val voicesOff: List<String>,
                            val voicesRarer: List<String>)
 
-    /** One voice on the page; [state] is `on`, `rarer`, `off` or `alwaysOn`, [last] when it last spoke, worded. */
+    /**
+     * One voice on the page; [state] is `on`, `rarer`, `off` or `alwaysOn`, [last] when it last spoke, worded.
+     * [offersRarer] false: its switch offers only on and off (`NotificationVoice.offersRarer`).
+     */
     data class Voice(val kind: String, val name: String, val line: String, val state: String, val stateTitle: String,
-                     val lastDay: String?, val last: String?)
+                     val lastDay: String?, val last: String?, val offersRarer: Boolean = true)
 
     /** The page: the dial ([level] `quiet`, `important` or `companion`), a running pause and every voice. */
     data class Page(val level: String, val pausedUntil: Long?, val paused: String?, val voices: List<Voice>)
@@ -64,7 +67,8 @@ object CoreConversation {
             (0 until a.length()).map { i ->
                 val v = a.getJSONObject(i)
                 Voice(v.getString("kind"), v.optString("name"), v.optString("line"), v.optString("state"),
-                      v.optString("stateTitle"), v.optStringOrNull("lastDay"), v.optStringOrNull("last"))
+                      v.optString("stateTitle"), v.optStringOrNull("lastDay"), v.optStringOrNull("last"),
+                      v.optBoolean("offersRarer", true))
             }
         } ?: emptyList()
         return Page(o.optString("level", "companion"), o.optLongOrNull("pausedUntil"), o.optStringOrNull("paused"), voices)

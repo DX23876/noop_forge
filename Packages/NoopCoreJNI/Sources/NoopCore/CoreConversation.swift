@@ -39,6 +39,10 @@ enum CoreConversation {
                                     moment: (args["moment"] as? String).flatMap(ConversationLedger.Moment.init(rawValue:)),
                                     priority: priority, factKey: args["factKey"] as? String)
             let delivery = NotificationVoice.delivery(c.priority)
+            // A notification that goes out later (a message held for the morning) is asked for the day and time it
+            // goes out, as the iPhone asks (`AppMessageNotifier`): tonight's budget is not the morning's.
+            let fireDay = args["fireDay"] as? String ?? today
+            let fireAt = (args["fireAt"] as? Int) ?? now
             let speak: Bool
             var silence: String?
             switch args["mode"] as? String ?? "ask" {
@@ -46,17 +50,16 @@ enum CoreConversation {
                 // Only the stage's delivery (a channel's importance when a sender creates it); the ledger is not read.
                 speak = true
             case "peek":
-                let v = await book.peek(c, today: today, now: now)
+                let v = await book.peek(c, today: fireDay, now: fireAt)
                 speak = v.speaks; silence = verdict(v).silence
             case "plan":
-                let fireDay = args["fireDay"] as? String ?? today
-                speak = await book.mayPlan(voice, id: id, fireDay: fireDay, fireAt: (args["fireAt"] as? Int) ?? now,
+                speak = await book.mayPlan(voice, id: id, fireDay: fireDay, fireAt: fireAt,
                                            momentKey: args["momentKey"] as? String)
             case "arrived":
                 await book.recordArrived(c, day: today, at: now)
                 speak = true
             default:
-                let v = await book.ask(c, today: today, now: now)
+                let v = await book.ask(c, today: fireDay, now: fireAt)
                 speak = v.speaks; silence = verdict(v).silence
             }
             let importance = NotificationVoice.Channel(rawValue: String(delivery.channel.dropFirst("forge_voice_".count)))?
@@ -65,10 +68,14 @@ enum CoreConversation {
                                               sound: delivery.sound, interruption: delivery.interruption.rawValue,
                                               importance: importance, switchable: voice.switchable))
         case "conversation.morningOwner":
-            // Which switched-on morning voice holds the morning over `voice` (`NotificationVoice.morningOwner`).
+            // Which switched-on morning voice holds the morning over `voice` (`NotificationVoice.morningOwner`), among
+            // those the dial, a pause, a switch or "rarer" lets speak on that day: the host gathers what is switched on
+            // in its settings, the core drops what would stay silent, as for the iPhone.
             guard let voice = (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)) else { return "{}" }
             let enabled = Set(((args["enabled"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(NotificationVoice.init(rawValue:)) })
-            return CoreRead.json(MorningOwner(owner: NotificationVoice.morningOwner(over: voice, enabled: enabled)?.rawValue))
+            let owner = await book.morningOwner(over: voice, enabled: enabled, day: args["fireDay"] as? String ?? today,
+                                                at: (args["fireAt"] as? Int) ?? now)
+            return CoreRead.json(MorningOwner(owner: owner?.rawValue))
         case "conversation.ratingAnswers":
             // The workout rating notification's answer buttons (`NotificationVoice.ratingAnswers`); labels are the host's.
             return CoreRead.json(NotificationVoice.ratingAnswers)
@@ -143,6 +150,8 @@ enum CoreConversation {
         let line: String
         /// `on`, `rarer`, `off` or `alwaysOn`.
         let state: String
+        /// Whether the switch offers "Rarer"; only on and off otherwise.
+        let offersRarer: Bool
         let stateTitle: String
         let lastDay: String?
         let last: String?
@@ -160,7 +169,8 @@ enum CoreConversation {
                    voices: page.rows.map { row in
                        VoiceRow(kind: row.kind, name: ConversationVoicesText.name(row.kind),
                                 line: ConversationVoicesText.line(row.kind), state: row.state.rawValue,
-                                stateTitle: ConversationVoicesText.state(row.state), lastDay: row.lastDay,
+                                offersRarer: row.offersRarer, stateTitle: ConversationVoicesText.state(row.state),
+                                lastDay: row.lastDay,
                                 last: ConversationVoicesText.lastSaid(row, today: today))
                    })
     }

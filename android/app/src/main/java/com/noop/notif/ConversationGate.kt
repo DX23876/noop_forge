@@ -6,12 +6,25 @@ import org.json.JSONObject
  * The conversation ledger for notifications (plan "lebendig", 2026-12-17), as the iPhone's `ConversationLedger.Book`
  * and `VoiceGate`: every notification the app posts by itself is a voice (`NotificationVoice` in the core, decision 3
  * of the app-wide review), so the dial "How much should Forge say?" governs all of them. The rules are the core's;
- * this only asks. Call off the main thread.
+ * this only asks. Call off the main thread: the first call in a process opens the core's store.
  *
  * Not voices, and never asked: the smart alarm, the rest timer, live workout warnings, the strap connection, an
  * import's progress and the running fasting timer the wearer started (`NotificationExemption`).
  */
 internal object ConversationGate {
+    /**
+     * Opens the core's store when nothing in this process has yet: a worker or receiver woken in a cold background
+     * process would otherwise get `noStore` from every conversation op, read as "speak", so the dial, a pause and a
+     * voice's switch were ignored and a swipe-away (`putAway`) was lost. Blocks on the first call only.
+     */
+    private fun core(): Boolean {
+        if (!com.noop.core.SwiftCore.available) return false
+        if (!com.noop.core.CoreRead.isOpen) {
+            com.noop.NoopApplication.current()?.let { app -> runCatching { com.noop.core.CoreRead.open(app) } }
+        }
+        return true
+    }
+
     /** Records and returns whether [id] may go out as a notification now. */
     fun ask(id: String, kind: String, topic: String, moment: String, sort: String = "glance"): Boolean =
         call("conversation.ask", id, kind, topic, moment, sort)
@@ -21,7 +34,7 @@ internal object ConversationGate {
         call("conversation.peek", id, kind, topic, moment, sort)
 
     private fun call(op: String, id: String, kind: String, topic: String, moment: String, sort: String): Boolean {
-        if (!com.noop.core.SwiftCore.available) return true
+        if (!core()) return true
         val args = JSONObject().put("id", id).put("kind", kind).put("topic", topic).put("moment", moment)
             .put("channel", "push").put("priority", 1).put("sort", sort)
             .put("today", java.time.LocalDate.now().toString())
@@ -45,7 +58,7 @@ internal object ConversationGate {
      */
     fun voice(voice: String, id: String, mode: String = "ask", momentKey: String? = null, moment: String? = null,
               priority: Int? = null, fireAtSeconds: Long? = null, message: String? = null): Answer {
-        if (!com.noop.core.SwiftCore.available) return fallback
+        if (!core()) return fallback
         val args = JSONObject().put("voice", voice).put("id", id).put("mode", mode)
             .put("today", java.time.LocalDate.now().toString())
         message?.let { args.put("message", it) }
@@ -67,7 +80,7 @@ internal object ConversationGate {
 
     /** Notes the wearer's reaction to a saying [id]: `answered`, `acted`, `seen` or `putAway` (which rests a topic). */
     fun mark(id: String, what: String, answer: String = what) {
-        if (!com.noop.core.SwiftCore.available) return
+        if (!core()) return
         runCatching {
             com.noop.core.SwiftCore.call("conversation.mark", JSONObject().put("id", id).put("what", what)
                 .put("answer", answer).toString())
@@ -79,7 +92,7 @@ internal object ConversationGate {
 
     /** The grouped answers of the workout rating, from the core; empty without it. */
     fun ratingAnswers(): List<RatingAnswer> {
-        if (!com.noop.core.SwiftCore.available) return emptyList()
+        if (!core()) return emptyList()
         val json = com.noop.core.SwiftCore.call("conversation.ratingAnswers", "{}") ?: return emptyList()
         return runCatching {
             val rows = org.json.JSONArray(json)
@@ -91,12 +104,37 @@ internal object ConversationGate {
     fun message(kind: String, id: String, fireAtSeconds: Long? = null): Answer =
         voice("", id, message = kind, fireAtSeconds = fireAtSeconds)
 
+    /**
+     * The channel a notification of stage [a] goes out on: the sender's own channel [base] for the ordinary stage, and
+     * `<base>_quiet` or `<base>_urgent` for the others, each created with its stage's importance and named [name].
+     * Android keeps the importance a channel was first created with and never raises it, so one channel per stage is
+     * the only way a louder saying of the same sender is heard as louder. Returns the channel id.
+     */
+    fun stageChannel(context: android.content.Context, base: String, name: String, a: Answer): String {
+        val id = when (a.importance) {
+            2 -> "${base}_quiet"
+            4 -> "${base}_urgent"
+            else -> base
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            runCatching {
+                val mgr = context.getSystemService(android.app.NotificationManager::class.java)
+                if (mgr.getNotificationChannel(id) == null) {
+                    mgr.createNotificationChannel(android.app.NotificationChannel(id, name, a.importance))
+                }
+            }
+        }
+        return id
+    }
+
     /** The channel importance a sender of [voice] creates its channel with (its stage, from the core). */
     fun importance(voice: String): Int = voice(voice, "$voice.profile", mode = "profile").importance
 
     /**
      * The morning voices the wearer switched on, as the iPhone's `VoiceGate.morningOwner` gathers them: the coach's
-     * morning letter, its brief, its check-in and the morning advice. Call off the main thread.
+     * morning letter, its brief, its check-in and the morning advice. Which of them the dial, a pause or their own
+     * switch keeps silent is the core's to drop (`conversation.morningOwner`), as on the iPhone. Call off the main
+     * thread.
      */
     fun morningVoicesOn(context: android.content.Context): Set<String> {
         val app = context.applicationContext
@@ -119,10 +157,11 @@ internal object ConversationGate {
 
     /**
      * The switched-on morning voice that holds the morning over [voice], null when [voice] may say it
-     * (`NotificationVoice.morningOwner`). [enabled] are the morning voices switched on.
+     * (`NotificationVoice.morningOwner`). [enabled] are the morning voices switched on; the core drops those the
+     * wearer's standing choices keep silent today.
      */
     fun morningOwner(voice: String, enabled: Collection<String>): String? {
-        if (!com.noop.core.SwiftCore.available) return null
+        if (!core()) return null
         val args = JSONObject().put("voice", voice).put("enabled", org.json.JSONArray(enabled.toList()))
         val json = com.noop.core.SwiftCore.call("conversation.morningOwner", args.toString()) ?: return null
         return runCatching { JSONObject(json).let { if (it.isNull("owner")) null else it.optString("owner") } }

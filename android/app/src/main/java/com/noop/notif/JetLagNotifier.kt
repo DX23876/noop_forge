@@ -2,13 +2,10 @@ package com.noop.notif
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
@@ -45,12 +42,14 @@ object JetLagNotifier {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             // The stage's loudness (the core asked the ledger already; this reads only the profile).
             val stage = ConversationGate.voice("sleep-notices", "jetLag.profile", mode = "profile", priority = 1)
-            ensureChannel(context, stage.importance)
+            // One channel per stage (`ConversationGate.stageChannel`): a channel keeps its first importance.
+            val channel = ConversationGate.stageChannel(context, CHANNEL_ID, context.getString(R.string.w2_jetlag_channel),
+                stage)
             val shift = shiftWords(context) ?: return
             val body = context.getString(R.string.w2_jetlag_notification_body, shift)
             val open = PendingIntent.getActivity(context, NOTICE_ID, appLaunchIntent(context),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val n = NotificationCompat.Builder(context, CHANNEL_ID)
+            val n = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(context.getString(R.string.w2_jetlag_notification_title))
                 .setContentText(body)
@@ -77,16 +76,6 @@ object JetLagNotifier {
             minutes >= 0 -> context.getString(R.string.w2_jetlag_hm_ahead, hours, rest)
             rest == 0 -> r.getQuantityString(R.plurals.w2_jetlag_hours_behind, hours, hours)
             else -> context.getString(R.string.w2_jetlag_hm_behind, hours, rest)
-        }
-    }
-
-    private fun ensureChannel(context: Context, importance: Int) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        runCatching {
-            val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
-            mgr.createNotificationChannel(NotificationChannel(CHANNEL_ID, context.getString(R.string.w2_jetlag_channel),
-                importance))
         }
     }
 }

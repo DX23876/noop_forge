@@ -63,4 +63,35 @@ final class NotificationVoicesCoreTests: XCTestCase {
         XCTAssertEqual(answers.map { $0["rpe"] as? Int }, [2, 3, 5, 7, 10])
         XCTAssertEqual(answers.first?["key"] as? String, "easy")
     }
+
+    func testAMessageHeldForTheMorningIsAskedForTheMorning() async throws {
+        let store = try await WhoopStore.inMemory()
+        let tonight = "2026-12-17"
+        // Tonight's budget is spent by five nice-to-know notifications.
+        for i in 0..<5 {
+            _ = await CoreConversation.run("conversation.voice", args: [
+                "voice": "strain-target", "id": "strain.\(i)", "today": tonight, "now": 100 + i], store: store)
+        }
+        let tonightAsk = try object(await CoreConversation.run(
+            "conversation.voice", args: ["voice": "goals", "id": "goal.tonight", "today": tonight, "now": 200],
+            store: store))
+        XCTAssertEqual(tonightAsk["silence"] as? String, "budget")
+        // The same kind of saying held until tomorrow morning is judged against tomorrow, not tonight.
+        let held = try object(await CoreConversation.run(
+            "conversation.voice", args: ["voice": "goals", "id": "goal.held", "today": tonight, "now": 200,
+                                         "fireDay": "2026-12-18", "fireAt": 86_600], store: store))
+        XCTAssertEqual(held["speak"] as? Bool, true)
+        let recorded = try await store.conversationEntry(id: "goal.held")
+        XCTAssertEqual(recorded?.day, "2026-12-18")
+    }
+
+    func testTheMorningOwnerDropsAVoiceTheWearerSilenced() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = await CoreConversation.run("conversation.setPreference", args: ["key": "voice.off.morning-letter", "value": "1"],
+                                       store: store)
+        let owner = try object(await CoreConversation.run(
+            "conversation.morningOwner", args: ["voice": "coach-checkin", "enabled": ["morning-letter", "coach-checkin"]],
+            store: store))
+        XCTAssertNil(owner["owner"] as? String)
+    }
 }

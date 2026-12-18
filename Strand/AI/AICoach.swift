@@ -3360,6 +3360,9 @@ final class AICoachEngine: ObservableObject {
         // Same reason as in `send()`: on OpenRouter, whether tools are live is a per-model fact we may
         // not know yet, and the brief is exactly where a missing propose_plan hurts most.
         await ensureOpenRouterCapabilities()
+        // The wearer's ratings as they stand now, for the brief's prompt as for a reply's (`send()`): after a
+        // relaunch the clause is empty until read.
+        await refreshFeedbackClause()
 
         let context = toolCallingActive ? toolModeContext : await buildFullContext()
         // The new design shows the brief as a short note on Today's timeline, with the night and the
@@ -3805,6 +3808,9 @@ final class AICoachEngine: ObservableObject {
         defer { sending = false }
 
         await ensureOpenRouterCapabilities()
+        // The wearer's ratings as they stand now: after a relaunch the clause is empty until read, and a seeded note
+        // must honour "Not helpful" as a reply does.
+        await refreshFeedbackClause()
 
         let context = toolCallingActive ? toolModeContext : await buildFullContext()
         let relevant = memoryContextAllowed ? CoachMemory.shared.relevantBlock(for: instruction, limit: 8) : ""
