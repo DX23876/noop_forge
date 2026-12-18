@@ -8,7 +8,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -181,14 +180,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                  else StudioText.t("%lld of %lld in your usual range", inRange, scored.size),
                                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
                         }
-                        // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
-                        scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let {
-                            Box(Modifier.arrangeHold(arrange)) {
-                                OffRangeCard(it, onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
-                                    com.noop.ui.CoachHandoff.pendingPrompt = prompt; selectTab(ForgeTab.Coach)
-                                } else null)
-                            }
-                        }
+                        // No card of its own for a vital outside the range (calm round, 2026-12-18, as iOS): its tile
+                        // already says so, and the card showed the same vital a second time above it.
                         HealthLiveReadingsRow { open(MoreDest.Live) }
 
                         val columns = tileColumns.coerceIn(2, 3)
@@ -421,7 +414,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                 contentAlignment = Alignment.Center) {
                 HeaderCircle {
                     Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
-                         tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+                         tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
                 }
             }
             Spacer(Modifier.size(ForgeMetrics.space1))
@@ -432,7 +425,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                 contentAlignment = Alignment.Center) {
                 HeaderCircle {
                     Icon(Icons.Rounded.Tune, contentDescription = label,
-                         tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+                         tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
                 }
             }
             Spacer(Modifier.size(ForgeMetrics.space1))
@@ -455,38 +448,6 @@ private fun Heading(text: String) {
          modifier = Modifier.padding(top = ForgeMetrics.space3))
 }
 
-/** The first vital outside the range, using the same comparison as the Heart page. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
-    val colors = Forge.colors
-    val band = androidx.compose.runtime.key(v.key, v.value, v.bandHistory, v.banding) {
-        val comparison by produceState<com.noop.core.CoreForgeDisplay.UsualBand?>(null) {
-            value = withContext(Dispatchers.IO) { resolveVitalBand(v) }
-        }
-        comparison
-    }
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-        VitalBandRow(v, band, isAlert = true)
-        // The coach's two questions while the coach is on, as iOS's `offRangeCard`.
-        if (onAsk != null) {
-            Spacer(Modifier.height(ForgeMetrics.space3))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    StudioText.t("What's causing it?") to
-                        StudioText.t("My %@ was outside my usual range last night. What could be causing it?", v.label),
-                    StudioText.t("Should I rest?") to
-                        StudioText.t("My %@ was outside my usual range last night. Should I rest or train lighter today?", v.label),
-                ).forEach { (title, prompt) ->
-                    Text(title, style = Forge.type.body, color = colors.text,
-                         modifier = Modifier.background(colors.inset, CircleShape)
-                             .clickable(role = Role.Button) { onAsk(prompt) }.padding(horizontal = 16.dp, vertical = 10.dp))
-                }
-            }
-        }
-    }
-}
-
 /** One vital: its name, the figure large with the unit small beside it, and its recent course. */
 @Composable
 private fun VitalTile(v: Vital, modifier: Modifier) {
@@ -501,10 +462,13 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
                     withStyle(Forge.type.footnote.toSpanStyle().copy(color = colors.textSecondary)) { append(" " + v.unit) }
                 }
             },
-            style = Forge.type.heroNumber, color = colors.text, maxLines = 1,
+            // The figure at 22 rather than 34, and the course as a thin line in the page's accent rather than each
+            // vital's own colour (calm round, 2026-12-18, as iOS's `ForgeMetricTile`).
+            style = Forge.type.heroNumber.copy(fontSize = 22.sp), color = colors.text, maxLines = 1,
         )
         Spacer(Modifier.height(ForgeMetrics.space2))
-        if (v.sparkline.size > 1) Sparkline(v.sparkline, color = v.metricColor, area = ForgeDesign.preview, endDot = ForgeDesign.preview)
+        if (v.sparkline.size > 1) Sparkline(v.sparkline, color = forgeTabTint(ForgeTab.Health), area = ForgeDesign.preview,
+                                            endDot = ForgeDesign.preview, lineWidth = 1.5.dp)
         VitalBadge(v)
     }
 }
@@ -589,7 +553,8 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
     MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
                modifier,
-               below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.takeLast(60), tint) } })
+               below = values.takeIf { it.size > 1 }?.let { v -> @Composable {
+                   KeyTileSpark(v.takeLast(60), forgeTabTint(ForgeTab.Health), lineWidth = 1.5.dp) } })
 }
 
 @Composable

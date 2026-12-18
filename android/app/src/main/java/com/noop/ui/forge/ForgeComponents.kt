@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noop.ui.CardAppearance
 
 /** Whether card washes are drawn at all (off since the calm-chrome round, iOS `ForgeCardModifier.drawsWash`). */
@@ -253,7 +254,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
         if (value == null) {
             // Held at the height of a value line, so a tile without data stays as tall as its neighbour.
             Box(contentAlignment = Alignment.BottomStart) {
-                Text(noData, style = Forge.type.title1, color = Color.Transparent, maxLines = 1, softWrap = false,
+                Text(noData, style = metricTileFigure(), color = Color.Transparent, maxLines = 1, softWrap = false,
                      modifier = Modifier.width(1.dp).clearAndSetSemantics {})
                 // Two lines, so a longer quiet line ("Not synced yet") wraps in a narrow tile instead of being cut.
                 Text(noData, style = Forge.type.subhead, color = colors.textTertiary, maxLines = 2,
@@ -263,7 +264,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
             Row(verticalAlignment = Alignment.Bottom) {
                 // The value and unit give way first, shrinking together until they fit (a narrow phone, a large
                 // font); the change chip always shows whole.
-                val title = Forge.type.title1
+                val title = metricTileFigure()
                 val small = Forge.type.subhead
                 var scale by remember(value, unit) { mutableFloatStateOf(1f) }
                 Text(
@@ -302,6 +303,10 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
         }
     }
 }
+
+/** A key metric tile's figure: 22 rather than the title's 28 (calm round, 2026-12-18, as iOS's `ForgeMetricTile`). */
+@Composable
+private fun metricTileFigure() = Forge.type.title1.copy(fontSize = 22.sp)
 
 /** The smallest a tile value shrinks to before it is cut. */
 private const val MIN_TILE_SCALE = 0.6f

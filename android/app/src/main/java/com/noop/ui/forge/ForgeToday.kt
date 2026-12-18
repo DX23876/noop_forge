@@ -578,7 +578,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeTodayCard(viewModel, today.toString(), onCharge = { hintCharge = true },
                               onGoals = { more.push(MoreRoute.Dest(MoreDest.Goals)) },
                               onPlan = { selectTab(ForgeTab.Coach) },
-                              onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) })
+                              onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
+                              onMomentum = { more.push(MoreRoute.Dest(MoreDest.Momentum)) })
                 if (hintCharge) ChargeBreakdownHost(viewModel, onDismiss = { hintCharge = false })
             }
             if (shown == today) ForgeMorningSuggestion(fetching = viewModel.live.collectAsState().value.backfilling)
@@ -699,7 +700,9 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
             // a workout. The coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
             TodayHeaderButtons(onProfile, onQuickActions, viewModel = viewModel, onBattery = onBattery,
                                coach = { ForgeHeaderCoachButton("today", date.toString()) },
-                               bell = { ForgeHeaderBellButton(unreadUpdates, onUpdates) },
+                               // The bell only while something is unread (calm round, 2026-12-18, as iOS); the inbox
+                               // stays in the search and behind the help's "Show me".
+                               bell = if (unreadUpdates > 0) ({ ForgeHeaderBellButton(unreadUpdates, onUpdates) }) else null,
                                quickLabelRes = R.string.forge_log_add_entry)
         }
         // The date with the wearer's status on its own line under the title row: beside the header's buttons the
@@ -761,7 +764,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         Box(Modifier.fillMaxWidth()) {
             BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
                                                                vertical = HeroRingLayout.verticalPadding)) {
-                val diameter = HeroRingLayout.diameter(maxWidth)
+                val diameter = HeroRingLayout.todayDiameter(maxWidth)
                 Row(Modifier.fillMaxWidth()) {
                     ScoreSlot(R.string.forge_charge, day?.charge, day?.charge?.let { colors.chargeRing(it) } ?: colors.charge,
                               diameter, OrganicMetric.Charge, Modifier.weight(1f), onHold = onHold) { open = CoreRead.Metric.Charge }
@@ -932,17 +935,23 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
 
 /**
  * The hero's ring sizing, as `LiquidHeroRingLayout` on iOS: each ring owns a third of the row and is drawn 8 %
- * larger than its slot, between 100 and 150 dp, inside 8 dp of side padding and 24 dp above and below.
+ * larger than its slot, between 100 and 150 dp, inside 8 dp of side padding. Today draws its rings 12 % smaller
+ * than that (calm round, 2026-12-18, as iOS), with 18 dp above and below: the card's 14 and the row's own 4 on iOS.
  */
 object HeroRingLayout {
     val horizontalPadding = 8.dp
-    val verticalPadding = 24.dp
+    val verticalPadding = 18.dp
     private const val OVERDRAW = 1.08f
+    private const val TODAY_SCALE = 0.88f
     private val minDiameter = 100.dp
     private val maxDiameter = 150.dp
 
     fun diameter(rowWidth: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
         (rowWidth / 3 * OVERDRAW).coerceIn(minDiameter, maxDiameter)
+
+    /** Today's rings: the shared size, 12 % smaller. The slot that takes the tap shrinks with them. */
+    fun todayDiameter(rowWidth: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+        diameter(rowWidth) * TODAY_SCALE
 }
 
 /** The Energy card after `EnergyCard`: today's total so far, resting, active and projected; tap opens the detail. */

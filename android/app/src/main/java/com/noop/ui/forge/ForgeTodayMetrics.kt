@@ -162,7 +162,8 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
                 else -> Modifier
             }
             MetricTile(metric.icon, tint, metric.tileLabel(), t.value, t.unit, noData, modifier.then(tap), t.delta,
-                       below = sparks[metric]?.let { values -> @Composable { KeyTileSpark(values, tint) } })
+                       below = sparks[metric]?.let { values -> @Composable {
+                           KeyTileSpark(values, forgeTabTint(ForgeTab.Today), lineWidth = 1.5.dp) } })
         }
         gridded.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -411,7 +412,8 @@ internal fun KeyMetric.tileTint(): Color = when (this) {
  * instead of cut by the canvas edge. [height] is 22 dp in three columns, 28 dp otherwise, as on iOS.
  */
 @Composable
-internal fun KeyTileSpark(values: List<Double>, tint: Color, height: androidx.compose.ui.unit.Dp = 28.dp) {
+internal fun KeyTileSpark(values: List<Double>, tint: Color, height: androidx.compose.ui.unit.Dp = 28.dp,
+                          lineWidth: androidx.compose.ui.unit.Dp = 2.5.dp) {
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val lo = values.min(); val hi = values.max()
         val span = (hi - lo).takeIf { it > 0 } ?: 1.0
@@ -421,7 +423,7 @@ internal fun KeyTileSpark(values: List<Double>, tint: Color, height: androidx.co
         fun at(i: Int, v: Double) = androidx.compose.ui.geometry.Offset(pad + i * step, pad + h - ((v - lo) / span).toFloat() * h)
         val path = Path()
         values.forEachIndexed { i, v -> val p = at(i, v); if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
-        drawPath(path, tint, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(path, tint, style = Stroke(width = lineWidth.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(tint, radius = 2.5.dp.toPx(), center = at(values.lastIndex, values.last()))
     }
 }

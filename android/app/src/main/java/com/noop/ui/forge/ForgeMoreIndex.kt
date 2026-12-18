@@ -81,6 +81,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -194,6 +195,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     TrainingLoad(MoreCategory.HealthBody, R.string.forge_more_training_load, Icons.Rounded.BarChart,
                  listOf("strength load", "cardio load", "session RPE", "sRPE", "acute", "chronic", "training stress"),
                  searchOnly = true),
+    // The inbox, found by the search: Today's bell shows only while something is unread (calm round, 2026-12-18).
+    Updates(MoreCategory.Tools, R.string.forge_db_updates, Icons.Rounded.Notifications,
+            listOf("inbox", "notifications", "bell", "messages", "news"), searchOnly = true),
 }
 
 /** Each category page's rows in iOS order (`MoreCatalog.groups`); Goals is listed in Analysis as well as at the root. */
@@ -486,6 +490,10 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         JournalDestination(viewModel, onBack, onOpenInsights = { onOpen(MoreDest.Insights) })
         return
     }
+    if (dest == MoreDest.Updates) {
+        UpdatesDestination(onBack)
+        return
+    }
     when (dest) {
         // iOS pushes the Training hub onto More's stack; Android shows its Training tab there with a way back.
         MoreDest.Training -> {
@@ -584,8 +592,28 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
-            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad -> Unit
+            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Updates -> Unit
         }
+    }
+}
+
+/**
+ * The updates inbox reached from the search, the same screen Today's bell opens. A message's link closes the inbox
+ * and goes where Today's would: the coach, or a help target that Today opens.
+ */
+@Composable
+private fun UpdatesDestination(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val select = LocalForgeTabSelect.current
+    val openCoach = LocalForgeOpenCoach.current
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Box(Modifier.padding(horizontal = ForgeMetrics.screenPadding)) { PageTitle(null, onBack) }
+        com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = onBack,
+                                       onDeepLink = { key ->
+                                           onBack()
+                                           if (key == "coach") openCoach?.invoke(null)
+                                           else { ForgeHelpRequest.target = key; select(ForgeTab.Today) }
+                                       }, onRestore = {})
     }
 }
 

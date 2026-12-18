@@ -59,7 +59,7 @@ import com.noop.core.CoreMomentum
 import com.noop.core.CoreRead
 import com.noop.core.SwiftCore
 import com.noop.ui.AppViewModel
-import com.noop.ui.CoachMarkdown
+import androidx.compose.ui.text.style.TextOverflow
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -263,7 +263,7 @@ private fun hintLook(source: TodayHints.Source): Pair<ImageVector, Color> {
 @Composable
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -> Unit, onGoals: () -> Unit,
-                            onPlan: () -> Unit, onWeight: () -> Unit) {
+                            onPlan: () -> Unit, onWeight: () -> Unit, onMomentum: () -> Unit = {}) {
     val context = LocalContext.current
     val colors = Forge.colors
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -367,7 +367,8 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
         // The size animation lives inside the card: on the card itself it clipped the shadow to a rectangle.
         Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             top?.let { m ->
-                MomentumSection(m, waiting = pending.size - 1, onDone = { MomentumDoneToday.add(context, m.kind, day) })
+                MomentumSection(m, waiting = pending.size - 1, onDone = { MomentumDoneToday.add(context, m.kind, day) },
+                                onMore = onMomentum)
             }
             // The advice speaks when it decides something; a plain "steady" day is already said by the message above.
             guidance?.takeIf { top == null || it.advice.stance != "steady" }?.let { g ->
@@ -474,7 +475,8 @@ internal fun topicRes(kind: String): Int = when (kind) {
  * puts it away for today, then what to do in bold and the reasons as one paragraph.
  */
 @Composable
-private fun MomentumSection(m: com.noop.core.CoreMomentum.Message, waiting: Int, onDone: () -> Unit) {
+private fun MomentumSection(m: com.noop.core.CoreMomentum.Message, waiting: Int, onDone: () -> Unit,
+                            onMore: () -> Unit) {
     val colors = Forge.colors
     val tint = when (m.tone) {
         "positive" -> colors.charge
@@ -497,10 +499,20 @@ private fun MomentumSection(m: com.noop.core.CoreMomentum.Message, waiting: Int,
             }
         }
     }
+    // Calm round (2026-12-18, as iOS): the headline at subheadline weight, the reasons cut at two lines with the way to
+    // the whole message on the Momentum page.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(m.headline, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+        Text(m.headline, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
         val paragraph = listOfNotNull(m.detail, m.actionLine).filter { it.isNotEmpty() }.joinToString(" ")
-        if (paragraph.isNotEmpty()) Text(paragraph, style = Forge.type.subhead, color = colors.textSecondary)
+        if (paragraph.isNotEmpty()) {
+            Column {
+                Text(paragraph, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2,
+                     overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.forge_cn_more), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.accent,
+                     modifier = Modifier.clickable(role = Role.Button, onClick = onMore).padding(vertical = ForgeMetrics.space1))
+            }
+        }
     }
 }
 
@@ -527,14 +539,13 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         }
     }
     if (coachWords != null) {
-        CoachMarkdown(
-            coachWords,
-            color = colors.text,
-            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCoach),
-            bodyStyle = Forge.type.subhead,
-        )
+        // Two lines at most (calm round, 2026-12-18, as iOS); the coach's whole words are a tap away.
+        Text(coachWords.replace("**", ""), style = Forge.type.subhead, color = colors.text, maxLines = 2,
+             overflow = TextOverflow.Ellipsis,
+             modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCoach))
     } else {
-        Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary)
+        Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary,
+             maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
     if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)

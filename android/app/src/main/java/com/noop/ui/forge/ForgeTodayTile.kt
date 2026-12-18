@@ -1,7 +1,6 @@
 package com.noop.ui.forge
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,8 +36,8 @@ import com.noop.ui.StressBand
 
 /**
  * Fork (DX23876), Forge parity 2026-11: a Today tile drawn as iOS's `TodayMetricTile` in the new design draws it: the
- * tinted icon plate and the name on one line that shrinks rather than wraps, the figure at medium weight with its unit,
- * the change chip beside the figure (on the caption line in three columns), the quiet caption, and the trend's space
+ * tinted icon plate and the name on one line that shrinks rather than wraps, the figure at regular weight with its unit,
+ * the change as a caption beside the figure (on the caption line in three columns), the quiet caption, and the trend's space
  * kept even without a trend, so every tile of a row has the same layout. The surface fills the whole slot, so a row
  * of tiles is as tall as its tallest. Analysis migration required: no.
  */
@@ -81,9 +78,10 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                 }
                 if (figureOnly) Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.Bottom) {
-                    val number = Forge.type.bodyNumber.copy(fontSize = if (figureOnly) (if (dense) 32.sp else 40.sp)
-                                                                      else if (dense) Forge.type.title2.fontSize else Forge.type.title1.fontSize,
-                                                            fontWeight = FontWeight.Medium, color = colors.text)
+                    // Calm round (2026-12-18, as iOS): smaller figures at regular weight.
+                    val number = Forge.type.bodyNumber.copy(fontSize = if (figureOnly) (if (dense) 28.sp else 34.sp)
+                                                                      else if (dense) 20.sp else 22.sp,
+                                                            fontWeight = FontWeight.Normal, color = colors.text)
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
                         // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
                         ShrinkText(value ?: " ", number, colors.text, minScale = 0.58f, modifier = Modifier.weight(1f, fill = false))
@@ -92,12 +90,12 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                                  modifier = Modifier.padding(bottom = 3.dp))
                         }
                     }
-                    if (delta != null && value != null && !dense) DeltaChip(delta, deltaTone)
+                    if (delta != null && value != null && !dense) DeltaText(delta, Modifier.padding(bottom = 3.dp))
                 }
                 val line = if (value == null) caption ?: noData else caption
                 if (dense && delta != null && value != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        DeltaChip(delta, deltaTone)
+                        DeltaText(delta)
                         if (line != null) { Spacer(Modifier.width(5.dp)); ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.weight(1f)) }
                     }
                 } else if (line != null) {
@@ -105,7 +103,9 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                 }
                 if (below != null) below()
                 else if (figureOnly) Unit
-                else if (trend != null && trend.size > 1) KeyTileSpark(trend, tint, sparkHeight)
+                // A thin line in the Today page's accent; the symbol above keeps the measure's colour (calm round).
+                else if (trend != null && trend.size > 1) KeyTileSpark(trend, forgeTabTint(ForgeTab.Today), sparkHeight,
+                                                                        lineWidth = 1.5.dp)
                 else if (trend != null) Spacer(Modifier.height(sparkHeight))
             }
         }
@@ -113,18 +113,14 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
     }
 }
 
-/** The change chip: green, yellow or red by what the move means for the body (`MeasureTileReading`), grey without. */
+/**
+ * The change as a quiet caption in the secondary text colour, no tinted capsule (calm round, 2026-12-18, as iOS). The
+ * tone stays in the call for the screens that still colour it; the tile no longer does.
+ */
 @Composable
-private fun DeltaChip(text: String, tone: String?) {
-    val colors = Forge.colors
-    val color = when (tone) {
-        "good" -> colors.charge
-        "small" -> ForgeTokens.StrandPalette.statusWarningForeground.resolve()
-        "large" -> ForgeTokens.StrandPalette.statusCritical.resolve()
-        else -> colors.textTertiary
-    }
-    Text(text, style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1, softWrap = false,
-         modifier = Modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+private fun DeltaText(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 1, softWrap = false,
+         modifier = modifier)
 }
 
 /** One line that shrinks down to [minScale] of its size before it is cut, as SwiftUI's `minimumScaleFactor`. */

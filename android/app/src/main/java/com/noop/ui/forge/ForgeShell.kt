@@ -196,7 +196,7 @@ private fun ForgeRail(current: ForgeTab, onSelect: (ForgeTab) -> Unit) {
 /** The tab bar's colour for the open tab, as iOS's `ForgeColor.tabTint`: in Colorful each area its own, Training in its
  *  page's orange (calm-chrome round, 2026-12-14); the calm profiles take the accent. */
 @Composable
-private fun forgeTabTint(tab: ForgeTab): Color {
+internal fun forgeTabTint(tab: ForgeTab): Color {
     val colors = Forge.colors
     if (ForgeColorProfile.current != ForgeColorProfile.Colorful) return colors.accent
     fun dyn(light: Long, dark: Long) = Color(if (colors.dark) dark else light)
