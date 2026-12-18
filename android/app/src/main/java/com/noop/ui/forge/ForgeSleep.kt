@@ -859,13 +859,12 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         val day = wakeDay?.toString() ?: return@LaunchedEffect
         withContext(Dispatchers.IO) { com.noop.core.CoreSleepEdit.correctionEcho(day) }?.let { correction = day to it }
     }
-    // The week right under the head, then the night in lanes with its pulse (iOS `ForgeSleepView`).
+    // The week strip and the night in lanes are sections of their own below, arranged like the others (iOS
+    // `ForgeSleepView`, owner 2026-12-18).
     if (night != null && wakeDay != null) {
-        ForgeSleepWeekStrip(wakeDay.toString(), days, need)
         correction?.takeIf { it.first == wakeDay.toString() }?.let { (_, line) ->
             Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
-        if (hasStageMinutes(night) && night.stages.isNotEmpty()) ForgeStageLanes(night, zone, viewModel, days)
         val feltNote = felt
         if (latest && feltNote?.text != null && feltNote.note != null) {
             ForgeCard(Modifier.fillMaxWidth()) {
@@ -954,6 +953,10 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         shown.forEach { section ->
             Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
+                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, need)
+                    "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
+                        ForgeStageLanes(night, zone, viewModel, days)
+                    }
                     "night" -> if (night != null && wakeDay != null) {
                         SleepNightCard(night, zone, days,
                                        isOura = com.noop.data.DeviceBrandCatalog.isOura(viewModel.activeStrapId),

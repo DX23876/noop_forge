@@ -58,6 +58,8 @@ struct ForgePageSection {
 
     static func of(_ page: ArrangeablePage, _ id: String) -> ForgePageSection {
         switch (page, id) {
+        case (.sleep, "week"): return .init(title: String(localized: "Your week"), symbol: "calendar.day.timeline.left")
+        case (.sleep, "stages"): return .init(title: String(localized: "Stages"), symbol: "chart.bar.doc.horizontal")
         case (.sleep, "night"): return .init(title: String(localized: "Last night"), symbol: "moon.stars")
         case (.sleep, "details"): return .init(title: String(localized: "What shaped the night"), symbol: "chart.bar.xaxis")
         case (.sleep, "tonight"): return .init(title: String(localized: "Tonight"), symbol: "bed.double")

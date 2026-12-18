@@ -87,15 +87,12 @@ struct ForgeSleepView: View {
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
                                            typicalNights: summaryFacts(night).typicalAsleepNights,
                                            latestWakeTs: model.night.session.endTs, showsStatus: loaded)
-                            // The week right under the night, then the night itself in lanes with its pulse.
-                            if let wakeKey {
-                                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: need)
-                            }
+                            // The week strip and the night in lanes are sections of their own below, arranged
+                            // like the others (owner, 2026-12-18).
                             if let note = correctionNote, note.day == wakeKey {
                                 Text(note.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            if night.stages.total > 0 { ForgeStageLanes(night: night) }
                             if nightOffset == 0, let feltLine { feltCard(feltLine) }
                         } else if loaded {
                             // Held until the page has read its nights, so it never flashes.
@@ -575,6 +572,12 @@ struct ForgeSleepView: View {
     /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
     @ViewBuilder private func sleepSection(_ section: String) -> some View {
         switch section {
+        case "week":
+            if let wakeKey, night != nil {
+                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: need)
+            }
+        case "stages":
+            if let night, night.stages.total > 0 { ForgeStageLanes(night: night) }
         case "night":
             if let night {
                 VStack(alignment: .leading, spacing: 14) {
