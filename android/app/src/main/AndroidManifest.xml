@@ -303,6 +303,32 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
 
+        <!-- Forge wave 2: Quick Settings tiles, Android's side of the iPhone's Control Center controls. -->
+        <service
+            android:name="com.noop.tiles.SyncStrapTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_heart"
+            android:label="@string/w23_tile_sync"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.LiveHeartRateTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_heart"
+            android:label="@string/w23_tile_live_hr"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <service
             android:name="com.noop.notif.QuietHoursProvider"
             android:exported="true"

@@ -24,6 +24,8 @@ public enum UndoDelete {
         case journalIntake
         /// The answer to a missed goal's question.
         case goalAnswer
+        /// One ended fast of the fasting timer.
+        case fast
     }
 
     /// Whether `count` things of `kind` are confirmed before the bar. A meal of one dish is one entry, and one
@@ -31,7 +33,7 @@ public enum UndoDelete {
     public static func needsConfirmation(_ kind: Kind, count: Int) -> Bool {
         switch kind {
         case .meal, .workout: return count > 1
-        case .foodEntry, .weighIn, .journalIntake, .goalAnswer: return false
+        case .foodEntry, .weighIn, .journalIntake, .goalAnswer, .fast: return false
         }
     }
 

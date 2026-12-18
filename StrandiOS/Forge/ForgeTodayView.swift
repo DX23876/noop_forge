@@ -49,6 +49,8 @@ struct ForgeTodayView: View {
     @AppStorage(DashboardMomentum.Keys.stepGoal) private var momentumStepGoal = 0
     /// The ranked Momentum feed this page publishes (`DashboardMomentum.publish`); its top row leads the day's card.
     @ObservedObject private var momentumStore = MomentumStore.shared
+    /// The fasting timer: an ended fast joins the timeline as one line, read again when the wearer changed one.
+    @ObservedObject private var fasting = ForgeFastingModel.shared
 
 
     @State private var snapshot = Snapshot()
@@ -419,7 +421,7 @@ struct ForgeTodayView: View {
     /// Re-read when the day list, today's stored row or the coach transcript moves, or the app comes back.
     private var reloadKey: String {
         let lastNote = coach.conversations.last?.messages.last?.id.uuidString ?? ""
-        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)"
+        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)"
     }
 
     /// How solid every surface on this page is over the picture. The one reading of the setting here.
@@ -767,7 +769,7 @@ struct ForgeTodayView: View {
         case .coach: ForgeColor.accent
         case .workout, .walks: ForgeColor.effort
         case .wake, .nap, .dayEnd: ForgeColor.rest
-        case .meal: ForgeColor.food
+        case .meal, .fast: ForgeColor.food
         case .weight, .dayLog, .ecg, .notice: ForgeColor.tertiary
         }
     }
@@ -942,6 +944,7 @@ struct ForgeTodayView: View {
         case .dayLog(let kind): dayLogCard(entry, kind: kind)
         case .meal: mealCard(entry)
         case .ecg: ecgCard(entry)
+        case .fast: fastCard(entry)
         case .notice: if let notice = entry.notice { noticeCard(notice) }
         case .dayEnd: if let end = entry.dayEnd { dayEndCard(end) }
         case .walks: walksCard(entry)
@@ -2127,6 +2130,19 @@ struct ForgeTodayView: View {
         .buttonStyle(LiquidPressStyle())
     }
 
+    /// An ended fast as one line, "Fasted 16 h 10", from its start to its end; a tap opens the Nutrition page, where
+    /// the timer runs and a fast is deleted.
+    private func fastCard(_ entry: ForgeTimeline.Entry) -> some View {
+        let start = entry.date.addingTimeInterval(-(entry.value ?? 0) * 60)
+        return NavigationLink(value: ForgeRoute.food) {
+            factRow(symbol: "timer", tint: ForgeColor.food, title: String(localized: "Fasted \(entry.title)"),
+                    detail: "\(Self.timeText(start)) – \(Self.timeText(entry.date))", time: time(entry),
+                    value: nil, unit: "")
+                .forgeEventTile()
+        }
+        .buttonStyle(LiquidPressStyle())
+    }
+
     private func ecgCard(_ entry: ForgeTimeline.Entry) -> some View {
         NavigationLink(value: MoreDestination.ecg) {
             factRow(symbol: "waveform.path.ecg.rectangle", tint: ForgeColor.accent, title: String(localized: "ECG"), detail: nil,
@@ -2393,6 +2409,16 @@ struct ForgeTodayView: View {
         let ecgFrom = ForgeTodayReads.ecgEndLowerBound(lastDays: Self.timelineDays + 1, now: now)
         if let store = await repo.storeHandle(), let readings = try? await store.ecgReadings(endingFrom: ecgFrom) {
             input.ecgs = readings.map { .init(id: $0.id, date: Date(timeIntervalSince1970: TimeInterval($0.endTs)), averageHr: $0.averageHr) }
+        }
+        // Ended fasts of the timeline's days, worded by the core as the Nutrition card words them. Reading the shared
+        // model here too keeps a running fast's Live Activity in step after a launch.
+        await fasting.load(repo: repo)
+        if let store = await repo.storeHandle() {
+            let fasts = await FastingTimer.ended(store: store, now: Int(now.timeIntervalSince1970), days: Self.timelineDays + 1)
+            input.fasts = fasts.compactMap(FastingTimer.line).map {
+                .init(id: $0.id, start: Date(timeIntervalSince1970: TimeInterval($0.startTs)),
+                      end: Date(timeIntervalSince1970: TimeInterval($0.endTs)), durationText: $0.durationText)
+            }
         }
         // Answers to "explain this" written today, by entry key; they are not follow-ups of a note.
         let explainPrefix = ForgeCoachNotes.explanationKey("", day: todayKey)

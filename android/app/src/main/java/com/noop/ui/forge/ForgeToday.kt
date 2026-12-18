@@ -315,6 +315,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeLogChoice.LabMarkers -> more.push(MoreRoute.Dest(MoreDest.Biomarkers))
                 ForgeLogChoice.Breathe -> more.push(MoreRoute.Dest(MoreDest.Breathe))
                 ForgeLogChoice.LiveHeartRate -> more.push(MoreRoute.Dest(MoreDest.Live))
+                // The sheet already started or ended the fast; the Nutrition page shows its clock.
+                ForgeLogChoice.Fasting -> more.push(MoreRoute.Dest(MoreDest.Food))
             }
         }
     }

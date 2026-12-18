@@ -126,7 +126,8 @@
   "v122-food-pot-portions",
   "v123-core-settings",
   "v124-food-recipe-hidden",
-  "v125-conversation"
+  "v125-conversation",
+  "v126-fasting-window"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -7485,6 +7486,66 @@
     "key"
    ],
    "indices": []
+  },
+  "fastingWindow": {
+   "platform": "ios_only",
+   "reason": "Fork fasting timer (GRDB v126): the fasts the wearer started and stopped. Android reads it through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "startTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "endTs",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "targetMinutes",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "mealAt",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "endAsked",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": "0"
+    },
+    {
+     "name": "createdTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "idx_fastingWindow_startTs",
+     "unique": false,
+     "columns": [
+      "startTs"
+     ]
+    }
+   ]
   }
  }
 }

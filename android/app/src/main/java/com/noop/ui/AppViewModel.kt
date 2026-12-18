@@ -2561,12 +2561,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             resetSmoothing()
             ble.startRealtime()
         }
+        com.noop.tiles.LiveHeartRateTileHold.screens = realtimeWanters
     }
 
-    /** A live-HR screen went away. Stops the realtime stream only when the last one leaves. */
+    /** A live-HR screen went away. Stops the realtime stream only when the last one leaves, and not while the
+     *  Quick Settings tile holds it (`LiveHeartRateTileHold`). */
     fun releaseRealtimeHr() {
         realtimeWanters = (realtimeWanters - 1).coerceAtLeast(0)
-        if (realtimeWanters == 0) ble.stopRealtime()
+        com.noop.tiles.LiveHeartRateTileHold.screens = realtimeWanters
+        if (realtimeWanters == 0 && !com.noop.tiles.LiveHeartRateTileHold.held) ble.stopRealtime()
     }
 
     /** Refresh the battery reading. Reads the standard 0x2A19 characteristic (works on 5/MG, where the

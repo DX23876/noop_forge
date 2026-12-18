@@ -642,6 +642,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) }; reload() }
                     })
                 }
+                // The fasting timer beside the meals (Forge wave 2, as iOS): a plain clock, started and ended here or from Log.
+                if (day == LocalDate.now()) {
+                    FoodSectionHeader(stringResource(R.string.w23_fasting))
+                    FoodFastingCard(undo, revision)
+                }
                 FoodSectionHeader(stringResource(R.string.food_meals))
                 habit?.let { h ->
                     FoodHabitCard(h, onAdd = {

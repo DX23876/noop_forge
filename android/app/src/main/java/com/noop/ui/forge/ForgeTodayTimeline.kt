@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.LaunchedEffect
@@ -107,6 +108,9 @@ internal object TodayTimeline {
 
         /** A weigh-in that records its time (only those reach the rail, as on iOS), with the 30-day change. */
         data class Weight(override val endTs: Long, val kg: Double, val change30: Double?) : Entry
+
+        /** An ended fast of the fasting timer at the moment it ended: one line, "Fasted 16 h 10" (iOS `.fast`). */
+        data class Fast(override val endTs: Long, val line: com.noop.core.CoreFasting.Line) : Entry
     }
 
     /** A walk that bundles: a walk from the strap, Health or detection, not one the wearer started or imported (iOS `bundlesAsWalk`). */
@@ -126,7 +130,8 @@ internal object TodayTimeline {
                 ecgs: List<com.noop.core.CoreEcg.Reading> = emptyList(),
                 notices: List<TodayNotices.Notice> = emptyList(),
                 weighIns: List<Pair<Long, Double>> = emptyList(), weightChange30: Double? = null,
-                dayEnd: Entry.DayEnd? = null, coachNotes: List<com.noop.core.CoreCoach.Note> = emptyList()): List<Entry> {
+                dayEnd: Entry.DayEnd? = null, coachNotes: List<com.noop.core.CoreCoach.Note> = emptyList(),
+                fasts: List<com.noop.core.CoreFasting.Line> = emptyList()): List<Entry> {
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         fun inRange(ts: Long): Boolean {
             val day = Instant.ofEpochSecond(ts).atZone(zone).toLocalDate()
@@ -146,6 +151,7 @@ internal object TodayTimeline {
         weighIns.filter { inRange(it.first) }.forEach { (at, kg) -> out += Entry.Weight(at, kg, weightChange30) }
         dayEnd?.takeIf { inRange(it.endTs) }?.let { out += it }
         coachNotes.filter { inRange(it.date) }.forEach { out += Entry.Coach(it.date, it) }
+        fasts.filter { inRange(it.endTs) }.forEach { out += Entry.Fast(it.endTs, it) }
         nights.filter { inRange(it.endTs) }.forEach { n ->
             val m = n.minutes
             val awake = m?.get("wake") ?: 0.0
@@ -184,6 +190,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     }
     var meals by remember { mutableStateOf<List<com.noop.core.CoreFood.Meal>>(emptyList()) }
     var ecgs by remember { mutableStateOf<List<com.noop.core.CoreEcg.Reading>>(emptyList()) }
+    var fasts by remember { mutableStateOf<List<com.noop.core.CoreFasting.Line>>(emptyList()) }
     var notices by remember { mutableStateOf<List<TodayNotices.Notice>>(emptyList()) }
     var weighIns by remember { mutableStateOf<List<Pair<Long, Double>>>(emptyList()) }
     var weightChange by remember { mutableStateOf<Double?>(null) }
@@ -216,6 +223,10 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
             // Only readings that ended in the last three days: the rail shows today and yesterday (`inRange`), each
             // reading starts before it ends, so nothing it shows is left out, and the strips of older ones are not read.
             ecgs = com.noop.core.CoreEcg.readings(endingFrom = end - 3 * 86_400).orEmpty()
+            // Ended fasts, worded by the core as the Nutrition card words them; the running one keeps its notification.
+            val fasting = com.noop.core.CoreFasting.state(context, days = 3)
+            fasts = fasting?.ended.orEmpty()
+            FastingNotification.follow(context, fasting?.running)
             val tomorrowKey = java.time.LocalDate.now().plusDays(1).toString()
             tomorrowPlan = runCatching { com.noop.core.CoreCoach.plan(com.noop.ui.UnitPrefs.effortScale(context).raw) }.getOrNull()
                 ?.agreed?.firstOrNull { it.day == tomorrowKey }
@@ -250,9 +261,9 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
         }, if (catchUp) bedtime else null)
     } else null
     val hintNoteId = TodayHints.lastCoachHintId
-    val all = remember(workouts, nights, naps, now, meals, ecgs, notices, weighIns, weightChange, dayEnd, coachNotes, hintNoteId) {
+    val all = remember(workouts, nights, naps, now, meals, ecgs, notices, weighIns, weightChange, dayEnd, coachNotes, hintNoteId, fasts) {
         TodayTimeline.entries(workouts, nights, naps, now, zone, meals, ecgs, notices, weighIns, weightChange, dayEnd,
-                              coachNotes.filter { it.id != hintNoteId })
+                              coachNotes.filter { it.id != hintNoteId }, fasts)
     }
     // "Yesterday" by the logical day, as iOS's rail (`logicalDayKey`): an evening workout seen after midnight
     // still belongs to today.
@@ -318,6 +329,10 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
                     FactRow(Icons.Rounded.Restaurant, Forge.colors.food, mealName(e.meal.kind),
                             e.meal.entries.joinToString(", ") { it.name.substringBefore(", ") },
                             ((e.meal.totals["energy_kcal"] ?: 0.0).toInt()).toString(), "kcal")
+                }
+                is TodayTimeline.Entry.Fast -> RailRow(time(context, e.endTs), Forge.colors.food, last, onClick = { onOpen(MoreDest.Food) }) {
+                    FactRow(Icons.Rounded.Timer, Forge.colors.food, stringResource(R.string.w23_fasted, e.line.durationText),
+                            stringResource(R.string.w23_time_range, time(context, e.line.startTs), time(context, e.line.endTs)), null, "")
                 }
                 is TodayTimeline.Entry.Ecg -> RailRow(time(context, e.endTs), Forge.colors.accent, last, onClick = { onOpen(MoreDest.Ecg) }) {
                     FactRow(Icons.Rounded.MonitorHeart, Forge.colors.accent, stringResource(R.string.forge_tl_ecg), e.reading.title,

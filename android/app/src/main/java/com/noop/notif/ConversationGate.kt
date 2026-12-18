@@ -8,8 +8,8 @@ import org.json.JSONObject
  * of the app-wide review), so the dial "How much should Forge say?" governs all of them. The rules are the core's;
  * this only asks. Call off the main thread.
  *
- * Not voices, and never asked: the smart alarm, the rest timer, live workout warnings, the strap connection and an
- * import's progress (`NotificationExemption`).
+ * Not voices, and never asked: the smart alarm, the rest timer, live workout warnings, the strap connection, an
+ * import's progress and the running fasting timer the wearer started (`NotificationExemption`).
  */
 internal object ConversationGate {
     /** Records and returns whether [id] may go out as a notification now. */
