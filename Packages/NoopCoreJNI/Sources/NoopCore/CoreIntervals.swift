@@ -14,7 +14,9 @@ enum CoreIntervals {
         switch op {
         case "intervals.list":
             // `{templates: [...], studio: {...}|null}`; `sport` limits nothing but answers whether intervals are offered.
-            var list = await IntervalLibrary.all(store: store).map(json)
+            // Today's intervals.icu plan comes first (after Studio's session), read against `maxHR`/`zoneBpmEdges`.
+            var list = await IntervalLibrary.all(store: store, planCache: CoreIntervalsICU.planCache,
+                                                 zones: CoreIntervalsICU.zones(args)).map(json)
             let studio = await IntervalLibrary.studioToday(store: store)
             if let studio { list.insert(json(studio), at: 0) }
             var out: [String: Any] = ["templates": list]
@@ -63,7 +65,10 @@ enum CoreIntervals {
             let id = args["id"] as? String ?? ""
             let template: IntervalTemplate?
             if id == IntervalLibrary.studioTodayID { template = await IntervalLibrary.studioToday(store: store) }
-            else { template = await IntervalLibrary.template(id: id, store: store) }
+            else {
+                template = await IntervalLibrary.template(id: id, store: store, planCache: CoreIntervalsICU.planCache,
+                                                          zones: CoreIntervalsICU.zones(args))
+            }
             guard let template, template.isValid,
                   let data = try? JSONEncoder().encode(template.phases) else { return #"{"phases":null}"# }
             return CoreStudio.object(["phases": String(decoding: data, as: UTF8.self),
@@ -112,6 +117,7 @@ enum CoreIntervals {
     static func json(_ t: IntervalTemplate) -> [String: Any] {
         var out: [String: Any] = ["id": t.id, "name": IntervalText.name(t), "summary": IntervalText.summary(t),
                                   "builtIn": t.builtIn != nil, "studio": t.id == IntervalLibrary.studioTodayID,
+                                  "intervalsICU": IntervalsICUPlannedWorkout.isPlanTemplateID(t.id),
                                   "requiresGPS": t.requiresGPS, "valid": t.isValid]
         if let data = try? JSONEncoder().encode(t),
            let obj = try? JSONSerialization.jsonObject(with: data) { out["template"] = obj }

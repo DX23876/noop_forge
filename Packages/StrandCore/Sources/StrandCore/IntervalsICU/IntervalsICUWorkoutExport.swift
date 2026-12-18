@@ -34,6 +34,8 @@ public enum IntervalsICUWorkoutExport {
         case noData
         /// The ledger already holds an upload of it. intervals.icu keeps the first; another would be a duplicate.
         case alreadySent
+        /// The wearer switched workouts up off (`IntervalsICUSync.uploadWorkout`).
+        case disabled
     }
 
     /// One workout ready to send.
@@ -120,7 +122,7 @@ public enum IntervalsICUWorkoutExport {
         "spin": "Spinning",
         "functionalfitness": "HIIT",
         "stairmaster": "Stair climber",
-        "paddleboarding": "Stand up paddleboard",
+        "paddleboarding": "Stand up paddleboard", // i18n: ignore a FIT sport-table key, never shown
     ]
 
     // MARK: - Building

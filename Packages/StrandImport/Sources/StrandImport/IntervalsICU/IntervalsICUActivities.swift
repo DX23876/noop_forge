@@ -127,7 +127,7 @@ public enum IntervalsICUActivities {
         var body = Data()
         func line(_ text: String) { body.append(Data((text + "\r\n").utf8)) }
         line("--\(boundary)")
-        line("Content-Disposition: form-data; name=\"\(headerSafe(fieldName))\"; filename=\"\(headerSafe(filename))\"")
+        line("Content-Disposition: form-data; name=\"\(headerSafe(fieldName))\"; filename=\"\(headerSafe(filename))\"") // i18n: ignore a multipart header on the wire
         line("Content-Type: \(partContentType)")
         line("")
         body.append(data)
