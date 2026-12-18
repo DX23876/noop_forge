@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Download
@@ -78,6 +79,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -115,6 +117,11 @@ fun UpdatesInboxScreen(
         CoachLetterDialog(store, id, onTalk = { onDeepLink("coach"); onClose() }, onDismiss = { openLetter = null })
     }
     val read = sorted.filter { it.read }
+    // A group is named only when the sheet holds more than one (iOS `showsSectionLabels`, unslop 2026-12-18).
+    val lettersOn = com.noop.core.CoreMessages.letterMode(androidx.compose.ui.platform.LocalContext.current) != "off"
+    val hasLetters = lettersOn && store.messages.any { it.letter }
+    val hasOthers = if (lettersOn) store.messages.any { !it.letter } else store.messages.isNotEmpty()
+    val showLabels = listOf(hasLetters, hasOthers, unread.isNotEmpty(), read.isNotEmpty()).count { it } > 1
 
     Column(
         modifier = Modifier
@@ -145,14 +152,14 @@ fun UpdatesInboxScreen(
         com.noop.ui.forge.ForgePlanChecksInboxSection()
         // What the app raised by itself (the core's message list): a strap running low, a goal.
         if (store.messages.isNotEmpty()) {
-            MessagesSection(store, onDeepLink, onClose, onOpenLetter = { openLetter = it })
+            MessagesSection(store, onDeepLink, onClose, onOpenLetter = { openLetter = it }, showLabels = showLabels)
         }
         if (store.items.isEmpty() && store.messages.isEmpty()) {
             EmptyInboxState()
         } else {
             if (unread.isNotEmpty()) {
                 InboxSection(
-                    label = uiString(R.string.l10n_updates_inbox_screen_new_6403f2b7),
+                    label = uiString(R.string.l10n_updates_inbox_screen_new_6403f2b7).takeIf { showLabels },
                     items = unread,
                     onTap = { handleTap(it, store, onDeepLink, onClose) },
                     onRestore = { handleRestore(it, store, onRestore, onClose) },
@@ -162,7 +169,7 @@ fun UpdatesInboxScreen(
             }
             if (read.isNotEmpty()) {
                 InboxSection(
-                    label = uiString(R.string.l10n_updates_inbox_screen_earlier_13f7aee7),
+                    label = uiString(R.string.l10n_updates_inbox_screen_earlier_13f7aee7).takeIf { showLabels },
                     items = read,
                     onTap = { handleTap(it, store, onDeepLink, onClose) },
                     onRestore = { handleRestore(it, store, onRestore, onClose) },
@@ -180,14 +187,15 @@ fun UpdatesInboxScreen(
                     onClick = { store.clearAll() },
                     enabled = store.items.isNotEmpty() || store.messages.isNotEmpty(),
                 ) {
+                    // It removes every message and note at once, so it wears the destructive colour (iOS role .destructive).
                     Icon(
                         Icons.Outlined.DeleteSweep,
                         contentDescription = null,
-                        tint = Palette.textSecondary,
+                        tint = Palette.statusCritical,
                         modifier = Modifier.size(Metrics.iconSmall),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.textSecondary)
+                    Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.statusCritical)
                 }
                 Spacer(Modifier.weight(1f))
                 Button(
@@ -226,14 +234,14 @@ private fun subtitle(store: UpdateStore): String {
 
 @Composable
 private fun InboxSection(
-    label: String,
+    label: String?,
     items: List<UpdateItem>,
     onTap: (UpdateItem) -> Unit,
     onRestore: (UpdateItem) -> Unit,
     onSwipeRead: (UpdateItem) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        Overline(label, color = Palette.textTertiary)
+        label?.let { InboxSectionLabel(it) }
         items.forEach { item ->
             // key(item.id) so a row that flips read→falls-out-of-this-section recomposes cleanly and
             // its neighbours don't inherit a stale swipe state.
@@ -440,10 +448,23 @@ private fun EmptyInboxState() {
     }
 }
 
+/**
+ * The name of a group in the inbox (iOS `InboxSectionLabel`): sentence case on a small card-coloured capsule, so it reads
+ * over the photo behind the sheet instead of sitting on it in tracked capitals (unslop 2026-12-18).
+ */
+@Composable
+private fun InboxSectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = NoopType.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+         color = Palette.textSecondary,
+         modifier = modifier.background(Palette.surfaceRaised, CircleShape)
+             .padding(horizontal = Metrics.space8, vertical = Metrics.space4)
+             .semantics { heading() })
+}
+
 /** The app's own messages, newest first, each with a way to put it away. Twin of the Swift `messagesSection`. */
 @Composable
 private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, onClose: () -> Unit,
-                            onOpenLetter: (String) -> Unit) {
+                            onOpenLetter: (String) -> Unit, showLabels: Boolean) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     // The coach's letters lead as their own section while letters are on; with letters off a weekly review is an
@@ -462,10 +483,10 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
         val timeGroups = groups.count { it.first != "letters" }
         groups.forEachIndexed { index, (group, messages) ->
             if (group == "letters") {
-                Overline(stringResource(R.string.letters_section_title), color = Palette.textTertiary)
+                if (showLabels) InboxSectionLabel(stringResource(R.string.letters_section_title))
             } else {
-                if (index == 0 || groups[index - 1].first == "letters") {
-                    Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary,
+                if (showLabels && (index == 0 || groups[index - 1].first == "letters")) {
+                    InboxSectionLabel(stringResource(R.string.messages_section_title),
                         modifier = if (letters.isEmpty()) Modifier else Modifier.padding(top = 4.dp))
                 }
                 // A heading only where the page holds more than one group.
@@ -525,13 +546,18 @@ private fun YearLetterRow(onOpenLetter: (String) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     var missing by remember { androidx.compose.runtime.mutableStateOf(false) }
-    Text(stringResource(R.string.forge_lv_your_year_inbox), style = NoopType.subhead, color = Palette.accent,
-         modifier = Modifier.padding(top = 4.dp).clickable {
+    // An envelope before it, as iOS labels it: the row opens a letter.
+    Row(modifier = Modifier.padding(top = 4.dp).clickable {
              scope.launch {
                  val id = withContext(Dispatchers.IO) { com.noop.ui.forge.openYearLetter(context) }
                  if (id != null) onOpenLetter(id) else missing = true
              }
-         }.padding(vertical = 6.dp))
+         }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Email, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(Metrics.iconSmall))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.forge_lv_your_year_inbox), style = NoopType.subhead, color = Palette.accent)
+    }
     if (missing) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { missing = false },
@@ -563,7 +589,8 @@ private fun MessageTopicSwitches() {
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Metrics.cardRadius)).clickable { open = !open },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.messages_topics_title), style = NoopType.subhead, color = Palette.textSecondary,
+            // What the fold holds, named in full (iOS "Notifications"): one switch per topic for its notifications.
+            Text(stringResource(R.string.forge_settings_notifications), style = NoopType.subhead, color = Palette.textSecondary,
                  modifier = Modifier.weight(1f))
             Text(if (open) "−" else "+", style = NoopType.subhead, color = Palette.textSecondary)
         }

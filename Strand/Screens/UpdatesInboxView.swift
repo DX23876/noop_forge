@@ -117,11 +117,8 @@ struct UpdatesInboxView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                        if YesterdayCheckInboxSection.isShown(repo.trainingGuidance) || !activity.inbox.isEmpty
-                            || !planChecks.isEmpty {
-                            Text("WAITING FOR YOU").font(StrandFont.overline)
-                                .tracking(StrandFont.overlineTracking)
-                                .foregroundStyle(StrandPalette.textTertiary)
+                        if waitingShown, showsSectionLabels {
+                            InboxSectionLabel(text: "Waiting for you")
                         }
                         YesterdayCheckInboxSection()
                         ActivitySuggestionInboxSection()
@@ -133,10 +130,10 @@ struct UpdatesInboxView: View {
                         messagesSection
                     }
                     if !unread.isEmpty {
-                        section("NEW", items: unread)
+                        section("New", items: unread)
                     }
                     if !read.isEmpty {
-                        section("EARLIER", items: read)
+                        section("Earlier", items: read)
                     }
                 }
                 .padding(20)
@@ -149,6 +146,20 @@ struct UpdatesInboxView: View {
         }
     }
 
+    /// Whether the "Waiting for you" group has anything in it.
+    private var waitingShown: Bool {
+        YesterdayCheckInboxSection.isShown(repo.trainingGuidance) || !activity.inbox.isEmpty || !planChecks.isEmpty
+    }
+
+    /// A group is named only when the sheet holds more than one: a sheet of messages alone needs no "Your messages"
+    /// over them (unslop 2026-12-18).
+    private var showsSectionLabels: Bool {
+        let lettersOn = CoachLetterMode.current() != .off
+        let letters = lettersOn && updateStore.messages.contains { $0.kind.isLetter }
+        let others = lettersOn ? updateStore.messages.contains { !$0.kind.isLetter } : !updateStore.messages.isEmpty
+        return [waitingShown, letters, others, !unread.isEmpty, !read.isEmpty].filter { $0 }.count > 1
+    }
+
     /// What the app raised by itself (`AppMessages.swift`): a strap running low, an early sign of illness, a goal.
     /// The coach's letters lead as their own section while letters are on; with letters off a weekly review is an
     /// ordinary message and sits among the others.
@@ -158,16 +169,14 @@ struct UpdatesInboxView: View {
         let others = lettersOn ? updateStore.messages.filter { !$0.kind.isLetter } : updateStore.messages
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             if !letters.isEmpty {
-                Text("LETTERS FROM THE COACH").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                if showsSectionLabels { InboxSectionLabel(text: "Letters from the coach") }
                 ForEach(letters) { message in messageRow(message) }
             }
             if !others.isEmpty {
-                Text("MESSAGES").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .padding(.top, letters.isEmpty ? 0 : 4)
+                if showsSectionLabels {
+                    InboxSectionLabel(text: "Your messages")
+                        .padding(.top, letters.isEmpty ? 0 : 4)
+                }
                 let now = Int(Date().timeIntervalSince1970)
                 let groups = AppMessageGroup.allCases.map { group in
                     (group, others.filter { $0.group(now: now) == group })
@@ -199,7 +208,7 @@ struct UpdatesInboxView: View {
                 if let letter { openLetter = letter } else { yearLetterMissing = true }
             }
         } label: {
-            Label("Your year in a letter", systemImage: "calendar.badge.checkmark")
+            Label("Your year in a letter", systemImage: "envelope")
                 .font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(StrandPalette.accent)
         }
@@ -254,9 +263,7 @@ struct UpdatesInboxView: View {
         // newest-first order within each half.
         let ordered = items.sorted { $0.actionRequired && !$1.actionRequired }
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            Text(label).font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .foregroundStyle(StrandPalette.textTertiary)
+            if showsSectionLabels { InboxSectionLabel(text: label) }
             ForEach(ordered) { item in
                 UpdateRow(item: item, onTap: { handleTap(item) }, onRestore: { restore(item) },
                           onCloseForChange: onClose)
@@ -279,7 +286,8 @@ struct UpdatesInboxView: View {
 
     private var footer: some View {
         HStack {
-            Button {
+            // It removes every message and note at once, so it wears the destructive role and colour.
+            Button(role: .destructive) {
                 StrandHaptic.selection.play()
                 withAnimation(StrandMotion.interactive) { updateStore.clearAll() }
             } label: {
@@ -287,7 +295,7 @@ struct UpdatesInboxView: View {
                     .font(StrandFont.subhead)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(StrandPalette.textSecondary)
+            .foregroundStyle(StrandPalette.statusCritical)
             .disabled(updateStore.items.isEmpty && updateStore.messages.isEmpty)
 
             Spacer()
@@ -328,6 +336,24 @@ struct UpdatesInboxView: View {
         }
         updateStore.requestRestore(item)
         onClose()
+    }
+}
+
+// MARK: - Section label
+
+/// The name of a group in the inbox: sentence case on a small card-coloured capsule, so it reads over the photo
+/// behind the sheet instead of sitting on it in tracked capitals (unslop 2026-12-18).
+private struct InboxSectionLabel: View {
+    let text: LocalizedStringKey
+
+    var body: some View {
+        Text(text)
+            .font(StrandFont.footnote.weight(.semibold))
+            .foregroundStyle(StrandPalette.textSecondary)
+            .padding(.horizontal, NoopMetrics.space2)
+            .padding(.vertical, NoopMetrics.space1)
+            .background(NoopVisualStyle.surface, in: Capsule())
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -379,7 +405,8 @@ private struct MessageTopicSwitches: View {
             }
             .padding(.top, 8)
         } label: {
-            Text("Notify me about").font(StrandFont.subhead.weight(.semibold))
+            // What the fold holds, named in full: one switch per topic for its notifications.
+            Text("Notifications").font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
         }
         .tint(StrandPalette.textSecondary)
