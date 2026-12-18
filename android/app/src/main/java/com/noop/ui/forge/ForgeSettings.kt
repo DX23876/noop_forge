@@ -271,6 +271,8 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     // Settings parity, package 3: the screens the Strap Actions, Notifications and Wrist Alerts pages open one level down.
     WristAlerts(R.string.fsp3_wrist_apps, closes = false),
     Rhythm(R.string.forge_more_heart_rhythm),
+    /** The intervals.icu lane (docs/fork/intervals-icu/PLAN.md), from the intervals.icu card in Data sources. */
+    IntervalsICU(R.string.icu_title),
 }
 
 /** One step of the Settings stack: a hub page or a screen below it. */
@@ -758,7 +760,10 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.ModelComparison -> Hosted(stringResource(sub.titleRes), onBack) { WhoopModelComparisonScreen(onClose = onBack) }
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
-        ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) { DataSourcesScreen(viewModel) }
+        ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) {
+            DataSourcesScreen(viewModel, onOpenIntervalsICU = { onOpen(ForgeSettingsSub.IntervalsICU) })
+        }
+        ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage(onBack)
         ForgeSettingsSub.AppleHealth -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.AppleHealthScreen(viewModel) }
         ForgeSettingsSub.SelfHostedPush -> Hosted(stringResource(sub.titleRes), onBack) { SelfHostedPushScreen() }
         ForgeSettingsSub.Limitations -> LimitationsSettingsPage(stringResource(sub.titleRes), onBack)

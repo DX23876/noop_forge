@@ -635,6 +635,8 @@ internal class WorkoutsController(
             // of only after the next strap offload sync. IGNORE-on-conflict makes a later sync of the
             // same seconds a no-op.
             runCatching { if (samples.isNotEmpty()) repository.insertHr(samples) }
+            // intervals.icu: the core uploads it now when uploads are on and automatic; otherwise nothing happens.
+            if (saved) IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
             // The Workouts screen collects this list even while the live capture sheet is open. Refresh
             // after the row and HR are persisted so its sessions, stats and first-workout empty state
             // update without leaving and re-entering the screen.
@@ -952,6 +954,8 @@ internal class WorkoutsController(
         scope.launch {
             runCatching { repository.relabelDetected(row, sport, deviceId) }
             loadWorkouts()
+            // A confirmed strap workout is the wearer's own recording: intervals.icu gets it when uploads are automatic.
+            IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
         }
     }
 
