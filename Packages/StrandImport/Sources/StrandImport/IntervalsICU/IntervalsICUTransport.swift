@@ -11,10 +11,13 @@ public struct IntervalsICURequest: Equatable, Sendable {
     public var query: [String: String]
     public var body: Data?
     public var contentType: String?
+    /// The `Accept` header: JSON unless the request fetches a file (`IntervalsICUActivities.fileRequest`).
+    public var accept: String
 
     public init(method: Method, path: String, query: [String: String] = [:], body: Data? = nil,
-                contentType: String? = nil) {
+                contentType: String? = nil, accept: String = "application/json") {
         self.method = method; self.path = path; self.query = query; self.body = body; self.contentType = contentType
+        self.accept = accept
     }
 }
 

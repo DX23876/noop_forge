@@ -108,11 +108,15 @@ final class IntervalsICUTransferTests: XCTestCase {
         XCTAssertEqual(first.oldest, "2025-09-18")
         XCTAssertEqual(first.newest, "2025-12-17")
         let later = IntervalsICUActivityImport.window(lastRun: 1_765_900_000, now: now, calendar: utc)
-        XCTAssertEqual(later.oldest, "2025-12-14")                    // two days of overlap before the last run
+        XCTAssertEqual(later.oldest, "2025-12-02")                    // fourteen days of overlap before the last run
         let day = Date(timeIntervalSince1970: 1_765_584_000)          // 2025-12-13 00:00 UTC, a failed fetch
         let cursor = IntervalsICUActivityImport.nextCursor(retryDay: day, now: now)
-        XCTAssertEqual(IntervalsICUActivityImport.window(lastRun: Int(cursor.timeIntervalSince1970), now: now,
-                                                         calendar: utc).oldest, "2025-12-13")
+        XCTAssertLessThanOrEqual(IntervalsICUActivityImport.window(lastRun: Int(cursor.timeIntervalSince1970),
+                                                                   now: now, calendar: utc).oldest, "2025-12-13")
+        // An activity that reached intervals.icu a week after it started is still in a later run's window.
+        let weekLate = IntervalsICUActivityImport.window(lastRun: Int(now.timeIntervalSince1970), now: now,
+                                                         calendar: utc)
+        XCTAssertLessThanOrEqual(weekLate.oldest, "2025-12-10")
     }
 
     // MARK: - Export refusals and the file

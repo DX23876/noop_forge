@@ -110,8 +110,11 @@ public struct IntervalsICUSettings: Codable, Equatable, Sendable {
 /// How one direction last went: shown on the settings page, and the inbox speaks only when a failure has lasted
 /// `IntervalsICUStatus.inboxAfterSeconds`.
 public struct IntervalsICUDirectionStatus: Codable, Equatable, Sendable {
-    /// Unix seconds of the last run that ended without error.
+    /// Unix seconds of the last run that ended without error, whether or not it moved anything: "Last checked".
     public var lastSuccessAt: Int?
+    /// Unix seconds of the last run that moved something (days sent, workouts uploaded, ...): "Last sent". A run
+    /// that found nothing to send leaves it where it was.
+    public var lastSentAt: Int?
     /// Unix seconds of the last run, whatever its outcome.
     public var lastAttemptAt: Int?
     /// The last failure (`IntervalsICUError` raw value), cleared by a success.
@@ -128,12 +131,34 @@ public struct IntervalsICUDirectionStatus: Codable, Equatable, Sendable {
     /// count; tried again on a later run.
     public var lastFailed: [String: Int]?
 
-    public init(lastSuccessAt: Int? = nil, lastAttemptAt: Int? = nil, lastError: String? = nil,
-                failingSince: Int? = nil, lastCount: Int? = nil, lastSkipped: [String: Int]? = nil,
-                lastFailed: [String: Int]? = nil) {
-        self.lastSuccessAt = lastSuccessAt; self.lastAttemptAt = lastAttemptAt; self.lastError = lastError
-        self.failingSince = failingSince; self.lastCount = lastCount
+    public init(lastSuccessAt: Int? = nil, lastSentAt: Int? = nil, lastAttemptAt: Int? = nil,
+                lastError: String? = nil, failingSince: Int? = nil, lastCount: Int? = nil,
+                lastSkipped: [String: Int]? = nil, lastFailed: [String: Int]? = nil) {
+        self.lastSuccessAt = lastSuccessAt; self.lastSentAt = lastSentAt; self.lastAttemptAt = lastAttemptAt
+        self.lastError = lastError; self.failingSince = failingSince; self.lastCount = lastCount
         self.lastSkipped = lastSkipped; self.lastFailed = lastFailed
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case lastSuccessAt, lastSentAt, lastAttemptAt, lastError, failingSince, lastCount, lastSkipped, lastFailed
+    }
+
+    /// Lenient, as the rest of the status: a copy from before `lastSentAt` existed takes it from its last success
+    /// when that run moved something.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        lastSuccessAt = try? c.decodeIfPresent(Int.self, forKey: .lastSuccessAt)
+        lastAttemptAt = try? c.decodeIfPresent(Int.self, forKey: .lastAttemptAt)
+        lastError = try? c.decodeIfPresent(String.self, forKey: .lastError)
+        failingSince = try? c.decodeIfPresent(Int.self, forKey: .failingSince)
+        lastCount = try? c.decodeIfPresent(Int.self, forKey: .lastCount)
+        lastSkipped = try? c.decodeIfPresent([String: Int].self, forKey: .lastSkipped)
+        lastFailed = try? c.decodeIfPresent([String: Int].self, forKey: .lastFailed)
+        if c.contains(.lastSentAt) {
+            lastSentAt = try? c.decodeIfPresent(Int.self, forKey: .lastSentAt)
+        } else {
+            lastSentAt = (lastCount ?? 0) > 0 ? lastSuccessAt : nil
+        }
     }
 }
 
@@ -187,8 +212,14 @@ public struct IntervalsICUStatus: Codable, Equatable, Sendable {
     public mutating func recordSuccess(_ direction: IntervalsICUDirection, count: Int, now: Int,
                                        summary: IntervalsICUTransferSummary? = nil) {
         self[direction] = IntervalsICUDirectionStatus(
-            lastSuccessAt: now, lastAttemptAt: now, lastError: nil, failingSince: nil, lastCount: count,
+            lastSuccessAt: now, lastSentAt: count > 0 ? now : self[direction].lastSentAt, lastAttemptAt: now,
+            lastError: nil, failingSince: nil, lastCount: count,
             lastSkipped: summary.map { Self.counted($0.skipped) }, lastFailed: summary.map { Self.counted($0.failed) })
+    }
+
+    /// The directions in `changes` replaced by theirs (`IntervalsICUSync.statusChanges`), the others kept.
+    public mutating func apply(_ changes: [IntervalsICUDirection: IntervalsICUDirectionStatus]) {
+        for (direction, entry) in changes { self[direction] = entry }
     }
 
     private static func counted(_ items: [IntervalsICUTransferSummary.Item]) -> [String: Int] {
@@ -218,6 +249,18 @@ public struct IntervalsICUStatus: Codable, Equatable, Sendable {
 
     public func save(to defaults: UserDefaults = .standard) {
         defaults.set(encoded, forKey: Self.defaultsKey)
+    }
+
+    /// Reads the stored status, applies `changes` and stores it again: what a run saves, so two runs that end close
+    /// together each keep the directions they recorded. Returns the status now stored. Call it without suspending
+    /// in between (on Apple, on the main actor), so the read and the write are one step.
+    @discardableResult
+    public static func saveChanges(_ changes: [IntervalsICUDirection: IntervalsICUDirectionStatus],
+                                   defaults: UserDefaults = .standard) -> IntervalsICUStatus {
+        var stored = load(defaults)
+        stored.apply(changes)
+        stored.save(to: defaults)
+        return stored
     }
 
     public static func decode(_ data: Data?) -> IntervalsICUStatus? {

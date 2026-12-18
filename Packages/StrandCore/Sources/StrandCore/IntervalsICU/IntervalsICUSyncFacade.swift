@@ -143,17 +143,17 @@ extension IntervalsICUSync {
                 ledger: reader.store, reader: reader, track: track, now: now,
                 calendar: runner?.calendar ?? .current)
         } catch let error as IntervalsICUError {
-            status.recordFailure(.upload, error: error, now: at)
+            recordFailure(.upload, error: error, now: at)
             throw error
         }
         if let failure = summary.failed.first {
             let error = IntervalsICUError(rawValue: failure.reason) ?? .server
-            status.recordFailure(.upload, error: error, now: at)
+            recordFailure(.upload, error: error, now: at)
             throw error
         }
         if summary.uploaded.contains(id) {
-            status.recordSuccess(.upload, count: 1, now: at)
-            let link = try? await reader.store.ledgerLink(kind: IntervalsICULedgerLink.uploadKind, localKey: id)
+            recordSuccess(.upload, count: 1, now: at)
+            let link = try? await IntervalsICUWorkoutExport.uploadLink(for: id, ledger: reader.store)
             return .sent(remoteID: link?.remoteID ?? "")
         }
         let reason = summary.skipped.first.flatMap { IntervalsICUWorkoutExport.Refusal(rawValue: $0.reason) } ?? .notFound
@@ -172,7 +172,7 @@ extension IntervalsICUSync {
     }
 
     public func workoutUploadState(id: String) async -> WorkoutUploadState {
-        if let link = try? await reader.store.ledgerLink(kind: IntervalsICULedgerLink.uploadKind, localKey: id) {
+        if let link = try? await IntervalsICUWorkoutExport.uploadLink(for: id, ledger: reader.store) {
             return .sent(at: link.updatedAt, remoteID: link.remoteID)
         }
         guard let row = await IntervalsICUWorkoutExport.resolve(workoutID: id, reader: reader) else {

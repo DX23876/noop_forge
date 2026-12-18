@@ -40,6 +40,9 @@ public final class IntervalsICUURLSessionTransport: IntervalsICUTransport, @unch
         if !request.query.isEmpty {
             components.queryItems = request.query.sorted { $0.key < $1.key }
                 .map { URLQueryItem(name: $0.key, value: $0.value) }
+            // URLComponents leaves "+" as it is, and a server reads a "+" in a query as a space.
+            components.percentEncodedQuery = components.percentEncodedQuery?
+                .replacingOccurrences(of: "+", with: "%2B")
         }
         return components.url
     }
@@ -51,7 +54,7 @@ public final class IntervalsICUURLSessionTransport: IntervalsICUTransport, @unch
         var urlRequest = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.setValue(credentials.authorization, forHTTPHeaderField: "Authorization")
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.setValue(request.accept, forHTTPHeaderField: "Accept")
         if let contentType = request.contentType { urlRequest.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         urlRequest.httpBody = request.body
         let data: Data, response: URLResponse
