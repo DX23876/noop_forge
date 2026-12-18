@@ -17,6 +17,9 @@ import WhoopStore
 import StrandTraining
 import WhoopProtocol
 
+// Menu colours (2026-12-18): nearly every Profile row is the body or heart topic, so the weight keeps the body's
+// pink, the maximum heart rate the heart's red, the activity level training's orange, and every other row names a
+// free hue (`hue:`) so no colour repeats on the page.
 extension SettingsPageContent {
     // MARK: - Profile
 
@@ -35,7 +38,7 @@ extension SettingsPageContent {
                 }
                 // What the app and the coach call the wearer (the Today greeting, the coach's letters), as Android.
                 profileField("The greeting on Today and your coach's letters use it.") {
-                    FormRow(icon: SettingsIcon("person.text.rectangle"), label: "Name") {
+                    FormRow(icon: SettingsIcon("person.text.rectangle", hue: .blue), label: "Name") {
                         TextField("Name", text: $profile.name)
                             .multilineTextAlignment(.trailing)
                             .autocorrectionDisabled()
@@ -44,7 +47,7 @@ extension SettingsPageContent {
                 }
                 rowDivider
                 profileField("For calories at rest, the max heart rate estimate and AgeLess.") {
-                    FormRow(icon: SettingsIcon("calendar"), label: "Date of birth") {
+                    FormRow(icon: SettingsIcon("calendar", hue: .yellow), label: "Date of birth") {
                         HStack(spacing: 12) {
                             Text("\(profile.age)")
                                 .font(StrandFont.bodyNumber)
@@ -64,7 +67,7 @@ extension SettingsPageContent {
                 }
                 rowDivider
                 profileField("For the calorie and Effort formulas, your water goal and AgeLess.") {
-                    SettingsChoiceRow(icon: SettingsIcon("person.fill"), title: "Sex", options: [
+                    SettingsChoiceRow(icon: SettingsIcon("person.fill", hue: .indigo), title: "Sex", options: [
                         ("male", Text("Male")),
                         ("female", Text("Female")),
                         ("nonbinary", Text("Non-binary"))],
@@ -114,7 +117,7 @@ extension SettingsPageContent {
                 }
                 rowDivider
                 profileField("For calories burned, your food targets and the fitness estimate.") {
-                    FormRow(icon: SettingsIcon("scalemass.fill"), label: "Weight") {
+                    FormRow(icon: SettingsIcon("scalemass.fill", topic: .body), label: "Weight") {
                         // Imperial mode steps in pounds and stores the kg equivalent; metric steps in kg.
                         if unitSystem == .imperial {
                             poundsField(weightKg: $profile.weightKg)
@@ -127,7 +130,7 @@ extension SettingsPageContent {
                 }
                 rowDivider
                 profileField("For calories at rest and the fitness estimate.") {
-                    FormRow(icon: SettingsIcon("figure.stand"), label: "Height") {
+                    FormRow(icon: SettingsIcon("figure.stand", hue: .teal), label: "Height") {
                         // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
                         if unitSystem == .imperial {
                             feetInchesField(heightCm: $profile.heightCm)
@@ -148,7 +151,7 @@ extension SettingsPageContent {
                 // readings the estimate reads the waist from there, so this field set nothing and showed
                 // "Not set" beside a measured waist on the Body page.
                 if NoopVisualStyle.skin != .forge {
-                    FormRow(icon: SettingsIcon("ruler.fill"), label: "Waist (optional)") {
+                    FormRow(icon: SettingsIcon("ruler.fill", hue: .mint), label: "Waist (optional)") {
                         // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
                         if unitSystem == .imperial {
                             waistInchesField(waistCm: $profile.waistCm)
@@ -212,7 +215,7 @@ extension SettingsPageContent {
                 // The aerobic capacity the energy model scales workouts to (`PeakMETResolver`). Empty is
                 // the normal state: a fresh Apple Watch reading or the Jurca estimate then applies.
                 profileField("Scales the calories of your workouts.") {
-                    FormRow(icon: SettingsIcon("lungs.fill"), label: "VO₂max") {
+                    FormRow(icon: SettingsIcon("lungs.fill", hue: .cyan), label: "VO₂max") {
                         VStack(alignment: .trailing, spacing: 6) {
                             vo2maxField
                             if profile.vo2maxManual > 0 {
@@ -268,7 +271,7 @@ extension SettingsPageContent {
                 Button {
                     presentedSheet = .heartRateZones
                 } label: {
-                    FormRow(icon: SettingsIcon("waveform.path.ecg"), label: "Heart-rate zones") {
+                    FormRow(icon: SettingsIcon("waveform.path.ecg", hue: .green), label: "Heart-rate zones") {
                         HStack(spacing: 8) {
                             Text(hrZoneSummary)
                                 .font(StrandFont.footnote)

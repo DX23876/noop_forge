@@ -125,36 +125,38 @@ struct YourDataView: View {
             .buttonStyle(.plain)
     }
 
+    /// Most ways out are the water topic (data that moves), so each takes its own hue here: no colour twice on
+    /// the page.
     private func exitLabel(_ exit: DataExit, _ state: DataExitState) -> YourDataExitLabel {
         switch exit {
         case .coach:
             return YourDataExitLabel(symbol: "sparkles", title: Text("AI coach"), detail: coachDetail, state: state)
         case .backupFolder:
-            return YourDataExitLabel(symbol: "folder.fill", title: Text("Backup folder"),
+            return YourDataExitLabel(symbol: "folder.fill", hue: .cyan, title: Text("Backup folder"),
                                      detail: Text("A full backup to the folder you chose. If that folder syncs to a cloud, the file goes there too."),
                                      state: state)
         case .healthWriteBack:
-            return YourDataExitLabel(symbol: "heart.text.square.fill", title: Text("Apple Health"),
+            return YourDataExitLabel(symbol: "heart.text.square.fill", topic: .water, title: Text("Apple Health"),
                                      detail: Text("Your strap's sleep, heart rate and workouts are written into Health on this device. Health may sync them to your iCloud if you allowed that there."),
                                      state: state)
         case .shortcutsExport:
-            return YourDataExitLabel(symbol: "square.and.arrow.up.fill", title: Text("Shortcuts export"),
+            return YourDataExitLabel(symbol: "square.and.arrow.up.fill", hue: .indigo, title: Text("Shortcuts export"),
                                      detail: Text("A file a Shortcut reads to bring your strap data into Apple Health."),
                                      state: state)
         case .hevy:
-            return YourDataExitLabel(symbol: "dumbbell.fill", title: Text("Hevy"),
+            return YourDataExitLabel(symbol: "dumbbell.fill", topic: .training, title: Text("Hevy"),
                                      detail: Text("Your lifting log is fetched from Hevy with your own key."),
                                      state: state)
         case .projectSharing:
-            return YourDataExitLabel(symbol: "hand.thumbsup.fill", title: Text("Taking part in the project"),
+            return YourDataExitLabel(symbol: "hand.thumbsup.fill", hue: .yellow, title: Text("Taking part in the project"),
                                      detail: Text("Thumbs, wishes, problem reports and motion recordings, each only when you send it."),
                                      state: state)
         case .updateCheck:
-            return YourDataExitLabel(symbol: "arrow.down.circle.fill", title: Text("Update check"),
+            return YourDataExitLabel(symbol: "arrow.down.circle.fill", hue: .mint, title: Text("Update check"),
                                      detail: Text("Once a day NOOP reads the newest version number. Nothing about you is sent."),
                                      state: state)
         case .manualExport:
-            return YourDataExitLabel(symbol: "square.and.arrow.up", title: Text("Export and CSV"),
+            return YourDataExitLabel(symbol: "square.and.arrow.up", hue: .green, title: Text("Export and CSV"),
                                      detail: Text("A file you save or share yourself, from Data & backup."),
                                      state: state)
         }
@@ -182,7 +184,8 @@ struct YourDataView: View {
     private var keepGroup: some View {
         SettingsListGroup(title: "All of it at once") {
             NavigationLink(destination: ExportEverythingView()) {
-                SettingsLinkLabel(icon: SettingsIcon("doc.zipper"), title: Text("Export everything"),
+                // Water by topic, which Apple Health holds on this page; brown is free.
+                SettingsLinkLabel(icon: SettingsIcon("doc.zipper", hue: .brown), title: Text("Export everything"),
                                   info: Text("Every kind of record as a file you can open, in one ZIP."))
             }
             .buttonStyle(.plain)
@@ -235,6 +238,9 @@ struct YourDataView: View {
 /// One way out: its tile, name and one plain sentence, and its state at the end.
 private struct YourDataExitLabel: View {
     let symbol: String
+    /// The symbol's topic, or a free hue where its topic's colour is already on the page (`SettingsIcon`).
+    var topic: MenuTopic? = nil
+    var hue: AppleInspiredColorRole? = nil
     let title: Text
     let detail: Text
     let state: DataExitState
@@ -242,7 +248,7 @@ private struct YourDataExitLabel: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
-            SettingsTile(icon: SettingsIcon(symbol))
+            SettingsTile(icon: SettingsIcon(symbol, topic: topic, hue: hue))
             VStack(alignment: .leading, spacing: 2) {
                 title
                     .font(.system(.body))

@@ -18,6 +18,10 @@ import WhoopStore
 import StrandTraining
 import WhoopProtocol
 
+// Menu colours (2026-12-18): on Language & Units the language keeps the device's blue, the body measurements the
+// body's pink and distance training's orange; on Appearance the preset keeps blue and Coach animation the coach's
+// purple. Every other row there is a device or body setting too, so each names a free hue (`hue:`) and no colour
+// repeats on either page.
 extension SettingsPageContent {
     /// Independent body and exercise-distance unit choices plus temperature and Effort overrides.
     /// Display-only — nothing stored changes; NOOP keeps everything in SI.
@@ -60,12 +64,12 @@ extension SettingsPageContent {
                     }
                 }
                 rowDivider
-                SettingsChoiceRow(icon: SettingsIcon("thermometer.medium"), title: "Temperature", options: [
+                SettingsChoiceRow(icon: SettingsIcon("thermometer.medium", hue: .teal), title: "Temperature", options: [
                     ("", Text("Follow body")),
                     (TemperatureUnit.celsius.rawValue, Text("°C")),
                     (TemperatureUnit.fahrenheit.rawValue, Text("°F"))],
                                   selection: $temperatureRaw) {
-                    FormRow(icon: SettingsIcon("thermometer.medium"), label: "Temperature") {
+                    FormRow(icon: SettingsIcon("thermometer.medium", hue: .teal), label: "Temperature") {
                         // Three-way: "Follow body" follows body measurements; °C / °F pin it explicitly.
                         Picker("Temperature", selection: $temperatureRaw) {
                             Text("Follow body").tag("")
@@ -79,11 +83,11 @@ extension SettingsPageContent {
                     }
                 }
                 rowDivider
-                SettingsChoiceRow(icon: SettingsIcon("hand.raised.fill"), title: "Skin temperature", options: [
+                SettingsChoiceRow(icon: SettingsIcon("hand.raised.fill", hue: .purple), title: "Skin temperature", options: [
                     ("", Text("Temperature")),
                     (SkinTempDisplay.Kind.deviation.rawValue, Text("vs baseline"))],
                                   selection: $skinTempDisplayRaw) {
-                    FormRow(icon: SettingsIcon("hand.raised.fill"), label: "Skin temperature") {
+                    FormRow(icon: SettingsIcon("hand.raised.fill", hue: .purple), label: "Skin temperature") {
                         // #1846: lead with a temperature ("33.5 °C") or with the move from your own baseline
                         // ("-0.1 Δ°C"). Only a PREFERENCE — a night that measured just one of the two still
                         // shows that one, so the choice can never blank a card.
@@ -100,11 +104,11 @@ extension SettingsPageContent {
                 rowDivider
                 // Effort scale (#268) — show NOOP's native 0–100 Effort or WHOOP's 0–21 Day Strain axis.
                 // Display-only; the stored value never changes, so a flip just re-labels every Effort read-out.
-                SettingsChoiceRow(icon: SettingsIcon("bolt.fill"), title: "Effort scale", options: [
+                SettingsChoiceRow(icon: SettingsIcon("bolt.fill", hue: .yellow), title: "Effort scale", options: [
                     (EffortScale.hundred.rawValue, Text("0-100")),
                     (EffortScale.whoop.rawValue, Text("0-21"))],
                                   selection: $effortScaleRaw) {
-                    FormRow(icon: SettingsIcon("bolt.fill"), label: "Effort scale") {
+                    FormRow(icon: SettingsIcon("bolt.fill", hue: .yellow), label: "Effort scale") {
                         Picker("Effort scale", selection: $effortScaleRaw) {
                             Text("0-100").tag(EffortScale.hundred.rawValue)
                             Text("0-21").tag(EffortScale.whoop.rawValue)
@@ -183,7 +187,7 @@ extension SettingsPageContent {
                 // Offered where the language has them written.
                 if ScoreNaming.translatedHere {
                     rowDivider
-                    FormRow(icon: SettingsIcon("textformat"), label: "Score names in my language",
+                    FormRow(icon: SettingsIcon("textformat", topic: .journal), label: "Score names in my language",
                             info: Text("Recovery, Strain and Sleep keep their English names in every language. Switch this on to name them in the app's language. Takes effect after you reopen NOOP.")) {
                         Toggle("Score names in my language", isOn: $scoreNamesInAppLanguage)
                             .labelsHidden()
@@ -203,12 +207,12 @@ extension SettingsPageContent {
                 // CONVENTION, not a unit of measurement — and like Language it offers "System default",
                 // which here means the device's own 24-Hour Time switch rather than the region default.
                 // Unlike Language this needs no relaunch: the formatter caches per resolved template.
-                SettingsChoiceRow(icon: SettingsIcon("clock.fill"), title: "Clock", options: [
+                SettingsChoiceRow(icon: SettingsIcon("clock.fill", hue: .cyan), title: "Clock", options: [
                     (ClockFormatPreference.system.rawValue, Text("System default")),
                     (ClockFormatPreference.twelveHour.rawValue, Text("12-hour")),
                     (ClockFormatPreference.twentyFourHour.rawValue, Text("24-hour"))],
                                   selection: $clockFormatRaw) {
-                    FormRow(icon: SettingsIcon("clock.fill"), label: "Clock") {
+                    FormRow(icon: SettingsIcon("clock.fill", hue: .cyan), label: "Clock") {
                         Picker("Clock", selection: $clockFormatRaw) {
                             Text("System default").tag(ClockFormatPreference.system.rawValue)
                             Text("12-hour").tag(ClockFormatPreference.twelveHour.rawValue)
@@ -224,7 +228,7 @@ extension SettingsPageContent {
                 // picker would appear to do nothing until the app restarted.
                 .onChangeCompat(of: clockFormatRaw) { _ in AppClock.invalidate() }
                 rowDivider
-                SettingsChoiceRow(icon: SettingsIcon("calendar"), title: "Week start",
+                SettingsChoiceRow(icon: SettingsIcon("calendar", hue: .mint), title: "Week start",
                                   info: Text("Used by training, the weekly review, Trends and the goal calendar."), options: [
                     (TrainingWeekStart.monday.rawValue, Text("Monday")),
                     (TrainingWeekStart.sunday.rawValue, Text("Sunday"))],
@@ -306,7 +310,7 @@ extension SettingsPageContent {
             // A calm profile brings its own accent, so there is nothing to choose then.
             if NoopVisualStyle.skin != .forge || NoopVisualStyle.forgeProfile == .colorful {
             rowDivider
-            FormRow(icon: SettingsIcon("paintpalette.fill"), label: "Accent") {
+            FormRow(icon: SettingsIcon("paintpalette.fill", hue: .pink), label: "Accent") {
                 Picker("Accent", selection: $accentRaw) {
                     ForEach(AccentColor.allCases) { c in
                         Text(c.label).tag(c.rawValue)
@@ -319,7 +323,7 @@ extension SettingsPageContent {
             }
             if AccentColor.resolve(accentRaw) == .custom {
                 rowDivider
-                FormRow(icon: SettingsIcon("eyedropper"), label: "Custom colour") {
+                FormRow(icon: SettingsIcon("eyedropper", hue: .orange), label: "Custom colour") {
                     ColorPicker("Custom colour", selection: customAccentBinding, supportsOpacity: false)
                         .labelsHidden()
                         .accessibilityLabel("Custom accent colour")
@@ -404,7 +408,7 @@ extension SettingsPageContent {
         // than reproducing ours. Below iOS 26 the modifier is inert and the row simply does
         // nothing, which is why it is not offered there.
         if #available(iOS 26.0, *) {
-            FormRow(icon: SettingsIcon("dock.rectangle"), label: "Hide tab bar") {
+            FormRow(icon: SettingsIcon("dock.rectangle", hue: .indigo), label: "Hide tab bar") {
                 Toggle("", isOn: $bottomBarAutoHide)
                     .labelsHidden()
                     .tint(StrandPalette.accent)
@@ -414,7 +418,7 @@ extension SettingsPageContent {
         }
         // Off by default: a sideways swipe inside routines, charts or a carousel also changed the
         // tab (tester report, 2026-11-25). For those who want it back, at the risk of that.
-        FormRow(icon: SettingsIcon("hand.draw.fill"), label: "Swipe between tabs") {
+        FormRow(icon: SettingsIcon("hand.draw.fill", hue: .teal), label: "Swipe between tabs") {
             Toggle("", isOn: $tabSwipeEnabled)
                 .labelsHidden()
                 .tint(StrandPalette.accent)
@@ -432,7 +436,7 @@ extension SettingsPageContent {
             #if os(iOS)
             designTabRows
             #endif
-            SettingsToggleRow(icon: SettingsIcon("heart.square.fill"), title: "Coloured icons",
+            SettingsToggleRow(icon: SettingsIcon("heart.square.fill", hue: .red), title: "Coloured icons",
                               info: Text("Colours the icons in Settings, More, Coach and Goals like Apple Health. Charts and warnings keep their colours. Off keeps blue controls."),
                               isOn: $appleInspiredColors)
         }
@@ -628,11 +632,11 @@ extension SettingsPageContent {
     /// under it. The first group carries the page's header, as the Style card does.
     var motionGroups: some View {
         SettingsListGroup(title: "Motion") {
-            SettingsToggleRow(icon: SettingsIcon("tortoise.fill"), title: "Reduce motion",
+            SettingsToggleRow(icon: SettingsIcon("tortoise.fill", hue: .green), title: "Reduce motion",
                               info: Text("Holds the liquid gauges, the sky and the tilt response still, and turns off the motion sensor that drives them. Saves battery. Low Power Mode and the system Reduce Motion setting already do this."),
                               isOn: $quietMotion)
             #if os(iOS)
-            SettingsToggleRow(icon: SettingsIcon("gyroscope"), title: "Motion effect",
+            SettingsToggleRow(icon: SettingsIcon("gyroscope", hue: .mint), title: "Motion effect",
                               info: Text("The Today rings lean and ripple as you move your phone. Off, they keep their own slow movement."),
                               isOn: $heroReactsToMovement)
                 .disabled(quietMotion || ScoreRingStyle.resolve(scoreRingStyleRaw).isStill)

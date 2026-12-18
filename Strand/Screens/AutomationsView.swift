@@ -199,7 +199,8 @@ struct AutomationsView: View {
                           isOn: $quietEnabled)
                 if quietEnabled {
                     rowDivider
-                    ToggleRow(symbol: "bed.double.fill", label: String(localized: "Follow my sleep window"),
+                    // Sleep, like the switch above it; cyan is free in the card.
+                    ToggleRow(symbol: "bed.double.fill", hue: .cyan, label: String(localized: "Follow my sleep window"),
                               help: String(localized: "Quiet from your usual bedtime to your usual wake time, as your nights show them."),
                               isOn: quietFollowsSleepBinding)
                     rowDivider
@@ -208,7 +209,8 @@ struct AutomationsView: View {
                                    value: quietLeadBinding, suffix: String(localized: "min"),
                                    range: 0...QuietHours.maxLeadMinutes, step: QuietHours.stepMinutes)
                         rowDivider
-                        ToggleRow(symbol: "sunrise.fill", label: String(localized: "End when awake"),
+                        // Sleep too; the sunrise keeps yellow.
+                        ToggleRow(symbol: "sunrise.fill", hue: .yellow, label: String(localized: "End when awake"),
                                   help: String(localized: "End quiet hours after synced strap data confirms the end of your main sleep. This can take 10 minutes or more. If no wake is detected, the time limit still applies."),
                                   isOn: $quietEndWhenAwake)
                         if quietEndWhenAwake {
@@ -301,11 +303,12 @@ struct AutomationsView: View {
                           help: String(localized: "Buzz each inhale and exhale during a breathing or resonance session."),
                           isOn: $breathingHaptic)
                 rowDivider
-                ToggleRow(symbol: "timer", label: String(localized: "Interval timer"),
+                // Training, which "Workout start & end" holds in the card; yellow is free.
+                ToggleRow(symbol: "timer", hue: .yellow, label: String(localized: "Interval timer"),
                           help: String(localized: "Buzz on each interval change."),
                           isOn: $intervalsHaptic)
                 rowDivider
-                ToggleRow(symbol: "waveform", label: String(localized: "Live Session cues"),
+                ToggleRow(symbol: "waveform", topic: .heart, label: String(localized: "Live Session cues"),
                           help: String(localized: "Coaching buzzes during a live workout session."),
                           isOn: $liveSessionHaptic)
                 rowDivider
@@ -394,7 +397,8 @@ struct AutomationsView: View {
                  active: wearActive) {
             SettingsRowStack {
                 #if os(macOS)
-                ToggleRow(symbol: "lock.iphone", label: String(localized: "Lock the Mac when I take the strap off"),
+                // A device row, but the double-tap holds blue on the page; cyan is free.
+                ToggleRow(symbol: "lock.iphone", hue: .cyan, label: String(localized: "Lock the Mac when I take the strap off"),
                           help: String(localized: "Fires the moment the strap leaves your wrist."),
                           isOn: $behavior.autoLockOnWristOff)
                 rowDivider
@@ -513,7 +517,7 @@ struct AutomationsView: View {
                 rowDivider
                 // v5 L3 closed-loop check-in (master + sub toggles). Default OFF, manual-first. The keys
                 // mirror BiofeedbackPrefs, which the central detector (AppModel.evaluateStress) reads.
-                ToggleRow(symbol: "brain.head.profile", label: String(localized: "Stress check-ins (haptic)"),
+                ToggleRow(symbol: "brain.head.profile", topic: .mind, label: String(localized: "Stress check-ins (haptic)"),
                           help: String(localized: "When a fresh, non-exercise HRV dip is detected while you're still, NOOP offers a one-minute guided breath: a single confirming buzz and a dismissible card. Never an alarm, never a diagnosis."),
                           isOn: $behavior.stressCheckIn)
                 if behavior.stressCheckIn {
@@ -526,7 +530,8 @@ struct AutomationsView: View {
                               help: String(localized: "Suppress auto-nudges overnight (10pm-7am)."),
                               isOn: $behavior.stressQuietHours)
                     rowDivider
-                    ToggleRow(symbol: "lungs.fill", label: String(localized: "Use my resonance pace"),
+                    // Breathing is the mind topic, which the stress check-ins hold in the card; teal is free.
+                    ToggleRow(symbol: "lungs.fill", hue: .teal, label: String(localized: "Use my resonance pace"),
                               help: String(localized: "Breathe at the pace your last \u{201C}find my pace\u{201D} sweep locked in, if you have one. Otherwise a calm 5.5 breaths/min."),
                               isOn: $behavior.stressUseResonancePace)
                 }
@@ -675,7 +680,8 @@ struct AutomationsView: View {
                               help: String(localized: "Repeats the buzz until you double-tap the strap, for half a minute at most."),
                               isOn: $inactivity.buzzUntilTapped)
                     rowDivider
-                    ToggleRow(symbol: "clock.fill", label: String(localized: "Only during active hours"),
+                    // A device row, but "Buzz until tapped" holds blue in the card; cyan is free.
+                    ToggleRow(symbol: "clock.fill", hue: .cyan, label: String(localized: "Only during active hours"),
                               help: String(localized: "Only nudge during your active hours."),
                               isOn: $inactivity.activeHoursEnabled)
                     if inactivity.activeHoursEnabled {
@@ -831,7 +837,7 @@ struct AutomationsView: View {
     /// reminder lives.
     @ViewBuilder
     private var fertileRows: some View {
-        ToggleRow(symbol: "calendar", label: String(localized: "Remind me of my fertile days"),
+        ToggleRow(symbol: "calendar", topic: .body, label: String(localized: "Remind me of my fertile days"),
                   help: String(localized: "A notification the evening before and on the morning of the first likely fertile day. A rough estimate, not birth control."),
                   isOn: Binding(get: { fertileReminder },
                                 set: { on in FertileReminder.setEnabled(on) { fertileReminder = $0 == .scheduled } }))
@@ -845,7 +851,8 @@ struct AutomationsView: View {
 
     @ViewBuilder
     private var rhythmRows: some View {
-                ToggleRow(symbol: "waveform.path.ecg", label: String(localized: "Rhythm visualization (experimental)"),
+                // On the Lab page, where VO₂max holds the heart's red; green is free there.
+                ToggleRow(symbol: "waveform.path.ecg", hue: .green, label: String(localized: "Rhythm visualization (experimental)"),
                           help: String(localized: "An experimental picture of your beat-to-beat heart timing. Not an ECG and not a diagnosis. You'll read and accept an experimental note before it shows anything."),
                           isOn: $rhythmEnabled)
                 if rhythmEnabled {
@@ -875,7 +882,8 @@ struct AutomationsView: View {
                     if on { BatteryNotifier.requestAuthorization() }
                 }
             if behavior.batteryAlerts {
-                ToggleRow(symbol: "hourglass", label: String(localized: "Predictive runtime warning"),
+                // Battery, like the switch above; yellow is free in the card.
+                ToggleRow(symbol: "hourglass", hue: .yellow, label: String(localized: "Predictive runtime warning"),
                           help: String(localized: "An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning."),
                           isOn: $behavior.batteryPredictiveAlerts)
             }
@@ -1097,11 +1105,14 @@ private struct Section2<Content: View>: View {
 
 private struct ToggleRow: View {
     var symbol: String = "bell.fill"
+    /// The symbol's topic or a free hue where the topic's colour is already in the card (`SettingsIcon`).
+    var topic: MenuTopic? = nil
+    var hue: AppleInspiredColorRole? = nil
     let label: String; let help: String; @Binding var isOn: Bool
     var body: some View {
         if NoopVisualStyle.skin == .forge {
             Toggle(isOn: $isOn) {
-                SettingsRowLabel(icon: SettingsIcon(symbol), title: Text(label), info: Text(help))
+                SettingsRowLabel(icon: SettingsIcon(symbol, topic: topic, hue: hue), title: Text(label), info: Text(help))
             }
             .toggleStyle(.switch)
             .tint(StrandPalette.chargeColor)

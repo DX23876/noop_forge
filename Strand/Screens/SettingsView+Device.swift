@@ -432,7 +432,8 @@ extension SettingsPageContent {
             NavigationLink { YourDataView() } label: {
                 HStack(spacing: 8) {
                     HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
-                        SettingsTile(icon: SettingsIcon("hand.raised.fill", tint: .teal))
+                        // What is recorded and where: written down, the journal topic.
+                        SettingsTile(icon: SettingsIcon("hand.raised.fill", topic: .journal))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Your data")
                                 .font(.system(.body))

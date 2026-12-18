@@ -67,7 +67,7 @@ struct SettingsIcon {
             (.body, ["scalemass", "scalemass.fill", "ruler", "ruler.fill", "figure.stand", "person.fill",
                      "figure.arms.open", "person.text.rectangle", "camera.fill", "drop.circle.fill", "thermometer.medium",
                      "hand.raised.fill"]),
-            (.device, ["iphone", "applewatch", "sensor.tag.radiowaves.forward.fill", "antenna.radiowaves.left.and.right",
+            (.device, ["iphone", "applewatch", "sensor.tag.radiowaves.forward.fill", "sensor.tag.radiowaves.forward", "antenna.radiowaves.left.and.right",
                        "iphone.radiowaves.left.and.right", "hand.tap.fill", "slider.horizontal.3", "gearshape.fill",
                        "circle.lefthalf.filled", "paintpalette.fill", "eyedropper", "dock.rectangle", "hand.draw.fill",
                        "square.grid.2x2.fill", "textformat", "globe", "gyroscope", "heart.square.fill",

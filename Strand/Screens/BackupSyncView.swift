@@ -237,15 +237,16 @@ struct BackupSyncView: View {
                 title: "Other files",
                 note: Text("Import replaces everything on \(Platform.deviceNounPhrase). The file is not encrypted.")
             ) {
+                // Every action here is the water topic, so each but the first names a free hue: no colour twice.
                 backupActionRow("Export…", systemImage: "square.and.arrow.up") { runExport() }
-                backupActionRow("Import…", systemImage: "square.and.arrow.down") { runImport() }
+                backupActionRow("Import…", systemImage: "square.and.arrow.down", hue: .blue) { runImport() }
                 // Everything as readable files, for keeping and reading rather than for moving (package E).
                 NavigationLink(destination: ExportEverythingView()) {
-                    SettingsLinkLabel(icon: SettingsIcon("doc.zipper"), title: Text("Export everything"),
+                    SettingsLinkLabel(icon: SettingsIcon("doc.zipper", hue: .indigo), title: Text("Export everything"),
                                       info: Text("Every kind of record as a file you can open, in one ZIP."))
                 }
                 .buttonStyle(.plain)
-                backupActionRow("Export CSV…", systemImage: "tablecells") { runCsvExport() }
+                backupActionRow("Export CSV…", systemImage: "tablecells", hue: .green) { runCsvExport() }
             }
             .disabled(busy)
         }
@@ -257,8 +258,8 @@ struct BackupSyncView: View {
             title: "Undo restore",
             note: Text("NOOP saved a copy of your data just before the restore on \(absoluteTime(Int(offer.madeAt.timeIntervalSince1970 * 1000))). It stays here for 30 days.")
         ) {
-            backupActionRow("Undo restore", systemImage: "arrow.uturn.backward") { confirmUndo = true }
-            backupActionRow("Keep the restored data", systemImage: "checkmark") { confirmKeep = true }
+            backupActionRow("Undo restore", systemImage: "arrow.uturn.backward", hue: .orange) { confirmUndo = true }
+            backupActionRow("Keep the restored data", systemImage: "checkmark", hue: .mint) { confirmKeep = true }
         }
         .disabled(busy)
     }
@@ -336,9 +337,10 @@ struct BackupSyncView: View {
     }
 
     /// One action row at the bottom, as Settings listed them before they moved here.
-    private func backupActionRow(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+    private func backupActionRow(_ title: LocalizedStringKey, systemImage: String, hue: AppleInspiredColorRole? = nil,
+                                 action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            SettingsLinkLabel(icon: SettingsIcon(systemImage), title: Text(title))
+            SettingsLinkLabel(icon: SettingsIcon(systemImage, hue: hue), title: Text(title))
         }
         .buttonStyle(.plain)
     }
@@ -351,7 +353,11 @@ struct BackupSyncView: View {
         return SettingsList {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
-                    SettingsTile(icon: SettingsIcon(failing ? "exclamationmark.shield.fill" : (lastMs > 0 ? "checkmark.shield.fill" : "externaldrive.fill")), size: 40)
+                    // A status, not a topic: the shield says how the backups stand in the status colours.
+                    SettingsTile(icon: SettingsIcon(failing ? "exclamationmark.shield.fill" : (lastMs > 0 ? "checkmark.shield.fill" : "externaldrive.fill"),
+                                                    tint: failing ? StrandPalette.statusCritical
+                                                        : (lastMs > 0 ? StrandPalette.statusPositive : nil)),
+                                 size: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Last backup")
                             .font(StrandFont.footnote)
