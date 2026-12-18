@@ -612,6 +612,7 @@ private fun WelcomeRestore() {
 
 @Composable
 private fun WhatItDoesStep() {
+    var accuracyOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_what_noop_does_b25b362d),
         subtitle = uiString(R.string.onboarding_three_promises),
@@ -635,6 +636,24 @@ private fun WhatItDoesStep() {
                 title = uiString(R.string.l10n_onboarding_screen_own_your_data_offline_997fe15e),
                 body = uiString(R.string.onboarding_local_data_body),
             )
+            // The scores are introduced here, so what they rest on is one tap away (iOS: the same line, a sheet).
+            androidx.compose.material3.TextButton(
+                onClick = { accuracyOpen = true },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) {
+                Text(uiString(R.string.w2_accuracy_onboarding_link), color = Palette.accent,
+                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            }
+        }
+    }
+    if (accuracyOpen) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { accuracyOpen = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(Modifier.fillMaxSize().background(com.noop.ui.forge.Forge.colors.canvas)) {
+                com.noop.ui.forge.ForgeAccuracyPage(onBack = { accuracyOpen = false })
+            }
         }
     }
 }
