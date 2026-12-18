@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 import StrandCore
 import WhoopStore
 
@@ -19,6 +20,13 @@ struct FoodFastingCard: View {
             if let running = fasting.running {
                 runningView(running)
             } else {
+                // Idle with no fast ended today or yesterday: the timer's picture above Start, as on Android
+                // (`ForgeFasting.kt`). Decorative only.
+                if fasting.visibleEnded.isEmpty {
+                    GoalHeroImage(name: "fastingHero")
+                        .frame(height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+                }
                 idleView
             }
             ForEach(fasting.visibleEnded) { line in
