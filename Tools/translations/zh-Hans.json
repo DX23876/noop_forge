@@ -7115,5 +7115,8 @@
   "Seconds": "秒",
   "After your correction: %@": "修正后：%@",
   "Rest %lld instead of %lld": "Sleep %1$lld（原为 %2$lld）",
-  "Charge %lld instead of %lld": "Recovery %1$lld（原为 %2$lld）"
+  "Charge %lld instead of %lld": "Recovery %1$lld（原为 %2$lld）",
+  "%@, two weeks": "%@，两周",
+  "%@. Used for: %@": "%1$@。用于：%2$@",
+  "Waiting for you": "等你处理"
 }

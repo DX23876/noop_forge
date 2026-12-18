@@ -6059,7 +6059,7 @@
   "Paused while the phone is warm.": "Pausiert, solange das Telefon warm ist.",
   "Things you asked it to remember": "Was du dir merken lassen hast",
   "Your answers to suggestions": "Deine Antworten auf Vorschläge",
-  "Your messages": "Deine Nachrichten",
+  "Your messages": "Nachrichten",
   "Keeps the memory loaded while NOOP is open, so the coach answers from it straight away. Uses about 330 MB of memory and a little more battery.": "Hält das Gedächtnis geladen, solange NOOP offen ist. So antwortet der Coach sofort daraus. Braucht etwa 330 MB Arbeitsspeicher und etwas mehr Akku.",
   "Last night run: %@": "Letzter Nachtlauf: %@",
   "Memory always ready": "Gedächtnis immer bereit",
@@ -6993,5 +6993,8 @@
   "Seconds": "Sekunden",
   "After your correction: %@": "Nach deiner Korrektur: %@",
   "Rest %lld instead of %lld": "Sleep %1$lld statt %2$lld",
-  "Charge %lld instead of %lld": "Recovery %1$lld statt %2$lld"
+  "Charge %lld instead of %lld": "Recovery %1$lld statt %2$lld",
+  "%@, two weeks": "%@, zwei Wochen",
+  "%@. Used for: %@": "%1$@. Verwendet für: %2$@",
+  "Waiting for you": "Wartet auf dich"
 }

@@ -7013,5 +7013,8 @@
   "Seconds": "Segundos",
   "After your correction: %@": "Depois da tua correção: %@",
   "Rest %lld instead of %lld": "Sleep %1$lld em vez de %2$lld",
-  "Charge %lld instead of %lld": "Recovery %1$lld em vez de %2$lld"
+  "Charge %lld instead of %lld": "Recovery %1$lld em vez de %2$lld",
+  "%@, two weeks": "%@, duas semanas",
+  "%@. Used for: %@": "%1$@. Usado para: %2$@",
+  "Waiting for you": "À tua espera"
 }
