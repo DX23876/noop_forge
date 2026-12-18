@@ -480,6 +480,27 @@ func registerPostHooks() {
                    note: "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)")
         }
 
+        // WHOOP 4.0 v24 @79, the high byte of the @78 slot-control word (#87). Measured on one strap
+        // (41.17.6.0) against live R11 frames joined at the exact device tick:
+        // - bits 0-3 are the optical preset of the NEXT R11 frame: preset p gives slot-1 drive (descriptor
+        //   u16 @3) 3:600, 5:900, 6:1150, 7:1400, 8:1750, 9:2200, 10:2750, 11:3350, in 24,219/24,219 pairs;
+        // - bit 4 / bit 6: slot 1 lane A / lane B clipped high (more than 40 of its 50 samples at the
+        //   positive rail, 2^19 - 1), same record: 23 / 36 cases, 0 disagreements in 24,219 frames. Lane B pins
+        //   the cutoff at 41 (a frame with 40 samples at the rail is unflagged); lane A only bounds it to 36-41;
+        // - bits 5 / 7 go with lane A / B running low: ">= 41 of 50 samples <= -131072" fits 24 / 27 cases with
+        //   0 errors (any count 36-44 also fits), but the positives come from 3 runs, so they stay in the raw byte.
+        // Version 24 only, never the fallback.
+        if version == 24, !usingFallback, let c = u8(frame, 79, limit) {
+            fb.add(79, 1, "optical_preset_next", "ppg", value: .int(Int(c & 0x0F)),
+                   note: "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)")
+            fb.add(79, 1, "optical_clip_a", "quality", value: .int(Int((c >> 4) & 1)),
+                   note: "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)")
+            fb.add(79, 1, "optical_clip_b", "quality", value: .int(Int((c >> 6) & 1)),
+                   note: "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)")
+            fb.add(79, 1, "optical_ctl_79", "ppg", value: .int(Int(c)),
+                   note: "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)")
+        }
+
         // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated
         // orientation vector, so |gravity| ≈ 1 g on a real record regardless of motion. If the magnitude
         // isn't ~1 g (or HR is implausible), the layout doesn't fit this firmware — drop the decoded
