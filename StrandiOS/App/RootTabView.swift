@@ -491,7 +491,11 @@ struct RootTabView: View {
             let args = CommandLine.arguments
             if demoOpensYearLetter {
                 demoOpensYearLetter = false
-                if poppedLetter == nil { poppedLetter = await YearLetterDelivery.onDemand(repo: model.repo) }
+                // On a fresh install the demo account may still be written when this runs; ask again for a while.
+                for _ in 0..<6 where poppedLetter == nil {
+                    if let letter = await YearLetterDelivery.onDemand(repo: model.repo) { poppedLetter = letter; break }
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                }
                 return
             }
             if ["--demo-tab", "--demo-route", "--demo-screen"].contains(where: args.contains) { return }
