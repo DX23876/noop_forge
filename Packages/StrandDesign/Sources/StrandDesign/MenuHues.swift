@@ -1,13 +1,18 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
-// MARK: - Menu symbol colours by topic (owner decision 2026-12-18)
+// MARK: - Menu symbol colours by topic (owner decisions 2026-12-18)
 //
 // Every menu row (Settings pages and hubs, the You page, the "More about" lists, the log sheet, About,
-// Notifications, Help, the journal's lists) draws its symbol plain, without a tile or disc, in the colour of
-// its topic: the same colour for the same topic everywhere, on iOS and Android. No colour appears twice on
-// one page; where two rows of one page share a topic, the less central one names a free hue explicitly.
-// Destructive rows stay red, score rows keep their score colours. Android mirrors the table in
-// `ForgeMenuHues.kt`.
+// Notifications, Help, the journal's lists) shows its symbol on an Apple Settings tile in the colour of its
+// topic (`MenuSymbolTile`): the same colour for the same topic everywhere, on iOS and Android. No colour
+// appears twice on one page; where two rows of one page share a topic, the less central one names a free
+// hue explicitly. Destructive rows stay red, score rows keep their score colours. Android mirrors the table
+// in `ForgeMenuHues.kt`.
 
 /// What a menu row is about, which decides the colour of its symbol.
 public enum MenuTopic: String, CaseIterable, Sendable {
@@ -66,24 +71,88 @@ public enum MenuHues {
     }
 }
 
-/// Draws a menu symbol plain in its hue, or in the secondary text colour while the switch is off.
-private struct MenuHueModifier: ViewModifier {
-    let role: AppleInspiredColorRole
+/// The Apple Settings tile every menu row's symbol sits on (owner, 2026-12-18, revision 2): a rounded square in
+/// the row's hue with the symbol white and filled, or ink on a hue too bright for white. One view for every menu
+/// on iOS and macOS, so the tiles cannot drift apart: 29 pt in list rows as in Apple's Settings, larger in grids
+/// and on feature cards, always the same shape. While the "App icon colours" switch is off a menu symbol shows
+/// plain in the secondary text colour without a tile; a tile that is content rather than a menu symbol passes
+/// `followsColourSwitch: false` and keeps its colour.
+public struct MenuSymbolTile: View {
+    /// The tile's side in list rows, Apple's Settings size.
+    public static let rowSize: CGFloat = 29
+    /// The corner radius as a share of the side (Apple's Settings tiles).
+    public static let cornerShare: CGFloat = 0.225
+    /// The symbol's point size as a share of the side.
+    public static let glyphShare: CGFloat = 0.6
+
+    let symbol: String
+    let tint: Color
+    let size: CGFloat
+    let followsColourSwitch: Bool
+    @Environment(\.colorScheme) private var scheme
     @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var enabled = AppleInspiredColorsPrefs.defaultEnabled
 
-    func body(content: Content) -> some View {
-        content.foregroundStyle(MenuHues.color(role, enabled: enabled))
-    }
-}
-
-public extension View {
-    /// Draws a menu row's symbol in its topic's colour.
-    func menuHue(_ topic: MenuTopic) -> some View {
-        modifier(MenuHueModifier(role: topic.role))
+    /// A menu symbol in an explicit hue.
+    public init(symbol: String, role: AppleInspiredColorRole, size: CGFloat = MenuSymbolTile.rowSize) {
+        self.init(symbol: symbol, tint: role.color, size: size)
     }
 
-    /// Draws a menu row's symbol in an explicit hue: the override for the second row of one topic on a page.
-    func menuHue(_ role: AppleInspiredColorRole) -> some View {
-        modifier(MenuHueModifier(role: role))
+    /// A menu symbol in its topic's hue.
+    public init(symbol: String, topic: MenuTopic, size: CGFloat = MenuSymbolTile.rowSize) {
+        self.init(symbol: symbol, tint: topic.color, size: size)
+    }
+
+    /// A symbol on a tile of any colour: a colour that means something (a destructive red, a status grey).
+    public init(symbol: String, tint: Color, size: CGFloat = MenuSymbolTile.rowSize, followsColourSwitch: Bool = true) {
+        self.symbol = symbol
+        self.tint = tint
+        self.size = size
+        self.followsColourSwitch = followsColourSwitch
+    }
+
+    public var body: some View {
+        Group {
+            if followsColourSwitch && !enabled {
+                Image(systemName: symbol)
+                    .font(.system(size: size * Self.glyphShare, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: size, height: size)
+            } else {
+                Image(systemName: symbol)
+                    .symbolVariant(.fill)
+                    .font(.system(size: size * Self.glyphShare, weight: .semibold))
+                    .foregroundStyle(Self.glyph(on: tint, dark: scheme == .dark))
+                    .frame(width: size, height: size)
+                    .background(RoundedRectangle(cornerRadius: size * Self.cornerShare, style: .continuous).fill(tint))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// White on a colour dark enough for it, ink otherwise (relative luminance above 0.45 needs ink: mint,
+    /// yellow, cyan and the like), decided from the colour itself in the given appearance.
+    public static func glyph(on tint: Color, dark: Bool) -> Color {
+        guard let rgb = resolvedRGB(tint, dark: dark) else { return .white }
+        return LegibleText.luminance(r: rgb.r, g: rgb.g, b: rgb.b) > 0.45 ? StrandPalette.inkOnBright : .white
+    }
+
+    private static func resolvedRGB(_ color: Color, dark: Bool) -> (r: Double, g: Double, b: Double)? {
+        #if canImport(UIKit) && !os(watchOS)
+        let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard resolved.getRed(&r, green: &g, blue: &b, alpha: &a) else { return nil }
+        return (Double(r), Double(g), Double(b))
+        #elseif canImport(AppKit)
+        var rgb: (r: Double, g: Double, b: Double)?
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua) ?? NSAppearance.currentDrawing()
+        appearance.performAsCurrentDrawingAppearance {
+            if let c = NSColor(color).usingColorSpace(.sRGB) {
+                rgb = (Double(c.redComponent), Double(c.greenComponent), Double(c.blueComponent))
+            }
+        }
+        return rgb
+        #else
+        return nil
+        #endif
     }
 }

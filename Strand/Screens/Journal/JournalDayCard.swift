@@ -616,7 +616,6 @@ struct JournalEntryRow: View, Equatable {
     let intakes: [JournalBook.Intake]
     let tint: Color
     let canEdit: Bool
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
     /// Confirms a suggestion as it stands.
     let confirm: () -> Void
     let answer: (Bool) -> Void
@@ -777,15 +776,13 @@ struct JournalEntryRow: View, Equatable {
         return .open
     }
 
-    /// The entry's symbol, plain in its section's menu hue (no coloured disc; menu colours, 2026-12-18). It keeps
-    /// its 32 pt box, so the names and the intake chips below stay where they were.
+    /// The entry's symbol on the menu tile in its section's menu hue (menu colours, 2026-12-18), grey and faded once
+    /// answered no. It keeps its 32 pt box, so the names and the intake chips below stay where they were.
     private var icon: some View {
-        Image(systemName: entry?.symbol ?? "circle")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(isNo ? StrandPalette.textTertiary
-                             : MenuHues.color(JournalTint.menuRole(entry?.category ?? ""), enabled: colouredIcons))
+        MenuSymbolTile(symbol: entry?.symbol ?? "circle",
+                       role: isNo ? MenuTopic.neutral.role : JournalTint.menuRole(entry?.category ?? ""))
+            .opacity(isNo ? 0.5 : 1)
             .frame(width: 32, height: 32)
-            .accessibilityHidden(true)
     }
 
     private var stateWord: String? {

@@ -27,12 +27,8 @@ struct SettingsSymbolBanner: View {
 
     var body: some View {
         VStack(spacing: NoopMetrics.space3) {
-            Image(systemName: symbol)
-                .font(.system(.title, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 60, height: 60)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint))
-                .accessibilityHidden(true)
+            // The menu rows' tile, grown for a page head.
+            MenuSymbolTile(symbol: symbol, tint: tint, size: 60, followsColourSwitch: false)
             text
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
