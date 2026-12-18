@@ -764,8 +764,7 @@ struct JournalCatalogSheet: View {
                 let rows = entries.filter { $0.category == category }.sorted { $0.sortIndex < $1.sortIndex }
                 if !rows.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        JournalOverline(text: rows[0].categoryName, symbol: JournalTint.symbol(category),
-                                        tint: JournalTint.category(category))
+                        JournalOverline(text: rows[0].categoryName, symbol: JournalTint.symbol(category))
                         NoopCard(padding: 12) {
                             VStack(spacing: 0) {
                                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
@@ -800,7 +799,7 @@ struct JournalCatalogSheet: View {
 
     private var suggestionCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            JournalOverline(text: String(localized: "Worth adding"), symbol: "sparkles", tint: StrandPalette.accent)
+            JournalOverline(text: String(localized: "Worth adding"), symbol: "sparkles")
             NoopCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(model.suggestions, id: \.behaviourId) { s in suggestionRow(s) }
@@ -1344,8 +1343,7 @@ struct JournalWordingsSheet: View {
             ForEach(ids, id: \.self) { id in
                 VStack(alignment: .leading, spacing: 8) {
                     let entry = model.entries[id]
-                    JournalOverline(text: entry?.name ?? id, symbol: entry?.symbol,
-                                    tint: JournalTint.category(entry?.category ?? ""))
+                    JournalOverline(text: entry?.name ?? id, symbol: entry?.symbol)
                     NoopCard(padding: 12) {
                         VStack(spacing: 0) {
                             ForEach(Array((model.askedAs[id] ?? []).enumerated()), id: \.element.wording) { index, item in

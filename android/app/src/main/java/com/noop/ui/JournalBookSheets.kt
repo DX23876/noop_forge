@@ -647,7 +647,7 @@ internal fun JournalWordingsSheet(state: JournalBookState, onDismiss: () -> Unit
         state.askedAs.keys.sortedBy { journalName(state, it).lowercase() }.forEach { id ->
             val entry = state.entries[id]
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                JournalOverline(entry?.name ?: id, entry?.symbol?.let(::journalSymbol), JournalTint.category(entry?.category ?: ""))
+                JournalOverline(entry?.name ?: id, entry?.symbol?.let(::journalSymbol))
                 JournalList {
                     (state.askedAs[id] ?: emptyList()).forEachIndexed { index, item ->
                         if (index > 0) JournalHairline()
@@ -710,7 +710,7 @@ internal fun JournalCatalogSheet(state: JournalBookState, mode: JournalCatalogMo
                 val rows = entries.filter { it.category == category }.sortedBy { it.sortIndex }
                 if (rows.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        JournalOverline(rows[0].categoryName, JournalTint.symbol(category), JournalTint.category(category))
+                        JournalOverline(rows[0].categoryName, JournalTint.symbol(category))
                         JournalList {
                             rows.forEachIndexed { index, entry ->
                                 if (index > 0) JournalHairline()
@@ -764,7 +764,7 @@ internal fun JournalCatalogSheet(state: JournalBookState, mode: JournalCatalogMo
 @Composable
 private fun SuggestionCard(state: JournalBookState) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        JournalOverline(stringResource(R.string.jb_worth_adding), Icons.Rounded.AutoAwesome, Palette.accent)
+        JournalOverline(stringResource(R.string.jb_worth_adding), Icons.Rounded.AutoAwesome)
         JournalPanel(padding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 state.suggestions.forEach { s ->

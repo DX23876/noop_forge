@@ -517,7 +517,7 @@ fun JournalDayCard(
         page.groups.forEach { group ->
             val tint = JournalTint.category(group.category)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                JournalOverline(group.name, JournalTint.symbol(group.category), tint,
+                JournalOverline(group.name, JournalTint.symbol(group.category),
                     Modifier.padding(horizontal = 4.dp).padding(top = 8.dp))
                 Tiles(state, group.rows, tint, page) { editing = it }
             }
@@ -527,7 +527,7 @@ fun JournalDayCard(
                 val turn by animateFloatAsState(if (showMostlySame) 180f else 0f)
                 Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { showMostlySame = !showMostlySame },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    JournalOverline(stringResource(R.string.jb_mostly_same), Icons.Rounded.DragHandle, Palette.textSecondary,
+                    JournalOverline(stringResource(R.string.jb_mostly_same), Icons.Rounded.DragHandle,
                         Modifier.weight(1f))
                     Text(page.mostlySame.size.toString(), style = NoopType.subhead, color = Palette.textTertiary)
                     Icon(Icons.Rounded.ExpandMore, contentDescription = null, tint = Palette.textTertiary,
@@ -704,7 +704,7 @@ internal fun ScaleRow(state: JournalBookState, row: CoreJournal.Row, canEdit: Bo
 private fun StackRow(state: JournalBookState, onEdit: (CoreJournal.Stack) -> Unit, onNew: () -> Unit) {
     val logsHint = stringResource(R.string.jb_set_logs_all)
     val context = LocalContext.current
-    JournalOverline(stringResource(R.string.jb_your_sets), Icons.Rounded.Layers, Palette.accent)
+    JournalOverline(stringResource(R.string.jb_your_sets), Icons.Rounded.Layers)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         state.stacks.forEach { stack ->
             var menu by remember { mutableStateOf(false) }
@@ -805,9 +805,11 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.weight(1f).clickable(enabled = hasDetails && canEdit) { open(JournalFocus.Entry) },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val iconTint = if (isNo) Palette.textTertiary else tint
-                    Box(Modifier.size(32.dp).clip(CircleShape).background(iconTint.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                        Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp))
+                    // The entry's symbol plain in the secondary text colour, no coloured disc (calm chrome); it keeps
+                    // its 32 dp box so the names and the intake chips stay where they were (iOS `icon`).
+                    val iconTint = if (isNo) Palette.textTertiary else Palette.textSecondary
+                    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                        Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
