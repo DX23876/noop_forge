@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="f_all_in_today">Всё в разделе «Сегодня»</string>
-    <string name="f_all_in_training">Всё в разделе «Тренировки»</string>
-    <string name="f_all_in_nutrition">Всё в разделе «Питание»</string>
-    <string name="f_all_in_sleep">Всё в разделе «Сон»</string>
-    <string name="f_all_in_health">Всё в разделе «Здоровье»</string>
+    <string name="f_all_in_today">Подробнее о твоём дне</string>
+    <string name="f_all_in_training">Подробнее о твоих тренировках</string>
+    <string name="f_all_in_nutrition">Подробнее о твоём питании</string>
+    <string name="f_all_in_sleep">Подробнее о твоём сне</string>
+    <string name="f_all_in_health">Подробнее о твоём здоровье</string>
     <string name="f_all_in_from_lab">Из Лаборатории</string>
     <string name="f_group_heart">Сердце</string>
     <string name="f_group_body">Тело</string>

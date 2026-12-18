@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="f_all_in_today">今天中的全部内容</string>
-    <string name="f_all_in_training">训练中的全部内容</string>
-    <string name="f_all_in_nutrition">营养中的全部内容</string>
-    <string name="f_all_in_sleep">睡眠中的全部内容</string>
-    <string name="f_all_in_health">健康中的全部内容</string>
+    <string name="f_all_in_today">更多关于你的今天</string>
+    <string name="f_all_in_training">更多关于你的训练</string>
+    <string name="f_all_in_nutrition">更多关于你的饮食</string>
+    <string name="f_all_in_sleep">更多关于你的睡眠</string>
+    <string name="f_all_in_health">更多关于你的健康</string>
     <string name="f_all_in_from_lab">来自实验室</string>
     <string name="f_group_heart">心脏</string>
     <string name="f_group_body">身体</string>

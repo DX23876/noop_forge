@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="f_all_in_today">Tudo em Hoje</string>
-    <string name="f_all_in_training">Tudo em Treino</string>
-    <string name="f_all_in_nutrition">Tudo em Alimentação</string>
-    <string name="f_all_in_sleep">Tudo em Sono</string>
-    <string name="f_all_in_health">Tudo em Saúde</string>
+    <string name="f_all_in_today">Mais sobre o teu dia</string>
+    <string name="f_all_in_training">Mais sobre o teu treino</string>
+    <string name="f_all_in_nutrition">Mais sobre a tua alimentação</string>
+    <string name="f_all_in_sleep">Mais sobre o teu sono</string>
+    <string name="f_all_in_health">Mais sobre a tua saúde</string>
     <string name="f_all_in_from_lab">Do Laboratório</string>
     <string name="f_group_heart">Coração</string>
     <string name="f_group_body">Corpo</string>

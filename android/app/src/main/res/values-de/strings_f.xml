@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Navigation round 2026-12-17 (package F): one home per function. English only; translations follow in the catalogue round. -->
 <resources>
-    <string name="f_all_in_today">Alles auf Heute</string>
-    <string name="f_all_in_training">Alles zum Training</string>
-    <string name="f_all_in_nutrition">Alles zur Ernährung</string>
-    <string name="f_all_in_sleep">Alles zum Schlaf</string>
-    <string name="f_all_in_health">Alles zur Gesundheit</string>
+    <string name="f_all_in_today">Mehr zum heutigen Tag</string>
+    <string name="f_all_in_training">Mehr zu deinem Training</string>
+    <string name="f_all_in_nutrition">Mehr zu deiner Ernährung</string>
+    <string name="f_all_in_sleep">Mehr zu deinem Schlaf</string>
+    <string name="f_all_in_health">Mehr zu deiner Gesundheit</string>
     <string name="f_all_in_from_lab">Aus dem Labor</string>
     <string name="f_group_heart">Herz</string>
     <string name="f_group_body">Körper</string>
