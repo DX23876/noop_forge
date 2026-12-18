@@ -509,8 +509,8 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     static func hydration(model: AppModel, day: String) async -> WatchStateBundle.Hydration {
         let repo = model.repo
-        let custom = UserDefaults.standard.object(forKey: HydrationStore.customSizeKey) as? Int ?? HydrationGoal.cupML
-        let presets = Array(Set([HydrationGoal.sipML, HydrationGoal.cupML, HydrationGoal.bottleML, custom]))
+        let custom = UserDefaults.standard.object(forKey: HydrationStore.customSizeKey) as? Int ?? HydrationStore.localCupML
+        let presets = Array(Set([HydrationGoal.sipML, HydrationStore.localCupML, HydrationGoal.bottleML, custom]))
             .filter { $0 > 0 }.sorted().map(Double.init)
         let total = await repo.hydrationTotal(day: day)
         return WatchStateBundle.Hydration(day: day, totalMl: total,

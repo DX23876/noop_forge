@@ -218,7 +218,7 @@ struct ForgeLogSheet: View {
                     .contentTransition(.numericText())
             }
             Spacer(minLength: 8)
-            addWater("+ Cup", ml: HydrationGoal.cupML)
+            addWater("+ Cup", ml: HydrationStore.localCupML)
             addWater("+ Bottle", ml: HydrationGoal.bottleML)
         }
         .frame(minHeight: 52)

@@ -42,8 +42,13 @@ enum HydrationStore {
     /// sync so deleting/editing an entry re-derives and re-banks the total.
     static let entriesKeyPrefix = "noop.hydrationEntries."
 
-    /// AppStorage key for the user's custom container size (ml) (#798). Default `cupML` until set.
+    /// AppStorage key for the user's custom container size (ml) (#798). Default `localCupML` until set.
     static let customSizeKey = "noop.hydrationCustomSizeML"
+
+    /// The cup for the phone's region (`HydrationGoal.cupML(regionCode:)`): 250 ml where drinks are metric,
+    /// 8 fl oz in the US. The Cup button's amount and the custom size until the wearer sets one; a size the
+    /// wearer set is stored under `customSizeKey` and wins.
+    static var localCupML: Int { HydrationGoal.cupML(regionCode: Locale.current.region?.identifier) }
 
     /// metricSeries key for water IMPORTED from the platform health store — Apple Health on iOS,
     /// Health Connect on Android (#949). MUST match the Android `KEY_IMPORTED`.

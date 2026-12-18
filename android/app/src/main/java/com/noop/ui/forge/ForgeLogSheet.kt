@@ -265,7 +265,7 @@ private fun WaterCounter(totalMl: Double?, onAdd: (Int) -> Unit) {
                                     String.format(java.util.Locale.getDefault(), "%.1f", (totalMl ?: 0.0) / 1000.0)),
                      style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             }
-            WaterButton(R.string.forge_log_plus_cup, cyan) { onAdd(com.noop.analytics.HydrationGoal.CUP_ML) }
+            WaterButton(R.string.forge_log_plus_cup, cyan) { onAdd(com.noop.analytics.HydrationGoal.localCupMl()) }
             WaterButton(R.string.forge_log_plus_bottle, cyan) { onAdd(com.noop.analytics.HydrationGoal.BOTTLE_ML) }
         }
     }
