@@ -680,9 +680,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     val openDest: (MoreDest) -> Unit = { more.push(MoreRoute.Dest(it)) }
                     ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), listOf(
                         AllInGroup(stringResource(R.string.f_group_eat_drink), listOfNotNull(
-                            MoreDest.Energy.allIn(onOpen = openDest),
-                            if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(onOpen = openDest) else null,
-                            AllInEntry(stringResource(R.string.food_data_title), Icons.Rounded.Settings) { settings = true }))))
+                            MoreDest.Energy.allIn(MenuTopic.food.hue, onOpen = openDest),
+                            if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(MenuTopic.water.hue, onOpen = openDest) else null,
+                            // food green is Energy's; targets, sources and reminders are settings
+                            AllInEntry(stringResource(R.string.food_data_title), Icons.Rounded.Settings, MenuTopic.neutral.hue) { settings = true }))))
                 }
                 // Room under the last row for the fixed button: its height, the gap under it and one above it, so
                 // the favourites on a short day scroll clear of it (unslop round 2026-12-18, as iOS's inset).

@@ -465,16 +465,52 @@ private fun SearchField(query: String, modifier: Modifier = Modifier, onChange: 
     )
 }
 
+/** A category's menu colour on More's first page (ForgeMenuHues). */
 @Composable
 private fun categoryTint(c: MoreCategory): Color = when (c) {
-    MoreCategory.Analysis -> ForgeTokens.Color.systemPurple.resolve()
-    MoreCategory.HealthBody -> ForgeTokens.Color.systemRed.resolve()
-    MoreCategory.Tools -> ForgeTokens.Color.systemCyan.resolve()
+    MoreCategory.Analysis -> MenuTopic.coach.color()
+    MoreCategory.HealthBody -> MenuTopic.heart.color()
+    MoreCategory.Tools -> MenuHue.cyan.color()   // device blue is the device row's at the top of More
 }
 
+/**
+ * A destination's menu colour (ForgeMenuHues): its topic, with an explicit hue where its category page already
+ * carries that colour, so no page of More shows one hue twice.
+ */
+internal val MoreDest.menuHue: MenuHue
+    get() = when (this) {
+        // Analysis
+        MoreDest.Momentum -> MenuHue.green           // goals yellow is the Goals row's on the same page
+        MoreDest.Insights -> MenuTopic.coach.hue
+        MoreDest.Scoring -> MenuHue.orange           // coach purple is Insights'
+        MoreDest.Goals -> MenuTopic.goals.hue
+        MoreDest.Journal -> MenuTopic.journal.hue
+        MoreDest.Explore -> MenuTopic.neutral.hue
+        MoreDest.Compare -> MenuHue.blue             // neutral gray is Explore's
+        MoreDest.Fused -> MenuTopic.water.hue
+        // Health and body
+        MoreDest.Training, MoreDest.Workouts, MoreDest.Strength, MoreDest.TrainingLoad -> MenuTopic.training.hue
+        MoreDest.Body, MoreDest.Weight -> MenuTopic.body.hue
+        MoreDest.Food -> MenuTopic.food.hue
+        MoreDest.Energy -> MenuHue.yellow            // food green is Food's
+        MoreDest.AgeLess -> MenuTopic.coach.hue
+        MoreDest.RhythmAge -> MenuTopic.sleep.hue
+        MoreDest.Biomarkers -> MenuHue.blue          // a lab value; heart red is the ECG's
+        MoreDest.Stress -> MenuTopic.mind.hue
+        MoreDest.BeatRhythm -> MenuHue.cyan          // heart red is the ECG's
+        MoreDest.Ecg, MoreDest.Health, MoreDest.Cardio -> MenuTopic.heart.hue
+        MoreDest.Hydration -> MenuTopic.water.hue
+        // Tools and the rest
+        MoreDest.Live -> MenuTopic.heart.hue
+        MoreDest.Breathe -> MenuTopic.mind.hue
+        MoreDest.Settings -> MenuTopic.neutral.hue   // device blue is the device row's at the top of More
+        MoreDest.Alarms -> MenuTopic.sleep.hue
+        MoreDest.Coach -> MenuTopic.coach.hue
+        MoreDest.Inbox -> MenuTopic.neutral.hue
+    }
+
 @Composable
-private fun destTint(d: MoreDest): Color = d.category?.let { categoryTint(it) }
-    ?: if (d == MoreDest.Goals) ForgeTokens.Color.systemOrange.resolve() else ForgeTokens.Color.systemGray.resolve()
+private fun destTint(d: MoreDest): Color = d.menuHue.color()
 
 /** Opens one destination: Android's own screen for it, in the Forge frame. */
 @Composable

@@ -698,9 +698,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         // "All in Today" at the foot of the page (navigation round 2026-12-17, as iOS).
         if (ForgeDesign.preview && shown == today) ForgeAllInFooter(stringResource(R.string.f_all_in_today), listOf(
             AllInGroup(stringResource(R.string.f_group_day), listOf(
-                MoreDest.Momentum.allIn { more.push(MoreRoute.Dest(it)) },
-                AllInEntry(stringResource(R.string.f_messages), Icons.Rounded.Notifications) { updatesOpen = true },
-                AllInEntry(stringResource(R.string.f_arrange_today), Icons.Rounded.Tune) {
+                MoreDest.Momentum.allIn(MenuTopic.goals.hue) { more.push(MoreRoute.Dest(it)) },
+                AllInEntry(stringResource(R.string.f_messages), Icons.Rounded.Notifications, MenuTopic.coach.hue) { updatesOpen = true },
+                AllInEntry(stringResource(R.string.f_arrange_today), Icons.Rounded.Tune, MenuTopic.device.hue) {
                     arranging = DashboardStylePrefs.style(context)
                 }))))
         Spacer(Modifier.height(ForgeMetrics.space2))

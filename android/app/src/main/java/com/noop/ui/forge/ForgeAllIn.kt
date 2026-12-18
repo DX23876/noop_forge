@@ -39,20 +39,25 @@ import com.noop.R
  * Analysis migration required: no.
  */
 
-/** One row of a tab's "All in" list: a page, an action, or a Lab feature (marked "From the Lab"). */
-internal class AllInEntry(val title: String, val icon: ImageVector, val lab: Boolean = false, val onClick: () -> Unit)
+/**
+ * One row of a tab's "All in" list: a page, an action, or a Lab feature (marked "From the Lab"). [hue] is the row's
+ * menu colour, written at each entry as `MenuTopic.<topic>.hue` or, where the footer already carries that colour,
+ * as an explicit `MenuHue.<hue>` override, so a script can read it (the menu-colour rule, [MenuTopic]).
+ */
+internal class AllInEntry(val title: String, val icon: ImageVector, val hue: MenuHue, val lab: Boolean = false,
+                          val onClick: () -> Unit)
 
 /** A titled group of rows in a tab's "All in" list. */
 internal class AllInGroup(val title: String, val entries: List<AllInEntry>)
 
 /** A [MoreDest] as an "All in" row, under its own name and symbol. */
 @Composable
-internal fun MoreDest.allIn(lab: Boolean = false, onOpen: (MoreDest) -> Unit): AllInEntry =
-    AllInEntry(stringResource(titleRes), icon, lab) { onOpen(this) }
+internal fun MoreDest.allIn(hue: MenuHue, lab: Boolean = false, onOpen: (MoreDest) -> Unit): AllInEntry =
+    AllInEntry(stringResource(titleRes), icon, hue, lab) { onOpen(this) }
 
 /**
  * The foot of a tab's start page, as iOS's `ForgeAllInFooter`: the tab's title, then its groups as quiet cards of rows
- * in one colour. Empty groups are left out.
+ * whose symbols carry each entry's menu hue. Empty groups are left out.
  */
 @Composable
 internal fun ForgeAllInFooter(title: String, groups: List<AllInGroup>) {
@@ -66,7 +71,7 @@ internal fun ForgeAllInFooter(title: String, groups: List<AllInGroup>) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))) {
                 val fromLab = stringResource(R.string.f_all_in_from_lab)
                 group.entries.forEach { e ->
-                    HealthLinkRow(e.icon, colors.textSecondary, e.title, if (e.lab) fromLab else null, e.onClick)
+                    HealthLinkRow(e.icon, e.hue.symbol(), e.title, if (e.lab) fromLab else null, e.onClick)
                 }
             }
         }

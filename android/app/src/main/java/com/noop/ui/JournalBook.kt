@@ -518,7 +518,8 @@ fun JournalDayCard(
             val tint = JournalTint.category(group.category)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 JournalOverline(group.name, JournalTint.symbol(group.category),
-                    Modifier.padding(horizontal = 4.dp).padding(top = 8.dp))
+                    Modifier.padding(horizontal = 4.dp).padding(top = 8.dp),
+                    symbolTint = JournalTint.menuSymbol(group.category))
                 Tiles(state, group.rows, tint, page) { editing = it }
             }
         }
@@ -805,9 +806,9 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.weight(1f).clickable(enabled = hasDetails && canEdit) { open(JournalFocus.Entry) },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // The entry's symbol plain in the secondary text colour, no coloured disc (calm chrome); it keeps
-                    // its 32 dp box so the names and the intake chips stay where they were (iOS `icon`).
-                    val iconTint = if (isNo) Palette.textTertiary else Palette.textSecondary
+                    // The entry's symbol plain in its section's menu hue, no disc (the menu-colour rule of 2026-12-18);
+                    // it keeps its 32 dp box so the names and the intake chips stay where they were (iOS `icon`).
+                    val iconTint = if (isNo) Palette.textTertiary else JournalTint.menuSymbol(entry?.category)
                     Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                         Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
                     }

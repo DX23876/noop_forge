@@ -299,21 +299,28 @@ private fun decodeRoutes(raw: String): List<Route> = raw.split(",").mapNotNull {
     }
 }
 
-/** The tile colour of a page's icon, the iOS system colour `AppleInspiredColors` gives its colour key. */
-@Composable
-internal fun ForgeSettingsPage.tint(): Color {
-    // iOS `SettingsPage.forgeTint`: four system colours, one per kind of page, the same on the index row and
-    // on the page's own head, so no area shouts louder than another; alerts keep red.
-    val token = when (this) {
-        ForgeSettingsPage.Profile, ForgeSettingsPage.Goals, ForgeSettingsPage.Strap, ForgeSettingsPage.BatteryRecording,
-        ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Calculations -> ForgeTokens.Color.systemGreen
-        ForgeSettingsPage.StrapActions, ForgeSettingsPage.Help, ForgeSettingsPage.Training -> ForgeTokens.Color.systemOrange
-        ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts, ForgeSettingsPage.QuietHours -> ForgeTokens.Color.systemRed
-        ForgeSettingsPage.Roadmap, ForgeSettingsPage.Coach, ForgeSettingsPage.Appearance, ForgeSettingsPage.LanguageUnits,
-        ForgeSettingsPage.DataBackup, ForgeSettingsPage.Lab, ForgeSettingsPage.About -> ForgeTokens.Color.systemIndigo
+/**
+ * What a page is about under the menu-colour rule ([MenuTopic]), the same topic iOS's `SettingsPage.menuTopic` names:
+ * the page's colour wherever no other row of the same menu already carries it.
+ */
+internal val ForgeSettingsPage.menuTopic: MenuTopic
+    get() = when (this) {
+        ForgeSettingsPage.Roadmap, ForgeSettingsPage.Goals -> MenuTopic.goals
+        ForgeSettingsPage.Profile -> MenuTopic.body
+        ForgeSettingsPage.Strap, ForgeSettingsPage.StrapActions, ForgeSettingsPage.WristAlerts,
+        ForgeSettingsPage.LanguageUnits, ForgeSettingsPage.Appearance -> MenuTopic.device
+        ForgeSettingsPage.BatteryRecording -> MenuTopic.food
+        ForgeSettingsPage.Training -> MenuTopic.training
+        ForgeSettingsPage.Coach, ForgeSettingsPage.Calculations, ForgeSettingsPage.Lab -> MenuTopic.coach
+        ForgeSettingsPage.QuietHours -> MenuTopic.sleep
+        ForgeSettingsPage.DataBackup -> MenuTopic.water
+        ForgeSettingsPage.Help, ForgeSettingsPage.About -> MenuTopic.journal
+        ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Notifications -> MenuTopic.neutral
     }
-    return token.resolve()
-}
+
+/** A page's colour: its topic's hue, on the search results and on the page's own head. */
+@Composable
+internal fun ForgeSettingsPage.tint(): Color = menuTopic.color()
 
 @Composable
 internal fun ForgeColor.resolve(): Color = Color(if (Forge.colors.dark) dark else light)
@@ -425,8 +432,11 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
         }
     }
     // A page's row: its name and, in grey under it, what the page holds (iOS `pageRow` over `SettingsPage.subtitle`).
-    fun page(p: ForgeSettingsPage, title: Int? = null, value: String? = null): @Composable () -> Unit = {
-        HubRow(p.icon, p.tint(), stringResource(title ?: p.titleRes), stringResource(p.subtitleRes), value) { onOpen(p) }
+    // Its symbol is the page's topic colour (ForgeMenuHues), or [hue] where another row of this index already
+    // carries that colour.
+    fun page(p: ForgeSettingsPage, title: Int? = null, value: String? = null, hue: MenuHue? = null): @Composable () -> Unit = {
+        HubRow(p.icon, hue?.symbol() ?: p.menuTopic.symbol(), stringResource(title ?: p.titleRes),
+               stringResource(p.subtitleRes), value) { onOpen(p) }
     }
     SettingsColumn {
         PageTitle(stringResource(R.string.l10n_settings_screen_settings_c7f73bb5), onClose)
@@ -466,20 +476,32 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
         group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
             // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
             if (strapless) null else page(ForgeSettingsPage.StrapActions),
-            { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
+            { HubRow(Icons.Rounded.DeviceHub, MenuTopic.water.symbol(), stringResource(R.string.forge_set_devices_sources),
                      StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
         val language = AppLanguagePrefs.selected(context)
         group(R.string.forge_hub_look_language, listOf(
-            page(ForgeSettingsPage.Appearance, value = stringResource(ForgeColorProfile.current.settingsLabelRes)),
-            page(ForgeSettingsPage.TodayTrends),
-            page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }),
+            // device blue is the strap actions' above
+            page(ForgeSettingsPage.Appearance, value = stringResource(ForgeColorProfile.current.settingsLabelRes), hue = MenuHue.cyan),
+            // no topic of its own; the free hue
+            page(ForgeSettingsPage.TodayTrends, hue = MenuHue.green),
+            page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }, hue = MenuHue.gray),
         ))
-        group(R.string.forge_settings_group_notifications_alerts, listOf(page(ForgeSettingsPage.Notifications),
-                page(ForgeSettingsPage.WristAlerts), page(ForgeSettingsPage.QuietHours)))
+        group(R.string.forge_settings_group_notifications_alerts, listOf(
+            // alerts in red, as the page has always been marked
+            page(ForgeSettingsPage.Notifications, hue = MenuHue.red),
+            // device blue is taken; the alert is felt on the wrist
+            page(ForgeSettingsPage.WristAlerts, hue = MenuHue.pink),
+            page(ForgeSettingsPage.QuietHours)))
         // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
-        group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
+        // Sixteen rows and thirteen hues: Data & backup repeats Devices & sources' water, Lab repeats Coach and About
+        // repeats the strap actions' blue, each the same meaning in another group.
+        group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup),
+            // coach purple is the Coach row's
+            page(ForgeSettingsPage.Calculations, hue = MenuHue.mint)))
         group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
-            page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
+            page(ForgeSettingsPage.Lab),
+            // journal brown is Help's, one row above
+            page(ForgeSettingsPage.About, hue = MenuHue.blue)))
     }
 }
 

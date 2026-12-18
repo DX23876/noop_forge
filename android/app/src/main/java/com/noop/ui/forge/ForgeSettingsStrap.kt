@@ -118,10 +118,11 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
     StrapConnectionSettings(viewModel, onOpenSub, withHeartRateSharing = false)
     BatteryRecordingSettings(viewModel)
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        HubRow(Icons.Rounded.TouchApp, ForgeTokens.Color.systemOrange.resolve(), stringResource(ForgeSettingsPage.StrapActions.titleRes),
+        HubRow(Icons.Rounded.TouchApp, MenuTopic.device.color(), stringResource(ForgeSettingsPage.StrapActions.titleRes),
                stringResource(ForgeSettingsPage.StrapActions.subtitleRes)) { onOpenPage(ForgeSettingsPage.StrapActions) }
         HubDivider()
-        HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemIndigo.resolve(), stringResource(R.string.nav_devices),
+        // device blue is Strap actions'; the neighbouring cyan
+        HubRow(Icons.Rounded.DeviceHub, MenuHue.cyan.color(), stringResource(R.string.nav_devices),
                stringResource(R.string.fsp2_devices_detail)) { onOpenSub(ForgeSettingsSub.Devices) }
     }
     HeartRateSharingLink(onOpenSub)

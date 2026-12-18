@@ -432,9 +432,11 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         // "All in Sleep" at the foot of the tab (navigation round 2026-12-17, as iOS).
         if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
             AllInGroup(stringResource(R.string.f_group_night), listOf(
-                AllInEntry(stringResource(R.string.nav_alarms), Icons.Rounded.Alarm) { alarms = true },
-                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add) { SleepArrival.requestAdd() },
-                AllInEntry(stringResource(R.string.w2_jetlag_all_in), Icons.Rounded.Flight) { jetLag = true }))))
+                AllInEntry(stringResource(R.string.nav_alarms), Icons.Rounded.Alarm, MenuTopic.sleep.hue) { alarms = true },
+                // sleep indigo is the alarm's; the neighbouring blue
+                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add, MenuHue.cyan) { SleepArrival.requestAdd() },
+                // sleep indigo is the alarm's; the plan times daylight
+                AllInEntry(stringResource(R.string.w2_jetlag_all_in), Icons.Rounded.Flight, MenuHue.yellow) { jetLag = true }))))
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }

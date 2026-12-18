@@ -210,17 +210,8 @@ private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        if (followsIconColors) ForgeMenuIcon(icon, tint, SettingsGlyphSize)
-        else Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
-            if (ForgeDesign.preview) {
-                Icon(icon, contentDescription = null, tint = if (ForgeIconColors.enabled) tint else colors.textSecondary,
-                     modifier = Modifier.size(16.dp))
-            } else {
-                Box(Modifier.matchParentSize().background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                }
-            }
-        }
+        // The menu-colour rule (ForgeMenuHues, 2026-12-18): the symbol plain in its colour, no tile, on every hub row.
+        ForgeMenuIcon(icon, tint, SettingsGlyphSize)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(title, style = Forge.type.body, color = colors.text)
@@ -346,11 +337,14 @@ internal fun SettingRow(label: String, control: @Composable () -> Unit) {
     }
 }
 
-/** A short Settings choice, with the same outlined selection and glyph column as on iOS. */
+/**
+ * A short Settings choice, with the same outlined selection and glyph column as on iOS. [tint] is the symbol's menu
+ * colour ([MenuTopic]); without one it is the accent.
+ */
 @Composable
 internal fun <T> SettingsChoiceRow(
     title: String, icon: ImageVector, options: List<T>, selected: T,
-    label: @Composable (T) -> String, onSelect: (T) -> Unit,
+    label: @Composable (T) -> String, tint: Color? = null, onSelect: (T) -> Unit,
 ) {
     if (!ForgeDesign.preview) {
         SettingRow(title) { MenuPicker(label(selected), options, label, onSelect) }
@@ -362,7 +356,7 @@ internal fun <T> SettingsChoiceRow(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(ForgeMetrics.space4),
-                     tint = if (ForgeIconColors.enabled) colors.accent else colors.textSecondary)
+                     tint = if (ForgeIconColors.enabled) tint ?: colors.accent else colors.textSecondary)
             }
             Text(title, style = Forge.type.body, color = colors.text)
         }

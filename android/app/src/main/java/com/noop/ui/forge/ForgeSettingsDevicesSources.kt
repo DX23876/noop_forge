@@ -52,21 +52,22 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -> Unit,
                                     onPickWearable: (String) -> Unit = {}) {
-    val indigo = ForgeTokens.Color.systemIndigo.resolve()
+    // Symbols in their menu topics (ForgeMenuHues); no hue twice on this page.
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        HubRow(Icons.Rounded.DeviceHub, indigo, stringResource(R.string.nav_devices),
+        HubRow(Icons.Rounded.DeviceHub, MenuTopic.device.color(), stringResource(R.string.nav_devices),
                stringResource(R.string.fsp2_dev_row_detail)) { onOpen(ForgeSettingsSub.Devices) }
     }
     // What brings history in sits under its own header, as on iOS.
     SettingsGroupHeader(com.noop.core.StudioText.t("Bring in history"))
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        HubRow(Icons.Rounded.CallSplit, indigo, stringResource(R.string.fsp2_ds_title),
+        HubRow(Icons.Rounded.CallSplit, MenuTopic.water.color(), stringResource(R.string.fsp2_ds_title),
                stringResource(R.string.fsp2_ds_detail)) { onOpen(ForgeSettingsSub.DataSources) }
         HubDivider()
-        HubRow(Icons.Rounded.Favorite, ForgeTokens.Color.systemRed.resolve(), stringResource(R.string.nav_apple_health),
+        // water teal is Data sources'; the health store's own heart in red
+        HubRow(Icons.Rounded.Favorite, MenuHue.red.color(), stringResource(R.string.nav_apple_health),
                stringResource(R.string.fsp2_apple_health_detail)) { onOpen(ForgeSettingsSub.AppleHealth) }
         HubDivider()
-        HubRow(Icons.Rounded.Layers, ForgeTokens.Color.systemPurple.resolve(), stringResource(R.string.fsp2_values_title),
+        HubRow(Icons.Rounded.Layers, MenuTopic.coach.color(), stringResource(R.string.fsp2_values_title),
                stringResource(R.string.fsp2_values_detail)) { onOpen(ForgeSettingsSub.FusedRecord) }
     }
     WearableFromCard(onPickWearable)
