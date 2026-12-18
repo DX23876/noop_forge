@@ -275,7 +275,7 @@ struct JournalDayCard: View {
 
     @ViewBuilder private var stackRow: some View {
         VStack(alignment: .leading, spacing: 12) {
-            JournalOverline(text: String(localized: "Your sets"), symbol: "square.stack.3d.up.fill")
+            JournalOverline(text: String(localized: "Your sets"), symbol: "square.stack.3d.up.fill", hue: MenuTopic.journal.role)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(model.stacks) { stack in
@@ -324,7 +324,8 @@ struct JournalDayCard: View {
     private func groupSection(_ group: JournalBook.Group, page: JournalBook.DayPage) -> some View {
         let tint = JournalTint.category(group.category)
         return VStack(alignment: .leading, spacing: 8) {
-            JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category))
+            JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category),
+                            hue: JournalTint.menuRole(group.category))
                 .padding(.horizontal, 4)
                 .padding(.top, 8)
             tiles(group.rows, tint: tint, page: page)
@@ -533,18 +534,20 @@ private struct JournalPageLoader: ViewModifier {
     }
 }
 
-/// A section header in sentence case, its symbol in the secondary text colour (calm chrome, 2026-12-14: no
-/// uppercase tracked labels, no colour per section on the chrome; the rows' answers still carry it).
+/// A section header in sentence case (calm chrome, 2026-12-14: no uppercase tracked labels). A section's symbol
+/// takes its category's menu hue (menu colours, 2026-12-18); a label without one stays in the secondary colour.
 struct JournalOverline: View {
     let text: String
     var symbol: String?
+    var hue: AppleInspiredColorRole? = nil
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
         HStack(spacing: 8) {
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textSecondary)
+                    .foregroundStyle(hue.map { MenuHues.color($0, enabled: colouredIcons) } ?? StrandPalette.textSecondary)
             }
             Text(verbatim: text)
                 .font(StrandFont.subhead.weight(.semibold))
@@ -613,6 +616,7 @@ struct JournalEntryRow: View, Equatable {
     let intakes: [JournalBook.Intake]
     let tint: Color
     let canEdit: Bool
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
     /// Confirms a suggestion as it stands.
     let confirm: () -> Void
     let answer: (Bool) -> Void
@@ -773,12 +777,13 @@ struct JournalEntryRow: View, Equatable {
         return .open
     }
 
-    /// The entry's symbol, plain in the secondary text colour (calm chrome: no coloured disc). It keeps its 32 pt
-    /// box, so the names and the intake chips below stay where they were.
+    /// The entry's symbol, plain in its section's menu hue (no coloured disc; menu colours, 2026-12-18). It keeps
+    /// its 32 pt box, so the names and the intake chips below stay where they were.
     private var icon: some View {
         Image(systemName: entry?.symbol ?? "circle")
             .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(isNo ? StrandPalette.textTertiary : StrandPalette.textSecondary)
+            .foregroundStyle(isNo ? StrandPalette.textTertiary
+                             : MenuHues.color(JournalTint.menuRole(entry?.category ?? ""), enabled: colouredIcons))
             .frame(width: 32, height: 32)
             .accessibilityHidden(true)
     }
@@ -851,6 +856,25 @@ enum JournalTint {
         case .mind: return StrandPalette.metricPurple
         case .life: return StrandPalette.stressColor
         case .other, nil: return StrandPalette.accent
+        }
+    }
+
+    /// A category's hue in menus: its section header and its entries' symbols (menu colours, 2026-12-18). The
+    /// owner's topics where one fits (drinks water, food, sleep, movement training, body, mind); the others take
+    /// the hues left, so the sections of one page never share a colour.
+    static func menuRole(_ category: String) -> AppleInspiredColorRole {
+        switch JournalBehaviourCategory(rawValue: category) {
+        case .drinks: return MenuTopic.water.role
+        case .food: return MenuTopic.food.role
+        case .supplements: return .cyan
+        case .medication: return .blue
+        case .cycle: return .red
+        case .sleepEvening: return MenuTopic.sleep.role
+        case .movement: return MenuTopic.training.role
+        case .body: return MenuTopic.body.role
+        case .mind: return MenuTopic.mind.role
+        case .life: return MenuTopic.goals.role
+        case .other, nil: return MenuTopic.neutral.role
         }
     }
 

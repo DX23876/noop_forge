@@ -76,7 +76,7 @@ extension SettingsPageContent {
                 Button {
                     presentedSheet = .acknowledgements
                 } label: {
-                    AboutRowLabel(symbol: "doc.text.magnifyingglass", title: Text("Acknowledgements"),
+                    AboutRowLabel(symbol: "doc.text.magnifyingglass", topic: .journal, title: Text("Acknowledgements"),
                                   subtitle: Text("Third-party content NOOP uses under its own licence."))
                 }
                 .buttonStyle(LiquidPressStyle())
@@ -86,7 +86,8 @@ extension SettingsPageContent {
                 Button {
                     presentedSheet = .accuracy
                 } label: {
-                    AboutRowLabel(symbol: "checkmark.seal", title: Text("How accurate is Forge?"),
+                    // What a sleep lab checked: the sleep topic.
+                    AboutRowLabel(symbol: "checkmark.seal", topic: .sleep, title: Text("How accurate is Forge?"),
                                   subtitle: Text("What was checked in a sleep lab and what was not."))
                 }
                 .buttonStyle(LiquidPressStyle())
@@ -166,7 +167,8 @@ extension SettingsPageContent {
             Group {
                 // Project home — NOOP's code, releases, issues and wiki live on GitHub.
                 Link(destination: ProjectLinks.repository) {
-                    AboutRowLabel(symbol: "chevron.left.forwardslash.chevron.right", title: Text("Project home & source"),
+                    // Documentation too, but Acknowledgements holds brown on this page; blue is free.
+                    AboutRowLabel(symbol: "chevron.left.forwardslash.chevron.right", hue: .blue, title: Text("Project home & source"),
                                   subtitle: Text("GitHub: code, releases, issues and the wiki."), trailing: .external)
                 }
                 .accessibilityLabel("Project home and source code on GitHub")
@@ -334,11 +336,13 @@ extension SettingsPageContent {
     @ViewBuilder
     var iphoneForgeRows: some View {
         Button { presentedSheet = .diagnostics } label: {
-            SettingsLinkLabel(icon: SettingsIcon("stethoscope"), title: Text("Diagnostics"),
+            // A report of the device, not the heart: grey, as nothing else fits on the Help page.
+            SettingsLinkLabel(icon: SettingsIcon("stethoscope", topic: .neutral), title: Text("Diagnostics"),
                               info: Text("Device, iOS build, Data Protection and sideload status, for bug reports."))
         }
         .buttonStyle(.plain)
-        SettingsRowLabel(icon: SettingsIcon("iphone"), title: Text("Using NOOP on iPhone"),
+        // A device row, but "About Apple Watch data" holds blue on the Help page; teal is free.
+        SettingsRowLabel(icon: SettingsIcon("iphone", hue: .teal), title: Text("Using NOOP on iPhone"),
                          info: Text(verbatim: iphoneExpectationParagraphs))
         if let days = IOSDiagnostics.capture().expiryDaysRemaining() {
             Text(expiryMessage(days))
@@ -376,13 +380,16 @@ extension SettingsPageContent {
     #endif
 }
 
-/// One row of the About card: a plain symbol in the secondary colour (no coloured square, calm chrome 2026-12-14), the
+/// One row of the About card: a plain symbol in its topic's colour (no coloured square, menu colours 2026-12-18), the
 /// title over an optional line, and at the end a chevron, the arrow of a link that leaves the app, a spinner while
 /// something runs, or nothing (`empty`). Every subtitle is left aligned, also inside a `Link`, which centres by default.
 struct AboutRowLabel: View {
     enum TrailingMark { case chevron, external, progress, empty }
 
     let symbol: String
+    /// The symbol's topic or explicit hue where the symbol alone does not say it (`SettingsIcon`).
+    var topic: MenuTopic? = nil
+    var hue: AppleInspiredColorRole? = nil
     let title: Text
     var subtitle: Text? = nil
     var subtitleColor: Color = StrandPalette.textSecondary
@@ -390,7 +397,7 @@ struct AboutRowLabel: View {
 
     var body: some View {
         HStack(spacing: SettingsListMetrics.gap) {
-            SettingsTile(icon: SettingsIcon(symbol, tint: StrandPalette.textSecondary))
+            SettingsTile(icon: SettingsIcon(symbol, topic: topic, hue: hue))
             VStack(alignment: .leading, spacing: 1) {
                 title
                     .font(SettingsRowFont.title)

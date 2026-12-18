@@ -6,7 +6,9 @@ import StrandDesign
 /// `yourDataEntry`, so no route or deep link has to learn about the pages.
 struct CounterpartSettingsEntry<Destination: View>: View {
     let symbol: String
-    let tint: Color
+    /// The entry's topic, or a free hue where the topic's colour is already on its page (`SettingsIcon`).
+    let topic: MenuTopic
+    var hue: AppleInspiredColorRole? = nil
     let title: LocalizedStringKey
     let caption: LocalizedStringKey
     @ViewBuilder let destination: () -> Destination
@@ -16,7 +18,7 @@ struct CounterpartSettingsEntry<Destination: View>: View {
             NavigationLink { destination() } label: {
                 HStack(spacing: 8) {
                     HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
-                        SettingsTile(icon: SettingsIcon(symbol, tint: tint))
+                        SettingsTile(icon: SettingsIcon(symbol, topic: topic, hue: hue))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(title)
                                 .font(.system(.body))
@@ -42,7 +44,7 @@ struct CounterpartSettingsEntry<Destination: View>: View {
 extension CounterpartSettingsEntry where Destination == LearnedAboutYouView {
     /// "What Forge learned", beside "Your data".
     static var learned: CounterpartSettingsEntry {
-        CounterpartSettingsEntry(symbol: "lightbulb.fill", tint: .yellow, title: "What Forge learned",
+        CounterpartSettingsEntry(symbol: "lightbulb.fill", topic: .coach, title: "What Forge learned",
                                  caption: "What your answers taught the app, and how to correct it.") {
             LearnedAboutYouView()
         }
@@ -52,7 +54,7 @@ extension CounterpartSettingsEntry where Destination == LearnedAboutYouView {
 extension CounterpartSettingsEntry where Destination == ConversationDialView {
     /// "How much should Forge say?"
     static var dial: CounterpartSettingsEntry {
-        CounterpartSettingsEntry(symbol: "text.bubble.fill", tint: .orange, title: "How much should Forge say?",
+        CounterpartSettingsEntry(symbol: "text.bubble.fill", topic: .coach, title: "How much should Forge say?",
                                  caption: "Quiet, important only, or a companion. Each voice on its own.") {
             ConversationDialView()
         }

@@ -83,7 +83,8 @@ extension SettingsPageContent {
         Button {
             presentedSheet = .stepCalibration
         } label: {
-            FormRow(icon: SettingsIcon("slider.horizontal.3"), label: "Step estimate") {
+            // Steps are training, which the step correction holds on the Data sources page; green is free there.
+            FormRow(icon: SettingsIcon("slider.horizontal.3", hue: .green), label: "Step estimate") {
                 HStack(spacing: 8) {
                     Text(stepsCalibrationSummary)
                         .font(StrandFont.footnote)
@@ -144,7 +145,8 @@ extension SettingsPageContent {
         if NoopVisualStyle.skin == .forge {
             // One row says it once: a group title above a row of the same name read the fact twice.
             SettingsList {
-                SettingsNavRow(icon: (symbol: "dot.radiowaves.up.forward", id: "heartRateSharing"),
+                // Devices hold blue and Continuous HRV the heart's red on the Strap page; cyan is free.
+                SettingsNavRow(icon: (symbol: "dot.radiowaves.up.forward", id: "heartRateSharing"), hue: .cyan,
                                title: "Heart rate sharing",
                                subtitle: "Let a treadmill, bike computer, Zwift or a sports watch read your heart rate.",
                                route: .heartRateSharing)

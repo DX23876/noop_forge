@@ -40,7 +40,8 @@ struct DeleteEverythingView: View {
                     }
                     .buttonStyle(.plain)
                     NavigationLink(destination: BackupSyncView()) {
-                        SettingsLinkLabel(icon: SettingsIcon("externaldrive"), title: Text("Make a backup first"),
+                        // Water by topic, which the export above holds; cyan is free.
+                        SettingsLinkLabel(icon: SettingsIcon("externaldrive", hue: .cyan), title: Text("Make a backup first"),
                                           info: Text("A file you can restore on this or another phone."))
                     }
                     .buttonStyle(.plain)

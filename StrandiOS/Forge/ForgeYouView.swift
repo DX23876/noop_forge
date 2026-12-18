@@ -21,6 +21,7 @@ struct ForgeYouView: View {
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.forgeTab) private var tab
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
         ScrollView {
@@ -34,19 +35,25 @@ struct ForgeYouView: View {
                     ForgeYouFeatureTile(item: .goals, tall: true)
                 }
                 ForgeGroup {
-                    row(ForgeYouRoute.learned, symbol: "lightbulb", title: String(localized: "What Forge learned"),
+                    row(ForgeYouRoute.learned, symbol: "lightbulb", hue: MenuTopic.coach.role,
+                        title: String(localized: "What Forge learned"),
                         subtitle: String(localized: "What your answers taught the app"))
                     ForgeRowDivider()
-                    row(ForgeYouRoute.yourData, symbol: "externaldrive", title: String(localized: "Your data"),
+                    row(ForgeYouRoute.yourData, symbol: "externaldrive", hue: MenuTopic.water.role,
+                        title: String(localized: "Your data"),
                         subtitle: String(localized: "Export, backup and delete"))
                     ForgeRowDivider()
-                    row(ForgeYouRoute.badges, symbol: "medal", title: String(localized: "Achievements"),
+                    // Goals by topic, but the My goals tile holds yellow on this page; pink is free.
+                    row(ForgeYouRoute.badges, symbol: "medal", hue: .pink, title: String(localized: "Achievements"),
                         subtitle: String(localized: "Badges and records"))
                 }
                 ForgeGroup {
-                    row(ForgeYouRoute.settings, symbol: "gearshape", title: String(localized: "Settings"), subtitle: nil)
+                    row(ForgeYouRoute.settings, symbol: "gearshape", hue: MenuTopic.device.role,
+                        title: String(localized: "Settings"), subtitle: nil)
                     ForgeRowDivider()
-                    row(MoreDestination.settingsPage(.help), symbol: "questionmark.circle", title: String(localized: "Help"),
+                    // The journal topic, but the Journal tile holds brown on this page; green is free.
+                    row(MoreDestination.settingsPage(.help), symbol: "questionmark.circle", hue: .green,
+                        title: String(localized: "Help"),
                         subtitle: String(localized: "Guides, tips and reporting a problem"))
                 }
             }
@@ -66,10 +73,11 @@ struct ForgeYouView: View {
         .settingsHeader("You") { dismiss() }
     }
 
-    /// One quiet row: the symbol in the page's one colour, so the page carries no rainbow (decision 10).
-    private func row<Route: Hashable>(_ route: Route, symbol: String, title: String, subtitle: String?) -> some View {
+    /// One row: the symbol plain in its topic's colour, no colour twice on the page (menu colours, 2026-12-18).
+    private func row<Route: Hashable>(_ route: Route, symbol: String, hue: AppleInspiredColorRole, title: String,
+                                      subtitle: String?) -> some View {
         NavigationLink(value: route) {
-            ForgeRow(systemImage: symbol, tint: ForgeColor.secondary, title: title, subtitle: subtitle,
+            ForgeRow(systemImage: symbol, tint: MenuHues.color(hue, enabled: colouredIcons), title: title, subtitle: subtitle,
                      compact: true, plainMark: true)
         }
         .buttonStyle(.plain)
@@ -132,7 +140,8 @@ private struct ForgeYouGroundFacts: View {
                  value: Text(verbatim: ForgeSleepView.durationText(Double(WindDownNudge.sleepNeedMinutes))),
                  source: needLearned ? Text("learned") : Text("starting value"))
             NavigationLink(value: MoreDestination.alarms) {
-                fact(symbol: "bed.double.fill", tint: ForgeColor.rest,
+                // The sleep need keeps Rest's colour; the bedtime takes the evening's orange, so the two differ.
+                fact(symbol: "bed.double.fill", tint: AppleInspiredColorRole.orange.color,
                      label: Text("Bedtime"),
                      value: bed.map { Text($0, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)) }
                         ?? Text("Not set yet"),
@@ -198,8 +207,13 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
         }
     }
 
-    /// One colour for both, the accent: the page is the person's, not a set of coloured tools.
-    var tint: Color { ForgeColor.accent }
+    /// Each its topic's hue (menu colours, 2026-12-18): the journal brown, the goals yellow.
+    var role: AppleInspiredColorRole {
+        switch self {
+        case .journal: MenuTopic.journal.role
+        case .goals: MenuTopic.goals.role
+        }
+    }
 
     /// The illustration in the asset catalogue. Until it is there the tile shows `symbol` instead.
     var artName: String { "youArt_\(rawValue)" }
@@ -217,6 +231,7 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
 struct ForgeYouFeatureTile: View {
     let item: ForgeYouItem
     var tall = false
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: tall ? 24 : 20, style: .continuous) }
 
@@ -300,7 +315,7 @@ struct ForgeYouFeatureTile: View {
             Image(systemName: item.symbol)
                 .font(.system(size: size * 0.62, weight: .regular))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(item.tint)
+                .foregroundStyle(colouredIcons ? item.role.color : ForgeColor.accent)
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)
         }

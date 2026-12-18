@@ -871,11 +871,11 @@ struct SettingsPageContent: View, Equatable {
     private var labGroups: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
             SettingsListGroup(note: Text("Unfinished features. Off by default; turn one off again any time.")) {
-                labToggle("brain.head.profile", "Personal stress baseline", isOn: $stressPersonalBaselineEnabled,
+                labToggle(SettingsIcon("brain.head.profile", topic: .mind), "Personal stress baseline", isOn: $stressPersonalBaselineEnabled,
                           blurb: "Compares your hourly stress with how your days usually run, instead of with the calm hours of the same day. Needs a few worn days. Tuned on one person so far. Never feeds recovery or illness scores.")
-                labToggle("lungs.fill", "Training-based VO₂max", isOn: $exerciseVO2maxEnabled,
+                labToggle(SettingsIcon("lungs.fill"), "Training-based VO₂max", isOn: $exerciseVO2maxEnabled,
                           blurb: "Estimates VO₂max from runs and walks with distance and heart rate, including measured climbs. Shown on Training Load beside the weekly estimate, compared with Apple Watch. Not counted as evidence until that comparison passes.")
-                labToggle("dumbbell.fill", "Strength in Effort", isOn: $effortStrengthBonusEnabled,
+                labToggle(SettingsIcon("dumbbell.fill"), "Strength in Effort", isOn: $effortStrengthBonusEnabled,
                           blurb: "Strength sessions you rate after training add to Effort beyond your heart rate, more for a harder rating and a longer session. Unrated sessions add nothing. Calibrated against WHOOP on an assumed effort of 7 out of 10.")
                     .onChangeCompat(of: effortStrengthBonusEnabled) { _ in
                         // Only days with a rated strength session change; every other day is reused.
@@ -884,15 +884,17 @@ struct SettingsPageContent: View, Equatable {
                             await model.repo.refresh()
                         }
                     }
-                labToggle("circle.dashed", "Daily rhythm", isOn: $rhythmAgeEnabled,
+                // No topic of its own; yellow is free on the Lab page.
+                labToggle(SettingsIcon("circle.dashed", hue: .yellow), "Daily rhythm", isOn: $rhythmAgeEnabled,
                           blurb: "WHOOP 5.0 and MG. How your day moves over a week, compared with a large study, as a rhythm age. Shown on Health. Needs three days worn day and night. Beta, not a medical age.")
                     .onChangeCompat(of: rhythmAgeEnabled) { on in
                         // Score today right away instead of at the next analysis pass, so the card fills on the flip.
                         if on { Task { await model.intelligence.rescoreRhythmAgeNow(); await model.repo.refresh() } }
                     }
-                labToggle("sensor.tag.radiowaves.forward", "Experimental devices", isOn: $experimentalDevicesEnabled,
+                labToggle(SettingsIcon("sensor.tag.radiowaves.forward"), "Experimental devices", isOn: $experimentalDevicesEnabled,
                           blurb: "Offers Oura, Amazfit and Zepp, Mi Band and Garmin when you add a device. Best effort and not checked on every model. A device you already added keeps working when this is off.")
-                labToggle("drop.fill", "Blood oxygen on a WHOOP 4.0", isOn: $whoop4Spo2CandidateEnabled,
+                // Blood oxygen is the heart topic, which VO₂max holds here; pink is its neighbour.
+                labToggle(SettingsIcon("drop.fill", hue: .pink), "Blood oxygen on a WHOOP 4.0", isOn: $whoop4Spo2CandidateEnabled,
                           blurb: "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.")
                     .onChangeCompat(of: whoop4Spo2CandidateEnabled) { _ in
                         Task {
@@ -901,12 +903,14 @@ struct SettingsPageContent: View, Equatable {
                         }
                     }
                 #if os(iOS)
-                labToggle("applewatch", "Score the watch alongside", isOn: $watchParallelEnabled,
+                // A device row, but Experimental devices holds blue; cyan is free.
+                labToggle(SettingsIcon("applewatch", hue: .cyan), "Score the watch alongside", isOn: $watchParallelEnabled,
                           blurb: "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap.")
                     .onChangeCompat(of: watchParallelEnabled) { on in
                         if on { Task { await model.intelligence.scoreWatchAlongsideNow() } }
                     }
-                labToggle("waveform.path.ecg", "Estimate Effort between watch readings", isOn: $watchEffortFillEnabled,
+                // Effort is training, which Strength in Effort holds; brown is free.
+                labToggle(SettingsIcon("waveform.path.ecg", hue: .brown), "Estimate Effort between watch readings", isOn: $watchEffortFillEnabled,
                           blurb: "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. NOOP estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.")
                     .onChangeCompat(of: watchEffortFillEnabled) { on in
                         SparseHeartRateFill.setEnabled(on)
@@ -924,13 +928,14 @@ struct SettingsPageContent: View, Equatable {
                 // calculates, named V1, V2 and V3.
                 FormRow(icon: SettingsIcon("moon.zzz.fill"), label: "Sleep start",
                         info: Text("Current waits a little longer before it counts you as asleep. Previous starts the night a little sooner. Classic is the original method with its own stages. Switching recalculates recent nights.")) { sleepStageMethodPicker }
-                FormRow(icon: SettingsIcon("bed.double.fill"), label: "Method") { sleepStagingRecipePicker }
+                // Sleep, which Sleep start holds; purple is free on the Lab page.
+                FormRow(icon: SettingsIcon("bed.double.fill", hue: .purple), label: "Method") { sleepStagingRecipePicker }
                 sleepStagingRecipeExplanation
             }
             #if os(iOS)
             // Moved here from Data and backup (decision 13): a one-way export to the wearer's own server, unvalidated.
             SettingsList {
-                SettingsNavRow(icon: (symbol: "arrow.up.forward.app.fill", id: "selfHostedPush"),
+                SettingsNavRow(icon: (symbol: "arrow.up.forward.app.fill", id: "selfHostedPush"), topic: .water,
                                title: "Self-hosted push",
                                subtitle: "Your data to your own server, meal suggestions back",
                                route: .selfHostedPush)
@@ -952,9 +957,9 @@ struct SettingsPageContent: View, Equatable {
     }
 
     /// One Lab feature in the new design: one row, its explanation behind the info symbol.
-    private func labToggle(_ symbol: String, _ title: LocalizedStringKey, isOn: Binding<Bool>,
+    private func labToggle(_ icon: SettingsIcon, _ title: LocalizedStringKey, isOn: Binding<Bool>,
                            blurb: LocalizedStringKey) -> some View {
-        SettingsToggleRow(icon: SettingsIcon(symbol), title: title, info: Text(blurb), isOn: isOn)
+        SettingsToggleRow(icon: icon, title: title, info: Text(blurb), isOn: isOn)
     }
 
     /// The classic look's Lab card (the new design draws `labGroups`).
@@ -1071,7 +1076,7 @@ struct SettingsPageContent: View, Equatable {
                 #if os(iOS)
                 if NoopVisualStyle.skin == .forge {
                     NavigationLink(value: MoreDestination.howItWorks) {
-                        SettingsLinkLabel(icon: SettingsIcon("map.fill", tint: .indigo), title: Text("Quick guide"))
+                        SettingsLinkLabel(icon: SettingsIcon("map.fill", topic: .journal), title: Text("Quick guide"))
                     }
                     .buttonStyle(.plain)
                 }
@@ -1083,7 +1088,8 @@ struct SettingsPageContent: View, Equatable {
                     presentedSheet = .howNoopWorks
                 } label: {
                     if NoopVisualStyle.skin == .forge {
-                        SettingsLinkLabel(icon: SettingsIcon("questionmark.circle.fill", tint: .indigo), title: Text("How NOOP works"))
+                        // A guide too, but the Quick guide holds brown on the Help page; indigo is free.
+                        SettingsLinkLabel(icon: SettingsIcon("questionmark.circle.fill", hue: .indigo), title: Text("How NOOP works"))
                     } else {
                         HStack(spacing: 10) {
                             Image(systemName: "questionmark.circle")
@@ -1118,7 +1124,7 @@ struct SettingsPageContent: View, Equatable {
                     presentedSheet = .scoringGuide
                 } label: {
                     if NoopVisualStyle.skin == .forge {
-                        SettingsLinkLabel(icon: SettingsIcon("chart.bar.fill", tint: .indigo), title: Text("How your scores work"))
+                        SettingsLinkLabel(icon: SettingsIcon("chart.bar.fill", topic: .coach), title: Text("How your scores work"))
                     } else {
                         HStack(spacing: 10) {
                             Image(systemName: "questionmark.circle")
@@ -1159,8 +1165,9 @@ struct SettingsPageContent: View, Equatable {
                     route: .appleWatchData
                 )
 
+                // A device row, but "About Apple Watch data" holds blue on the Help page; cyan is free.
                 SettingsNavRow(
-                    icon: (symbol: "list.bullet.rectangle", id: "settings.about"),
+                    icon: (symbol: "list.bullet.rectangle", id: "settings.about"), hue: .cyan,
                     title: "What each strap can do",
                     subtitle: "WHOOP 4.0 compared with 5.0 and MG.",
                     route: .noopLimitations
@@ -1201,15 +1208,17 @@ struct SettingsPageContent: View, Equatable {
             blurb: "Other sources NOOP reads, and the space it uses."
         ) {
             SettingsRowStack(spacing: 16) {
-                SettingsNavRow(icon: (symbol: "heart.fill", id: "appleHealth"),
+                // The rows below are all the water topic, which Backup holds on the Data & Backup page, so each
+                // names a free hue: Apple Health its own heart's pink, data sources blue.
+                SettingsNavRow(icon: (symbol: "heart.fill", id: "appleHealth"), hue: .pink,
                                title: "Apple Health",
                                route: .appleHealth)
-                SettingsNavRow(icon: (symbol: "externaldrive.fill", id: "dataSources"),
+                SettingsNavRow(icon: (symbol: "externaldrive.fill", id: "dataSources"), hue: .blue,
                                title: "Data Sources",
                                subtitle: "WHOOP export, files and other wearables",
                                route: .dataSources)
                 #if os(iOS)
-                SettingsNavRow(icon: (symbol: "square.and.arrow.up.fill", id: "shortcutsExport"),
+                SettingsNavRow(icon: (symbol: "square.and.arrow.up.fill", id: "shortcutsExport"), hue: .indigo,
                                title: "Shortcuts Export",
                                subtitle: "Apple Health without HealthKit, for sideloaded installs",
                                route: .shortcutsExport)
@@ -1219,7 +1228,7 @@ struct SettingsPageContent: View, Equatable {
                 // temp files) plus a one-tap clean-up. iOS is where "Documents & Data" can balloon after
                 // an Apple Health import; it compiles + reads fine on macOS too, so the link is unconditional.
                 SettingsNavRow(
-                    icon: (symbol: "internaldrive", id: "backupSync"),
+                    icon: (symbol: "internaldrive", id: "backupSync"), hue: .mint,
                     title: "Storage",
                     subtitle: "Where NOOP's on-device space is going, and a one-tap clean-up.",
                     route: .storage

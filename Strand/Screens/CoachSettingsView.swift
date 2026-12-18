@@ -332,33 +332,39 @@ struct CoachSettingsView: View {
     }
 
     /// The new design's index of the Coach pages: one card of rows, what each holds behind its info symbol.
+    /// Every row is about the coach, whose purple the "Enable AI Coach" switch above holds; each row takes the
+    /// hue of what it holds instead, so no colour repeats on the page.
     private var hubRows: some View {
         SettingsList {
-            hubRow("person.crop.circle.fill", .purple, Text("Personality"),
+            // Who the coach is and how it talks: the mind topic.
+            hubRow(SettingsIcon("person.crop.circle.fill", topic: .mind), Text("Personality"),
                    Text("Who the coach is, how it talks, and your own instructions."),
                    attention: false) { personalitySubpage }
-            hubRow("bubble.left.and.bubble.right.fill", .blue, Text("Chat"),
+            // Coach topic, which the switch above holds; blue is free.
+            hubRow(SettingsIcon("bubble.left.and.bubble.right.fill", hue: .blue), Text("Chat"),
                    Text("Reading aloud, suggestions and how long chats are kept."),
                    attention: false) { chatSubpage }
-            hubRow("bell.badge.fill", .red, Text("When the coach gets in touch"),
+            // Alerts keep red, as in the Settings index.
+            hubRow(SettingsIcon("bell.badge.fill", hue: .red), Text("When the coach gets in touch"),
                    Text("Morning brief, check-ins and reminders."),
                    attention: coachingNeedsAttention) { contactSubpage }
-            hubRow("brain", .pink, Text("Memory"), Text("What the coach remembers."),
+            hubRow(SettingsIcon("brain", topic: .journal), Text("Memory"), Text("What the coach remembers."),
                    attention: memoryNeedsAttention) { memorySubpage }
-            hubRow("lock.shield.fill", .mint, Text("Data and privacy"),
+            hubRow(SettingsIcon("lock.shield.fill", topic: .water), Text("Data and privacy"),
                    Text("What the coach may read, voice messages and photos."),
                    attention: false) { privacySubpage }
-            hubRow("key.fill", .orange, Text("Provider and model"),
+            // A device setting, but Chat holds blue; orange is free.
+            hubRow(SettingsIcon("key.fill", hue: .orange), Text("Provider and model"),
                    Text("API key, models, usage and a daily limit."),
                    attention: connectionNeedsAttention) { connectionSubpage }
         }
     }
 
-    private func hubRow<Page: View>(_ symbol: String, _ tint: Color, _ title: Text, _ info: Text,
+    private func hubRow<Page: View>(_ icon: SettingsIcon, _ title: Text, _ info: Text,
                                     attention: Bool, @ViewBuilder page: @escaping () -> Page) -> some View {
         NavigationLink { CoachLiveSubpage(coach: coach, content: page) } label: {
             HStack(spacing: 8) {
-                SettingsRowLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
+                SettingsRowLabel(icon: icon, title: title, info: info)
                 Spacer(minLength: 8)
                 attentionBadge(attention)
                 Image(systemName: "chevron.right")

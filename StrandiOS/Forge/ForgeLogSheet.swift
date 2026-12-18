@@ -39,6 +39,7 @@ struct ForgeLogSheet: View {
     @State private var appliedStack: String?
     /// The one fast the core stores, so the entry reads "Start fast" or "End fast".
     @ObservedObject private var fasting = ForgeFastingModel.shared
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     private struct Item: Identifiable {
         /// Stable across languages: the title is translated, this is what the sheet remembers.
@@ -46,29 +47,33 @@ struct ForgeLogSheet: View {
         let choice: ForgeLogChoice
         let title: String
         let systemImage: String
+        /// The symbol's colour: its topic's hue, or a free one where the sheet already shows that colour.
+        let hue: AppleInspiredColorRole
     }
 
     /// The prototype's order. Blood pressure and biomarkers open the lab book (blood pressure is one of its
-    /// paired markers); mood and medication open the journal, where both are logged.
+    /// paired markers); mood and medication open the journal, where both are logged. Each entry takes its topic's
+    /// hue (menu colours, 2026-12-18); fifteen entries are more than there are hues, so the two repeats sit far
+    /// apart in the grid: Breathe shares cyan with Fasting, Live heart rate orange with Start workout.
     private var direct: [Item] {
         [
-            Item(id: "startWorkout", choice: .startWorkout, title: String(localized: "Start workout"), systemImage: "figure.run"),
-            Item(id: "workout", choice: .workout, title: String(localized: "Add workout"), systemImage: "figure.walk"),
-            Item(id: "weight", choice: .weight, title: String(localized: "Weight"), systemImage: "figure.stand"),
-            Item(id: "status", choice: .status, title: String(localized: "Status"), systemImage: "bolt.fill"),
-            Item(id: "journal", choice: .journal, title: String(localized: "Journal"), systemImage: "book.fill"),
-            Item(id: "drink", choice: .drink, title: String(localized: "Drink"), systemImage: "drop.fill"),
-            Item(id: "food", choice: .energy, title: String(localized: "Food"), systemImage: "fork.knife"),
+            Item(id: "startWorkout", choice: .startWorkout, title: String(localized: "Start workout"), systemImage: "figure.run", hue: MenuTopic.training.role),
+            Item(id: "workout", choice: .workout, title: String(localized: "Add workout"), systemImage: "figure.walk", hue: .yellow),
+            Item(id: "weight", choice: .weight, title: String(localized: "Weight"), systemImage: "figure.stand", hue: MenuTopic.body.role),
+            Item(id: "status", choice: .status, title: String(localized: "Status"), systemImage: "bolt.fill", hue: MenuTopic.neutral.role),
+            Item(id: "journal", choice: .journal, title: String(localized: "Journal"), systemImage: "book.fill", hue: MenuTopic.journal.role),
+            Item(id: "drink", choice: .drink, title: String(localized: "Drink"), systemImage: "drop.fill", hue: MenuTopic.water.role),
+            Item(id: "food", choice: .energy, title: String(localized: "Food"), systemImage: "fork.knife", hue: MenuTopic.food.role),
             Item(id: "fasting", choice: .fasting,
                  title: fasting.running == nil ? String(localized: "Start fast") : String(localized: "End fast"),
-                 systemImage: "timer"),
-            Item(id: "sleep", choice: .sleep, title: String(localized: "Sleep"), systemImage: "moon.fill"),
-            Item(id: "bloodPressure", choice: .labMarkers, title: String(localized: "Blood pressure"), systemImage: "drop.fill"),
-            Item(id: "mood", choice: .journal, title: String(localized: "Mood"), systemImage: "face.smiling.inverse"),
-            Item(id: "records", choice: .labMarkers, title: String(localized: "Health records"), systemImage: "flask.fill"),
-            Item(id: "medication", choice: .journal, title: String(localized: "Medication"), systemImage: "cross.case.fill"),
-            Item(id: "breathe", choice: .breathe, title: String(localized: "Breathe"), systemImage: "wind"),
-            Item(id: "liveHR", choice: .liveHeartRate, title: String(localized: "Live heart rate"), systemImage: "heart.fill"),
+                 systemImage: "timer", hue: .cyan),
+            Item(id: "sleep", choice: .sleep, title: String(localized: "Sleep"), systemImage: "moon.fill", hue: MenuTopic.sleep.role),
+            Item(id: "bloodPressure", choice: .labMarkers, title: String(localized: "Blood pressure"), systemImage: "drop.fill", hue: MenuTopic.heart.role),
+            Item(id: "mood", choice: .journal, title: String(localized: "Mood"), systemImage: "face.smiling.inverse", hue: MenuTopic.mind.role),
+            Item(id: "records", choice: .labMarkers, title: String(localized: "Health records"), systemImage: "flask.fill", hue: .purple),
+            Item(id: "medication", choice: .journal, title: String(localized: "Medication"), systemImage: "cross.case.fill", hue: .blue),
+            Item(id: "breathe", choice: .breathe, title: String(localized: "Breathe"), systemImage: "wind", hue: .cyan),
+            Item(id: "liveHR", choice: .liveHeartRate, title: String(localized: "Live heart rate"), systemImage: "heart.fill", hue: .orange),
         ]
     }
 
@@ -122,11 +127,11 @@ struct ForgeLogSheet: View {
                     ForEach(direct) { item in
                         Button { pick(item) } label: {
                             VStack(spacing: 6) {
-                                // One neutral disc and one tint for every entry (calm chrome, 2026-12-14): the sheet
-                                // has no groups, so a colour per entry said nothing.
+                                // Each symbol in its own hue (menu colours, 2026-12-18) on the neutral disc, which keeps
+                                // the grid's entries reading as buttons.
                                 Image(systemName: item.systemImage)
                                     .font(.system(.title3, weight: .semibold))
-                                    .foregroundStyle(ForgeColor.accent)
+                                    .foregroundStyle(MenuHues.color(item.hue, enabled: colouredIcons))
                                     .frame(width: 56, height: 56)
                                     .background(Circle().fill(ForgeColor.card))
                                 // Every label keeps a two-line box, so a label that wraps
@@ -185,9 +190,8 @@ struct ForgeLogSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: item.systemImage)
                     .font(.system(.body, weight: .semibold))
-                    .foregroundStyle(ForgeColor.accent)
+                    .foregroundStyle(MenuHues.color(item.hue, enabled: colouredIcons))
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(ForgeColor.raised))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Log again").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     Text(item.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
