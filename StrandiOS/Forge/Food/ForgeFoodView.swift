@@ -20,7 +20,16 @@ struct ForgeFoodView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
-    @State private var model = ForgeFoodModel()
+    /// The tab's page keeps one model for the app's life (`ForgeFoodModel.tabModel`), so built again it draws the
+    /// day it already read at once; a page pushed from elsewhere reads its own.
+    @State private var model: ForgeFoodModel
+
+    init(onAsk: @escaping (String) -> Void = { _ in }, opensAdd: Bool = false, onProfile: (() -> Void)? = nil) {
+        self.onAsk = onAsk
+        self.opensAdd = opensAdd
+        self.onProfile = onProfile
+        _model = State(initialValue: onProfile != nil ? ForgeFoodModel.tabModel : ForgeFoodModel())
+    }
     /// Set once the arrival sheet has been shown, so coming back from a subpage does not open it again.
     @State private var openedAdd = false
     @State private var scrolledPast = false

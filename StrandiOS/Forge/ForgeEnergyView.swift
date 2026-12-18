@@ -17,9 +17,15 @@ struct ForgeEnergyView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
 
-    @State private var summaries: [DailyEnergySummary] = []
-    @State private var intake: [String: Double] = [:]
-    @State private var loaded = false
+    /// The days as the last read in this run found them (`ForgeLastValues`), so the page opened again draws its ring
+    /// at once; the store and the live day are read again behind them.
+    @State private var summaries: [DailyEnergySummary] = ForgeEnergyView.keptSummaries ?? []
+    @State private var intake: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.intake")) ?? [:]
+    /// Figures to draw: read in this visit or kept from the last one.
+    @State private var loaded = ForgeEnergyView.keptSummaries != nil
+    /// This visit's read has started, so a return to the page does not read twice.
+    @State private var readThisVisit = false
+    private static var keptSummaries: [DailyEnergySummary]? { ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.summaries")) }
     @State private var refreshingToday = false
     @State private var selectedDay = Self.startDay
 
@@ -47,7 +53,7 @@ struct ForgeEnergyView: View {
     @State private var showDayPicker = false
     @State private var pickerDate = Date()
     /// The scale's look at the strap (`Repository.readScale`), read once the page has painted.
-    @State private var scale: ScaleCorrectionUpdate.Snapshot?
+    @State private var scale: ScaleCorrectionUpdate.Snapshot? = ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.scale"))
 
     enum Series: Hashable { case burned, eaten, balance }
 
@@ -589,23 +595,29 @@ struct ForgeEnergyView: View {
     private func reloadAfterScale() async {
         let analyticsProfile = Repository.analyticsProfile(profile)
         summaries = await repo.energySummaries(days: Self.historyDays, profile: analyticsProfile)
+        ForgeLastValues.keep(summaries, ForgeLastValues.dayKey("energy.page.summaries"))
         scale = await repo.readScale(profile: analyticsProfile)
+        ForgeLastValues.keep(scale, ForgeLastValues.dayKey("energy.page.scale"))
     }
 
     private func loadIfNeeded() async {
-        guard !loaded else { return }
+        guard !readThisVisit else { return }
+        readThisVisit = true
         let analyticsProfile = Repository.analyticsProfile(profile)
-        // Paint from the store first; only the live day is rebuilt on entry.
+        // Paint from the store first; only the live day is rebuilt on entry. Kept figures stay until then.
         summaries = await repo.energySummaries(days: Self.historyDays, profile: analyticsProfile)
         if let oldest = summaries.map(\.day).min() {
             intake = await repo.intakeByDay(from: oldest, to: Self.todayKey)
+            ForgeLastValues.keep(intake, ForgeLastValues.dayKey("energy.page.intake"))
         }
         loaded = true
         refreshingToday = true
         await repo.refreshWhoopEnergyModel(days: 1, profile: analyticsProfile)
         summaries = await repo.energySummaries(days: Self.historyDays, profile: analyticsProfile)
+        ForgeLastValues.keep(summaries, ForgeLastValues.dayKey("energy.page.summaries"))
         refreshingToday = false
         scale = await repo.readScale(profile: analyticsProfile)
+        ForgeLastValues.keep(scale, ForgeLastValues.dayKey("energy.page.scale"))
         if isToday { await loadDay() }
     }
 

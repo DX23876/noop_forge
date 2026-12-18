@@ -91,9 +91,10 @@ internal fun ForgeJournalPage(
     // What works per behaviour (Forge rounds wave 2), worded by the core as on the iPhone; read again when the
     // journal's comparisons or its page change.
     val context = LocalContext.current
-    var whatWorks by remember { mutableStateOf<List<CoreLearned.WhatWorksLine>>(emptyList()) }
+    // Opens on the lines it last read in this process (`ForgeTabCache`) and reads again behind them.
+    var whatWorks by remember { mutableStateOf(ForgeTabCache.get<List<CoreLearned.WhatWorksLine>>("journal.whatWorks") ?: emptyList()) }
     LaunchedEffect(journal.effects, journal.progress, journal.page) {
-        whatWorks = withContext(Dispatchers.IO) { CoreLearned.whatWorks(context) }
+        whatWorks = ForgeTabCache.put("journal.whatWorks", withContext(Dispatchers.IO) { CoreLearned.whatWorks(context) }) ?: emptyList()
     }
 
     Box(Modifier.fillMaxSize()) {

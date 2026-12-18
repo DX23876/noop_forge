@@ -1057,14 +1057,16 @@ object HeroRingLayout {
 @Composable
 internal fun TodayEnergy(compact: TileSize? = null) {
     val context = LocalContext.current
-    var summary by remember { mutableStateOf<com.noop.core.CoreEnergyDetail.Summary?>(null) }
+    // Opens on today's summary as Today last showed it (`ForgeTabCache`), so a return to the tab draws the card at once.
+    val keptKey = "today.w.energy.${com.noop.ui.logicalDayNow()}"
+    var summary by remember(keptKey) { mutableStateOf(ForgeTabCache.get<com.noop.core.CoreEnergyDetail.Summary>(keptKey)) }
     var open by remember { mutableStateOf(false) }
     // "So far" grows with the day: read again after each analysis pass instead of once when Today opened.
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    LaunchedEffect(coreRevision) {
-        summary = withContext(Dispatchers.IO) {
+    LaunchedEffect(coreRevision, keptKey) {
+        summary = ForgeTabCache.put(keptKey, withContext(Dispatchers.IO) {
             CoreRead.open(context); com.noop.core.CoreEnergyDetail.today(context, dismissedTrainingWorkouts(context))
-        }
+        })
     }
     val s = summary ?: return
     val whole = java.text.NumberFormat.getIntegerInstance(Locale.getDefault())

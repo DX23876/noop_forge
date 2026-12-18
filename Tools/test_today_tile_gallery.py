@@ -248,7 +248,7 @@ class TodayTileGalleryTests(unittest.TestCase):
         """Android asks the core by key (`CoreTile.history`). The moment it passes a source of its own, the
         table above stops being the one answer to "where is this tile's history read from"."""
         text = KOTLIN.read_text(encoding="utf-8")
-        start = text.index("val factSeries by produceState")
+        start = text.index("val factSeries by produceCachedState")
         body = text[start:text.index("\n    val sleepMinutes", start)]
         self.assertIn("CoreTile.history(", body)
         self.assertNotIn("resolvedSeries(", body,

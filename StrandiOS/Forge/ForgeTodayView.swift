@@ -53,9 +53,12 @@ struct ForgeTodayView: View {
     @ObservedObject private var fasting = ForgeFastingModel.shared
 
 
-    @State private var snapshot = Snapshot()
+    /// Today's last full read from memory when the page is built again (a tab switch, the shell rebuilt), so it draws
+    /// at once instead of after the reads; empty on a cold start and on a new day (`ForgeTodayMemory`).
+    @State private var snapshot = ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date())) ?? Snapshot()
     /// What the last full read gathered, so the coach's Momentum words can be laid over it without reading again.
-    @State private var lastRead = LastRead()
+    /// Shared with the next build of the page, as the snapshot is.
+    @State private var lastRead = ForgeTodayMemory.lastRead
     /// The last full read's inputs to the line under the rings, read again on each strap tick.
     @State private var lastStateInputs = StateLineBox()
     /// Counts returns to the foreground; part of `reloadKey`, so a return reads through the same wait as a change.
@@ -255,6 +258,7 @@ struct ForgeTodayView: View {
                                 ForgeFirstWeekLine(text: line, onClose: snapshot.firstWeekDismissible ? {
                                     FirstWeekLine.dismissRecap()
                                     withAnimation(.snappy) { snapshot.firstWeek = nil }
+                                    ForgeTodayMemory.keep(snapshot, day: Repository.logicalDayKey(Date()), deviceId: repo.deviceId)
                                 } : nil)
                             }
                             // The tour, while it runs, at the top where the next step is easy to see.
@@ -379,6 +383,11 @@ struct ForgeTodayView: View {
         // A return to the foreground moves `reloadKey` too, so it waits the same way and a return that also brings
         // new data reads once (`ForgeTodayReload`).
         .task(id: reloadKey) {
+            // A kept read of another strap is never shown: the page starts over as on a cold start.
+            if !ForgeTodayMemory.matches(deviceId: repo.deviceId) {
+                ForgeTodayMemory.forget()
+                if snapshot.loaded || snapshot.ringsReady { snapshot = Snapshot() }
+            }
             // The last known rings at once on a cold start, while the first read runs (item 5).
             if !snapshot.ringsReady, let cached = ForgeTodayRingsCache.load(day: Repository.logicalDayKey(Date())) {
                 snapshot = cached
@@ -2558,6 +2567,7 @@ struct ForgeTodayView: View {
         // Cold start to the first full Today, for Instruments (`NoopSignposts`); a no-op after the first time.
         NoopSignposts.todayValuesShown()
         ForgeTodayRingsCache.save(next, day: todayKey)
+        ForgeTodayMemory.keep(next, day: todayKey, deviceId: repo.deviceId)
         lastRead.read = .init(input: input, context: momentumContext, nightPending: nightPending, allDays: allDays,
                               todayKey: todayKey, now: now)
         let live = await LiveEffort.today(repo: repo, profile: profile)
@@ -2566,6 +2576,7 @@ struct ForgeTodayView: View {
         if effort != snapshot.effortStored {
             snapshot.effortStored = effort
             ForgeTodayRingsCache.save(snapshot, day: todayKey)
+            ForgeTodayMemory.keep(snapshot, day: todayKey, deviceId: repo.deviceId)
         }
         // This Today feeds the Momentum page and widget, as the shipped ones do.
         DashboardMomentum.publish(
@@ -2623,7 +2634,10 @@ struct ForgeTodayView: View {
     private func refreshStateLine() async {
         guard snapshot.loaded, let inputs = lastStateInputs.value else { return }
         let line = await stateLine(inputs)
-        if line != snapshot.stateLine { snapshot.stateLine = line }
+        if line != snapshot.stateLine {
+            snapshot.stateLine = line
+            ForgeTodayMemory.keep(snapshot, day: snapshot.effortDay, deviceId: repo.deviceId)
+        }
     }
 
     /// Today's one quiet goals line (decision 2 of 2026-12-17): the goal that needs a look first and how far it got,
@@ -2682,7 +2696,10 @@ struct ForgeTodayView: View {
         lastRead.read = read
         let timeline = ForgeTimeline.build(read.input, now: read.now, days: Self.timelineDays,
                                            dayKey: { Repository.logicalDayKey($0) })
-        if timeline != snapshot.timeline { snapshot.timeline = timeline }
+        if timeline != snapshot.timeline {
+            snapshot.timeline = timeline
+            ForgeTodayMemory.keep(snapshot, day: read.todayKey, deviceId: repo.deviceId)
+        }
         DashboardMomentum.publish(context: read.context, allDays: read.allDays,
                                   snoozedRaw: momentumSnoozedRaw, lastKind: momentumLastKind, lastAt: momentumLastAt,
                                   retrospective: false)
@@ -2961,6 +2978,33 @@ enum TodayCardHidden {
 
     static func isHidden(raw: String, day: String, fingerprint: String) -> Bool { raw == Self.raw(day: day, fingerprint: fingerprint) }
 }
+/// Today's last full read, held in memory for the app's life so a page built again (a tab switch, the shell rebuilt)
+/// draws the rings, the tiles' day, the timeline and the notes on its first frame and reads again behind them. Only
+/// today's, and only the strap it was read for; a cold start has none and keeps `ForgeTodayRingsCache`'s rings.
+@MainActor enum ForgeTodayMemory {
+    private static var kept: (day: String, deviceId: String, snapshot: ForgeTodayView.Snapshot)?
+    /// The rows the Momentum feed is laid over, shared by every build of the page.
+    static let lastRead = ForgeTodayView.LastRead()
+
+    static func keep(_ snapshot: ForgeTodayView.Snapshot, day: String, deviceId: String) {
+        kept = (day, deviceId, snapshot)
+    }
+
+    /// The kept read of `day`, nil when none or when it belongs to another day.
+    static func snapshot(day: String) -> ForgeTodayView.Snapshot? {
+        guard let kept, kept.day == day else { return nil }
+        return kept.snapshot
+    }
+
+    /// Whether what is kept (if anything) was read for this strap.
+    static func matches(deviceId: String) -> Bool { kept.map { $0.deviceId == deviceId } ?? true }
+
+    static func forget() {
+        kept = nil
+        lastRead.read = nil
+    }
+}
+
 /// The last rings Today drew, kept so a cold start shows them at once while the first read runs (Forge round
 /// 2026-12-17, item 5). Only today's: a cache from another day is never shown, so a new morning starts empty
 /// rather than with yesterday's figures. The next read replaces every field.

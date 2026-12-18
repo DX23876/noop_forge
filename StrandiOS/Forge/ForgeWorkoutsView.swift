@@ -17,9 +17,11 @@ struct ForgeWorkoutsView: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
-    @State private var rows: [WorkoutRow] = []
+    /// The sessions as the last read in this run found them (`ForgeLastValues`), so the page opened again draws its
+    /// list at once and keeps it while each refresh reads again.
+    @State private var rows: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) ?? []
     /// Set after the first read, so the empty page's photograph does not flash before the sessions arrive.
-    @State private var loaded = false
+    @State private var loaded = (ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) as [WorkoutRow]?) != nil
     @State private var scrolledPast = false
     @EnvironmentObject private var intelligence: IntelligenceEngine
     /// The shared undo bar (decision 7, 2026-12-17): a deleted session leaves the page at once and is deleted when
@@ -71,9 +73,19 @@ struct ForgeWorkoutsView: View {
                         GoalHeroImage(name: "emptyWorkouts")
                             .frame(height: 200)
                             .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                        Text("Workouts you record or import appear here.")
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    } else {
+                        // Still reading: a week's rows held by quiet bars, never "appear here" before it knows (W2-7).
+                        VStack(alignment: .leading, spacing: 12) {
+                            LoadingBar(width: 120, height: 12)
+                            LoadingBar(width: 260, height: 44)
+                            LoadingBar(width: 260, height: 44)
+                        }
+                        .padding(.horizontal, 4)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("loading"))
                     }
-                    Text("Workouts you record or import appear here.")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
                 }
             }
             .padding(.horizontal, 16)
@@ -90,10 +102,11 @@ struct ForgeWorkoutsView: View {
     private static func key(_ row: WorkoutRow) -> String { "\(row.startTs)|\(row.sport)" }
 
     private func load() async {
-        rows = (await repo.workoutRows(days: 91, reconcileHrCap: 0))
-            .filter { !hidden.contains(Self.key($0)) }
-            .sorted { $0.startTs > $1.startTs }
+        let read = (await repo.workoutRows(days: 91, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
+        guard !Task.isCancelled else { return }
+        rows = read.filter { !hidden.contains(Self.key($0)) }
         loaded = true
+        ForgeLastValues.keep(rows, ForgeLastValues.dayKey("workouts.rows"))
     }
 
     /// The session leaves the page at once and is deleted when the undo bar goes; its GPS route only after the row

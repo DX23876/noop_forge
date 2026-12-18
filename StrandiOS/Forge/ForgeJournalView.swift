@@ -19,7 +19,8 @@ struct ForgeJournalView: View {
     @EnvironmentObject private var router: NavRouter
     @EnvironmentObject private var repo: Repository
     /// What works per behaviour (`JournalWhatWorksText`, Forge rounds wave 2), read again when the journal changes.
-    @State private var whatWorks: [JournalWhatWorksText.Line] = []
+    /// Seeded from the last read of this run (`ForgeLastValues`), so the page opened again draws the lines at once.
+    @State private var whatWorks: [JournalWhatWorksText.Line] = ForgeLastValues.value(ForgeLastValues.dayKey("journal.whatWorks")) ?? []
     /// A journal nobody writes in (nothing answered this week or today, no effect worked out) heads itself with a
     /// photograph. The same rule as Android's `ForgeJournalPage`, read from what the page already loaded.
     private var unwritten: Bool {
@@ -78,7 +79,9 @@ struct ForgeJournalView: View {
     private func loadWhatWorks() async {
         guard let store = await repo.storeHandle() else { return }
         let lines = await JournalWhatWorksText.lines(store: store, languageTag: JournalLanguage.tag)
+        guard !Task.isCancelled else { return }
         if lines != whatWorks { whatWorks = lines }
+        ForgeLastValues.keep(lines, ForgeLastValues.dayKey("journal.whatWorks"))
     }
 
     /// Per behaviour the wearer logs: what went together, on how many days, and whether it holds up; or what is still

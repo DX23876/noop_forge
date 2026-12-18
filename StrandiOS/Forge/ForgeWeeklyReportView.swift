@@ -20,10 +20,12 @@ struct ForgeWeeklyReportView: View {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
 
-    @State private var restByDay: [String: Double] = [:]
-    @State private var workouts: [WorkoutRow] = []
+    /// Rest by day, seeded from what this page or Today last read in this run (the same series), read again behind.
+    @State private var restByDay: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.rest"))
+        ?? ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.restByDay ?? [:]
+    @State private var workouts: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.workouts")) ?? []
     /// The weight page's own snapshot, for the week's change on the trend (owner, 2026-11-26).
-    @State private var weight: WeightTracker.Snapshot?
+    @State private var weight: WeightTracker.Snapshot? = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.weight"))
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -71,15 +73,32 @@ struct ForgeWeeklyReportView: View {
         .background(ForgeBackground(tab: .today))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            let series = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 21)
+            // The three reads side by side; none depends on another.
+            let repo = repo
+            async let restRead = repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 21)
+            async let workoutsRead = repo.workoutRows(days: 9, reconcileHrCap: 0)
+            async let weightRead = Self.weightSnapshot(repo: repo)
+            let series = await restRead
+            guard !Task.isCancelled else { return }
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            workouts = await repo.workoutRows(days: 9, reconcileHrCap: 0)
-            if let store = await repo.storeHandle() {
-                weight = await WeightTrackerPreparation.snapshot(
-                    store: store, reader: repo.storeReader(store), goals: CoachGoalStore.shared,
-                    prefs: GoalPreferences.standard, plan: DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)))
-            }
+            ForgeLastValues.keep(restByDay, ForgeLastValues.dayKey("weekly.rest"))
+            let rows = await workoutsRead
+            guard !Task.isCancelled else { return }
+            workouts = rows
+            ForgeLastValues.keep(rows, ForgeLastValues.dayKey("weekly.workouts"))
+            let snapshot = await weightRead
+            guard !Task.isCancelled else { return }
+            weight = snapshot
+            ForgeLastValues.keep(snapshot, ForgeLastValues.dayKey("weekly.weight"))
         }
+    }
+
+    /// The weight page's own snapshot, nil without a store.
+    private static func weightSnapshot(repo: Repository) async -> WeightTracker.Snapshot? {
+        guard let store = await repo.storeHandle() else { return nil }
+        return await WeightTrackerPreparation.snapshot(
+            store: store, reader: repo.storeReader(store), goals: CoachGoalStore.shared,
+            prefs: GoalPreferences.standard, plan: DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)))
     }
 
     private func header(_ week: ForgeWeekly.Week) -> some View {

@@ -338,6 +338,8 @@ struct RootTabView: View {
         //
         // The ZStack stays for the draggable CoachFloatingButton below, which still floats over
         // every tab.
+        // What the Forge cards kept in memory belongs to the strap it was read for (`ForgeLastValues`).
+        let _ = ForgeLastValues.follow(repo)
         ZStack(alignment: .bottom) {
             Group {
                 if forgeDesign {

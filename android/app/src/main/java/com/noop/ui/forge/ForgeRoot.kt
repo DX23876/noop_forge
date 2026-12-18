@@ -37,6 +37,9 @@ fun ForgeRoot(viewModel: AppViewModel) {
     // Loaded at start and again after each analysis pass, when a synced workout can have arrived.
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     androidx.compose.runtime.LaunchedEffect(coreRevision) { viewModel.loadWorkouts() }
+    // The tabs' kept figures belong to the strap they were read for: another strap starts from nothing, as a cold start.
+    val strap by viewModel.activeStrapIdFlow.collectAsState()
+    remember(strap) { ForgeTabCache.belongTo(strap) }
     // Settings and pairing open over the tabs in the same window (`ForgeOverlayHost`).
     var moreOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     var settingsOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }

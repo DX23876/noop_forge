@@ -14,14 +14,24 @@ struct ForgeCycleView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var appModel: AppModel
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
-    @State private var starts: [String] = []
-    @State private var log: [String: CycleLog.Day] = [:]
+    /// The last read of this run (`ForgeLastValues`), so the page opened again draws the dial at once.
+    @State private var starts: [String] = ForgeCycleView.kept?.starts ?? []
+    @State private var log: [String: CycleLog.Day] = ForgeCycleView.kept?.log ?? [:]
     /// Worked out once per load, not in `body`: it walks the logged days and the nights of this cycle.
-    @State private var snap: ForgeCycleSnapshot?
+    @State private var snap: ForgeCycleSnapshot? = ForgeCycleView.kept?.snap
     @State private var logging = false
     @State private var showingHistory = false
     @State private var scrolledPast = false
-    @State private var pattern: CycleTrainingPattern.Result?
+    @State private var pattern: CycleTrainingPattern.Result? = ForgeCycleView.kept?.pattern
+
+    private struct Kept {
+        let starts: [String]
+        let log: [String: CycleLog.Day]
+        let snap: ForgeCycleSnapshot?
+        let pattern: CycleTrainingPattern.Result?
+    }
+
+    private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("cycle.page")) }
     @AppStorage(ForgeCyclePush.learningKey) private var learning = true
     @AppStorage(ForgeCycleSnapshot.fertileKey) private var showFertile = true
     @AppStorage(CycleContext.key) private var cycleContextRaw = ""
@@ -63,18 +73,27 @@ struct ForgeCycleView: View {
         guard cycleEnabled else { snap = nil; return }
         let today = Date()
         let from = Repository.localDayKey(today.addingTimeInterval(-180 * 86_400))
-        starts = await repo.periodStarts()
-        log = await repo.cycleLog(from: from, to: Repository.logicalDayKey(today))
+        // The starts, the log and the phase read side by side; the dial is built once all three are in.
+        let repo = repo, appModel = appModel
+        async let startsRead = repo.periodStarts()
+        async let logRead = repo.cycleLog(from: from, to: Repository.logicalDayKey(today))
         // Always re-read: a phase computed before the nights arrived would otherwise stay "learning".
-        await appModel.refreshV5Signals()
+        async let signals: Void = appModel.refreshV5Signals()
+        let (readStarts, readLog) = await (startsRead, logRead)
+        await signals
+        guard !Task.isCancelled else { return }
+        starts = readStarts
+        log = readLog
         rebuild()
         FertileReminder.reschedule(windowStart: snap?.fertileStartAhead)
         if learning { pattern = await learnPattern() }
+        ForgeLastValues.keep(Kept(starts: starts, log: log, snap: snap, pattern: pattern), ForgeLastValues.dayKey("cycle.page"))
     }
 
     private func rebuild() {
         snap = ForgeCycleSnapshot.make(result: appModel.cyclePhase, starts: starts, log: log, days: repo.days,
                                        today: Date(), showFertile: showFertile)
+        ForgeLastValues.keep(Kept(starts: starts, log: log, snap: snap, pattern: pattern), ForgeLastValues.dayKey("cycle.page"))
     }
 
     /// The wearer's own sessions by phase, through the reading the Android core shares (`CyclePatternReading`).
