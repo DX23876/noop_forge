@@ -38,6 +38,7 @@ object WorkoutEditing {
             s == CONFIRMED_SUGGESTION_SOURCE -> WorkoutSource.MANUAL // the wearer's own, like iOS `.confirmed`
             s == "lifting" -> WorkoutSource.LIFTING       // imported Hevy / Liftosaur strength session
             s == "activity-file" -> WorkoutSource.ACTIVITY_FILE // imported GPX / TCX / FIT activity file
+            s == "intervals" -> WorkoutSource.ACTIVITY_FILE     // an activity file fetched from intervals.icu
             s.contains("whoop") -> WorkoutSource.WHOOP
             else -> WorkoutSource.APPLE
         }
@@ -340,7 +341,7 @@ object WorkoutEditing {
     fun crossSportSide(source: String): CrossSportSide {
         val s = source.lowercase()
         return when {
-            s == "lifting" || s == "activity-file" || s == "hevy" || s == "oura-api" ->
+            s == "lifting" || s == "activity-file" || s == "intervals" || s == "hevy" || s == "oura-api" ->
                 CrossSportSide.OTHER_IMPORT
             s.endsWith("-noop") || s == "manual" || s == "detected-confirmed" ||
                 s.startsWith("native-training") || s.contains("whoop") -> CrossSportSide.NOOP_OWN

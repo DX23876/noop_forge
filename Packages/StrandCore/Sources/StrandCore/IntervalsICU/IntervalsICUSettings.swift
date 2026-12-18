@@ -120,11 +120,20 @@ public struct IntervalsICUDirectionStatus: Codable, Equatable, Sendable {
     public var failingSince: Int?
     /// What the last successful run moved (days sent, workouts uploaded, ...).
     public var lastCount: Int?
+    /// What the last successful run of workouts up or activities down left out, by reason
+    /// (`IntervalsICUWorkoutExport.Refusal`, `IntervalsICUActivityImport.SkipReason`) and count; nil for the other
+    /// directions and before the first such run.
+    public var lastSkipped: [String: Int]?
+    /// What that run tried and could not move, by reason (`IntervalsICUError` raw value or an import failure) and
+    /// count; tried again on a later run.
+    public var lastFailed: [String: Int]?
 
     public init(lastSuccessAt: Int? = nil, lastAttemptAt: Int? = nil, lastError: String? = nil,
-                failingSince: Int? = nil, lastCount: Int? = nil) {
+                failingSince: Int? = nil, lastCount: Int? = nil, lastSkipped: [String: Int]? = nil,
+                lastFailed: [String: Int]? = nil) {
         self.lastSuccessAt = lastSuccessAt; self.lastAttemptAt = lastAttemptAt; self.lastError = lastError
         self.failingSince = failingSince; self.lastCount = lastCount
+        self.lastSkipped = lastSkipped; self.lastFailed = lastFailed
     }
 }
 
@@ -173,10 +182,17 @@ public struct IntervalsICUStatus: Codable, Equatable, Sendable {
         }
     }
 
-    /// A run of `direction` that ended well at `now`, having moved `count` things.
-    public mutating func recordSuccess(_ direction: IntervalsICUDirection, count: Int, now: Int) {
-        self[direction] = IntervalsICUDirectionStatus(lastSuccessAt: now, lastAttemptAt: now, lastError: nil,
-                                                      failingSince: nil, lastCount: count)
+    /// A run of `direction` that ended well at `now`, having moved `count` things. `summary` (workouts up,
+    /// activities down) keeps what it left out and what failed, counted by reason.
+    public mutating func recordSuccess(_ direction: IntervalsICUDirection, count: Int, now: Int,
+                                       summary: IntervalsICUTransferSummary? = nil) {
+        self[direction] = IntervalsICUDirectionStatus(
+            lastSuccessAt: now, lastAttemptAt: now, lastError: nil, failingSince: nil, lastCount: count,
+            lastSkipped: summary.map { Self.counted($0.skipped) }, lastFailed: summary.map { Self.counted($0.failed) })
+    }
+
+    private static func counted(_ items: [IntervalsICUTransferSummary.Item]) -> [String: Int] {
+        items.reduce(into: [:]) { $0[$1.reason, default: 0] += 1 }
     }
 
     /// A run of `direction` that failed at `now`. The start of the failing stretch is kept, not moved.

@@ -29,12 +29,24 @@ public struct IntervalsICUContext: Sendable {
     }
 }
 
-/// The extension point for the other three directions (workouts up, activities down, plan down). A later step
-/// implements one runner per direction and hands it to `IntervalsICUSync`; `run(_:automatic:)` then calls it and keeps
+/// The extension point for the other three directions (workouts up, activities down, plan down): one runner per
+/// direction (`IntervalsICUUploadRunner`, `IntervalsICUDownloadRunner`, `IntervalsICUPlanRunner`), handed to
+/// `IntervalsICUSync` (`IntervalsICUSync.standard` registers all three); `run(_:automatic:)` then calls it and keeps
 /// the direction's status. A runner returns how many things it moved.
 public protocol IntervalsICUDirectionRunner: Sendable {
     var direction: IntervalsICUDirection { get }
     func run(_ context: IntervalsICUContext, automatic: Bool) async throws -> Int
+    /// The run with what it left out and why, for a runner that moves single items; the status keeps the reasons.
+    /// The default answers `run`'s count without a summary.
+    func runReporting(_ context: IntervalsICUContext,
+                      automatic: Bool) async throws -> (count: Int, summary: IntervalsICUTransferSummary?)
+}
+
+extension IntervalsICUDirectionRunner {
+    public func runReporting(_ context: IntervalsICUContext,
+                             automatic: Bool) async throws -> (count: Int, summary: IntervalsICUTransferSummary?) {
+        (try await run(context, automatic: automatic), nil)
+    }
 }
 
 /// The ledger's view of a sent wellness day. `payload_hash` holds a hash of exactly what went and, after a
@@ -62,8 +74,9 @@ public enum IntervalsICUWellnessLedger {
 
 /// The intervals.icu lane's orchestration in the shared core (docs/fork/intervals-icu/PLAN.md). The host builds one
 /// per run with its transport, the credentials it keeps (Keychain, Android's encrypted store), the settings and the
-/// last status, and stores `status` again afterwards. Only wellness up is built here; the other directions come in
-/// through `IntervalsICUDirectionRunner`.
+/// last status, and stores `status` again afterwards. Wellness up is built here; the other directions come in
+/// through `IntervalsICUDirectionRunner`, and `IntervalsICUSync.standard` builds one with all four
+/// (`IntervalsICUSyncFacade.swift`, reference in docs/fork/intervals-icu/FACADE.md).
 public actor IntervalsICUSync {
     /// What a wellness send did, by day.
     public struct WellnessResult: Codable, Equatable, Sendable {
@@ -79,20 +92,24 @@ public actor IntervalsICUSync {
         }
     }
 
-    private let transport: any IntervalsICUTransport
-    private let credentials: IntervalsICUCredentials?
-    private let reader: StoreReader
+    let transport: any IntervalsICUTransport
+    let credentials: IntervalsICUCredentials?
+    let reader: StoreReader
     private let builder: IntervalsICUWellnessBuilder
-    private let runners: [IntervalsICUDirection: any IntervalsICUDirectionRunner]
-    private let clock: @Sendable () -> Date
+    let runners: [IntervalsICUDirection: any IntervalsICUDirectionRunner]
+    let clock: @Sendable () -> Date
     public let settings: IntervalsICUSettings
+    /// The kept plan the plan runner writes and the start sheet reads; nil when no plan runner was set up.
+    public nonisolated let planCache: IntervalsICUPlanCache?
     /// The status after this actor's runs; the host saves it.
-    public private(set) var status: IntervalsICUStatus
+    public internal(set) var status: IntervalsICUStatus
+    /// What the last run of workouts up or activities down on this actor left out and why, by direction.
+    public internal(set) var lastSummaries: [IntervalsICUDirection: IntervalsICUTransferSummary] = [:]
 
     public init(transport: any IntervalsICUTransport, credentials: IntervalsICUCredentials?, reader: StoreReader,
                 settings: IntervalsICUSettings, status: IntervalsICUStatus = IntervalsICUStatus(),
                 suppressedSleepWakeDays: Set<String> = [], stepsSource: StepsSource = .current,
-                runners: [any IntervalsICUDirectionRunner] = [],
+                runners: [any IntervalsICUDirectionRunner] = [], planCache: IntervalsICUPlanCache? = nil,
                 clock: @escaping @Sendable () -> Date = { Date() }) {
         self.transport = transport
         self.credentials = credentials
@@ -102,11 +119,12 @@ public actor IntervalsICUSync {
         self.builder = IntervalsICUWellnessBuilder(reader: reader, suppressedSleepWakeDays: suppressedSleepWakeDays,
                                                    stepsSource: stepsSource)
         self.runners = Dictionary(runners.map { ($0.direction, $0) }, uniquingKeysWith: { first, _ in first })
+        self.planCache = planCache
         self.clock = clock
     }
 
     /// Credentials with both parts filled in, or `.notConnected`.
-    private func context(now: Date) throws -> IntervalsICUContext {
+    func context(now: Date) throws -> IntervalsICUContext {
         guard let credentials,
               !credentials.athleteID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !credentials.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -215,14 +233,18 @@ public actor IntervalsICUSync {
     /// direction is switched off, or an automatic call meets a direction set to the button.
     @discardableResult
     public func run(_ direction: IntervalsICUDirection, automatic: Bool) async throws -> Int? {
+        try await run(direction, automatic: automatic, now: clock())
+    }
+
+    func run(_ direction: IntervalsICUDirection, automatic: Bool, now: Date) async throws -> Int? {
         guard direction != .wellness, let runner = runners[direction], settings.isEnabled(direction) else { return nil }
         if automatic && settings.mode(direction) != .automatic { return nil }
-        let now = clock()
         let at = Int(now.timeIntervalSince1970)
         do {
-            let count = try await runner.run(try context(now: now), automatic: automatic)
-            status.recordSuccess(direction, count: count, now: at)
-            return count
+            let outcome = try await runner.runReporting(try context(now: now), automatic: automatic)
+            status.recordSuccess(direction, count: outcome.count, now: at, summary: outcome.summary)
+            lastSummaries[direction] = outcome.summary
+            return outcome.count
         } catch let error as IntervalsICUError {
             status.recordFailure(direction, error: error, now: at)
             throw error
