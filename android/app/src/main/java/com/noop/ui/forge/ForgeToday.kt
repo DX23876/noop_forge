@@ -4,6 +4,13 @@ package com.noop.ui.forge
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -715,7 +722,25 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
     // The colour each ring above is drawn in (iOS `ringDotTint`): Charge in its band's colour, so the dot beside 27
     // is the orange of its ring and not the fixed Charge green.
     val tints = listOf(scores[0]?.let { colors.chargeRing(it) } ?: colors.charge, colors.effort, colors.rest)
-    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp)
+    // The bar sits on the page's own picture, opaque down to its foot and fading out under it, so it never covers the
+    // top edge of a tile row (iOS `ForgeTodayEdges`, unslop round 2026-12-18). The scene is fixed behind the page, so
+    // the strip draws the same part of it again; over a plain canvas or a custom image it is the canvas.
+    val scene = LocalSceneGlass.current
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val fade = PINNED_BAR_FADE
+    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth()
+            .onGloballyPositioned { origin = it.positionInWindow() }
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawBehind {
+                drawRect(colors.canvas)
+                if (scene != null) with(scene) { drawScene(origin) }
+                val solid = ((size.height - fade.toPx()) / size.height).coerceIn(0f, 1f)
+                drawRect(Brush.verticalGradient(0f to Color.Black, solid to Color.Black, 1f to Color.Transparent),
+                         blendMode = BlendMode.DstIn)
+            }
+            .statusBarsPadding().padding(top = 6.dp, bottom = fade),
+        contentAlignment = Alignment.TopCenter) {
+    Row(Modifier
             .background(colors.surface.copy(alpha = 0.98f), CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
             .padding(horizontal = 18.dp, vertical = 8.dp),
@@ -728,7 +753,11 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
             }
         }
     }
+    }
 }
+
+/** How far under the pinned score bar the tiles fade back in. */
+private val PINNED_BAR_FADE = 20.dp
 
 /**
  * The new design's Today header, as iOS's `ForgeLargeHeader(title: "Today")`: the title and its date on one line,

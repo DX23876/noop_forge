@@ -991,8 +991,12 @@ private fun CatalogMeasureTile(key: String, history: CoreTile.History, today: St
     val factsLine = if (!detailed) null
                     else if (key == "stress") calm?.let { stringResource(R.string.forge_tile_calm_share, (it * 100).roundToInt()) }
                     else rememberFactsLine(key, history, today, unit, calendarAge)
+    // Stress is a word, so the tile says once what the word comes from, as iOS's small stress tile does; over two
+    // columns it stands where the calm share cannot be read yet.
+    val stressSource = if (key == "stress" && value != null) stringResource(R.string.unslop_d_stress_from_heart_rate) else null
     ForgeTodayTile(measureIcon(key), tint, measureLabel(key), value, if (key == "stress") "" else unit,
-                   if (detailed) (factsLine ?: change?.summary?.let { summaryLine(it, unit) }) else null, noData, dense, modifier,
+                   if (detailed) (factsLine ?: stressSource ?: change?.summary?.let { summaryLine(it, unit) }) else stressSource,
+                   noData, dense, modifier,
                    // The word carries no direction, so a change chip beside it would be two readings of one
                    // thing in two languages.
                    delta = if (key == "stress") null else change?.text,

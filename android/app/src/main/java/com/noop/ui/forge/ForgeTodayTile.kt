@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.core.CoreTile
@@ -114,10 +115,11 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                     if (dense && delta != null && value != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             DeltaChip(delta, deltaTone)
-                            if (line != null) { Spacer(Modifier.width(5.dp)); ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.weight(1f)) }
+                            if (line != null) { Spacer(Modifier.width(5.dp)); ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.weight(1f), maxLines = 2) }
                         }
                     } else if (line != null) {
-                        ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.fillMaxWidth())
+                        // Two lines, as iOS's caption: a German line wraps in a small tile instead of being cut short.
+                        ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.fillMaxWidth(), maxLines = 2)
                     }
                     if (below != null) below()
                     else if (figureOnly) Unit
@@ -144,11 +146,16 @@ private fun DeltaChip(text: String, tone: String?) {
          modifier = Modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
 }
 
-/** One line that shrinks down to [minScale] of its size before it is cut, as SwiftUI's `minimumScaleFactor`. */
+/**
+ * [maxLines] lines (one by default) that shrink down to [minScale] of their size before they are cut, as SwiftUI's
+ * `lineLimit` with `minimumScaleFactor`.
+ */
 @Composable
-private fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: Float, modifier: Modifier = Modifier) {
+private fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: Float, modifier: Modifier = Modifier,
+                       maxLines: Int = 1) {
     var scale by remember(text, style) { mutableFloatStateOf(1f) }
-    Text(text, style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = 1, softWrap = false,
+    Text(text, style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = maxLines,
+         softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis,
          modifier = modifier, onTextLayout = { if (it.hasVisualOverflow && scale > minScale) scale = maxOf(minScale, scale * 0.92f) })
 }
 
