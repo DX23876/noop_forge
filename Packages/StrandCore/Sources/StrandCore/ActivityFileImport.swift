@@ -52,7 +52,12 @@ public enum ActivityFileImport {
 
     /// Import one file. Re-importing the same file replaces its row rather than adding a second one (the row is
     /// keyed on start and sport, the heart rate on its timestamps).
-    public static func importFile(_ file: File, store: WhoopStore, calendar: Calendar = .current) async -> Outcome {
+    ///
+    /// `provenance` is what the row's `source` column says. The row is always stored in the activity-file
+    /// namespace, so every reader of the workout union, the heart rate and the cross-source dedup sees it the same
+    /// way; a file fetched from intervals.icu passes `WorkoutSource.intervalsICUSource` so it is never sent back.
+    public static func importFile(_ file: File, store: WhoopStore, calendar: Calendar = .current,
+                                  provenance: String = ActivityFileImporter.sourceId) async -> Outcome {
         if file.data.count > ActivityFileImporter.maxBytes { return .tooLarge }
         let parsed = ActivityFileImporter.parse(data: file.data, filename: file.name)
         guard let activity = parsed.activity, let seconds = activity.durationS, seconds > 0 else { return .noActivity }
@@ -62,7 +67,7 @@ public enum ActivityFileImport {
             startTs: Int(activity.start.timeIntervalSince1970),
             endTs: Int(activity.end.timeIntervalSince1970),
             sport: sport,
-            source: source,
+            source: provenance,
             durationS: activity.durationS,
             energyKcal: activity.energyKcal,
             avgHr: activity.avgHr,
