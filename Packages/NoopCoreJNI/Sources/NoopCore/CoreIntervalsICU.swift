@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandImport
 import WhoopStore
@@ -11,11 +12,27 @@ import WhoopStore
 /// logged by the core), the settings and the status as JSON objects in its own SharedPreferences (`settings`,
 /// `status`). An op that changes the status answers the new one under `status`, for Kotlin to store again.
 /// Common arguments: `athleteId` (falls back to `settings.athleteID`), `key`, `settings`, `status`,
-/// `suppressedWakeDays` (wake days of deleted nights), `pounds` (preview weight in lb), `now` (unix seconds, tests).
+/// `suppressedWakeDays` (wake days of deleted nights), `pounds` (preview weight in lb), `now` (unix seconds, tests),
+/// `maxHR` and `zoneBpmEdges` (the wearer's zones, which the plan's heart-rate targets are read against; without
+/// them a planned workout with a heart-rate target is listed, not guided). Reference: docs/fork/intervals-icu/FACADE.md.
 ///
 /// Analysis migration required: no.
 actor CoreIntervalsICU {
     static let shared = CoreIntervalsICU()
+    /// The kept intervals.icu plan, one copy for the plan run and the interval start sheet (`intervals.list`).
+    /// Android sets HOME to the app's own directory, as for `CoreProject.cacheDirectory`.
+    static let planCache = IntervalsICUPlanCache.shared(
+        directory: URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+            .appendingPathComponent("IntervalsICU", isDirectory: true))
+
+    /// The wearer's zones from `maxHR` and `zoneBpmEdges` (six edges), nil when neither is passed.
+    static func zones(_ args: [String: Any]) -> HRZoneSet? {
+        let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue
+        let edges = (args["zoneBpmEdges"] as? [NSNumber])?.map(\.doubleValue)
+        guard maxHR != nil || edges != nil else { return nil }
+        let max = maxHR ?? Double(StrainScorer.defaultMaxHR())
+        return edges.map { HRZones.zones(bpmEdges: $0, maxHR: max) } ?? HRZones.zones(maxHR: max)
+    }
     /// One send at a time, so two taps cannot put the same day on the wire twice.
     private var busy = false
 
@@ -42,10 +59,20 @@ extension CoreCall {
             let athlete = (args["athleteId"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? settings.athleteID
             let key = args["key"] as? String ?? ""
             let credentials = IntervalsICUCredentials(athleteID: athlete, apiKey: key)
-            return IntervalsICUSync(transport: IntervalsICUURLSessionTransport(credentials: credentials),
-                                    credentials: credentials, reader: reader, settings: settings, status: status,
-                                    suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []),
-                                    clock: { now })
+            return IntervalsICUSync.standard(
+                transport: IntervalsICUURLSessionTransport(credentials: credentials), credentials: credentials,
+                reader: reader, settings: settings, status: status, planCache: CoreIntervalsICU.planCache,
+                zones: CoreIntervalsICU.zones(args),
+                suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []), clock: { now })
+        }
+        /// The Forge workout id: `workoutId`, or the one `source`, `startTs` and `sport` of a workout row make.
+        func workoutID() -> String? {
+            if let id = args["workoutId"] as? String, !id.isEmpty { return id }
+            guard let source = args["source"] as? String, let start = (args["startTs"] as? NSNumber)?.intValue,
+                  let sport = args["sport"] as? String else { return nil }
+            return IntervalsICUWorkoutExport.stableID(for: WorkoutRow(
+                startTs: start, endTs: start, sport: sport, source: source, durationS: nil, energyKcal: nil, avgHr: nil,
+                maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil))
         }
         /// The days asked for: `days`, or the `count` days ending today (two by default, seven for "last 7 days").
         func days() -> [String] {
@@ -115,16 +142,103 @@ extension CoreCall {
 
         case "intervalsICU.automaticRun":
             // Kotlin calls this after the core's daily analysis run finished (the core has no signal of its own).
+            // Wellness, then every other direction that is on and automatic. `ran`/`result` are the wellness send,
+            // `counts`/`errors` by direction, `stoppedBy` a wrong key or a back-off that stopped the rest.
+            guard await CoreIntervalsICU.shared.begin() else { return #"{"error":"busy"}"# }
+            let sync = makeSync()
+            let result = await sync.automaticRun(now: now)
+            var answer: [String: Any] = [
+                "ran": result.wellness != nil, "result": result.wellness.map { icuJSON($0) } ?? NSNull(),
+                "counts": result.counts, "errors": result.errors,
+                "stoppedBy": result.stoppedBy.map { $0 as Any } ?? NSNull(), "status": icuJSON(await sync.status)]
+            if result.stoppedBy == IntervalsICUError.unauthorized.rawValue { answer["error"] = result.stoppedBy }
+            await CoreIntervalsICU.shared.end()
+            return icuObject(answer)
+
+        case "intervalsICU.run":
+            // One direction now: `direction`, `automatic` (an automatic call does nothing for a direction set to the
+            // button). Wellness sends `days`/`count` (the last two days by default). `count` is null when the
+            // direction did not run (switched off, or automatic against the button).
+            guard let direction = IntervalsICUDirection(rawValue: args["direction"] as? String ?? "") else {
+                return #"{"error":"unknownDirection"}"#
+            }
+            let automatic = args["automatic"] as? Bool ?? false
             guard await CoreIntervalsICU.shared.begin() else { return #"{"error":"busy"}"# }
             let sync = makeSync()
             let answer: String
             do {
-                let result = try await sync.automaticMorningRun(now: now)
-                answer = icuObject(["ran": result != nil, "result": result.map { icuJSON($0) } ?? NSNull(),
-                                    "status": icuJSON(await sync.status)])
+                var out: [String: Any] = [:]
+                if direction == .wellness {
+                    let result = automatic ? try await sync.automaticMorningRun(now: now)
+                        : (settings.isEnabled(.wellness) ? try await sync.sendWellness(days: days()) : nil)
+                    out["count"] = result.map { $0.sentDays.count as Any } ?? NSNull()
+                    out["result"] = result.map { icuJSON($0) } ?? NSNull()
+                } else {
+                    let count = try await sync.run(direction, automatic: automatic)
+                    out["count"] = count.map { $0 as Any } ?? NSNull()
+                    out["summary"] = await sync.lastSummaries[direction].map(icuSummary) ?? NSNull()
+                }
+                out["status"] = icuJSON(await sync.status)
+                answer = icuObject(out)
             } catch { answer = failure(error, await sync.status) }
             await CoreIntervalsICU.shared.end()
             return answer
+
+        case "intervalsICU.uploadWorkout":
+            // The per-workout button: `workoutId` (or `source`, `startTs`, `sport` of the row). `outcome` is `sent`
+            // (with `remoteId`), `alreadySent` or `refused` (with `reason`, an `IntervalsICUWorkoutExport.Refusal`).
+            guard let id = workoutID() else { return #"{"error":"unknownWorkout"}"# }
+            guard await CoreIntervalsICU.shared.begin() else { return #"{"error":"busy"}"# }
+            let sync = makeSync()
+            let answer: String
+            do {
+                var out: [String: Any] = ["workoutId": id]
+                switch try await sync.uploadWorkout(id: id) {
+                case .sent(let remoteID): out["outcome"] = "sent"; out["remoteId"] = remoteID
+                case .alreadySent: out["outcome"] = "alreadySent"
+                case .refused(let reason): out["outcome"] = "refused"; out["reason"] = reason.rawValue
+                }
+                out["status"] = icuJSON(await sync.status)
+                answer = icuObject(out)
+            } catch { answer = failure(error, await sync.status) }
+            await CoreIntervalsICU.shared.end()
+            return answer
+
+        case "intervalsICU.workoutState":
+            // The button's state: `sent` (with `sentAt` unix seconds and `remoteId`), `notSent`, or `unavailable`
+            // (with `reason`: notFound, fromIntervals, noTimeWindow), which hides the button.
+            guard let id = workoutID() else { return #"{"error":"unknownWorkout"}"# }
+            var out: [String: Any] = ["workoutId": id]
+            switch await makeSync().workoutUploadState(id: id) {
+            case .sent(let at, let remoteID): out["state"] = "sent"; out["sentAt"] = at; out["remoteId"] = remoteID
+            case .notSent: out["state"] = "notSent"
+            case .unavailable(let reason): out["state"] = "unavailable"; out["reason"] = reason.rawValue
+            }
+            return icuObject(out)
+
+        case "intervalsICU.plan":
+            // The kept plan from today on (offline; `intervalsICU.run` with `direction: plan` fetches it), read
+            // against the passed zones, and what the last activities download did (from the passed status).
+            let snapshot = await CoreIntervalsICU.planCache.snapshot()
+            let items = await IntervalsICUPlan.cachedPlan(cache: CoreIntervalsICU.planCache, today: now,
+                                                          zones: CoreIntervalsICU.zones(args))
+            let download = status.download
+            return icuObject([
+                "fetchedAt": snapshot.map { Int($0.fetchedAt.timeIntervalSince1970) as Any } ?? NSNull(),
+                "items": items.map { item -> [String: Any] in
+                    ["id": item.id, "day": item.day, "name": item.name.map { $0 as Any } ?? NSNull(),
+                     "sport": item.sport.map { $0 as Any } ?? NSNull(),
+                     "description": item.description.map { $0 as Any } ?? NSNull(),
+                     "plannedSeconds": item.plannedSeconds.map { $0 as Any } ?? NSNull(),
+                     "guided": item.template != nil,
+                     "reason": item.notGuidedReason.map { $0.rawValue as Any } ?? NSNull()]
+                },
+                "lastDownload": [
+                    "at": download.lastSuccessAt.map { $0 as Any } ?? NSNull(),
+                    "imported": download.lastCount.map { $0 as Any } ?? NSNull(),
+                    "skipped": download.lastSkipped ?? [:], "failed": download.lastFailed ?? [:],
+                ] as [String: Any],
+            ])
 
         case "intervalsICU.ledger":
             // What was sent: newest day first, when and which fields.
@@ -135,8 +249,9 @@ extension CoreCall {
             }])
 
         case "intervalsICU.forget":
-            // "Disconnect": the ledger goes; Kotlin clears the key, the settings and the status on its side.
-            do { try await store.deleteAllIntervalsICULinks(); return #"{"ok":true}"# }
+            // "Disconnect": the ledger, the run cursors and the kept plan go; Kotlin clears the key, the settings and
+            // the status on its side.
+            do { try await IntervalsICUSync.forget(store: store, planCache: CoreIntervalsICU.planCache); return #"{"ok":true}"# }
             catch { return #"{"error":"storeUnavailable"}"# }
 
         default:
@@ -149,6 +264,15 @@ extension CoreCall {
         guard let value, JSONSerialization.isValidJSONObject(value),
               let data = try? JSONSerialization.data(withJSONObject: value) else { return nil }
         return try? JSONDecoder().decode(type, from: data)
+    }
+
+    /// A run's summary: what went, and what was left out or failed counted by reason.
+    private static func icuSummary(_ summary: IntervalsICUTransferSummary) -> Any {
+        func counted(_ items: [IntervalsICUTransferSummary.Item]) -> [String: Int] {
+            items.reduce(into: [:]) { $0[$1.reason, default: 0] += 1 }
+        }
+        return ["uploaded": summary.uploaded.count, "imported": summary.imported.count,
+                "skipped": counted(summary.skipped), "failed": counted(summary.failed)] as [String: Any]
     }
 
     /// An Encodable as a JSON object to nest in an answer.
