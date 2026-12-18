@@ -39,6 +39,7 @@ struct ForgeLogSheet: View {
     @State private var appliedStack: String?
     /// The one fast the core stores, so the entry reads "Start fast" or "End fast".
     @ObservedObject private var fasting = ForgeFastingModel.shared
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     private struct Item: Identifiable {
         /// Stable across languages: the title is translated, this is what the sheet remembers.
@@ -126,10 +127,13 @@ struct ForgeLogSheet: View {
                     ForEach(direct) { item in
                         Button { pick(item) } label: {
                             VStack(spacing: 6) {
-                                // Each symbol on a large menu tile in its own hue (menu colours, 2026-12-18), the
-                                // tile of the menu rows grown for the grid.
-                                MenuSymbolTile(symbol: item.systemImage, role: item.hue, size: 52)
+                                // Each symbol in its own hue (menu colours, 2026-12-18) on the neutral disc, which keeps
+                                // the grid's entries reading as buttons.
+                                Image(systemName: item.systemImage)
+                                    .font(.system(.title3, weight: .semibold))
+                                    .foregroundStyle(MenuHues.color(item.hue, enabled: colouredIcons))
                                     .frame(width: 56, height: 56)
+                                    .background(Circle().fill(ForgeColor.card))
                                 // Every label keeps a two-line box, so a label that wraps
                                 // ("Health records") does not push its row out of line with the others.
                                 Text(item.title)
@@ -184,7 +188,9 @@ struct ForgeLogSheet: View {
     private func againRow(_ item: Item) -> some View {
         Button { pick(item) } label: {
             HStack(spacing: 12) {
-                MenuSymbolTile(symbol: item.systemImage, role: item.hue, size: 36)
+                Image(systemName: item.systemImage)
+                    .font(.system(.body, weight: .semibold))
+                    .foregroundStyle(MenuHues.color(item.hue, enabled: colouredIcons))
                     .frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Log again").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

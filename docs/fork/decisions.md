@@ -3699,3 +3699,5 @@ Same evening, seen on the phone: plain symbols looked ragged next to Apple's (ea
 weight). The owner chose Apple's Settings look for every menu in the app: each menu symbol white and filled on a
 rounded square tile in its topic hue, 29 pt in list rows. Topics, overrides and the no-repeat rule are unchanged.
 This takes back the 2026-11-28 "no coloured squares in list rows" for menus.
+Exception, same evening: the log sheet (the Plus on Today) keeps its smaller round neutral discs with the symbol in
+its topic colour; the owner found them better than the large tiles there. Menu rows keep the tiles.
