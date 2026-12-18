@@ -2781,8 +2781,9 @@ private struct ForgeTodayEdges: View {
                 .drawingGroup()
                 .ignoresSafeArea()
         }
-        // The reader spans the whole screen and still reports the insets it ignores, so `solid` knows the clock's height.
-        .ignoresSafeArea()
+        // The reader itself stays inside the safe area, so `proxy.safeAreaInsets.top` is the clock's real height; a
+        // reader that ignored the safe area reported 0 there and the bar's foot fell 60 pt short. Only the picture
+        // above extends to the screen's edges.
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
