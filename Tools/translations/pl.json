@@ -8225,5 +8225,8 @@
   "+15": "+15",
   "Off": "Wył.",
   "Session": "Sesja",
-  "Seconds": "Sekundy"
+  "Seconds": "Sekundy",
+  "After your correction: %@": "Po Twojej poprawce: %@",
+  "Rest %lld instead of %lld": "Sleep %1$lld zamiast %2$lld",
+  "Charge %lld instead of %lld": "Recovery %1$lld zamiast %2$lld"
 }

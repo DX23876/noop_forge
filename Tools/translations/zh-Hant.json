@@ -7166,5 +7166,8 @@
   "Off": "關",
   "Session": "訓練",
   "Set": "組",
-  "Seconds": "秒"
+  "Seconds": "秒",
+  "After your correction: %@": "修正後：%@",
+  "Rest %lld instead of %lld": "Sleep %1$lld（原為 %2$lld）",
+  "Charge %lld instead of %lld": "Recovery %1$lld（原為 %2$lld）"
 }

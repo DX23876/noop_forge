@@ -6988,5 +6988,8 @@
   "Off": "Выкл.",
   "Session": "Тренировка",
   "Set": "Подход",
-  "Seconds": "Секунды"
+  "Seconds": "Секунды",
+  "After your correction: %@": "После твоей правки: %@",
+  "Rest %lld instead of %lld": "Sleep %1$lld вместо %2$lld",
+  "Charge %lld instead of %lld": "Recovery %1$lld вместо %2$lld"
 }

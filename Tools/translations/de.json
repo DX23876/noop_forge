@@ -6990,5 +6990,8 @@
   "Off": "Aus",
   "Session": "Einheit",
   "Set": "Satz",
-  "Seconds": "Sekunden"
+  "Seconds": "Sekunden",
+  "After your correction: %@": "Nach deiner Korrektur: %@",
+  "Rest %lld instead of %lld": "Sleep %1$lld statt %2$lld",
+  "Charge %lld instead of %lld": "Recovery %1$lld statt %2$lld"
 }

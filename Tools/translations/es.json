@@ -7011,5 +7011,8 @@
   "Off": "Desactivado",
   "Session": "Sesión",
   "Set": "Serie",
-  "Seconds": "Segundos"
+  "Seconds": "Segundos",
+  "After your correction: %@": "Tras tu corrección: %@",
+  "Rest %lld instead of %lld": "Sleep %1$lld en vez de %2$lld",
+  "Charge %lld instead of %lld": "Recovery %1$lld en vez de %2$lld"
 }
