@@ -110,8 +110,8 @@ object ForgeTokens {
         const val hairlineWidth: Float = 1f
         const val headerControlReserveWidth: Float = 168f
         const val headerTextFadeWidth: Float = 48f
-        const val heroGap: Float = 40f
-        const val heroGapUnderCard: Float = 20f
+        const val heroGap: Float = 52f
+        const val heroGapUnderCard: Float = 32f
         const val heroRadius: Float = 30f
         const val hypnogramBandMinThickness: Float = 14f
         const val indicatorTrackHeight: Float = 8f
