@@ -21,9 +21,10 @@ struct TrendsView: View {
     // NOTE: deliberately does NOT observe LiveState — Trends shows historical data only, and
     // observing it forced a full re-render of this subtree on every ~1 Hz live-HR tick.
 
-    // The shared range control: W(7) / M(30) / 3M(90) / 6M(180) / 1Y(365) / ALL.
+    // The shared range control: W(7) / M(30) / 3M(90) / 6M(180) / 1Y(365) / 2Y(730) / ALL. Forge offers two years
+    // only where the history reaches past one (`TrendLongView.offersTwoYears`).
     enum Range: Int, CaseIterable, Identifiable, Sendable {
-        case week = 7, month = 30, quarter = 90, half = 180, year = 365, all = 0
+        case week = 7, month = 30, quarter = 90, half = 180, year = 365, twoYears = 730, all = 0
         var id: Int { rawValue }
         var label: String {
             switch self {
@@ -32,6 +33,7 @@ struct TrendsView: View {
             case .quarter: return String(localized: "3M")
             case .half:    return String(localized: "6M")
             case .year:    return String(localized: "1Y")
+            case .twoYears: return String(localized: "2Y")
             case .all:     return String(localized: "ALL")
             }
         }
@@ -41,7 +43,7 @@ struct TrendsView: View {
         /// This range plus every LARGER range, ascending — the auto-expand search
         /// order when the selected window holds zero points.
         var widening: [Range] {
-            let order: [Range] = [.week, .month, .quarter, .half, .year, .all]
+            let order: [Range] = [.week, .month, .quarter, .half, .year, .twoYears, .all]
             guard let i = order.firstIndex(of: self) else { return [.all] }
             return Array(order[i...])
         }
@@ -226,6 +228,7 @@ struct TrendsView: View {
         case .quarter: return String(localized: "3 months")
         case .half:    return String(localized: "6 months")
         case .year:    return String(localized: "year")
+        case .twoYears: return String(localized: "2 years")
         case .all:     return String(localized: "all history")
         }
     }
