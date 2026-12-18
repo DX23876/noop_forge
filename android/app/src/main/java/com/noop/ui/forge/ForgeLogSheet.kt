@@ -85,6 +85,11 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
                            repo: com.noop.data.WhoopRepository? = null, onPick: (ForgeLogChoice) -> Unit) {
     val colors = Forge.colors
     val context = androidx.compose.ui.platform.LocalContext.current
+    // Plus tapped to the sheet's first frame (`NoopTrace`, W2-7).
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        androidx.compose.runtime.withFrameNanos { }
+        com.noop.NoopTrace.plusSheetShown()
+    }
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
     // The entry picked last is offered again on top (iOS `forge.logSheet.lastItem`, same key).
     var lastId by remember { mutableStateOf(prefs.getString("forge.logSheet.lastItem", "") ?: "") }

@@ -61,6 +61,8 @@ struct StrandiOSApp: App {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     init() {
+        // Cold start to Today's first values, for Instruments' Points of Interest (`NoopSignposts`, W2-7).
+        NoopSignposts.launchBegan()
         // "Delete everything" (package E) erases here, before anything below opens a file or reads a setting.
         FullErase.runPendingIfPresent()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).

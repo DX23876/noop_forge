@@ -45,6 +45,8 @@ class NoopApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Cold start to Today's first values, for Perfetto (`NoopTrace`, W2-7).
+        NoopTrace.launchBegan()
         // Install before any app-owned startup work so even an early failure is preserved for the
         // recovery screen on the next launch.
         CrashCapture.install(this)

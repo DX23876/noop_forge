@@ -622,6 +622,8 @@ struct ForgeTodayTile: View {
     var trend: [Double]? = nil
     /// No thirty-day line: the figure is set larger and the tile ends under its words.
     var numbersOnly = false
+    /// The tile's first read has not finished (W2-7): without a value it draws placeholders, not "No data yet".
+    var loading = false
     @AppStorage(KeyMetricPrefs.columnsKey) private var columnsRaw = 0
     /// nil until the wearer sets Card transparency: until then close to solid, so figures stay clean.
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent: Int?
@@ -631,6 +633,8 @@ struct ForgeTodayTile: View {
     var body: some View {
         // Matches the area's columns: two at the accessibility text sizes, so not dense there.
         let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isAccessibilitySize
+        // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
+        let phase = LoadPhase.of(read: !loading, hasValue: value != nil)
         // Sentence case: small tracked capitals over a picture were the hardest words on the page to read.
         // An empty tile says so in a quiet line instead of a lone dash in the large figure's place.
         TodayMetricTile(label: Text(verbatim: label),
@@ -638,7 +642,9 @@ struct ForgeTodayTile: View {
                         value: value ?? "",
                         unit: value == nil ? "" : unit,
                         // A tile that knows why it is empty ("Strap not connected") says so; the rest say no data yet.
-                        caption: value == nil
+                        // While loading the caption is not drawn, only spoken.
+                        caption: phase == .loading ? String(localized: "loading")
+                            : value == nil
                             ? (caption ?? ((trend?.count ?? 0) > 1 && !numbersOnly ? String(localized: "Nothing yet today") : String(localized: "No data yet")))
                             : caption,
                         tint: tint,
@@ -650,7 +656,8 @@ struct ForgeTodayTile: View {
                         dense: dense,
                         surfaceOpacity: surfaceOpacity ?? opacityPercent.map { Double($0) / 100 } ?? 0.92,
                         tintsSurface: false,
-                        largeFigure: numbersOnly)
+                        largeFigure: numbersOnly,
+                        placeholder: phase == .loading)
     }
 }
 
@@ -853,10 +860,12 @@ struct ForgeCardTile: View {
     let tint: Color
     let route: ForgeRoute?
     var tabRoute: TabRoute? = nil
+    /// The card's first read has not finished: placeholders, not an empty tile (W2-7).
+    var loading = false
 
     var body: some View {
         let tile = ForgeTodayTile(label: label, symbol: symbol, value: value, unit: unit,
-                                  caption: caption, tint: tint)
+                                  caption: caption, tint: tint, loading: loading)
         if let route {
             NavigationLink(value: route) { tile }.buttonStyle(LiquidPressStyle())
         } else if let tabRoute {
@@ -871,6 +880,8 @@ struct ForgeCardTile: View {
 struct ForgeLastNightWidget: View {
     @EnvironmentObject private var repo: Repository
     @State private var night: ForgeRecentSleep.Night?
+    /// The nights have been read once: until then the card is loading, not "No night yet" (W2-7).
+    @State private var loaded = false
 
     private var asleep: Int? { night.map { Int($0.asleepMinutes) } }
 
@@ -882,10 +893,8 @@ struct ForgeLastNightWidget: View {
             ForgeCardTile(symbol: "moon.fill", label: String(localized: "Last night"),
                           value: asleep.map { "\($0 / 60):\(String(format: "%02d", $0 % 60))" }, unit: "h",
                           caption: compact == .medium ? night.map { "\(Self.time($0.start)) – \(Self.time($0.end))" } : nil,
-                          tint: ForgeColor.rest, route: ForgeRoute.rest(nil))
-                .task(id: repo.derivedReload) {
-                    night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
-                }
+                          tint: ForgeColor.rest, route: ForgeRoute.rest(nil), loading: !loaded)
+                .task(id: repo.derivedReload) { await load() }
         } else {
             full
         }
@@ -913,13 +922,26 @@ struct ForgeLastNightWidget: View {
                     stage(String(localized: "REM"), night.rem, StrandPalette.sleepStageColor(.rem))
                     Spacer(minLength: 0)
                 }
+            } else if !loaded {
+                // Still reading: the figure's and the stage strip's places, never "No night yet" (W2-7).
+                VStack(alignment: .leading, spacing: 10) {
+                    LoadingBar(width: 96, height: 24)
+                    LoadingBar(width: 200, height: 10)
+                }
+                .accessibilityElement()
+                .accessibilityLabel(Text("loading"))
             } else {
                 ForgeTileEmpty(symbol: "bed.double.fill", text: String(localized: "No night yet."), tint: ForgeColor.rest)
             }
         }
-        .task(id: repo.derivedReload) {
-            night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
-        }
+        .task(id: repo.derivedReload) { await load() }
+    }
+
+    private func load() async {
+        let latest = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
+        guard !Task.isCancelled else { return }
+        night = latest
+        loaded = true
     }
 
     private static func time(_ date: Date) -> String {
@@ -1223,6 +1245,8 @@ struct ForgeMeasureWidget: View {
     /// The goal for a measure whose goal is resolved rather than stored (protein, `FoodTargets.dayGoal`),
     /// asked for in `load()` and handed to every reading below, so the tile never works one out itself.
     @State private var resolvedTarget: Double?
+    /// The tile's own history has been read once (W2-7): until then an empty tile is loading, not empty.
+    @State private var loaded = false
     /// The wearer's calendar age, which the two ages measured in years are read against.
     @EnvironmentObject private var profile: ProfileStore
     /// The nightly vitals as the Health tab shows them (`ForgeVitalsReadout`): a vital's figure, its night and
@@ -1232,6 +1256,13 @@ struct ForgeMeasureWidget: View {
 
     /// The reading key when this measure is a nightly vital, nil for every other measure.
     private var vitalKey: String? { ForgeVitalsReadout.readingKey(forMeasure: key) }
+
+    /// Whether the tile's figure is still being read: a vital until the shared snapshot is built from the loaded
+    /// store (a snapshot built before the first refresh holds no rows), every other measure until its own read.
+    private var loading: Bool {
+        guard vitalKey != nil else { return !loaded }
+        return !(repo.loaded && vitals.snapshot?.key == vitals.key(repo: repo, now: Date()))
+    }
 
     /// This vital's shared reading and its night; nil for other measures and until the snapshot is resolved.
     private var vitalReading: (reading: BodyVitalReading, recency: VitalReadout.Recency, todayKey: String)? {
@@ -1336,6 +1367,10 @@ struct ForgeMeasureWidget: View {
                                // the caption above, from one resolver; a dashed rule re-derived from the
                                // plotted values could disagree with the words right over it.
                                height: Self.wideChartHeight, showsHover: false)
+                } else if loading {
+                    // Still reading: the chart's place held by a quiet bar, never "not enough days" (W2-7).
+                    LoadingBar(width: 120, height: 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     // Short on purpose: a measure with nothing stored must not stand on Today as a tall
                     // empty card, which reads as broken rather than as empty.
@@ -1426,7 +1461,8 @@ struct ForgeMeasureWidget: View {
                            deltaColor: Self.deltaTone(key: key, values: values),
                            tint: Self.tint(key),
                            trend: values.count > 1 ? Array(values.suffix(30)) : nil,
-                           numbersOnly: numbersOnly)
+                           numbersOnly: numbersOnly,
+                           loading: loading)
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityHint(key == "stress"
@@ -1704,6 +1740,8 @@ struct ForgeMeasureWidget: View {
         // the step resolver for steps, one skin-temperature scale, the gallery's source then any other
         // catalogue source for the rest. The days travel with the values, because the facts line asks when
         // something was last recorded, not only what it was (`MeasureFacts`).
+        // Read once, whichever way this returns; a read cut short by a newer one leaves the tile loading.
+        defer { if !Task.isCancelled { loaded = true } }
         metric = ForgeWidgetMeasures.descriptor(key, source)
         let prefer = SkinTempDisplay.Kind(rawValue: skinTempDisplayRaw) ?? .absolute
         let history = await repo.tileHistory(key: key, days: TileMeasures.windowDays(forKey: key),

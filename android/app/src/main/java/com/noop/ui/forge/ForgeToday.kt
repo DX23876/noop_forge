@@ -144,6 +144,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     LaunchedEffect(date, coreRevision) {
         val d = LocalDate.ofEpochDay(date)
+        // The first read of the process is the core's first snapshot (`NoopTrace`, W2-7): the store's open included.
+        com.noop.NoopTrace.firstSnapshotBegan()
         model = ForgeTabCache.put("today", withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val from = d.minusDays(7).toString(); val to = d.minusDays(1).toString()
@@ -157,6 +159,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 TodayModel(d, day.await(), baselines)
             }
         })
+        com.noop.NoopTrace.firstSnapshotLoaded()
+        // The day is on screen with the next frame: cold start to Today's values ends there, once.
+        androidx.compose.runtime.withFrameNanos { }
+        com.noop.NoopTrace.todayValuesShown()
     }
     val today = com.noop.ui.logicalDayNow()
     val shown = LocalDate.ofEpochDay(date)
@@ -234,7 +240,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     LaunchedEffect(updatesOpen) { if (updatesOpen) markTour("bell") }
     LaunchedEffect(logOpen, startWorkout) { if (logOpen || startWorkout) markTour("logEntry") }
     // The plus of another tab's header (navigation round 2026-12-17) moves here and opens the Log sheet.
-    LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) { ForgeLogRequest.pending = false; logOpen = true } }
+    LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) { ForgeLogRequest.pending = false; com.noop.NoopTrace.plusSheetBegan(); logOpen = true } }
     LaunchedEffect(helpTarget) {
         val target = helpTarget ?: return@LaunchedEffect
         ForgeHelpRequest.target = null
@@ -471,7 +477,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // The new design's Today, as iOS's `ForgeTodayView`: the header, the rings, a detected activity and the
             // morning's suggestion, the widgets, then the day as a time rail. One Today, whatever the dashboard style.
             NewDesignHeader(shown, isToday = shown == today, backfilling = viewModel.live.collectAsState().value.backfilling,
-                            onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }, onQuickActions = { logOpen = true },
+                            onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }, onQuickActions = { com.noop.NoopTrace.plusSheetBegan(); logOpen = true },
                             viewModel = viewModel,
                             onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
                             unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true },
