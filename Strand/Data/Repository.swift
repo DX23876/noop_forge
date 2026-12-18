@@ -3151,7 +3151,11 @@ final class Repository: ObservableObject {
         let reactions = await HiddenPatternsPass.reactions(store: store, ids: rows.map(\.id))
         let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
                                   uniquingKeysWith: { _, b in b })
-        return HiddenPatternsText.words(rows, reactions: reactions) {
+        // While nothing is found, how long until the first search can run (the search's own rule).
+        let waiting = rows.isEmpty
+            ? HiddenPatterns.daysUntilFirstSearch(historyDays: await HiddenPatternsPass.historyDays(reader: storeReader(store)))
+            : nil
+        return HiddenPatternsText.words(rows, reactions: reactions, daysUntilSearch: waiting) {
             JournalAnswers.displayName($0, languageTag: Self.journalLanguageTag, settings: settings)
         }
     }
