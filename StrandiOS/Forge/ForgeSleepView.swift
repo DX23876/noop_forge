@@ -37,7 +37,18 @@ struct ForgeSleepView: View {
     @State private var historyMetric: SleepTrendMetric = .hours
     @State private var consistencyByDay: [String: Double] = [:]
     @State private var loaded = false
+    /// The felt nights against the measured ones with "With your answer from yesterday", only on the day after a
+    /// morning answer fed that comparison (wave 3, `AnswerEchoText.sleepFelt`; Android asks `learned.answerNote`).
+    @State private var feltLine: AnswerEchoText.FeltLine?
+    /// "After your correction: Rest 78 instead of 71" for the night that woke on `day`, said once after the corrected
+    /// night was scored again (`SleepCorrectionEcho`; Android asks `sleep.correctionEcho`).
+    @State private var correctionNote: CorrectionNote?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    struct CorrectionNote: Equatable {
+        let day: String
+        let line: String
+    }
 
     enum HistoryRange: String, CaseIterable, Identifiable {
         case week, month, year
@@ -80,7 +91,12 @@ struct ForgeSleepView: View {
                             if let wakeKey {
                                 ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: need)
                             }
+                            if let note = correctionNote, note.day == wakeKey {
+                                Text(note.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             if night.stages.total > 0 { ForgeStageLanes(night: night) }
+                            if nightOffset == 0, let feltLine { feltCard(feltLine) }
                         } else if loaded {
                             // Held until the page has read its nights, so it never flashes.
                             SleepFreshnessNote(latestWakeTs: model?.night.session.endTs) { words in
@@ -170,6 +186,15 @@ struct ForgeSleepView: View {
             let consistency = await repo.exploreSeries(key: "sleep_consistency", source: Repository.whoopSource, days: 400)
             consistencyByDay = Dictionary(consistency.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         }
+        .task(id: "\(wakeKey ?? "")|\(repo.refreshSeq)") {
+            // Yesterday's morning answer beside the comparison it fed, and a corrected night's before and after.
+            guard let store = await repo.storeHandle() else { return }
+            let reader = repo.storeReader(store)
+            feltLine = await AnswerEchoText.sleepFelt(reader: reader)
+            if let day = wakeKey, let line = await AnswerEchoText.takeCorrectionLine(reader: reader, day: day) {
+                correctionNote = CorrectionNote(day: day, line: line)
+            }
+        }
         .task(id: nightOffset) {
             defer {
                 // The night asked for is on screen now, so the editor can open on it.
@@ -182,6 +207,20 @@ struct ForgeSleepView: View {
             shownNight = try? await sleepStore.night(offset: nightOffset, presentation: presentation, repo: repo,
                                                      revision: revision)
         }
+    }
+
+    // MARK: Answers
+
+    /// The felt nights against the measured ones, with the answer that fed them named under it.
+    private func feltCard(_ line: AnswerEchoText.FeltLine) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: line.text).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: line.note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Night navigation
