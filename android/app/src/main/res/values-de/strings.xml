@@ -9020,6 +9020,11 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_sl_edit_failed_restart">Eine wiederhergestellte Sicherung wirkt erst nach einem Neustart von NOOP. Beende NOOP und öffne es neu, dann ändere die Zeiten noch einmal. Es wurde nichts geändert.</string>
     <string name="forge_sl_graph_title">Phasengrafik</string>
     <string name="forge_sl_chart_choice">Phasendiagramm wählen</string>
+    <string name="forge_sl_hyp_title">Phasen-Aufschlüsselung</string>
+    <string name="forge_sl_hyp_style">Stil</string>
+    <string name="forge_sl_hyp_fill">Gefüllt</string>
+    <string name="forge_sl_hyp_garmin_fill">Garmin-Füllung</string>
+    <string name="forge_sl_hyp_ribbon">Band</string>
     <string name="forge_sl_graph_hint">Tippe auf eine Phase, um sie mit deinen üblichen Werten der letzten 30 Tage zu vergleichen.</string>
     <string name="forge_sl_graph_typical">%1$s · üblich %2$s bis %3$s, %4$s.</string>
     <string name="forge_sl_graph_no_history">%1$s: %2$s. Noch zu wenige Nächte für einen üblichen Bereich.</string>

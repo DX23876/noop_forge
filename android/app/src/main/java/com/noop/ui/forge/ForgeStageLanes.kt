@@ -143,7 +143,8 @@ internal fun stageLaneTicks(start: Long, end: Long): List<Long> =
  * light, deep) with its share and length, ruled at the pulse chart's time marks.
  *
  * A symbol in the header swaps the lanes for the Mac's stages graph ([ForgeSleepStageGraph]), which the wearer can
- * tap stage by stage; the choice is kept on the device ([ForgeNightChart]), as on iOS. [days] are the screen's own
+ * tap stage by stage, or for the Mac's stepped stage chart ([ForgeStageHypnogram]) in the shape picked there
+ * ([ForgeSteppedStyle]); the choice is kept on the device ([ForgeNightChart]), as on iOS. [days] are the screen's own
  * day rows, which the graph's usual range per stage is worked out from in the core.
  */
 @Composable
@@ -154,6 +155,7 @@ internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val chartPrefs = rememberNightChartPrefs()
     var chart by remember(chartPrefs) { mutableStateOf(ForgeNightChart.read(chartPrefs)) }
+    var steppedStyle by remember(chartPrefs) { mutableStateOf(ForgeSteppedStyle.read(chartPrefs)) }
     // Three-minute pulse buckets for this night, mean bpm per bucket as iOS `hrBuckets(bucketSeconds: 180)`; the
     // graph reads its own one-minute buckets, so none are read here while it shows.
     val buckets by produceState<List<HrBucket>>(emptyList(), night.startTs, night.endTs, revision, chart) {
@@ -177,11 +179,20 @@ internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com
     val origin = night.startTs
     val span = max(1L, (stretches.maxOfOrNull { it.end } ?: (origin + 1)) - origin)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        StageChartHeader(chart) { chosen ->
-            chart = chosen
-            ForgeNightChart.write(chartPrefs, chosen)
-        }
+        StageChartHeader(
+            chart,
+            onChoose = { chosen ->
+                chart = chosen
+                ForgeNightChart.write(chartPrefs, chosen)
+            },
+            style = steppedStyle,
+            onStyle = { chosen ->
+                steppedStyle = chosen
+                ForgeSteppedStyle.write(chartPrefs, chosen)
+            },
+        )
         if (chart == ForgeNightChart.GRAPH) ForgeSleepStageGraph(night, zone, viewModel, days)
+        else if (chart == ForgeNightChart.HYPNOGRAM) ForgeStageHypnogram(summary, shares, stretches, origin, span, zone, steppedStyle)
         else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 PulseBlock(buckets.filter { it.avgBpm > 0 }, origin, origin + span, zone, clock)

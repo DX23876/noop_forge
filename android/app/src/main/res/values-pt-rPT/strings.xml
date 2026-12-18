@@ -9088,6 +9088,11 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_sl_edit_failed_restart">Uma cópia de segurança restaurada só tem efeito depois de o NOOP reiniciar. Saia e reabra o NOOP e depois altere os horários novamente. Não foi alterado nada.</string>
     <string name="forge_sl_graph_title">Gráfico das fases</string>
     <string name="forge_sl_chart_choice">Escolher o gráfico das fases</string>
+    <string name="forge_sl_hyp_title">Análise do estágio</string>
+    <string name="forge_sl_hyp_style">Estilo</string>
+    <string name="forge_sl_hyp_fill">Preenchido</string>
+    <string name="forge_sl_hyp_garmin_fill">Preenchimento Garmin</string>
+    <string name="forge_sl_hyp_ribbon">Fita</string>
     <string name="forge_sl_graph_hint">Toque numa fase para a comparar com o habitual dos últimos 30 dias.</string>
     <string name="forge_sl_graph_typical">%1$s · normalmente %2$s a %3$s, %4$s.</string>
     <string name="forge_sl_graph_no_history">%1$s: %2$s. Ainda não há noites suficientes para um intervalo habitual.</string>

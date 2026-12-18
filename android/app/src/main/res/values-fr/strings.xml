@@ -9095,6 +9095,11 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_sl_edit_failed_restart">Une sauvegarde restaurée prend effet au redémarrage de NOOP. Quittez puis rouvrez NOOP, puis modifiez à nouveau les heures. Rien n\'a été modifié.</string>
     <string name="forge_sl_graph_title">Graphique des phases</string>
     <string name="forge_sl_chart_choice">Choisir le graphique des phases</string>
+    <string name="forge_sl_hyp_title">Répartition des stades</string>
+    <string name="forge_sl_hyp_style">Style</string>
+    <string name="forge_sl_hyp_fill">Rempli</string>
+    <string name="forge_sl_hyp_garmin_fill">Remplissage Garmin</string>
+    <string name="forge_sl_hyp_ribbon">Ruban</string>
     <string name="forge_sl_graph_hint">Touchez une phase pour la comparer à vos valeurs habituelles des 30 derniers jours.</string>
     <string name="forge_sl_graph_typical">%1$s · habituellement %2$s à %3$s, %4$s.</string>
     <string name="forge_sl_graph_no_history">%1$s : %2$s. Pas encore assez de nuits pour une plage habituelle.</string>
