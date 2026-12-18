@@ -73,12 +73,10 @@ struct IntervalsICUView: View {
                     TextField("Athlete ID", text: $athleteDraft)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .font(StrandFont.mono(13))
                     // A secure field: the key is a live credential and has no business legible on screen.
                     SecureField("API key", text: $keyDraft)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .font(StrandFont.mono(13))
                 }
                 .padding(.vertical, NoopMetrics.space2)
                 SettingsSubAction(title: model.busy == .connecting ? "Connecting…" : "Connect") {

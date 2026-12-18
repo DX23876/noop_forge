@@ -230,7 +230,7 @@ struct RootTabView: View {
                     "vitalbands": (1, { $0.append(ForgeRoute.vitalBands) }), "inbox": (0, { $0.append(ForgeRoute.inbox) }),
                     "fullday": (1, { $0.append(TabRoute.fullDayChart) }), "food": (1, { $0.append(ForgeRoute.food) }),
                     "alarms": (3, { $0.append(MoreDestination.alarms) }), "devices": (0, { $0.append(MoreDestination.devices) }), "backup": (0, { $0.append(MoreDestination.backupSync) }),
-                    "datasources": (0, { $0.append(MoreDestination.dataSources) }), "automations": (0, { $0.append(MoreDestination.automations) }),
+                    "datasources": (0, { $0.append(MoreDestination.dataSources) }), "intervalsicu": (0, { $0.append(MoreDestination.intervalsICU) }), "automations": (0, { $0.append(MoreDestination.automations) }),
                     "howitworks": (0, { $0.append(MoreDestination.howItWorks) })]
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let route = routes[key] {
