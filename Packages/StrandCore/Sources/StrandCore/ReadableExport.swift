@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import StrandAnalytics
 import WhoopStore
 import ZIPFoundation
 
@@ -87,6 +88,76 @@ public enum ReadableExport {
                  energyKcal kilocalories, avgHr and maxHr beats per minute, distanceM metres. zonesJSON holds the \
                  time in each heart rate zone. Routes are not in this file; export a route from its workout.
                  """),
+        FileSpec("training_workouts.csv", table: "trainingWorkoutNative",
+                 sql: "SELECT * FROM trainingWorkoutNative ORDER BY startedAtTs",
+                 drop: ["trackerJSON", "lifecycleVersion"],
+                 about: """
+                 The workouts you trained with NOOP's own training screens, one row per session. startedAtTs and \
+                 endedAtTs are when it began and ended. sessionRPE is how hard the whole session felt, from 1 to 10. \
+                 note is your note. Its exercises are in training_exercises.csv and its sets in training_sets.csv, \
+                 both by workoutId.
+                 """),
+        FileSpec("training_exercises.csv", table: "trainingWorkoutExercise",
+                 sql: """
+                 SELECT e.*, d.title AS exerciseName FROM trainingWorkoutExercise e \
+                 LEFT JOIN trainingExerciseDefinition d ON d.id = e.exerciseId ORDER BY e.workoutId, e.idx
+                 """,
+                 about: """
+                 Each exercise of a workout in training_workouts.csv, in order (idx). exerciseName is its name, \
+                 restSeconds the rest between sets in seconds, note your note on it.
+                 """),
+        FileSpec("training_sets.csv", table: "trainingWorkoutSet",
+                 sql: """
+                 SELECT e.workoutId, e.idx AS exerciseIdx, d.title AS exerciseName, s.* FROM trainingWorkoutSet s \
+                 LEFT JOIN trainingWorkoutExercise e ON e.id = s.workoutExerciseId \
+                 LEFT JOIN trainingExerciseDefinition d ON d.id = e.exerciseId \
+                 ORDER BY e.workoutId, e.idx, s.idx
+                 """,
+                 about: """
+                 Every set of those workouts. weightKg is kilograms, whatever unit the app shows. reps is the \
+                 count (leftReps and rightReps for one side at a time), durationS seconds, distanceM metres. \
+                 effortScale says how effortValue rates the set. isCompleted is 1 for a set you finished.
+                 """),
+        FileSpec("session_ratings.csv", table: "trainingSessionRating",
+                 sql: "SELECT * FROM trainingSessionRating ORDER BY workoutStartTs",
+                 about: """
+                 How hard you said a session was: rpe from 1 to 10, given for the workout that started at \
+                 workoutStartTs. ratedAtTs is when you answered, when it is known.
+                 """),
+        FileSpec("gym_sessions.csv", table: "liftSession",
+                 sql: "SELECT * FROM liftSession ORDER BY startTs",
+                 about: """
+                 Gym sessions you logged set by set, one row each. sessionRpe is how hard it felt, from 1 to 10. \
+                 The sets are in gym_sets.csv by sessionId.
+                 """),
+        FileSpec("gym_sets.csv", table: "liftSet",
+                 sql: "SELECT * FROM liftSet ORDER BY sessionId, ord",
+                 about: """
+                 Every set of those sessions. weightKg is kilograms, reps the count, rpe how hard it felt, restSec \
+                 the rest after it in seconds. isWarmup is 1 for a warm-up set.
+                 """),
+        FileSpec("gym_exercises.csv", table: "liftExercise",
+                 sql: "SELECT * FROM liftExercise ORDER BY name",
+                 about: "The exercises you named for those sessions, with the muscle groups you gave them."),
+        FileSpec("hevy_workouts.csv", table: "hevyWorkout",
+                 sql: "SELECT * FROM hevyWorkout ORDER BY startTs",
+                 about: """
+                 Workouts that came from Hevy, one row each. The exercises are in hevy_exercises.csv and the sets \
+                 in hevy_sets.csv, both by workoutId.
+                 """),
+        FileSpec("hevy_exercises.csv", table: "hevyExercise",
+                 sql: "SELECT * FROM hevyExercise ORDER BY workoutId, idx",
+                 about: "Each exercise of a Hevy workout, in order (idx), with its title and notes."),
+        FileSpec("hevy_sets.csv", table: "hevySet",
+                 sql: "SELECT * FROM hevySet ORDER BY workoutId, exerciseIdx, idx",
+                 about: """
+                 Every set of a Hevy workout. weightKg is kilograms, reps the count, distanceM metres, durationS \
+                 seconds, rpe how hard it felt.
+                 """),
+        FileSpec("hevy_routines.csv", table: "hevyRoutine",
+                 sql: "SELECT * FROM hevyRoutine ORDER BY title",
+                 drop: ["rawJSON"],
+                 about: "Your Hevy routines, with their titles and notes."),
         FileSpec("heart_rate_hourly.csv", table: "hrSample",
                  sql: """
                  SELECT deviceId, (ts / 3600) * 3600 AS hourTs, MIN(bpm) AS minBpm, \
@@ -115,6 +186,33 @@ public enum ReadableExport {
                  """),
         FileSpec("food_own_foods.csv", table: "foodCustom",
                  about: "The foods you created yourself, with their nutrients per 100 grams."),
+        FileSpec("food_recipes.csv", table: "foodRecipe",
+                 sql: "SELECT * FROM foodRecipe ORDER BY name",
+                 about: """
+                 Your recipes. servings is how many portions one batch makes, servingsLeft how many are still \
+                 there. The ingredients are in food_recipe_items.csv.
+                 """),
+        FileSpec("food_recipe_items.csv", table: "foodRecipeItem",
+                 sql: """
+                 SELECT r.name AS recipeName, i.* FROM foodRecipeItem i \
+                 LEFT JOIN foodRecipe r ON r.id = i.recipeId ORDER BY i.recipeId, i.position
+                 """,
+                 about: "Each ingredient of a recipe: grams is the amount, per100g its nutrients per 100 grams."),
+        FileSpec("food_meals.csv", table: "foodMeal",
+                 sql: "SELECT * FROM foodMeal ORDER BY name",
+                 about: "The meals you saved to log again. Their foods are in food_meal_items.csv."),
+        FileSpec("food_meal_items.csv", table: "foodMealItem",
+                 sql: """
+                 SELECT m.name AS mealName, i.* FROM foodMealItem i \
+                 LEFT JOIN foodMeal m ON m.id = i.mealId ORDER BY i.mealId, i.position
+                 """,
+                 about: "Each food of a saved meal: grams is the amount, per100g its nutrients per 100 grams."),
+        FileSpec("fasting.csv", table: "fastingWindow",
+                 sql: "SELECT id, startTs, endTs, targetMinutes, mealAt, createdTs FROM fastingWindow ORDER BY startTs",
+                 about: """
+                 Every fast you started. startTs and endTs are when it began and ended (empty while it runs). \
+                 targetMinutes is the length you aimed for in minutes. mealAt is a meal you logged during it.
+                 """),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """
@@ -354,7 +452,8 @@ public enum ReadableExport {
     /// Column names that hold Unix times. Each gets a `_local` column beside it.
     static let timeColumns: Set<String> = [
         "ts", "startTs", "endTs", "takenAt", "loggedAt", "createdAt", "updatedAt", "createdTs", "updatedTs",
-        "firstSeen", "lastSeen", "hourTs", "strapTerminalTs",
+        "firstSeen", "lastSeen", "hourTs", "strapTerminalTs", "startedAtTs", "endedAtTs", "createdAtTs",
+        "updatedAtTs", "workoutStartTs", "ratedAtTs", "mealAt", "lastUsedTs",
     ]
 
     static func localTimeFormatter(_ zone: TimeZone) -> DateFormatter {
@@ -399,6 +498,8 @@ public enum ReadableExport {
     }
 
     /// Minutes per stage of a `stagesJSON` list, in the order wake, light, deep, rem; empty fields when it has none.
+    /// Stage names are read as the stager and the imports write them: either spelling of wake
+    /// (`SleepStageVocabulary`, Oura and other imports write "awake") and any case.
     static func stageMinutes(_ json: String?) -> [String] {
         guard let json, let data = json.data(using: .utf8),
               let segments = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]], !segments.isEmpty
@@ -407,7 +508,9 @@ public enum ReadableExport {
         for s in segments {
             guard let start = (s["start"] as? NSNumber)?.doubleValue, let end = (s["end"] as? NSNumber)?.doubleValue,
                   let stage = s["stage"] as? String, end > start else { continue }
-            seconds[stage, default: 0] += end - start
+            let key = SleepStageVocabulary.isWake(stage)
+                ? "wake" : stage.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            seconds[key, default: 0] += end - start
         }
         return ["wake", "light", "deep", "rem"].map { stage in
             let minutes = (seconds[stage] ?? 0) / 60
@@ -477,7 +580,7 @@ public enum ReadableExport {
             "",
             "Made on \(stamp) (\(options.timeZone.identifier)) by NOOP Forge \(options.appVersion).",
             "",
-            "Everything NOOP kept on this device, as files you can open in a spreadsheet or a text editor. The CSV files",
+            "Your records from NOOP on this device, as files you can open in a spreadsheet or a text editor. The CSV files",
             "use a comma between fields and a point as the decimal mark. Times are stored as Unix seconds; the column",
             "next to each one, ending in _local, gives the same moment as a date and time in the time zone above.",
             "An empty field means the value was not recorded.",
@@ -509,7 +612,8 @@ public enum ReadableExport {
             "records. apple-health is Apple Health, health-connect is Health Connect. Other ids are further imports",
             "or devices; devices.csv lists them.",
             "",
-            "Not in this export: the strap's per-second optical, motion and ECG traces, and photos. A backup keeps them.",
+            "Not in this export: the strap's per-second optical, motion and ECG traces, photos, your training plans and",
+            "routines, and the app's settings. A backup keeps them.",
             "",
         ]
         return lines.joined(separator: "\n")

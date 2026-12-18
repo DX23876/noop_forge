@@ -1,6 +1,7 @@
 import XCTest
 import GRDB
 import ZIPFoundation
+import WhoopStore
 @testable import StrandCore
 
 /// "Export everything" (package E, 2026-12-17): the store becomes one readable CSV per family with local times beside
@@ -99,6 +100,57 @@ final class ReadableExportTests: XCTestCase {
         let paths = archive.map(\.path)
         XCTAssertTrue(paths.contains("NOOP-export-2026-12-17/README.txt"))
         XCTAssertTrue(paths.allSatisfy { $0.hasPrefix("NOOP-export-2026-12-17/") })
+    }
+
+    func testEveryFileReadsTheRealStoreAndTheWearersRecordsAreIn() async throws {
+        // Review 2026-12-18 #16: the export left out Forge workouts and sets, the gym and Hevy tables, fasts,
+        // recipes, saved meals and session ratings. Every query must run against the migrated store as it is.
+        let store = try await WhoopStore.inMemory()
+        let tables = try await store.registryWriter.read { db in try ReadableExport.tableNames(db) }
+        for spec in ReadableExport.readableFiles {
+            XCTAssertTrue(tables.contains(spec.table), "\(spec.name): no table \(spec.table)")
+        }
+        for table in ["trainingWorkoutNative", "trainingWorkoutExercise", "trainingWorkoutSet", "trainingSessionRating",
+                      "liftSession", "liftSet", "hevyWorkout", "hevyExercise", "hevySet", "fastingWindow",
+                      "foodRecipe", "foodRecipeItem", "foodMeal", "foodMealItem"] {
+            XCTAssertTrue(ReadableExport.readableFiles.contains { $0.table == table }, table)
+        }
+        XCTAssertFalse(ReadableExport.readableFiles.contains { $0.table.lowercased().contains("intervals") },
+                       "the intervals.icu link holds a key and stays out")
+
+        try await store.registryWriter.write { db in
+            try db.execute(sql: """
+                INSERT INTO fastingWindow (id, startTs, endTs, targetMinutes, mealAt, endAsked, createdTs)
+                VALUES ('f1', 1766000000, 1766057600, 960, NULL, 1, 1766000000)
+                """)
+        }
+        let folder = dir.appendingPathComponent("NOOP-export")
+        let options = ReadableExport.Options(includeRaw: true, timeZone: TimeZone(identifier: "UTC")!,
+                                             exportedAt: Date(timeIntervalSince1970: 1_766_000_000), appVersion: "13.2")
+        let summary = try await ReadableExport.writeFolder(store: store, to: folder, options: options, extras: [])
+        let names = summary.files.map { $0.name }
+        for name in ["training_workouts.csv", "training_sets.csv", "gym_sets.csv", "hevy_sets.csv", "fasting.csv",
+                     "food_recipes.csv", "food_meal_items.csv", "session_ratings.csv"] {
+            XCTAssertTrue(names.contains(name), name)
+        }
+        let fasting = try read("fasting.csv", in: folder)
+        XCTAssertEqual(fasting.first,
+                       "id,startTs,startTs_local,endTs,endTs_local,targetMinutes,mealAt,mealAt_local,createdTs,createdTs_local")
+        XCTAssertEqual(fasting.count, 2)
+        XCTAssertTrue(fasting[1].hasPrefix("f1,1766000000,2025-12-17 19:33:20,1766057600,"))
+        XCTAssertEqual(try read("training_sets.csv", in: folder).first?.hasPrefix("workoutId,exerciseIdx,exerciseName,id,"),
+                       true)
+        let readme = try String(contentsOf: folder.appendingPathComponent("README.txt"), encoding: .utf8)
+        for name in names { XCTAssertTrue(readme.contains(name), name) }
+    }
+
+    func testAnImportedNightsAwakeMinutesCount() {
+        // Review 2026-12-18 #21: Oura and other imports write "awake", the stager "wake"; both are wake.
+        let json = """
+            [{"start":0,"end":600,"stage":"awake"},{"start":600,"end":1800,"stage":"Light"},\
+            {"start":1800,"end":2400,"stage":"wake"},{"start":2400,"end":3000,"stage":"REM"}]
+            """
+        XCTAssertEqual(ReadableExport.stageMinutes(json), ["20.0", "20.0", "0.0", "10.0"])
     }
 
     func testFieldsStayLocaleFree() {

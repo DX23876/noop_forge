@@ -11,7 +11,8 @@ enum RestoreSafetyCopy {
     enum Outcome: Equatable {
         /// The copy is written and recorded.
         case written
-        /// There is no database yet (a new install): nothing to protect.
+        /// The store holds nothing of the wearer's yet (a new install, `RestoreSafetyNet.nothingToKeep`): nothing
+        /// to protect, and the restore runs without a copy.
         case nothingToKeep
         /// The copy could not be written; the restore should not run without asking again.
         case failed(String)
@@ -27,7 +28,10 @@ enum RestoreSafetyCopy {
         guard let dbPath = try? StorePaths.defaultDatabasePath(), let dest = url() else {
             return .failed(String(localized: "Couldn't locate the NOOP database."))
         }
-        guard FileManager.default.fileExists(atPath: dbPath) else { return .nothingToKeep }
+        guard !RestoreSafetyNet.nothingToKeep(databaseAt: dbPath) else {
+            dropUnused()
+            return .nothingToKeep
+        }
         switch await DataBackup.writeBackup(checkpoint: checkpoint, to: dest) {
         case .exported, .exportedOversize:
             RestoreSafetyNet.recordCopy(path: dest.path, at: now)
@@ -54,6 +58,12 @@ enum RestoreSafetyCopy {
     /// copy that no longer undoes it is removed.
     static func restoreLanded(now: Date = Date()) {
         if let stale = RestoreSafetyNet.restoreLanded(at: now) { try? FileManager.default.removeItem(atPath: stale) }
+    }
+
+    /// A restore failed, or one runs without a copy of its own: a copy still waiting for its restore goes with its
+    /// record, so no later restore can offer an undo back to it (`RestoreSafetyNet.dropUnused`).
+    static func dropUnused() {
+        if let unused = RestoreSafetyNet.dropUnused() { try? FileManager.default.removeItem(atPath: unused) }
     }
 
     /// The copy to offer "Undo restore" from, or nil.

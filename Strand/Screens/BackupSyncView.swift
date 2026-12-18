@@ -703,6 +703,8 @@ struct BackupSyncView: View {
                 safetyStop = .folder(snap)
                 return
             }
+            // No copy for this restore: one an earlier attempt left must not become its undo.
+            if !withSafetyCopy { RestoreSafetyCopy.dropUnused() }
             // The restore is synchronous file I/O; run it off the main actor so the UI stays responsive
             // for a large store, then report on the main actor.
             let result = await Task.detached(priority: .userInitiated) {
@@ -728,6 +730,8 @@ struct BackupSyncView: View {
                 case .cancelled, .exported, .exportedOversize:
                     alertTitle = String(localized: "Restore problem"); alertMessage = String(localized: "Couldn't restore that backup.")
                 }
+                // Nothing was restored: a copy written for this attempt undoes nothing.
+                RestoreSafetyCopy.dropUnused()
                 reloadList()
                 showAlert = true
             }

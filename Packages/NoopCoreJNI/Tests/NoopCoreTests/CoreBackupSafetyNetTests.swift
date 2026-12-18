@@ -32,6 +32,18 @@ final class CoreBackupSafetyNetTests: XCTestCase {
         XCTAssertNil(call("backup.safetyNet.offer")["path"])
     }
 
+    func testARestoreThatFailedDropsItsCopyAndALandedOneStays() {
+        // Review 2026-12-18 #2: Android calls `dropUnused` when a restore fails and before one without a copy.
+        XCTAssertEqual(call("backup.safetyNet.recordCopy", ["path": "/data/before-restore.noopbak"])["ok"] as? Bool, true)
+        XCTAssertEqual(call("backup.safetyNet.dropUnused")["remove"] as? String, "/data/before-restore.noopbak")
+        XCTAssertNil(call("backup.safetyNet.landed")["remove"])
+        XCTAssertNil(call("backup.safetyNet.offer")["path"], "a later restore without a copy offers no undo")
+
+        XCTAssertEqual(call("backup.safetyNet.recordCopy", ["path": "/data/before-restore.noopbak"])["ok"] as? Bool, true)
+        XCTAssertNil(call("backup.safetyNet.landed")["remove"])
+        XCTAssertNil(call("backup.safetyNet.dropUnused")["remove"], "the copy of a restore that landed stays")
+    }
+
     func testARelativePathIsRefused() {
         XCTAssertEqual(call("backup.safetyNet.recordCopy", ["path": "before.noopbak"])["error"] as? String, "invalid")
     }

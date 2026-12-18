@@ -348,9 +348,13 @@ enum DataBackup {
         guard let pickedSource = await DocumentPicker.importFile(backupContentTypes()) else { return .cancelled }
         #endif
 
-        if let safetyCheckpoint,
-           case .failed(let why) = await RestoreSafetyCopy.write(checkpoint: safetyCheckpoint) {
-            return .failure(RestoreSafetyCopy.stoppedText(why))
+        if let safetyCheckpoint {
+            if case .failed(let why) = await RestoreSafetyCopy.write(checkpoint: safetyCheckpoint) {
+                return .failure(RestoreSafetyCopy.stoppedText(why))
+            }
+        } else {
+            // No copy for this restore: one an earlier attempt left must not become its undo.
+            RestoreSafetyCopy.dropUnused()
         }
 
         // Hand the chosen file to the same hardened restore core the folder (Backup & Sync) path uses,
@@ -416,6 +420,8 @@ enum DataBackup {
         case .tooLarge(let name):
             return .restoreTooLarge(name: name, limit: maxBackupSQLiteBytes)
         case .failure(let failure):
+            // The data is as it was: a copy written for this restore undoes nothing.
+            if LiveStoreReplacement.isLiveStore(dbPath) { RestoreSafetyCopy.dropUnused() }
             return .failure(restoreFailureText(failure))
         }
     }
