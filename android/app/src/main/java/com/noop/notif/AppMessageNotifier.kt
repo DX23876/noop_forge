@@ -243,10 +243,6 @@ object DayStreakNotifier {
 }
 
 /**
- * The weekly review on the first day of the week (messages page plan B5): on the page, and as a notification from 09:00
- * only when the wearer switched that on. Twin of `AppModel.checkWeekRecap`.
- */
-/**
  * The year letter offered by itself (wave 2, the long view): in the first two weeks of January, for a year with enough
  * days, when the conversation ledger lets it speak (the core's `YearReviewRead.annual`). On the page only, never a
  * notification. Twin of `YearLetterDelivery.checkAnnual`.
@@ -264,6 +260,10 @@ object YearLetterNotifier {
     }
 }
 
+/**
+ * The weekly review on the first day of the week (messages page plan B5): on the page, and as a notification from 09:00
+ * only when the wearer switched that on. Twin of `AppModel.checkWeekRecap`.
+ */
 object WeekRecapNotifier {
     /** The same key the iPhone keeps the switch under (`WeekRecapRule.notifyKey`). */
     const val KEY_NOTIFY = "messages.weekRecapNotify"

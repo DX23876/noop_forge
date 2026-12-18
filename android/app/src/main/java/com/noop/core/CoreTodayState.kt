@@ -13,8 +13,8 @@ import org.json.JSONObject
  * recalibration epochs and the score's name) and reads the answer. Blocking; call off the main thread.
  */
 object CoreTodayState {
-    /** The line, or null on an ordinary day or without a core. */
     /**
+     * The line, or null on an ordinary day or without a core.
      * [nowSec] is the strap clock's tick (`StrapClock`), so the line reads the strap at the moment the warning card
      * did; 0 reads it now. [restName] names Rest in the stamp of a carried Rest ("Rest · Last night · 16 Dec").
      */
