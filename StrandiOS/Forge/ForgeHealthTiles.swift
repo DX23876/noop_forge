@@ -131,7 +131,24 @@ struct ForgeHealthMeasureTile: View {
     /// Not read here: it redraws the tile when the wearer changes their units.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
+    /// The measures the daily rows already carry, drawn from them on the first frame (`memorySeries`).
+    private static let dailyRowKeys: Set<String> = ["steps", "hrv", "rhr", "resting_hr", "sleep_total_min"]
+
+    /// Before the first read, a strap measure the daily rows in memory carry, as the read's own lowest layer gives
+    /// it (`MetricResolver.dailyColumn`): the tile draws at once and the read replaces it with the full series.
+    private var memorySeries: [(day: String, value: Double)] {
+        guard Self.dailyRowKeys.contains(key),
+              ForgeWidgetMeasures.descriptor(key, source)?.source == Repository.whoopSource else { return [] }
+        let from = Repository.dayString(Date().addingTimeInterval(-60 * 86_400))
+        return repo.days.filter { $0.day >= from }.compactMap { d in
+            Repository.dailyColumn(key: key, day: d).map { (day: d.day, value: $0) }
+        }
+    }
+
     var body: some View {
+        let seed = loaded ? [] : memorySeries
+        let values = loaded || seed.isEmpty ? self.values : seed.map(\.value)
+        let lastDay = loaded || seed.isEmpty ? self.lastDay : seed.last?.day
         let m = metric ?? ForgeWidgetMeasures.descriptor(key, source)
         // Weight has its own page (trend, forecast, dates, reports); every other measure opens its explorer.
         NavigationLink(value: key == "weight" ? TabRoute.weight
@@ -147,7 +164,7 @@ struct ForgeHealthMeasureTile: View {
                             trend: values.count > 1 ? Array(values.suffix(60)) : nil,
                             tint: ForgeMeasureWidget.tint(key),
                             minHeight: compact ? 96 : 132,
-                            loading: !loaded)
+                            loading: !loaded && seed.isEmpty)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.refreshSeq) { await load() }

@@ -69,9 +69,12 @@ internal data class NightHeartRateReading(val preSleep: PreSleep?, val dip: Dip?
 /** iOS's `ForgeNightHeartRateCard`: absent until the core has read the night, and absent when neither side has data. */
 @Composable
 internal fun SleepNightHeartRateCard(onset: Long, wake: Long) {
-    val reading by produceState<NightHeartRateReading?>(null, onset, wake) {
-        value = null
+    // The previous night's card stays until this night's reading lands, so stepping through nights does not drop the
+    // card and pop it back in; a return to the tab opens on the night's last reading (`ForgeTabCache`).
+    val cacheKey = "sleep.nightHr.$onset.$wake"
+    val reading by produceState(ForgeTabCache.get<NightHeartRateReading>(cacheKey), onset, wake) {
         value = withContext(Dispatchers.IO) { NightHeartRateReading.read(onset, wake) }
+            .also { ForgeTabCache.put(cacheKey, it) }
     }
     val r = reading ?: return
     val colors = Forge.colors

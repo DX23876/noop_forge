@@ -981,8 +981,10 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                     "details" -> if (night != null && key != null) {
                         if (hasStageMinutes(night)) {
                             SleepStagesVsTypical(night, tiles)
-                            val steadiness by produceState<Double?>(null, night.startTs) {
-                                value = withContext(Dispatchers.IO) { runCatching { nightSteadiness(viewModel, night, key) }.getOrNull() }
+                            // The night's steadiness as last read for it, so a return to the tab draws it at once.
+                            val steadiness by produceCachedState<Double?>("sleep.steadiness.${viewModel.activeStrapId}.${night.startTs}",
+                                                                          null, night.startTs) {
+                                withContext(Dispatchers.IO) { runCatching { nightSteadiness(viewModel, night, key) }.getOrNull() }
                             }
                             SleepShaped(night, tiles, traits.needHoursFor(key) * 60, days.lastOrNull { it.day == key }, steadiness)
                         }
@@ -1005,7 +1007,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                     }
                     "history" -> {
                         // The weeks: the history, the body clock, the week's sleep goal and the nights deleted by mistake.
-                        SleepHistory(viewModel, days, need)
+                        SleepHistory(viewModel, days, need, traits.consistencyPctByDay)
                         if (night != null && bodyClock != null &&
                             bodyClock.confidence != com.noop.analytics.CircadianEngine.PhaseConfidence.UNREADABLE) {
                             val forgeColors = Forge.colors

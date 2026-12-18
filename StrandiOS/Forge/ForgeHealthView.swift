@@ -212,7 +212,7 @@ struct ForgeHealthView: View {
                         HStack(spacing: 0) {
                             ForEach(days, id: \.day) { d in
                                 VStack(spacing: 4) {
-                                    ForgeMiniRings(charge: d.recovery, effort: d.strain, rest: restByDay[d.day])
+                                    ForgeMiniRings(charge: d.recovery, effort: d.strain, rest: rest(d.day))
                                         .frame(width: 34, height: 34)
                                     Text(Self.weekday(d.day)).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
                                 }
@@ -289,6 +289,13 @@ struct ForgeHealthView: View {
     private func load() async {
         let rest = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 14)
         restByDay = Dictionary(rest.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+    }
+
+    /// A day's Rest for the week's rings: the stored series once read, before that the figure memory already
+    /// holds (`DashboardRestScore`, the one Today's ring draws), so the rings are whole on the first frame.
+    private func rest(_ day: String) -> Double? {
+        restByDay[day] ?? DashboardRestScore.value(day: day, days: repo.days, importedSleep: repo.importedSleep,
+                                                   restTraits: repo.restTraits)
     }
 }
 

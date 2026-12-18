@@ -586,10 +586,13 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val context = LocalContext.current
     val colors = Forge.colors
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    // The series has come back once (W2-7): until then the tile is loading, not "No data yet" (`ForgeLoadPhase`).
-    var read by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    val points by androidx.compose.runtime.produceState(emptyList<Pair<String?, Double>>(), key, revision) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    // Opens on the series the tile read last (`ForgeTabCache`), so a return to the tab draws it at once and a refresh
+    // keeps it on screen. Without one, the tile is loading until the series has come back once (W2-7), not
+    // "No data yet" (`ForgeLoadPhase`).
+    val cacheKey = "health.measure.$key.${viewModel.activeStrapId}"
+    val cached = remember(cacheKey) { ForgeTabCache.get<Any>(cacheKey) != null }
+    val points by produceCachedState(cacheKey, emptyList<Pair<String?, Double>>(), key, revision) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { null to it.age } }.getOrNull().orEmpty()
             // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
             else if (key == "vo2max") runCatching {
@@ -603,8 +606,8 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
                     .getOrDefault(emptyList())
             }
         }
-        read = true
     }
+    val read = cached || ForgeTabCache.isRead(cacheKey)
     val values = points.map { it.second }
     val last = values.lastOrNull().takeIf { key != "steps" || com.noop.ui.isRunningDay(points.lastOrNull()?.first) }
     val units = UnitPrefs.system(context)

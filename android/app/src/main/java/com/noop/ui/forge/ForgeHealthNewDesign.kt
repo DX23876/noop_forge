@@ -51,7 +51,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -94,9 +93,10 @@ internal fun HealthWeekInRings(days: List<DailyMetric>, onOpen: () -> Unit) {
     val colors = Forge.colors
     val week = days.takeLast(7)
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val rest by produceState(emptyMap<String, Double>(), week.firstOrNull()?.day, coreRevision) {
-        val from = week.firstOrNull()?.day ?: return@produceState
-        value = withContext(Dispatchers.IO) {
+    // The week's Rest as read last (`ForgeTabCache`), so the rings are whole on a return to the tab.
+    val from = week.firstOrNull()?.day
+    val rest by produceCachedState("health.weekRest.$from", emptyMap<String, Double>(), coreRevision) {
+        if (from == null) emptyMap() else withContext(Dispatchers.IO) {
             CoreRead.open(context)
             CoreRead.series(CoreRead.Metric.Rest, from, week.last().day).associate { it.day to it.value }
         }

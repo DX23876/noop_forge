@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -119,19 +118,24 @@ private data class TrendPoint(val date: LocalDate, val value: Double)
  * months.
  */
 @Composable
-internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need: Double) {
+internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need: Double,
+                          storedConsistency: Map<String, Double> = emptyMap()) {
     val colors = Forge.colors
     var range by rememberSaveable { mutableStateOf(30) }
     var metric by rememberSaveable { mutableStateOf(SleepTrendMetric.HOURS) }
-    // The steadiness series the core stores per day, read once.
-    val consistency by produceState(emptyMap<String, Double>(), viewModel.activeStrapId) {
-        value = withContext(Dispatchers.IO) {
+    // The steadiness series the core stores per day, read once. Until it lands the chart draws the regularity the
+    // stored Rest traits already hold (`storedConsistency`), or what the read gave when the tab was last shown, so
+    // Consistency is there on the first frame (as iOS seeds it from `repo.restTraits`).
+    val read by produceCachedState<Map<String, Double>?>("sleep.consistency.${viewModel.activeStrapId}", null,
+                                                         viewModel.activeStrapId) {
+        withContext(Dispatchers.IO) {
             runCatching {
                 viewModel.repo.resolvedSeries("sleep_consistency", "my-whoop", "0000-00-00", "9999-99-99",
                                               strapDeviceId = viewModel.activeStrapId).points
             }.getOrDefault(emptyList()).associate { it.day to it.value }
         }
     }
+    val consistency = read?.let { storedConsistency + it } ?: storedConsistency
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SleepSectionTitle(stringResource(R.string.forge_sl_history))
         Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(9.dp)).padding(2.dp)) {

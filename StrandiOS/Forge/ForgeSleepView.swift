@@ -23,20 +23,28 @@ struct ForgeSleepView: View {
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
-    @State private var presentation: SleepPresentation?
-    @State private var model: SleepModel?
+    /// The presentation this page read for the current revision. Until it lands the page draws the one the store
+    /// already holds (`peekPresentation`), so a re-open shows the night on its first frame instead of a blank page.
+    @State private var readPresentation: SleepPresentation?
+    private var presentation: SleepPresentation? { readPresentation ?? sleepStore.peekPresentation(repo: repo) }
+    private var model: SleepModel? { presentation?.model }
     /// 0 = the latest night; 1 the one before, and so on (the arrows above the tiles).
     @State private var nightOffset = 0
     /// The night offset whose editor should open once that night is on screen (an add refused for lying on
     /// top of it).
     @State private var pendingEdit: Int?
     @State private var shownNight: Night?
+    /// Rest by wake day as the stored series gives it. A night it has not reached yet reads the figure memory
+    /// already holds (`restValue`), so the head never waits on this read.
     @State private var restByDay: [String: Double] = [:]
     @State private var historyRange: HistoryRange = .month
     @ObservedObject private var layoutStore = ForgePageLayoutStore.sleep
     @State private var historyMetric: SleepTrendMetric = .hours
+    /// Regularity by wake day: seeded from memory on appear (`memoryConsistencyByDay`), then the 400-day series.
     @State private var consistencyByDay: [String: Double] = [:]
-    @State private var loaded = false
+    @State private var readDone = false
+    /// The page has read its nights, or holds the ones it read before.
+    private var loaded: Bool { readDone || presentation != nil }
     /// The felt nights against the measured ones with "With your answer from yesterday", only on the day after a
     /// morning answer fed that comparison (wave 3, `AnswerEchoText.sleepFelt`; Android asks `learned.answerNote`).
     @State private var feltLine: AnswerEchoText.FeltLine?
@@ -171,17 +179,24 @@ struct ForgeSleepView: View {
                 nightOffset = index
             }
         }
+        .onAppear {
+            // The history's regularity from memory, on the first frame; the series below tops it up.
+            if consistencyByDay.isEmpty { consistencyByDay = memoryConsistencyByDay }
+        }
         .task(id: revision) {
             let key = revision
+            // The 400-day series reach further back than memory; they top the in-memory figures up and are read
+            // beside the presentation, not after it.
+            async let series = repo.exploreSeries(keys: ["sleep_performance", "sleep_consistency"],
+                                                  source: Repository.whoopSource, days: 400)
             if let p = try? await sleepStore.presentation(repo: repo, revision: key), key == revision {
-                presentation = p
-                model = p.model
+                readPresentation = p
             }
-            loaded = true
-            let series = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 400)
-            restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            let consistency = await repo.exploreSeries(key: "sleep_consistency", source: Repository.whoopSource, days: 400)
-            consistencyByDay = Dictionary(consistency.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+            readDone = true
+            let read = await series
+            guard !Task.isCancelled else { return }
+            restByDay = Self.byDay(read["sleep_performance"] ?? [])
+            consistencyByDay = memoryConsistencyByDay.merging(Self.byDay(read["sleep_consistency"] ?? [])) { _, series in series }
         }
         .task(id: "\(wakeKey ?? "")|\(repo.refreshSeq)") {
             // Yesterday's morning answer beside the comparison it fed, and a corrected night's before and after.
@@ -204,6 +219,21 @@ struct ForgeSleepView: View {
             shownNight = try? await sleepStore.night(offset: nightOffset, presentation: presentation, repo: repo,
                                                      revision: revision)
         }
+    }
+
+    // MARK: Figures in memory
+
+    private static func byDay(_ series: [(day: String, value: Double)]) -> [String: Double] {
+        Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+    }
+
+    /// Each night's regularity from memory in the series' own order: the computed figure, an imported one over it.
+    private var memoryConsistencyByDay: [String: Double] {
+        // The stored traits still carry a night the wearer deleted; the series hides it, so this does too.
+        let hidden = Set(UserDefaults.standard.stringArray(forKey: Repository.suppressedSleepWakeDaysDefaultsKey) ?? [])
+        var out = repo.restTraits.consistencyPctByDay
+        for (day, figures) in repo.importedSleep { if let v = figures.consistencyPct { out[day] = v } }
+        return out.filter { !hidden.contains($0.key) }
     }
 
     // MARK: Answers
@@ -249,7 +279,14 @@ struct ForgeSleepView: View {
 
     /// Rest for the night on screen: its stored score, else the model's latest for last night.
     private func restValue(_ m: SleepModel) -> Double? {
-        wakeKey.flatMap { restByDay[$0] } ?? (nightOffset == 0 ? m.performance.latest : nil)
+        // The stored series first; before it has reached the night, last night's figure from the model and an
+        // older night's from memory (`DashboardRestScore`, the one Today's ring draws), so the head draws at once.
+        if let stored = wakeKey.flatMap({ restByDay[$0] }) { return stored }
+        if nightOffset == 0, let latest = m.performance.latest { return latest }
+        return wakeKey.flatMap {
+            DashboardRestScore.value(day: $0, days: repo.days, importedSleep: repo.importedSleep,
+                                     restTraits: repo.restTraits)
+        }
     }
 
     /// Which night the head's figures belong to, so a night shown while the newest one is still being
@@ -694,7 +731,8 @@ struct ForgeSleepView: View {
             if let model, let presentation {
                 // The balance opens its own page: the running estimate over a chosen span and what it says.
                 NavigationLink {
-                    ForgeSleepDebtView(groups: presentation.groups, habitualMidsleepSec: presentation.habitualMidsleepSec)
+                    ForgeSleepDebtView(groups: presentation.groups, habitualMidsleepSec: presentation.habitualMidsleepSec,
+                                       napMinByDay: model.napSleepMinByDay)
                 } label: {
                     SleepDebtLedgerCard(model: model, bare: true)
                         .overlay(alignment: .topTrailing) {

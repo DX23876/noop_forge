@@ -34,9 +34,12 @@ struct ForgeNightHeartRateCard: View {
             }
         }
         .task(id: "\(onset)-\(wake)") {
-            reading = nil
-            guard let store = await repo.storeHandle() else { return }
-            reading = await NightHeartRate.read(reader: repo.storeReader(store), onset: onset, wake: wake)
+            // The previous night's card stays until this night's reading lands, so stepping through nights does
+            // not drop the card and pop it back in under the reader's eye.
+            guard let store = await repo.storeHandle() else { reading = nil; return }
+            let next = await NightHeartRate.read(reader: repo.storeReader(store), onset: onset, wake: wake)
+            guard !Task.isCancelled else { return }
+            reading = next
         }
     }
 
