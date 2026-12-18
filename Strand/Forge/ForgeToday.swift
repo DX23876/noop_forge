@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// Pure readouts for the redesigned Today hero (2026-11). Every value here is a re-expression of a number
 /// another screen already shows: the Effort target band is `CoupledView.optimalStrainRange`, the bedtime is

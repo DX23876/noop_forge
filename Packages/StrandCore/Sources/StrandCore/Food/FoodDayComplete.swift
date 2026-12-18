@@ -43,7 +43,7 @@ public enum FoodDayComplete {
 
     /// The complete days from `from` to `to`, read from the store. `goalKcal` overrides the stored calorie goal
     /// (`CalorieGoal`); `day` names the day an entry counts for, the calendar day it was logged on when nil.
-    public static func days(store: WhoopStore, from: String, to: String, today: String = StoreReader.localDayKey(Date()),
+    public static func days(store: WhoopStore, from: String, to: String, today: String = LogicalDay.key(Date()),
                             goalKcal: Double? = nil, day: ((FoodLogEntry) -> String)? = nil) async -> Set<String> {
         let start = FoodQuality.shifted(from, by: -lookBackDays, calendar: .current) ?? from
         // A day split elsewhere than midnight can take entries from the calendar day after it.
@@ -63,7 +63,7 @@ public enum FoodDayComplete {
     }
 
     /// Whether one day is complete.
-    public static func isComplete(store: WhoopStore, day: String, today: String = StoreReader.localDayKey(Date()),
+    public static func isComplete(store: WhoopStore, day: String, today: String = LogicalDay.key(Date()),
                                   goalKcal: Double? = nil) async -> Bool {
         await days(store: store, from: day, to: day, today: today, goalKcal: goalKcal).contains(day)
     }

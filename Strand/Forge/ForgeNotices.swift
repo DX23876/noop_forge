@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// The data's own notices on the new design's Today timeline (2026-11-07): the Momentum signals that are
 /// worth an entry, plus the strap that has not yet handed over the night. One feed instead of a banner, a

@@ -32,7 +32,7 @@ struct DietPlannerView: View {
         self.model = model
         self.start = start
         let weight = model.currentWeightKg ?? start?.startWeightKg ?? 80
-        var initial = start ?? DietPlan(startDay: Repository.localDayKey(.now), startWeightKg: weight)
+        var initial = start ?? DietPlan(startDay: Repository.logicalDayKey(.now), startWeightKg: weight)
         #if DEBUG
         // `--demo-planner STEP [advanced]` opens the planner at a step, for screenshots.
         let args = CommandLine.arguments
@@ -329,7 +329,7 @@ struct DietPlannerView: View {
                     Text(DietText.effort(r.effort)).font(.caption).foregroundStyle(DietText.effortTint(r.effortScore))
                 }
             }
-            if let split = DietTargets.trainingAndRestKcal(plan: draft, result: r, training: model.training, day: Repository.localDayKey(.now)) {
+            if let split = DietTargets.trainingAndRestKcal(plan: draft, result: r, training: model.training, day: Repository.logicalDayKey(.now)) {
                 Text("Training days \(FoodText.kcal(split.training)) kcal · rest days \(FoodText.kcal(split.rest)) kcal")
                     .font(.footnote).foregroundStyle(ForgeColor.secondary)
             }
@@ -465,7 +465,7 @@ struct DietPlannerView: View {
         if current == .summary {
             var plan = draft
             plan.startWeightKg = person.weightKg
-            if start == nil || start?.goal != plan.goal || start?.form != plan.form { plan.startDay = Repository.localDayKey(.now) }
+            if start == nil || start?.goal != plan.goal || start?.form != plan.form { plan.startDay = Repository.logicalDayKey(.now) }
             model.savePlan(plan)
             dismiss()
         } else {
@@ -663,7 +663,7 @@ struct DietPlannerView: View {
     private func loadRecent() async {
         guard let store = await repo.storeHandle(),
               let from = Calendar.current.date(byAdding: .day, value: -14, to: .now) else { refreshSuggestions(); return }
-        let entries = (try? await store.foodLogEntries(from: Repository.localDayKey(from), to: Repository.localDayKey(.now))) ?? []
+        let entries = (try? await store.foodLogEntries(from: Repository.localDayKey(from), to: Repository.logicalDayKey(.now))) ?? []
         recent = entries.map(FoodLogEntryLite.init)
         refreshSuggestions()
     }

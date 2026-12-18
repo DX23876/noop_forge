@@ -2909,7 +2909,7 @@ struct LiquidTodayView: View {
         // #989: today's hydration total + goal. One metricSeries row + a UserDefaults read, same as classic
         // TodayView.reloadHydration(). Cleared when the feature is off so the card can't show a stale total.
         if hydrationEnabled {
-            next.hydrationTotalML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
+            next.hydrationTotalML = await repo.hydrationTotal(day: Repository.logicalDayKey(Date()))
             next.hydrationGoalML = repo.hydrationGoalML(profileSex: profile.sex)
         } else {
             next.hydrationTotalML = nil

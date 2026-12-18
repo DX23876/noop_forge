@@ -66,6 +66,7 @@ import com.noop.core.CoreEnergyPlan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
+import com.noop.ui.logicalDayNow
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -351,12 +352,12 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
     val context = LocalContext.current
     val colors = Forge.colors
     val person = remember { dietPerson(context) }
-    var draft by remember { mutableStateOf(start ?: CoreDietPlan.Plan(startDay = LocalDate.now().toString(), startWeightKg = person.weightKg)) }
+    var draft by remember { mutableStateOf(start ?: CoreDietPlan.Plan(startDay = logicalDayNow().toString(), startWeightKg = person.weightKg)) }
     var step by remember { mutableIntStateOf(0) }
     var likesRules by remember { mutableStateOf(false) }
     var resolved by remember { mutableStateOf<CoreDietPlan.Resolved?>(null) }
     var suggestions by remember { mutableStateOf<List<CoreDietPlan.Suggestion>>(emptyList()) }
-    LaunchedEffect(draft) { resolved = withContext(Dispatchers.IO) { CoreDietPlan.resolve(draft, person, burnKcal, kcalPerKg, LocalDate.now().toString()) } }
+    LaunchedEffect(draft) { resolved = withContext(Dispatchers.IO) { CoreDietPlan.resolve(draft, person, burnKcal, kcalPerKg, logicalDayNow().toString()) } }
     LaunchedEffect(draft.keep, draft.strength, draft.mode, likesRules) {
         suggestions = withContext(Dispatchers.IO) { CoreDietPlan.suggest(draft.keep, likesRules, draft.strength, draft.mode) }
     }
@@ -555,7 +556,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                         .clickable(role = Role.Button, enabled = !blocked) {
                         if (step < steps - 1) { step++; if (skipped(step)) step++ } else {
                             val saved = draft.copy(startWeightKg = person.weightKg,
-                                startDay = if (start == null || start.goal != draft.goal || start.form != draft.form) LocalDate.now().toString() else draft.startDay)
+                                startDay = if (start == null || start.goal != draft.goal || start.form != draft.form) logicalDayNow().toString() else draft.startDay)
                             CoreDietPlan.save(context, saved); onSaved(saved)
                         }
                     }.padding(horizontal = 28.dp, vertical = 14.dp)) {

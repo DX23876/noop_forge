@@ -2282,7 +2282,9 @@ struct ForgeTodayView: View {
     private static func dayLogs(repo: Repository, now: Date, foodLogDays: Set<String> = []) async -> [ForgeTimeline.DayLog] {
         var logs: [ForgeTimeline.DayLog] = []
         let cal = Calendar.current
-        let keys = (0..<timelineDays).compactMap { cal.date(byAdding: .day, value: -$0, to: now) }.map(Repository.localDayKey)
+        // Logical days (04:00 roll), the days drinks are stored under: at 01:00 the newest is the evening before.
+        let keys = (0..<timelineDays).compactMap { cal.date(byAdding: .day, value: -$0, to: Repository.logicalDay(now)) }
+            .map(Repository.localDayKey)
         for day in keys {
             let total = await repo.hydrationTotal(day: day)
             guard total > 0 else { continue }

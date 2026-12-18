@@ -50,7 +50,7 @@ struct DietPlanView: View {
                     if !plan.hideNumbers, plan.steering != .manual { DietBurnCard(model: model) }
                     FoodSectionHeader(title: String(localized: "Every day"))
                     // The numbers in force today: a break week or the step down to holding changes them for a while.
-                    numbers(plan, model.result(for: Repository.localDayKey(.now)) ?? r)
+                    numbers(plan, model.result(for: Repository.logicalDayKey(.now)) ?? r)
                     FoodSectionHeader(title: String(localized: "Foods that suit it"))
                     fits(plan)
                     ForEach(r.notes, id: \.self) { n in
@@ -112,7 +112,7 @@ struct DietPlanView: View {
     /// The shared question for the coach (`DietCoachPrompt`), which Android's plan page sends too.
     private func coachPrompt(_ plan: DietPlan, _ r: DietTargets.Result) -> String {
         DietCoachPrompt.text(opening: String(localized: "Look at my diet plan and tell me how it is going and what you would change."),
-                             plan: plan, result: r, phase: model.phase(for: Repository.localDayKey(.now)),
+                             plan: plan, result: r, phase: model.phase(for: Repository.logicalDayKey(.now)),
                              week: model.planWeek, adviceKinds: model.advice.map(\.kind.rawValue))
     }
 
@@ -126,7 +126,7 @@ struct DietPlanView: View {
 
     private func numbers(_ plan: DietPlan, _ r: DietTargets.Result) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if case let phase = model.phase(for: Repository.localDayKey(.now)), phase != .main {
+            if case let phase = model.phase(for: Repository.logicalDayKey(.now)), phase != .main {
                 Label(FoodText.phase(phase), systemImage: "pause.circle.fill").font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.accent)
             }
             if !plan.hideNumbers {
@@ -143,7 +143,7 @@ struct DietPlanView: View {
                     Text("Eating days \(FoodText.kcal(r.eatingDayKcal)) kcal, fasting days \(FoodText.kcal(fast)) kcal")
                         .font(.footnote).foregroundStyle(ForgeColor.secondary)
                 }
-                if let split = DietTargets.trainingAndRestKcal(plan: plan, result: r, training: model.training, day: Repository.localDayKey(.now)) {
+                if let split = DietTargets.trainingAndRestKcal(plan: plan, result: r, training: model.training, day: Repository.logicalDayKey(.now)) {
                     Text("Training days \(FoodText.kcal(split.training)) kcal · rest days \(FoodText.kcal(split.rest)) kcal")
                         .font(.footnote).foregroundStyle(ForgeColor.secondary)
                     Text((plan.trainingWeekdays ?? []).map(DietText.weekday).joined(separator: ", "))

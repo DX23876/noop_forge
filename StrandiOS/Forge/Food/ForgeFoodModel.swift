@@ -12,7 +12,7 @@ import WhoopStore
 @MainActor
 @Observable
 final class ForgeFoodModel {
-    var day: String = Repository.localDayKey(.now)
+    var day: String = Repository.logicalDayKey(.now)
     private(set) var summary: FoodLog.DaySummary?
     /// The goal without a diet plan: the energy plan's, or the wearer's own fixed one.
     /// The energy plan's own goal, before the fixed goal and the diet plan are laid over it
@@ -51,7 +51,7 @@ final class ForgeFoodModel {
         let inputs = DietDayResolver.Inputs(plan: plan, person: person, strapBurnKcal: strap, kcalPerKg: kcalPerKg,
                                             burnedByDay: burnedByDay, completeDays: trackerComplete,
                                             intakeByDay: trackerIntake, weighIns: recentWeights, training: training,
-                                            today: Repository.localDayKey(.now))
+                                            today: Repository.logicalDayKey(.now))
         return DietDayResolver.resolve(inputs, day: day)
     }
     @ObservationIgnored private var trackerComplete: Set<String> = []
@@ -82,7 +82,7 @@ final class ForgeFoodModel {
     @ObservationIgnored private var references: [FoodNutrient: FoodReference.Value] = [:]
     @ObservationIgnored private let energy = EnergyPlanModel()
 
-    var isToday: Bool { day == Repository.localDayKey(.now) }
+    var isToday: Bool { day == Repository.logicalDayKey(.now) }
     /// What each recent day burned as measured by the strap and Health, today until now.
     @ObservationIgnored private var burnedByDay: [String: Double] = [:]
     private(set) var burnRevision = 0
@@ -230,7 +230,7 @@ final class ForgeFoodModel {
               UserDefaults.standard.string(forKey: Repository.energyHistoryModelKey) == current,
               let adopted = DietBurnModelChange.adopt(existing, current: current,
                                                       everydayMeanKcal: energy.burn.everydayMeanKcal,
-                                                      today: Repository.localDayKey(.now)),
+                                                      today: Repository.logicalDayKey(.now)),
               let raw = adopted.encoded() else { return }
         UserDefaults.standard.set(raw, forKey: DietPlan.storageKey)
         plan = adopted
@@ -249,7 +249,7 @@ final class ForgeFoodModel {
         // correction holds still (`ScaleCorrectionUpdate.holding`).
         var next = next
         if var dated = next, let previous = plan, previous.form != dated.form || previous.addon != dated.addon {
-            dated.formChangedDay = Repository.localDayKey(.now)
+            dated.formChangedDay = Repository.logicalDayKey(.now)
             next = dated
         }
         if let next, let raw = next.encoded() {
@@ -268,14 +268,14 @@ final class ForgeFoodModel {
     /// change is made at once (with undo); otherwise it waits for the wearer.
     private func weeklyCheck(repo: Repository, store: WhoopStore) async {
         guard var current = plan, let planResult else { return }
-        let today = Repository.localDayKey(.now)
+        let today = Repository.logicalDayKey(.now)
         guard current.lastAdjustedDay != today else { return }
         // A day with a water-marked weigh-in is left out, as the scale's burn leaves it out (Q31).
         let marked = await WeightSeries.waterMarkedDays(store: store, from: Repository.localDayKey(
-            Calendar.current.date(byAdding: .day, value: -21, to: .now) ?? .now), to: today)
+            Calendar.current.date(byAdding: .day, value: -21, to: Repository.logicalDay(.now)) ?? .now), to: today)
         let weights = await repo.weightDailyValues(days: 21).filter { !marked.contains($0.day) }
             .map { (day: $0.day, kg: $0.value) }
-        guard let weekStart = Calendar.current.date(byAdding: .day, value: -6, to: .now) else { return }
+        guard let weekStart = Calendar.current.date(byAdding: .day, value: -6, to: Repository.logicalDay(.now)) else { return }
         let logged = Set(((try? await store.foodLogEntries(from: Repository.localDayKey(weekStart), to: today)) ?? []).map(\.day)).count
         let outcome = DietAdjust.weekly(plan: current, result: planResult, weighIns: weights, loggedDays: logged,
                                         today: today, kcalPerKg: kcalPerKg ?? DietTargets.defaultKcalPerKg, phase: phase(for: today),
@@ -296,7 +296,7 @@ final class ForgeFoodModel {
     func acceptPlanChange() {
         guard var current = plan, let change = planWeek?.changeKcal else { return }
         current.adjustmentKcal += change
-        current.lastAdjustedDay = Repository.localDayKey(.now)
+        current.lastAdjustedDay = Repository.logicalDayKey(.now)
         let outcome = planWeek
         savePlan(current)
         planWeek = outcome
@@ -307,7 +307,7 @@ final class ForgeFoodModel {
     func declinePlanChange() {
         guard var current = plan, let outcome = planWeek else { return }
         if planWeekApplied { current.adjustmentKcal -= outcome.changeKcal }
-        current.lastAdjustedDay = Repository.localDayKey(.now)
+        current.lastAdjustedDay = Repository.logicalDayKey(.now)
         savePlan(current)
         planWeek = nil
     }
@@ -373,9 +373,9 @@ final class ForgeFoodModel {
     /// The real burn and the way to the goal: completely logged days, intake and weigh-ins of the last weeks.
     /// The plan starts from the real burn when the wearer chose it and it is known, otherwise from the strap.
     private func loadTracker(repo: Repository, store: WhoopStore) async {
-        let today = Repository.localDayKey(.now)
+        let today = Repository.logicalDayKey(.now)
         let from = Repository.localDayKey(Calendar.current.date(byAdding: .day, value: -(DietExpenditure.windowDays - 1),
-                                                                to: .now) ?? .now)
+                                                                to: Repository.logicalDay(.now)) ?? .now)
         let complete = await FoodDayComplete.days(store: store, from: from, to: today, today: today)
         // What the energy plan counts per day: a typed day value or an import wins over the food log there, so it
         // does here too (one intake per day, wherever it is read).
@@ -411,8 +411,8 @@ final class ForgeFoodModel {
 
     /// The training planner's training days in the coming week, for the planner's training step.
     var plannedTrainingDaysThisWeek: [String] {
-        let today = Repository.localDayKey(.now)
-        let until = Repository.localDayKey(Calendar.current.date(byAdding: .day, value: 6, to: .now) ?? .now)
+        let today = Repository.logicalDayKey(.now)
+        let until = Repository.localDayKey(Calendar.current.date(byAdding: .day, value: 6, to: Repository.logicalDay(.now)) ?? .now)
         return plannedTrainingDays.filter { $0 >= today && $0 <= until }.sorted()
     }
 
@@ -438,7 +438,7 @@ final class ForgeFoodModel {
     private func loadAdvice(store: WhoopStore) async {
         guard let plan, let planResult else { advice = []; return }
         let cal = Calendar.current
-        func key(_ back: Int) -> String { Repository.localDayKey(cal.date(byAdding: .day, value: -back, to: .now) ?? .now) }
+        func key(_ back: Int) -> String { Repository.localDayKey(cal.date(byAdding: .day, value: -back, to: Repository.logicalDay(.now)) ?? .now) }
         let today = key(0)
         let days21 = await FoodLog.totals(store: store, from: key(20), to: today).filter { !$0.totals.isEmpty }
         let last7 = days21.filter { $0.day >= key(6) }
@@ -460,7 +460,7 @@ final class ForgeFoodModel {
 
     /// Takes a suggestion that changes the plan; one that opens a page is handled by the page.
     func takeAdvice(_ s: DietAdvice.Suggestion) {
-        guard let plan, let next = DietAdvice.applying(s, to: plan, today: Repository.localDayKey(.now)) else { return }
+        guard let plan, let next = DietAdvice.applying(s, to: plan, today: Repository.logicalDayKey(.now)) else { return }
         savePlan(next)
         dismissAdvice(s)
     }
@@ -480,7 +480,7 @@ final class ForgeFoodModel {
         waistReadings = metrics.series("waist").map { ($0.day, $0.value) }
         person?.bodyFatPercent = metrics.latest("body_fat")?.value
         if let store = await repo.storeHandle() {
-            plannedTrainingDays = await DietTrainingPlan.days(store: store, today: StoreReader.localDayKey(Date()),
+            plannedTrainingDays = await DietTrainingPlan.days(store: store, today: Repository.logicalDayKey(.now),
                                                               weekStart: DietTrainingPlan.weekStart())
         }
         let history = await repo.resolvedStrengthHistory(days: 365)
@@ -492,7 +492,7 @@ final class ForgeFoodModel {
         }
         strengthChangeRecent = StrengthSession.recentChangePercent(
             workouts: history.workouts, templates: history.templates,
-            through: Repository.localDayKey(.now), tzOffsetSeconds: offset)
+            through: Repository.logicalDayKey(.now), tzOffsetSeconds: offset)
     }
 
     #if DEBUG
@@ -597,7 +597,7 @@ final class ForgeFoodModel {
     /// The week strip ends today while the shown day is within its seven days, else on the shown day, so tapping
     /// a day of the strip does not move the strip.
     private func loadWeek(store: WhoopStore) async {
-        let days = FoodLog.weekDays(shown: day, today: Repository.localDayKey(.now))
+        let days = FoodLog.weekDays(shown: day, today: Repository.logicalDayKey(.now))
         guard let first = days.first, let last = days.last else { return }
         let entries = (try? await store.foodLogEntries(from: first, to: last)) ?? []
         let byDay = Dictionary(grouping: entries, by: \.day)

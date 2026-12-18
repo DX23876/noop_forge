@@ -72,6 +72,7 @@ import com.noop.core.CoreFoodNotes
 import com.noop.core.CoreRead
 import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.appLaunchIntent
+import com.noop.ui.logicalDayNow
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
@@ -441,7 +442,7 @@ class FoodReminderWorker(context: Context, parameters: WorkerParameters) : Corou
         val profile = com.noop.ui.ProfileStore.from(context)
         val plan = com.noop.core.CoreDietPlan.load(context)
         val l = AppLanguagePrefs.wrap(context)
-        val today = LocalDate.now()
+        val today = logicalDayNow()
         // The goal of the day being looked back on, as the Food page resolves it.
         val goals = runCatching {
             com.noop.core.CoreDietPlan.dayGoal(context, plan, dietPerson(context), null, null, emptyMap(),
