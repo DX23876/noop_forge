@@ -8,6 +8,8 @@ enum FitnessWidgetLink: Equatable {
     case sleep
     /// One detail pushed on Today's stack.
     case detail(TabRoute)
+    /// The Health tab (the vitals widget).
+    case healthTab
 
     /// `noop://sleep`, `noop://metric/<catalog key>`, `noop://weight`, `noop://workouts`,
     /// `noop://trainingLoad`, `noop://health`. Any other host is not a fitness widget's and returns nil.
@@ -21,7 +23,7 @@ enum FitnessWidgetLink: Equatable {
         case "weight": self = .detail(.weight)
         case "workouts": self = .detail(.workouts)
         case "trainingLoad": self = .detail(.trainingLoad)
-        case "health": self = .detail(.health)
+        case "health": self = .healthTab
         default: return nil
         }
     }

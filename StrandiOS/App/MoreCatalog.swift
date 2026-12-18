@@ -55,7 +55,7 @@ struct MoreEntry: Identifiable, Hashable {
 
 /// A first-level destination on the More hub. Categories navigate like Apple Settings rows instead of
 /// expanding in place, so opening several areas can never turn the root back into a very long list.
-enum MoreCategory: String, CaseIterable, Identifiable, Hashable {
+enum MoreCategory: String, CaseIterable, Identifiable, Hashable, Codable {
     case analysis
     case healthBody
     case tools
@@ -150,11 +150,9 @@ enum MoreCatalog {
             MoreEntry("Energy", "flame.fill", .energyPlan,
                       keywords: ["calories", "tdee", "maintenance", "deficit", "intake", "bmr",
                                  "planning", "kcal", "diet", "surplus"]),
-            MoreEntry("Health", "heart.text.square.fill", .health,
-                      keywords: ["biometrics", "fitness age", "vitality", "skin temperature"]),
             // AgeLess, for everyone since 2026-11-28; the Lab feature below is listed only while its switch is on.
             MoreEntry("AgeLess", "hourglass", .ageless,
-                      keywords: ["healthspan", "biological age", "age", "levers"]),
+                      keywords: ["healthspan", "biological age", "age", "levers", "fitness age"]),
             MoreEntry("Daily rhythm", "sun.and.horizon", .rhythmAge,
                       keywords: ["rhythm age", "CosinorAge", "circadian", "movement", "day and night"],
                       featureKey: RhythmAgeFeature.defaultsKey),

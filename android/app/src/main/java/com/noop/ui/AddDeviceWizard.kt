@@ -154,11 +154,13 @@ fun AddDeviceWizard(
      *  instead (import a file)" link and every honest Oura failure offer this, so the destructive takeover
      *  is never the only door. Defaults to a plain close so existing call sites keep compiling. */
     onUseFileImport: () -> Unit = onClose,
+    /** Opens at the Oura takeover's gate instead of the type list: the setup's Oura step hands over to it (iOS `startAt`). */
+    startAtOura: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
 
     var step by remember { mutableStateOf(WizardStep.Type) }
-    var type by remember { mutableStateOf<DeviceType?>(null) }
+    var type by remember { mutableStateOf<DeviceType?>(if (startAtOura) DeviceType.Oura else null) }
 
     // --- Oura factory-reset-and-adopt sub-flow (the Oura type drives its own step machine; section 2 of
     // docs/superpowers/specs/2026-06-29-oura-onboarding-ux.md). Inert for every other device type. ---
@@ -735,7 +737,10 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
         }
 
         // EXPERIMENTAL tier - clearly labelled, opt-in, best-effort. Each is honest about what it can
-        // actually read; none fabricates data.
+        // actually read; none fabricates data. Offered only while the Lab switch is on (decision 13).
+        val labContext = androidx.compose.ui.platform.LocalContext.current
+        val experimentalOn = androidx.compose.runtime.remember { NoopPrefs.labExperimentalDevices(labContext) }
+        if (experimentalOn) {
         Overline("Experimental", modifier = Modifier.padding(top = 8.dp))
         ExperimentalTierNote()
         TypeRow(Icons.Filled.Circle, DeviceType.Oura.title, "Take over your ring locally. Beta. This replaces the Oura app.") {
@@ -749,6 +754,7 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
         }
         TypeRow(Icons.Filled.Watch, DeviceType.Garmin.title, "Uses the watch's Broadcast Heart Rate. We'll show you how.") {
             onPick(DeviceType.Garmin)
+        }
         }
 
         WhoopFirstNote()

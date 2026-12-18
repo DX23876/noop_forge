@@ -155,7 +155,8 @@ struct ForgeStrengthView: View {
             ForgeGroup {
                 ForEach(Array(rows.enumerated()), id: \.offset) { index, s in
                     if index > 0 { ForgeRowDivider() }
-                    NavigationLink(value: TabRoute.strength) {
+                    // The session itself, not the old strength overview (navigation round 2026-12-17).
+                    NavigationLink(value: ForgeRoute.strengthSession(workoutId: s.workoutId)) {
                         ForgeRow(systemImage: "dumbbell.fill", tint: ForgeColor.trainingData, title: s.title,
                                  subtitle: Self.sessionDetail(s), value: "\(s.workingSetCount)", unit: String(localized: "sets"))
                     }

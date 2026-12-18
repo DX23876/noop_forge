@@ -152,7 +152,7 @@ struct StrengthWorkoutSummaryView: View {
                             .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.chargeColor)
                     case .failed:
-                        Label("The routine could not be saved.", systemImage: "exclamationmark.triangle.fill")
+                        Label("The routine couldn't be saved. Nothing was changed; try again.", systemImage: "exclamationmark.triangle.fill")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.metricAmber)
                         NoopButton("Try again", kind: .secondary, fullWidth: true) { saveRoutineTargets(update) }
                     }

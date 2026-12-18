@@ -409,6 +409,9 @@ public enum AnalyticsEngine {
                                   // Whether the strap records beats at all around this day (nil: read from the
                                   // day's own R-R). A wholly beatless day on a strap that does is gated whole.
                                   dayBeatsRecorded: Bool? = nil,
+                                  // A watch day's movement for Effort's fill (`SparseHeartRateFill`); nil for
+                                  // every other device. Only Effort reads the filled series.
+                                  effortActivity: [SparseHeartRateFill.Activity]? = nil,
                                   daySteps: [StepSample]? = nil,
                                   // The `[start, end)` of the day's sessions without footfalls (a swim, a ride):
                                   // their strokes and pedalling are not steps (`StepsCounter.stepsInWindow`).
@@ -1050,7 +1053,9 @@ public enum AnalyticsEngine {
         // `workout detect` and `sleep-detect` lines beside it already use.
         // Scored after the workouts are known: the day is never below the strongest of them (#2438).
         let effortSpans = Self.effortSpans(workouts: workoutSpans, detected: workouts, dismissed: dismissedBouts)
-        let strain = StrainScorer.strain(beatGated.hr, maxHR: effMaxHR, restingHR: restForStrain,
+        let effortHR = SparseHeartRateFill.effortHeartRate(beatGated.hr, activity: effortActivity,
+                                                           restingHR: restForStrain, maxHR: effMaxHR)
+        let strain = StrainScorer.strain(effortHR, maxHR: effMaxHR, restingHR: restForStrain,
                                          lowIntensity: .day(workouts: effortSpans), strengthLoad: strengthLoad,
                                          diag: strainDiag, day: day)
         // #2438 step 0 asks two things of a contributed log: whether the day was scored against the

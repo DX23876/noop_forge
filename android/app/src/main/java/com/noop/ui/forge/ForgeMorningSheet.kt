@@ -138,6 +138,8 @@ fun ForgeLastNightHeader() {
     val scope = rememberCoroutineScope()
     var night by remember { mutableStateOf<ForgeMorningSheet.Night?>(null) }
     var rating by remember { mutableStateOf<Int?>(null) }
+    // The last tap was not stored: the choice went back to what is stored, and the card says so (iOS, decision 7).
+    var saveFailed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val now = System.currentTimeMillis() / 1000L
         val found = withContext(Dispatchers.IO) {
@@ -156,16 +158,26 @@ fun ForgeLastNightHeader() {
     val day = ForgeMorningSheet.dayOf(shown)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         MorningSpan(shown)
-        MorningRatingCard(rating) { picked ->
+        MorningRatingCard(rating, saveFailed) { picked ->
+            val previous = rating
             val value = if (rating == picked) null else picked
             rating = value
-            scope.launch(Dispatchers.IO) {
-                if (value != null) {
-                    repo.upsertJournal(listOf(JournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION,
-                                                           answeredYes = true, numericValue = value.toDouble())))
-                    JournalReminder.noteLogged(context, day)
-                } else {
-                    repo.deleteJournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION)
+            saveFailed = false
+            scope.launch {
+                val stored = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (value != null) {
+                            repo.upsertJournal(listOf(JournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION,
+                                                                   answeredYes = true, numericValue = value.toDouble())))
+                            JournalReminder.noteLogged(context, day)
+                        } else {
+                            repo.deleteJournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION)
+                        }
+                    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
+                }
+                if (!stored && rating == value) {
+                    rating = previous
+                    saveFailed = true
                 }
             }
         }
@@ -200,7 +212,7 @@ private fun MorningSpan(night: ForgeMorningSheet.Night) {
 }
 
 @Composable
-private fun MorningRatingCard(rating: Int?, onPick: (Int) -> Unit) {
+private fun MorningRatingCard(rating: Int?, saveFailed: Boolean, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
@@ -212,6 +224,10 @@ private fun MorningRatingCard(rating: Int?, onPick: (Int) -> Unit) {
                                     colors.sleepLight, rating == 2, onPick, Modifier.weight(1f))
                 MorningRatingButton(3, stringResource(R.string.forge_morning_rested), Icons.Rounded.SentimentSatisfied,
                                     ForgeTokens.StrandPalette.statusPositive.resolve(), rating == 3, onPick, Modifier.weight(1f))
+            }
+            if (saveFailed) {
+                Text(stringResource(R.string.forge_b_rating_not_saved), style = Forge.type.footnote,
+                     color = ForgeTokens.Color.systemRed.resolve())
             }
         }
     }

@@ -45,6 +45,8 @@ class NoopApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Cold start to Today's first values, for Perfetto (`NoopTrace`, W2-7).
+        NoopTrace.launchBegan()
         // Install before any app-owned startup work so even an early failure is preserved for the
         // recovery screen on the next launch.
         CrashCapture.install(this)
@@ -328,6 +330,10 @@ class NoopApplication : Application() {
 
     companion object {
         @Volatile private var instance: NoopApplication? = null
+
+        /** The process's application, for a helper with no context of its own (`ConversationGate`); null before
+         *  attach. */
+        internal fun current(): NoopApplication? = instance
 
         /** Resolve app-owned UI copy from composable and non-composable presentation helpers alike. */
         fun localizedString(@StringRes id: Int, vararg formatArgs: Any): String {

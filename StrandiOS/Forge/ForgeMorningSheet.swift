@@ -39,6 +39,8 @@ struct ForgeLastNightHeader: View {
     @EnvironmentObject private var repo: Repository
     @State private var night: ForgeMorningSheet.Night?
     @State private var rating: Int?
+    /// The last tap was not stored: the choice went back to what is stored, and the card says so.
+    @State private var saveFailed = false
 
     private static func clock(_ d: Date) -> String {
         d.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
@@ -98,6 +100,11 @@ struct ForgeLastNightHeader: View {
                 ratingButton(2, "Okay", symbol: "circle.dotted", tint: StrandPalette.sleepLight)
                 ratingButton(3, "Rested", symbol: "face.smiling", tint: StrandPalette.statusPositive)
             }
+            if saveFailed {
+                Text("Not saved. Your answer is as it was, tap again to try once more.")
+                    .font(.footnote).foregroundStyle(ForgeColor.destructive)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
@@ -119,15 +126,23 @@ struct ForgeLastNightHeader: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    /// The choice shows at once; when the write fails it goes back to what is stored and the card says so, so the
+    /// wearer can tap again (decision 7, 2026-12-17).
     private func setRating(_ value: Int?) {
+        let previous = rating
         rating = value
+        saveFailed = false
         guard let day = night?.day else { return }
         Task {
+            let stored: Bool
             if let value {
-                await repo.saveJournalNumeric(day: day, question: ForgeMorningSheet.ratingQuestion, value: Double(value))
+                stored = await repo.saveJournalNumeric(day: day, question: ForgeMorningSheet.ratingQuestion, value: Double(value))
             } else {
-                await repo.clearJournalAnswer(day: day, question: ForgeMorningSheet.ratingQuestion)
+                stored = await repo.clearJournalAnswer(day: day, question: ForgeMorningSheet.ratingQuestion)
             }
+            guard !stored, rating == value else { return }
+            rating = previous
+            saveFailed = true
         }
     }
 }

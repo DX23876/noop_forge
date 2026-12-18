@@ -13,7 +13,8 @@ struct StrapSyncWarningCard: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var router: NavRouter
-    @State private var warning: StrapSyncWarning?
+    @ObservedObject private var clock = ForgeStrapClock.shared
+    private var warning: StrapSyncWarning? { clock.reading?.warning }
 
     var body: some View {
         Group {
@@ -46,10 +47,10 @@ struct StrapSyncWarningCard: View {
                 .transition(.opacity)
             }
         }
+        .animation(.snappy, value: warning)
         .task(id: live.connected) {
             while !Task.isCancelled {
-                let next = await repo.strapSyncWarning(facts: model.ble.strapLinkFacts)
-                if next != warning { withAnimation(.snappy) { warning = next } }
+                await clock.tick(repo: repo, facts: model.ble.strapLinkFacts)
                 try? await Task.sleep(for: .seconds(60))
             }
         }
@@ -105,5 +106,23 @@ struct StrapSyncWarningCard: View {
             lines.append(String(localized: "The strap keeps its data for a while, but not forever: reconnect soon."))
         }
         return lines.joined(separator: " ")
+    }
+}
+
+/// The strap's reading on one clock (Forge round 2026-12-17, item 4): the warning card above and the line under
+/// Today's rings read the same `TodayStateLine.StrapReading`, taken every minute and whenever the link changes, so
+/// "No data from your strap since" can never stand beside a card that says otherwise, nor lag a reconnect.
+@MainActor
+final class ForgeStrapClock: ObservableObject {
+    static let shared = ForgeStrapClock()
+    @Published private(set) var reading: TodayStateLine.StrapReading?
+    /// The link facts the reading was taken under; part of what Today refreshes its line on.
+    @Published private(set) var connected = false
+
+    func tick(repo: Repository, facts: StrapLinkFacts, now: Date = Date()) async {
+        guard let store = await repo.storeHandle() else { return }
+        let next = await TodayStateLine.strapReading(store: store, deviceId: repo.deviceId, facts: facts, now: now)
+        if next != reading { reading = next }
+        if facts.connected != connected { connected = facts.connected }
     }
 }

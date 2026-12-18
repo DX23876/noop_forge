@@ -127,7 +127,9 @@ extension CoreCall {
                     cycleDayHigh: (args["cycleDayHigh"] as? NSNumber)?.intValue,
                     dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
                     patternsShown: args["patternsShown"] as? Bool,
-                    distanceSystem: args["distanceSystem"] as? String))
+                    distanceSystem: args["distanceSystem"] as? String,
+                    inbox: args["inbox"] as? String,
+                    ratingPrompt: args["ratingPrompt"] as? String))
             } catch {
                 return #"{"error":"goalState"}"#
             }
@@ -151,6 +153,10 @@ extension CoreCall {
             return CoreRead.json(["kinds": await MainActor.run { MomentumResolver.snoozedKinds(string("raw")).sorted() }])
         case "goals.toggleAction":
             return CoreRead.json(await CoreGoals.toggleAction(store: store, actionId: string("actionId"), day: string("day")))
+        case "goals.answerMissed":
+            // "Still open from the last days": Yes or No for one goal's day (`GoalMissedQuestions.answer` on the iPhone).
+            return CoreRead.json(await CoreGoals.answerMissed(store: store, actionId: string("actionId"), day: string("day"),
+                                                              yes: args["yes"] as? Bool ?? false))
         default:
             return nil
         }

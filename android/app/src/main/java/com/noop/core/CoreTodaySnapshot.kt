@@ -24,6 +24,14 @@ object CoreTodaySnapshot {
         val rest: Double?,
         val storedEffort: Double?,
         val effort: Double?,
+        /** The night Rest describes, and that night when it is carried from before today (Forge round 2026-12-17). */
+        val restDay: String? = null,
+        val restCarriedDay: String? = null,
+        /** The line under the day's advice (`TrainingGuidanceText.basisLine`), null on a past day. */
+        val basisLine: String? = null,
+        /** Whose night a carried Charge or Rest is ("Last night · 16 Dec"), worded by the core. */
+        val chargeCaption: String? = null,
+        val restCaption: String? = null,
     )
 
     /** The rings for [day] (`yyyy-MM-dd`), or today's when null. Null without a core. */
@@ -41,6 +49,7 @@ object CoreTodaySnapshot {
         val o = JSONObject(json)
         if (o.has("error")) return@runCatching null
         fun double(k: String): Double? = if (o.has(k) && !o.isNull(k)) o.getDouble(k) else null
+        fun str(k: String): String? = if (o.has(k) && !o.isNull(k)) o.getString(k) else null
         Snapshot(
             day = o.getString("day"),
             isToday = o.getBoolean("isToday"),
@@ -53,6 +62,30 @@ object CoreTodaySnapshot {
             rest = double("rest"),
             storedEffort = double("storedEffort"),
             effort = double("effort"),
+            restDay = str("restDay"),
+            restCarriedDay = str("restCarriedDay"),
+            basisLine = str("basisLine"),
+            chargeCaption = str("chargeCaption"),
+            restCaption = str("restCaption"),
         )
+    }.getOrNull()
+
+    /**
+     * Today's one Effort target on the stored axis (`today.effortTarget`, `TodaySnapshot.effortTarget`): the advice's
+     * range first, else Charge's band, and none from a carried Charge. Today, the Effort page and the Charge page all
+     * read it here, as the iPhone's three read the core's resolver. Pure, so no store is needed; null without a core.
+     */
+    fun effortTarget(adviceLow: Double?, adviceHigh: Double?, charge: Double?, carried: Boolean): ClosedFloatingPointRange<Double>? {
+        if (!SwiftCore.available) return null
+        val args = JSONObject().put("carried", carried)
+        if (charge != null) args.put("charge", charge)
+        if (adviceLow != null && adviceHigh != null) args.put("adviceLow", adviceLow).put("adviceHigh", adviceHigh)
+        val json = SwiftCore.call("today.effortTarget", args.toString()) ?: return null
+        return parseTarget(json)
+    }
+
+    internal fun parseTarget(json: String): ClosedFloatingPointRange<Double>? = runCatching {
+        val o = JSONObject(json)
+        if (o.isNull("low") || o.isNull("high") || !o.has("low")) null else o.getDouble("low")..o.getDouble("high")
     }.getOrNull()
 }

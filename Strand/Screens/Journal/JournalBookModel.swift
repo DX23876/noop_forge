@@ -15,6 +15,12 @@ final class JournalBookModel: ObservableObject {
     @Published private(set) var page: JournalBook.DayPage?
     /// Each yes of the shown day one by one, so two magnesiums at two times stay two.
     @Published private(set) var intakes: [String: [JournalBook.Intake]] = [:]
+    /// The intakes as stored, before those waiting on the undo bar are left out of `intakes`.
+    private var storedIntakes: [String: [JournalBook.Intake]] = [:]
+    /// Intakes whose removal waits on the shared undo bar (decision 7, 2026-12-17).
+    private var hiddenIntakes: Set<String> = []
+    /// The undo bar of every journal screen that shows this model (`.forgeUndoBar(model.undo)`).
+    let undo = ForgeUndoQueue()
     @Published private(set) var stacks: [JournalStack] = []
     @Published private(set) var hints: [JournalInsights.Hint] = []
     @Published private(set) var progress: [JournalInsights.Progress] = []
@@ -153,7 +159,8 @@ final class JournalBookModel: ObservableObject {
             entries = Dictionary(loaded.page.entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             page = loaded.page
         }
-        if intakes != loaded.intakes { intakes = loaded.intakes }
+        storedIntakes = loaded.intakes
+        publishIntakes()
         if stacks != loaded.stacks { stacks = loaded.stacks }
         if suggestions != loaded.suggestions { suggestions = loaded.suggestions }
         updateLeastDifference()
@@ -181,16 +188,25 @@ final class JournalBookModel: ObservableObject {
         await load(repo: repo, day: day)
     }
 
-    /// Runs one write against the store, then re-reads the page.
-    func write(_ body: (WhoopStore) async throws -> Void) async {
-        guard let repo, let store = await repo.storeHandle() else { return }
+    /// Runs one write against the store, then re-reads the page. Answers whether the write went through.
+    @discardableResult
+    func write(_ body: (WhoopStore) async throws -> Void) async -> Bool {
+        guard let repo, let store = await repo.storeHandle() else { return false }
         busy = true
-        try? await body(store)
+        let written: Bool
+        do { try await body(store); written = true } catch { written = false }
         repo.journalWritten(day: day)
         revision += 1
         await loadDay()
         busy = false
         scheduleHistory()
+        return written
+    }
+
+    private func publishIntakes() {
+        let shown = hiddenIntakes.isEmpty ? storedIntakes
+            : storedIntakes.mapValues { $0.filter { !hiddenIntakes.contains($0.id) } }.filter { !$0.value.isEmpty }
+        if intakes != shown { intakes = shown }
     }
 
     // MARK: - Writes
@@ -217,6 +233,35 @@ final class JournalBookModel: ObservableObject {
 
     func removeIntake(_ id: String) async {
         await write { try await JournalBook.removeIntake(store: $0, id: id) }
+    }
+
+    /// The intake leaves the page at once and is removed when the undo bar goes (decision 7, 2026-12-17). Undo shows
+    /// it again as it was; a removal that fails shows it again and says so. The removal holds the repository and the
+    /// day, not the model: the bar is written when the page goes away, often after the model is gone, and the entry
+    /// must still leave the store then.
+    func removeIntakeWithUndo(_ id: String, label: String) {
+        guard let repo else { return }
+        let day = day
+        hiddenIntakes.insert(id)
+        publishIntakes()
+        undo.offer(String(localized: "Removed: \(label)"),
+                   failure: String(localized: "Not removed. Your entry is still there."),
+                   undo: { [weak self] in
+                       self?.hiddenIntakes.remove(id)
+                       self?.publishIntakes()
+                   },
+                   commit: { [weak self] in
+                       guard let store = await repo.storeHandle() else { return false }
+                       let removed: Bool
+                       do { try await JournalBook.removeIntake(store: store, id: id); removed = true } catch { removed = false }
+                       repo.journalWritten(day: day)
+                       guard let self else { return removed }
+                       self.revision += 1
+                       self.hiddenIntakes.remove(id)
+                       await self.loadDay()
+                       self.scheduleHistory()
+                       return removed
+                   })
     }
 
     func clear(_ id: String) async {

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.notif.stage
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -121,7 +122,8 @@ object CoachReminders {
     }
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    internal fun post(context: Context, id: Int, title: String, body: String) {
+    internal fun post(context: Context, id: Int, title: String, body: String,
+                      answer: com.noop.notif.ConversationGate.Answer) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -136,6 +138,7 @@ object CoachReminders {
                 .setContentIntent(android.app.PendingIntent.getActivity(context, id, appLaunchIntent(context),
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
+                .stage(answer)
                 .build()
             com.noop.notif.WristNotifications.post(context, id, n)
         }
@@ -146,8 +149,14 @@ object CoachReminders {
             val app = applicationContext
             if (!checkIn(app).enabled || !NoopPrefs.coachEnabled(app)) return Result.success()
             val p = prefs(app)
-            post(app, CHECKIN_NOTIF_ID, p.getString("checkin.title", null) ?: return Result.success(),
-                 p.getString("checkin.body", null).orEmpty())
+            val title = p.getString("checkin.title", null) ?: return Result.success()
+            // One voice says the morning (the letter and the brief hold it over the check-in), and the dial, a pause
+            // and the check-in's own switch govern it (decision 3, `ConversationGate`), asked when it fires.
+            if (!com.noop.notif.ConversationGate.holdsTheMorning(app, "coach-checkin")) return Result.success()
+            val answer = com.noop.notif.ConversationGate.voice("coach-checkin",
+                                                               "coach-checkin.${java.time.LocalDate.now()}")
+            if (!answer.speak) return Result.success()
+            post(app, CHECKIN_NOTIF_ID, title, p.getString("checkin.body", null).orEmpty(), answer)
             return Result.success()
         }
     }
@@ -157,7 +166,11 @@ object CoachReminders {
             val app = applicationContext
             if (!planRemindersEnabled(app) || !NoopPrefs.coachEnabled(app)) return Result.success()
             val id = inputData.getString("id") ?: return Result.success()
-            post(app, 7200 + (id.hashCode() and 0xFFFF), inputData.getString("title").orEmpty(), inputData.getString("body").orEmpty())
+            // The dial, a pause and the planned sessions' own switch (decision 3), asked when it fires.
+            val answer = com.noop.notif.ConversationGate.voice("training-plan", "plan.$id")
+            if (!answer.speak) return Result.success()
+            post(app, 7200 + (id.hashCode() and 0xFFFF), inputData.getString("title").orEmpty(),
+                 inputData.getString("body").orEmpty(), answer)
             return Result.success()
         }
     }

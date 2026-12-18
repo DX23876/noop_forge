@@ -594,6 +594,9 @@ public final class LiveState: ObservableObject {
     /// Chunks acked during the current offload session — an honest progress signal (total pending is
     /// unknowable from the protocol, so a count, never a percent).
     @Published public var syncChunksThisSession: Int = 0
+    /// The newest record the history download has banked (`Backfiller.historyFrontierUnix`), set at each acked
+    /// chunk. With `strapRange` it gives the first sync's percent (`FirstWeekLine.historyPercent`). Display only.
+    @Published public var historyFrontierUnix: Int?
     /// A post-offload scoring pass is waiting out the chain or running. Twin of the Android
     /// `LiveState.analyzingHistory`, which has published this since its own pacing landed.
     ///

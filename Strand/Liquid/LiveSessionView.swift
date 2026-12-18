@@ -15,6 +15,7 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics
 import WhoopStore
+import StrandCore
 
 struct LiveSessionView: View {
     @EnvironmentObject private var model: AppModel
@@ -137,7 +138,7 @@ struct LiveSessionView: View {
     }
 
     private func zoneCoachBadge(target: Int) -> some View {
-        let state = model.bpm.map {
+        let state = model.liveHeartRate.live.map(\.bpm).map {
             HRZoneTrainingEngine.state(forBPM: $0, zoneSet: profile.hrZoneSet, targetZone: target)
         }
         let label: String

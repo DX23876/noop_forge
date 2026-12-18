@@ -17,8 +17,17 @@ struct ForgeWorkoutsView: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
-    @State private var rows: [WorkoutRow] = []
+    /// The sessions as the last read in this run found them (`ForgeLastValues`), so the page opened again draws its
+    /// list at once and keeps it while each refresh reads again.
+    @State private var rows: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) ?? []
+    /// Set after the first read, so the empty page's photograph does not flash before the sessions arrive.
+    @State private var loaded = (ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) as [WorkoutRow]?) != nil
     @State private var scrolledPast = false
+    @EnvironmentObject private var intelligence: IntelligenceEngine
+    /// The shared undo bar (decision 7, 2026-12-17): a deleted session leaves the page at once and is deleted when
+    /// the bar goes. `hidden` holds the natural keys waiting on it.
+    @StateObject private var undo = ForgeUndoQueue()
+    @State private var hidden: Set<String> = []
 
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     private var distanceSystem: UnitSystem {
@@ -34,10 +43,12 @@ struct ForgeWorkoutsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Workouts"),
-                                  scrolledPast: $scrolledPast, picture: PagePicture(symbol: "figure.run", accent: "flame.fill", tint: ForgeColor.effort))
+                                  scrolledPast: $scrolledPast)
                 actions
                 calendarCard
                 weekNumbers
+                // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
+                ForgeWorkoutHeartRecovery()
                 ForEach(weeks, id: \.start) { week in
                     Text(Self.weekTitle(week.start, calendar: calendar))
                         .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
@@ -57,8 +68,24 @@ struct ForgeWorkoutsView: View {
                     }
                 }
                 if rows.isEmpty {
-                    Text("Workouts you record or import appear here.")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    if loaded {
+                        // An empty list's picture, decorative only, gone with the first session.
+                        GoalHeroImage(name: "emptyWorkouts")
+                            .frame(height: 200)
+                            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                        Text("Workouts you record or import appear here.")
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    } else {
+                        // Still reading: a week's rows held by quiet bars, never "appear here" before it knows (W2-7).
+                        VStack(alignment: .leading, spacing: 12) {
+                            LoadingBar(width: 120, height: 12)
+                            LoadingBar(width: 260, height: 44)
+                            LoadingBar(width: 260, height: 44)
+                        }
+                        .padding(.horizontal, 4)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("loading"))
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -66,10 +93,47 @@ struct ForgeWorkoutsView: View {
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "Workouts"), showsTitle: scrolledPast)
-        .task(id: repo.refreshSeq) {
-            rows = (await repo.workoutRows(days: 91, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
-        }
+        .environment(\.forgeWorkoutDelete, { deleteWithUndo($0) })
+        .forgeUndoBar(undo)
+        .task(id: repo.refreshSeq) { await load() }
         .sheet(item: $editor) { ForgeWorkoutEditor(target: $0) }
+    }
+
+    private static func key(_ row: WorkoutRow) -> String { "\(row.startTs)|\(row.sport)" }
+
+    private func load() async {
+        let read = (await repo.workoutRows(days: 91, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
+        guard !Task.isCancelled else { return }
+        rows = read.filter { !hidden.contains(Self.key($0)) }
+        loaded = true
+        ForgeLastValues.keep(rows, ForgeLastValues.dayKey("workouts.rows"))
+    }
+
+    /// The session leaves the page at once and is deleted when the undo bar goes; its GPS route only after the row
+    /// is gone, so a failed delete keeps it.
+    private func deleteWithUndo(_ row: WorkoutRow) {
+        let key = Self.key(row)
+        hidden.insert(key)
+        rows.removeAll { Self.key($0) == key }
+        let day = Date(timeIntervalSince1970: TimeInterval(row.startTs))
+            .formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
+        undo.offer(String(localized: "Deleted: \(WorkoutSource.displaySport(row.sport)), \(day)"),
+                   failure: String(localized: "Not deleted. Your workout is still there."),
+                   undo: {
+                       hidden.remove(key)
+                       Task { await load() }
+                   },
+                   commit: {
+                       let deleted = await repo.deleteWorkout(row)
+                       if deleted {
+                           RouteStore.remove(startTs: row.startTs, sport: row.sport)
+                           await intelligence.analyzeRecent(allowDayReuse: false)
+                       }
+                       hidden.remove(key)
+                       await repo.refresh()
+                       await load()
+                       return deleted
+                   })
     }
 
     // MARK: Actions

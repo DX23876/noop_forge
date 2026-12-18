@@ -154,7 +154,8 @@ struct JournalEntryEditor: View {
     private var hasIntakes: Bool { row.state == "answered" && row.answer == true && !intakes.isEmpty && capturesDetails }
     private var isToday: Bool { model.day == JournalBookModel.today }
 
-    var body: some View { withDialogs(entrySheet) }
+    // The bar shows in the sheet while it stays open; closing it leaves the bar to the journal screen below.
+    var body: some View { withDialogs(entrySheet).forgeUndoBar(model.undo, commitsOnLeave: false) }
 
     private var entrySheet: some View {
         JournalSheetFrame(title: entry?.name ?? row.id, showsTitle: false, onDone: saveOpenEdit) {
@@ -394,10 +395,11 @@ struct JournalEntryEditor: View {
                 .buttonStyle(.plain)
                 if case .intake(let id) = target {
                     Button(role: .destructive) {
-                        Task {
-                            await model.removeIntake(id)
-                            if intakes.isEmpty { dismiss() } else { selected = nil }
-                        }
+                        // Through the shared undo bar (decision 7, 2026-12-17): the intake leaves the list at once.
+                        let label = [entry?.name ?? row.id, intakes.first { $0.id == id }.flatMap { Self.figures($0, entry: entry) }]
+                            .compactMap { $0 }.joined(separator: ", ")
+                        model.removeIntakeWithUndo(id, label: label)
+                        if intakes.isEmpty { dismiss() } else { selected = nil }
                     } label: {
                         Text(intakes.count > 1 ? "Remove this one" : "Remove")
                             .font(StrandFont.subhead.weight(.medium))
@@ -763,7 +765,7 @@ struct JournalCatalogSheet: View {
                 if !rows.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         JournalOverline(text: rows[0].categoryName, symbol: JournalTint.symbol(category),
-                                        tint: JournalTint.category(category))
+                                        hue: JournalTint.menuRole(category))
                         NoopCard(padding: 12) {
                             VStack(spacing: 0) {
                                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
@@ -798,7 +800,7 @@ struct JournalCatalogSheet: View {
 
     private var suggestionCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            JournalOverline(text: String(localized: "Worth adding"), symbol: "sparkles", tint: StrandPalette.accent)
+            JournalOverline(text: String(localized: "Worth adding"), symbol: "sparkles", hue: MenuTopic.coach.role)
             NoopCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(model.suggestions, id: \.behaviourId) { s in suggestionRow(s) }
@@ -917,12 +919,11 @@ struct JournalCatalogSheet: View {
 
     private func catalogRow(_ entry: JournalBook.Entry) -> some View {
         HStack(spacing: 12) {
+            // The switch keeps the category's colour; the symbol sits on the menu tile in its section's menu hue
+            // (menu colours, 2026-12-18).
             let tint = JournalTint.category(entry.category)
-            Image(systemName: entry.symbol)
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(0.16)))
+            MenuSymbolTile(symbol: entry.symbol, role: JournalTint.menuRole(entry.category))
+                .frame(height: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.name).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 if entry.section == JournalSection.mostlySame.rawValue {
@@ -1343,7 +1344,7 @@ struct JournalWordingsSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     let entry = model.entries[id]
                     JournalOverline(text: entry?.name ?? id, symbol: entry?.symbol,
-                                    tint: JournalTint.category(entry?.category ?? ""))
+                                    hue: JournalTint.menuRole(entry?.category ?? ""))
                     NoopCard(padding: 12) {
                         VStack(spacing: 0) {
                             ForEach(Array((model.askedAs[id] ?? []).enumerated()), id: \.element.wording) { index, item in

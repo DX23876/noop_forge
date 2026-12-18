@@ -251,4 +251,29 @@ final class LivelyMomentsTests: XCTestCase {
         let answer = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-11", wakeDay: "2026-12-12")
         XCTAssertEqual(answer, 2)
     }
+
+    // Plan "lebendig" 2026-12-17: the morning answers add up to a comparison of the wearer's own nights.
+    func testFeltSleepComparesPoorAndRestedNightsOnlyOnceEachSideHasEnough() {
+        var answers: [String: Int] = [:]
+        var asleep: [String: Double] = [:]
+        for i in 0..<4 {
+            let poor = String(format: "2026-11-%02d", 1 + i), rested = String(format: "2026-11-%02d", 11 + i)
+            answers[poor] = 1; answers[rested] = 5
+            asleep[ConversationLedger.day(poor, minus: -1)] = 360
+            asleep[ConversationLedger.day(rested, minus: -1)] = 450
+        }
+        var felt = LivelyMoments.feltSleep(answers: answers, asleepByWakeDay: asleep)
+        XCTAssertEqual(felt.missing, 2)
+        XCTAssertNil(felt.poorMinutes, "four nights a side are not enough")
+        answers["2026-11-05"] = 2; asleep["2026-11-06"] = 380
+        answers["2026-11-15"] = 4; asleep["2026-11-16"] = 470
+        answers["2026-11-20"] = 3; asleep["2026-11-21"] = 600
+        felt = LivelyMoments.feltSleep(answers: answers, asleepByWakeDay: asleep)
+        XCTAssertEqual(felt.missing, 0)
+        XCTAssertEqual(felt.poorMinutes, 364)
+        XCTAssertEqual(felt.restedMinutes, 454)
+        XCTAssertEqual(felt.answered, 11, "an okay night counts as answered but on neither side")
+        // A night without a measured sleep does not count.
+        XCTAssertEqual(LivelyMoments.feltSleep(answers: ["2026-12-01": 1], asleepByWakeDay: [:]).poorNights, 0)
+    }
 }

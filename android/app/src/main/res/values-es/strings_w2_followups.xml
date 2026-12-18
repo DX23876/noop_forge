@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wave 2, package W2-9: the Android side of the iOS work wave 1 left open. English only; the coordinator translates. -->
+<resources>
+    <!-- How the Health Connect import ended (iOS AppleHealthView importSummary). -->
+    <string name="w2_hc_import_done">Importación terminada.</string>
+    <plurals name="w2_hc_import_done_days">
+        <item quantity="one">Importación terminada. NOOP ya tiene datos de Health Connect de %d día de ese periodo.</item>
+        <item quantity="many">Importación terminada. NOOP ya tiene datos de Health Connect de %d días de ese periodo.</item>
+        <item quantity="other">Importación terminada. NOOP ya tiene datos de Health Connect de %d días de ese periodo.</item>
+    </plurals>
+    <!-- How old a widget's scores are (iOS ScoreFreshness, WidgetScoreAge). -->
+    <string name="w2_age_today">Hoy</string>
+    <string name="w2_age_yesterday">Ayer</string>
+    <plurals name="w2_age_days_ago">
+        <item quantity="one">hace %d día</item>
+        <item quantity="many">hace %d días</item>
+        <item quantity="other">hace %d días</item>
+    </plurals>
+    <string name="w2_age_just_now">ahora mismo</string>
+    <string name="w2_age_minutes">hace %d min</string>
+    <string name="w2_age_hours">hace %d h</string>
+    <string name="w2_age_days">hace %d d</string>
+    <string name="w2_scores_from">Puntuaciones de %s</string>
+    <!-- The launcher shortcuts (iOS LogWaterIntent, RateWorkoutIntent). -->
+    <string name="w2_shortcut_water">Registrar agua</string>
+    <string name="w2_shortcut_water_long">Registrar 250 ml de agua</string>
+    <string name="w2_shortcut_rate">Valorar entrenamiento</string>
+    <string name="w2_shortcut_rate_long">Valora tu último entrenamiento</string>
+    <string name="w2_shortcut_water_done">Registrados %1$d ml de agua. Hoy: %2$d ml.</string>
+    <string name="w2_shortcut_rate_none">Ningún entrenamiento terminó en el último día y medio.</string>
+    <string name="w2_shortcut_not_saved">No se guardó. Abre NOOP e inténtalo de nuevo.</string>
+    <!-- The Lab note under a value a Lab switch changes (iOS ForgeLabNote). %s is the switch's name. -->
+    <string name="w2_lab_note">Del Laboratorio: %s</string>
+    <string name="w2_lab_note_hint">Abre el Laboratorio, donde esto se puede desactivar</string>
+    <!-- Still open from the last days (iOS MissedGoalsBlock). -->
+    <string name="w2_missed_title">Aún pendiente de los últimos días</string>
+    <string name="w2_missed_all">Todo (%d)</string>
+    <string name="w2_missed_yes">Sí</string>
+    <string name="w2_missed_no">No</string>
+    <!-- %s is the goal and the answer, for example "Meditate, Yes". -->
+    <string name="w2_missed_answered">Respondido: %s</string>
+    <string name="w2_missed_not_saved">No se guardó. Tu respuesta sigue pendiente.</string>
+</resources>

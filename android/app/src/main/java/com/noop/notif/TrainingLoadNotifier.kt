@@ -76,12 +76,16 @@ object TrainingLoadNotifier {
             val decision = com.noop.core.CoreRhythm.decide(context, "trainingLoad", id)
             if (decision != null && !decision.settles) return@forEach
             prefs.edit().putBoolean(episodeKey(d.kind), d.episodeOpen).apply()
-            if (decision == null || decision.sends) post(context, d.kind, id)
+            // The dial and the day's one budget across every voice (decision 3, `ConversationGate`).
+            if (decision == null || decision.sends) {
+                val answer = ConversationGate.voice("training-load", id)
+                if (answer.speak) post(context, d.kind, id, answer)
+            }
         }
     }
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    private fun post(context: Context, kind: String, id: String) {
+    private fun post(context: Context, kind: String, id: String, answer: ConversationGate.Answer) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
@@ -95,7 +99,7 @@ object TrainingLoadNotifier {
                 .setContentTitle(title).setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setContentIntent(open).setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_STATUS).setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_STATUS).stage(answer)
                 .build()
             // One id per lane, so a second lane's alert never replaces the first's.
             WristNotifications.post(context, CHANNEL, if (strength) 4211 else 4212, n)
@@ -108,7 +112,7 @@ object TrainingLoadNotifier {
             val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (mgr.getNotificationChannel(CHANNEL) != null) return
             mgr.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.forge_w_training_load),
-                NotificationManager.IMPORTANCE_LOW))
+                ConversationGate.importance("training-load")))
         }
     }
 }

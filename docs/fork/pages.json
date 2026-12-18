@@ -36,7 +36,7 @@
   ],
   "not_pages": {
     "ios": {
-      "tab:more": "the new design has no More tab (tag 4); the More index is route:allfeatures"
+      "tab:more": "the new design has no More tab (tag 4); every screen is listed under its tab's All in list (2026-12-17)"
     },
     "android": {}
   },
@@ -127,7 +127,7 @@
       "group": null,
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:allfeatures"},
+      "ios": {"status": "missing", "reason": "removed 2026-12-17: every screen is listed under its tab's All in list, and search finds them"},
       "android": {"status": "opens", "launch": "tab:more"}
     },
     {
@@ -381,6 +381,15 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:sub-datasources", "aliases": ["route:datasources", "route:more-datasources", "route:tab-datasources"]},
       "android": {"status": "opens", "launch": "route:sub-datasources", "aliases": ["route:datasources"]}
+    },
+    {
+      "id": "sub-intervalsicu",
+      "title": "intervals.icu",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:intervalsicu", "aliases": ["route:more-intervalsicu"]},
+      "android": {"status": "missing", "reason": "ForgeSettingsSub.IntervalsICU has no start route in ForgeDemoStart yet"}
     },
     {
       "id": "sub-testcentre",
@@ -707,67 +716,58 @@
       "android": {"status": "missing", "reason": "no start route for one metric's detail"}
     },
     {
-      "id": "health",
-      "title": "Health (full page)",
+      "id": "vitalbands",
+      "title": "Your vitals (each vital against the usual; the Health Monitor's place)",
       "group": "health",
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:tab-health", "aliases": ["route:more-health", "screen:health"]},
+      "ios": {"status": "opens", "launch": "route:vitalbands"},
       "android": {"status": "opens", "launch": "route:health"}
     },
     {
-      "id": "focus-fitness",
-      "title": "Health focus: Fitness",
-      "group": "health",
+      "id": "jetlag",
+      "title": "Time zones (jet-lag plan)",
+      "group": "jet-lag",
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:focus-fitness"},
-      "android": {"status": "missing", "reason": "no start route for the Health tab's focus pages"}
+      "ios": {"status": "opens", "launch": "route:jetlag"},
+      "android": {"status": "opens", "launch": "route:jetlag"}
     },
     {
-      "id": "focus-sleep",
-      "title": "Health focus: Sleep",
-      "group": "health",
+      "id": "learned",
+      "title": "What Forge learned",
+      "group": "learned-about-you",
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:focus-sleep"},
-      "android": {"status": "missing", "reason": "no start route for the Health tab's focus pages"}
+      "ios": {"status": "opens", "launch": "route:learned"},
+      "android": {"status": "opens", "launch": "route:learned"}
     },
     {
-      "id": "focus-vitals",
-      "title": "Health focus: Heart and vitals",
-      "group": "health",
+      "id": "accuracy",
+      "title": "How accurate is Forge?",
+      "group": "accuracy",
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:focus-vitals"},
-      "android": {"status": "missing", "reason": "no start route for the Health tab's focus pages"}
+      "ios": {"status": "opens", "launch": "route:accuracy"},
+      "android": {"status": "opens", "launch": "route:accuracy"}
     },
     {
-      "id": "focus-body",
-      "title": "Health focus: Body and nutrition",
-      "group": "health",
+      "id": "yearletter",
+      "title": "Year letter (coach letter view)",
+      "group": null,
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:focus-body"},
-      "android": {"status": "missing", "reason": "no start route for the Health tab's focus pages"}
+      "ios": {"status": "opens", "launch": "route:yearletter"},
+      "android": {"status": "opens", "launch": "route:yearletter"}
     },
     {
-      "id": "focus-mind",
-      "title": "Health focus: Mind and stress",
-      "group": "health",
+      "id": "inbox",
+      "title": "Messages (letters and app messages, one inbox)",
+      "group": null,
       "tier": "extended",
       "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:focus-mind"},
-      "android": {"status": "missing", "reason": "no start route for the Health tab's focus pages"}
-    },
-    {
-      "id": "focus-more",
-      "title": "Health focus: More",
-      "group": "health",
-      "tier": "extended",
-      "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:focus-more"},
-      "android": {"status": "missing", "reason": "no start route for the Health tab's focus pages"}
+      "ios": {"status": "opens", "launch": "route:inbox"},
+      "android": {"status": "missing", "reason": "the inbox opens from the bell and search on Android; no start route yet"}
     },
     {
       "id": "stress",

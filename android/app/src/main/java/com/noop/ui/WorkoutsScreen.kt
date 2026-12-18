@@ -15,6 +15,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import com.noop.core.CoreUndoDelete
+import com.noop.ui.forge.ForgeUndoBarHost
+import com.noop.ui.forge.rememberForgeUndoState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -163,7 +167,34 @@ import kotlin.math.roundToInt
 fun WorkoutsScreen(vm: AppViewModel) {
     // The ViewModel owns the loaded rows now (ALL sources incl. detected, dismissed-filtered) so a
     // mutation (add / edit / relabel / dismiss / delete) republishes the list and the screen updates.
-    val allRows by vm.workouts.collectAsState()
+    val loadedRows by vm.workouts.collectAsState()
+    // The shared undo bar (decision 7, 2026-12-17; iOS `WorkoutsView.deleteWithUndo`): a deleted session leaves the
+    // list at once and is deleted when the bar goes; several are asked about first.
+    val undo = rememberForgeUndoState()
+    val undoContext = androidx.compose.ui.platform.LocalContext.current
+    var hiddenKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var confirmingBulkDelete by remember { mutableStateOf<List<WorkoutRow>>(emptyList()) }
+    val allRows = if (hiddenKeys.isEmpty()) loadedRows else loadedRows.filter { sessionSelectionKey(it) !in hiddenKeys }
+    fun deleteWithUndo(rows: List<WorkoutRow>) {
+        if (rows.isEmpty()) return
+        val keys = rows.map { sessionSelectionKey(it) }.toSet()
+        hiddenKeys = hiddenKeys + keys
+        val label = rows.singleOrNull()?.let { row ->
+            val day = java.time.Instant.ofEpochSecond(row.startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                .format(java.time.format.DateTimeFormatter.ofPattern(
+                    android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"), java.util.Locale.getDefault()))
+            "${WorkoutEditing.displaySport(row.sport)}, $day"
+        } ?: undoContext.resources.getQuantityString(R.plurals.forge_b_workouts_count, rows.size, rows.size)
+        undo.offer(undoContext.getString(R.string.forge_b_deleted, label),
+                   failure = undoContext.getString(if (rows.size == 1) R.string.forge_b_not_deleted_workout
+                                                   else R.string.forge_b_not_deleted_workouts),
+                   undo = { hiddenKeys = hiddenKeys - keys },
+                   commit = {
+                       val deleted = vm.deleteWorkoutsNow(rows)
+                       hiddenKeys = hiddenKeys - keys
+                       deleted
+                   })
+    }
     val lastHistorySyncAt by vm.lastHistorySyncAt.collectAsStateWithLifecycle()
     // Cached daily metrics — the Charge side of the post-log activity-cost note (#439).
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
@@ -262,6 +293,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
     val skyCtx = androidx.compose.ui.platform.LocalContext.current
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(skyCtx) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(skyCtx) }
+    Box(Modifier.fillMaxSize()) {
     LazyScreenScaffold(
         title = uiString(R.string.l10n_workouts_screen_workouts_ccb58b22),
         subtitle = "Every session, threaded together.",
@@ -344,8 +376,12 @@ fun WorkoutsScreen(vm: AppViewModel) {
                     }
                 },
                 onBulkDelete = { chosen ->
-                    vm.bulkDeleteWorkouts(chosen)
-                    selectionMode = false; selectedKeys = emptySet()
+                    if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
+                        confirmingBulkDelete = chosen
+                    } else {
+                        deleteWithUndo(chosen)
+                        selectionMode = false; selectedKeys = emptySet()
+                    }
                 },
                 onCancelSelect = { selectionMode = false; selectedKeys = emptySet() },
                 onEdit = { editRow, isCopy -> dialog = DialogTarget(editRow, isCopy) },
@@ -355,10 +391,32 @@ fun WorkoutsScreen(vm: AppViewModel) {
                 },
                 onDismiss = { vm.dismissDetected(it) },
                 // An import reaches here only after its confirmation, and only one NOOP can remove.
-                onDelete = { if (isRemovableImport(it)) vm.removeImportedWorkout(it) else vm.deleteWorkout(it) },
+                onDelete = { if (isRemovableImport(it)) vm.removeImportedWorkout(it) else deleteWithUndo(listOf(it)) },
             )
             }
         }
+    }
+    ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
+    }
+
+    if (confirmingBulkDelete.isNotEmpty()) {
+        val count = confirmingBulkDelete.size
+        AlertDialog(
+            onDismissRequest = { confirmingBulkDelete = emptyList() },
+            title = { Text(pluralStringResource(R.plurals.forge_b_delete_workouts_title, count, count)) },
+            text = { Text(stringResource(R.string.forge_b_delete_workouts_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val chosen = confirmingBulkDelete
+                    confirmingBulkDelete = emptyList()
+                    selectionMode = false; selectedKeys = emptySet()
+                    deleteWithUndo(chosen)
+                }) { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingBulkDelete = emptyList() }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
     }
 
     // #64: name an all-detected merge (no sport to inherit) before committing it.
@@ -1547,6 +1605,8 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
             }
             steps?.let { DetailRow("Steps", "${grouped(it.toDouble())} steps") }  // #398, on-foot sports
             if (!row.notes.isNullOrBlank()) DetailRow("Notes", UnitFormatter.volumeNoteInUnit(row.notes, com.noop.ui.forge.strengthUnits()))
+            // "Send to intervals.icu", its sent date or why it cannot go; nothing while not connected or uploads are off.
+            com.noop.ui.forge.IntervalsICUWorkoutAction(row)
 
             // #796 - per-session Effort contribution. The session's captured strain re-homed from a plain
             // value row into a prominent Effort-amber card (the big count-up value + the "This session"

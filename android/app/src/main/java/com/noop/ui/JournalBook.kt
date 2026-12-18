@@ -190,6 +190,12 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
     var unsorted by mutableStateOf<List<CoreJournal.Unsorted>>(emptyList()); private set
     /** The day's intakes by entry id, one chip each under a yes. */
     var intakes by mutableStateOf<Map<String, List<CoreJournal.Intake>>>(emptyMap()); private set
+    /** The intakes as stored, before those waiting on the undo bar are left out of [intakes]. */
+    private var storedIntakes: Map<String, List<CoreJournal.Intake>> = emptyMap()
+    /** Intakes whose removal waits on the shared undo bar (decision 7, 2026-12-17). */
+    private var hiddenIntakes: Set<String> = emptySet()
+    /** The undo bar of every journal screen that shows this state (`ForgeUndoBarHost(journal.undo)`). */
+    val undo = com.noop.ui.forge.ForgeUndoState(context.applicationContext)
     /** Every entry's question wordings (after merges), for "Asked as" and the wordings list. */
     var askedAs by mutableStateOf<Map<String, List<CoreJournal.AskedAs>>>(emptyMap()); private set
     /** The asked entries that tell least, first. */
@@ -244,7 +250,8 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
             Triple(CoreJournal.page(c, d), CoreJournal.stacks(c), CoreJournal.intakes(c, d))
         }
         if (this.day != d) return false
-        this.page = page; this.stacks = stacks; this.intakes = intakes
+        this.page = page; this.stacks = stacks; this.storedIntakes = intakes
+        publishIntakes()
         val active = page?.entries?.filter { it.active }?.map { it.id }?.toSet() ?: emptySet()
         suggestions = storedSuggestions().filter { it.behaviourId !in active }
         return true
@@ -323,6 +330,31 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
         writeNow { CoreJournal.updateIntake(it, id, amount, unit, minute, duration) }
 
     suspend fun removeIntakeNow(id: String) = writeNow { CoreJournal.removeIntake(it, id) }
+
+    private fun publishIntakes() {
+        intakes = if (hiddenIntakes.isEmpty()) storedIntakes
+                  else storedIntakes.mapValues { (_, list) -> list.filter { it.id !in hiddenIntakes } }.filterValues { it.isNotEmpty() }
+    }
+
+    /**
+     * The intake leaves the page at once and is removed when the undo bar goes (decision 7, 2026-12-17; iOS
+     * `JournalBookModel.removeIntakeWithUndo`). Undo shows it again as it was; a removal that fails shows it again and
+     * says so.
+     */
+    fun removeIntakeWithUndo(id: String, label: String) {
+        hiddenIntakes = hiddenIntakes + id
+        publishIntakes()
+        undo.offer(context.getString(R.string.forge_b_removed, label),
+                   failure = context.getString(R.string.forge_b_not_removed_intake),
+                   undo = { hiddenIntakes = hiddenIntakes - id; publishIntakes() },
+                   commit = {
+                       var removed = false
+                       writeNow { removed = CoreJournal.removeIntake(it, id) }
+                       hiddenIntakes = hiddenIntakes - id
+                       publishIntakes()
+                       removed
+                   })
+    }
 
     fun clear(id: String) { val d = day; write { CoreJournal.clear(it, d, id) } }
     fun confirmAll() { val d = day; write { CoreJournal.confirmAll(it, d) } }
@@ -485,8 +517,9 @@ fun JournalDayCard(
         page.groups.forEach { group ->
             val tint = JournalTint.category(group.category)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                JournalOverline(group.name, JournalTint.symbol(group.category), tint,
-                    Modifier.padding(horizontal = 4.dp).padding(top = 8.dp))
+                JournalOverline(group.name, JournalTint.symbol(group.category),
+                    Modifier.padding(horizontal = 4.dp).padding(top = 8.dp),
+                    symbolTint = JournalTint.menuSymbol(group.category))
                 Tiles(state, group.rows, tint, page) { editing = it }
             }
         }
@@ -495,7 +528,7 @@ fun JournalDayCard(
                 val turn by animateFloatAsState(if (showMostlySame) 180f else 0f)
                 Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { showMostlySame = !showMostlySame },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    JournalOverline(stringResource(R.string.jb_mostly_same), Icons.Rounded.DragHandle, Palette.textSecondary,
+                    JournalOverline(stringResource(R.string.jb_mostly_same), Icons.Rounded.DragHandle,
                         Modifier.weight(1f))
                     Text(page.mostlySame.size.toString(), style = NoopType.subhead, color = Palette.textTertiary)
                     Icon(Icons.Rounded.ExpandMore, contentDescription = null, tint = Palette.textTertiary,
@@ -672,7 +705,7 @@ internal fun ScaleRow(state: JournalBookState, row: CoreJournal.Row, canEdit: Bo
 private fun StackRow(state: JournalBookState, onEdit: (CoreJournal.Stack) -> Unit, onNew: () -> Unit) {
     val logsHint = stringResource(R.string.jb_set_logs_all)
     val context = LocalContext.current
-    JournalOverline(stringResource(R.string.jb_your_sets), Icons.Rounded.Layers, Palette.accent)
+    JournalOverline(stringResource(R.string.jb_your_sets), Icons.Rounded.Layers)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         state.stacks.forEach { stack ->
             var menu by remember { mutableStateOf(false) }
@@ -773,9 +806,11 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.weight(1f).clickable(enabled = hasDetails && canEdit) { open(JournalFocus.Entry) },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val iconTint = if (isNo) Palette.textTertiary else tint
-                    Box(Modifier.size(32.dp).clip(CircleShape).background(iconTint.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                        Icon(journalSymbol(entry?.symbol), contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp))
+                    // The entry's symbol on its section's menu-hue tile (the menu-colour rule of 2026-12-18,
+                    // ForgeMenuIcon), faded on a no; it keeps its 32 dp box so the names and the intake chips stay
+                    // where they were (iOS `icon`).
+                    Box(Modifier.size(32.dp).alpha(if (isNo) 0.4f else 1f), contentAlignment = Alignment.Center) {
+                        com.noop.ui.forge.ForgeMenuIcon(journalSymbol(entry?.symbol), JournalTint.menuSymbol(entry?.category))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1291,8 +1326,8 @@ object JournalMorning {
     const val ENABLED_KEY = "journal.morning.enabled"
     private const val SHOWN_ON_KEY = "journal.morning.shownOn"
 
-    /** On unless the wearer turned it off. */
-    fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, true)
+    /** Off unless the wearer turned it on (plan "lebendig" 2026-12-17): the morning talk offers yesterday's page. */
+    fun isEnabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, false)
     fun setEnabled(context: Context, on: Boolean) = NoopPrefs.of(context).edit().putBoolean(ENABLED_KEY, on).apply()
 
     /** Whether to open the sheet now. Marks the day as shown when it says yes, so it opens once a morning. Blocking. */
@@ -1328,6 +1363,7 @@ fun JournalMorningSheet(onDismiss: () -> Unit) {
                 JournalDayCard(state, dayOffset = 1, onDayOffset = {}, fixedDay = true,
                     title = stringResource(R.string.jb_how_was_yesterday), subtitle = stringResource(R.string.jb_morning_lead))
             }
+            com.noop.ui.forge.ForgeUndoBarHost(state.undo)
         }
     }
 }

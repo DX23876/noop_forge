@@ -30,7 +30,7 @@ import com.noop.core.CoreEnergyPlan
 import com.noop.core.CoreFood
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
+import com.noop.ui.logicalDayKeyNow
 import kotlin.math.roundToInt
 
 /**
@@ -63,7 +63,9 @@ internal fun rememberNutritionReading(revision: Int): NutritionReading? {
     val reading by produceState<NutritionReading?>(null, revision) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val today = LocalDate.now().toString()
+                // The logical day (rolls at 04:00), as iOS's tile, Today and the Energy page: a snack logged at 00:30
+                // belongs to the evening it ends, so the tile does not empty at midnight while Today shows the day before.
+                val today = logicalDayKeyNow()
                 val dismissed = dismissedTrainingWorkouts(context)
                 val plan = CoreEnergyPlan.plan(context, dismissed)
                 val inputs = planInputs(plan)

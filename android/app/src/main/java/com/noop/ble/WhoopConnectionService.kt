@@ -570,6 +570,9 @@ class WhoopConnectionService : Service() {
                             restPct = if (rings != null) rings.rest?.roundToInt() else dayState.widgetRest,
                             effortPct = if (rings != null) rings.effort?.roundToInt() else dayState.widgetEffort,
                             effortScore = if (rings != null) rings.effort else dayState.widgetEffortScore,
+                            // The nights a carried Charge and Rest come from, so the widgets name their age.
+                            chargeDay = rings?.chargeCarriedDay,
+                            restDay = rings?.restCarriedDay,
                             heartRate = state.heartRate,
                             // The ACTIVE device's charge (#2075). This service is the widget's
                             // HEARTBEAT, so publishing the WHOOP's field here would have overwritten the

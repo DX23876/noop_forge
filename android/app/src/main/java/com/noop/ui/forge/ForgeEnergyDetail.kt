@@ -88,20 +88,23 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
     val context = LocalContext.current
     var day by remember { mutableStateOf<String?>(null) }
     var comparison by remember { mutableStateOf("sevenDay") }
-    var detail by remember { mutableStateOf<CoreEnergyDetail.Detail?>(null) }
-    var loaded by remember { mutableStateOf(false) }
+    // The page opens on today as it last read it in this process (`ForgeTabCache`) and reads again behind it.
+    val openingKey = "energy.detail.${com.noop.ui.logicalDayNow()}"
+    var detail by remember { mutableStateOf(ForgeTabCache.get<CoreEnergyDetail.Detail>(openingKey)) }
+    var loaded by remember { mutableStateOf(detail != null) }
     var series by remember { mutableStateOf("burned") }
     var quality by remember { mutableStateOf(false) }
-    var scale by remember { mutableStateOf<CoreEnergyPlan.Scale?>(null) }
+    var scale by remember { mutableStateOf(ForgeTabCache.get<CoreEnergyPlan.Scale>("energy.scale")) }
     var scaleRevision by remember { mutableStateOf(0) }
     LaunchedEffect(day, comparison, scaleRevision) {
+        val opening = day == null && comparison == "sevenDay"
         detail = withContext(Dispatchers.IO) {
             CoreRead.open(context); CoreEnergyDetail.read(context, day, comparison, dismissedTrainingWorkouts(context))
-        }
+        }.also { if (opening) ForgeTabCache.put(openingKey, it) }
         loaded = true
     }
     LaunchedEffect(scaleRevision) {
-        scale = withContext(Dispatchers.IO) { CoreEnergyPlan.scale(context, dismissedTrainingWorkouts(context)) }
+        scale = ForgeTabCache.put("energy.scale", withContext(Dispatchers.IO) { CoreEnergyPlan.scale(context, dismissedTrainingWorkouts(context)) })
     }
     val scope = rememberCoroutineScope()
     fun scaleAction(action: String) {
@@ -145,6 +148,8 @@ private fun kcalText(v: Double): String = NumberFormat.getIntegerInstance(Locale
 @Composable
 private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
     val colors = Forge.colors
+    // The watch is named where the copy says what measured the days, as iOS `ForgeScaleCard` does for the Apple Watch.
+    val watch = com.noop.ui.rememberWatchActive()
     fun pct(f: Double): String {
         val p = ((f - 1) * 100).roundToInt()
         return (if (p > 0) "+" else if (p < 0) "−" else "") + kotlin.math.abs(p) + " %"
@@ -156,7 +161,7 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                 "proposed" -> {
                     val scaleKcal = s.scaleKcal; val strapKcal = s.strapKcal
                     if (scaleKcal != null && strapKcal != null) {
-                        Text(stringResource(R.string.energy_scale_proposal, kcalText(scaleKcal), kcalText(strapKcal)),
+                        Text(stringResource(if (watch) R.string.energy_scale_proposal_watch else R.string.energy_scale_proposal, kcalText(scaleKcal), kcalText(strapKcal)),
                              style = Forge.type.body, color = colors.text)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -171,22 +176,24 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                     androidx.compose.material3.OutlinedButton(onClick = { onAction("off") }) { Text(stringResource(R.string.energy_scale_off)) }
                 }
                 "off" -> {
-                    Text(stringResource(R.string.energy_scale_offstate), style = Forge.type.body, color = colors.text)
+                    Text(stringResource(if (watch) R.string.energy_scale_offstate_watch else R.string.energy_scale_offstate), style = Forge.type.body, color = colors.text)
                     androidx.compose.material3.OutlinedButton(onClick = { onAction("on") }) { Text(stringResource(R.string.energy_scale_on)) }
                 }
                 else -> {
                     val line = when {
                         s.holding -> stringResource(R.string.energy_scale_holding)
                         s.tooUncertain -> stringResource(R.string.energy_scale_uncertain)
-                        else -> stringResource(R.string.energy_scale_missing, s.completeDays, s.weighIns)
+                        // Counters stop at their target, as on iOS: "28 of 21" read as a mistake.
+                        else -> stringResource(if (watch) R.string.energy_scale_missing_watch else R.string.energy_scale_missing,
+                                               minOf(s.completeDays, 21), minOf(s.weighIns, 10))
                     }
                     Text(line, style = Forge.type.body, color = colors.textSecondary)
                     val direction = s.earlyDirection
                     if (direction != null && !s.holding && !s.tooUncertain) {
                         Text(when (direction) {
-                                 "more" -> stringResource(R.string.energy_scale_early_more, s.earlyPercent)
-                                 "less" -> stringResource(R.string.energy_scale_early_less, s.earlyPercent)
-                                 else -> stringResource(R.string.energy_scale_early_same)
+                                 "more" -> stringResource(if (watch) R.string.energy_scale_early_more_watch else R.string.energy_scale_early_more, s.earlyPercent)
+                                 "less" -> stringResource(if (watch) R.string.energy_scale_early_less_watch else R.string.energy_scale_early_less, s.earlyPercent)
+                                 else -> stringResource(if (watch) R.string.energy_scale_early_same_watch else R.string.energy_scale_early_same)
                              }, style = Forge.type.caption, color = colors.textSecondary)
                     }
                 }
@@ -503,7 +510,8 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
     val rest = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
     val daily = ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve()
     val act = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
-    val days = d.summaries.filter { it.day != d.today }.sortedBy { it.day }
+    // Finished days only: d.today is the logical day (04:00 roll), so the calendar row after midnight is younger still.
+    val days = d.summaries.filter { it.day < d.today }.sortedBy { it.day }
     data class Bar(val day: String, val parts: List<Pair<Double, Color>>)
     val bars = days.mapNotNull { s ->
         when (series) {

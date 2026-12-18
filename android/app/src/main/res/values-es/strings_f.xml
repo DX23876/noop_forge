@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="f_all_in_today">Más sobre tu día</string>
+    <string name="f_all_in_training">Más sobre tu entrenamiento</string>
+    <string name="f_all_in_nutrition">Más sobre tu alimentación</string>
+    <string name="f_all_in_sleep">Más sobre tu sueño</string>
+    <string name="f_all_in_health">Más sobre tu salud</string>
+    <string name="f_all_in_from_lab">Del Laboratorio</string>
+    <string name="f_group_heart">Corazón</string>
+    <string name="f_group_body">Cuerpo</string>
+    <string name="f_group_mind">Mente</string>
+    <string name="f_group_over_time">A lo largo del tiempo</string>
+    <string name="f_group_discover">Descubrir</string>
+    <string name="f_group_train">Entrenar</string>
+    <string name="f_group_understand">Entender</string>
+    <string name="f_group_eat_drink">Comer y beber</string>
+    <string name="f_group_night">La noche</string>
+    <string name="f_group_day">El día</string>
+    <string name="f_heart_rate_day">Frecuencia cardiaca durante el día</string>
+    <string name="f_cycle">Ciclo</string>
+    <string name="f_all_metrics">Todas las métricas</string>
+    <string name="f_messages">Mensajes</string>
+    <string name="f_arrange_today">Ordenar Hoy</string>
+    <string name="f_add_sleep">Añadir un sueño</string>
+    <string name="f_log">Registrar</string>
+    <string name="f_you_help">Ayuda</string>
+    <string name="f_lab_experimental_devices">Dispositivos experimentales</string>
+    <string name="f_lab_experimental_devices_detail">Ofrece Oura, Amazfit y Zepp, Mi Band y Garmin al añadir un dispositivo. Se hace lo posible y no está comprobado en todos los modelos. Un dispositivo que ya añadiste sigue funcionando si esto está desactivado.</string>
+    <string name="f_journal_experiments">Experimentos y qué fue de la mano de qué</string>
+    <string name="f_journal_experiments_sub">Tus experimentos, con qué fue cada entrada, el coste de cada actividad y la cafeína</string>
+</resources>

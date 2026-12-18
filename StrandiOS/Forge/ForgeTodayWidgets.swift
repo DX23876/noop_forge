@@ -13,6 +13,45 @@ import WhoopStore
 // Small tiles are the Liquid Today metric tile; wide tiles are the app's own cards (Training load, Goals,
 // Energy), unchanged, so a widget never shows a number differently from the page it opens.
 
+/// What a Forge card or page read last, held in memory for the app's life (instant figures, 2026-12-18). A card
+/// built again (a tab switch, the tile area redrawn, a page opened a second time) starts from it and draws its
+/// figure on the first frame, then reads again behind it; nothing is written to disk, so a cold start still shows
+/// the card's loading look until its first read. Keys that belong to one day carry that day (`dayKey`), so a new
+/// morning never starts from yesterday's figure. Presentation only: the value is the one the card's own read
+/// produced, never a second way of working it out.
+@MainActor enum ForgeLastValues {
+    private static var values: [String: Any] = [:]
+    /// The strap the kept values were read for, and where the active one is asked (`follow`).
+    private static var owner: String?
+    private static weak var repo: Repository?
+
+    /// Ties what is kept to `repo`'s active strap. Called by the tab shell before its tabs are built.
+    static func follow(_ repo: Repository) { self.repo = repo }
+
+    static func value<T>(_ key: String) -> T? {
+        forgetIfOtherStrap()
+        return values[key] as? T
+    }
+
+    /// Keeps `value` under `key`; nil forgets what was kept.
+    static func keep<T>(_ value: T?, _ key: String) {
+        forgetIfOtherStrap()
+        values[key] = value
+    }
+
+    /// Another strap's figures are never shown: when the active strap moved, everything kept is forgotten.
+    private static func forgetIfOtherStrap() {
+        guard let id = repo?.deviceId, id != owner else { return }
+        if owner != nil { values.removeAll() }
+        owner = id
+    }
+
+    /// `name` for the logical day now, so a kept value of another day is never found.
+    nonisolated static func dayKey(_ name: String, now: Date = Date()) -> String {
+        name + "|" + Repository.logicalDayKey(now)
+    }
+}
+
 /// One widget the wearer placed on Today.
 struct ForgeTodayWidget: Codable, Hashable, Identifiable {
     enum Kind: String, Codable, CaseIterable {
@@ -338,6 +377,7 @@ struct ForgeTodayWidgetArea: View {
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var repo: Repository
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// At the accessibility text sizes three tiles to a row cut their figures off ("51 bp…"); two fit.
     private var columns: Int {
@@ -346,10 +386,14 @@ struct ForgeTodayWidgetArea: View {
     }
 
     /// The placed widgets on show: AgeLess only while AgeLess is switched on, the cycle only for those it is
-    /// for while tracking is on, so a widget with nothing to draw never holds an empty row.
+    /// for while tracking is on, the strap's battery only while a strap is the active device, so a widget
+    /// with nothing to draw never holds an empty row.
     private var shown: [ForgeTodayWidget] {
         let cycle = cycleEnabled && ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex)
-        return store.widgets.filter { ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) }
+        let watch = repo.activeDeviceIsAppleWatch
+        return store.widgets.filter {
+            ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
+        }
     }
 
     /// Columns a tile takes in a row: two for a medium tile (the whole row when there are only two).
@@ -622,6 +666,8 @@ struct ForgeTodayTile: View {
     var trend: [Double]? = nil
     /// No thirty-day line: the figure is set larger and the tile ends under its words.
     var numbersOnly = false
+    /// The tile's first read has not finished (W2-7): without a value it draws placeholders, not "No data yet".
+    var loading = false
     @AppStorage(KeyMetricPrefs.columnsKey) private var columnsRaw = 0
     /// nil until the wearer sets Card transparency: until then close to solid, so figures stay clean.
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent: Int?
@@ -631,6 +677,8 @@ struct ForgeTodayTile: View {
     var body: some View {
         // Matches the area's columns: two at the accessibility text sizes, so not dense there.
         let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isAccessibilitySize
+        // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
+        let phase = LoadPhase.of(read: !loading, hasValue: value != nil)
         // Sentence case: small tracked capitals over a picture were the hardest words on the page to read.
         // An empty tile says so in a quiet line instead of a lone dash in the large figure's place.
         TodayMetricTile(label: Text(verbatim: label),
@@ -638,19 +686,23 @@ struct ForgeTodayTile: View {
                         value: value ?? "",
                         unit: value == nil ? "" : unit,
                         // A tile that knows why it is empty ("Strap not connected") says so; the rest say no data yet.
-                        caption: value == nil
+                        // While loading the caption is not drawn, only spoken.
+                        caption: phase == .loading ? String(localized: "loading")
+                            : value == nil
                             ? (caption ?? ((trend?.count ?? 0) > 1 && !numbersOnly ? String(localized: "Nothing yet today") : String(localized: "No data yet")))
                             : caption,
                         tint: tint,
                         delta: value == nil ? nil : delta,
                         deltaColor: deltaColor ?? StrandPalette.textTertiary,
                         sparkline: numbersOnly ? nil : trend,
-                        sparkColor: tint,
+                        // One colour for every line on the page (owner, 2026-12-18); the symbol keeps the measure's.
+                        sparkColor: ForgeColor.tabTint(.today),
                         sparklineHeight: numbersOnly ? nil : (dense ? 18 : 24),
                         dense: dense,
                         surfaceOpacity: surfaceOpacity ?? opacityPercent.map { Double($0) / 100 } ?? 0.92,
                         tintsSurface: false,
-                        largeFigure: numbersOnly)
+                        largeFigure: numbersOnly,
+                        placeholder: phase == .loading)
     }
 }
 
@@ -660,26 +712,36 @@ struct ForgeWaterWidget: View {
     var detailed = false
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
-    @State private var totalML: Double = 0
-    @State private var week: [Double] = []
+    /// nil until the day's first read: the tile then has its loading look, never a "0.0 L" that reads as a real day.
+    /// Kept while a later read runs, and from the last build of the tile (`ForgeLastValues`).
+    @State private var totalML: Double? = ForgeLastValues.value(ForgeLastValues.dayKey("hydration.total"))
+    @State private var week: [Double] = ForgeLastValues.value(ForgeLastValues.dayKey("hydration.week")) ?? []
 
     var body: some View {
         NavigationLink(value: TabRoute.hydration) {
             ForgeTodayTile(label: String(localized: "Hydration"), symbol: "drop.fill",
-                           value: UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: totalML))),
+                           value: totalML.map { UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: $0))) },
                            unit: "L",
                            caption: caption,
                            tint: StrandPalette.metricCyan,
-                           trend: week.count > 1 ? week : nil)
+                           trend: week.count > 1 ? week : nil,
+                           loading: totalML == nil)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.derivedReload) {
-            totalML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
-            week = await repo.hydrationHistory(days: 7).map(\.value)
+            async let total = repo.hydrationTotal(day: Repository.logicalDayKey(Date()))
+            async let history = repo.hydrationHistory(days: 7)
+            let (read, days) = await (total, history)
+            guard !Task.isCancelled else { return }
+            totalML = read
+            week = days.map(\.value)
+            ForgeLastValues.keep(read, ForgeLastValues.dayKey("hydration.total"))
+            ForgeLastValues.keep(week, ForgeLastValues.dayKey("hydration.week"))
         }
     }
 
-    private var caption: String {
+    private var caption: String? {
+        guard let totalML else { return nil }
         let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
         let of = String(localized: "of \(UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: goal)))) L")
         guard detailed, goal > 0 else { return of }
@@ -725,14 +787,21 @@ struct ForgeBeatingHeart: View {
 }
 
 /// The heart rate right now as a small tile, with a heart beating at that rate. Opens the Live page. Over two
-/// columns it also draws the pulse as a line: the last minute and a half while the strap streams, today's
-/// five-minute trace while it does not.
+/// columns it also draws the pulse as a line: the last minute and a half while a strap or a watch session streams,
+/// today's five-minute trace while nothing does.
+///
+/// The figure is the one live resolver's (`LiveHeartRateHub`): a streaming strap, else a running Apple Watch
+/// session, else for a watch wearer the newest Apple Health reading, captioned with its age.
 struct ForgeLiveHeartWidget: View {
     var showsCurve = false
+    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var repo: Repository
     @State private var samples: [Double] = []
-    @State private var banked: [Double] = []
+    /// The source the line above was drawn from, so a switch from the strap to the watch starts a new line.
+    @State private var sampleSource: LiveHeartRateSource?
+    /// Today's banked trace, kept while a later read runs and from the last build of the tile.
+    @State private var banked: [Double] = ForgeLastValues.value(ForgeLastValues.dayKey("liveHeart.banked")) ?? []
     private let maxSamples = 90
 
     private var curve: [Double]? {
@@ -741,40 +810,60 @@ struct ForgeLiveHeartWidget: View {
         return line.count >= 2 ? line : nil
     }
 
-    /// The same gate the Live card reads: no number without a connected strap reporting one.
-    private var bpm: Int? {
-        guard live.connected, let hr = live.heartRate, hr > 0 else { return nil }
-        return hr
-    }
-
     var body: some View {
-        NavigationLink(value: MoreDestination.live) {
-            // Without a strap streaming there is no number to give, so the tile says why instead of a dash.
-            ForgeTodayTile(label: String(localized: "Live"), symbol: "waveform.path.ecg",
-                           value: bpm.map { "\($0)" }, unit: "bpm",
-                           caption: bpm == nil ? (live.connected ? String(localized: "Waiting for a pulse") : String(localized: "Strap not connected")) : nil,
-                           tint: StrandPalette.metricRose, trend: curve)
-                .overlay(alignment: .bottomTrailing) {
-                    if bpm != nil {
-                        ForgeBeatingHeart(bpm: bpm)
-                            .padding(12)
-                            .accessibilityHidden(true)
+        LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
+            NavigationLink(value: MoreDestination.live) {
+                // Without a figure the tile says why instead of a dash.
+                ForgeTodayTile(label: String(localized: "Live"), symbol: "waveform.path.ecg",
+                               value: hub.reading.map { "\($0.bpm)" }, unit: "bpm",
+                               caption: caption(hub),
+                               tint: hub.reading?.source.isLive == false ? StrandPalette.textSecondary
+                                                                        : StrandPalette.metricRose,
+                               trend: curve)
+                    .overlay(alignment: .bottomTrailing) {
+                        if let bpm = hub.live?.bpm {
+                            ForgeBeatingHeart(bpm: bpm)
+                                .padding(12)
+                                .accessibilityHidden(true)
+                        }
                     }
-                }
-        }
-        .buttonStyle(LiquidPressStyle())
-        .onChange(of: live.heartRate) { _, hr in
-            guard showsCurve else { return }
-            guard let hr, hr > 0, live.connected else { samples.removeAll(); return }
-            samples.append(Double(hr))
-            if samples.count > maxSamples { samples.removeFirst(samples.count - maxSamples) }
+            }
+            .buttonStyle(LiquidPressStyle())
+            .onChange(of: hub.reading) { _, reading in record(reading) }
         }
         .task(id: showsCurve ? repo.refreshSeq : -1) {
             guard showsCurve else { banked = []; return }
             let now = Date()
-            banked = await repo.hrBuckets(from: Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970),
-                                          to: Int(now.timeIntervalSince1970), bucketSeconds: 300).map(\.bpm)
+            let read = await repo.hrBuckets(from: Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970),
+                                            to: Int(now.timeIntervalSince1970), bucketSeconds: 300).map(\.bpm)
+            guard !Task.isCancelled else { return }
+            banked = read
+            ForgeLastValues.keep(read, ForgeLastValues.dayKey("liveHeart.banked"))
         }
+    }
+
+    /// The strap's figure needs no caption (as before); a watch's says so, an Apple Health one gives its age.
+    private func caption(_ hub: LiveHeartRateHub) -> String? {
+        guard let reading = hub.reading else {
+            if hub.wearer == .appleWatch { return String(localized: "No heart rate in the last hour") }
+            return live.connected ? String(localized: "Waiting for a pulse") : String(localized: "Strap not connected")
+        }
+        switch reading.source {
+        case .strap: return nil
+        case .watch, .healthRecent: return LiveHeartRateCopy.source(reading, at: hub.resolvedAt)
+        }
+    }
+
+    /// Appends a live reading to the short line; an Apple Health figure or a change of source starts it over.
+    private func record(_ reading: LiveHeartRateReading?) {
+        guard showsCurve else { return }
+        guard let reading, reading.source.isLive else { samples.removeAll(); sampleSource = nil; return }
+        if reading.source != sampleSource {
+            samples.removeAll()
+            sampleSource = reading.source
+        }
+        samples.append(Double(reading.bpm))
+        if samples.count > maxSamples { samples.removeFirst(samples.count - maxSamples) }
     }
 }
 
@@ -783,7 +872,8 @@ struct ForgeLiveHeartWidget: View {
 struct ForgeLiveHeartWideWidget: View {
     @EnvironmentObject private var repo: Repository
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var banked: [HRBucket] = []
+    /// Today's banked trace, kept while a later read runs and from the last build of the card.
+    @State private var banked: [HRBucket] = ForgeLastValues.value(ForgeLastValues.dayKey("liveHeart.bankedBuckets")) ?? []
 
     var body: some View {
         LiquidLiveHR(tint: StrandPalette.metricRose, fallback: banked.map(\.bpm),
@@ -792,8 +882,11 @@ struct ForgeLiveHeartWideWidget: View {
             .forgeCard(radius: ForgeRadius.card, padding: 16)
             .task(id: repo.derivedReload) {
                 let now = Date()
-                banked = await repo.hrBuckets(from: Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970),
-                                              to: Int(now.timeIntervalSince1970), bucketSeconds: 300)
+                let read = await repo.hrBuckets(from: Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970),
+                                                to: Int(now.timeIntervalSince1970), bucketSeconds: 300)
+                guard !Task.isCancelled else { return }
+                banked = read
+                ForgeLastValues.keep(read, ForgeLastValues.dayKey("liveHeart.bankedBuckets"))
             }
     }
 }
@@ -805,14 +898,23 @@ struct ForgeLiveHeartWideWidget: View {
 /// (`DaytimeLoadLine`), so this is a choice of card rather than a second way of drawing one thing.
 struct ForgeStressDayWidget: View {
     @EnvironmentObject private var repo: Repository
-    @State private var hours: [DaytimeStress.HourPoint] = []
+    /// nil until today's first read: the card then holds the line's place, never "Calibrating" before it knows.
+    @State private var hours: [DaytimeStress.HourPoint]? = ForgeLastValues.value(ForgeLastValues.dayKey("stress.dayHours"))
 
     var body: some View {
         NavigationLink(value: TabRoute.stress) {
             VStack(alignment: .leading, spacing: 10) {
                 ForgeTileHeader(symbol: "bolt.fill", title: String(localized: "Stress through the day"), tint: StressRamp.calm)
-                if hours.contains(where: { $0.level != nil }) {
+                if let hours, hours.contains(where: { $0.level != nil }) {
                     DaytimeLoadLine(hours: hours)
+                } else if hours == nil {
+                    // Still reading: the line's place held by quiet bars (W2-7).
+                    VStack(alignment: .leading, spacing: 10) {
+                        LoadingBar(width: 200, height: 24)
+                        LoadingBar(width: 120, height: 10)
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("loading"))
                 } else {
                     // The honest blank, in the word the other stress cards already use: only waking hours
                     // score and an hour needs enough heart rate, so early morning is empty by
@@ -825,9 +927,12 @@ struct ForgeStressDayWidget: View {
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.derivedReload) {
-            hours = await StressDayCurve.today(repo: repo,
-                                               personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled)?
+            let read = await StressDayCurve.today(repo: repo,
+                                                  personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled)?
                 .result.timeline ?? []
+            guard !Task.isCancelled else { return }
+            hours = read
+            ForgeLastValues.keep(read, ForgeLastValues.dayKey("stress.dayHours"))
         }
     }
 }
@@ -853,10 +958,12 @@ struct ForgeCardTile: View {
     let tint: Color
     let route: ForgeRoute?
     var tabRoute: TabRoute? = nil
+    /// The card's first read has not finished: placeholders, not an empty tile (W2-7).
+    var loading = false
 
     var body: some View {
         let tile = ForgeTodayTile(label: label, symbol: symbol, value: value, unit: unit,
-                                  caption: caption, tint: tint)
+                                  caption: caption, tint: tint, loading: loading)
         if let route {
             NavigationLink(value: route) { tile }.buttonStyle(LiquidPressStyle())
         } else if let tabRoute {
@@ -870,7 +977,11 @@ struct ForgeCardTile: View {
 /// The last main night: hours asleep, its stages, bedtime to wake. Opens the Rest page.
 struct ForgeLastNightWidget: View {
     @EnvironmentObject private var repo: Repository
-    @State private var night: ForgeRecentSleep.Night?
+    /// The last night this card or Today's timeline read in this run (the same resolver, `ForgeRecentSleep`), so a
+    /// card built again draws at once; read again behind it.
+    @State private var night: ForgeRecentSleep.Night? = ForgeLastNightWidget.knownNight()
+    /// The nights have been read once: until then the card is loading, not "No night yet" (W2-7).
+    @State private var loaded = ForgeLastNightWidget.knownNight() != nil
 
     private var asleep: Int? { night.map { Int($0.asleepMinutes) } }
 
@@ -882,10 +993,8 @@ struct ForgeLastNightWidget: View {
             ForgeCardTile(symbol: "moon.fill", label: String(localized: "Last night"),
                           value: asleep.map { "\($0 / 60):\(String(format: "%02d", $0 % 60))" }, unit: "h",
                           caption: compact == .medium ? night.map { "\(Self.time($0.start)) – \(Self.time($0.end))" } : nil,
-                          tint: ForgeColor.rest, route: ForgeRoute.rest(nil))
-                .task(id: repo.derivedReload) {
-                    night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
-                }
+                          tint: ForgeColor.rest, route: ForgeRoute.rest(nil), loading: !loaded)
+                .task(id: repo.derivedReload) { await load() }
         } else {
             full
         }
@@ -913,13 +1022,33 @@ struct ForgeLastNightWidget: View {
                     stage(String(localized: "REM"), night.rem, StrandPalette.sleepStageColor(.rem))
                     Spacer(minLength: 0)
                 }
+            } else if !loaded {
+                // Still reading: the figure's and the stage strip's places, never "No night yet" (W2-7).
+                VStack(alignment: .leading, spacing: 10) {
+                    LoadingBar(width: 96, height: 24)
+                    LoadingBar(width: 200, height: 10)
+                }
+                .accessibilityElement()
+                .accessibilityLabel(Text("loading"))
             } else {
                 ForgeTileEmpty(symbol: "bed.double.fill", text: String(localized: "No night yet."), tint: ForgeColor.rest)
             }
         }
-        .task(id: repo.derivedReload) {
-            night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
-        }
+        .task(id: repo.derivedReload) { await load() }
+    }
+
+    private func load() async {
+        let latest = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
+        guard !Task.isCancelled else { return }
+        night = latest
+        loaded = true
+        ForgeLastValues.keep(latest, ForgeLastValues.dayKey("lastNight"))
+    }
+
+    /// Today's latest night as this card last read it, else as Today's last full read holds it.
+    private static func knownNight() -> ForgeRecentSleep.Night? {
+        if let kept: ForgeRecentSleep.Night = ForgeLastValues.value(ForgeLastValues.dayKey("lastNight")) { return kept }
+        return ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.nights.values.max { $0.end < $1.end }
     }
 
     private static func time(_ date: Date) -> String {
@@ -942,7 +1071,8 @@ struct ForgeDietGoalWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(DietPlan.storageKey) private var planRaw = ""
-    @State private var progress: DietProgress.Progress?
+    /// Kept while a later read runs and from the last build of the card (`ForgeLastValues`).
+    @State private var progress: DietProgress.Progress? = ForgeLastValues.value(ForgeLastValues.dayKey("dietGoal.progress"))
 
     var body: some View {
         NavigationLink(value: ForgeRoute.food) {
@@ -977,13 +1107,19 @@ struct ForgeDietGoalWidget: View {
 
     private func load() async {
         // A plan that hides weight and numbers keeps them off Today too.
-        guard let plan = DietPlan.decode(planRaw), !plan.hideNumbers else { progress = nil; return }
+        guard let plan = DietPlan.decode(planRaw), !plan.hideNumbers else {
+            progress = nil
+            ForgeLastValues.keep(nil as DietProgress.Progress?, ForgeLastValues.dayKey("dietGoal.progress"))
+            return
+        }
         let p = Repository.analyticsProfile(profile)
         let person = DietPerson(weightKg: p.weightKg, heightCm: p.heightCm > 0 ? p.heightCm : nil, age: p.age > 0 ? Int(p.age) : nil,
                                 male: p.sex.lowercased() == "male" ? true : p.sex.lowercased() == "female" ? false : nil)
         let weights = await repo.weightDailyValues(days: 120).map { (day: $0.day, kg: $0.value) }
+        guard !Task.isCancelled else { return }
         progress = DietProgress.resolve(plan: plan, goalWeightKg: DietTargets.plannedGoalWeight(plan, person: person),
                                         weighIns: weights)
+        ForgeLastValues.keep(progress, ForgeLastValues.dayKey("dietGoal.progress"))
     }
 }
 
@@ -992,9 +1128,10 @@ struct ForgeWeekPlanWidget: View {
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var plan = CoachPlanStore.shared
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
-    @State private var doneDays: Set<String> = []
+    /// nil until the week's first read: the card then holds its figures' places, never "0 of 7" before it knows.
+    @State private var doneDays: Set<String>? = ForgeLastValues.value(ForgeLastValues.dayKey("weekPlan.done"))
     /// Days with a routine from the training plan, as the week plan page and the next-session tile count them.
-    @State private var routineDays: Set<String> = []
+    @State private var routineDays: Set<String> = ForgeLastValues.value(ForgeLastValues.dayKey("weekPlan.routines")) ?? []
 
     private var days: [Date] {
         var cal = Calendar.current
@@ -1007,31 +1144,42 @@ struct ForgeWeekPlanWidget: View {
         let keys = days.map { Repository.localDayKey($0) }
         // Only this week's days count, so the figure and the strip above it say the same (the workouts of the
         // last seven days reach into last week on every day but the last).
-        let done = keys.filter { doneDays.contains($0) }.count
+        let done = keys.filter { doneDays?.contains($0) == true }.count
         let todayKey = Repository.localDayKey(Date())
         ForgeWidgetCard(title: String(localized: "This week's plan"), symbol: "calendar", tint: ForgeColor.effort,
-                        trailing: String(localized: "\(done) of 7"), route: ForgeRoute.weekPlan) {
+                        trailing: doneDays == nil ? nil : String(localized: "\(done) of 7"), route: ForgeRoute.weekPlan) {
             VStack(alignment: .leading, spacing: 8) {
                 ForgeWeekStrip(days: zip(days, keys).map { day, key in
                     let planned = routineDays.contains(key) || plan.proposals(forDay: key).contains { $0.status.isCommitment }
                     return ForgeWeekDay(id: key, letter: day.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)),
-                                        state: doneDays.contains(key) ? .done : planned ? .planned : .open,
+                                        state: doneDays?.contains(key) == true ? .done : planned ? .planned : .open,
                                         isToday: key == todayKey)
                 }, tint: ForgeColor.effort)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("\(done) days with a workout this week"))
-                Text("Workouts on \(done) of 7 days").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if doneDays == nil {
+                    LoadingBar(width: 140, height: 10).padding(.vertical, 3)
+                } else {
+                    Text("Workouts on \(done) of 7 days").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .task(id: repo.derivedReload) {
-            let rows = await repo.workoutRows(days: 7, reconcileHrCap: 0)
-            doneDays = Set(rows.map { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs))) })
+            // The two reads do not depend on each other.
+            async let workoutsRead = repo.workoutRows(days: 7, reconcileHrCap: 0)
+            async let planRead = repo.nativeTrainingPlan()
+            let (rows, trainingPlan) = await (workoutsRead, planRead)
+            guard !Task.isCancelled else { return }
+            let done = Set(rows.map { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs))) })
             // The strip used to mark only the coach's commitments, so beside the next-session tile it showed an
             // empty week while that tile listed four planned days.
-            let trainingPlan = await repo.nativeTrainingPlan()
-            routineDays = Set(days.filter { !TrainingHubModel.routines(in: trainingPlan, on: $0).isEmpty }
+            let routines = Set(days.filter { !TrainingHubModel.routines(in: trainingPlan, on: $0).isEmpty }
                 .map { Repository.localDayKey($0) })
+            doneDays = done
+            routineDays = routines
+            ForgeLastValues.keep(done, ForgeLastValues.dayKey("weekPlan.done"))
+            ForgeLastValues.keep(routines, ForgeLastValues.dayKey("weekPlan.routines"))
         }
     }
 }
@@ -1208,8 +1356,9 @@ struct ForgeMeasureWidget: View {
     var numbersOnly = false
     @EnvironmentObject private var repo: Repository
     /// As stored, so a mass in kilograms. Only `leadFigure` reads these; everything else reads the scaled two below.
-    @State private var storedValues: [Double] = []
-    @State private var storedPoints: [MeasureFacts.Point] = []
+    /// Empty until the first read, or the last read of this measure in this run (`ForgeLastValues`, set in `init`).
+    @State private var storedValues: [Double]
+    @State private var storedPoints: [MeasureFacts.Point]
     @State private var metric: MetricDescriptor?
     /// Not read here: it redraws the tile when the wearer changes their units.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
@@ -1223,6 +1372,34 @@ struct ForgeMeasureWidget: View {
     /// The goal for a measure whose goal is resolved rather than stored (protein, `FoodTargets.dayGoal`),
     /// asked for in `load()` and handed to every reading below, so the tile never works one out itself.
     @State private var resolvedTarget: Double?
+    /// The tile's own history has been read once (W2-7): until then an empty tile is loading, not empty.
+    @State private var loaded: Bool
+
+    /// What one measure's read found, kept in memory so the tile built again draws it on its first frame.
+    private struct Kept {
+        let values: [Double]
+        let points: [MeasureFacts.Point]
+        let skinKind: SkinTempDisplay.Kind?
+        let calmShare: Double?
+        let resolvedTarget: Double?
+    }
+
+    private static func memoryKey(_ key: String) -> String { ForgeLastValues.dayKey("measure." + key) }
+
+    init(key: String, source: String?, detailed: Bool = false, wide: Bool = false, numbersOnly: Bool = false) {
+        self.key = key
+        self.source = source
+        self.detailed = detailed
+        self.wide = wide
+        self.numbersOnly = numbersOnly
+        let kept: Kept? = ForgeLastValues.value(Self.memoryKey(key))
+        _storedValues = State(initialValue: kept?.values ?? [])
+        _storedPoints = State(initialValue: kept?.points ?? [])
+        _skinKind = State(initialValue: kept?.skinKind)
+        _calmShare = State(initialValue: kept?.calmShare)
+        _resolvedTarget = State(initialValue: kept?.resolvedTarget)
+        _loaded = State(initialValue: kept != nil)
+    }
     /// The wearer's calendar age, which the two ages measured in years are read against.
     @EnvironmentObject private var profile: ProfileStore
     /// The nightly vitals as the Health tab shows them (`ForgeVitalsReadout`): a vital's figure, its night and
@@ -1232,6 +1409,13 @@ struct ForgeMeasureWidget: View {
 
     /// The reading key when this measure is a nightly vital, nil for every other measure.
     private var vitalKey: String? { ForgeVitalsReadout.readingKey(forMeasure: key) }
+
+    /// Whether the tile's figure is still being read: a vital until the shared snapshot is built from the loaded
+    /// store (a snapshot built before the first refresh holds no rows), every other measure until its own read.
+    private var loading: Bool {
+        guard vitalKey != nil else { return !loaded }
+        return !(repo.loaded && vitals.snapshot?.key == vitals.key(repo: repo, now: Date()))
+    }
 
     /// This vital's shared reading and its night; nil for other measures and until the snapshot is resolved.
     private var vitalReading: (reading: BodyVitalReading, recency: VitalReadout.Recency, todayKey: String)? {
@@ -1336,6 +1520,10 @@ struct ForgeMeasureWidget: View {
                                // the caption above, from one resolver; a dashed rule re-derived from the
                                // plotted values could disagree with the words right over it.
                                height: Self.wideChartHeight, showsHover: false)
+                } else if loading {
+                    // Still reading: the chart's place held by a quiet bar, never "not enough days" (W2-7).
+                    LoadingBar(width: 120, height: 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     // Short on purpose: a measure with nothing stored must not stand on Today as a tall
                     // empty card, which reads as broken rather than as empty.
@@ -1426,7 +1614,8 @@ struct ForgeMeasureWidget: View {
                            deltaColor: Self.deltaTone(key: key, values: values),
                            tint: Self.tint(key),
                            trend: values.count > 1 ? Array(values.suffix(30)) : nil,
-                           numbersOnly: numbersOnly)
+                           numbersOnly: numbersOnly,
+                           loading: loading)
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityHint(key == "stress"
@@ -1704,6 +1893,16 @@ struct ForgeMeasureWidget: View {
         // the step resolver for steps, one skin-temperature scale, the gallery's source then any other
         // catalogue source for the rest. The days travel with the values, because the facts line asks when
         // something was last recorded, not only what it was (`MeasureFacts`).
+        // Read once, whichever way this returns; a read cut short by a newer one leaves the tile loading. What was
+        // read is kept for the next build of the tile.
+        defer {
+            if !Task.isCancelled {
+                loaded = true
+                ForgeLastValues.keep(Kept(values: storedValues, points: storedPoints, skinKind: skinKind,
+                                          calmShare: calmShare, resolvedTarget: resolvedTarget),
+                                     Self.memoryKey(key))
+            }
+        }
         metric = ForgeWidgetMeasures.descriptor(key, source)
         let prefer = SkinTempDisplay.Kind(rawValue: skinTempDisplayRaw) ?? .absolute
         let history = await repo.tileHistory(key: key, days: TileMeasures.windowDays(forKey: key),
@@ -1838,7 +2037,10 @@ struct ForgeAgeLessWidget: View {
     var detailed = false
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
-    @State private var week: HealthspanWeek?
+    /// The week the last read found, shared with the wide card and kept for the next build of either.
+    @State private var week: HealthspanWeek? = ForgeLastValues.value(ForgeAgeLessWidget.memoryKey)
+    /// The first read in this run has finished: until then an empty tile is loading, not empty.
+    @State private var loaded = ForgeLastValues.value(ForgeAgeLessWidget.memoryKey) as HealthspanWeek? != nil
 
     var body: some View {
         NavigationLink(value: ForgeRoute.ageless) {
@@ -1849,11 +2051,21 @@ struct ForgeAgeLessWidget: View {
                            delta: detailed ? week.map { Self.gapText($0.result.healthspanAge - $0.result.chronologicalAge) } : nil,
                            deltaColor: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.chargeInk : StrandPalette.statusCritical },
                            tint: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.charge : ForgeColor.effort }
-                               ?? ForgeColor.accent)
+                               ?? ForgeColor.accent,
+                           loading: !loaded)
         }
         .buttonStyle(LiquidPressStyle())
-        .task(id: repo.derivedReload) { week = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile) }
+        .task(id: repo.derivedReload) {
+            let read = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile)
+            guard !Task.isCancelled else { return }
+            week = read
+            loaded = true
+            ForgeLastValues.keep(read, Self.memoryKey)
+        }
     }
+
+    /// Where the last AgeLess week is kept in memory; the week moves rarely, so it is not tied to the day.
+    static let memoryKey = "ageless.week"
 
     /// The AgeLess age against the calendar age as a signed change, "↘ −2.1" younger, "↗ +1.4" older.
     static func gapText(_ gap: Double) -> String {
@@ -1872,11 +2084,16 @@ struct ForgeAgeLessWidget: View {
 struct ForgeAgeLessWideWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
-    @State private var week: HealthspanWeek?
+    @State private var week: HealthspanWeek? = ForgeLastValues.value(ForgeAgeLessWidget.memoryKey)
 
     var body: some View {
         ForgeAgeLessSummary(week: week)
-            .task(id: repo.derivedReload) { week = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile) }
+            .task(id: repo.derivedReload) {
+                let read = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile)
+                guard !Task.isCancelled else { return }
+                week = read
+                ForgeLastValues.keep(read, ForgeAgeLessWidget.memoryKey)
+            }
     }
 }
 
@@ -1884,8 +2101,10 @@ struct ForgeAgeLessWideWidget: View {
 struct ForgeLastWorkoutWidget: View {
     @EnvironmentObject private var repo: Repository
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
-    @State private var row: WorkoutRow?
-    @State private var loaded = false
+    /// The latest session as the last read found it, kept for the next build of the card (`ForgeLastValues`).
+    @State private var row: WorkoutRow? = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey)
+    @State private var loaded = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey) as WorkoutRow? != nil
+    private static let memoryKey = "lastWorkout.row"
     /// Small: how long it was. Over two columns: the sport beside it.
     var compact: TileSize? = nil
 
@@ -1896,7 +2115,8 @@ struct ForgeLastWorkoutWidget: View {
                               value: row?.durationS.map { ForgeTodayView.hoursMinutes($0 / 60) },
                               caption: compact == .medium ? row?.sport : nil,
                               tint: ForgeColor.effort,
-                              route: row.map { ForgeRoute.workout(startTs: $0.startTs, sport: $0.sport) } ?? ForgeRoute.workouts)
+                              route: row.map { ForgeRoute.workout(startTs: $0.startTs, sport: $0.sport) } ?? ForgeRoute.workouts,
+                              loading: !loaded)
             } else if let row {
                 ForgeWidgetCard(title: String(localized: "Latest workout"), symbol: "figure.run", tint: ForgeColor.effort,
                                 route: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) { card(row) }
@@ -1913,8 +2133,11 @@ struct ForgeLastWorkoutWidget: View {
             }
         }
         .task(id: repo.derivedReload) {
-            row = await repo.workoutRows(days: 60, reconcileHrCap: 0).max { $0.endTs < $1.endTs }
+            let latest = await repo.workoutRows(days: 60, reconcileHrCap: 0).max { $0.endTs < $1.endTs }
+            guard !Task.isCancelled else { return }
+            row = latest
             loaded = true
+            ForgeLastValues.keep(latest, Self.memoryKey)
         }
     }
 
@@ -1959,10 +2182,14 @@ struct ForgeLastWorkoutWidget: View {
 struct ForgeEnergyWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
-    @State private var summary: DailyEnergySummary?
-    @State private var usual: Double?
-    @State private var eaten: Double?
-    @State private var loaded = false
+    /// The day's figures as the last read found them, kept while a later read runs and for the next build of the
+    /// card (`ForgeLastValues`), so the ring and the small tile draw on the first frame.
+    @State private var summary: DailyEnergySummary? = ForgeEnergyWidget.kept?.summary
+    @State private var usual: Double? = ForgeEnergyWidget.kept?.usual
+    @State private var eaten: Double? = ForgeEnergyWidget.kept?.eaten
+    @State private var loaded = ForgeEnergyWidget.kept != nil
+    private struct Kept { let summary: DailyEnergySummary?; let usual: Double?; let eaten: Double? }
+    private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("energy.today")) }
     /// Over two columns: what the day has burned, with the resting and active parts that make it up.
     ///
     /// Not what was eaten. The Nutrition tile carries the eating (owner, 2026-11-18), so the day's intake
@@ -1974,7 +2201,8 @@ struct ForgeEnergyWidget: View {
             ForgeCardTile(symbol: "flame.fill", label: String(localized: "Energy"),
                           value: summary?.totalBurnedSoFar.map { String(Int($0.rounded())) }, unit: "kcal",
                           caption: compact == .medium ? Self.partsLine(summary) : nil,
-                          tint: ForgeColor.effort, route: Optional<ForgeRoute>.none, tabRoute: TabRoute.energy)
+                          tint: ForgeColor.effort, route: Optional<ForgeRoute>.none, tabRoute: TabRoute.energy,
+                          loading: !loaded)
                 .task(id: repo.derivedReload) { await loadEnergy() }
         } else {
             full
@@ -2002,7 +2230,8 @@ struct ForgeEnergyWidget: View {
                                 })
                 if let summary, summary.totalBurnedSoFar == nil, eaten == nil {
                     // Nothing measured yet: one quiet line, not a large empty ring taking the tile's height.
-                    ForgeTileEmpty(symbol: "flame.fill", text: String(localized: "Nothing recorded today yet."),
+                    // The flame stands in the header right above; a second one here said it twice.
+                    ForgeTileEmpty(symbol: nil, text: String(localized: "Nothing recorded today yet."),
                                    tint: StrandPalette.forgeEnergyActive)
                 } else if let summary {
                     HStack(spacing: 16) {
@@ -2033,7 +2262,17 @@ struct ForgeEnergyWidget: View {
                                    text: String(localized: "Energy appears as soon as a connected source records activity."),
                                    tint: StrandPalette.forgeEnergyActive)
                 } else {
-                    Color.clear.frame(height: 36)
+                    // Still reading: the ring's and the figures' places, never an empty card (W2-7).
+                    HStack(spacing: 16) {
+                        Circle().strokeBorder(StrandPalette.surfaceInset, lineWidth: 10).frame(width: 104, height: 104)
+                        VStack(alignment: .leading, spacing: 10) {
+                            LoadingBar(width: 110, height: 10)
+                            LoadingBar(width: 90, height: 10)
+                            LoadingBar(width: 100, height: 10)
+                        }
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("loading"))
                 }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -2045,11 +2284,17 @@ struct ForgeEnergyWidget: View {
     /// One loader for both forms, so the small tile and the card can never show different burns.
     private func loadEnergy() async {
         let today = Repository.logicalDayKey(Date())
-        let all = await repo.energySummaries(days: 30, profile: Repository.analyticsProfile(profile))
+        // The burn and the intake do not depend on each other.
+        let analytics = Repository.analyticsProfile(profile)
+        async let summaries = repo.energySummaries(days: 30, profile: analytics)
+        async let intake = repo.intakeByDay(from: today, to: today)
+        let (all, intakeByDay) = await (summaries, intake)
+        guard !Task.isCancelled else { return }
         summary = all.first { $0.day == today }
         usual = ForgeEnergyView.usualTotal(all, today: today)
-        eaten = await repo.intakeByDay(from: today, to: today)[today]
+        eaten = intakeByDay[today]
         loaded = true
+        ForgeLastValues.keep(Kept(summary: summary, usual: usual, eaten: eaten), ForgeLastValues.dayKey("energy.today"))
     }
 
     private func figure(_ color: Color, _ title: String, _ value: Double?) -> some View {

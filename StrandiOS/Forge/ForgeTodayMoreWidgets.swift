@@ -66,8 +66,9 @@ struct ForgeTonightWidget: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let bed = ForgeToday.plannedBedtime(now: Date())
-        let wake = Self.wake
+        let now = Date()
+        let bed = ForgeToday.plannedBedtime(now: now)
+        let wake = ForgeToday.plannedWake(now: now) ?? now
         let wakeText = wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
         if let compact {
             return AnyView(ForgeCardTile(
@@ -128,14 +129,6 @@ struct ForgeTonightWidget: View {
         let left = ForgeTodayView.hoursMinutes(Double(minutes))
         return String(localized: "In \(left) h")
     }
-
-    /// Tomorrow's wake time from the planner the bedtime counts back from.
-    private static var wake: Date {
-        let cal = Calendar.current
-        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date())) ?? Date()
-        let minutes = WindDownNudge.wakeMinutes(forWeekday: cal.component(.weekday, from: tomorrow))
-        return cal.date(byAdding: .minute, value: minutes, to: cal.startOfDay(for: tomorrow)) ?? tomorrow
-    }
 }
 
 /// Two calm minutes as a small tile beside the measures. Opens the breathing exercise.
@@ -155,9 +148,13 @@ struct ForgeBreatheWidget: View {
 struct ForgeNextSessionWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
-    @State private var week: [(day: Date, routine: TrainingRoutine?)] = []
-    @State private var names: [String: String] = [:]
-    @State private var loaded = false
+    /// The coming week as the last read found it, kept for the next build of the card (`ForgeLastValues`).
+    @State private var week: [(day: Date, routine: TrainingRoutine?)] = ForgeNextSessionWidget.kept?.week ?? []
+    @State private var names: [String: String] = ForgeNextSessionWidget.kept?.names ?? [:]
+    @State private var loaded = ForgeNextSessionWidget.kept != nil
+
+    private struct Kept { let week: [(day: Date, routine: TrainingRoutine?)]; let names: [String: String] }
+    private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("nextSession")) }
 
     private var next: (day: Date, routine: TrainingRoutine)? {
         week.lazy.compactMap { entry in entry.routine.map { (entry.day, $0) } }.first
@@ -214,6 +211,14 @@ struct ForgeNextSessionWidget: View {
                         .background(Capsule().fill(ForgeColor.trainingAccent))
                 }
                 .buttonStyle(.plain)
+            } else {
+                // Still reading: the routine's place held by quiet bars, never "No routine planned" (W2-7).
+                VStack(alignment: .leading, spacing: 8) {
+                    LoadingBar(width: 160, height: 16)
+                    LoadingBar(width: 90, height: 10)
+                }
+                .accessibilityElement()
+                .accessibilityLabel(Text("loading"))
             }
             // The coming seven days: a column per day, ringed where a routine is planned. Without any planned day
             // seven empty columns say nothing the line above does not.
@@ -227,8 +232,12 @@ struct ForgeNextSessionWidget: View {
             }
         }
         .task(id: repo.derivedReload) {
-            let plan = await repo.nativeTrainingPlan()
-            names = Dictionary((await repo.nativeTrainingExercises()).map { ($0.id, ExerciseNameText.title($0)) }, uniquingKeysWith: { a, _ in a })
+            // The plan and the exercise names do not depend on each other.
+            async let planRead = repo.nativeTrainingPlan()
+            async let exercisesRead = repo.nativeTrainingExercises()
+            let (plan, exercises) = await (planRead, exercisesRead)
+            guard !Task.isCancelled else { return }
+            names = Dictionary(exercises.map { ($0.id, ExerciseNameText.title($0)) }, uniquingKeysWith: { a, _ in a })
             let cal = Calendar.current
             let today = cal.startOfDay(for: Date())
             week = (0..<7).compactMap { offset in
@@ -236,6 +245,7 @@ struct ForgeNextSessionWidget: View {
                 return (day, TrainingHubModel.routines(in: plan, on: day).first)
             }
             loaded = true
+            ForgeLastValues.keep(Kept(week: week, names: names), ForgeLastValues.dayKey("nextSession"))
         }
     }
 
@@ -250,8 +260,9 @@ struct ForgeNextSessionWidget: View {
 struct ForgeChangesWidget: View {
     @EnvironmentObject private var repo: Repository
     @Environment(\.colorScheme) private var scheme
-    @State private var rows: [TrendsChangeSummary.Row] = []
-    @State private var loaded = false
+    /// The comparison as the last read found it, kept for the next build of the card (`ForgeLastValues`).
+    @State private var rows: [TrendsChangeSummary.Row] = ForgeLastValues.value(ForgeLastValues.dayKey("changes.rows")) ?? []
+    @State private var loaded = (ForgeLastValues.value(ForgeLastValues.dayKey("changes.rows")) as [TrendsChangeSummary.Row]?) != nil
 
     var body: some View {
         let better = rows.filter { $0.verdict == .better }.count
@@ -264,7 +275,13 @@ struct ForgeChangesWidget: View {
                     ForgeTileEmpty(symbol: "calendar", text: String(localized: "Not enough days yet. After two weeks this shows what moved."),
                                    tint: ForgeColor.charge)
                 } else {
-                    Color.clear.frame(height: 36)
+                    // Still reading: the headline's and the bar's places (W2-7).
+                    VStack(alignment: .leading, spacing: 8) {
+                        LoadingBar(width: 140, height: 18)
+                        LoadingBar(width: 200, height: 8)
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("loading"))
                 }
             } else {
                 let head = TrendsChangeSummary.headline(rows)
@@ -307,8 +324,11 @@ struct ForgeChangesWidget: View {
             }
         }
         .task(id: repo.derivedReload) {
-            rows = await TrendsChangeSummary.rows(repo: repo, span: 7)
+            let read = await TrendsChangeSummary.rows(repo: repo, span: 7)
+            guard !Task.isCancelled else { return }
+            rows = read
             loaded = true
+            ForgeLastValues.keep(read, ForgeLastValues.dayKey("changes.rows"))
         }
     }
 

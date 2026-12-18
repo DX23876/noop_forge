@@ -36,6 +36,8 @@ private sealed interface Notice {
     data object Imported : Notice
     data object TooLarge : Notice
     data class Failed(val why: String) : Notice
+    /** The copy of the current data could not be written, so nothing was restored (package E). */
+    data class SafetyStop(val uri: android.net.Uri, val why: String) : Notice
 }
 
 private const val BACKUP_MIME = "application/octet-stream"
@@ -56,7 +58,11 @@ fun rememberBackupActions(): BackupActions {
     val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<Notice?>(null) }
 
-    fun finish(result: CoreBackup.Result) {
+    fun finish(result: CoreBackup.Result, from: android.net.Uri? = null) {
+        if (from != null && result is CoreBackup.Result.Failed && result.why.startsWith(CoreBackup.SAFETY_COPY_PREFIX)) {
+            notice = Notice.SafetyStop(from, result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX))
+            return
+        }
         notice = when (result) {
             CoreBackup.Result.Done -> Notice.Exported
             CoreBackup.Result.Imported -> Notice.Imported
@@ -75,20 +81,24 @@ fun rememberBackupActions(): BackupActions {
             })
         }
     }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    fun importFrom(uri: android.net.Uri, withSafetyCopy: Boolean) {
         notice = Notice.Working(importing = true)
         scope.launch {
             finish(withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)?.use { CoreBackup.import(context, it) }
+                context.contentResolver.openInputStream(uri)?.use { CoreBackup.import(context, it, withSafetyCopy = withSafetyCopy) }
                     ?: CoreBackup.Result.Failed("openInput")
-            })
+            }, from = uri)
         }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        importFrom(uri, withSafetyCopy = true)
     }
 
     notice?.let { current ->
         NoticeDialog(current, onDismiss = { notice = null },
                      onRestart = { ForgeUi.restart(context) },
+                     onWithoutCopy = { uri -> importFrom(uri, withSafetyCopy = false) },
                      onImportAnyway = {
                          notice = Notice.Working(importing = true)
                          scope.launch { finish(withContext(Dispatchers.IO) { CoreBackup.importStagedAnyway(context) }) }
@@ -101,7 +111,8 @@ fun rememberBackupActions(): BackupActions {
 }
 
 @Composable
-private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () -> Unit, onImportAnyway: () -> Unit) {
+private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () -> Unit,
+                         onWithoutCopy: (android.net.Uri) -> Unit, onImportAnyway: () -> Unit) {
     when (notice) {
         is Notice.Working -> AlertDialog(
             onDismissRequest = {}, confirmButton = {},
@@ -116,7 +127,7 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
             })
         Notice.Exported -> AlertDialog(
             onDismissRequest = onDismiss, text = { Text(stringResource(R.string.forge_backup_exported)) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } })
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
         Notice.Imported -> AlertDialog(
             onDismissRequest = {}, title = { Text(stringResource(R.string.forge_backup_imported_title)) },
             text = { Text(stringResource(R.string.forge_backup_imported_body)) },
@@ -127,7 +138,9 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) } })
         is Notice.Failed -> AlertDialog(
             onDismissRequest = onDismiss, text = { Text(failureText(notice.why)) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } })
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
+        is Notice.SafetyStop -> SafetyStopDialog(stringResource(R.string.e_safety_failed, notice.why),
+                                                 onWithoutCopy = { onWithoutCopy(notice.uri) }, onDismiss = onDismiss)
     }
 }
 
@@ -142,4 +155,29 @@ private fun failureText(why: String): String = when {
         stringResource(R.string.forge_backup_damaged)
     why.startsWith("copyFailedKept") -> stringResource(R.string.forge_backup_not_written)
     else -> stringResource(R.string.forge_backup_failed, why)
+}
+
+/**
+ * The copy of the current data could not be written, so the restore did not run (package E, iOS `BackupSyncView`).
+ * It can still run without one, said plainly.
+ */
+@Composable
+internal fun SafetyStopDialog(message: String, onWithoutCopy: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Forge.colors.surface,
+        title = { Text(stringResource(R.string.e_safety_failed_title), style = Forge.type.title2, color = Forge.colors.text) },
+        text = {
+            Text(message + "\n\n" + stringResource(R.string.e_safety_without_note),
+                 style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); onWithoutCopy() }) {
+                Text(stringResource(R.string.e_safety_without), color = ForgeTokens.StrandPalette.statusCritical.resolve())
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel), color = Forge.colors.textSecondary) }
+        },
+    )
 }

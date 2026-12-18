@@ -2105,7 +2105,7 @@ struct LiquidTodayView: View {
                 onAction: { destination in
                     switch destination {
                     case .chargeBreakdown: showChargeBreakdown = true
-                    case .goalJourney, .plan, .liveSession, .none: break
+                    case .goalJourney, .plan, .liveSession, .none, .morningLetter, .journalYesterday: break
                     }
                 },
                 onDismiss: { snoozeMomentum(top.kind) },
@@ -2909,7 +2909,7 @@ struct LiquidTodayView: View {
         // #989: today's hydration total + goal. One metricSeries row + a UserDefaults read, same as classic
         // TodayView.reloadHydration(). Cleared when the feature is off so the card can't show a stale total.
         if hydrationEnabled {
-            next.hydrationTotalML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
+            next.hydrationTotalML = await repo.hydrationTotal(day: Repository.logicalDayKey(Date()))
             next.hydrationGoalML = repo.hydrationGoalML(profileSex: profile.sex)
         } else {
             next.hydrationTotalML = nil
@@ -3511,7 +3511,7 @@ private struct LiquidWordmark: View {
         .task(id: pulsePeriod) { restartPulse() }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Updates")
+        .accessibilityLabel("Inbox")
         .accessibilityValue(updateStore.unreadCount > 0 ? Text("\(updateStore.unreadCount) unread") : Text(""))
         .accessibilityAction { onOpen() }
     }

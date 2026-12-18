@@ -2792,6 +2792,8 @@ public final class BLEManager: NSObject, ObservableObject {
         // the other state mutations (e.g. lastSyncedAt in exitBackfilling). NOT historicalAckLogCounter
         // — that's a puffin-write log throttle that never increments on WHOOP 4.
         state.syncChunksThisSession += 1
+        // The first sync's progress line reads how far the oldest-first drain has come. Display only.
+        state.historyFrontierUnix = backfiller?.historyFrontierUnix
         // The one place a chunk is known to have landed, which is what `PostBackfillPacing` waits on.
         // Monotonic, because the wait compares three instants and a wall-clock step would make "quiet" a
         // rounding artefact. Deliberately NOT cleared when a session starts: the gap between a session

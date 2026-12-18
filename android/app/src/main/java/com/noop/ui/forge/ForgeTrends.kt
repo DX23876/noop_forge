@@ -2,6 +2,7 @@ package com.noop.ui.forge
 
 import com.noop.core.StudioText
 import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material3.HorizontalDivider
@@ -95,6 +96,7 @@ import com.noop.core.CoreRead
 import com.noop.core.CoreTrendWindow
 import com.noop.core.CoreTrendsChange
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -123,6 +125,8 @@ private enum class TrendRange(val days: Int?, val labelRes: Int, val nameRes: In
     Quarter(90, R.string.forge_tr_3m, R.string.forge_tr_3months),
     Half(180, R.string.forge_tr_6m, R.string.forge_tr_6months),
     Year(365, R.string.forge_tr_1y, R.string.forge_tr_year),
+    // Offered only where the history reaches past a year (`TrendLongView.offersTwoYears`).
+    TwoYears(730, R.string.forge_lv_2y_short, R.string.forge_lv_last_2_years),
     All(null, R.string.forge_tr_all, R.string.forge_tr_all_lower),
 }
 
@@ -140,6 +144,12 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     var rangeName by rememberSaveable { mutableStateOf(TrendRange.Quarter.name) }
     val range = TrendRange.valueOf(rangeName)
     var weekOffset by rememberSaveable { mutableIntStateOf(0) }
+    // The day picked with "Jump to date", shown as its own card in "Week by week"; null for none.
+    var jumpDay by rememberSaveable { mutableStateOf<String?>(null) }
+    // The year letter asked for from "More" (iOS `openYearLetter`): its message id while open, and the note when the
+    // year holds too few days.
+    var yearLetterId by rememberSaveable { mutableStateOf<String?>(null) }
+    var yearLetterMissing by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var exploreOpen by remember { mutableStateOf(false) }
@@ -150,19 +160,24 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
     val summaryDays = (range.days ?: 365).coerceAtMost(365)
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    var summary by remember { mutableStateOf<CoreTrendsChange.Summary?>(null) }
-    LaunchedEffect(summaryDays, revision) {
+    // The summary and the series open on what the page last read in this process (`ForgeTabCache`), so Trends opened
+    // again draws its cards at once and reads again behind them; a figure is replaced only when the new read is in.
+    val summaryKey = "trends.summary.$summaryDays.${LocalDate.now()}"
+    var summary by remember(summaryKey) { mutableStateOf(ForgeTabCache.get<CoreTrendsChange.Summary>(summaryKey)) }
+    LaunchedEffect(summaryKey, revision) {
         // Opening waits for a session the screen may still be starting, so the first read is not refused.
-        summary = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(summaryDays) }
+        summary = ForgeTabCache.put(summaryKey, withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(summaryDays) })
     }
-    var series by remember { mutableStateOf<Map<CoreRead.Metric, List<CoreRead.Point>>?>(null) }
+    val seriesKey = "trends.series.${LocalDate.now()}"
+    var series by remember { mutableStateOf(ForgeTabCache.get<Map<CoreRead.Metric, List<CoreRead.Point>>>(seriesKey)) }
     LaunchedEffect(Unit) {
-        series = withContext(Dispatchers.IO) {
+        series = ForgeTabCache.put(seriesKey, withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val today = LocalDate.now()
             listOf(CoreRead.Metric.Charge, CoreRead.Metric.Effort, CoreRead.Metric.Rest, CoreRead.Metric.Hrv,
-                   CoreRead.Metric.RestingHr).associateWith { CoreRead.series(it, "2000-01-01", today.toString()) }
-        }
+                   CoreRead.Metric.RestingHr, CoreRead.Metric.SleepMinutes)
+                .associateWith { CoreRead.series(it, "2000-01-01", today.toString()) }
+        })
     }
     val today = LocalDate.now()
     val colors = Forge.colors
@@ -176,7 +191,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             // Opened as a page (from Health) it heads itself with a back arrow, as every page does; as a tab, plainly.
             if (onBack != null) PageTitle(stringResource(R.string.nav_trends), onBack)
             else Text(stringResource(R.string.nav_trends), style = Forge.type.title1, color = Forge.sceneInk.text)
-            Text(range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
+            Text(if (range == TrendRange.TwoYears) stringResource(R.string.forge_lv_last_2_years)
+                 else range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
         val all = series ?: return@Column
@@ -184,12 +200,16 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
-        RangeBar(range) { rangeName = it.name }
+        val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
+        val earliestDay = all.values.mapNotNull { pts -> pts.minOfOrNull { it.day } }.minOrNull()
+        // Two years only where the history reaches past one (the core's `trends.window.jump`).
+        val twoYears by produceState(false, earliestDay) {
+            value = withContext(Dispatchers.IO) { CoreTrendWindow.jump(null, today.toString(), earliestDay, firstWeekday).twoYears }
+        }
+        RangeBar(range, twoYears) { rangeName = it.name }
         ChangeSummaryCard(summaryDays, summary)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
-        val weeklyLine = (range.days ?: 366) >= 90
-        val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
         // A row below opens its measure as iOS's `TabRoute.metricSourced` does: the measure's own page where Android
         // has one, else Explore on that measure.
         fun openMeasure(row: CoreTrendsChange.Row) {
@@ -238,8 +258,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                 Triple(CoreRead.Metric.RestingHr, StudioText.t("Resting heart rate") to stringResource(R.string.forge_unit_bpm), colors.heart),
             ).forEach { (metric, names, tint) ->
                 val pts = window(metric)
-                val shownLine by produceState(pts, pts, weeklyLine) {
-                    value = if (weeklyLine) withContext(Dispatchers.IO) { CoreTrendWindow.weekly(pts, firstWeekday) } else pts
+                val shownLine by produceState(pts, pts, range, firstWeekday) {
+                    value = withContext(Dispatchers.IO) { CoreTrendWindow.line(pts, range.days, today.toString(), firstWeekday).points }
                 }
                 val mean = pts.map { it.value }.average().takeIf { pts.isNotEmpty() }
                 val key = if (metric == CoreRead.Metric.Hrv) "hrv" else "rhr"
@@ -266,7 +286,11 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         // iOS `otherMeasures`: every other measure the summary reads, those that moved first, the steady ones in a line.
         OtherMeasures(summary) { row -> openMeasure(row) }
         // iOS `weekSection`: the week in review sits below the measures.
-        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
+        WeekReview(all, today, weekOffset, onStep = { weekOffset = it; jumpDay = null }, jumpDay = jumpDay,
+                   onJump = { day ->
+                       jumpDay = day
+                       if (day == null) weekOffset = 0
+                   }, onJumpOffset = { weekOffset = it })
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
         YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today)
         // iOS `moreSection`: the long training history and the one-page report, as two rows.
@@ -274,7 +298,17 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             TrendsMoreRow(Icons.Rounded.EventRepeat, colors.effort, StudioText.t("Training history"),
                           StudioText.t("Strength, cardio and session load over months and years")) { history = true }
-            HorizontalDivider(Modifier.padding(start = 56.dp), color = colors.divider)
+            HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = colors.divider)
+            // The year letter on demand (iOS `openYearLetter`): built by the core, kept in the inbox as read, opened.
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            TrendsMoreRow(Icons.Rounded.EventAvailable, colors.accent, stringResource(R.string.forge_lv_your_year),
+                          stringResource(R.string.forge_lv_your_year_sub)) {
+                scope.launch {
+                    val id = withContext(Dispatchers.IO) { openYearLetter(context) }
+                    if (id != null) yearLetterId = id else yearLetterMissing = true
+                }
+            }
+            HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = colors.divider)
             TrendsMoreRow(Icons.Rounded.Description, colors.accent, StudioText.t("Export trends report"),
                           StudioText.t("A one-page PDF to keep or share")) { reportOpen = true }
         }
@@ -308,6 +342,22 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         }
     }
     ForgeMetricDetail(detail, viewModel) { detail = null }
+    yearLetterId?.let { id ->
+        com.noop.ui.CoachLetterDialog(com.noop.ui.UpdateStore.from(context), id, onTalk = null,
+                                      onDismiss = { yearLetterId = null })
+    }
+    if (yearLetterMissing) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { yearLetterMissing = false },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { yearLetterMissing = false }) {
+                    Text(stringResource(R.string.forge_library_ok))
+                }
+            },
+            title = { Text(stringResource(R.string.forge_lv_not_enough_title)) },
+            text = { Text(pluralStringResource(R.plurals.forge_lv_not_enough_body, YEAR_SO_FAR_MINIMUM_DAYS, YEAR_SO_FAR_MINIMUM_DAYS)) },
+        )
+    }
 }
 
 /** The three scores Trends' score card switches between (iOS `ForgeTrendsView.Score`). */
@@ -348,11 +398,12 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
     // The window falls back to the next wider range that holds a reading; the chart's span and dates follow the
     // range actually shown, never the one picked, so a widened month is not squeezed into a week's axis.
     val (pts, shownRange) = resolveWindow(all[score.metric].orEmpty(), range, today)
-    val weekly = (shownRange.days ?: 366) >= 90
     val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
-    val shown by produceState(pts, pts, weekly, firstWeekday) {
-        value = if (weekly) withContext(Dispatchers.IO) { CoreTrendWindow.weekly(pts, firstWeekday) } else pts
+    // The line as the core draws it (`TrendLongView.line`): days, weekly means from three months, monthly past two years.
+    val line by produceState(CoreTrendWindow.Line("day", pts), pts, shownRange, firstWeekday) {
+        value = withContext(Dispatchers.IO) { CoreTrendWindow.line(pts, shownRange.days, today.toString(), firstWeekday) }
     }
+    val shown = line.points
     val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
     // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
     // resolver over the same two spans (iOS `changeBadge`).
@@ -448,7 +499,12 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
             }
         }
         if (pts.isNotEmpty()) {
-            val parts = listOfNotNull(if (weekly && shown.size >= 2) StudioText.t("Weekly averages") else null,
+            val averages = when (line.granularity) {
+                "week" -> StudioText.t("Weekly averages")
+                "month" -> stringResource(R.string.forge_lv_monthly_averages)
+                else -> null
+            }
+            val parts = listOfNotNull(if (shown.size >= 2) averages else null,
                                       basis?.items?.get(score.seriesKey)?.line)
             if (parts.isNotEmpty()) {
                 Spacer(Modifier.height(ForgeMetrics.space2))
@@ -536,10 +592,8 @@ private fun TrendsMoreRow(icon: ImageVector, tint: Color, title: String, subtitl
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).background(tint, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(16.dp))
-        }
-        Spacer(Modifier.width(12.dp))
+        ForgeMenuIcon(icon, tint, MenuTileSize)
+        Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body, color = colors.text)
             Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary)
@@ -569,7 +623,8 @@ private fun inRange(points: List<CoreRead.Point>, range: TrendRange, today: Loca
 
 /** The week in review (`TrendsView.weeklyDigestNav`): the stepper, the rings, the digest's sentences. */
 @Composable
-private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int, onStep: (Int) -> Unit) {
+private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int, onStep: (Int) -> Unit,
+                       jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
@@ -604,6 +659,14 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                      tint = if (offset < 0) colors.accent else colors.textTertiary)
             }
         }
+        JumpRow(earliest, today, jumpDay, onJump = { day ->
+            onJump(day)
+            if (day != null) {
+                val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
+                onJumpOffset(CoreTrendWindow.jump(day, today.toString(), earliest.toString(), firstWeekday).offset)
+            }
+        })
+        jumpDay?.let { DayCard(all, it) }
         if (digest.isEmpty) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_tr_no_readings), style = Forge.type.headline, color = colors.text)
@@ -655,6 +718,94 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
             Icon(Icons.Rounded.IosShare, null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(chooser, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+        }
+    }
+}
+
+/**
+ * "Jump to date" (iOS `jumpRow`): any day from the first one held to today. The week above moves to the week that
+ * holds it (`TrendLongView.weekOffset`) and the day shows as its own card; "Today" goes back.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun JumpRow(earliest: LocalDate, today: LocalDate, jumpDay: String?, onJump: (String?) -> Unit) {
+    val colors = Forge.colors
+    var open by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = true }.padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.EventAvailable, null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(stringResource(R.string.forge_lv_jump), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                 color = colors.accent)
+        }
+        Spacer(Modifier.weight(1f))
+        if (jumpDay != null) {
+            androidx.compose.material3.TextButton(onClick = { onJump(null) }) {
+                Text(stringResource(R.string.forge_lv_today), color = colors.accent)
+            }
+        }
+    }
+    if (!open) return
+    val zone = java.time.ZoneOffset.UTC
+    val first = earliest.atStartOfDay(zone).toInstant().toEpochMilli()
+    val last = today.atStartOfDay(zone).toInstant().toEpochMilli()
+    val state = androidx.compose.material3.rememberDatePickerState(
+        initialSelectedDateMillis = (jumpDay?.let(LocalDate::parse) ?: today).atStartOfDay(zone).toInstant().toEpochMilli(),
+        selectableDates = object : androidx.compose.material3.SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis in first..last
+        },
+    )
+    androidx.compose.material3.DatePickerDialog(
+        onDismissRequest = { open = false },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                open = false
+                state.selectedDateMillis?.let { ms ->
+                    onJump(java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate().toString())
+                }
+            }) { Text(stringResource(R.string.forge_library_ok)) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { open = false }) { Text(stringResource(R.string.forge_th_cancel)) }
+        },
+    ) { androidx.compose.material3.DatePicker(state) }
+}
+
+/** The picked day as it was stored (iOS `dayCard`): its three scores, the night and the two heart signals. */
+@Composable
+private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String) {
+    val colors = Forge.colors
+    val locale = Locale.getDefault()
+    val effortFormat = rememberEffortFormat()
+    fun value(m: CoreRead.Metric) = all[m].orEmpty().firstOrNull { it.day == key }?.value
+    val sleep = value(CoreRead.Metric.SleepMinutes)?.takeIf { it > 0 }?.roundToInt()
+    val figures = listOf(
+        stringResource(R.string.forge_charge) to value(CoreRead.Metric.Charge)?.roundToInt()?.toString(),
+        stringResource(R.string.forge_effort) to value(CoreRead.Metric.Effort)?.let(effortFormat),
+        stringResource(R.string.forge_rest) to value(CoreRead.Metric.Rest)?.roundToInt()?.toString(),
+        stringResource(R.string.forge_lv_sleep) to sleep?.let { "${it / 60}:${"%02d".format(it % 60)} h" },
+        StudioText.t("HRV") to value(CoreRead.Metric.Hrv)?.roundToInt()?.let { "$it ${stringResource(R.string.forge_unit_ms)}" },
+        StudioText.t("Resting heart rate") to value(CoreRead.Metric.RestingHr)?.roundToInt()?.let { "$it ${stringResource(R.string.forge_unit_bpm)}" },
+    )
+    val date = LocalDate.parse(key)
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, JUMP_DAY_SKELETON), locale)),
+             style = Forge.type.headline, color = colors.text)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        if (figures.all { it.second == null }) {
+            Text(stringResource(R.string.forge_lv_nothing_recorded), style = Forge.type.body, color = colors.textSecondary)
+            return@ForgeCard
+        }
+        figures.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3)) {
+                row.forEach { (label, v) ->
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                        Text(v ?: "–", style = Forge.type.headline, color = colors.text, maxLines = 1)
+                        Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+                    }
+                }
+            }
         }
     }
 }
@@ -762,11 +913,11 @@ private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric
 
 /** The range pills (iOS `ForgeTrendsView.rangePicker`): one capsule, the chosen range filled in the accent. */
 @Composable
-private fun RangeBar(range: TrendRange, onPick: (TrendRange) -> Unit) {
+private fun RangeBar(range: TrendRange, twoYears: Boolean, onPick: (TrendRange) -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().background(colors.surface.copy(alpha = 0.72f), RoundedCornerShape(percent = 50)).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        TrendRange.entries.forEach { r ->
+        TrendRange.entries.filter { it != TrendRange.TwoYears || twoYears }.forEach { r ->
             val selected = r == range
             Box(Modifier.weight(1f).heightIn(min = 34.dp)
                     .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(percent = 50))
@@ -782,12 +933,14 @@ private fun RangeBar(range: TrendRange, onPick: (TrendRange) -> Unit) {
 }
 
 /** The pill's word for a range, as iOS's `rangeShort`. */
+@Composable
 private fun rangeShort(r: TrendRange): String = when (r) {
     TrendRange.Week -> StudioText.t("Week")
     TrendRange.Month -> StudioText.t("Month")
     TrendRange.Quarter -> StudioText.t("3 mo.")
     TrendRange.Half -> StudioText.t("6 mo.")
     TrendRange.Year -> StudioText.t("Year")
+    TrendRange.TwoYears -> stringResource(R.string.forge_lv_2y_short)
     TrendRange.All -> StudioText.t("All")
 }
 
@@ -1326,7 +1479,6 @@ private fun ChangeSummaryCard(days: Int, summary: CoreTrendsChange.Summary?) {
     }
 }
 
-
 /** The PDF report export in the Forge card: a short blurb, the range, and one accent capsule (iOS `exportReportRow`). */
 @Composable
 private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
@@ -1388,3 +1540,6 @@ private fun changeMeaning(row: CoreTrendsChange.Row): String {
     }
     return StudioText.t(key)
 }
+
+/** The jump-to-date card's date: weekday, day, month and year in the wearer's locale order. */
+private const val JUMP_DAY_SKELETON = "EEEEdMMMMyyyy"

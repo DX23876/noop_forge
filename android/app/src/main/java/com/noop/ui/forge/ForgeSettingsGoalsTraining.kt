@@ -145,7 +145,11 @@ internal fun TrainingSettingsSection(
     val prefs = remember { NoopPrefs.of(context) }
     val stored = remember { CorePrefs.read(context) }
     var effort by remember { mutableStateOf(prefs.getString(CorePrefs.EFFORT_SCALE, null) ?: stored.optString(CorePrefs.EFFORT_SCALE, "rpe")) }
-    var unit by remember { mutableStateOf(prefs.getString(CorePrefs.WEIGHT_UNIT, null) ?: stored.optString(CorePrefs.WEIGHT_UNIT, "kilograms")) }
+    // Unset, the unit follows the app's unit system (iOS `resolveWeightUnit`), as the logger and the step do.
+    var unit by remember {
+        mutableStateOf(prefs.getString(CorePrefs.WEIGHT_UNIT, null)
+            ?: stored.optString(CorePrefs.WEIGHT_UNIT, "").ifEmpty { if (TrainingStepPrefs.pounds(context)) "pounds" else "kilograms" })
+    }
     var sets by remember { mutableStateOf(stored.optInt(CorePrefs.NEW_EXERCISE_SETS, 3)) }
     var rest by remember { mutableStateOf(stored.optInt(CorePrefs.DEFAULT_REST, prefs.getInt(CorePrefs.DEFAULT_REST, 120))) }
     var warmupRest by remember { mutableStateOf(stored.optInt(CorePrefs.WARMUP_REST, 60)) }
@@ -348,13 +352,46 @@ internal object TrainingStepPrefs {
     val kilogramChoices = listOf(0.5, 1.0, 1.25, 2.0, 2.5, 5.0)
     val poundChoicesKg = listOf(1.0, 2.5, 5.0, 10.0).map { it / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM }
 
-    /** The step in force for the weight unit chosen under Training, in kilograms: 2.5 kg, or 5 lb, until one is picked. */
-    fun weightIncrementKg(context: Context): Double {
-        val prefs = NoopPrefs.of(context)
-        val pounds = prefs.getString(CorePrefs.WEIGHT_UNIT, null) == "pounds"
-        val stored = prefs.getString(if (pounds) WEIGHT_STEP_LB else WEIGHT_STEP_KG, null)?.toDoubleOrNull()?.takeIf { it > 0 }
-        return stored ?: if (pounds) 5.0 / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM else 2.5
+    /**
+     * Whether lifts are in pounds: Training's own choice, else the app's unit system (iOS `resolveWeightUnit`, the
+     * rule `strengthUnits()` follows). An imperial phone with no Training choice is a pound gym.
+     */
+    fun pounds(context: Context): Boolean = when (NoopPrefs.of(context).getString(CorePrefs.WEIGHT_UNIT, null)) {
+        "pounds" -> true
+        "kilograms" -> false
+        else -> com.noop.ui.UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL
     }
+
+    /** The step in force for the weight unit in force, in kilograms: 2.5 kg, or 5 lb, until one is picked. */
+    fun weightIncrementKg(context: Context): Double {
+        val pounds = pounds(context)
+        return storedStepKg(context, pounds) ?: if (pounds) 5.0 / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM else 2.5
+    }
+
+    /** The step stored for one unit, in kilograms, or null while none was picked. */
+    fun storedStepKg(context: Context, pounds: Boolean): Double? =
+        NoopPrefs.of(context).getString(if (pounds) WEIGHT_STEP_LB else WEIGHT_STEP_KG, null)?.toDoubleOrNull()?.takeIf { it > 0 }
+
+    /**
+     * What the core needs to resolve a set's weight step by the iPhone's rule (`training.coach.afterSet`), as stored:
+     * Training's unit choice and the app's unit system, the step and the plate calculator's plates kept per unit. The
+     * core picks the unit and the defaults; Kotlin only reads.
+     */
+    fun coreArgs(context: Context): org.json.JSONObject {
+        val prefs = NoopPrefs.of(context)
+        val system = if (com.noop.ui.UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL) "imperial" else "metric"
+        return org.json.JSONObject().apply {
+            prefs.getString(CorePrefs.WEIGHT_UNIT, null)?.let { put("unit", it) }
+            put("system", system)
+            storedStepKg(context, pounds = false)?.let { put("stepKg", it) }
+            storedStepKg(context, pounds = true)?.let { put("stepLbKg", it) }
+            prefs.getString(PLATES_KG, null)?.let { put("platesKg", it) }
+            prefs.getString(PLATES_LB, null)?.let { put("platesLbKg", it) }
+        }
+    }
+    /** The plate calculator's plates per unit (`ForgePlateCalculator`, iOS `platePairsKey`), in kilograms. */
+    private const val PLATES_KG = "training.plateCalculator.available"
+    private const val PLATES_LB = "training.plateCalculator.availableLbKg"
 
     fun setWeightIncrementKg(context: Context, kilograms: Double, pounds: Boolean) {
         NoopPrefs.of(context).edit().putString(if (pounds) WEIGHT_STEP_LB else WEIGHT_STEP_KG, kilograms.toString()).apply()

@@ -113,4 +113,19 @@ extension WhoopStore {
                 """, arguments: [deviceId, day, key])
         }
     }
+
+    /// Input source of every stored day of one computed score, keyed by day, in one read: the per-day
+    /// `scoreInputSource` for a whole series. A day without a row is absent, never guessed.
+    public func scoreInputSources(deviceId: String, key: String) async throws -> [String: String] {
+        try syncRead { db in
+            var byDay: [String: String] = [:]
+            for row in try Row.fetchAll(db, sql: """
+                SELECT day, sourceId FROM scoreInputProvenance
+                WHERE deviceId = ? AND key = ?
+                """, arguments: [deviceId, key]) {
+                byDay[row["day"]] = row["sourceId"]
+            }
+            return byDay
+        }
+    }
 }

@@ -379,9 +379,11 @@ internal object SleepArrival {
     fun requestWindDown() { windDown = true }
     fun finishWindDown() { windDown = false }
 
-    @Volatile private var pending = false
-    fun requestAdd() { pending = true }
-    fun consume(): Boolean = pending.also { pending = false }
+    // Observable, so a request made while the Sleep tab is already open (its "All in" list) opens the dialog too.
+    var pendingAdd by mutableStateOf(false)
+        private set
+    fun requestAdd() { pendingAdd = true }
+    fun consume(): Boolean = pendingAdd.also { pendingAdd = false }
 }
 
 /** Where the add dialog's pickers open, from the core's own rule; the last hour if the core is not up. */

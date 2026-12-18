@@ -393,6 +393,11 @@ private fun ForgeHistoryCard(o: CoreTrainingLoad.Output) {
 @Composable
 private fun ForgeDevelopment(o: CoreTrainingLoad.Output, open: (LoadDetail) -> Unit) {
     val colors = Forge.colors
+    // "With your rating from yesterday" under the session load, only when that rating fed it (wave 3, the core's
+    // `learned.answerNote`, iOS `AnswerEchoText.trainingLoadNote`).
+    val answerNote by androidx.compose.runtime.produceState<String?>(null, o) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreLearned.answerNote(com.noop.core.CoreLearned.TRAINING_LOAD).note }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         TrainingSectionHead(stringResource(R.string.forge_tl_development), null)
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
@@ -406,13 +411,14 @@ private fun ForgeDevelopment(o: CoreTrainingLoad.Output, open: (LoadDetail) -> U
                 open(LoadDetail.Recovery)
             }
             DevelopmentRow(Icons.Rounded.HowToReg, TrainingTint.cyan, stringResource(R.string.forge_tl_session_load),
-                           sessionText(o.session)) { open(LoadDetail.Session) }
+                           sessionText(o.session), note = answerNote) { open(LoadDetail.Session) }
         }
     }
 }
 
 @Composable
-private fun DevelopmentRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) {
+private fun DevelopmentRow(icon: ImageVector, tint: Color, title: String, subtitle: String, note: String? = null,
+                           onClick: () -> Unit) {
     val colors = Forge.colors
     Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
@@ -422,6 +428,7 @@ private fun DevelopmentRow(icon: ImageVector, tint: Color, title: String, subtit
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(subtitle, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+            note?.let { Text(it, style = Forge.type.caption, color = colors.textTertiary) }
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
     }
@@ -663,7 +670,7 @@ private fun RoomCard(o: CoreTrainingLoad.Output) {
         Text(stringResource(R.string.forge_tl_room_today), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))
         RoomRow(TrainingLane.Strength, o.strengthRoom, o.strengthSettles, stringResource(R.string.forge_tl_weighted_sets_unit))
-        RoomRow(TrainingLane.Cardio, o.cardioRoom, o.cardioSettles, "TRIMP")
+        RoomRow(TrainingLane.Cardio, o.cardioRoom, o.cardioSettles, stringResource(R.string.forge_load_cardio_unit))
         Spacer(Modifier.height(ForgeMetrics.space2))
         Text(stringResource(R.string.forge_tl_room_caption), style = Forge.type.caption, color = Forge.colors.textTertiary)
     }
@@ -986,6 +993,8 @@ private fun ExerciseVO2maxRow(x: CoreTrainingLoad.ExerciseVO2max) {
             else -> stringResource(R.string.forge_tl_xvo2_some_climbs, graded, x.weekSessions ?: 0)
         }
         Text(grade, style = Forge.type.caption, color = Forge.colors.textTertiary)
+        // The way back to the Lab switch that shows this figure (decision 13, iOS `ForgeVO2LabNote`).
+        ForgeVO2LabNote()
         Text(stringResource(R.string.forge_tl_xvo2_rough), style = Forge.type.caption, color = Forge.colors.textTertiary)
         val mae = x.meanAbsoluteError
         val validation = if (x.pairs < x.pairsNeeded || mae == null) {

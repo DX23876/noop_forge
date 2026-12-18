@@ -48,6 +48,9 @@ struct ForgeAgeLessView: View {
                     // No sex in the profile, too few nights, or still loading: the shipped section says which.
                     ForgeAgeLessBuilding().frame(maxWidth: .infinity, alignment: .leading).forgeCard(radius: ForgeRadius.card, padding: 16)
                 }
+                // Fitness age, which stood only on the Health Monitor (navigation round 2026-12-17): it is one
+                // more age, so it lives with AgeLess, whether or not AgeLess has enough weeks yet.
+                FitnessAgeSection()
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)

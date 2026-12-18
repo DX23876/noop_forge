@@ -82,9 +82,40 @@ public enum MetricResolver {
                                                      source: candidate.source, sourceKey: candidate.key)
             }
         }
+        // Device change (NOOP without a strap, owner 2026-12-09): history carries on. A day the strap holds
+        // NOTHING for (no row under any of its ids) takes the earlier device's own scores, labelled by their
+        // source. A strap day is never filled from another device, even where one of its values is missing
+        // (decision 2026-08-25: no two devices within a day).
+        var resolvedCandidates = candidates
+        if preferredSource == whoopSource || preferredSource == actualWhoopSource {
+            let strapDays = await strapDays(store: store, actualWhoopSource: actualWhoopSource, from: from, to: to)
+            for source in deviceFallbackSources {
+                let candidate = MetricSourceCandidate(source: source, key: key)
+                let rows = await rows(store: store, candidate: candidate, from: from, to: to)
+                guard !rows.isEmpty else { continue }
+                resolvedCandidates.append(candidate)
+                for row in rows where byDay[row.day] == nil && !strapDays.contains(row.day) {
+                    byDay[row.day] = ResolvedMetricPoint(day: row.day, value: row.value,
+                                                         source: candidate.source, sourceKey: candidate.key)
+                }
+            }
+        }
         let suppressed = isSleepDayMetricKey(key) ? suppressedSleepWakeDays : Set<String>()
         let points = byDay.values.filter { !suppressed.contains($0.day) }.sorted { $0.day < $1.day }
-        return MetricSeriesResolution(requestedSource: preferredSource, candidates: candidates, points: points)
+        return MetricSeriesResolution(requestedSource: preferredSource, candidates: resolvedCandidates, points: points)
+    }
+
+    /// Earlier devices whose own scores fill the days a strap holds nothing for, in order.
+    public static let deviceFallbackSources = [WatchParallelScoring.computedId]
+
+    /// The days any of the strap's ids (live, canonical, computed) holds a daily row for.
+    static func strapDays(store: WhoopStore, actualWhoopSource: String, from: String, to: String) async -> Set<String> {
+        var days = Set<String>()
+        for id in Set([actualWhoopSource, whoopSource, actualWhoopSource + "-noop", whoopSource + "-noop"]) {
+            let rows = (try? await store.dailyMetrics(deviceId: id, from: from, to: dayAfter(to))) ?? []
+            days.formUnion(rows.map(\.day))
+        }
+        return days
     }
 
     /// The app's one daily-steps reading, shared by the Today tile, the steps detail, the rolling tile and AgeLess,

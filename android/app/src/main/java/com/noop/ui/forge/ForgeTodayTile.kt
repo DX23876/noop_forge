@@ -25,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.core.CoreTile
@@ -58,6 +61,9 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                              */
                             sparkHeightOverride: androidx.compose.ui.unit.Dp? = null) {
     val colors = Forge.colors
+    // Loading is not empty (`ForgeLoadPhase`, W2-7): before the page's first read a tile without a value draws calm
+    // bars where its figure and line will be, and "No data yet" waits until the read finished with nothing.
+    val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = value != null)
     // iOS `largeFigure`: without its line the figure sits at the foot of the tile, set larger.
     val figureOnly = LocalNumbersOnly.current && below == null
     val sparkHeight = sparkHeightOverride ?: if (dense) 22.dp else 28.dp
@@ -77,36 +83,49 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                                colors.textSecondary, minScale = 0.72f, modifier = Modifier.weight(1f))
                 }
                 if (figureOnly) Spacer(Modifier.weight(1f))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    // Calm round (2026-12-18, as iOS): smaller figures at regular weight.
-                    val number = Forge.type.bodyNumber.copy(fontSize = if (figureOnly) (if (dense) 28.sp else 34.sp)
-                                                                      else if (dense) 20.sp else 22.sp,
-                                                            fontWeight = FontWeight.Normal, color = colors.text)
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-                        // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
-                        ShrinkText(value ?: " ", number, colors.text, minScale = 0.58f, modifier = Modifier.weight(1f, fill = false))
-                        if (value != null && unit.isNotEmpty()) {
-                            Text(" " + unit, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
-                                 modifier = Modifier.padding(bottom = 3.dp))
+                if (phase == ForgeLoadPhase.Loading) {
+                    val loadingLabel = stringResource(R.string.forge_a_loading)
+                    // The figure's slot at the figure's height, then the line's, so the tile keeps its neighbours' height.
+                    val figure = if (figureOnly) (if (dense) 28.dp else 34.dp) else if (dense) 20.dp else 22.dp
+                    Column(Modifier.semantics { contentDescription = loadingLabel },
+                           verticalArrangement = Arrangement.spacedBy(if (dense) 5.dp else 6.dp)) {
+                        ForgeLoadingBar(figure * 2.2f, figure * 0.78f, Modifier.padding(vertical = figure * 0.11f))
+                        if (!figureOnly) ForgeLoadingBar(if (dense) 56.dp else 72.dp, if (dense) 9.dp else 10.dp)
+                    }
+                    if (below == null && !figureOnly && trend != null) Spacer(Modifier.height(sparkHeight))
+                } else {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        // Calm round (2026-12-18, as iOS): smaller figures at regular weight.
+                        val number = Forge.type.bodyNumber.copy(fontSize = if (figureOnly) (if (dense) 28.sp else 34.sp)
+                                                                          else if (dense) 20.sp else 22.sp,
+                                                                fontWeight = FontWeight.Normal, color = colors.text)
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                            // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
+                            ShrinkText(value ?: " ", number, colors.text, minScale = 0.58f, modifier = Modifier.weight(1f, fill = false))
+                            if (value != null && unit.isNotEmpty()) {
+                                Text(" " + unit, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
+                                     modifier = Modifier.padding(bottom = 3.dp))
+                            }
                         }
+                        if (delta != null && value != null && !dense) DeltaText(delta, Modifier.padding(bottom = 3.dp))
                     }
-                    if (delta != null && value != null && !dense) DeltaText(delta, Modifier.padding(bottom = 3.dp))
-                }
-                val line = if (value == null) caption ?: noData else caption
-                if (dense && delta != null && value != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        DeltaText(delta)
-                        if (line != null) { Spacer(Modifier.width(5.dp)); ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.weight(1f)) }
+                    val line = if (value == null) caption ?: noData else caption
+                    if (dense && delta != null && value != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            DeltaText(delta)
+                            if (line != null) { Spacer(Modifier.width(5.dp)); ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.weight(1f), maxLines = 2) }
+                        }
+                    } else if (line != null) {
+                        // Two lines, as iOS's caption: a German line wraps in a small tile instead of being cut short.
+                        ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.fillMaxWidth(), maxLines = 2)
                     }
-                } else if (line != null) {
-                    ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.fillMaxWidth())
+                    if (below != null) below()
+                    else if (figureOnly) Unit
+                    // A thin line in the Today page's accent; the symbol above keeps the measure's colour (calm round).
+                    else if (trend != null && trend.size > 1) KeyTileSpark(trend, forgeTabTint(ForgeTab.Today), sparkHeight,
+                                                                            lineWidth = 1.5.dp)
+                    else if (trend != null) Spacer(Modifier.height(sparkHeight))
                 }
-                if (below != null) below()
-                else if (figureOnly) Unit
-                // A thin line in the Today page's accent; the symbol above keeps the measure's colour (calm round).
-                else if (trend != null && trend.size > 1) KeyTileSpark(trend, forgeTabTint(ForgeTab.Today), sparkHeight,
-                                                                        lineWidth = 1.5.dp)
-                else if (trend != null) Spacer(Modifier.height(sparkHeight))
             }
         }
         overlay?.invoke()
@@ -123,11 +142,16 @@ private fun DeltaText(text: String, modifier: Modifier = Modifier) {
          modifier = modifier)
 }
 
-/** One line that shrinks down to [minScale] of its size before it is cut, as SwiftUI's `minimumScaleFactor`. */
+/**
+ * [maxLines] lines (one by default) that shrink down to [minScale] of their size before they are cut, as SwiftUI's
+ * `lineLimit` with `minimumScaleFactor`.
+ */
 @Composable
-private fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: Float, modifier: Modifier = Modifier) {
+private fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: Float, modifier: Modifier = Modifier,
+                       maxLines: Int = 1) {
     var scale by remember(text, style) { mutableFloatStateOf(1f) }
-    Text(text, style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = 1, softWrap = false,
+    Text(text, style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = maxLines,
+         softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis,
          modifier = modifier, onTextLayout = { if (it.hasVisualOverflow && scale > minScale) scale = maxOf(minScale, scale * 0.92f) })
 }
 

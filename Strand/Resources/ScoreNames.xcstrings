@@ -123,6 +123,17 @@
       },
       "extractionState" : "manual"
     },
+    "A lower resting heart rate usually means a higher charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein niedrigerer Ruhepuls bedeutet meist eine höhere Erholung."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with %lld bpm. Raw data and your corrections stay unchanged." : {
       "localizations" : {
         "de" : {
@@ -161,7 +172,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Read-Only Plews / Altini am kleinsten Wert während der Änderung deiner nächtlichen HRV: Es zeigt an, ob deine 7-Nächte-HRV-Basislinie über, innerhalb oder unter deinem persönlichen normalen Band liegt. Es ändert nichts anderes - der Erholungsring ist identisch, ob dieser ein- oder ausgeschaltet ist. Dies ist eine grobe / frühe Prüfung, die noch nicht gegen unterschiedliche reale Daten (n = 1) validiert wurde."
+            "value" : "Eine reine Anzeige nach Plews und Altini (kleinste bedeutsame Änderung) deiner nächtlichen HRV: Sie zeigt, ob dein HRV-Normalwert aus 7 Nächten über, innerhalb oder unter deinem persönlichen Normalbereich liegt. Sie ändert nichts anderes, der Erholungsring ist gleich, ob sie an oder aus ist. Das ist eine grobe, frühe Prüfung, noch nicht an unterschiedlichen echten Daten bestätigt (n = 1)."
           }
         }
       },
@@ -261,6 +272,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gilt ab jetzt; bereits berechnete Belastungswerte bleiben, wie sie sind."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Ask about your charge, effort, rest and workouts, grounded in your own numbers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frag nach deiner Erholung, deiner Belastung, deinem Schlaf und deinen Workouts, gestützt auf deine eigenen Zahlen."
           }
         }
       },
@@ -436,7 +458,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung wird kalibriert. %1$@, %2$@. %3$@."
+            "value" : "Normalwert der Erholung wird kalibriert. %1$@, %2$@. %3$@."
           }
         }
       },
@@ -447,7 +469,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung wird neu kalibriert"
+            "value" : "Normalwert der Erholung wird neu kalibriert"
           }
         }
       },
@@ -458,7 +480,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung, HRV und Schlafphasen"
+            "value" : "Normalwert der Erholung, HRV und Schlafphasen"
           }
         }
       },
@@ -469,7 +491,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung, HRV, Schlafphasen und Neuanalyse"
+            "value" : "Normalwert der Erholung, HRV, Schlafphasen und Neuanalyse"
           }
         }
       },
@@ -535,7 +557,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung vergleicht Herzfrequenzvariabilität, Ruheherzfrequenz, Atmung, Hauttemperatur und Schlaf der letzten Nacht mit deinen üblichen Werten. Alles wird auf diesem iPhone berechnet."
+            "value" : "Die Erholung vergleicht Herzfrequenzvariabilität, Ruhepuls, Atmung, Hauttemperatur und Schlaf der letzten Nacht mit deinen üblichen Werten. Alles wird auf diesem iPhone berechnet."
           }
         }
       },
@@ -739,6 +761,39 @@
       },
       "extractionState" : "manual"
     },
+    "Charge was measured the next morning." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung wurde am nächsten Morgen gemessen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge was measured the same day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung wurde am selben Tag gemessen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge was measured two days later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung wurde zwei Tage später gemessen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams." : {
       "localizations" : {
         "de" : {
@@ -755,7 +810,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
+            "value" : "Die Erholung gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Die Belastung ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
           }
         }
       },
@@ -766,7 +821,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperaturabweichung (~5%%). Belastung ist eine kardiovaskuläre Belastung von 0–%lld aus der Zeit in Herzfrequenzzonen. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
+            "value" : "Die Erholung gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperaturabweichung (~5%%). Die Belastung ist eine Herz-Kreislauf-Last von 0–%lld aus der Zeit in Herzfrequenzzonen. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
           }
         }
       },
@@ -865,7 +920,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung, Belastung und Schlaf werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Erholung braucht etwa vier Nächte Schlaf, um deine Basislinie zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt NOOP, was es kann, ohne eine zu erfinden."
+            "value" : "Erholung, Belastung und Schlaf werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Erholung braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt NOOP, was es kann, ohne eine zu erfinden."
           }
         }
       },
@@ -981,6 +1036,28 @@
       },
       "extractionState" : "manual"
     },
+    "Charge: %lld on average, %@ against the week before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung: im Schnitt %1$lld, %2$@ gegenüber der Woche davor."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge: %lld on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung: im Schnitt %lld."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Charge: how recovered are you?" : {
       "localizations" : {
         "de" : {
@@ -1008,7 +1085,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag %lld deiner ersten Woche. Erholung hat jetzt eine erste Grundlinie und spielt sich über zwei Wochen ein."
+            "value" : "Tag %lld deiner ersten Woche. Die Erholung hat jetzt einen ersten Normalwert und spielt sich über zwei Wochen ein."
           }
         }
       },
@@ -1020,6 +1097,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tag %lld deiner ersten Woche. NOOP lernt deine üblichen Werte aus deinen Nächten. Erholung erscheint nach vier davon."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Days with “%1$@” in the journal: Charge %2$@ on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit „%1$@“ im Journal: Erholung im Schnitt %2$@."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Days without it: Charge %@ on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage ohne: Erholung im Schnitt %@."
           }
         }
       },
@@ -1201,6 +1300,17 @@
       },
       "extractionState" : "manual"
     },
+    "Effort scale" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastungsskala"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Effort so far" : {
       "localizations" : {
         "de" : {
@@ -1283,7 +1393,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schätzung aus der heutigen Belastung, deinem typischen Schlaf und deiner Erholungs-Basislinie aus %lld Nächten, keine Messung. Deine echte Erholung wird aus der HRV von morgen berechnet, wenn du aufwachst."
+            "value" : "Schätzung aus der heutigen Belastung, deinem typischen Schlaf und deinem Erholungs-Normalwert aus %lld Nächten, keine Messung. Deine echte Erholung wird aus der HRV von morgen berechnet, wenn du aufwachst."
           }
         }
       },
@@ -1361,6 +1471,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Höre deinen heutigen Erholungswert (Erholung)."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Heart-rate variability as the engine behind your charge score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzvariabilität als Motor hinter deinem Erholungswert."
           }
         }
       },
@@ -1454,6 +1575,17 @@
       },
       "extractionState" : "manual"
     },
+    "How closely a good night tracks next-morning charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie eng eine gute Nacht mit der Erholung am nächsten Morgen zusammenhängt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "How much cardiovascular work the last 7 days asked of you, against your own level over the last 28 days. It is a percentage, not a score: +18 % means the recent week ran about a fifth above your usual.\n\nThe underlying signal is Effort, derived from heart rate and time in intensity zones using TRIMP. Moving time stays separate because sixty easy minutes and sixty threshold minutes are equal duration but very different cardiovascular loads.\n\nRest days count as zeros. Neither direction is good or bad on its own: a higher week can be a planned build or too much, and the load alone cannot tell those apart. Charge and your own session rating add that context. It stays blank until there are two weeks of history." : {
       "localizations" : {
         "de" : {
@@ -1498,6 +1630,28 @@
       },
       "extractionState" : "manual"
     },
+    "How much one day's charge carries into the next." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viel der Erholung eines Tages in den nächsten hinüberreicht."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "How's my charge trending?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie entwickelt sich meine Erholung?"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "If yes, Effort is counted by how hard it feels and by your steps. No name is stored." : {
       "localizations" : {
         "de" : {
@@ -1536,7 +1690,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angeführt von deiner Herzfrequenzvariabilität (HRV) gegenüber deiner persönlichen Basislinie, plus Ruheherzfrequenz, Schlaf der letzten Nacht, Atemfrequenz und einem Hauttemperatur-Signal (ein frühes Zeichen für Krankheit oder Überlastung). Höhere HRV gegenüber deiner Basislinie bedeutet mehr Erholung. NOOP braucht zuerst ein paar Nächte, um deine Basislinie zu lernen. Bis dahin siehst du „Kalibrierung“."
+            "value" : "Angeführt von deiner Herzfrequenzvariabilität (HRV) gegenüber deinem persönlichen Normalwert, plus Ruhepuls, Schlaf der letzten Nacht, Atemfrequenz und einem Hauttemperatur-Signal (ein frühes Zeichen für Krankheit oder Überlastung). Höhere HRV gegenüber deinem Normalwert bedeutet mehr Erholung. NOOP braucht zuerst ein paar Nächte, um deinen Normalwert zu lernen. Bis dahin siehst du „Kalibrierung“."
           }
         }
       },
@@ -1570,6 +1724,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live-Gerätedaten über Bluetooth FTMS. Kein Schlaf, keine Erholung, keine Hauttemperatur, kein SpO₂. Belastung braucht die Herzfrequenz des Geräts; ohne sie protokolliert die Sitzung nur die Gerätemetriken."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Log behaviours above. After a few days of answers, NOOP ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag oben Verhaltensweisen ein. Nach ein paar Tagen mit Antworten zeigt NOOP, wie jede davon deine Erholung, HRV und deinen Schlaf bewegt. Ein importierter WHOOP-Export (mit seinem Journal) füllt den Verlauf sofort."
           }
         }
       },
@@ -1690,7 +1855,18 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat Erholung eine erste Grundlinie, nach zwei Wochen ist sie ganz eingespielt."
+            "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat die Erholung einen ersten Normalwert, nach zwei Wochen ist sie ganz eingespielt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "NOOP scores your charge, effort and rest itself: on-device, no cloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP berechnet deine Erholung, deine Belastung und deinen Schlaf selbst: auf dem Gerät, ohne Cloud."
           }
         }
       },
@@ -1839,6 +2015,28 @@
       },
       "extractionState" : "manual"
     },
+    "Of your %lld most similar nights, Charge the next morning was %lld on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinen %lld ähnlichsten Nächten lag die Erholung am Morgen im Schnitt bei %lld."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "On: your charge, rest, HRV and workouts are shared with the provider for tailored coaching." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An: Deine Erholung, dein Schlaf, deine HRV und deine Workouts werden für passendes Coaching mit dem Anbieter geteilt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Open your Charge detail" : {
       "localizations" : {
         "de" : {
@@ -1888,7 +2086,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle ein Wearable-Signal (Ruhe-HF, HRV, Schlaf, Erholung, Gewicht …), um es gegen diesen Marker zu stellen. NOOP mittelt das Signal über die %@ vor jeder Messung."
+            "value" : "Wähle ein Wearable-Signal (Ruhepuls, HRV, Schlaf, Erholung, Gewicht …), um es gegen diesen Marker zu stellen. NOOP mittelt das Signal über die %@ vor jeder Messung."
           }
         }
       },
@@ -1932,7 +2130,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speist Schlaf, Belastung, Fitnessalter und Schritte sowie Erholung, sobald die Basislinie kalibriert ist"
+            "value" : "Speist Schlaf, Belastung, Fitnessalter und Schritte sowie Erholung, sobald der Normalwert kalibriert ist"
           }
         }
       },
@@ -1976,7 +2174,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verankert jede Basislinie, die in die Erholung einfließt, neu an deinen letzten Nächten. Kein gespeicherter Tag wird gelöscht."
+            "value" : "Verankert jeden Normalwert, der in die Erholung einfließt, neu an deinen letzten Nächten. Kein gespeicherter Tag wird gelöscht."
           }
         }
       },
@@ -1998,7 +2196,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung neu kalibrieren"
+            "value" : "Normalwert der Erholung neu kalibrieren"
           }
         }
       },
@@ -2009,7 +2207,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Basislinie der Erholung neu kalibrieren?"
+            "value" : "Normalwert deiner Erholung neu kalibrieren?"
           }
         }
       },
@@ -2075,7 +2273,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erholung, NOOPs Erholungswert, wird von deiner Herzfrequenzvariabilität gegenüber deiner persönlichen Basislinie angeführt. Ein Brustgurt streamt Schlag-zu-Schlag-Daten die ganze Nacht dicht, er kann diese Basislinie also schnell lernen. Eine Apple Watch misst HRV dagegen stichprobenartig, eine Handvoll Messungen über den Tag plus nachts – das Signal ist echt, aber dünner."
+            "value" : "Die Erholung, NOOPs Recovery-Wert, wird von deiner Herzfrequenzvariabilität gegenüber deinem persönlichen Normalwert angeführt. Ein Brustgurt streamt Schlag-zu-Schlag-Daten die ganze Nacht dicht, er kann diesen Normalwert also schnell lernen. Eine Apple Watch misst HRV dagegen stichprobenartig, eine Handvoll Messungen über den Tag plus nachts: Das Signal ist echt, aber dünner."
           }
         }
       },
@@ -2086,7 +2284,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung zurücksetzen"
+            "value" : "Normalwert der Erholung zurücksetzen"
           }
         }
       },
@@ -2108,7 +2306,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlaf-Basislinie"
+            "value" : "Schlaf-Normalwert"
           }
         }
       },
@@ -2174,7 +2372,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startet den etwa 4-nächtigen Aufbau für Erholung und deine HRV-Basislinie ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deine Basislinie verzerrt hat. Dein Verlauf bleibt."
+            "value" : "Startet den etwa 4-nächtigen Aufbau für Erholung und deinen HRV-Normalwert ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deinen Normalwert verzerrt hat. Dein Verlauf bleibt."
           }
         }
       },
@@ -2185,7 +2383,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startet den Aufbau von Erholung und HRV-Basislinie ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, die Basislinie verzogen hat. Dein Verlauf bleibt."
+            "value" : "Startet den Aufbau von Erholung und HRV-Normalwert ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, den Normalwert verzogen hat. Dein Verlauf bleibt."
           }
         }
       },
@@ -2196,7 +2394,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhe-HF ↔ Erholung"
+            "value" : "Ruhepuls ↔ Erholung"
           }
         }
       },
@@ -2449,7 +2647,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deshalb beginnt eine Watch-Only-Erholung mit \"Kalibrieren\". NOOP benötigt etwa sieben Nächte deiner HRV, um zu erfahren, wie normal für dich aussieht. Bis es sie hat, hält es die Punktzahl zurück, anstatt zu erraten. Sobald die Basislinie festgelegt ist, erscheint deine Erholung mit ihrem Vertrauen auf der gleichen 0-100-Skala wie ein Strap."
+            "value" : "Deshalb beginnt die Erholung mit nur einer Uhr mit „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald der Normalwert steht, erscheint deine Erholung mit ihrer Verlässlichkeit auf derselben Skala von 0 bis 100 wie bei einem Strap."
           }
         }
       },
@@ -2559,7 +2757,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das baut sich aus dem Strap auf, während er synchronisiert. Belastung und Erholung erscheinen, nachdem du ihn getragen und eine Nacht geschlafen hast. Die Erholung braucht etwa vier Nächte Schlaf, um deine Basislinie zu lernen (bis dahin siehst du „Kalibrierung“), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, der Nachtzähler kann also langsam steigen oder auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist seine Sync-Grenze, kein Fehler. Importiere deinen WHOOP-Export, um die Wartezeit zu überspringen."
+            "value" : "Das baut sich aus dem Strap auf, während er synchronisiert. Belastung und Schlaf erscheinen, nachdem du ihn getragen und eine Nacht geschlafen hast. Die Erholung braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (bis dahin siehst du „Kalibrierung“), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, der Nachtzähler kann also langsam steigen oder auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist seine Sync-Grenze, kein Fehler. Importiere deinen WHOOP-Export, um die Wartezeit zu überspringen."
           }
         }
       },
@@ -2592,7 +2790,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das startet den etwa 4-nächtigen Aufbau für Erholung und deine HRV-Basislinie neu. Dein Verlauf bleibt."
+            "value" : "Das startet den etwa 4-nächtigen Aufbau für Erholung und deinen HRV-Normalwert neu. Dein Verlauf bleibt."
           }
         }
       },
@@ -2603,7 +2801,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das startet den etwa 4-nächtigen Aufbau für Erholung und deine HRV-Basislinie neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deine Basislinie verzerrt hat."
+            "value" : "Das startet den etwa 4-nächtigen Aufbau für Erholung und deinen HRV-Normalwert neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deinen Normalwert verzerrt hat."
           }
         }
       },
@@ -2845,7 +3043,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Erholungswert lernt mit der Zeit eine persönliche Basislinie aus deiner Herzfrequenzvariabilität, Ruheherzfrequenz und weiteren Signalen. Wenn eine schlechte erste Woche sie verzerrt hat, kannst du sie ab heute Nacht neu lernen lassen. Dein Verlauf bleibt."
+            "value" : "Dein Erholungswert lernt mit der Zeit einen persönlichen Normalwert aus deiner Herzfrequenzvariabilität, deinem Ruhepuls und weiteren Signalen. Wenn eine schlechte erste Woche ihn verzerrt hat, kannst du ihn ab heute Nacht neu lernen lassen. Dein Verlauf bleibt."
           }
         }
       },
@@ -2950,6 +3148,17 @@
       },
       "extractionState" : "manual"
     },
+    "Your live heart rate is working from the strap, and charge, effort and rest build from it over your next few nights of wear, sharpening as it learns your baseline. Want your full history instantly? Import your WHOOP export in Data Sources and it backfills in about a minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Live-Herzfrequenz kommt bereits vom Strap, und Erholung, Belastung und Schlaf bauen sich daraus über die nächsten Nächte am Handgelenk auf und werden genauer, während er deinen Normalwert lernt. Willst du deinen vollen Verlauf sofort? Importiere deinen WHOOP-Export unter „Datenquellen“, und er füllt sich in etwa einer Minute rückwirkend."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Your pulse during the day is often much higher than at night, and some medicines raise or lower it. If you take one, Effort is counted from how hard it feels and from your steps. The answer stays on this phone." : {
       "localizations" : {
         "de" : {
@@ -2977,7 +3186,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über der Basislinie, Unterschied zu klein, um Erholung zu verändern"
+            "value" : "über deinem Normalwert, Unterschied zu klein, um Erholung zu verändern"
           }
         }
       },
@@ -2988,7 +3197,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "unter der Basislinie, Unterschied zu klein, um Erholung zu verändern"
+            "value" : "unter deinem Normalwert, Unterschied zu klein, um Erholung zu verändern"
           }
         }
       },
@@ -3022,6 +3231,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ziel-Belastung etwa %@"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "target effort %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel-Belastung %@"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "until your Charge is back to usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis deine Erholung wieder normal ist"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "your Charge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deine Erholung"
           }
         }
       },

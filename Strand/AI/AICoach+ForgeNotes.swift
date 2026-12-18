@@ -49,7 +49,10 @@ extension AICoachEngine {
         if let draft = await dailyLetterIfDue(now: now, eveningStart: ForgeToday.eveningLetterStart(now: now),
                                               quiet: ForgeCoachNotes.isQuiet(now),
                                               previous: UpdateStore.shared.messageInbox.recentDailyLetters()) {
-            AppMessageNotifier.raiseLetter(draft, now: now)
+            // The letter always lands on the page; its notification asks the conversation ledger first, so a morning
+            // the app already spoke inside (the morning talk) gets no push (plan "lebendig").
+            let pushes = await AppMessageNotifier.letterMayPush(draft, store: await repo.storeHandle(), now: now)
+            AppMessageNotifier.raiseLetter(draft, now: now, push: pushes)
             return true
         }
 
@@ -86,7 +89,7 @@ extension AICoachEngine {
                 prefix: String(localized: "After your workout"),
                 stampKey: ForgeCoachNotes.lastWorkoutNoteKey,
                 stampValue: workoutId, workoutId: workoutId, origin: .afterWorkout)
-            if spoke { announceLatestNote(now: now) }
+            if spoke { announceLatestNote(now: now, afterWorkoutStart: workout.startTs) }
             return spoke
         }
 
@@ -181,18 +184,29 @@ extension AICoachEngine {
 
     /// The note just written, as a local notification with its headline. No extra model call: the text
     /// is the transcript's. Only when notifications are already allowed and outside quiet hours.
-    private func announceLatestNote(now: Date) {
+    /// `afterWorkoutStart`: the session a note after a workout is about. Its note then speaks in that session's
+    /// after-workout moment, which the rating question asks in too, so one of the two goes out, not both.
+    private func announceLatestNote(now: Date, afterWorkoutStart: Int? = nil) {
         guard !ForgeCoachNotes.isQuiet(now),
               let message = conversations.flatMap(\.messages).last(where: { $0.role == .assistant }) else { return }
         let parts = ForgeTimeline.splitNote(message.text)
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
+        // After a workout the id ends with the session start: the ledger reads the moment's key after the last dot
+        // (`ConversationLedger.momentKey(of:)`), as for the rating's own id (`NotificationVoice.ratingEntryID`).
+        let id = afterWorkoutStart.map { "coach-note.\(message.id.uuidString).\($0)" }
+            ?? "coach-note.\(message.id.uuidString)"
+        // The note asks the conversation ledger like every other voice (decision 3, 2026-12-17): the dial, a pause
+        // and the moment's one voice decide whether it goes out.
+        Task { @MainActor in
+            guard await VoiceGate.ask(.coachNote, id: id, momentKey: afterWorkoutStart.map(String.init),
+                                      moment: afterWorkoutStart == nil ? nil : .afterWorkout, at: now) else { return }
+            let center = UNUserNotificationCenter.current()
+            guard await center.notificationSettings().authorizationStatus == .authorized else { return }
             let content = UNMutableNotificationContent()
             content.title = parts.kicker ?? String(localized: "Coach")
             content.body = parts.headline
-            center.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
-                                             content: content, trigger: nil))
+            VoiceGate.dress(content, .coachNote, id: id)
+            try? await center.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
+                                                       content: content, trigger: nil))
         }
     }
 }

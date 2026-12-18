@@ -3,7 +3,31 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-17 night (night shift: tester fixes and code health, local only)
+Last updated: 2026-12-17 evening (sleep edges against the lab, local only)
+
+
+## Checkpoint 2026-12-18 evening (branch `feature/nav-prototype`, review fixes and strapless merged, not pushed)
+
+- Code review of the whole branch: 32 findings in `docs/fork/reviews/2026-12-18-nav-prototype.md`, all fixed by
+  five agents and merged.
+- `feature/strapless-devices` merged in (`330c4a995`), so one phone build carries everything. The watch's
+  registry move is `v128-apple-watch-device-id` (was v122 on the strapless branch; idempotent, a store that ran
+  it as v122 runs it once more without change). Both halves of AI-41 (food journal, watch) ride on the one
+  unshipped bump; the watch half moves no strap wearer's day. Apple Watch reads "(Beta)" in setup.
+- Checked: iOS simulator build (local Xcode, not the pinned one), package tests (StrandCore 1713, WhoopStore
+  1141, StrandImport 461, StrandAnalytics 3954, NoopCoreJNI 832), Tools tests 775, i18n gate, doc comment lint,
+  Android compile and 5904 unit tests, photos of setup, Live (strap path), Today, Devices.
+- Not checked: the Live page in a running watch session (the unsigned simulator build has no Apple Health),
+  macOS build, full `Tools/local-tests.sh`, devices, a real intervals.icu account.
+- Image prompts for 14 pictures in `artifacts/bilder/PROMPTS.md` (untracked); the owner makes them.
+
+## Checkpoint 2026-12-18 (branch `feature/nav-prototype`, intervals.icu)
+
+- intervals.icu lane built on iPhone and Android per `docs/fork/intervals-icu/PLAN.md`: wellness up, workouts up as FIT, activities down, plan down as heart-rate templates; automatic or on demand.
+- Checked: StrandCore 1,622, WhoopStore 1,135, StrandImport 445, Android 5,904 unit tests, i18n gate, Tools tests, iOS simulator build (local Xcode, not the pinned one), one photo of the page.
+- Not checked: a real intervals.icu account or the live API, macOS build, full `Tools/local-tests.sh`, Android emulator, device.
+- Known gaps: Android has no inbox entry for failures, no send button on the training-hub session page, uploads without GPS route.
+- Nothing pushed. Prototypes A to L still behind `--proto-today`.
 
 ## Release
 
@@ -15,6 +39,11 @@ Last updated: 2026-12-17 night (night shift: tester fixes and code health, local
   package tests) and Android CI, Core Linux, Source Hygiene, i18n Coverage and Tools Python on `e0d532394`.
   Not checked on a device: the 13.1.1 build itself.
 - Next analysis change needs AI-41 (AI-40 has shipped).
+
+Sleep edges (2026-12-17 evening, local only, tool and docs): `Tools/SleepPSG --section edges` scores sleep
+detection against the lab. A heart-rate trim of the night's edges was measured on sleep-accel and Wearanize+
+and rejected (decisions.md, 2026-12-17); the app is unchanged. Open: the WHOOP 4.0 tester's next log, and
+whether phone use should also move a night's start (today it marks pre-sleep phone time awake only).
 
 ## Working branch
 
@@ -183,6 +212,80 @@ The focused macOS Gemini tests and iOS simulator build passed under Xcode 27.2.
 Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
+
+## Checkpoint 2026-12-18 afternoon (branch `feature/nav-prototype`, wave 3, not pushed)
+
+Wave 3 closes the rest of the Forge rounds: water, food and the cycle page on the 4 a.m. day (LogicalDay
+moved into StrandCore; stored rows keep the day they were written under), the answer beside the figure it
+fed on Training Load and Sleep, "After your correction: Sleep 78 instead of 71" once on a corrected night,
+missed-goal answers that failed come back and say so, Today's rings draw a quiet track while loading,
+one next-weight offer for both phones (GymCoach.nextSet), and a translation pass (score names in sentences
+in eight languages, one word per term in it, pl and ru, German Effort sentences say Strain).
+Android release builds are profileable (owner's yes). The broken iPhone pull of 2026-12-18 is deleted.
+
+Checked: Tools/local-tests.sh passed on tree of 08bb6ff31's successor (all package legs, macOS StrandTests,
+iOS build and StrandiOSTests, Android builds, under the local Xcode, not the pinned one); it caught a macOS
+compile error (AppleHealthView read an iOS-only model) and two stale tests (Health Monitor removal,
+"target Strain"), all fixed. Android unit tests 5903, Tools 767, i18n gate PASS. Photos: artifacts/round3.
+Not checked: a real strap, a real time zone change, Control Center / Live Activity / tiles on a device,
+the answer and correction lines on real data (demo data has neither).
+Open for the owner: the --proto-today prototypes before any push to main; whether the dial should also
+quiet the RIR weight offer; Apple Health and watch water still on calendar days; strap and Lab Book terms
+in it and pl.
+
+## Checkpoint 2026-12-18 (branch `feature/nav-prototype`, wave 2, not pushed)
+
+Wave 2 of the Forge rounds (docs/fork/design/forge-rounds-2026-12-17.md) is built, merged and translated on
+`feature/nav-prototype`, on top of wave 1. Nine packages: gym coach rules of thumb (labelled heuristic, own
+voice), jet-lag plan (phone time zone only, card + page + one notification per trip), Control Center controls
+and Android Quick Settings tiles (sync strap, live heart rate), fasting timer (own table v126, Live Activity,
+Android ongoing notification, no streaks), long view (2 years and All in Trends drawn by the core, jump to a
+date, year letter in January and on demand, heart rate after training card), unlock announcements and
+"not yet" lines plus What works on the journal, "How accurate is Forge?" page (lab figures from
+`feature/forge-polish` 1148060f6, merged here), speed intervals (os_signpost / android.os.Trace) and a loading
+state that is not "no data", and the Android follow-ups of wave 1 (`check_platform_parity --debt` empty).
+Hidden patterns stay in the Lab after the real-data count (decisions.md 2026-12-18).
+
+Checked: StrandCore 1539, StrandAnalytics 3933, WhoopStore 1132, StrandDesign 275, NoopCoreJNI 824 tests;
+Tools 767; i18n gate PASS (191 iPhone keys in nine languages, 118 Android entries in eight, 15 plural sets);
+iOS simulator build under the local Xcode (not the pinned one); Android compileFullDebugKotlin and
+testFullDebugUnitTest (5900). Photo round in German: artifacts/round2 (not committed).
+Not checked: Tools/local-tests.sh, the macOS build, Android on an emulator, a real strap (ready cue, first-sync
+line), Control Center / Live Activity / Quick Settings tiles on a device, a real time zone change, speed numbers.
+Open owner questions: profileable Android release builds (manifest line), the gym thresholds, the jet-lag pace
+(about one hour a day, so 8 h east starts with a 06:00 local bedtime), the year letter rules.
+
+## Checkpoint 2026-12-17 night (branch `feature/nav-prototype`, not pushed)
+
+Wave 1 of docs/fork/design/forge-rounds-2026-12-17.md is built: packages A (Today), B (undo and logging),
+C (one voice), D (coach), E (your data), F (navigation), G (language), H (sleep and access), each merged
+with --no-ff, plus the translation round (356 new and 22 older catalog keys in nine languages, 133 Android
+strings in eight, 15 count sentences with plural forms).
+
+Checked on this tree: StrandCore 1460, StrandAnalytics 3916, WhoopStore 1130, StrandDesign 271, NoopCoreJNI 815
+tests green; Tools Python 767 tests green; i18n gate PASS; iPhone simulator build succeeded under the local
+Xcode (not the pinned one); Android compileFullDebugKotlin and testFullDebugUnitTest green; a German photo
+round of 15 screens on the simulator (artifacts/round1, not committed).
+
+Not checked: Tools/local-tests.sh full run, the Mac build, a real strap, the Android emulator, the watch.
+Open Android follow-ups: first-sync line, Health Connect import end, widget ages and ring links, water and
+rating shortcuts, Lab notes, inbox in search, missed-goals block. Open iOS: food and cycle pages on the
+logical day, water on the logical day (needs the write side), D's effect note on the training and sleep pages.
+Wave 2 (strength coaching, jet lag, Control Center, fasting, year letter, speed, accuracy page, HRR history,
+patterns after the real-data count) is not started. The Today prototypes A to L stay behind --proto-today.
+
+## Checkpoint 2026-12-17 evening (branch `feature/lebendig`, local only, not pushed)
+
+Forge as one counterpart (concept artifact "Forge als Gegenüber", decisions in `decisions.md` 2026-12-17, plan and
+progress in `docs/fork/lebendig/PLAN.md`). Commits `2a7f119dc` to `3cf724ac4` on `origin/main` 5d1edc787:
+conversation ledger (WhoopStore v125), calm morning (letter carried by the morning talk, journal sheet off by default),
+voice dial, learned page, today state line, life events (back on your feet, caught up, first Charge), all texts in
+nine languages.
+Checked: StrandCore 1409, StrandAnalytics 3916, WhoopStore 1130 tests green; NoopCoreJNI filtered suites green;
+Tools tests green; i18n gate PASS; macOS Strand and NOOPiOS simulator builds succeed under the local
+Xcode (not the pinned one); Android Kotlin and the Swift core for Android compile. Not run: `Tools/local-tests.sh`,
+Android unit tests, the photo round. Open for the owner: two after-workout questions (card feel versus 1 to 10 rating),
+step 5 needs the iPhone database for the real-data count, receipts after a sleep edit deferred.
 
 ## Checkpoint 2026-12-17 morning (tester report and owner's list, local only, not pushed)
 
@@ -754,6 +857,157 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
 - Left as is, by platform: keep-screen-on (iOS) and keep-connected (Android) on the Strap page; Android's extra
   "Diagnostic tools" link in the Test Centre (Android-only logging).
 - Still not on main: `feature/sleep-trend-picker` (sleep fix, strap warning).
+
+### `feature/strapless-devices`
+
+- 2026-12-16, second round (13.1.1 merged in, `519dc912a`): the plan of the morning, built and tested in the
+  packages with synthetic data; nothing pushed.
+  - Any wearable in Health or Health Connect, not only an Apple Watch (`5e28f975f`): a picker of the writers
+    found (watch, ring, band), the readings carry the writer's name. Watch-only days take the watch's own
+    calories instead of the strap model; this bumped the recipe to **AI-41** (one rebuild for every wearer,
+    the first since 13.1.0's AI-40). Further analysis changes on this branch ride on AI-41.
+  - Breathing, biofeedback and the Health page read the watch's live heart rate (`ba9d7e6da`).
+  - Lab switch "Estimate Effort between watch readings" (`dd15eb284`, default off): a heart-rate model
+    (Kalman smoother driven by the watch's five-minute steps and energy, fitted per day, expected Effort
+    over its uncertainty) fills gaps of 90 s to 30 min. Synthetic tests only; it stays a Lab switch until
+    the paired strap and watch days confirm it. Never feeds Charge or the illness warning.
+  - Hour-by-hour stress for a watch, marked "estimated" (`c9d529623`, `37adaf164`): six readings spread over
+    40 minutes score an hour, walking hours are masked from the watch's steps; strap days unchanged.
+    Android stores a Health Connect wearable's steps and energy as movement buckets for it.
+  - Checks: StrandAnalytics 3912, StrandCore 1314, WhoopStore 1120 green; NoopCoreJNI builds,
+    `compileFullDebugKotlin` passes, Tools 770 green, i18n gate and doc lint pass. NOOPiOS (simulator) and
+    Strand (macOS) compiled under Xcode 27.2, not under the pinned Xcode; not run on a device yet.
+  - Design pass (unslop, polish mode, `ec7fde1bb`): the About Apple Watch page lost its self-praise copy, its
+    uppercase section title and its per-status icon colours; the stress empty state and hourly note name the
+    wearable read through Apple Health instead of always "Apple Watch" (Android says "wearable"). Judged from
+    the code: the simulator was not available (access not granted), so no photos yet. NOOPiOS compiled under
+    Xcode 27.2, Android resources compile, Tools 770 green, i18n gate passes.
+  - Still open: the measurement on the owner's paired days (Health history import, Lab "Score the watch
+    alongside", database pull, `Tools/device_agreement.py`), an iOS and Android photo round,
+    `Tools/local-tests.sh`, the setup hint for irregular-rhythm notifications, CMSensorRecorder (needs a real
+    watch).
+- 2026-12-16: `origin/main` (`12709699c`) merged in, so the branch carries every commit of main. The watch's registry move is now `v122-apple-watch-device-id`, behind main's v115 to v121. The watch alarm follows "Use the phone's alarm" like the strap alarm (`WatchSessionBridge`).
+- After the merge: WhoopStore (1118) and StrandCore green, NoopCoreJNI builds, i18n gate and doc-comment lint
+  pass. Two core tests only failed in the small hours and now pass at any hour (`f6bf7aa08` from main, `d2eaed2f9`
+  from this branch). Not run since the merge: StrandAnalytics, `Tools/local-tests.sh`.
+- Open before the push: 13.1.0 shipped AI-40 on 2026-12-14, and this branch's analysis changes (Effort's
+  cadence rule, the watch's day ownership, a watch workout's recorded energy) still ride on AI-40. A store that
+  already ran AI-40 does not rebuild for them. Only watch wearers are affected; a bump to AI-41 would rebuild every
+  strap wearer's history too. Owner to decide.
+- Next (plan of 2026-12-16, owner's yes): a Debug build on the owner's iPhone with the Lab switch "Score the
+  watch alongside", a database pull and `Tools/device_agreement.py` to measure the watch against the strap on real
+  paired days; then other trackers through Health and Health Connect, Apple's calories on watch-only days, the
+  watch's live heart rate in the remaining readers, Effort between readings from movement (a heart-rate model with
+  uncertainty, calibrated on the paired days) and a rough hourly stress, each marked as estimated and never fed
+  into Charge or the illness warning.
+`feature/strapless-devices` (worktree `.claude/worktrees/strapless`, target fork, not pushed): NOOP
+without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) under 2026-12-09.
+
+- Done and tested in the packages: the watch's readings as streams under `apple-watch` (`HealthStreamMapping`),
+  nights with stage spans, Effort's cadence rule, the registry move (GRDB v115), the watch's day ownership, the
+  parallel pass into `apple-watch-noop`, `AppleWatchAvailability`, `Tools/device_agreement.py`.
+- Done, compiled for the iOS simulator under the local Xcode (not the pinned one), not yet run: the iOS reader
+  (`StrandiOS/Health/HealthWatchStreams.swift`), the simulator seed (`--health-seed`), the Health probe line
+  (Test Centre, Sources), the Lab switch "Score the watch alongside", no write-back while the watch is active,
+  the Apple Watch settings row greyed out with its reason (`AppleWatchAvailabilityReader`), "Apple Watch" as the
+  label of the watch's own rows.
+- Done since: setup asks "What do you wear?" (Apple Watch skips Bluetooth and the scan, gets an Apple Health
+  step); after a device change, days the strap holds nothing for show the watch's own scores in every chart
+  (`MetricResolver.deviceFallbackSources`, labelled "Apple Watch"). The watch alarm (stage 9): the phone sends
+  the next wake time while the watch is the active device, the watch app schedules a smart-alarm session
+  (`NOOPWatch/WatchSmartAlarm.swift`, background mode `alarm`). Compiled only; needs a real watch.
+- Android (stage 8): the Health Connect import hands a watch's own readings to the core
+  (`CoreHealthPlatform`, core op `healthPlatform.ingest`), stored under `health-connect-watch`. The core registers
+  that watch and makes it active on a strapless install (same rule as the Apple Watch); the source coordinator
+  opens no Bluetooth link for it. Without a strap the Settings hub hides the strap row and Strap Actions on both
+  platforms.
+- HRV from heartbeat series: where the watch stores beat-to-beat series, the night's HRV is RMSSD computed from
+  them (`HealthStreamMapping.rmssd`, the strap's cleaning, at least 30 contiguous differences); SDNN only as the
+  fallback, never mixed within a night.
+- Simulator round 2026-12-10 (fresh install, `--health-seed`, signed build): setup with "Apple Watch" runs 13
+  steps, Health connects, the watch becomes the active device (Settings hub shows no strap row and no Strap
+  Actions). Today shows Recovery 70 and Sleep 78 from the watch's nights; Recovery's breakdown uses the watch's
+  HRV, resting HR and breathing with 14 days of history; Sleep shows the watch's night with heart rate and
+  stages. The eight differences of that round were fixed in one pass on 2026-12-10: setup texts name
+  strap or watch (welcome, "What NOOP does", a fifth expectation "A watch works too", watch choice says the
+  scores come close, not the same), the notifications step promises a watch notification instead of a
+  strap buzz, Settings opens with "Set up your device", the watch-app row reads "NOOP on Apple Watch",
+  row lists and the sleep pages name "Apple Watch" (core `ScoreProvenance.healthPlatformName`, Kotlin
+  names Health Connect), and the seed gets a midday walk. Effort 0 was the seed, not the scoring: its
+  daytime pulse never left 60 to 95, below half the heart-rate reserve where Edwards zones start, so a
+  strap with the same pulse scores 0 as well; workout days scored 21 to 55. The Explorer's readings table
+  names a computed day by its stored input provenance (`WhoopStore.scoreInputSources`, one read per series),
+  since the analysis pass writes the watch's scores under `my-whoop-noop` too; a strap day keeps
+  "On-device". Checked in the simulator on 2026-12-10: all eight on screen, rest days now 8 to 14 Effort.
+  Android's readings table does not read provenance yet.
+- Oura in setup (2026-12-10): the device step offers "Oura ring (Beta)"; its step explains the takeover and opens
+  the existing Oura flow in the Devices wizard. Checked in the simulator (German): choice, ring step, takeover
+  sheet. Gadgetbridge's Ring 4 draft was read through a separate fact-only description and compared with
+  NOOP's decoder (`docs/OURA_PROTOCOL.md` §10): no decoder changed, seven Ring 4 candidates listed.
+- Oura sources round two (2026-12-10): open_ring, oura-ring4-ble and open_oura read by fact-only readers;
+  findings in `docs/OURA_PROTOCOL.md` §11. The Ring 4 IBI layout NOOP uses is confirmed. open_oura is MIT
+  now: its hardware-family table replaced the "`_NN` is the generation" rule (`ORE_06` is a Ring 4), Swift
+  and Kotlin, tests green. Not built from it yet: Ring 5 extended history, `16 01 02` fast interval, 0x1F
+  pushes, the official app's per-category subscribes. ringverse, relue and a search for new repos were not
+  read (that reader was stopped).
+- Oura algorithms beside NOOP's (2026-12-10): open_oura's ported R-R cleaner, nightly skin temperature
+  and baseline run on 58 of the owner's nights, `docs/fork/research/oura-algorithms-comparison.md`. HRV
+  agrees within about 1 ms, no change. Skin temperature: on 122 nights neither method is more reliable
+  (about 0.2 between night halves and with the heart for both), Oura's swings twice as wide, NOOP keeps its
+  mean. Charge, body signal and illness handle single nights fine; the cycle rise does not: on the owner's
+  noise with a cycle added, today's first-single-night rule is more than two days early in 53 to 73 % of
+  cycles and finds a rise in 68 of 69 cycles without one. "Three over six" is early in 4 to 7 %. Built on this
+  branch (`40f6aea05`, owner's yes): `CycleShiftRule` in StrandAnalytics is the one rise resolver for iOS and
+  Android, cycle length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Package
+  tests green (StrandAnalytics 3825, NoopCoreJNI 653); app targets not built under Xcode yet. Open: without a
+  logged period the engine's phase word still comes from single-night edges. Harness outside the repo.
+- Watch parity round one (2026-12-10, plan "Strapless, letzte Etappe", three agents, no builds): for a watch
+  wearer the strap-only rows are hidden and strap copy names the watch (`33b201f1a`: alerts, alarm as a plain
+  watch alarm, breathing, Test Centre, stress hour view and advanced card, settings search, steps source,
+  sleep settings for a strap, coach, goals, diet and scale copy, the Apple Watch page, the Today strap tile).
+  Live heart rate from the watch on demand (`7c498184b`): one resolver in the core
+  (`LiveHeartRateResolver`), `LiveHeartRateHub` on the phone, the watch streams about once a second while
+  Live, a cardio workout or a Live Session asks, else the latest Health reading with its age; DEBUG
+  `--demo-watch-hr strap|session|recent`. Watch workout energy is the recorded figure (`d295d5fc1`, AI-40,
+  existing energyHistory step). Core for Android: Health Connect skin temperature (baseline plus deltas,
+  `f77e70ff7`; the read waits for connect-client 1.1.0, pinned alpha07 lacks the record) and
+  `ScoreProvenance.readingsSources` for the readings table. Package tests green (StrandAnalytics 3829,
+  StrandCore 1057), NoopCoreJNI builds, Tools tests green except the i18n gate (new strings untranslated).
+- iOS checkpoint (2026-12-10): simulator build compiled under the local Xcode, photos of the Live page in the
+  watch-session and latest-Health states, Stress with the hour-view note, Settings without strap rows. The
+  photo round found a crash: `HKSource.default()` ends an app built without the HealthKit entitlement on the
+  first latest-Health query; the query now checks `HealthKitBridge.hasHealthKitEntitlement` (`8d06efbff`).
+  The Settings section reads "Devices" for a watch wearer.
+- Round two (2026-12-10): Android follows iOS for a Health Connect watch (`94f92201e`): onboarding device
+  step (strap, watch, Oura), gating and copy through one predicate (`watchActive()`), the readings table with
+  each day's source; goal reasons name the watch on both platforms. Translations of the new Apple strings in
+  nine languages (`f62fbf6d8`). Emulator round (Android 15, watch made active in the registry by hand, since
+  the watch only registers once Health Connect delivers data): device step, watch step and Settings checked;
+  fixed the launch Bluetooth prompt, the Battery & Recording row and the watch step's default categories
+  (`c083eca7d`). Seen, not fixed: the strain-target help and the reports channel still say "after your strap
+  syncs" on both platforms; the rhythm picture (beat to beat) is offered to a watch wearer; Today's first
+  composition on the emulator took long enough for one ANR (main thread composing, recovered).
+- Review of the whole branch (2026-12-10), all fixed: a gap in a watch workout's heart rate was priced a
+  second time (`4e193eef8`); the watch saved the session the phone asked for, a duplicate in Health
+  (`4a393e453`, now always discarded); the phone never asked the watch again once its session ended
+  (`73ce61091`, asks after 30 s of silence); the watch chosen in setup only became the device after the first
+  Health import (`be57b5f95`, `HealthPlatformIngest.chooseInSetup` on both platforms); the wrist's recap was
+  wiped by a phone request, Android's watch step stored its scope on view, strap and ring shared an icon
+  (`7e29a9729`); strap copy and the rhythm picture for a watch wearer (`70a1a154e`). Not reproduced: the
+  emulator ANR on Today's first composition (pre-existing, needs a trace). The first full run of
+  `Tools/local-tests.sh` passed the packages and macOS; the iOS leg stopped on "test runner hung before
+  establishing connection" with no test failing.
+- Not built: the Health Connect skin-temperature read (library bump). Readers still strap-only: classic `TodayView` badge, macOS menu bar, onboarding,
+  workout logger (breathing, biofeedback, `HealthView` and watch-only energy done 2026-12-16).
+- Open: an Android emulator round, live heart rate on a real watch, Oura with a real ring, the watch alarm on a real
+  watch, the first comparison on the owner's data (needs a debug build on the iPhone and a database pull),
+  `Tools/local-tests.sh`. Push and merge need the owner's yes.
+- Before this branch lands (2026-12-10): `feature/training-studio` registers `v115-training-plan`, `v116` and `v117`;
+  this branch's `v115-apple-watch-device-id` moves behind them when `origin/main` is merged in (reported to that
+  session; it keeps its numbers). `origin/main` already carries this branch's cycle rule, Oura generation and
+  research notes (`bb431e1c9`, taken ahead), so their commits come back as duplicates in that merge.
+  Owner's plan for the push: merge main, mark the Apple Watch "Beta" in setup, a debug build on the iPhone for a
+  day or two on real data, then the push.
 
 ## Checkpoint 2026-12-09 evening (PRs and iOS/Android parity)
 

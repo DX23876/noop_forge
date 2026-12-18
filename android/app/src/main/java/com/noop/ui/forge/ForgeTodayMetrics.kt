@@ -186,8 +186,12 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
     }
 }
 
-/** The tiles' figures and, for detailed tiles, their trend lines: one reading for Key Metrics and Today's widgets. */
-internal class KeyTiles(val tiles: Map<KeyMetric, KeyTile>, val sparks: Map<KeyMetric, List<Double>>)
+/**
+ * The tiles' figures and, for detailed tiles, their trend lines: one reading for Key Metrics and Today's widgets.
+ * [read] is false until the day and its latest values have come back once (W2-7): an empty tile is loading until then.
+ */
+internal class KeyTiles(val tiles: Map<KeyMetric, KeyTile>, val sparks: Map<KeyMetric, List<Double>>,
+                        val read: Boolean = true)
 
 /**
  * Reads every [KeyMetric]'s tile for [model]'s day: the value, unit, change against the week before and where a tap
@@ -312,7 +316,11 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
             }
         }
     }
-    return KeyTiles(tiles, sparks)
+    // Read once the day is here and, where the latest values fill it, they are too (`ForgeLoadPhase`).
+    val read = model != null && (!latestFallback || ForgeTabCache.isRead("$tilesKey.latest")) &&
+        (KeyMetric.WEIGHT !in metrics || ForgeTabCache.isRead("$tilesKey.weight")) &&
+        (KeyMetric.CALORIES !in metrics || ForgeTabCache.isRead("$tilesKey.energy"))
+    return KeyTiles(tiles, sparks, read)
 }
 
 /**

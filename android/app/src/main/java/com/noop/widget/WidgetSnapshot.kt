@@ -60,6 +60,14 @@ data class WidgetSnapshot(
     val stressDay: Long? = null,
     /** Wall-clock millis of the last push, so the widget can show honest staleness. */
     val updatedAtMs: Long = 0L,
+    /** The night a carried Charge and a carried Rest come from (`TodayScores.Scores.chargeCarriedDay`,
+     *  `restCarriedDay`, `yyyy-MM-dd`), null for today's own; written by a producer, so a widget can name the age. */
+    val chargeDay: String? = null,
+    val restDay: String? = null,
+    /** How old the Charge and the rings together are, in the watch's and the iPhone widgets' words (`ScoreFreshness`
+     *  through `widgets.scoreAge`), null while they are today's. Filled by `load` only, never stored. */
+    val chargeAge: String? = null,
+    val scoresAge: String? = null,
 )
 
 /**
@@ -92,6 +100,10 @@ object WidgetSnapshotStore {
     /** The unrounded Effort (#114), beside the rounded `effort` the rings draw. */
     private const val KEY_EFFORT_SCORE = "effortScore"
     private const val KEY_ALIVE_AT = "aliveAt"
+    /** When the rings were last brought up to date (a push or a read from the core), and the carried nights' days. */
+    private const val KEY_SCORES_AT = "scoresAt"
+    private const val KEY_CHARGE_DAY = "chargeDay"
+    private const val KEY_REST_DAY = "restDay"
 
     /** Moves on every write, so a widget Glance is already composing reads the new numbers too: `updateAll` on a
      *  running Glance session does not call `provideGlance` again. */
@@ -130,6 +142,9 @@ object WidgetSnapshotStore {
             .putInt("effort", scores.effort?.roundToInt() ?: -1)
             .putFloat(KEY_EFFORT_SCORE, scores.effort?.toFloat() ?: -1f)
             .putLong(KEY_SCORE_DAY, logicalDayNow().toEpochDay())
+            .putLong(KEY_SCORES_AT, System.currentTimeMillis())
+            .putString(KEY_CHARGE_DAY, scores.chargeCarriedDay)
+            .putString(KEY_REST_DAY, scores.restCarriedDay)
             .apply()
         revision.update { it + 1 }
     }
@@ -323,6 +338,9 @@ object WidgetSnapshotStore {
             .putLong("updatedAt", snap.updatedAtMs)
             .putLong(KEY_ALIVE_AT, snap.updatedAtMs)
             .putLong(KEY_SCORE_DAY, logicalDayNow().toEpochDay())
+            .putLong(KEY_SCORES_AT, snap.updatedAtMs)
+            .putString(KEY_CHARGE_DAY, snap.chargeDay)
+            .putString(KEY_REST_DAY, snap.restDay)
         // Retain the last live HR across a quiet patch: only overwrite `hr`/`hrAt` when this push carries a
         // live sample; a null-HR push (strap quiet / mid-reconnect) leaves the last reading in place, and
         // `hrLive` records that the retained value is now a carry-over so the widget dims it (see HrDisplay).
@@ -362,13 +380,27 @@ object WidgetSnapshotStore {
             live = p.getBoolean("hrLive", false),
             nowMs = System.currentTimeMillis(),
         )
+        // How old the rings are, by the rule the iPhone widgets and the watch use (`ScoreFreshness`, through the
+        // core): past about a day and a half they state no score at all and name the age instead. Without a core,
+        // or before anything was stored, no age is claimed.
+        val scoresAt = p.getLong(KEY_SCORES_AT, p.getLong("updatedAt", 0L))
+        val storedAny = p.getInt("recovery", -1) >= 0 || p.getInt("rest", -1) >= 0
+        val ages = if (scoresAt > 0L && storedAny) runCatching {
+            com.noop.core.CoreWidgetAge.read(
+                scoreDay = p.getLong(KEY_SCORE_DAY, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE }
+                    ?.let { java.time.LocalDate.ofEpochDay(it).toString() },
+                chargeDay = p.getString(KEY_CHARGE_DAY, null), restDay = p.getString(KEY_REST_DAY, null),
+                asOfSec = scoresAt / 1000,
+            )
+        }.getOrNull() else null
+        val stale = ages?.stale == true
         // Effort belongs to one day; Charge and Rest are carried as Today carries them.
         val effortPct = p.getInt("effort", -1).takeIf {
-            it >= 0 && p.getLong(KEY_SCORE_DAY, Long.MIN_VALUE) == logicalDayNow().toEpochDay()
+            it >= 0 && !stale && p.getLong(KEY_SCORE_DAY, Long.MIN_VALUE) == logicalDayNow().toEpochDay()
         }
         return WidgetSnapshot(
-            recoveryPct = p.getInt("recovery", -1).takeIf { it >= 0 },
-            restPct = p.getInt("rest", -1).takeIf { it >= 0 },
+            recoveryPct = p.getInt("recovery", -1).takeIf { it >= 0 && !stale },
+            restPct = p.getInt("rest", -1).takeIf { it >= 0 && !stale },
             effortPct = effortPct,
             effortScore = effortPct?.let { pct ->
                 // A store from before #114 has no exact figure; the rounded one stands in for it.
@@ -399,6 +431,10 @@ object WidgetSnapshotStore {
             // anything that later treated the pair as writable state.
             stressDay = p.getLong(KEY_STRESS_DAY, Long.MIN_VALUE).takeIf { it == today },
             updatedAtMs = p.getLong("updatedAt", 0L),
+            chargeDay = p.getString(KEY_CHARGE_DAY, null),
+            restDay = p.getString(KEY_REST_DAY, null),
+            chargeAge = ages?.charge?.let { com.noop.core.CoreWidgetAge.words(context, it) },
+            scoresAge = ages?.scores?.let { com.noop.core.CoreWidgetAge.words(context, it) },
         )
     }
 }
@@ -486,7 +522,7 @@ internal object RenderedGate {
             "${visible.batteryPct}|${visible.connected}|${visible.heartRate}|" +
             "${visible.heartRateStale}|${visible.hrSeries.size}|${newest?.ts}|${newest?.bpm}|" +
             "${visible.stressSeries.size}|${newestStress?.ts}|${newestStress?.level}|" +
-            "$dark"
+            "${visible.scoresAge}|${visible.chargeAge}|$dark"
         val differs = key != last
         last = key
         return differs

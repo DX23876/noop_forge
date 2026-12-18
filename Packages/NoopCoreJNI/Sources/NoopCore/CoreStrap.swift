@@ -37,8 +37,10 @@ enum CoreStrap {
                                        handshakeOff: args["handshakeOff"] as? Bool ?? false,
                                        pairingRefused: args["pairingRefused"] as? Bool ?? false)
             guard let (store, _) = ShadowSession.storeAndPath else { return "null" }
-            return wire(await StrapSyncHealth.read(store: store, deviceId: ShadowSession.activeDeviceId,
-                                                   facts: facts, now: now))
+            // The reading Today's state line reads too (`TodayStateLine.strapReading`): Android passes both the same
+            // `nowSec`, so the card and "No data from your strap since" stand on one clock.
+            return wire(await TodayStateLine.strapReading(store: store, deviceId: ShadowSession.activeDeviceId,
+                                                          facts: facts, now: now).warning)
         default:
             return nil
         }

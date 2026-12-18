@@ -115,6 +115,13 @@ extension CoreCall {
                                                  actualWhoopSource: string("whoopSource"), from: string("from"), to: string("to"),
                                                  suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []))
             return CoreRead.json(CoreRead.ResolvedSeries(r))
+        case "read.readingsSources":
+            // The source each reading of a resolved series is shown under in a readings table
+            // (`ScoreProvenance.readingsSources`): a computed day names the watch its inputs came from. Takes the
+            // points the caller already resolved as `[[day, source]]`; answers `{day: source}`.
+            let points = (args["points"] as? [[String]] ?? []).compactMap { $0.count >= 2 ? (day: $0[0], source: $0[1]) : nil }
+            return CoreRead.json(await ScoreProvenance.readingsSources(points: points, metricKey: string("key"),
+                                                                       store: reader.store))
         case "read.tileHistory":
             // One Today tile's history, by the route that measure needs (`StoreReader.tileHistory`): the one
             // step resolver for steps, one skin-temperature scale, the gallery's source for the rest. Android
@@ -201,8 +208,18 @@ extension CoreCall {
             return CoreRead.json(Out(admitted: result.admitted.map { Admitted(key: $0.candidate.key, at: $0.at.timeIntervalSince1970) },
                                      log: encoded))
         case "today.firstWeek":
-            // The line at the top of Today in the first week (`FirstWeekLine`).
-            return CoreRead.json(await CoreHelp.firstWeek(reader: reader))
+            // The line at the top of Today in the first week (`FirstWeekLine`). `loading` while the strap's history
+            // downloads, with `oldest`, `newest` and `frontier` (Unix seconds) when the app knows them.
+            var loading: Int?? = nil
+            if args["loading"] as? Bool == true {
+                loading = .some(FirstWeekLine.historyPercent(oldestUnix: (args["oldest"] as? NSNumber)?.intValue,
+                                                             newestUnix: (args["newest"] as? NSNumber)?.intValue,
+                                                             frontierUnix: (args["frontier"] as? NSNumber)?.intValue))
+            }
+            return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading))
+        case "today.firstWeekStart":
+            // Setup finished: the first week starts today, whatever older data an import brings later.
+            FirstWeekLine.markStart(todayKey: LogicalDay.key(Date())); return ok(true)
         case "tips.enabled":
             if let on = args["set"] as? Bool { HelpTips.setEnabled(on) }
             return CoreRead.json(["enabled": HelpTips.isEnabled()])

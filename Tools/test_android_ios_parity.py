@@ -51,6 +51,8 @@ SLEEP = f"{FORGE}/ForgeSleep.kt"
 # iOS `MoreDestination` (StrandiOS/App/RootTabView.swift).
 MORE_WITNESS = {
     "category": (MORE, "MoreRoute.Category"),
+    # The intervals.icu page; Android opens it one level below Data sources in Settings.
+    "intervalsICU": (SETTINGS, "ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage("),
     "profile": (MORE_TAB, "ProfileRow("),
     "devices": (MORE_TAB, "DevicesScreen("),
     "training": (MORE, "MoreDest.Training ->"),
@@ -65,7 +67,6 @@ MORE_WITNESS = {
     "compare": (MORE, "CompareScreen("),
     "live": (MORE, "LiveScreen("),
     "workouts": (MORE, "WorkoutsScreen("),
-    "health": (MORE, "HealthScreen("),
     "labBook": (MORE, "LabBookScreen("),
     "stress": (MORE, "StressScreen("),
     "breathe": (MORE, "BreatheScreen("),

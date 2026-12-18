@@ -129,6 +129,10 @@ public final class Backfiller {
 
     /// "persisted N rows (M with motion) across K night(s)". Nights are day-keys (ts / 86400).
     public private(set) var sessionRowsPersisted = 0
+    /// The newest heart rate record a history chunk has banked, across sessions: how far the oldest-first drain has
+    /// come, for the first-sync progress line (`FirstWeekLine.historyPercent`). Only history counts; live readings
+    /// are stored elsewhere in time and would read as done. Display only, never a sync decision.
+    public private(set) var historyFrontierUnix: Int?
     /// #42: set by `begin` when this session continues an auto-continue burst (#364) that already banked
     /// rows in an earlier session, so a trim=0xFFFFFFFF END here reads as "caught up", not "no history".
     /// Without it the fresh session's `sessionRowsPersisted` is 0 and the scary "charge to 100%" line
@@ -933,6 +937,7 @@ public final class Backfiller {
             // "persisted N rows (M with motion) across K night(s)" — the win-rate signal a log never had.
             let tally = Backfiller.chunkTally(counts: counts, timestamps: decoded.gravity.map(\.ts) + decoded.hr.map(\.ts))
             sessionRowsPersisted += tally.rows
+            if let newest = decoded.hr.map(\.ts).max() { historyFrontierUnix = max(historyFrontierUnix ?? newest, newest) }
             // #1008/#1118 census accumulation (pre-storage `offered` vs post-key `inserted`).
             sessionRrOffered += rrCensus.intervals
             sessionRrInserted += counts.rr

@@ -9,6 +9,7 @@ import StrandPush
 import StrandTraining
 import WhoopStore
 import WhoopProtocol
+import HealthKit
 
 /// Owns the long-lived iOS services without forwarding their high-frequency `objectWillChange` streams
 /// into the `App` scene. Live HR, repository snapshots and HealthKit progress are observed by the small
@@ -61,6 +62,10 @@ struct StrandiOSApp: App {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     init() {
+        // Cold start to Today's first values, for Instruments' Points of Interest (`NoopSignposts`, W2-7).
+        NoopSignposts.launchBegan()
+        // "Delete everything" (package E) erases here, before anything below opens a file or reads a setting.
+        FullErase.runPendingIfPresent()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
         ScoreNamesBundle.installIfChosen()
         #if os(iOS)
@@ -150,6 +155,8 @@ struct StrandiOSApp: App {
             model.session.strength?.adjustRestFromActivity(sessionId: sessionId,
                                                            expectedEnd: end, seconds: seconds)
         }
+        // The Control Center controls (iOS 18) run in this process too, also when iOS launches NOOP just for one.
+        ControlCenterBridge.install(model: model)
         SemanticMemoryBackgroundTask.attach(coach: model.coach)
         // The scheduled morning brief's BGTask handler, registered before launch finishes for the same
         // reason as the three above: iOS only delivers a task whose identifier was registered at launch
@@ -228,6 +235,13 @@ struct StrandiOSApp: App {
         }
         model.isStrengthCompanionReachable = { [weak services] in
             services?.watch.isWatchReachable == true
+        }
+        // The Apple Watch's live heart rate, on demand (Live, a cardio workout, a Live Session), and the newest
+        // Apple Health reading for a watch wearer when no session streams (`LiveHeartRateHub`).
+        let heartRateStore = HKHealthStore()
+        model.liveHeartRate.driver = WatchLiveHeartRateDriver(bridge: services.watch, store: heartRateStore)
+        model.liveHeartRate.fetchHealthRecent = {
+            await WatchLiveHeartRateDriver.latestHealthHeartRate(store: heartRateStore)
         }
         // Live cardio runs as a system workout session where the OS offers one (iOS 26+). Reattach one the
         // system kept alive across a relaunch, or end it if NOOP restored no workout to go with it.
@@ -542,6 +556,7 @@ struct StrandiOSApp: App {
                         switch link {
                         case .sleep: router.openSleep()
                         case .detail(let route): router.openTodayDetail(route)
+                        case .healthTab: router.requestedDestination = .healthTab
                         }
                     }
                 }
@@ -568,6 +583,9 @@ struct StrandiOSApp: App {
                     watch.activate()
                     await watch.pushLatest(from: model)
                 }
+                #if DEBUG
+                .task { await health.debugSeedIfRequested() }
+                #endif
         }
         // HealthKit authorization is intentionally NOT requested on launch. The system permission
         // dialog without prior in-app rationale violates Apple HIG / App Review guidance — the user
@@ -638,6 +656,9 @@ struct StrandiOSApp: App {
                 // the check-in is on and set to .afterWake; keeps the repeating trigger in step with the
                 // user's actual wake time rather than a clock time that drifts out of sync.
                 Task { await CoachCheckIn.refreshDynamicScheduleIfNeeded(repo: model.repo) }
+                // The dial "How much should Forge say?" governs every notification (decision 3): read it, plan the
+                // reminders again when it changed, and count the planned ones that arrived while the app was away.
+                Task { await VoiceGate.refresh() }
                 // The food reminders are single notifications planned with their words; plan them again from
                 // the log as it now stands, so they keep coming without the Nutrition tab being opened.
                 Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
@@ -692,6 +713,8 @@ struct StrandiOSApp: App {
                 // Leaving the screen is the last moment NOOP is sure to be running: a swipe away ends it from
                 // here. Three hours on, with no sync since, the reminder shows.
                 model.rearmSyncReminder()
+                // A dial changed on the way out (a pause, "quiet") reaches the reminders planned ahead now.
+                Task { await VoiceGate.refresh() }
                 // Re-submit on every transition because iOS may discard an old best-effort request.
                 Task {
                     HealthWritebackBackgroundScheduler.updateSchedule(
@@ -795,6 +818,8 @@ private struct iOSRootView: View {
             if !onboarded && !demoBypass {
                 OnboardingWizard(onFinished: {
                     onboarded = true
+                    // The watch chosen in setup is the device from now on, not only after the first Health import.
+                    Task { await model.applySetupDeviceChoice() }
                     // A brand-new user just saw the expectations in onboarding — don't also pop the
                     // changelog at them; mark them current.
                     lastSeenChangelog = AppChangelog.currentVersion
@@ -852,9 +877,12 @@ private struct iOSRootView: View {
 
     /// DEBUG: launched with --demo-seed or --demo-data (the shared demo account Android seeds), skip the first-run gates (onboarding / terms / What's New) so the
     /// FULL shell with the tab bar renders populated for verification + screenshots. No-op in Release.
+    /// `--demo-fresh` skips the same gates and seeds nothing (every seeder keys on the other two arguments), so a fresh
+    /// install shows each page's empty state (docs/fork/demo-capture.md).
     private var demoBypass: Bool {
         #if DEBUG
-        return CommandLine.arguments.contains("--demo-seed") || CommandLine.arguments.contains("--demo-data")
+        let args = CommandLine.arguments
+        return args.contains("--demo-seed") || args.contains("--demo-data") || args.contains("--demo-fresh")
         #else
         return false
         #endif
@@ -975,7 +1003,6 @@ enum DemoScreens {
         case "bodysite": return AnyView(BodySiteDemoHost())
         case "strengthsession": return AnyView(StrengthSessionDemoHost())
         case "energyplan": return AnyView(EnergyPlanView())
-        case "health":   return AnyView(HealthView())
         case "insights": return AnyView(InsightsView())
         case "explore":  return AnyView(MetricExplorerView())
         // One metric's detail page on its own: "metric-<key>", e.g. metric-sleep_total_min. The explorer

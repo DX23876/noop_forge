@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.notif.stage
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -119,6 +120,10 @@ class StudioReminderWorker(context: Context, parameters: WorkerParameters) : Cor
         runCatching {
             val notifications = NotificationManagerCompat.from(context)
             if (!notifications.areNotificationsEnabled()) return
+            // The dial, a pause and the planned sessions' own switch (decision 3, `ConversationGate`), asked when it
+            // fires.
+            val answer = com.noop.notif.ConversationGate.voice("training-plan", "plan.${inputData.getString(ID) ?: "studio"}")
+            if (!answer.speak) return
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, StudioText.t("Reminders"), NotificationManager.IMPORTANCE_DEFAULT))
             val pending = PendingIntent.getActivity(context, REQUEST, appLaunchIntent(context),
@@ -128,7 +133,8 @@ class StudioReminderWorker(context: Context, parameters: WorkerParameters) : Cor
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(inputData.getString(TITLE).orEmpty())
                 .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER).build())
+                .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .stage(answer).build())
         }
     }
 

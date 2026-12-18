@@ -66,13 +66,15 @@ enum PlanReminder {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
         // A session finished early has nothing left to remind about.
         guard isEnabled, proposal.status.isCommitment, proposal.status != .completed,
-              let time = proposal.time, time > Date() else { return }
+              let time = proposal.time, time > Date(),
+              // The dial, a pause running then and the planned sessions' own switch (decision 3, `VoiceGate`).
+              VoiceGate.mayPlan(.trainingPlan, at: time) else { return }
 
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Time for your planned session")
         let summary = proposal.summary(effortScale: UnitPrefs.currentEffortScale())
         content.body = GoalReminderLines.training(for: proposal.sport).map { "\(summary) \($0)" } ?? summary
-        content.sound = .default
+        VoiceGate.dress(content, .trainingPlan, id: "plan.\(proposal.id.uuidString)", planned: true)
 
         let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: time)
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)

@@ -619,6 +619,8 @@ targets:
         # Keeps a running workout (and its sensors) alive with the wrist down.
         WKBackgroundModes:
           - workout-processing
+          # The wake-up alarm on the watch for a wearer without a strap (WatchSmartAlarm).
+          - alarm
         # A tap on a complication, a Smart Stack card or a control opens the matching page
         # (WatchDeepLink in StrandWatchLink).
         CFBundleURLTypes:

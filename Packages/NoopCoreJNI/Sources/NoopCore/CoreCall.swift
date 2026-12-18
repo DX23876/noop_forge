@@ -184,6 +184,8 @@ public enum CoreCall {
         if op == "stress.daily" { return CoreStress.daily(args) }
         // The strap alarm that follows the phone alarm (`PhoneAlarmFollow`) needs no store either.
         if op.hasPrefix("alarm."), let answer = CoreAlarm.run(op, args) { return answer }
+        // The undo bar's rule (`UndoDelete`) needs no store either.
+        if op.hasPrefix("undo."), let answer = CoreUndoDelete.run(op, args) { return answer }
         // The Roadmap page needs no store and no session: it reads two files from the repository.
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }
@@ -202,8 +204,10 @@ public enum CoreCall {
             return answer
         }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
+        if op.hasPrefix("export.readable."), let answer = await CoreReadableExport.run(op, args) { return answer }
         if op.hasPrefix("strap."), let answer = await CoreStrap.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
+        if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.
@@ -216,6 +220,38 @@ public enum CoreCall {
         func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
+        case "healthPlatform.chooseInSetup":
+            // Setup ended with the watch chosen: it is the device now where it may, not after the first import.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            let id = string("deviceId").isEmpty ? HealthPlatformDevice.healthConnectWatch : string("deviceId")
+            guard let active = try? await HealthPlatformIngest.chooseInSetup(
+                deviceId: id, brand: "Health Connect", model: "Watch", sourceKind: .healthConnectWatch, store: store)
+            else { return #"{"error":"failed"}"# }
+            return active ? #"{"ok":true,"active":true}"# : #"{"ok":true,"active":false}"#
+        case "healthPlatform.ingest":
+            // A watch read through Health Connect (NOOP without a strap): its single readings and nights,
+            // stored under the health-platform device by the core's mapping, as on Apple.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            guard let payload = args["input"], JSONSerialization.isValidJSONObject(payload),
+                  let data = try? JSONSerialization.data(withJSONObject: payload),
+                  let input = try? JSONDecoder().decode(HealthPlatformIngest.Input.self, from: data)
+            else { return #"{"error":"invalid"}"# }
+            let id = string("deviceId").isEmpty ? HealthPlatformDevice.healthConnectWatch : string("deviceId")
+            guard HealthPlatformDevice.isHealthPlatform(id) else { return #"{"error":"invalid"}"# }
+            do {
+                let r = try await HealthPlatformIngest.ingest(input, deviceId: id, store: store)
+                try await HealthPlatformIngest.register(r, deviceId: id, hasHrv: !(input.hrv ?? []).isEmpty,
+                                                        store: store)
+                // What was read and what was found beside it, for Android's picker and its next read.
+                struct Answer: Encodable {
+                    let heartRate: Int, nights: Int, switched: Bool
+                    let source: String?, sourceName: String?
+                    let candidates: [HealthWearableSource.Candidate]
+                }
+                return CoreRead.json(Answer(heartRate: r.heartRate, nights: r.nights, switched: r.switched,
+                                            source: r.source?.key, sourceName: r.source?.name,
+                                            candidates: r.candidates))
+            } catch { return #"{"error":"writeFailed"}"# }
         case "device.deleteData":
             // "Delete this device's data" and "Forget": the core's copy goes first, as `DeviceRegistry.forget`
             // does on Apple, so a failure leaves both stores holding the device.
@@ -436,7 +472,11 @@ public enum CoreCall {
         if op.hasPrefix("messages."), let answer = CoreMessages.run(op, args) { return answer }
         // The Sleep page's note while last night is not in yet, pure as well.
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
+        // Today's one Effort target from the advice and Charge (`TodaySnapshot.effortTarget`), pure.
+        if op == "today.effortTarget" { return CoreRead.json(CoreTodaySnapshot.target(args)) }
         if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
+        // How old a widget's scores are, by the watch's and the iPhone widgets' rule (`ScoreFreshness`), pure.
+        if op == "widgets.scoreAge" { return CoreWidgetAge.run(args) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }
@@ -453,6 +493,8 @@ public enum CoreCall {
             await FoodDemoSeed.seedIfEmpty(store: store, days: 28)
             // The journal after the mornings it leans on; a journal that already holds answers is left alone.
             await JournalDemoSeed.seedIfEmpty(store: store)
+            // The pages the account alone leaves empty, as the iPhone demo fills them (`DemoExtrasSeed`).
+            await DemoExtrasSeed.seedIfNeeded(store: store)
             // Meals and workouts into the journal at once, not only at the next daily pass.
             await JournalSources.run(reader: reader)
             return CoreRead.json(["seeded": wrote])
@@ -461,14 +503,36 @@ public enum CoreCall {
         if op.hasPrefix("studio.") { return await CoreStudio.run(op, args, reader: reader) }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
+        // The fasting timer (`FastingTimer`): the card, the Log sheet, the ongoing notification and the timeline.
+        if op.hasPrefix("fasting.") { return await CoreFasting.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {
             return handled
         }
-        if op.hasPrefix("coach.patterns"), let handled = await CoreHiddenPatterns.run(op, args: args, store: store) {
+        if op.hasPrefix("coach.patterns"),
+           let handled = await CoreHiddenPatterns.run(op, args: args, store: store, reader: reader) {
             return handled
         }
+        // Today's one state line under the rings (`TodayStateLine`, plan "lebendig").
+        if op == "today.stateLine" { return await CoreTodayState.run(args, reader: reader) }
+        // Today's illness hint as an observation, with the signals that moved and "Doesn't fit" (Forge round 2026-12-17).
+        if op == "today.illnessHint" { return await CoreIllness.hint(args: args, reader: reader) }
+        if op == "today.illnessDoesntFit" {
+            let day = args["day"] as? String ?? LogicalDay.key(Date())
+            await TodayIllnessHint.recordDoesntFit(book: ConversationLedger.Book(store: store), day: day)
+            return #"{"ok":true}"#
+        }
+        // The jet-lag plan (Forge wave 2): the zone's look, Today's card, the page and the trip entered ahead.
+        if op.hasPrefix("jetlag."), let handled = await CoreJetLag.run(op, args: args, store: store, reader: reader) {
+            return handled
+        }
+        // The conversation ledger (plan "lebendig"): every voice on Android asks the same book as the iPhone.
+        if op.hasPrefix("conversation."), let handled = await CoreConversation.run(op, args: args, store: store) {
+            return handled
+        }
+        // What the app learned from the wearer's answers, with "Not true" and "Forget" (plan "lebendig").
+        if op.hasPrefix("learned."), let handled = await CoreLearned.run(op, args: args, reader: reader) { return handled }
         // The coach and the goal screens built on its stores run over the persisted goals (`CoreGoalHost`).
         if op.hasPrefix("coach.") || op.hasPrefix("goals.onboarding") || op.hasPrefix("goals.editor") {
             return await CoreGoalHost.with(store) {
@@ -487,6 +551,10 @@ public enum CoreCall {
             return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
+        // The year letter and heart-rate recovery over time (wave 2, the long view).
+        if op.hasPrefix("longview."), let handled = await CoreLongView.run(op, args: args, store: store, reader: reader) {
+            return handled
+        }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
         if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {
@@ -498,6 +566,9 @@ public enum CoreCall {
         // The store-backed operations, one group per file (`CoreCall+<Group>.swift`); each answers nil for an
         // operation that is not its own.
         if let answer = await performHevy(op, args, store: store, reader: reader) { return answer }
+        if let answer = await performIntervalsICU(op, args, store: store, reader: reader) { return answer }
+        // Coaching in the gym (W2-1): the next weight, the lighter day and the ready cue.
+        if op.hasPrefix("training.coach.") { return await CoreGymCoach.perform(op, args, store: store, reader: reader) ?? "null" }
         if let answer = await performTraining(op, args, store: store, reader: reader) { return answer }
         if let answer = await performMisc(op, args, store: store, reader: reader) { return answer }
         if let answer = await performGoals(op, args, store: store, reader: reader) { return answer }

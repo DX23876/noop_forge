@@ -112,6 +112,15 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
     val openMore = LocalForgeOpenMore.current
     // The coach has no tab in the new design: every "ask the coach" that selected it opens the coach sheet.
     val openCoach = LocalForgeOpenCoach.current
+    // A tap on another tab to that tab's first frame (`NoopTrace`, W2-7): begun by the bar or rail, ended here.
+    androidx.compose.runtime.LaunchedEffect(tab) {
+        com.noop.NoopTrace.nextFrame()
+        com.noop.NoopTrace.tabShown(tab.name)
+    }
+    val choose: (ForgeTab) -> Unit = { t ->
+        if (t != chosen) com.noop.NoopTrace.tabSwitchBegan(t.name)
+        chosen = t
+    }
     val select: (ForgeTab) -> Unit = { t ->
         when {
             t in shown -> chosen = t
@@ -127,13 +136,13 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
             if (width == ForgeWidth.Compact) {
                 Box(Modifier.fillMaxSize()) {
                     Content(tab, width, PaddingValues(bottom = ForgeMetrics.tabBarClearance + 16.dp), screen)
-                    ForgeTabBar(tab, onSelect = { chosen = it },
+                    ForgeTabBar(tab, onSelect = choose,
                                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                                     .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp))
                 }
             } else {
                 Row(Modifier.fillMaxSize()) {
-                    ForgeRail(tab, onSelect = { chosen = it })
+                    ForgeRail(tab, onSelect = choose)
                     Box(Modifier.weight(1f).fillMaxHeight()) {
                         Content(tab, width, PaddingValues(bottom = ForgeMetrics.space4), screen)
                     }

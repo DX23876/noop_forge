@@ -2650,6 +2650,105 @@ extension WhoopStore {
         migrator.registerMigration("v124-food-recipe-hidden") { db in
             try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
         }
+        // The conversation ledger (fork, 2026-12-17, plan "lebendig"): what the app said or asked on its own and how
+        // the wearer reacted, and the wearer's standing choices about the voices. A record of the app's own
+        // utterances and the wearer's settings, no words kept; nothing derived. Analysis migration required: no.
+        migrator.registerMigration("v125-conversation") { db in
+            try db.execute(sql: """
+                CREATE TABLE conversationEntry (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  kind TEXT NOT NULL,
+                  topic TEXT NOT NULL,
+                  moment TEXT NOT NULL,
+                  channel TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  factKey TEXT,
+                  saidAt INTEGER NOT NULL,
+                  seenAt INTEGER,
+                  answeredAt INTEGER,
+                  answer TEXT,
+                  actedAt INTEGER,
+                  dismissedAt INTEGER
+                )
+                """)
+            try db.create(index: "idx_conversationEntry_day", on: "conversationEntry", columns: ["day"])
+            try db.execute(sql: """
+                CREATE TABLE conversationPreference (
+                  key TEXT NOT NULL PRIMARY KEY,
+                  value TEXT NOT NULL
+                )
+                """)
+        }
+        // The fasting timer (fork, Forge wave 2, 2026-12-18): one row per fast the wearer started, `endTs` NULL while it
+        // runs. `mealAt` is the first meal logged during the fast while its question is unanswered, `endAsked` that the
+        // question was asked. The wearer's own input; nothing derived. Analysis migration required: no.
+        migrator.registerMigration("v126-fasting-window") { db in
+            try db.execute(sql: """
+                CREATE TABLE fastingWindow (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  startTs INTEGER NOT NULL,
+                  endTs INTEGER,
+                  targetMinutes INTEGER,
+                  mealAt INTEGER,
+                  endAsked INTEGER NOT NULL DEFAULT 0,
+                  createdTs INTEGER NOT NULL
+                )
+                """)
+            try db.create(index: "idx_fastingWindow_startTs", on: "fastingWindow", columns: ["startTs"])
+        }
+        // The intervals.icu ledger (fork, 2026-12-18, docs/fork/intervals-icu/PLAN.md): what Forge sent to or took from
+        // the wearer's own intervals.icu account, one row per (kind, local_key), so an unchanged day is not sent again,
+        // an own upload is never pulled back and the settings page can say what went. A ledger, not health data:
+        // downloaded activities live in the workout tables. Analysis migration required: no.
+        migrator.registerMigration("v127-intervals-icu-link") { db in
+            try db.execute(sql: """
+                CREATE TABLE intervals_icu_link (
+                  kind TEXT NOT NULL,
+                  local_key TEXT NOT NULL,
+                  remote_id TEXT NOT NULL,
+                  day TEXT,
+                  payload_hash TEXT,
+                  updated_at INTEGER NOT NULL,
+                  PRIMARY KEY (kind, local_key)
+                )
+                """)
+            try db.create(index: "idx_intervals_icu_link_kind_day", on: "intervals_icu_link", columns: ["kind", "day"])
+        }
+        // NOOP without a strap (fork, 2026-12-09): the Apple Watch device moves off "apple-health", which stays
+        // the namespace of Health's daily totals, workouts and steps, onto its own "apple-watch", under which
+        // its heart rate, nights and wrist temperature are now stored as streams and scored like a strap's.
+        // Renames only a registry row that IS the watch, and the day ownerships pinned to it, so removing the
+        // watch device can no longer reach the Health imports through `deleteAllData(deviceId:)`.
+        // Analysis migration required: yes, carried by AI-41. Written as v122 on the strapless branch before main
+        // took v122 to v127, and renumbered when the branches met, because the migration names stay sequential. A
+        // store that already ran it under the old name runs it once more, which changes nothing: it renames only a
+        // row that still carries the watch's old id.
+        migrator.registerMigration("v128-apple-watch-device-id") { db in
+            try AppleWatchDeviceIdMigration.migrate(db)
+        }
         return migrator
+    }
+}
+
+/// The one-time move of the Apple Watch registry row from "apple-health" to "apple-watch".
+public enum AppleWatchDeviceIdMigration {
+    public static let oldId = "apple-health"
+    public static let newId = HealthPlatformDevice.appleWatch
+
+    static func migrate(_ db: Database) throws {
+        let isWatch = try Bool.fetchOne(db, sql: """
+            SELECT 1 FROM pairedDevice WHERE id = ? AND sourceKind = 'liveAppleWatch'
+            """, arguments: [oldId]) ?? false
+        guard isWatch else { return }
+        let taken = try Bool.fetchOne(db, sql: "SELECT 1 FROM pairedDevice WHERE id = ?", arguments: [newId]) ?? false
+        if taken {
+            // A store that somehow holds both keeps the newer row and drops the old registry entry only.
+            try db.execute(sql: "DELETE FROM pairedDevice WHERE id = ?", arguments: [oldId])
+        } else {
+            try db.execute(sql: "UPDATE pairedDevice SET id = ? WHERE id = ?", arguments: [newId, oldId])
+        }
+        if try db.tableExists("dayOwnership") {
+            try db.execute(sql: "UPDATE dayOwnership SET deviceId = ? WHERE deviceId = ?", arguments: [newId, oldId])
+        }
     }
 }

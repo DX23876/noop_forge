@@ -97,6 +97,14 @@ public struct TodaySnapshot: Equatable, Sendable {
     public let charge: Charge
     /// Today's Rest ring.
     public let rest: Double?
+    /// The day of the night the Rest ring describes (its wake day), nil without a Rest. The one answer to "which night
+    /// does this Rest belong to" for the ring's line and the Rest page (Forge round 2026-12-17, item 1).
+    public let restDay: String?
+    /// The nights with a measured heart rate variability in the `basisWindowDays` up to the described day: what the
+    /// day's advice and Charge are read against ("based on N nights", item 9).
+    public let basisNights: Int
+    /// The latest night on record up to the described day (a sleep total, a measured HRV or a Charge), nil without one.
+    public let lastNightDay: String?
 
     /// The row of the night a carried Charge comes from, or nil when Charge is not carried.
     public func carriedRow(in days: [DailyMetric]) -> DailyMetric? {
@@ -144,8 +152,10 @@ public struct TodaySnapshot: Equatable, Sendable {
             self.recoveryRow = rows.recoveryRow
             self.charge = Self.resolveCharge(days: days, displayDay: rows.todayRow, selectedDayKey: logicalKey,
                                              isToday: true, hrvEpoch: hrv, carryFloor: floor)
-            self.rest = Self.resolveRest(todayKey: logicalKey, displayDay: rows.todayRow, days: days,
-                                         importedPct: importedRest, restTraits: restTraits, series: restSeries)
+            let rest = Self.resolveRestNight(todayKey: logicalKey, displayDay: rows.todayRow, days: days,
+                                             importedPct: importedRest, restTraits: restTraits, series: restSeries)
+            self.rest = rest.value
+            self.restDay = rest.day
         } else {
             // A past day shows its own figures only, as iOS's day pager always has: no carry, no calibration count,
             // its own Rest (rebuilt or its series point), its stored Effort.
@@ -155,7 +165,12 @@ public struct TodaySnapshot: Equatable, Sendable {
             self.charge = Self.resolveCharge(days: days, displayDay: row, selectedDayKey: day, isToday: false)
             self.rest = Self.restValue(day: day, days: days, importedPct: importedRest, restTraits: restTraits)
                 ?? restSeries.last(where: { $0.day == day })?.value
+            self.restDay = self.rest == nil ? nil : day
         }
+        self.basisNights = Self.basisNights(days: days, through: day)
+        self.lastNightDay = days.last(where: { row in
+            row.day <= day && (row.totalSleepMin != nil || row.avgHrv != nil || row.recovery != nil)
+        })?.day
     }
 
     /// The first night a carried Charge may come from after a manual recalibration, or nil when the wearer never
@@ -250,11 +265,101 @@ public struct TodaySnapshot: Equatable, Sendable {
     public static func resolveRest(todayKey: String, displayDay: DailyMetric?, days: [DailyMetric],
                                    importedPct: Double?, restTraits: RestTraitLookup,
                                    series: [(day: String, value: Double)]) -> Double? {
+        resolveRestNight(todayKey: todayKey, displayDay: displayDay, days: days, importedPct: importedPct,
+                         restTraits: restTraits, series: series).value
+    }
+
+    /// `resolveRest` with the night its value belongs to: today's own key for a figure of today, the row's day for
+    /// the series point of today's own row, the series' last day for a night carried from before.
+    public static func resolveRestNight(todayKey: String, displayDay: DailyMetric?, days: [DailyMetric],
+                                        importedPct: Double?, restTraits: RestTraitLookup,
+                                        series: [(day: String, value: Double)]) -> (value: Double?, day: String?) {
         if let resolved = restValue(day: todayKey, days: days, importedPct: importedPct, restTraits: restTraits) {
-            return resolved
+            return (resolved, todayKey)
         }
-        return freshRest(todayValue: displayDay.flatMap { row in series.last { $0.day == row.day }?.value },
-                         lastDay: series.last?.day, lastValue: series.last?.value, isTodaySelected: true,
-                         todayKey: todayKey)
+        if let row = displayDay, let own = series.last(where: { $0.day == row.day })?.value {
+            return (own, row.day)
+        }
+        let value = freshRest(todayValue: nil, lastDay: series.last?.day, lastValue: series.last?.value,
+                              isTodaySelected: true, todayKey: todayKey)
+        return (value, value == nil ? nil : series.last?.day)
+    }
+
+    // MARK: - Where a figure comes from (Forge round 2026-12-17)
+
+    /// Rest's night when it is not today's own: the night a carried Rest comes from, nil for today's own night, a past
+    /// day or no Rest. Today's own row may sit on the calendar day before the rollover (#304); that night is today's.
+    public var restCarriedDay: String? {
+        guard isToday, let day = restDay, day != logicalKey, day != todayRow?.day else { return nil }
+        return day
+    }
+
+    /// The day a carried figure is stamped against, as the Charge carry does: today's own row key, else the logical day.
+    public var anchorDay: String { todayRow?.day ?? logicalKey }
+
+    /// The window `basisNights` counts over.
+    public static let basisWindowDays = 28
+
+    /// The nights with a measured HRV in the `basisWindowDays` ending on `day`.
+    public static func basisNights(days: [DailyMetric], through day: String) -> Int {
+        let from = ConversationLedger.day(day, minus: basisWindowDays - 1)
+        return days.filter { $0.day >= from && $0.day <= day && $0.avgHrv != nil }.count
+    }
+
+    /// What the line under the day's advice says about last night: measured (Charge scored), carried from an earlier
+    /// night, or nothing to say (calibrating, no Charge, a past day).
+    public enum LastNight: Equatable, Sendable {
+        case measured
+        case carried(day: String, anchorDay: String)
+    }
+
+    /// Last night as the advice's basis line names it, from the same Charge the ring draws.
+    public var adviceLastNight: LastNight? {
+        guard isToday else { return nil }
+        switch charge {
+        case .scored: return .measured
+        case .carried(_, let day, let anchor): return .carried(day: day, anchorDay: anchor)
+        case .calibrating, .noData: return nil
+        }
+    }
+
+    // MARK: - Today's Effort target (item 3)
+
+    /// Today's Effort target on the stored 0 to 100 axis, the one Today, the Effort page and the Charge page read:
+    /// the morning advice's capped target first, else Charge's own band; nothing when Charge is not today's own (a
+    /// carried night sets no target for today, and calibrating or missing Charge has none).
+    public static func effortTarget(advice: ClosedRange<Double>?, charge: Charge) -> ClosedRange<Double>? {
+        guard case .scored(let pct) = charge else { return nil }
+        return advice ?? EffortTargetBand.forCharge(pct).map(EffortTargetBand.stored)
+    }
+
+    /// The same target for a page that holds Charge as a plain figure: `ownCharge` is today's own Charge, nil when
+    /// Charge is carried, calibrating or missing.
+    public static func effortTarget(advice: ClosedRange<Double>?, ownCharge: Double?) -> ClosedRange<Double>? {
+        effortTarget(advice: advice, charge: ownCharge.map { .scored(pct: $0) } ?? .noData)
+    }
+
+    /// `effortTarget(advice:charge:)` for this snapshot's Charge.
+    public func effortTarget(advice: ClosedRange<Double>?) -> ClosedRange<Double>? {
+        Self.effortTarget(advice: advice, charge: charge)
+    }
+
+    // MARK: - An empty ring after the first week (item 2)
+
+    /// Why a ring is empty and what helps, or nil when every ring that can hold a figure holds one. Nothing while
+    /// the first-week line speaks (`firstWeekShown`), nothing without any history (the first-run card speaks), nothing
+    /// on a past day.
+    public func emptyRings(firstWeekShown: Bool) -> TodayStateLine.RingsEmpty? {
+        guard isToday, !firstWeekShown, lastNightDay != nil else { return nil }
+        // A night already on record for today is waiting to be scored, not missing: the pending-night line speaks.
+        let tonightOnRecord = todayRow.map { $0.totalSleepMin != nil || $0.avgHrv != nil } ?? false
+        switch charge {
+        case .calibrating(let nights): return .recalibrating(nights: nights, of: Baselines.minNightsSeed)
+        case .noData: return tonightOnRecord ? nil : .nightsMissing(lastNight: lastNightDay)
+        case .scored: return nil
+        case .carried:
+            // Charge stands in from an earlier night and names it; an empty Rest beside it is a night that never came.
+            return rest == nil && !tonightOnRecord ? .nightsMissing(lastNight: lastNightDay) : nil
+        }
     }
 }

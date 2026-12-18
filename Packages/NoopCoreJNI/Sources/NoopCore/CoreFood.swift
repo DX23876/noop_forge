@@ -14,12 +14,15 @@ enum CoreFood {
         var origin: String, recipeId: String?, healthId: String?, photoId: String?
         /// The pot portion the entry belongs to (`FoodPot`); its entries are one dish and one Health meal.
         var portionId: String?
+        /// The amount was read off a meal photo (`FoodEstimate.amountMark`), so the row says "estimated".
+        var amountEstimated: Bool
 
         init(_ e: FoodLogEntry) {
             id = e.id; loggedAt = e.loggedAt; day = e.day; meal = e.meal; foodId = e.foodId; name = e.name; brand = e.brand
             grams = e.grams; portionLabel = e.portionLabel; per100g = e.per100g; totals = e.totals
             origin = e.origin.rawValue; recipeId = e.recipeId; healthId = e.healthId; photoId = e.photoId
             portionId = e.portionId
+            amountEstimated = FoodEstimate.isAmountEstimated(e.estimatedKeys)
         }
     }
     /// `motif` names the still life the meal card shows (`FoodGroupMotif`), nil without one.
@@ -55,7 +58,8 @@ enum CoreFood {
                   let food = try? JSONDecoder().decode(FoodItem.self, from: data),
                   let grams = (line["grams"] as? NSNumber)?.doubleValue else { return nil }
             return FoodCartLog.Line(item: food, grams: grams, portionLabel: line["portionLabel"] as? String,
-                                    photoId: line["photoId"] as? String)
+                                    photoId: line["photoId"] as? String,
+                                    amountEstimated: line["amountEstimated"] as? Bool ?? false)
         }
         return !lines.isEmpty && lines.count == wired.count ? lines : nil
     }
@@ -129,7 +133,10 @@ enum CoreFood {
             guard let found = await FoodLibrary.item(store: store, barcode: string("code")) else { return "null" }
             return CoreRead.json(found)
         case "food.day":
-            let summary = await FoodLog.day(store: store, string("day"))
+            // `hidden`: entries whose delete waits on the undo bar (decision 7, 2026-12-17), left out of the meals
+            // and the totals as the delete will take them (`FoodLog.hiding`).
+            let summary = FoodLog.hiding(Set(args["hidden"] as? [String] ?? []),
+                                         in: await FoodLog.day(store: store, string("day")))
             let other = await FoodLog.otherIntake(store: store, string("day"))
             let groups = await groups(summary.entries, store: store)
             return CoreRead.json(DayWire(day: summary.day, meals: summary.meals.map {

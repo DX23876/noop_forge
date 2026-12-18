@@ -64,6 +64,28 @@ struct AppleHealthView: View {
 
     /// The label of one depth step. A function rather than a property on `ImportDepth`, which is pure and
     /// in a package that holds no user-facing copy.
+    /// The end of a history import in one sentence: the days in the chosen time that now hold Apple Health data,
+    /// and on a stop that those stay and a new start reads only the rest (day-keyed writes, nothing twice).
+    private func importSummary(days: Int, stopped: Bool, now: Date = Date()) async -> String {
+        let from = Repository.localDayKey(now.addingTimeInterval(-Double(days) * 86_400))
+        let to = Repository.localDayKey(now)
+        var count: Int?
+        if let store = await repo.storeHandle(),
+           let rows = try? await store.appleDaily(deviceId: Repository.appleHealthSource, from: from, to: to) {
+            count = Set(rows.map(\.day)).count
+        }
+        switch (stopped, count) {
+        case (false, let n?):
+            return String(localized: "Import done. NOOP now has Apple Health data for \(n) days of that time.")
+        case (true, let n?):
+            return String(localized: "Import stopped. The days read until then are kept: NOOP has Apple Health data for \(n) days of that time. Start it again to read the rest; nothing is read twice.")
+        case (false, nil):
+            return String(localized: "Import done.")
+        case (true, nil):
+            return String(localized: "Import stopped. The days read until then are kept. Start it again to read the rest; nothing is read twice.")
+        }
+    }
+
     private static func depthLabel(_ depth: ImportDepth) -> String {
         switch depth {
         case .oneMonth: return String(localized: "1 month")
@@ -74,6 +96,10 @@ struct AppleHealthView: View {
     }
     /// The night values' switch: while it is off, nothing rebuilds their history in Apple Health either.
     @State private var confirmDisconnect = false
+    /// How the last history import ended, said under its button (package E): how many days NOOP now has from
+    /// Apple Health in the chosen time, and on a stop that the days read until then are kept.
+    @State private var importOutcome: String?
+    @State private var importStopped = false
     @AppStorage(HealthWriteKind.vitals.storageKey) private var writeVitals = HealthWriteKind.vitals.isOnByDefault
     @AppStorage(HealthWriteKind.heartRate.storageKey) private var writeHeartRate = HealthWriteKind.heartRate.isOnByDefault
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
@@ -589,6 +615,7 @@ struct AppleHealthView: View {
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textSecondary)
                             Button("Stop import") {
+                                importStopped = true
                                 health.cancelFullHistoryImport()
                             }
                             .buttonStyle(.bordered)
@@ -605,13 +632,17 @@ struct AppleHealthView: View {
                         }
                         .pickerStyle(.segmented)
                         Button {
-                            health.startFullHistoryImport(days: ImportDepth.ofMonths(importMonths).days)
+                            let days = ImportDepth.ofMonths(importMonths).days
+                            importOutcome = nil
+                            importStopped = false
+                            health.startFullHistoryImport(days: days)
                             Task {
                                 while health.fullHistoryImporting {
                                     try? await Task.sleep(for: .milliseconds(250))
                                 }
                                 await repo.refresh()
                                 await load()
+                                importOutcome = await importSummary(days: days, stopped: importStopped)
                             }
                         } label: {
                             Label("Import Apple Health history", systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90")
@@ -619,6 +650,12 @@ struct AppleHealthView: View {
                         .buttonStyle(.bordered)
                         .tint(StrandPalette.metricCyan)
                         .disabled(health.syncing)
+                        if let importOutcome {
+                            Text(importOutcome)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
 
                     // HRV repair (#hrv-sdnn-truncation). An explicit action, because it rewrites years of

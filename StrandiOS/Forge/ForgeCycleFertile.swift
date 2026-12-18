@@ -121,7 +121,7 @@ struct ForgeCycleSummaryCard: View {
             }
         }
         .sheet(isPresented: $logging) {
-            ForgeCycleLogSheet(day: Repository.localDayKey(Date()), existing: loader.log[Repository.localDayKey(Date())] ?? CycleLog.Day(),
+            ForgeCycleLogSheet(day: Repository.logicalDayKey(Date()), existing: loader.log[Repository.logicalDayKey(Date())] ?? CycleLog.Day(),
                                starts: loader.starts) { await appModel.refreshV5Signals() }
         }
     }
@@ -225,7 +225,7 @@ final class ForgeCycleLoader: ObservableObject {
             let today = Date()
             let starts = await repo.periodStarts()
             let log = await repo.cycleLog(from: Repository.localDayKey(today.addingTimeInterval(-180 * 86_400)),
-                                          to: Repository.localDayKey(today))
+                                          to: Repository.logicalDayKey(today))
             if model.cyclePhase == nil { await model.refreshV5Signals() }
             guard !Task.isCancelled, let self else { return }
             self.starts = starts

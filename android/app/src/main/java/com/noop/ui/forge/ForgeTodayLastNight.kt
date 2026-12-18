@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,8 +46,10 @@ internal fun TodayLastNightForge(onOpen: () -> Unit, compact: TileSize? = null) 
     val context = LocalContext.current
     val colors = Forge.colors
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val night by produceState<CoreRead.Night?>(null, coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the night it held when Today was last shown, and reads again behind it.
+    val nightKey = "today.w.lastNight.${com.noop.ui.logicalDayNow()}"
+    val night by produceCachedState<CoreRead.Night?>(nightKey, null, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = System.currentTimeMillis() / 1000
             CoreRead.nights(now - 3 * 86_400, now + 86_400).maxByOrNull { it.endTs }
@@ -73,7 +75,12 @@ internal fun TodayLastNightForge(onOpen: () -> Unit, compact: TileSize? = null) 
         ForgeTileHeader(stringResource(R.string.forge_w_last_night), Icons.Rounded.Bedtime, colors.rest)
         Spacer(Modifier.height(ForgeMetrics.space3))
         val n = night
-        if (n == null || asleep <= 0) {
+        if (n == null && !ForgeTabCache.isRead(nightKey)) {
+            // Before the first read: quiet bars where the hours and the stages will be, never "no night" (W2-7).
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ForgeLoadingBar(140.dp, 28.dp); ForgeLoadingBar(220.dp, 8.dp); ForgeLoadingBar(180.dp, 10.dp)
+            }
+        } else if (n == null || asleep <= 0) {
             ForgeTileEmpty(Icons.Rounded.Bedtime, stringResource(R.string.forge_ln_none), colors.rest)
         } else {
             val figure = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.SemiBold)

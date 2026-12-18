@@ -289,6 +289,10 @@ struct SleepModel: Sendable {
     /// Recency-weighted sleep-debt estimate across the latest 14 usable nights, with
     /// raw per-night deltas for context. Computed once per data change.
     let sleepDebtLedger: SleepDebtLedger
+
+    /// Asleep minutes outside each day's main night (`napSleepMinutesByDay`), the credit the ledger counted. Kept
+    /// so the sleep-debt page opens on the same map without decoding every day again.
+    let napSleepMinByDay: [String: Double]
 }
 
 /// Explicit inputs for `SleepModel.build(_:)` — a snapshot of the repository state the builder reads.
@@ -658,6 +662,7 @@ extension SleepModel {
             typicalLightMin: typicalStageMin(days: inputs.days, \.lightMin),
             trendPoints: durationTrendPoints(days: inputs.days),
             sleepDebtLedger: debtLedger(days: inputs.days, napSleepMinByDay: napSleepMinByDay,
-                                        restTraits: inputs.restTraits))
+                                        restTraits: inputs.restTraits),
+            napSleepMinByDay: napSleepMinByDay)
     }
 }

@@ -32,7 +32,10 @@ import CoreMotion
 
 /// What a recording is for. Persisted for crash recovery.
 struct WatchSessionDescriptor: Codable, Equatable {
-    enum Purpose: String, Codable { case companion, cardio, strength }
+    /// `phoneRequested`: the phone started the session (`HKHealthStore.startWatchApp`) because a phone screen or
+    /// a phone workout wants the wrist's heart rate. It streams to the phone and is never handed to the phone as
+    /// a workout of its own; when it ends it is discarded (the phone keeps its own record).
+    enum Purpose: String, Codable { case companion, cardio, strength, phoneRequested }
 
     /// The session id: HKMetadataKeyExternalUUID on the saved workout and the id the phone stores it by.
     var id: UUID
@@ -419,6 +422,20 @@ final class WatchWorkoutSession: NSObject {
         end()
     }
 
+    /// Ends the session the phone asked for, and only that one, without saving it to Health. The phone keeps its
+    /// own record of anything it measured (a cardio workout stores the heart rate the watch streamed), so a saved
+    /// copy here would come back through the Health import as a second workout over the same minutes. No recap
+    /// stays on the wrist, and nothing is handed to the phone.
+    func endPhoneRequested() {
+        guard descriptor?.purpose == .phoneRequested else { return }
+        switch phase {
+        case .ending:
+            break
+        case .active, .paused, .requesting, .saved, .idle, .denied, .unavailable:
+            discard()
+        }
+    }
+
     /// Clears the recap; another recording can start.
     func reset() {
         clearMetrics()
@@ -583,17 +600,36 @@ final class WatchWorkoutSession: NSObject {
         phase = session.state == .paused ? .paused : .active
         elapsed = builder.elapsedTime
         startSensors(for: restored)
+        // A session the phone asked for keeps running only while the phone keeps asking: one more timeout from
+        // now, after which it ends on its own (`WatchLink.checkPhoneHeartRateRequest`).
+        if restored.purpose == .phoneRequested { WatchLink.shared.phoneAskedForHeartRate(workout: false) }
     }
 
-    /// The phone asked the watch to start a workout (HKHealthStore.startWatchApp).
+    /// The phone asked the watch to start a workout (HKHealthStore.startWatchApp). A strength configuration
+    /// while the phone's strength logger runs is the companion; anything else is the phone asking for the wrist's
+    /// heart rate (its Live page or a cardio workout recorded on the phone), a `phoneRequested` session. A session
+    /// already running here is left alone: it streams to the phone while the phone keeps asking.
     func startFromPhone(_ configuration: HKWorkoutConfiguration) {
-        guard !isBusy || phase == .saved else { return }
+        WatchLink.shared.phoneAskedForHeartRate(workout: false)
+        // A recap of the wearer's own workout stays on the wrist until they close it; the phone keeps asking
+        // (`LiveHeartRateWatchStatus.shouldAskAgain`) and gets its session once the recap is gone.
+        guard !isBusy else { return }
         let strength: Set<HKWorkoutActivityType> = [.traditionalStrengthTraining, .functionalStrengthTraining]
         if strength.contains(configuration.activityType), let state = WatchLink.shared.strengthWorkout {
             start(strengthSessionId: state.sessionId)
             return
         }
-        start(Self.inferredDescriptor(for: configuration, start: Date()))
+        start(Self.phoneRequestedDescriptor(for: configuration, start: Date()))
+    }
+
+    /// The descriptor of a session the phone asked for: the phone's activity type (so the watch measures heart
+    /// rate as it does for that sport), no route, no distance, no NOOP sport of its own.
+    static func phoneRequestedDescriptor(for configuration: HKWorkoutConfiguration, start: Date) -> WatchSessionDescriptor {
+        WatchSessionDescriptor(
+            id: UUID(), purpose: .phoneRequested, activityTypeRaw: configuration.activityType.rawValue,
+            isOutdoor: configuration.locationType == .outdoor, sportId: nil,
+            title: String(localized: "Heart rate for iPhone"), symbol: "heart.fill",
+            tracksDistance: false, isWaterSport: false, startedAt: start)
     }
 
     /// A descriptor for a workout this app did not describe itself (recovered without a file, or started
@@ -796,6 +832,11 @@ extension WatchWorkoutSession: HKLiveWorkoutBuilderDelegate {
                 self.bpm = newBpm
                 self.sampleCount += 1
                 self.updateZone(for: newBpm, elapsed: elapsedNow)
+                // Every running session reaches the phone: the companion's telemetry, or the live heart-rate
+                // sample while the phone asks for it (`WatchLink.streamHeartRate`).
+                if let purpose = self.descriptor?.purpose {
+                    WatchLink.shared.streamHeartRate(bpm: newBpm, sampleCount: self.sampleCount, purpose: purpose)
+                }
             }
             if let newAvg { self.avgBpm = newAvg }
             if let newMax { self.maxBpm = newMax }

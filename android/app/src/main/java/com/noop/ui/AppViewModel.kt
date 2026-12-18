@@ -72,6 +72,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -168,6 +169,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // observers on the last fully-applied id instead of advertising a half-switched source.
         if (noopApp.sourceCoordinator.reconcileActiveDevice(id)) {
             refreshActiveDeviceName()
+        }
+    }
+
+    /** Setup ended with the watch chosen: register it and switch to it where the core allows. */
+    fun chooseWatchFromSetup() {
+        viewModelScope.launch {
+            val active = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.noop.core.CoreHealthPlatform.chooseInSetup()
+            }
+            if (active) setActiveDevice(com.noop.core.CoreHealthPlatform.DEVICE_ID)
         }
     }
 
@@ -865,6 +876,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var todayVo2maxCache: Double? = null
 
     /**
+     * Whether [recentDays] has answered at least once (W2-7): until then an empty list means "still loading", not "no
+     * readings", and a page says so with placeholders (`ForgeLoadPhase`) rather than an empty-state sentence.
+     */
+    private val _recentDaysRead = MutableStateFlow(false)
+    val recentDaysRead: StateFlow<Boolean> = _recentDaysRead
+
+    /**
      * Recent daily metrics (newest last), backing the Today grid + illness watch.
      * MERGED: imported "my-whoop" rows win per day; on-device computed "my-whoop-noop"
      * rows (from the shared core's scoring pass) gap-fill, so recovery/strain/sleep populate from
@@ -884,6 +902,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 else com.noop.core.CoreDailyRows.rows(room.first().day, room.last().day, deviceId) ?: room
             }
             .flowOn(Dispatchers.IO)
+            .onEach { _recentDaysRead.value = true }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Room's merge against the core's for the recent window: every disagreeing (day, field), for the Lab check. */
@@ -1336,6 +1355,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                       else rows.metricRow?.let { RestScorer.restFromDaily(it, restTraits.value)?.roundToInt() },
                             effortPct = if (rings != null) rings.effort?.roundToInt() else rows.metricRow?.strain?.roundToInt(),
                             effortScore = if (rings != null) rings.effort else rows.metricRow?.strain,
+                            // The nights a carried Charge and Rest come from, so the widgets name their age.
+                            chargeDay = rings?.chargeCarriedDay,
+                            restDay = rings?.restCarriedDay,
                             heartRate = live.heartRate,
                             // The ACTIVE device's charge (#2075): a ring reports its own and does not
                             // funnel into live.batteryPct, so publishing that put the strap's number on
@@ -1719,6 +1741,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         workoutsController.replaceImportedWorkout(edited, original)
     fun mergeWorkouts(rows: List<WorkoutRow>, sport: String? = null) = workoutsController.mergeWorkouts(rows, sport)
     fun bulkDeleteWorkouts(rows: List<WorkoutRow>) = workoutsController.bulkDeleteWorkouts(rows)
+    /** The undo bar's commit for workouts: deletes now and answers whether it was written. */
+    suspend fun deleteWorkoutsNow(rows: List<WorkoutRow>): Boolean = workoutsController.deleteWorkoutsNow(rows)
 
     // MARK: - Sleep edits (bed and wake times · delete · undo · naps)
 
@@ -2346,6 +2370,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * The wearer picked another wearable in Health Connect ([com.noop.core.WearableSourcePrefs]): its last four
+     * months are read again, the window the core clears from the wearable read before (`HealthWearableSource`).
+     * The iPhone twin re-reads 120 days on the same pick.
+     */
+    fun pickWearable(key: String) {
+        com.noop.core.WearableSourcePrefs.setPreferred(appContext, key)
+        viewModelScope.launch { runHealthConnectImport(months = 4) }
+    }
+
     // MARK: - "Fetch now" from every connected source (the pull gesture)
 
     /** When each source was last asked, so the core's floor can hold off a drumbeat of pulls. In memory:
@@ -2550,12 +2584,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             resetSmoothing()
             ble.startRealtime()
         }
+        com.noop.tiles.LiveHeartRateTileHold.screens = realtimeWanters
     }
 
-    /** A live-HR screen went away. Stops the realtime stream only when the last one leaves. */
+    /** A live-HR screen went away. Stops the realtime stream only when the last one leaves, and not while the
+     *  Quick Settings tile holds it (`LiveHeartRateTileHold`). */
     fun releaseRealtimeHr() {
         realtimeWanters = (realtimeWanters - 1).coerceAtLeast(0)
-        if (realtimeWanters == 0) ble.stopRealtime()
+        com.noop.tiles.LiveHeartRateTileHold.screens = realtimeWanters
+        if (realtimeWanters == 0 && !com.noop.tiles.LiveHeartRateTileHold.held) ble.stopRealtime()
     }
 
     /** Refresh the battery reading. Reads the standard 0x2A19 characteristic (works on 5/MG, where the

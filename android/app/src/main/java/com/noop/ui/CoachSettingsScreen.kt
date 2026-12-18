@@ -28,6 +28,8 @@ import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.HubDivider
 import com.noop.ui.forge.HubRow
+import com.noop.ui.forge.MenuHue
+import com.noop.ui.forge.MenuTopic
 import com.noop.ui.forge.resolve
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -127,22 +129,26 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                         var first = true
                         @Composable fun hubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onOpen: () -> Unit) {
-                            if (!first) HubDivider()
+                            if (!first) HubDivider(com.noop.ui.forge.MenuRowLabelInset)
                             first = false
                             HubRow(icon, tint, title, subtitle, onOpen)
                         }
                         fun w(k: String, fallback: String = "") = words[k] ?: fallback
-                        if (open != null) hubRow(Icons.Rounded.Tune, ForgeTokens.Color.systemOrange.resolve(),
+                        // Symbols in their menu topics (ForgeMenuHues); no hue twice on this page.
+                        if (open != null) hubRow(Icons.Rounded.Tune, MenuTopic.coach.color(),
                             w(CW.personality), w(CW.personalityDetail)) { open(CoachSettingsSection.Coaching) }
-                        if (open != null) hubRow(Icons.Rounded.Forum, ForgeTokens.Color.systemTeal.resolve(),
+                        // coach purple is the personality's
+                        if (open != null) hubRow(Icons.Rounded.Forum, MenuHue.teal.color(),
                             w(CW.chat), w(CW.chatDetail)) { open(CoachSettingsSection.Chat) }
-                        if (open != null) hubRow(Icons.Rounded.NotificationsActive, ForgeTokens.Color.systemRed.resolve(),
+                        // no topic of its own; alerts in red
+                        if (open != null) hubRow(Icons.Rounded.NotificationsActive, MenuHue.red.color(),
                             w(CW.contact), w(CW.contactDetail)) { open(CoachSettingsSection.Contact) }
-                        if (onOpenMemory != null) hubRow(Icons.Rounded.Psychology, ForgeTokens.Color.systemPurple.resolve(),
+                        // coach purple is the personality's; what it keeps in mind
+                        if (onOpenMemory != null) hubRow(Icons.Rounded.Psychology, MenuTopic.mind.color(),
                             w(CW.memory, stringResource(R.string.coach_memory)), w(CW.memoryDetail)) { onOpenMemory() }
-                        if (open != null) hubRow(Icons.Rounded.Lock, ForgeTokens.Color.systemIndigo.resolve(),
+                        if (open != null) hubRow(Icons.Rounded.Lock, MenuTopic.neutral.color(),
                             w(CW.privacy), w(CW.privacyDetail)) { open(CoachSettingsSection.Privacy) }
-                        if (open != null) hubRow(Icons.Rounded.Link, ForgeTokens.Color.systemBlue.resolve(),
+                        if (open != null) hubRow(Icons.Rounded.Link, MenuTopic.device.color(),
                             w(CW.connection), w(CW.connectionDetail)) { open(CoachSettingsSection.Connection) }
                     }
                 }

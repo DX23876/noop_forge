@@ -171,7 +171,10 @@ struct StressView: View {
         // Too few HR samples: empty the timeline AND clear the advanced readouts in lockstep. Without this
         // reset a later refresh that hits this path would leave the Advanced HRV card showing stale values
         // next to an empty timeline (the readouts are only recomputed past this guard).
-        guard hr.count >= DaytimeStress.minHourHRSamples else {
+        guard let movement = await StressLoadCancellation.read({
+            await repo.stressMovement(from: from, to: to)
+        }) else { return }
+        guard DaytimeStress.hasEnoughForAnHour(hr, watchDay: movement != nil) else {
             daytime = .empty
             stressIndex = nil
             freqHRV = nil
@@ -226,7 +229,7 @@ struct StressView: View {
         guard let timeline = await StressLoadCancellation.read({
             await runUnescalated(priority: .userInitiated) {
                 DaytimeStress.analyze(hr: hrScored, rr: rr, gravity: gravity, tzOffsetSeconds: tz, mode: mode,
-                                      includeTimeline: true)
+                                      includeTimeline: true, movement: movement)
             }
         }) else { return }
         daytime = timeline
@@ -303,6 +306,7 @@ struct StressView: View {
         } else if let daytime, !daytime.scored.isEmpty {
             daytimeSection(daytime)
         }
+        if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Markers").font(Font.title3.weight(.bold)).foregroundStyle(StrandPalette.textPrimary)
@@ -313,7 +317,7 @@ struct StressView: View {
             forgeMarkers(model)
         }
         trendSection(model)
-        if hasAdvancedReadouts {
+        if hasAdvancedReadouts, !repo.activeDeviceIsAppleWatch {
             advancedReadoutsCard()
         }
         methodologyCard(model)
@@ -469,7 +473,7 @@ struct StressView: View {
             // 1b. ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card
             //     that appears only when at least one engine returned a value. It sits BELOW the
             //     hero and never alters the hero, the markers or the timeline.
-            if hasAdvancedReadouts {
+            if hasAdvancedReadouts, !repo.activeDeviceIsAppleWatch {
                 advancedReadoutsCard()
                     .staggeredAppear(index: 1)
             }
@@ -491,6 +495,10 @@ struct StressView: View {
                     .staggeredAppear(index: 2)
             } else if let daytime, !daytime.scored.isEmpty {
                 daytimeSection(daytime)
+                    .staggeredAppear(index: 2)
+            }
+            if repo.activeDeviceIsAppleWatch {
+                watchHourlyNote()
                     .staggeredAppear(index: 2)
             }
 
@@ -717,7 +725,7 @@ struct StressView: View {
                 HStack {
                     Text("Advanced HRV").strandOverline()
                     Spacer()
-                    Text("on demand · today's R-R")
+                    Text("on demand · today's heartbeats")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -730,9 +738,9 @@ struct StressView: View {
                     // Baevsky Stress Index, a whole number; higher means a more rigid, stressed rhythm.
                     if let si = stressIndex {
                         StatTile(
-                            label: "Baevsky Stress Index",
+                            label: "Rhythm tension",
                             value: "\(Int(si.si.rounded()))",
-                            caption: String(localized: "Autonomic rigidity from your heart-rate rhythm. Higher means a more rigid, stressed rhythm."),
+                            caption: String(localized: "How rigid your heart rhythm is. Higher means a tenser, more stressed rhythm. Exact method: Baevsky stress index."),
                             accent: StressRamp.tense
                         )
                     }
@@ -742,23 +750,23 @@ struct StressView: View {
                     if let f = freqHRV {
                         if let ratio = f.lfhf {
                             StatTile(
-                                label: "Autonomic balance (LF/HF)",
+                                label: "Alert or at rest",
                                 value: StressTrace.formatRatio(ratio),
-                                caption: String(localized: "Sympathetic vs parasympathetic tone from frequency-domain HRV. Higher leans sympathetic (stress-ward)."),
+                                caption: String(localized: "Whether your body leans to alert or to rest, read from your heart rhythm. Higher leans to alert. Exact method: LF/HF ratio."),
                                 accent: StressRamp.steady
                             )
                         } else if f.hf > 0 {
                             StatTile(
-                                label: "HF power",
+                                label: "Rest signal",
                                 value: "\(Int(f.hf.rounded()))",
-                                caption: String(localized: "Parasympathetic (rest) band of your HRV."),
+                                caption: String(localized: "The part of your heart rhythm that grows when your body rests. Exact method: HF power."),
                                 accent: StressRamp.steady
                             )
                         }
                     }
                 }
 
-                Text("These are extra, on-demand HRV lenses computed from today's R-R intervals. They are informational and do not change the stress score above.")
+                Text("These extra readings come from the timing of today's heartbeats. They are for information and do not change the stress score above.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -946,8 +954,26 @@ struct StressView: View {
     // MARK: Empty state
 
     private var emptyState: some View {
-        ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.",
-                   action: ("Open Data Sources", { router.openDataSources() }))
+        if repo.activeDeviceIsAppleWatch {
+            return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (\(HealthWearableSourceSettings.displayName())).",
+                                      symbol: "heart.text.square", action: nil))
+        }
+        return AnyView(ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.",
+                   action: ("Open Data Sources", { router.openDataSources() })))
+    }
+
+    /// Under the hour-by-hour view while a wearable read through Apple Health is the active device: its hours are
+    /// estimated from a reading every few minutes (`DaytimeStress.minSparseHourReadings`), so the view says so.
+    private func watchHourlyNote() -> some View {
+        StrandCard {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Hour by hour, estimated").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text("Your wearable (\(HealthWearableSourceSettings.displayName())) reads your pulse every few minutes. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

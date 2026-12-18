@@ -15,8 +15,9 @@ enum JournalMorning {
     nonisolated static let enabledKey = "journal.morning.enabled"
     private static let shownOnKey = "journal.morning.shownOn"
 
-    /// On unless the wearer turned it off.
-    static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+    /// Off unless the wearer turned it on (plan "lebendig" 2026-12-17): the morning has one voice, and the morning talk
+    /// offers yesterday's page once its question is answered.
+    static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? false }
 
     /// Whether to open the sheet now. Marks the day as shown when it says yes, so it opens once a morning.
     static func due(repo: Repository, now: Date = Date()) async -> Bool {
@@ -59,6 +60,7 @@ struct JournalMorningSheet: View {
                 .padding(.bottom, 32)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
+            .forgeUndoBar(model.undo)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

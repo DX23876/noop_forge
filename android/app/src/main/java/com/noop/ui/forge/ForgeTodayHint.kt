@@ -84,7 +84,7 @@ internal object TodayNotices {
     /** The Momentum kinds that become notices, by topic (`ForgeNotices.topic`); the rest are said elsewhere. */
     fun topic(kind: String): String? = when (kind) {
         "healthAlert", "hrvTrend" -> "bodySignals"
-        "strapBattery" -> "device"
+        "strapBattery", "caughtUp" -> "device"
         "restDayNeeded", "planDeviation" -> "load"
         "sleepCatchUp" -> "sleep"
         "milestone", "weightMilestone", "streak", "weeklyTrainingGoal" -> "goals"
@@ -99,8 +99,9 @@ internal object TodayNotices {
         else -> 2.0
     }
 
-    /** A reached milestone or a streak is its own news each time. */
-    fun isEvent(kind: String): Boolean = kind == "milestone" || kind == "weightMilestone" || kind == "streak"
+    /** A reached milestone or a streak is its own news each time, and so is a strap catching up on missed nights. */
+    fun isEvent(kind: String): Boolean =
+        kind == "milestone" || kind == "weightMilestone" || kind == "streak" || kind == "caughtUp"
 
     fun key(m: CoreMomentum.Message): String = if (topic(m.kind) == "goals") "${m.kind}|${m.headline}" else m.kind
 
@@ -263,7 +264,8 @@ private fun hintLook(source: TodayHints.Source): Pair<ImageVector, Color> {
 @Composable
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -> Unit, onGoals: () -> Unit,
-                            onPlan: () -> Unit, onWeight: () -> Unit, onMomentum: () -> Unit = {}) {
+                            onPlan: () -> Unit, onWeight: () -> Unit, basisLine: String? = null,
+                            onMomentum: () -> Unit = {}) {
     val context = LocalContext.current
     val colors = Forge.colors
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -373,7 +375,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
             // The advice speaks when it decides something; a plain "steady" day is already said by the message above.
             guidance?.takeIf { top == null || it.advice.stance != "steady" }?.let { g ->
                 if (top != null) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                AdviceSection(g, words?.first, onCoach = onPlan)
+                AdviceSection(g, words?.first, onCoach = onPlan, basisLine = basisLine)
             }
             proposal?.let { p ->
                 Column(Modifier.fillMaxWidth().background(colors.systemFill, RoundedCornerShape(10.dp)).padding(12.dp),
@@ -449,14 +451,17 @@ internal object MomentumDoneToday {
 }
 
 internal fun topicRes(kind: String): Int = when (kind) {
-    "statusOverride" -> R.string.forge_mt_status
+    "statusOverride", "backOnFeet" -> R.string.forge_mt_status
+    "caughtUp" -> R.string.life_mt_strap
+    "firstCharge" -> R.string.trends_charge
+    "learnedNew" -> R.string.w2_learned_topic
     "calibrating" -> R.string.forge_mt_calibrating
     "planDeviation" -> R.string.forge_mt_plan
     "weeklyTrainingGoal" -> R.string.forge_mt_weekly_goal
     "milestone" -> R.string.forge_mt_goal
     "weightMilestone" -> R.string.forge_mt_weight
     "restDayNeeded" -> R.string.forge_mt_rest_day
-    "recoveryRead" -> R.string.forge_mt_recovery
+    "recoveryRead" -> R.string.forge_charge
     "trainingSuggestion", "trainingAdvice", "trainingNote", "workoutMoment" -> R.string.forge_mt_training
     "morningTalk" -> R.string.forge_mt_morning
     "experimentReminder" -> R.string.forge_mt_experiment
@@ -521,7 +526,8 @@ private const val TODAY_CARD_HIDDEN = "forge.today.cardHidden"
 
 /** The advice part of the Today card: symbol and sentence, and why. */
 @Composable
-private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachWords: String?, onCoach: () -> Unit) {
+private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachWords: String?, onCoach: () -> Unit,
+                          basisLine: String? = null) {
     val colors = Forge.colors
     val a = g.advice
     val (icon, tint) = when (a.stance) {
@@ -549,6 +555,9 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
     }
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
     if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)
+    // What the advice stands on: the nights behind it and whether last night was measured, worded by the core
+    // (`TrainingGuidanceText.basisLine`), as iOS's line under its advice (Forge round 2026-12-17, item 9).
+    basisLine?.let { Text(it, style = Forge.type.caption, color = colors.textTertiary) }
     // The running week against the goal lives on the Training tab, as on iOS (design round 2026-12-05); the card keeps
     // the day's advice and its why.
 }

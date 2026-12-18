@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w2_hc_import_done">Import fertig.</string>
+    <plurals name="w2_hc_import_done_days">
+        <item quantity="one">Import fertig. NOOP hat jetzt Health-Connect-Daten für %d Tag dieses Zeitraums.</item>
+        <item quantity="other">Import fertig. NOOP hat jetzt Health-Connect-Daten für %d Tage dieses Zeitraums.</item>
+    </plurals>
+    <string name="w2_age_today">Heute</string>
+    <string name="w2_age_yesterday">Gestern</string>
+    <plurals name="w2_age_days_ago">
+        <item quantity="one">vor %d Tag</item>
+        <item quantity="other">vor %d Tagen</item>
+    </plurals>
+    <string name="w2_age_just_now">gerade eben</string>
+    <string name="w2_age_minutes">vor %d Min.</string>
+    <string name="w2_age_hours">vor %d Std.</string>
+    <string name="w2_age_days">vor %d T</string>
+    <string name="w2_scores_from">Werte von %s</string>
+    <string name="w2_shortcut_water">Wasser eintragen</string>
+    <string name="w2_shortcut_water_long">250 ml Wasser eintragen</string>
+    <string name="w2_shortcut_rate">Workout bewerten</string>
+    <string name="w2_shortcut_rate_long">Dein letztes Workout bewerten</string>
+    <string name="w2_shortcut_water_done">%1$d ml Wasser eingetragen. Heute: %2$d ml.</string>
+    <string name="w2_shortcut_rate_none">In den letzten anderthalb Tagen hat kein Workout geendet.</string>
+    <string name="w2_shortcut_not_saved">Nicht gespeichert. Öffne NOOP und versuch es noch einmal.</string>
+    <string name="w2_lab_note">Aus dem Labor: %s</string>
+    <string name="w2_lab_note_hint">Das Labor öffnen, wo sich das ausschalten lässt</string>
+    <string name="w2_missed_title">Noch offen von den letzten Tagen</string>
+    <string name="w2_missed_all">Alle (%d)</string>
+    <string name="w2_missed_yes">Ja</string>
+    <string name="w2_missed_no">Nein</string>
+    <string name="w2_missed_answered">Beantwortet: %s</string>
+    <string name="w2_missed_not_saved">Nicht gespeichert. Deine Antwort ist noch offen.</string>
+</resources>
