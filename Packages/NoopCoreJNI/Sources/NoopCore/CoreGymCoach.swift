@@ -1,0 +1,171 @@
+import Foundation
+import StrandAnalytics
+import StrandCore
+import StrandTraining
+import WhoopStore
+
+/// Coaching in the gym for Android's strength session (W2-1, `GymCoach`): the next weight after a set, the lighter day
+/// at the start and the ready cue between sets, read and worded by the same shared code the iPhone uses
+/// (`GymCoachReads`, `GymCoachText`). Kotlin passes what only it knows (live heart rate, the weight unit and step it
+/// shows, the score name) and draws the answer.
+public enum CoreGymCoach {
+    /// The history before a session does not change while it runs, so it is read once per draft.
+    nonisolated(unsafe) private static var cache: (draft: UUID, exercises: [TrainingExercise],
+                                                   performance: TrainingPerformanceHistory)?
+    private static let lock = NSLock()
+
+    static func context(store: WhoopStore, reader: StoreReader, draft: WorkoutDraft, dismissed: [String]) async
+        -> (exercises: [TrainingExercise], performance: TrainingPerformanceHistory) {
+        if let cached = cached(draft.id) { return cached }
+        let exercises = (try? await store.trainingExercises()) ?? []
+        let now = Int(Date().timeIntervalSince1970), days = TrainingHistoryWindow.allDays
+        let workouts = (try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? []
+        let history = await StrengthHistoryReader.read(store: store, days: days) {
+            await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
+                                               dismissedDetectedSpans: dismissed)
+        }
+        let performance = TrainingPerformanceHistory(native: workouts, resolved: history, exercises: exercises)
+        keep(draft.id, exercises, performance)
+        return (exercises, performance)
+    }
+
+    private static func cached(_ draft: UUID) -> (exercises: [TrainingExercise], performance: TrainingPerformanceHistory)? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let cache, cache.draft == draft else { return nil }
+        return (cache.exercises, cache.performance)
+    }
+
+    private static func keep(_ draft: UUID, _ exercises: [TrainingExercise], _ performance: TrainingPerformanceHistory) {
+        lock.lock()
+        defer { lock.unlock() }
+        cache = (draft, exercises, performance)
+    }
+
+    static func unit(_ raw: String?) -> TrainingWeightUnit { raw == "lb" || raw == "pounds" ? .pounds : .kilograms }
+
+    struct Hint: Encodable {
+        let exercise: String, set: String, weightKg: Double, move: String
+        let title: String, reason: String, basis: String
+    }
+
+    /// The offer after a logged set, or nil. `stepKg` is the step the wearer set (Settings › Training), which the
+    /// equipment's own step overrides where one is known (`WeightIncrement`).
+    static func afterSet(store: WhoopStore, reader: StoreReader, exercise: String, set: String, stepKg: Double,
+                         unit raw: String?, dismissed: [String]) async -> Hint? {
+        guard await ConversationLedger.Book(store: store).gymCoachMayCoach(),
+              let draft = (try? await store.workoutDraft()) ?? nil,
+              let e = draft.exercises.firstIndex(where: { $0.id.uuidString == exercise }),
+              let s = draft.exercises[e].sets.firstIndex(where: { $0.id.uuidString == set }) else { return nil }
+        let (exercises, performance) = await context(store: store, reader: reader, draft: draft, dismissed: dismissed)
+        let definition = exercises.first { $0.id == draft.exercises[e].exerciseId }
+        let step = WeightIncrement.step(equipmentIds: definition?.equipmentIds ?? [], platePairsKg: [],
+                                        steps: nil, fallbackKg: stepKg)
+        guard let hint = GymCoachReads.afterSet(draft: draft, exerciseIndex: e, setIndex: s, performance: performance,
+                                                definition: definition, stepKg: step) else { return nil }
+        let u = unit(raw)
+        return Hint(exercise: exercise, set: draft.exercises[e].sets[hint.setIndex].id.uuidString,
+                    weightKg: hint.weightKg, move: hint.move.rawValue, title: GymCoachText.weightTitle(hint, unit: u),
+                    reason: GymCoachText.weightReason(hint, unit: u), basis: GymCoachText.weightBasis(hint))
+    }
+
+    /// Takes an offer: the set gets the weight and the open sets that rode along with it follow. The saved draft.
+    static func acceptWeight(store: WhoopStore, exercise: String, set: String, weightKg: Double) async -> WorkoutDraft? {
+        guard var draft = (try? await store.workoutDraft()) ?? nil else { return nil }
+        guard let e = draft.exercises.firstIndex(where: { $0.id.uuidString == exercise }),
+              let s = draft.exercises[e].sets.firstIndex(where: { $0.id.uuidString == set }) else { return draft }
+        let hint = GymCoach.WeightHint(setIndex: s, weightKg: weightKg, move: .keep, reason: .shortToday,
+                                       referenceKg: weightKg, targetReps: 1, pastSessions: 0)
+        GymCoach.accept(hint, exerciseIndex: e, in: &draft)
+        draft.updatedAt = Int(Date().timeIntervalSince1970)
+        guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
+        return draft
+    }
+
+    struct Lighter: Encodable {
+        let sessionStart: Int
+        let title: String, reason: String, proposal: String, basis: String
+    }
+
+    /// The lighter-day card at the start, asked of the conversation ledger like every card the app shows by itself.
+    static func lighterDay(store: WhoopStore, reader: StoreReader, chargeName: String, dismissed: [String]) async
+        -> Lighter? {
+        guard let draft = (try? await store.workoutDraft()) ?? nil else { return nil }
+        let now = Int(Date().timeIntervalSince1970)
+        let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
+        let (exercises, performance) = await context(store: store, reader: reader, draft: draft, dismissed: dismissed)
+        let row = await CoreRead.dailyRows(from: today, to: today, reader: reader).first { $0.day == today }
+        guard let day = GymCoachReads.lighterDay(draft: draft, exercises: exercises, performance: performance,
+                                                 today: row, now: now),
+              await ConversationLedger.Book(store: store).askLighterDay(sessionStart: draft.startedAt, today: today,
+                                                                        now: now) else { return nil }
+        return Lighter(sessionStart: draft.startedAt, title: GymCoachText.lighterTitle,
+                       reason: GymCoachText.lighterReason(day, chargeName: chargeName),
+                       proposal: GymCoachText.lighterProposal(day), basis: GymCoachText.lighterBasis)
+    }
+
+    /// The answer to the card: taken, the draft gets fewer sets; either way the card does not come back. The draft.
+    static func answerLighterDay(store: WhoopStore, took: Bool) async -> WorkoutDraft? {
+        guard var draft = (try? await store.workoutDraft()) ?? nil else { return nil }
+        await ConversationLedger.Book(store: store).answerLighterDay(sessionStart: draft.startedAt, took: took)
+        guard took else { return draft }
+        GymCoach.applyLighterDay(to: &draft)
+        draft.updatedAt = Int(Date().timeIntervalSince1970)
+        guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
+        return draft
+    }
+
+    struct State: Encodable { let mayCoach: Bool; let floor: Int? }
+
+    /// Whether the hints may show and the session's own low heart-rate level from its stored readings so far.
+    /// Kotlin asks every half minute, about as often as the strap flushes.
+    static func state(store: WhoopStore, reader: StoreReader, liveBpm: [Int]) async -> State {
+        let may = await ConversationLedger.Book(store: store).gymCoachMayCoach()
+        guard may, let draft = (try? await store.workoutDraft()) ?? nil else { return State(mayCoach: may, floor: nil) }
+        let now = Int(Date().timeIntervalSince1970)
+        let stored = await reader.hrSamples(from: draft.startedAt, to: now, limit: 20_000).map(\.bpm)
+        return State(mayCoach: true, floor: GymCoach.sessionFloor(stored + liveBpm))
+    }
+
+    struct Cue: Encodable { let state: String; let word: String?; let line: String?; let basis: String? }
+
+    /// The ready cue for the running rest from Kotlin's live readings (`[[ts, bpm], ...]`).
+    static func restCue(samples raw: [[Int]], restStartedAt: Int, now: Int, floor: Int?) -> Cue {
+        let samples = raw.compactMap { $0.count == 2 ? GymCoach.HeartSample(ts: $0[0], bpm: $0[1]) : nil }
+        let cue = GymCoach.restCue(samples: samples, restStartedAt: restStartedAt, now: now, floor: floor)
+        return Cue(state: cue.state.rawValue, word: cue.state == .ready ? GymCoachText.ready : nil,
+                   line: GymCoachText.restLine(cue), basis: cue.state == .none ? nil : GymCoachText.restBasis)
+    }
+
+    static func perform(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String? {
+        let dismissed = args["dismissedWorkouts"] as? [String] ?? []
+        switch op {
+        case "training.coach.afterSet":
+            return CoreRead.json(await afterSet(store: store, reader: reader, exercise: args["exercise"] as? String ?? "",
+                                                set: args["set"] as? String ?? "",
+                                                stepKg: (args["stepKg"] as? NSNumber)?.doubleValue ?? 2.5,
+                                                unit: args["unit"] as? String, dismissed: dismissed))
+        case "training.coach.acceptWeight":
+            return CoreRead.json(await acceptWeight(store: store, exercise: args["exercise"] as? String ?? "",
+                                                    set: args["set"] as? String ?? "",
+                                                    weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0))
+        case "training.coach.lighterDay":
+            return CoreRead.json(await lighterDay(store: store, reader: reader,
+                                                  chargeName: args["chargeName"] as? String ?? "Charge",
+                                                  dismissed: dismissed))
+        case "training.coach.answerLighterDay":
+            return CoreRead.json(await answerLighterDay(store: store, took: (args["took"] as? Bool) == true))
+        case "training.coach.state":
+            let live = (args["liveBpm"] as? [NSNumber])?.map(\.intValue) ?? []
+            return CoreRead.json(await state(store: store, reader: reader, liveBpm: live))
+        case "training.coach.restCue":
+            let samples = (args["samples"] as? [[NSNumber]])?.map { $0.map(\.intValue) } ?? []
+            let floor = (args["floor"] as? NSNumber)?.intValue
+            return CoreRead.json(restCue(samples: samples, restStartedAt: (args["restStartedAt"] as? NSNumber)?.intValue ?? 0,
+                                         now: (args["now"] as? NSNumber)?.intValue ?? Int(Date().timeIntervalSince1970),
+                                         floor: floor))
+        default:
+            return nil
+        }
+    }
+}

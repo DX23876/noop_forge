@@ -81,6 +81,17 @@ public enum GymCoach {
         public let targetReps: Int
         /// Earlier sessions the offer rests on (0: it rests on this set alone, the history only allowed it).
         public let pastSessions: Int
+
+        public init(setIndex: Int, weightKg: Double, move: WeightMove, reason: WeightReason, referenceKg: Double,
+                    targetReps: Int, pastSessions: Int) {
+            self.setIndex = setIndex
+            self.weightKg = weightKg
+            self.move = move
+            self.reason = reason
+            self.referenceKg = referenceKg
+            self.targetReps = targetReps
+            self.pastSessions = pastSessions
+        }
     }
 
     /// Earlier sessions the rule reads at most.
