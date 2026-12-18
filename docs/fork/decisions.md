@@ -3551,3 +3551,35 @@ the packages are in [`design/forge-rounds-2026-12-17.md`](design/forge-rounds-20
 | The coach thumb acts through the ledger | A button without effect deceives |
 
 **Analysis migration required: no** — presentation, routing, notifications and export.
+
+## 2026-12-17 — Heart rate does not move a night's edges; detection is now scored against the lab
+
+A WHOOP 4.0 tester (Discord, 2026-12-17) reported that wake-ups are missed, the morning wake time trails by 10
+to 15 minutes and time in bed reading counts as sleep. Detection sets a night's start and end from wrist
+stillness alone and confirms the whole run by heart rate, so lying still awake reads as sleep. A synthetic
+night reproduced it: 20 minutes awake and still after waking (68 bpm against 52 asleep) added 16 minutes of
+sleep; phone-like wrist movement and day sleep after a night shift were detected correctly.
+
+`Tools/SleepPSG --section edges` now replays `SleepStager.detectSleep` itself over the lab nights and scores
+onset, final awakening, wake share and sleep time against the hypnogram. Today's detector (V3, one gravity
+vector a second): the night starts a median 9 minutes before the lab's sleep onset on both sets with heart
+rate, the final awakening is right to the minute, sleep is over-counted by 22 minutes (sleep-accel, 31) and
+8 minutes (Wearanize+, 88).
+
+The candidate (`HeartRateEdgeTrim`, now in the tool only): a minute is awake-like above the night's median
+heart rate plus 10 % (at least 5 bpm); the night starts at the first 5 sleep-like minutes and ends after the
+last, moving an edge 5 to 60 minutes. On Wearanize+, which played no part in choosing it, the onset median
+moves from −9.2 to −0.8 minutes and the mean sleep over-count from +8.2 to −4.3, but per night nothing gets
+better: the mean absolute wake error 5.3 → 5.2 points, the absolute sleep-time error 25.1 → 25.2 minutes,
+and nights over-calling wake by more than 5 points rise from 8 to 19. In the lab, lying still awake often
+runs at the heart rate of early light sleep or of morning REM (sleep-accel 8530312: 41 minutes of REM before
+the final awakening cut; 1449548: awake after the final awakening at a lower rate than the REM before it).
+Trimming only the onset or only the end, looked at afterwards, does not change that picture.
+
+Decided: no default and no Lab entry. The rule removes the average bias but not the error of a night, and
+loosening the guard would buy a better mean, not a better night. Asked by the owner whether the benefit
+outweighs the guard: on these numbers it does not. The evidence that does separate "still and awake" is
+the phone: since 13.1.0 phone use counts as awake and ends a night the wearer lies in with the phone
+(`e51af4248`). Not measurable in a sleep lab; the tester's next log is the check.
+
+Analysis migration required: no (tool and documentation only; the app is unchanged)
