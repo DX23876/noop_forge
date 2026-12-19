@@ -39,14 +39,10 @@
 > [What has been reported and how to check your strap](https://dx23876.github.io/forge/firmware/).
 
 > [!NOTE]
-> **A locked WHOOP 5.0 or MG strap can be patched through [straplab.org](https://straplab.org).** Strap Lab is
-> an independent project with a flasher that runs in Chrome or Edge over Bluetooth, nothing to install. It writes a
-> patched firmware ("Lock bypass 50.44.1.0"); most people flash the original 50.41.1.0 first, then the patch. Many
-> people, among them members of the NOOP Discord, report that history syncs again afterwards. NOOP Forge has not
-> tested it on a strap of its own, is not part of Strap Lab and cannot undo a flash. Flashing can brick the strap,
-> void the warranty and break WHOOP's terms, so do it only with a strap you own and read Strap Lab's warning first.
-> Close Forge and every other app that talks to the strap while you flash. Forge itself still sends no command that
-> changes anything on the strap. [Details and limits](https://dx23876.github.io/forge/firmware/).
+> **A locked WHOOP 5.0 or MG strap can be patched through [straplab.org](https://straplab.org).** Strap Lab is an
+> independent project, not part of NOOP Forge. Many people, among them members of the NOOP Discord, report that history
+> syncs again afterwards. NOOP Forge has not tested it on a strap of its own and cannot undo a flash. Flashing can brick the
+> strap, void the warranty and break WHOOP's terms, so read Strap Lab's own warning first.
 
 > [!TIP]
 > **Forge is free. A WHOOP membership costs $199 to $359 a year.** Forge is built by one person in spare time:
