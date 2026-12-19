@@ -354,6 +354,8 @@ fun DevicesScreen(
                 // Historical record layout from the current backfill, distinct from strap firmware.
                 liveHistoryLayout = if (device.status == DeviceStatus.active.name && live.connected)
                     live.historyLayoutVersion else null,
+                liveLockState = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
+                    live.strapLockState else null,
                 liveHistoryAccess = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
                     remember(live.strapLockState, live.historySyncExperimental, live.strapFirmware, live.connected) {
                         viewModel.ble.historyAccess()
@@ -837,6 +839,8 @@ private fun DeviceCard(
     liveHistoryLayout: Int? = null,
     /** Whether the active strap gives its stored history (`strap.historyAccess`), null for other cards. */
     liveHistoryAccess: String? = null,
+    /** The active strap's own lock state ("locked", "unlocked"), null when it has not said (iOS `liveLockState`). */
+    liveLockState: String? = null,
     onMakeActive: () -> Unit,
     onRename: () -> Unit,
     onRemove: (() -> Unit)?,
@@ -964,6 +968,11 @@ private fun DeviceCard(
                 Text(
                     lastSeenLine(device, isLiveConnected, bondRefused) +
                         (liveFirmware?.let { " · FW $it" } ?: "") +
+                        when (liveLockState) {
+                            "locked" -> " · " + stringResource(R.string.strap_access_state_locked)
+                            "unlocked" -> " · " + stringResource(R.string.strap_access_state_unlocked)
+                            else -> ""
+                        } +
                         voltsSuffix +
                         packSuffix +
                         (historyLayoutLine(liveHistoryLayout)?.let { " · $it" } ?: ""),

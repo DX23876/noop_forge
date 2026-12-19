@@ -3368,6 +3368,19 @@ class WhoopBleClient(
         return runCatching { com.noop.core.SwiftCore.call("strap.historyAccess", args.toString()) }.getOrNull() ?: "open"
     }
 
+    /** The last lock facts the message list was told about, so it hears each change once. */
+    private var lastLockFacts: Pair<String?, Boolean>? = null
+
+    /** Tells the message list a locked strap, or that it unlocked (`AppMessageNotifier.updateStrapLocked`). */
+    private fun noteLockFacts() {
+        val s = _state.value
+        val facts = s.strapLockState to s.historySyncExperimental
+        if (facts == lastLockFacts) return
+        lastLockFacts = facts
+        val access = historyAccess()
+        runCatching { com.noop.notif.AppMessageNotifier.updateStrapLocked(context, access, s.strapLockState, s.historySyncExperimental) }
+    }
+
     init {
         ioScope.launch {
             var wasConnected = false
@@ -9227,6 +9240,7 @@ class WhoopBleClient(
                             _state.update { it.copy(strapLockState = lock) }
                             val days = (parsed.parsed["lock_counter_s"] as? Long)?.let { " (counter ${it / 86_400} days)" } ?: ""
                             log("Strap lock state: ${lock.uppercase()}$days")
+                            ioScope.launch { noteLockFacts() }
                         }
                     }
                     // #1634: the 5/MG hello decoded no firmware. The guards fail closed by design, so this is the
@@ -12457,6 +12471,8 @@ class WhoopBleClient(
         handler.removeCallbacks(backfillTimeoutRunnable)
         backfillDrain.clear()
         closeWhoop5BackfillCapture(flushSummary = true)
+        // An empty-history streak may just have crossed: the message list hears it (`noteLockFacts`).
+        if (connectedFamily == DeviceFamily.WHOOP5) ioScope.launch { noteLockFacts() }
         log("Backfill: session ended — reason=$reason" + sessionEndedOutcome(reason, persistedSensorRows))
         // Downstream export also treats a WHOOP 4 idle timeout with persisted rows as successful: that
         // firmware routinely finishes productive offloads without emitting HISTORY_COMPLETE.

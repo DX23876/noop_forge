@@ -9133,4 +9133,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_access_what_to_do">Cosa puoi fare</string>
     <string name="strap_access_locked_detail">Il suo firmware tiene i dati salvati per l’app ufficiale. Battito in diretta, HRV ed Effort funzionano finché il telefono è vicino, e Forge ne ricava le tue notti. Mancano passi, temperatura cutanea, ossigeno nel sangue e tutto ciò che è stato registrato lontano dal telefono.</string>
     <string name="strap_access_may_lock_detail">Il firmware 50.43 e successivi può riservare i dati salvati all’app ufficiale. Forge lo controlla nei primi minuti dopo la connessione.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) può sbloccarlo.</string>
+    <string name="strap_access_state_locked">Bloccato</string>
+    <string name="strap_access_state_unlocked">Sbloccato</string>
 </resources>

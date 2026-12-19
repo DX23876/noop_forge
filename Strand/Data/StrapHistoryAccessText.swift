@@ -44,7 +44,7 @@ struct StrapHistoryAccessNote: View {
                 Label(title, systemImage: access == .mayLock ? "info.circle.fill" : "lock.fill")
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(access == .mayLock ? StrandPalette.textPrimary : StrandPalette.statusWarningForeground)
-                Text(detail)
+                Text(access == .mayLock ? detail : detail + " " + String(localized: "Strap Lab (straplab.org) can unlock it."))
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

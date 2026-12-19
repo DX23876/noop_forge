@@ -9089,4 +9089,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_access_what_to_do">Was du tun kannst</string>
     <string name="strap_access_locked_detail">Seine Firmware behält die gespeicherten Daten für die offizielle App. Live-Puls, HRV und Effort funktionieren weiter, solange dein Handy in der Nähe ist, und Forge findet daraus deine Nächte. Schritte, Hauttemperatur, Blutsauerstoff und alles, was ohne Handy in der Nähe aufgezeichnet wurde, fehlen.</string>
     <string name="strap_access_may_lock_detail">Firmware 50.43 und neuer kann die gespeicherten Daten für die offizielle App zurückhalten. Forge prüft das in den ersten Minuten nach dem Verbinden.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) kann ihn entsperren.</string>
+    <string name="strap_access_state_locked">Gesperrt</string>
+    <string name="strap_access_state_unlocked">Entsperrt</string>
 </resources>

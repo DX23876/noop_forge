@@ -6342,5 +6342,9 @@
   "This firmware can lock your strap": "Эта прошивка может заблокировать браслет",
   "What you can do": "Что можно сделать",
   "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "Прошивка хранит записанные данные для официального приложения. Пульс в реальном времени, ВСР и Effort работают, пока телефон рядом, и Forge находит по ним ваши ночи. Нет шагов, температуры кожи, кислорода в крови и всего, что записано вдали от телефона.",
-  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Прошивка 50.43 и новее может удерживать записанные данные для официального приложения. Forge проверяет это в первые минуты после подключения."
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Прошивка 50.43 и новее может удерживать записанные данные для официального приложения. Forge проверяет это в первые минуты после подключения.",
+  "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "Прошивка хранит ваш сон, шаги и восстановление для официального приложения, поэтому Forge видит только то, что приходит в реальном времени. Strap Lab (straplab.org) может его разблокировать. Откройте «Устройства», чтобы увидеть, что ещё работает.",
+  "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) может его разблокировать.",
+  "Strap locked": "Заблокирован",
+  "Strap unlocked": "Разблокирован"
 }

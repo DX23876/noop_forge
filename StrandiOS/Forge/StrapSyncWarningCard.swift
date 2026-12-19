@@ -104,6 +104,7 @@ struct StrapSyncWarningCard: View {
                 ?? String(localized: "Bring your phone close to the strap and keep NOOP open for a moment."))
         case (.noHistory, .locked):
             lines.append(StrapHistoryAccess.locked.detail ?? "")
+            lines.append(String(localized: "Strap Lab (straplab.org) can unlock it."))
         case (.noHistory, .pairingRefused):
             lines.append(String(localized: "It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect it in Devices."))
         case (.noHistory, _):

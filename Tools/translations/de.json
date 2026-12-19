@@ -6366,5 +6366,9 @@
   "This firmware can lock your strap": "Diese Firmware kann deinen Strap sperren",
   "What you can do": "Was du tun kannst",
   "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "Seine Firmware behält die gespeicherten Daten für die offizielle App. Live-Puls, HRV und Effort funktionieren weiter, solange dein Handy in der Nähe ist, und Forge findet daraus deine Nächte. Schritte, Hauttemperatur, Blutsauerstoff und alles, was ohne Handy in der Nähe aufgezeichnet wurde, fehlen.",
-  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Firmware 50.43 und neuer kann die gespeicherten Daten für die offizielle App zurückhalten. Forge prüft das in den ersten Minuten nach dem Verbinden."
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Firmware 50.43 und neuer kann die gespeicherten Daten für die offizielle App zurückhalten. Forge prüft das in den ersten Minuten nach dem Verbinden.",
+  "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "Seine Firmware behält deinen Schlaf, deine Schritte und deine Recovery für die offizielle App, deshalb sieht Forge nur, was live ankommt. Strap Lab (straplab.org) kann ihn entsperren. Unter Geräte siehst du, was noch funktioniert.",
+  "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) kann ihn entsperren.",
+  "Strap locked": "Gesperrt",
+  "Strap unlocked": "Entsperrt"
 }

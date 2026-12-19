@@ -9149,4 +9149,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_access_what_to_do">What you can do</string>
     <string name="strap_access_locked_detail">Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.</string>
     <string name="strap_access_may_lock_detail">Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) can unlock it.</string>
+    <string name="strap_access_state_locked">Locked</string>
+    <string name="strap_access_state_unlocked">Unlocked</string>
 </resources>

@@ -23,6 +23,7 @@ import java.util.concurrent.TimeUnit
  */
 object AppMessageNotifier {
     private const val HELD_TAG = "noop-held-message"
+    private const val NOTIF_ID_STRAP_LOCKED = 4261   // 4251 is the stress check-in
 
     /**
      * Posts [kind] with [numbers] under [id] (default: one per kind and day) to the page and, when it is new and the
@@ -66,6 +67,17 @@ object AppMessageNotifier {
         }
         onNotified?.invoke()
         return true
+    }
+
+    /** The message for a locked strap (`strap-locked`, Swift `AppModel`'s lock sink): raised once per strap when the
+     *  core's `strap.historyAccess` says "locked" or "held_back", taken back only when the strap says it is unlocked
+     *  and history arrives. */
+    fun updateStrapLocked(context: Context, access: String, lockState: String?, historyEmpty: Boolean) {
+        if (access == "locked" || access == "held_back") {
+            raise(context, "strap-locked", emptyMap(), NOTIF_ID_STRAP_LOCKED, id = "strap-locked")
+        } else if (lockState == "unlocked" && !historyEmpty) {
+            withdraw(context, "strap-locked", NOTIF_ID_STRAP_LOCKED)
+        }
     }
 
     /** Takes a notification posted for [kind] back, beside its message on the page. */

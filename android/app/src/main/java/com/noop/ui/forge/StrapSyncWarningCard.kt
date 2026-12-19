@@ -94,7 +94,10 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                 outOfRange -> add(since?.let { stringResource(R.string.strap_sync_last_contact, it) }
                     ?: stringResource(R.string.strap_sync_bring_close))
                 w.cause == "pairingRefused" -> add(stringResource(R.string.strap_sync_pairing_refused))
-                w.cause == "locked" -> add(stringResource(R.string.strap_access_locked_detail))
+                w.cause == "locked" -> {
+                    add(stringResource(R.string.strap_access_locked_detail))
+                    add(stringResource(R.string.strap_access_strap_lab))
+                }
                 else -> {
                     add(since?.let { stringResource(R.string.strap_sync_none_since, it) }
                         ?: stringResource(R.string.strap_sync_none_yet))
@@ -171,7 +174,8 @@ internal fun StrapHistoryAccessNote(access: String, modifier: Modifier = Modifie
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(title), style = NoopType.subhead,
             color = if (access == "may_lock") Palette.textPrimary else Palette.statusWarning)
-        Text(stringResource(detail), style = NoopType.footnote, color = Palette.textSecondary)
+        Text(stringResource(detail) + if (access == "may_lock") "" else " " + stringResource(R.string.strap_access_strap_lab),
+            style = NoopType.footnote, color = Palette.textSecondary)
         androidx.compose.material3.TextButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) },
             contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
             Text(stringResource(R.string.strap_access_what_to_do), style = NoopType.footnote)

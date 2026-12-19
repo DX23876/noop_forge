@@ -835672,6 +835672,238 @@
           }
         }
       }
+    },
+    "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Firmware behält deinen Schlaf, deine Schritte und deine Recovery für die offizielle App, deshalb sieht Forge nur, was live ankommt. Strap Lab (straplab.org) kann ihn entsperren. Unter Geräte siehst du, was noch funktioniert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su firmware guarda tu sueño, tus pasos y tu recuperación para la app oficial, así que Forge solo ve lo que llega en directo. Strap Lab (straplab.org) puede desbloquearla. En Dispositivos verás qué sigue funcionando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son firmware garde ton sommeil, tes pas et ta récupération pour l’app officielle, donc Forge ne voit que ce qui arrive en direct. Strap Lab (straplab.org) peut le déverrouiller. Ouvre Appareils pour voir ce qui fonctionne encore."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il suo firmware tiene sonno, passi e recupero per l’app ufficiale, quindi Forge vede solo ciò che arriva in diretta. Strap Lab (straplab.org) può sbloccarlo. Apri Dispositivi per vedere cosa funziona ancora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jego oprogramowanie zatrzymuje twój sen, kroki i regenerację dla oficjalnej aplikacji, więc Forge widzi tylko to, co dociera na żywo. Strap Lab (straplab.org) może go odblokować. Otwórz Urządzenia, aby zobaczyć, co nadal działa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O firmware guarda o teu sono, os teus passos e a tua recuperação para a app oficial, por isso o Forge só vê o que chega em direto. O Strap Lab (straplab.org) pode desbloqueá-la. Abre Dispositivos para ver o que ainda funciona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошивка хранит ваш сон, шаги и восстановление для официального приложения, поэтому Forge видит только то, что приходит в реальном времени. Strap Lab (straplab.org) может его разблокировать. Откройте «Устройства», чтобы увидеть, что ещё работает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的固件把你的睡眠、步数和恢复数据留给官方应用，所以 Forge 只能看到实时传来的数据。Strap Lab（straplab.org）可以解锁它。打开“设备”查看仍可使用的功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的韌體把你的睡眠、步數和恢復資料留給官方 App，所以 Forge 只能看到即時傳來的資料。Strap Lab（straplab.org）可以解鎖它。打開「裝置」查看仍可使用的功能。"
+          }
+        }
+      }
+    },
+    "Strap Lab (straplab.org) can unlock it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab (straplab.org) kann ihn entsperren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab (straplab.org) puede desbloquearla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab (straplab.org) peut le déverrouiller."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab (straplab.org) può sbloccarlo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab (straplab.org) może go odblokować."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Strap Lab (straplab.org) pode desbloqueá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab (straplab.org) может его разблокировать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab（straplab.org）可以解锁它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap Lab（straplab.org）可以解鎖它。"
+          }
+        }
+      }
+    },
+    "Strap locked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesperrt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloccato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokowany"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокирован"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已锁定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已鎖定"
+          }
+        }
+      }
+    },
+    "Strap unlocked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperrt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbloccato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokowany"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокирован"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解鎖"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

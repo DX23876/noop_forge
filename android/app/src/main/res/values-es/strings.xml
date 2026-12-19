@@ -9165,4 +9165,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_access_what_to_do">Qué puedes hacer</string>
     <string name="strap_access_locked_detail">Su firmware guarda los datos almacenados para la app oficial. El pulso en directo, la VFC y el Effort siguen funcionando mientras el móvil está cerca, y Forge encuentra tus noches a partir de ellos. Faltan los pasos, la temperatura de la piel, el oxígeno en sangre y todo lo registrado mientras el móvil estaba lejos.</string>
     <string name="strap_access_may_lock_detail">El firmware 50.43 y posteriores puede reservar los datos almacenados para la app oficial. Forge lo comprueba en los primeros minutos tras conectar.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) puede desbloquearla.</string>
+    <string name="strap_access_state_locked">Bloqueada</string>
+    <string name="strap_access_state_unlocked">Desbloqueada</string>
 </resources>

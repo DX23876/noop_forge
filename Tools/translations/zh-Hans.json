@@ -6466,5 +6466,9 @@
   "This firmware can lock your strap": "此固件可能会锁定你的手环",
   "What you can do": "你可以怎么做",
   "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "它的固件把存储的数据留给官方应用。只要手机在附近，实时心率、HRV 和 Effort 仍可使用，Forge 也会据此识别你的睡眠。步数、皮肤温度、血氧以及手机不在身边时记录的数据都会缺失。",
-  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "50.43 及更新的固件可能会把存储的数据留给官方应用。Forge 会在连接后的最初几分钟内检查。"
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "50.43 及更新的固件可能会把存储的数据留给官方应用。Forge 会在连接后的最初几分钟内检查。",
+  "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "它的固件把你的睡眠、步数和恢复数据留给官方应用，所以 Forge 只能看到实时传来的数据。Strap Lab（straplab.org）可以解锁它。打开“设备”查看仍可使用的功能。",
+  "Strap Lab (straplab.org) can unlock it.": "Strap Lab（straplab.org）可以解锁它。",
+  "Strap locked": "已锁定",
+  "Strap unlocked": "已解锁"
 }

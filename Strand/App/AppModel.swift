@@ -594,6 +594,22 @@ final class AppModel: ObservableObject {
         // trailing edge, so the dashboard still refreshes with the newly-synced data , freshness is kept,
         // we just stop re-doing it dozens of times mid-download. removeDuplicates() still drops a slice that
         // stamped an identical second; the trailing refresh after a real change is never dropped.
+        // A locked strap is said once, loudly, in the message list (`AppMessageKind.strapLocked`), and taken back
+        // only when the strap itself says it is unlocked and history arrives; a dropped link proves nothing.
+        live.$strapLockState.combineLatest(live.$historySyncExperimental)
+            .removeDuplicates { $0 == $1 }
+            .sink { [weak self] lock, empty in
+                guard let self else { return }
+                let access = StrapHistoryAccess.assess(isWhoop5: self.ble.isWhoop5,
+                                                       lockState: lock, historyEmpty: empty,
+                                                       firmware: self.live.strapFirmware)
+                if access == .locked || access == .heldBack {
+                    AppMessageNotifier.raise(.strapLocked, words: AppMessageText.strapLocked(), id: AppMessageKind.strapLocked.rawValue)
+                } else if lock == "unlocked", !empty {
+                    AppMessageNotifier.withdraw(.strapLocked)
+                }
+            }
+            .store(in: &hrCancellables)
         // The moment a 5/MG is found to hold its history back, score from the live data at once rather
         // than at the next idle tick.
         live.$historySyncExperimental

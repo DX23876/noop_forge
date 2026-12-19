@@ -9236,4 +9236,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="strap_access_what_to_do">Co możesz zrobić</string>
     <string name="strap_access_locked_detail">Jego oprogramowanie zatrzymuje zapisane dane dla oficjalnej aplikacji. Tętno na żywo, HRV i Effort działają, dopóki telefon jest w pobliżu, a Forge znajduje na ich podstawie twoje noce. Brakuje kroków, temperatury skóry, natlenienia krwi i wszystkiego, co zapisano z dala od telefonu.</string>
     <string name="strap_access_may_lock_detail">Oprogramowanie 50.43 i nowsze może zatrzymać zapisane dane dla oficjalnej aplikacji. Forge sprawdza to w pierwszych minutach po połączeniu.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) może go odblokować.</string>
+    <string name="strap_access_state_locked">Zablokowany</string>
+    <string name="strap_access_state_unlocked">Odblokowany</string>
 </resources>
