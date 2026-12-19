@@ -2061,8 +2061,12 @@ final class HealthKitBridge: ObservableObject {
                                  whoopStore: WhoopStore) async throws -> (ts: [Int], rr: [Int])? {
         let rows = try await whoopStore.rrIntervals(deviceId: noopDeviceId, from: entry.spanStart,
                                                     to: entry.spanEnd, limit: StreamReadCap.rr)
-        let kept = HRVAnalyzer.exportableBeatSegments(rows).flatMap { $0 }
-        return kept.isEmpty ? nil : (kept.map(\.ts), kept.map(\.rrMs))
+        // The beat filter runs over a whole night of R-R, off the main thread.
+        let beats = await Task.detached(priority: .utility) { () -> (ts: [Int], rr: [Int])? in
+            let kept = HRVAnalyzer.exportableBeatSegments(rows).flatMap { $0 }
+            return kept.isEmpty ? nil : (kept.map(\.ts), kept.map(\.rrMs))
+        }.value
+        return beats
     }
 
     private func heartbeatSeries(key: String) async throws -> [HKSample] {
@@ -2096,7 +2100,11 @@ final class HealthKitBridge: ObservableObject {
         return saved.count
     }
 
-    private func saveHeartbeats(_ chunk: HealthWriteback.HeartbeatSeriesChunk, key: String) async throws -> HKSample {
+    /// `nonisolated`: every beat is one await on the series builder, and on the main actor each of those
+    /// thousands of answers per night came back to the main thread.
+    nonisolated private func saveHeartbeats(_ chunk: HealthWriteback.HeartbeatSeriesChunk,
+                                            key: String) async throws -> HKSample {
+        let store = self.store
         let builder = HKHeartbeatSeriesBuilder(healthStore: store, device: nil,
                                                start: Date(timeIntervalSince1970: chunk.start))
         do {
@@ -3440,8 +3448,29 @@ final class HealthKitBridge: ObservableObject {
     /// them to five-minute source-aware aggregates. Raw HealthKit samples are never persisted.
     /// nil when any of the reads failed, so the caller can keep the stored window instead of replacing it
     /// with an empty one.
-    private func collectEnergyReferenceBuckets(start: Date, end: Date) async -> [HealthEnergyBucketRow]? {
+    ///
+    /// `nonisolated`, so the loop over every sample runs off the main thread: it reads half a year of samples
+    /// and was the largest single cost on the main thread in the iPhone trace of 2026-12-19. Only the store and
+    /// the device id are read from the bridge, both constants. A sample's source is classified once per source,
+    /// not once per sample.
+    nonisolated private func collectEnergyReferenceBuckets(start: Date, end: Date) async -> [HealthEnergyBucketRow]? {
+        let store = self.store, appleDeviceId = self.appleDeviceId
         struct Key: Hashable { let sourceId: String; let start: Int }
+        struct SourceKey: Hashable { let name: String; let bundle: String; let product: String?; let current: Bool }
+        var sourceMemo: [SourceKey: (kind: HealthEnergySourceKind, id: String)] = [:]
+        let currentApp = HKSource.default()
+        func classify(_ revision: HKSourceRevision) -> (kind: HealthEnergySourceKind, id: String) {
+            let source = revision.source
+            let key = SourceKey(name: source.name, bundle: source.bundleIdentifier, product: revision.productType,
+                                current: source == currentApp)
+            if let known = sourceMemo[key] { return known }
+            let kind = Self.energySourceKind(sourceName: source.name, bundleIdentifier: source.bundleIdentifier,
+                                             productType: revision.productType, isCurrentApp: key.current)
+            let id = Self.normalizedEnergySourceId(name: source.name, bundle: source.bundleIdentifier,
+                                                   product: revision.productType)
+            sourceMemo[key] = (kind, id)
+            return (kind, id)
+        }
         struct Acc {
             var kind: HealthEnergySourceKind
             var active = 0.0; var hasActive = false
@@ -3477,14 +3506,8 @@ final class HealthKitBridge: ObservableObject {
         for (identifier, unit) in specs {
             guard let samples = await quantitySamples(identifier) else { return nil }
             for sample in samples where !Self.isNoopAuthored(sample) {
-                let revision = sample.sourceRevision
-                let source = revision.source
-                let kind = Self.energySourceKind(
-                    sourceName: source.name, bundleIdentifier: source.bundleIdentifier,
-                    productType: revision.productType, isCurrentApp: source == HKSource.default())
+                let (kind, sourceId) = classify(sample.sourceRevision)
                 guard kind != .noop else { continue }
-                let sourceId = Self.normalizedEnergySourceId(
-                    name: source.name, bundle: source.bundleIdentifier, product: revision.productType)
                 let epoch = Int(sample.startDate.timeIntervalSince1970)
                 let key = Key(sourceId: sourceId,
                               start: (epoch / HealthEnergyBucketRow.durationSeconds)
@@ -3519,14 +3542,8 @@ final class HealthKitBridge: ObservableObject {
             return query
         }
         for workout in workouts where !Self.isNoopAuthored(workout) {
-            let revision = workout.sourceRevision; let source = revision.source
-            let kind = Self.energySourceKind(sourceName: source.name,
-                                             bundleIdentifier: source.bundleIdentifier,
-                                             productType: revision.productType,
-                                             isCurrentApp: source == HKSource.default())
+            let (kind, sourceId) = classify(workout.sourceRevision)
             guard kind != .noop else { continue }
-            let sourceId = Self.normalizedEnergySourceId(
-                name: source.name, bundle: source.bundleIdentifier, product: revision.productType)
             var cursor = Int(workout.startDate.timeIntervalSince1970)
             let finish = Int(workout.endDate.timeIntervalSince1970)
             while cursor < finish {
@@ -3855,7 +3872,11 @@ final class HealthKitBridge: ObservableObject {
                                        row.startTs, row.sport))
             }
         }
-        if includeRoutes { RouteStore.storeAll(importedRoutes) }
+        // Off the main thread: it writes a points file per route and re-encodes the whole route map.
+        if includeRoutes, !importedRoutes.isEmpty {
+            let routes = importedRoutes
+            await Task.detached(priority: .utility) { RouteStore.storeAll(routes) }.value
+        }
         var batch = WorkoutImportBatch()
         batch.rows = workoutsAndRows.map { $0.1 }
         let nowTs = Int(Date().timeIntervalSince1970)

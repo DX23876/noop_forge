@@ -102,6 +102,15 @@ final class ForgeVitalsReadout: ObservableObject {
         let overCountByDay = Dictionary(overCount.map { ($0.day, $0.value) }, uniquingKeysWith: { a, _ in a })
         let candidateByDay = Dictionary(candidates.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         let rows = repo.vitalMetricRows
+        // The readings, bands and history walk every vital row of every day: off the main thread.
+        return await Task.detached(priority: .userInitiated) {
+            compute(rows: rows, key: key, now: now, candidateByDay: candidateByDay, overCountByDay: overCountByDay)
+        }.value
+    }
+
+    nonisolated private static func compute(rows: [SourcedDailyMetric], key: Key, now: Date,
+                                            candidateByDay: [String: Double],
+                                            overCountByDay: [String: Double]) -> Snapshot {
         let system = UnitSystem(rawValue: key.unitSystem) ?? .metric
         let readings = BodyVitalSigns.readings(
             sourceRows: rows,
@@ -121,7 +130,7 @@ final class ForgeVitalsReadout: ObservableObject {
 
     // MARK: - The newest stored day per vital
 
-    private static func lastDays(_ rows: [SourcedDailyMetric]) -> [String: String] {
+    nonisolated private static func lastDays(_ rows: [SourcedDailyMetric]) -> [String: String] {
         var out: [String: String] = [:]
         func note(_ key: String, _ day: String, _ has: Bool) {
             guard has, day > (out[key] ?? "") else { return }
@@ -145,7 +154,7 @@ final class ForgeVitalsReadout: ObservableObject {
     /// resolves (import, then computed, then Apple Health). The band is kept only when its verdict equals the
     /// reading's own: a band that disagreed with the tile's "In your range" would be a second answer to one
     /// question, so a vital whose history cannot be rebuilt exactly shows its value without a band.
-    private static func usualBand(_ r: BodyVitalReading, rows: [SourcedDailyMetric]) -> VitalReadout.UsualBand? {
+    nonisolated private static func usualBand(_ r: BodyVitalReading, rows: [SourcedDailyMetric]) -> VitalReadout.UsualBand? {
         guard let value = r.value, let day = r.day else { return nil }
         let series: [(day: String, value: Double)]
         switch r.key {
@@ -165,7 +174,7 @@ final class ForgeVitalsReadout: ObservableObject {
         return band.result == r.banding ? band : nil
     }
 
-    private static func points(_ rows: [SourcedDailyMetric], skin: Bool = false,
+    nonisolated private static func points(_ rows: [SourcedDailyMetric], skin: Bool = false,
                                _ value: (DailyMetric) -> Double?) -> [(day: String, value: Double)] {
         let order: [DailyMetricSource] = skin ? [.whoopImport, .noopComputed, .localCache]
                                               : [.whoopImport, .noopComputed, .appleHealth, .localCache]
@@ -179,7 +188,7 @@ final class ForgeVitalsReadout: ObservableObject {
         return byDay.map { (day: $0.key, value: $0.value) }.sorted { $0.day < $1.day }
     }
 
-    private static func history(before day: String, _ points: [(day: String, value: Double)]) -> [Double?] {
+    nonisolated private static func history(before day: String, _ points: [(day: String, value: Double)]) -> [Double?] {
         VitalBands.calendarSeries(points.filter { $0.day < day }.map { ($0.day, Optional($0.value)) })
     }
 

@@ -258,9 +258,19 @@ struct ForgeHealthView: View {
         return f
     }()
 
-    private static func weekday(_ key: String) -> String {
+    /// Weekday letters by day and language. Formatting builds a date formatter each time, and the week strip
+    /// asked for seven of them on every render of the page.
+    @MainActor private static var weekdayMemo: [String: String] = [:]
+
+    @MainActor private static func weekday(_ key: String) -> String {
+        let locale = AppLanguage.activeLocale
+        let memoKey = key + "|" + locale.identifier
+        if let known = weekdayMemo[memoKey] { return known }
         guard let date = dayKeyParser.date(from: key) else { return "" }
-        return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
+        let text = date.formatted(.dateTime.weekday(.narrow).locale(locale))
+        if weekdayMemo.count > 400 { weekdayMemo.removeAll() }
+        weekdayMemo[memoKey] = text
+        return text
     }
 
     /// The first vital outside the range, using the same comparison as the Heart page.

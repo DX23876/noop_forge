@@ -740,10 +740,14 @@ public final class LiveState: ObservableObject {
         rrSeq += 1
         let valid = intervals.filter { $0 > 0 }
         guard !valid.isEmpty else { return }
-        rrRecent.append(contentsOf: valid)
-        if rrRecent.count > recentLimit {
-            rrRecent.removeFirst(rrRecent.count - recentLimit)
+        // Built aside and assigned once: an append and a trim on the published array were two change
+        // notifications per packet, each a pass over every view that observes this object.
+        var recent = rrRecent
+        recent.append(contentsOf: valid)
+        if recent.count > recentLimit {
+            recent.removeFirst(recent.count - recentLimit)
         }
+        rrRecent = recent
     }
 
     /// Blank the live heart rate and the latest R-R packet while the link stays up: the strap reported itself
