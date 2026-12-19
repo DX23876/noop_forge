@@ -53,7 +53,9 @@ final class PresentationTaskCache<Key: Hashable, Value: Sendable> {
 }
 
 struct SleepPresentationRevision: Hashable, Sendable {
-    let sequence: Int
+    /// The stored nights, daily rows and series the presentation is built from (`DataRevisions`): a strap sync
+    /// that wrote no night leaves the page as it is.
+    let sequence: [Int]
     let sleepEdits: Int
     let source: String
     let loaded: Bool
@@ -64,7 +66,7 @@ struct SleepPresentationRevision: Hashable, Sendable {
 
     @MainActor init(repo: Repository) {
         sleepEdits = repo.sleepPresentationRevision
-        sequence = repo.refreshSeq; source = repo.deviceId; loaded = repo.loaded
+        sequence = repo.reloadKey(.sleep, .daily, .series).counters; source = repo.deviceId; loaded = repo.loaded
         timeZone = TimeZone.current.identifier; offset = TimeZone.current.secondsFromGMT()
         day = Repository.localDayKey(Date())
         dayCycle = UserDefaults.standard.string(forKey: DayCycleMode.storageKey) ?? ""

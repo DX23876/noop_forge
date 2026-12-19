@@ -167,31 +167,29 @@ final class StrengthModel: ObservableObject {
         let historyDays = range.days
         let firstWeekday = TrainingPreferences.firstWeekday
 
-        async let historyRead = repo.resolvedStrengthHistory(days: historyDays)
-        async let fusedRead = repo.trainingSessions(days: historyDays)
-        async let laneHistoryRead = repo.resolvedStrengthHistory(days: historyDays + TrainingLoadLanes.lookbackDays)
-        let history = await historyRead
+        // The reads and the preparation are kept per data change, window and ten minutes (the fatigue decays
+        // with the clock), shared by every page with this model: the Strength and Muscles pages both ran all of it
+        // on every open and every strap sync, for a training history that had not moved.
+        let memoKey = LoadKey(data: repo.reloadKey(.strength, .workouts, .soreness, .body, .profile, .daily),
+                              historyDays: historyDays, offset: offset, firstWeekday: firstWeekday,
+                              tenMinutes: now / 600)
+        let read: Loaded
+        if let memo = Self.loadMemo, memo.key == memoKey {
+            read = memo.value
+        } else {
+            read = await Self.read(repo: repo, store: store, now: now, historyDays: historyDays, offset: offset,
+                                     firstWeekday: firstWeekday)
+            Self.loadMemo = (memoKey, read)
+        }
+        let history = read.history
         let sessions = history.workouts
         let catalogue = history.templates
-        let fused = await fusedRead
-        let laneWorkouts = await laneHistoryRead.workouts
-        let laneHistory = await repo.trainingLaneHistory(days: historyDays + TrainingLoadLanes.lookbackDays)
-        let observations = ((try? await store.muscleRecoveryFeedback()) ?? []).compactMap { row in
-            MuscleRecovery.Feeling(rawValue: row.feeling).map {
-                MuscleRecovery.Observation(group: row.muscleGroup, ts: row.ts, feeling: $0)
-            }
-        }
-        // Weigh-ins over the same window plus the gap the timeline is allowed to bridge, so a session at
-        // the very start of the window can still be priced by a measurement just before it.
-        let weighInDays = historyDays + BodyweightTimeline.maximumGapDays
-        let weighIns = await repo.weightDailyValues(days: weighInDays)
-            .map { (day: $0.day, kg: $0.value) }
-
-        let prepared = await Task.detached(priority: .userInitiated) { () -> Prepared in
-            StrengthPreparation.prepare(history: history, laneWorkouts: laneWorkouts,
-                                        observations: observations, now: now, historyDays: historyDays,
-                                        offset: offset, firstWeekday: firstWeekday)
-        }.value
+        let fused = read.fused
+        let laneWorkouts = read.laneWorkouts
+        let laneHistory = read.laneHistory
+        let observations = read.observations
+        let weighIns = read.weighIns
+        let prepared = read.prepared
 
         index = prepared.index
         self.laneWorkouts = laneWorkouts
@@ -249,7 +247,58 @@ final class StrengthModel: ObservableObject {
         loaded = true
     }
 
-    func refreshAfterManualDetails(repo: Repository) async { await load(repo: repo) }
+    func refreshAfterManualDetails(repo: Repository) async {
+        Self.loadMemo = nil
+        await load(repo: repo)
+    }
+
+    private struct LoadKey: Equatable {
+        let data: Repository.DataReloadKey
+        let historyDays: Int, offset: Int, firstWeekday: Int, tenMinutes: Int
+    }
+
+    private struct Loaded {
+        let history: ResolvedStrengthHistory
+        let fused: TrainingSessionFusionResult
+        let laneWorkouts: [HevyWorkout]
+        let laneHistory: TrainingLoadLanes.History
+        let observations: [MuscleRecovery.Observation]
+        let weighIns: [(day: String, kg: Double)]
+        let prepared: Prepared
+    }
+
+    private static var loadMemo: (key: LoadKey, value: Loaded)?
+
+    private static func read(repo: Repository, store: WhoopStore, now: Int, historyDays: Int, offset: Int,
+                             firstWeekday: Int) async -> Loaded {
+        async let historyRead = repo.resolvedStrengthHistory(days: historyDays)
+        async let fusedRead = repo.trainingSessions(days: historyDays)
+        async let laneHistoryRead = repo.resolvedStrengthHistory(days: historyDays + TrainingLoadLanes.lookbackDays)
+        let history = await historyRead
+        let sessions = history.workouts
+        let catalogue = history.templates
+        let fused = await fusedRead
+        let laneWorkouts = await laneHistoryRead.workouts
+        let laneHistory = await repo.trainingLaneHistory(days: historyDays + TrainingLoadLanes.lookbackDays)
+        let observations = ((try? await store.muscleRecoveryFeedback()) ?? []).compactMap { row in
+            MuscleRecovery.Feeling(rawValue: row.feeling).map {
+                MuscleRecovery.Observation(group: row.muscleGroup, ts: row.ts, feeling: $0)
+            }
+        }
+        // Weigh-ins over the same window plus the gap the timeline is allowed to bridge, so a session at
+        // the very start of the window can still be priced by a measurement just before it.
+        let weighInDays = historyDays + BodyweightTimeline.maximumGapDays
+        let weighIns = await repo.weightDailyValues(days: weighInDays)
+            .map { (day: $0.day, kg: $0.value) }
+
+        let prepared = await Task.detached(priority: .userInitiated) { () -> Prepared in
+            StrengthPreparation.prepare(history: history, laneWorkouts: laneWorkouts,
+                                        observations: observations, now: now, historyDays: historyDays,
+                                        offset: offset, firstWeekday: firstWeekday)
+        }.value
+        return Loaded(history: history, fused: fused, laneWorkouts: laneWorkouts, laneHistory: laneHistory,
+                      observations: observations, weighIns: weighIns, prepared: prepared)
+    }
 
     private typealias Prepared = StrengthPreparation.Prepared
 

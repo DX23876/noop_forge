@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import WhoopStore
 import StrandDesign
 import StrandAnalytics
 import StrandCore
@@ -117,7 +118,7 @@ struct ForgeHealthView: View {
         .sheet(item: $tilePick) { pick in tilePicker(pick) }
         .task(id: repo.days.count) { await load() }
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
-        .task(id: "\(repo.refreshSeq)|\(healthspanEnabled)") {
+        .task(id: "\(repo.reloadKey(.series, .daily, .body, .profile))|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; return }
             healthspan = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.exactAge, sex: sex)
         }

@@ -152,7 +152,7 @@ struct ForgeTrainingView: View {
         .overlay { ForgeStatusBarScrim(tab: .training) }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
-        .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") { await load() }
+        .task(id: "\(repo.reloadKey(.strength, .workouts, .soreness, .profile, .daily))|\(weekStartRaw)") { await load() }
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
         .alert(item: $importSummary) { summary in
             Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))
