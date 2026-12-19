@@ -27,8 +27,10 @@ Last updated: 2026-12-19 (testing build age, local only)
   … (… ago)" and a hub note from 14 days on (iPhone, Mac, Android); update check counts a later release of the same
   version as newer for a testing build; testing release title leads with its date; `fork-release.yml` job
   `outdate-testing` marks an older `testing-latest` OUTDATED.
-- Checked: WhoopProtocol tests, NoopCoreJNI build, Tools Python tests, i18n gate. Not checked: Apple app build and
-  StrandTests, both workflow changes on GitHub, the screens on a device. Not pushed.
+- Checked: WhoopProtocol tests, NoopCoreJNI build, Tools Python tests, i18n gate, Android compile + new unit tests,
+  macOS build + `UpdateAvailabilityTests` (19/19), NOOPiOS simulator build, all under Xcode 27.2 (not the pinned
+  Xcode). Not checked: full `Tools/local-tests.sh`, both workflow changes on GitHub, the screens on a device or
+  simulator. Not pushed.
 
 ## Working branch
 
