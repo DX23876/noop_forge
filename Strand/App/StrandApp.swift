@@ -80,6 +80,7 @@ struct StrandApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(model)
+                .environmentObject(model.liveHR)
                 .environmentObject(model.ble)   // #334: Today pull-to-sync reads BLEManager (no HR churn)
                 .environmentObject(model.live)
                 .environmentObject(model.repo)
@@ -146,6 +147,7 @@ struct StrandApp: App {
         MenuBarExtra {
             MenuBarContent()
                 .environmentObject(model)
+                .environmentObject(model.liveHR)
                 .environmentObject(model.repo)
                 .dashboardPresentationScope(model: model)
                 .environmentObject(model.live)

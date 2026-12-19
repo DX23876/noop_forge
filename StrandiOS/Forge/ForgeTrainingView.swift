@@ -56,7 +56,14 @@ struct ForgeTrainingView: View {
     /// Strength history for the body card's muscle map; nil until read.
     @State private var muscleHistory: ResolvedStrengthHistory?
 
-    @State private var recent: [WorkoutRow] = []
+    @State private var recent: [WorkoutRow] = [] { didSet { weeksMemo.key = nil } }
+    /// `historyWeeks` kept until `recent` or the first weekday changes: the page re-renders on every published
+    /// change of the models it observes, and grouping a month of sessions by week each time was wasted.
+    @State private var weeksMemo = WeeksMemo()
+    private final class WeeksMemo {
+        var key: Int?
+        var weeks: [(start: Date, rows: [WorkoutRow])] = []
+    }
     /// False until the first read: "nothing recorded" and "0 workouts" only once that is known, not while loading.
     @State private var recentLoaded = false
 
@@ -432,6 +439,15 @@ struct ForgeTrainingView: View {
 
     /// `recent` cut into the training weeks it falls in, newest week first.
     private var historyWeeks: [(start: Date, rows: [WorkoutRow])] {
+        let key = weekStart == .sunday ? 1 : 2
+        if weeksMemo.key == key { return weeksMemo.weeks }
+        let weeks = groupedWeeks()
+        weeksMemo.key = key
+        weeksMemo.weeks = weeks
+        return weeks
+    }
+
+    private func groupedWeeks() -> [(start: Date, rows: [WorkoutRow])] {
         var cal = Calendar.current
         cal.firstWeekday = weekStart == .sunday ? 1 : 2
         let grouped = Dictionary(grouping: recent) { row -> Date in

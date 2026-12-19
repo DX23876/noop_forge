@@ -3,6 +3,7 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics
 import StrandTraining
+import WhoopStore
 
 /// The redesign's Strength page (prototype board "StrengthHub"): the next planned routine ready to start,
 /// weekly volume, the latest sessions and the way into routines, muscles and the full strength analysis.
@@ -33,7 +34,7 @@ struct ForgeStrengthView: View {
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "Strength"), showsTitle: scrolledPast)
-        .task(id: repo.refreshSeq) {
+        .task(id: repo.reloadKey(.strength, .workouts, .soreness, .body, .profile, .daily)) {
             await hub.load(repo: repo, session: session, weekStartsOn: weekStart)
             await model.load(repo: repo)
         }
@@ -225,7 +226,7 @@ struct ForgeMusclesView: View {
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "Muscles"), showsTitle: scrolledPast)
-        .task(id: repo.refreshSeq) { await model.load(repo: repo) }
+        .task(id: repo.reloadKey(.strength, .workouts, .soreness, .body, .profile, .daily)) { await model.load(repo: repo) }
     }
 }
 #endif

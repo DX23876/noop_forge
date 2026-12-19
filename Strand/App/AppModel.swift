@@ -346,7 +346,13 @@ final class AppModel: ObservableObject {
 
     /// Smoothed, display-ready live heart rate , median over a short window, spike-filtered.
     /// Every screen should show THIS, not the raw per-beat value (which swings with HRV).
-    @Published var bpm: Int?
+    /// Kept in `liveHR`, so its moves wake only the readouts that draw it; a view shows it by observing
+    /// `LiveHeartRate` from the environment, a publisher subscribes to `liveHR.$bpm`.
+    let liveHR = LiveHeartRate()
+    var bpm: Int? {
+        get { liveHR.bpm }
+        set { liveHR.bpm = newValue }
+    }
     private var hrWindow: [(t: Date, v: Double)] = []
     private var hrCancellables = Set<AnyCancellable>()
     /// Drives the READ spine off the registry's active device (#814 HIGH-1). A Devices-screen

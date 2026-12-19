@@ -58,7 +58,7 @@ final class MenuBarReadingSource: ObservableObject {
             MenuBarReading(bpm: model.bpm, heartRate: live.heartRate, lastRR: live.rr.last, connected: live.connected)
         }
         reading = read()
-        let changes = LiveHRBannerInputs.settled([model.$bpm.map { _ in () }.eraseToAnyPublisher(),
+        let changes = LiveHRBannerInputs.settled([model.liveHR.$bpm.map { _ in () }.eraseToAnyPublisher(),
                                                   live.$heartRate.map { _ in () }.eraseToAnyPublisher(),
                                                   live.$rr.map { _ in () }.eraseToAnyPublisher(),
                                                   live.$connected.map { _ in () }.eraseToAnyPublisher()])
@@ -73,6 +73,7 @@ public struct MenuBarContent: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     /// The menu-bar popover is a SEPARATE scene from the main window, so it doesn't inherit the
     /// window's appearance — drive it from the same setting directly.
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
@@ -82,7 +83,7 @@ public struct MenuBarContent: View {
     // MARK: Derived values
 
     private var displayHR: Int? {
-        MenuBarReading.displayHR(bpm: model.bpm, heartRate: live.heartRate, lastRR: live.rr.last)
+        MenuBarReading.displayHR(bpm: liveHR.bpm, heartRate: live.heartRate, lastRR: live.rr.last)
     }
 
 
@@ -481,6 +482,7 @@ private func previewEnv(
         .environmentObject(repo)
         .environmentObject(live)
         .environmentObject(model)
+        .environmentObject(model.liveHR)
 }
 
 #Preview("Popover — offline / no data") {
@@ -491,5 +493,6 @@ private func previewEnv(
         .environmentObject(repo)
         .environmentObject(live)
         .environmentObject(model)
+        .environmentObject(model.liveHR)
 }
 #endif

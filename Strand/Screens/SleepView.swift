@@ -2664,6 +2664,7 @@ struct SleepTimeEditor: View {
         .environmentObject(repo)
         .environmentObject(LiveState())
         .environmentObject(AppModel())
+        .environmentObject(LiveHeartRate())
         .environmentObject(IntelligenceEngine(repo: repo, profile: ProfileStore(), deviceId: "preview"))
         .frame(width: 980, height: 1180)
         .preferredColorScheme(.dark)

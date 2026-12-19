@@ -169,14 +169,15 @@ private struct HealthFirstRunContent: View {
     @EnvironmentObject var repo: Repository
     @EnvironmentObject var live: LiveState
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.
     @EnvironmentObject var router: NavRouter
 
-    /// HR to display: the spike-filtered median (model.bpm, #39) when available, else the reported
+    /// HR to display: the spike-filtered median (liveHR.bpm, #39) when available, else the reported
     /// value, else R-R-derived (the strap streams R-R even when its HR field reads 0).
     private var displayHR: Int? {
-        if let hr = model.bpm, hr > 0 { return hr }
+        if let hr = liveHR.bpm, hr > 0 { return hr }
         if let hr = live.heartRate, hr > 0 { return hr }
         if let last = live.rr.last, last > 0 { return Int((60_000.0 / Double(last)).rounded()) }
         return nil
@@ -316,6 +317,7 @@ private struct HeartRateSection: View {
     @EnvironmentObject var live: LiveState
     @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
 
     /// Rolling buffer of recently-streamed live HR (newest last), so the hero graph builds a real
     /// continuous time-series instead of collapsing to a 2-point flat line when the strap streams HR
@@ -335,11 +337,11 @@ private struct HeartRateSection: View {
     /// isolated and observes via @EnvironmentObject, per the perf note above).
     private let sampleTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
-    /// HR to display: the spike-filtered median (model.bpm, #39) when available — raw live.heartRate
+    /// HR to display: the spike-filtered median (liveHR.bpm, #39) when available — raw live.heartRate
     /// carries PPG harmonic spikes (real ~92 read as 170+); AppModel.bpm's doc mandates "every screen
     /// should show THIS". Falls back to the reported value, then R-R-derived, only until the median has a sample.
     private var displayHR: Int? {
-        if let hr = model.bpm, hr > 0 { return hr }
+        if let hr = liveHR.bpm, hr > 0 { return hr }
         if let hr = live.heartRate, hr > 0 { return hr }
         if let last = live.rr.last, last > 0 { return Int((60_000.0 / Double(last)).rounded()) }
         return nil
@@ -1665,6 +1667,7 @@ private struct SkinTempSection: View {
                 CycleTrackerView(result: cycle, curve: model.cycleCurve)
                     .environmentObject(repo)
                     .environmentObject(model)
+                    .environmentObject(model.liveHR)
             }
         }
     }
@@ -1750,6 +1753,7 @@ private struct HealthHubLinksSection: View {
         .environmentObject(live)
         .environmentObject(ProfileStore())
         .environmentObject(AppModel())
+        .environmentObject(LiveHeartRate())
         .environmentObject(NavRouter())
         .environmentObject(IntelligenceEngine(repo: repo, profile: ProfileStore(), deviceId: "preview"))
         .frame(width: 900, height: 760)

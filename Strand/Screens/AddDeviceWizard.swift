@@ -1838,6 +1838,7 @@ private struct DiscoveredRow: View {
     let model = AppModel()
     return AddDeviceWizard(live: model.live, onClose: {})
         .environmentObject(model)
+        .environmentObject(model.liveHR)
         .environmentObject(model.live)
         .frame(width: 480, height: 760)
         .background(StrandPalette.surfaceBase)

@@ -17,10 +17,10 @@ final class ForgeFoodModel {
     /// The goal without a diet plan: the energy plan's, or the wearer's own fixed one.
     /// The energy plan's own goal, before the fixed goal and the diet plan are laid over it
     /// (`FoodTargets.dayGoal` does the laying). Kept because the plan pages show where a goal came from.
-    private(set) var plannedCalories: FoodTargets.Calories?
+    private(set) var plannedCalories: FoodTargets.Calories? { didSet { goalInputsRevision &+= 1 } }
     private(set) var baseCalories: FoodTargets.Calories?
     /// The wearer's fixed calorie goal, read from the core (`CalorieGoal`, D2); nil follows the plan.
-    private(set) var fixedKcal: Double?
+    private(set) var fixedKcal: Double? { didSet { goalInputsRevision &+= 1 } }
     /// The shown day's calorie goal: the diet plan's for that day when there is one (a fasting day has its own),
     /// otherwise the base goal. One resolver for the plate, the figures and the week strip.
     var calories: FoodTargets.Calories? { calories(for: day) }
@@ -34,6 +34,30 @@ final class ForgeFoodModel {
     func dayGoal(for day: String) -> FoodTargets.DayGoal? {
         let d = UserDefaults.standard, split = FoodTargets.defaultSplit
         func share(_ key: String, _ fallback: Double) -> Double { d.object(forKey: key) as? Double ?? fallback }
+        // Kept per day while no input moved: the page, its figures and the week strip ask for the same goals many
+        // times per render, and each resolve walks the intake and weigh-in history. The minute stands for the
+        // active-day share of today, which grows with the clock.
+        let key = GoalMemoKey(revision: goalInputsRevision, burn: burnRevision,
+                              shares: [share(FoodTargets.Keys.proteinPercent, split.protein),
+                                       share(FoodTargets.Keys.carbsPercent, split.carbs),
+                                       share(FoodTargets.Keys.fatPercent, split.fat)],
+                              today: Repository.localDayKey(.now), minute: Int(Date().timeIntervalSince1970 / 60))
+        if key != goalMemoKey { goalMemo.removeAll(); goalMemoKey = key }
+        if let known = goalMemo[day] { return known }
+        let goal = resolveDayGoal(for: day, share: share, split: split)
+        goalMemo[day] = goal
+        return goal
+    }
+
+    private struct GoalMemoKey: Equatable {
+        let revision: Int; let burn: Int; let shares: [Double]; let today: String; let minute: Int
+    }
+    @ObservationIgnored private var goalInputsRevision = 0
+    @ObservationIgnored private var goalMemoKey: GoalMemoKey?
+    @ObservationIgnored private var goalMemo: [String: FoodTargets.DayGoal?] = [:]
+
+    private func resolveDayGoal(for day: String, share: (String, Double) -> Double,
+                                split: (protein: Double, carbs: Double, fat: Double)) -> FoodTargets.DayGoal? {
         return FoodTargets.dayGoal(
             planDay: planDay(day).map { .init(calories: $0.calories, macros: $0.macros) },
             planResolved: resolvedWithoutDayContext(day),
@@ -54,8 +78,8 @@ final class ForgeFoodModel {
                                             today: Repository.localDayKey(.now))
         return DietDayResolver.resolve(inputs, day: day)
     }
-    @ObservationIgnored private var trackerComplete: Set<String> = []
-    @ObservationIgnored private var trackerIntake: [String: Double] = [:]
+    @ObservationIgnored private var trackerComplete: Set<String> = [] { didSet { goalInputsRevision &+= 1 } }
+    @ObservationIgnored private var trackerIntake: [String: Double] = [:] { didSet { goalInputsRevision &+= 1 } }
     private(set) var nutrients: FoodNutrientReport.Report?
     /// The shown day alone, for its nutrition facts and the pinned nutrients.
     private(set) var dayNutrients: FoodNutrientReport.Report?
@@ -84,7 +108,7 @@ final class ForgeFoodModel {
 
     var isToday: Bool { day == Repository.localDayKey(.now) }
     /// What each recent day burned as measured by the strap and Health, today until now.
-    @ObservationIgnored private var burnedByDay: [String: Double] = [:]
+    @ObservationIgnored private var burnedByDay: [String: Double] = [:] { didSet { goalInputsRevision &+= 1 } }
     private(set) var burnRevision = 0
     /// The shown day's measured burn; nil before the energy plan has loaded or beyond its window.
     var burned: Double? { _ = burnRevision; return burnedByDay[day] }
@@ -150,15 +174,17 @@ final class ForgeFoodModel {
     /// The wearer's diet plan, nil until they made one in the planner.
     /// Read through the weight goal (one goal weight, 2026-11-26): its target is the plan's goal weight.
     private(set) var plan: DietPlan? = WeightTrackerPreparation.planWithGoalWeight(
-        DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)), goals: CoachGoalStore.shared)
-    private(set) var planResult: DietTargets.Result?
+        DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)), goals: CoachGoalStore.shared) {
+        didSet { goalInputsRevision &+= 1 }
+    }
+    private(set) var planResult: DietTargets.Result? { didSet { goalInputsRevision &+= 1 } }
     /// This week's look at the plan: a change Forge made (simple mode, with undo) or proposes (advanced mode).
     private(set) var planWeek: DietAdjust.Outcome?
     private(set) var planWeekApplied = false
-    @ObservationIgnored private(set) var person: DietPerson?
+    @ObservationIgnored private(set) var person: DietPerson? { didSet { goalInputsRevision &+= 1 } }
     @ObservationIgnored private(set) var planBurnKcal: Double?
     /// The strap's usual burn for a whole day, whatever the plan starts from; active days are measured against it.
-    @ObservationIgnored private var strapBurnKcal: Double?
+    @ObservationIgnored private var strapBurnKcal: Double? { didSet { goalInputsRevision &+= 1 } }
     /// The real burn from completely logged days and the weight trend, or what it still needs (owner, 2026-11-10).
     private(set) var expenditure: DietExpenditure.Outcome?
     /// The way to the goal weight, or holding, from the weight trend.
@@ -166,7 +192,7 @@ final class ForgeFoodModel {
 
     /// The extra calories an active day brings for `day`; zero when the plan has it off.
     func activeBonusKcal(for day: String) -> Double { planDay(day)?.activeBonusKcal ?? 0 }
-    @ObservationIgnored private(set) var kcalPerKg: Double?
+    @ObservationIgnored private(set) var kcalPerKg: Double? { didSet { goalInputsRevision &+= 1 } }
 
     /// Today's weight for the planner's starting point.
     var currentWeightKg: Double? { person?.weightKg }
@@ -392,16 +418,16 @@ final class ForgeFoodModel {
         recentWeights = weights
     }
 
-    @ObservationIgnored private var recentWeights: [(day: String, kg: Double)] = []
+    @ObservationIgnored private var recentWeights: [(day: String, kg: Double)] = [] { didSet { goalInputsRevision &+= 1 } }
     @ObservationIgnored private var bodyFatReadings: [(day: String, value: Double)] = []
     @ObservationIgnored private var waistReadings: [(day: String, value: Double)] = []
     @ObservationIgnored private var strengthChangePercent: Double?
     /// Days with logged strength training over the last months: training days for the plan's shift.
-    private(set) var strengthDays: Set<String> = []
+    private(set) var strengthDays: Set<String> = [] { didSet { goalInputsRevision &+= 1 } }
     /// Training days: the training planner's sessions and logged strength training.
     var training: DietTrainingDays { DietTrainingDays(planned: plannedTrainingDays, logged: strengthDays) }
     /// Days the training planner has a strength or hard session on, from four weeks back to two ahead.
-    private(set) var plannedTrainingDays: Set<String> = []
+    private(set) var plannedTrainingDays: Set<String> = [] { didSet { goalInputsRevision &+= 1 } }
 
     /// Whether `day` is a training day for the plan.
     func isTrainingDay(_ day: String) -> Bool {

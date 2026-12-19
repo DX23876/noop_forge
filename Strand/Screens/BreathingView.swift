@@ -31,6 +31,7 @@ struct BreathingView: View {
 private struct BreathingContent: View {
 
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     @EnvironmentObject private var live: LiveState
     /// When the user has Reduce Motion on, the large repeating inhale/exhale orb zoom is
     /// suppressed — the breath is cued by the phase word + haptics instead. (a11y)
@@ -612,7 +613,7 @@ private struct BreathingContent: View {
                 }
 
                 VStack(spacing: 2) {
-                    if let bpm = model.bpm {
+                    if let bpm = liveHR.bpm {
                         CountUpText(value: Double(bpm),
                                     format: { "\(Int($0.rounded()))" },
                                     font: StrandFont.number(40),
@@ -706,7 +707,7 @@ private struct BreathingContent: View {
     private var readoutRow: some View {
         HStack(spacing: NoopMetrics.gap) {
             readoutTile(label: String(localized: "Heart rate"),
-                        value: model.bpm.map { "\($0)" } ?? "—",
+                        value: liveHR.bpm.map { "\($0)" } ?? "—",
                         unit: "bpm",
                         accent: StrandPalette.metricRose,
                         caption: live.worn ? String(localized: "Live") : String(localized: "Strap not worn"))
@@ -1364,6 +1365,7 @@ private struct CalmModeView: View {
     @ObservedObject var controller: BiofeedbackController
     @ObservedObject var live: LiveState
     @ObservedObject var model: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
 
     private var running: Bool {
         if case .calmMe = controller.session { return true }
@@ -1400,7 +1402,7 @@ private struct CalmModeView: View {
     }
 
     /// L2 needs the encrypted channel (haptic-first) and a resting-band HR to read H₀.
-    private var canRun: Bool { controller.canBuzz && (model.bpm.map { $0 >= 55 && $0 <= 120 } ?? false) }
+    private var canRun: Bool { controller.canBuzz && (liveHR.bpm.map { $0 >= 55 && $0 <= 120 } ?? false) }
 
     private var startCard: some View {
         StrandCard {
@@ -1436,7 +1438,7 @@ private struct CalmModeView: View {
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    if let bpm = model.bpm {
+                    if let bpm = liveHR.bpm {
                         CountUpText(value: Double(bpm),
                                     format: { "\(Int($0.rounded()))" },
                                     font: StrandFont.number(48),

@@ -82,6 +82,7 @@ struct ForgeLoggerHeartCard: View {
     @ObservedObject var watchFeed: WatchHeartRateFeed
     @ObservedObject var effort: StrengthLiveEffort
     @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     @State private var showingDetail = false
 
@@ -89,7 +90,7 @@ struct ForgeLoggerHeartCard: View {
         #if DEBUG
         if WorkoutLoggerDemo.isOn { return 128 }
         #endif
-        return provider == .appleWatch ? watchFeed.bpm : app.bpm
+        return provider == .appleWatch ? watchFeed.bpm : liveHR.bpm
     }
     private var zone: Int { bpm.map { app.profile.hrZoneSet.zoneNumber(forBPM: Double($0)) } ?? 0 }
 
@@ -280,9 +281,10 @@ struct StrengthLiveHeartRatePanel: View {
     @ObservedObject var watchFeed: WatchHeartRateFeed
     @ObservedObject var effort: StrengthLiveEffort
     @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     @State private var showingDetail = false
 
-    private var bpm: Int? { provider == .appleWatch ? watchFeed.bpm : app.bpm }
+    private var bpm: Int? { provider == .appleWatch ? watchFeed.bpm : liveHR.bpm }
     private var zone: Int { bpm.map { app.profile.hrZoneSet.zoneNumber(forBPM: Double($0)) } ?? 0 }
 
     /// The live value as one more figure in the header row; nothing without a source. A tap opens the
@@ -653,13 +655,14 @@ struct ForgeRestPage: View {
     var provider: WorkoutPhysiologyProvider = .none
     var watchFeed: WatchHeartRateFeed?
     @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     @Environment(\.dismiss) private var dismiss
 
     private var liveBpm: Int? {
         switch provider {
         case .none: return nil
         case .appleWatch: return watchFeed?.bpm
-        default: return app.bpm
+        default: return liveHR.bpm
         }
     }
 

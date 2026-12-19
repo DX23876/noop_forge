@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import WhoopStore
 import StrandDesign
 import StrandTraining
 import StrandAnalytics
@@ -226,7 +227,7 @@ struct ForgeNextSessionWidget: View {
                 }, tint: ForgeColor.trainingData)
             }
         }
-        .task(id: repo.derivedReload) {
+        .task(id: repo.reloadKey(.strength, .workouts, .profile)) {
             let plan = await repo.nativeTrainingPlan()
             names = Dictionary((await repo.nativeTrainingExercises()).map { ($0.id, ExerciseNameText.title($0)) }, uniquingKeysWith: { a, _ in a })
             let cal = Calendar.current
@@ -306,7 +307,7 @@ struct ForgeChangesWidget: View {
                 }
             }
         }
-        .task(id: repo.derivedReload) {
+        .task(id: repo.reloadKey(.daily, .series, .sleep)) {
             rows = await TrendsChangeSummary.rows(repo: repo, span: 7)
             loaded = true
         }
@@ -366,7 +367,7 @@ struct ForgeWhatWorksWidget: View {
                 }
             }
         }
-        .task(id: repo.derivedReload) { await model.load(repo: repo) }
+        .task(id: repo.reloadKey(.daily, .series, .journal)) { await model.load(repo: repo) }
     }
 
     private func row(_ r: InsightsHubViewModel.Mover, widest: Double) -> some View {

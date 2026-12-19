@@ -92,6 +92,17 @@ public actor WhoopStore {
     var stepDataRevision = StepDataRevisionIndex()
     let revisionInstanceToken = UUID().uuidString
     let dbWriter: any DatabaseWriter
+    /// Counts committed writes per kind of data (`DataRevisions`).
+    let revisionObserver = DataRevisionObserver()
+
+    /// The change counters per kind of data since this store was opened. Read without the actor: a screen asks
+    /// for it on every render of a key.
+    public nonisolated var dataRevisions: DataRevisions { revisionObserver.revisions }
+
+    /// Hands the counters to `handler` after every commit that moved one, on the writer's queue.
+    public nonisolated func onDataRevisionsChange(_ handler: @escaping @Sendable (DataRevisions) -> Void) {
+        revisionObserver.onChange(handler)
+    }
 
     /// Read-only handle to the underlying GRDB writer for the synchronous `DeviceRegistryStore`.
     /// `nonisolated` because a GRDB `DatabaseWriter` (here a `DatabasePool`) is `Sendable` and
@@ -103,6 +114,7 @@ public actor WhoopStore {
         self.dbWriter = dbWriter
         try UpstreamMigrationBridge.adopt(dbWriter)
         try WhoopStore.makeMigrator().migrate(dbWriter)
+        dbWriter.add(transactionObserver: revisionObserver, extent: .databaseLifetime)
     }
 
     /// Store an already-open, already-migrated writer WITHOUT re-running the migrator: the
@@ -111,6 +123,7 @@ public actor WhoopStore {
     /// (#261)
     private init(preMigrated dbWriter: any DatabaseWriter) {
         self.dbWriter = dbWriter
+        dbWriter.add(transactionObserver: revisionObserver, extent: .databaseLifetime)
     }
 
     /// Open an existing, compatible store for offline inspection. Does not adopt, migrate,

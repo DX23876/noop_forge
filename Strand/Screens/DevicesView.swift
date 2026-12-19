@@ -409,6 +409,7 @@ private struct DevicesContent: View {
         .sheet(isPresented: $showAddWizard) {
             AddDeviceWizard(live: live) { showAddWizard = false }
                 .environmentObject(model)
+                .environmentObject(model.liveHR)
                 .environmentObject(live)
         }
         // Switch confirm
@@ -2064,6 +2065,7 @@ struct BondRefusedDemoScreen: View {
     let model = AppModel()
     return DevicesView()
         .environmentObject(model)
+        .environmentObject(model.liveHR)
         .environmentObject(model.live)
         .frame(width: 480, height: 760)
         .background(StrandPalette.surfaceBase)

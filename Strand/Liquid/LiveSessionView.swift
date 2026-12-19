@@ -18,6 +18,7 @@ import WhoopStore
 
 struct LiveSessionView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var liveHR: LiveHeartRate
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -137,7 +138,7 @@ struct LiveSessionView: View {
     }
 
     private func zoneCoachBadge(target: Int) -> some View {
-        let state = model.bpm.map {
+        let state = liveHR.bpm.map {
             HRZoneTrainingEngine.state(forBPM: $0, zoneSet: profile.hrZoneSet, targetZone: target)
         }
         let label: String

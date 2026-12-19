@@ -143,7 +143,7 @@ final class ActiveSessionController: ObservableObject {
             .store(in: &cancellables)
         // The system surfaces follow the live values, at most every two seconds: heart rate for both kinds,
         // distance for a GPS session. Elapsed time and rest countdowns are rendered by the system itself.
-        app.$bpm.map { _ in () }
+        app.liveHR.$bpm.map { _ in () }
             .merge(with: app.gpsRecorder.$distanceM.map { _ in () })
             .merge(with: watchHeartRate.$bpm.map { _ in () })
             .throttle(for: .seconds(2), scheduler: RunLoop.main, latest: true)

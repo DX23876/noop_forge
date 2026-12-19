@@ -1646,6 +1646,7 @@ private struct OnboardingPreview: View {
     var body: some View {
         OnboardingWizard(onFinished: {})
             .environmentObject(model)
+            .environmentObject(model.liveHR)
             .environmentObject(model.live)
             .environmentObject(model.profile)
             .frame(width: 1100, height: 780)

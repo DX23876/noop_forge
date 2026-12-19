@@ -2051,6 +2051,7 @@ private struct TrainingEquipmentSettingsView: View {
     model.live.batteryPct = 64
     return SettingsView()
         .environmentObject(model)
+        .environmentObject(model.liveHR)
         .environmentObject(model.live)
         .environmentObject(model.profile)
         // iPhone-width (402pt) so the narrow Backup row stays in the preview's blast radius —

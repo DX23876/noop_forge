@@ -190,6 +190,44 @@ final class Repository: ObservableObject {
     var activeDeviceIsOura: Bool { DeviceBrandCatalog.isOura(deviceId) }
     private var store: WhoopStore?
 
+    /// The store's change counters per kind of data (`DataRevisions`), published at most every 300 ms. A view
+    /// or a cached derivation keys on the kinds it reads (`dataRevisions.key(.strength, .soreness)`), so a
+    /// strap sync that wrote no workout leaves a muscle page alone. Replaces `refreshSeq` step by step.
+    @Published private(set) var dataRevisions = DataRevisions()
+    private let revisionPublishGate = RevisionPublishGate()
+
+    /// Coalesces the writer's per-commit callbacks into one main-actor publish per window.
+    private final class RevisionPublishGate: @unchecked Sendable {
+        private let lock = NSLock()
+        private var scheduled = false
+        /// True for the first call of a window; the caller then schedules the publish.
+        func claim() -> Bool { lock.lock(); defer { lock.unlock() }; if scheduled { return false }; scheduled = true; return true }
+        func release() { lock.lock(); scheduled = false; lock.unlock() }
+    }
+
+    /// What a view over stored data reloads on: the counters of the kinds it reads, and the calendar day, so a
+    /// view of "today" moves on at midnight. A strap sync that wrote none of those kinds leaves the key equal.
+    /// A view over raw streams (live heart rate, stress, steps so far) keeps `derivedReload` instead.
+    struct DataReloadKey: Hashable { let counters: [Int]; let day: String }
+    func reloadKey(_ kinds: DataRevisions.Kind...) -> DataReloadKey {
+        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.localDayKey(Date()))
+    }
+
+    private func watchRevisions(of store: WhoopStore) {
+        dataRevisions = store.dataRevisions
+        let gate = revisionPublishGate
+        store.onDataRevisionsChange { [weak self] _ in
+            guard gate.claim() else { return }
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                gate.release()
+                guard let self, let store = self.store else { return }
+                let now = store.dataRevisions
+                if now != self.dataRevisions { self.dataRevisions = now }
+            }
+        }
+    }
+
     /// Daily metrics (recovery/strain/sleep/HRV/RHR…) over the recent window, oldest→newest.
     @Published var days: [DailyMetric] = []
     /// The resting heart rate today's Effort is scored against (`StoreReader.effortRestingHR`), refreshed with
@@ -518,7 +556,7 @@ final class Repository: ObservableObject {
     #if DEBUG
     /// Inject a pre-opened store so unit tests can exercise the read facades (e.g. `timelineSeries`)
     /// against an in-memory `WhoopStore` without touching the on-disk path. DEBUG-only test seam.
-    func setStoreForTesting(_ s: WhoopStore) { self.store = s }
+    func setStoreForTesting(_ s: WhoopStore) { self.store = s; watchRevisions(of: s) }
     #endif
 
     // MARK: - Union reads (active strap + canonical)
@@ -933,7 +971,7 @@ final class Repository: ObservableObject {
         }
         storeOpenTask = task
         let opened = await task.value
-        if let opened { store = opened }
+        if let opened { store = opened; watchRevisions(of: opened) }
         storeOpenTask = nil
         // The coach's plan book lives in the store's plannedDay table (the one plan, Q76): attaching imports
         // `coach-plans.json` by proposal id, once, and reads the rows back.

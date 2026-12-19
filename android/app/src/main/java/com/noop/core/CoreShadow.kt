@@ -233,6 +233,7 @@ object CoreShadow {
                 effortBanister: Boolean, sleepStagerV2: Boolean, motionAwareWake: Boolean, deepHrvWindow: Boolean,
                 dayCycleMode: String, healthspan: Boolean, rhythmAge: Boolean, extras: String) {
         if (started) {
+            MainThreadBusyMeter.start()
             SwiftCore.shadowAnalyze(age, sex, weightKg, heightCm, hrMaxOverride, effortBanister,
                                     sleepStagerV2, motionAwareWake, deepHrvWindow, dayCycleMode,
                                     healthspan, rhythmAge, extras)
@@ -253,6 +254,7 @@ object CoreShadow {
         val completed = started && SwiftCore.shadowAwaitQueuedEvents()
         if (completed) noteDataChanged()
         flushPassLog()
+        MainThreadBusyMeter.stop()?.let { line -> passLogSink?.invoke(line) }
         return completed
     }
 

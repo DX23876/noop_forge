@@ -673,7 +673,7 @@ struct ForgeWaterWidget: View {
                            trend: week.count > 1 ? week : nil)
         }
         .buttonStyle(LiquidPressStyle())
-        .task(id: repo.derivedReload) {
+        .task(id: repo.reloadKey(.series)) {
             totalML = await repo.hydrationTotal(day: Repository.localDayKey(Date()))
             week = await repo.hydrationHistory(days: 7).map(\.value)
         }
@@ -883,7 +883,7 @@ struct ForgeLastNightWidget: View {
                           value: asleep.map { "\($0 / 60):\(String(format: "%02d", $0 % 60))" }, unit: "h",
                           caption: compact == .medium ? night.map { "\(Self.time($0.start)) – \(Self.time($0.end))" } : nil,
                           tint: ForgeColor.rest, route: ForgeRoute.rest(nil))
-                .task(id: repo.derivedReload) {
+                .task(id: repo.reloadKey(.sleep, .daily)) {
                     night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
                 }
         } else {
@@ -917,7 +917,7 @@ struct ForgeLastNightWidget: View {
                 ForgeTileEmpty(symbol: "bed.double.fill", text: String(localized: "No night yet."), tint: ForgeColor.rest)
             }
         }
-        .task(id: repo.derivedReload) {
+        .task(id: repo.reloadKey(.sleep, .daily)) {
             night = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
         }
     }
@@ -1024,7 +1024,7 @@ struct ForgeWeekPlanWidget: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .task(id: repo.derivedReload) {
+        .task(id: repo.reloadKey(.workouts, .strength, .profile)) {
             let rows = await repo.workoutRows(days: 7, reconcileHrCap: 0)
             doneDays = Set(rows.map { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs))) })
             // The strip used to mark only the coach's commitments, so beside the next-session tile it showed an
@@ -1852,7 +1852,7 @@ struct ForgeAgeLessWidget: View {
                                ?? ForgeColor.accent)
         }
         .buttonStyle(LiquidPressStyle())
-        .task(id: repo.derivedReload) { week = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile) }
+        .task(id: repo.reloadKey(.series, .daily, .body, .profile)) { week = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile) }
     }
 
     /// The AgeLess age against the calendar age as a signed change, "↘ −2.1" younger, "↗ +1.4" older.
@@ -1876,7 +1876,7 @@ struct ForgeAgeLessWideWidget: View {
 
     var body: some View {
         ForgeAgeLessSummary(week: week)
-            .task(id: repo.derivedReload) { week = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile) }
+            .task(id: repo.reloadKey(.series, .daily, .body, .profile)) { week = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile) }
     }
 }
 
@@ -1912,7 +1912,7 @@ struct ForgeLastWorkoutWidget: View {
                 }
             }
         }
-        .task(id: repo.derivedReload) {
+        .task(id: repo.reloadKey(.workouts, .strength)) {
             row = await repo.workoutRows(days: 60, reconcileHrCap: 0).max { $0.endTs < $1.endTs }
             loaded = true
         }
