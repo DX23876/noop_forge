@@ -9158,4 +9158,10 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_legacy_help">Désactivez les alertes automatiques pour les nouveaux canaux. Les réglages des canaux existants sont conservés.</string>
     <string name="notif_legacy_voip">Appels VoIP</string>
     <string name="notif_legacy_alarms">Alarmes et minuteurs</string>
+    <string name="strap_access_locked_title">Ton bracelet est verrouillé</string>
+    <string name="strap_access_held_back_title">Ton bracelet n’envoie aucun historique</string>
+    <string name="strap_access_may_lock_title">Ce firmware peut verrouiller ton bracelet</string>
+    <string name="strap_access_what_to_do">Ce que tu peux faire</string>
+    <string name="strap_access_locked_detail">Son firmware garde les données enregistrées pour l’app officielle. Le pouls en direct, la VFC et l’Effort fonctionnent tant que ton téléphone est proche, et Forge en déduit tes nuits. Il manque les pas, la température cutanée, l’oxygène sanguin et tout ce qui a été enregistré loin du téléphone.</string>
+    <string name="strap_access_may_lock_detail">Le firmware 50.43 et suivants peut réserver les données enregistrées à l’app officielle. Forge le vérifie dans les premières minutes après la connexion.</string>
 </resources>

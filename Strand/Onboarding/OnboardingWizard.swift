@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import StrandDesign
 import WhoopStore
+import StrandCore
 import UserNotifications
 
 // MARK: - OnboardingWizard
@@ -825,6 +826,17 @@ private struct BondedStep: View {
                     }
                 }
                 .opacity(bloom ? 1 : 0)
+                // Said at pairing, from the strap's own hello: a locked strap keeps its history, and the wearer
+                // should know before the first morning shows a thin night. The firmware major 50 is the 5/MG.
+                let access = StrapHistoryAccess.current(
+                    live, isWhoop5: live.strapLockState != nil || (live.strapFirmware?.hasPrefix("50.") ?? false))
+                if access != .open {
+                    StrapHistoryAccessNote(access: access)
+                        .padding(16)
+                        .frame(maxWidth: 460, alignment: .leading)
+                        .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .transition(.opacity)
+                }
                 Spacer()
             }
         }

@@ -6336,5 +6336,11 @@
   "Remove token": "Удалить токен",
   "Testing…": "Проверка…",
   "Buzz until tapped": "Вибрировать до двойного касания",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Повторяет вибрацию, пока вы дважды не коснётесь браслета, не дольше полуминуты."
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Повторяет вибрацию, пока вы дважды не коснётесь браслета, не дольше полуминуты.",
+  "Your strap is locked": "Ваш браслет заблокирован",
+  "Your strap sends no history": "Браслет не передаёт историю",
+  "This firmware can lock your strap": "Эта прошивка может заблокировать браслет",
+  "What you can do": "Что можно сделать",
+  "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "Прошивка хранит записанные данные для официального приложения. Пульс в реальном времени, ВСР и Effort работают, пока телефон рядом, и Forge находит по ним ваши ночи. Нет шагов, температуры кожи, кислорода в крови и всего, что записано вдали от телефона.",
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Прошивка 50.43 и новее может удерживать записанные данные для официального приложения. Forge проверяет это в первые минуты после подключения."
 }

@@ -9083,4 +9083,10 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_legacy_help">Automatische Hinweise für neu erkannte Kanäle deaktivieren. Bestehende Kanaleinstellungen bleiben erhalten.</string>
     <string name="notif_legacy_voip">VoIP-Anrufe</string>
     <string name="notif_legacy_alarms">Wecker und Timer</string>
+    <string name="strap_access_locked_title">Dein Strap ist gesperrt</string>
+    <string name="strap_access_held_back_title">Dein Strap sendet keinen Verlauf</string>
+    <string name="strap_access_may_lock_title">Diese Firmware kann deinen Strap sperren</string>
+    <string name="strap_access_what_to_do">Was du tun kannst</string>
+    <string name="strap_access_locked_detail">Seine Firmware behält die gespeicherten Daten für die offizielle App. Live-Puls, HRV und Effort funktionieren weiter, solange dein Handy in der Nähe ist, und Forge findet daraus deine Nächte. Schritte, Hauttemperatur, Blutsauerstoff und alles, was ohne Handy in der Nähe aufgezeichnet wurde, fehlen.</string>
+    <string name="strap_access_may_lock_detail">Firmware 50.43 und neuer kann die gespeicherten Daten für die offizielle App zurückhalten. Forge prüft das in den ersten Minuten nach dem Verbinden.</string>
 </resources>

@@ -9231,4 +9231,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_legacy_help">Отключите автоматические оповещения для новых каналов. Настройки существующих каналов не изменятся.</string>
     <string name="notif_legacy_voip">VoIP-звонки</string>
     <string name="notif_legacy_alarms">Будильники и таймеры</string>
+    <string name="strap_access_locked_title">Ваш браслет заблокирован</string>
+    <string name="strap_access_held_back_title">Браслет не передаёт историю</string>
+    <string name="strap_access_may_lock_title">Эта прошивка может заблокировать браслет</string>
+    <string name="strap_access_what_to_do">Что можно сделать</string>
+    <string name="strap_access_locked_detail">Прошивка хранит записанные данные для официального приложения. Пульс в реальном времени, ВСР и Effort работают, пока телефон рядом, и Forge находит по ним ваши ночи. Нет шагов, температуры кожи, кислорода в крови и всего, что записано вдали от телефона.</string>
+    <string name="strap_access_may_lock_detail">Прошивка 50.43 и новее может удерживать записанные данные для официального приложения. Forge проверяет это в первые минуты после подключения.</string>
 </resources>

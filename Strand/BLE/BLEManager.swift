@@ -1975,7 +1975,8 @@ public final class BLEManager: NSObject, ObservableObject {
             .uuidString
         return StrapLinkFacts(hasStrap: id != nil, connected: state.connected, connectedSince: state.connectedAt,
                               handshakeOff: HelloSuppressionStore.suppressed(id),
-                              pairingRefused: autoReconnectPausedForBondLoop)
+                              pairingRefused: autoReconnectPausedForBondLoop,
+                              historyAccess: StrapHistoryAccess.current(state, isWhoop5: selectedModel.deviceFamily == .whoop5))
     }
     private static var lastConnectedPeripheralUUID: UUID? {
         UserDefaults.standard.string(forKey: lastConnectedPeripheralKey).flatMap(UUID.init(uuidString:))
@@ -2613,6 +2614,12 @@ public final class BLEManager: NSObject, ObservableObject {
                 || (DeviceConfigReadProbe.isReadOnlyOpcode(command.rawValue) && deviceConfigReport != nil)
                 || command == .sendHistoricalData || command == .historicalDataResult
                 || command == .setClock || command == .getClock
+                // GET_HELLO (145) revision 3 over puffin: the same read the static CLIENT_HELLO already
+                // makes on every connect (revision 1), asked once more after the handshake for the
+                // revision that carries the strap's lock state (`HelloLockState`). Read-only; a strap
+                // that does not know revision 3 answers with a failure and nothing changes. Only this
+                // exact body passes, so no other GET_HELLO form can be written.
+                || (command == .getHello && payload == [HelloLockState.revision])
                 // Bounded Raw Data Collector only. These writes remain impossible unless the explicit
                 // user-started capture window is in flight; normal sync never enables this gate.
                 || (rawCaptureInFlight && (command == .startRawData
@@ -7349,6 +7356,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         state.charging = nil          // a stale charging flag must not outlive the link
         state.batteryMv = nil         // #592: a stale pack voltage must not outlive the link
         state.strapFirmware = nil     // a stale firmware version must not outlive the link
+        state.strapLockState = nil
         state.extendedBatteryProbe = nil  // #592: drop a stale probe result on disconnect
         state.bodyLocationProbe = nil     // #690: drop a stale probe result on disconnect
         state.featureFlagProbe = nil      // #761: drop a stale probe result on disconnect
@@ -8118,7 +8126,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
         // reply decodes to fw_harvard (4.0) / fw_version (5/MG) and FrameRouter posts it to LiveState.
         switch selectedModel.deviceFamily {
         case .whoop4: send(.reportVersionInfo)
-        case .whoop5: send(.getHello)
+        // Revision 3 also carries the lock state (`HelloLockState`); the version sits at the same offset.
+        case .whoop5: send(.getHello, payload: [HelloLockState.revision])
         }
         sendSetClockBothForms()
         if clockRef == nil && !clockRequested {

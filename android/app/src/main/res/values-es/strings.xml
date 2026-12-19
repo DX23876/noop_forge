@@ -9159,4 +9159,10 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_legacy_help">Desactiva los avisos automáticos para canales nuevos. Los ajustes de los canales existentes se mantienen.</string>
     <string name="notif_legacy_voip">Llamadas VoIP</string>
     <string name="notif_legacy_alarms">Alarmas y temporizadores</string>
+    <string name="strap_access_locked_title">Tu correa está bloqueada</string>
+    <string name="strap_access_held_back_title">Tu correa no envía historial</string>
+    <string name="strap_access_may_lock_title">Este firmware puede bloquear tu correa</string>
+    <string name="strap_access_what_to_do">Qué puedes hacer</string>
+    <string name="strap_access_locked_detail">Su firmware guarda los datos almacenados para la app oficial. El pulso en directo, la VFC y el Effort siguen funcionando mientras el móvil está cerca, y Forge encuentra tus noches a partir de ellos. Faltan los pasos, la temperatura de la piel, el oxígeno en sangre y todo lo registrado mientras el móvil estaba lejos.</string>
+    <string name="strap_access_may_lock_detail">El firmware 50.43 y posteriores puede reservar los datos almacenados para la app oficial. Forge lo comprueba en los primeros minutos tras conectar.</string>
 </resources>

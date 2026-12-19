@@ -6514,5 +6514,11 @@
   "Remove token": "移除權杖",
   "Testing…": "正在測試…",
   "Buzz until tapped": "震動到輕點兩下為止",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重複震動，直到你輕點兩下手環，最多半分鐘。"
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重複震動，直到你輕點兩下手環，最多半分鐘。",
+  "Your strap is locked": "你的手環已鎖定",
+  "Your strap sends no history": "你的手環沒有傳送歷史資料",
+  "This firmware can lock your strap": "此韌體可能會鎖定你的手環",
+  "What you can do": "你可以怎麼做",
+  "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "它的韌體把儲存的資料留給官方 App。只要手機在附近，即時心率、HRV 和 Effort 仍可使用，Forge 也會據此辨識你的睡眠。步數、皮膚溫度、血氧以及手機不在身邊時記錄的資料都會缺少。",
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "50.43 及更新的韌體可能會把儲存的資料留給官方 App。Forge 會在連線後的最初幾分鐘內檢查。"
 }

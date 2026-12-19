@@ -35,10 +35,18 @@ enum CoreStrap {
                                        connected: args["connected"] as? Bool ?? false,
                                        connectedSince: date(args["connectedSinceSec"]),
                                        handshakeOff: args["handshakeOff"] as? Bool ?? false,
-                                       pairingRefused: args["pairingRefused"] as? Bool ?? false)
+                                       pairingRefused: args["pairingRefused"] as? Bool ?? false,
+                                       historyAccess: (args["historyAccess"] as? String)
+                                           .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open)
             guard let (store, _) = ShadowSession.storeAndPath else { return "null" }
             return wire(await StrapSyncHealth.read(store: store, deviceId: ShadowSession.activeDeviceId,
                                                    facts: facts, now: now))
+        case "strap.historyAccess":
+            // `StrapHistoryAccess`: one resolver for the pairing step, the Devices card and Today.
+            return StrapHistoryAccess.assess(isWhoop5: args["isWhoop5"] as? Bool ?? false,
+                                             lockState: args["lockState"] as? String,
+                                             historyEmpty: args["historyEmpty"] as? Bool ?? false,
+                                             firmware: args["firmware"] as? String).rawValue
         default:
             return nil
         }

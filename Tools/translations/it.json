@@ -6453,5 +6453,11 @@
   "Remove token": "Rimuovi token",
   "Testing…": "Test in corso…",
   "Buzz until tapped": "Vibra fino al doppio tocco",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Ripete la vibrazione finché non tocchi due volte il cinturino, al massimo per mezzo minuto."
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Ripete la vibrazione finché non tocchi due volte il cinturino, al massimo per mezzo minuto.",
+  "Your strap is locked": "Il tuo strap è bloccato",
+  "Your strap sends no history": "Il tuo strap non invia lo storico",
+  "This firmware can lock your strap": "Questo firmware può bloccare il tuo strap",
+  "What you can do": "Cosa puoi fare",
+  "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "Il suo firmware tiene i dati salvati per l’app ufficiale. Battito in diretta, HRV ed Effort funzionano finché il telefono è vicino, e Forge ne ricava le tue notti. Mancano passi, temperatura cutanea, ossigeno nel sangue e tutto ciò che è stato registrato lontano dal telefono.",
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Il firmware 50.43 e successivi può riservare i dati salvati all’app ufficiale. Forge lo controlla nei primi minuti dopo la connessione."
 }

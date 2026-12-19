@@ -41,13 +41,17 @@ public struct StrapLinkFacts: Equatable, Sendable {
     public var handshakeOff: Bool
     /// The strap refused to pair and automatic reconnects are paused for it.
     public var pairingRefused: Bool
+    /// Whether the strap gives its stored history (`StrapHistoryAccess`): a locked strap names the warning.
+    public var historyAccess: StrapHistoryAccess
 
-    public init(hasStrap: Bool, connected: Bool, connectedSince: Date?, handshakeOff: Bool, pairingRefused: Bool) {
+    public init(hasStrap: Bool, connected: Bool, connectedSince: Date?, handshakeOff: Bool, pairingRefused: Bool,
+                historyAccess: StrapHistoryAccess = .open) {
         self.hasStrap = hasStrap
         self.connected = connected
         self.connectedSince = connectedSince
         self.handshakeOff = handshakeOff
         self.pairingRefused = pairingRefused
+        self.historyAccess = historyAccess
     }
 }
 
@@ -61,7 +65,8 @@ public struct StrapSyncWarning: Equatable, Codable, Sendable {
     }
 
     public enum Cause: String, Codable, Sendable {
-        case handshakeOff, pairingRefused, unknown
+        /// `locked`: the strap's firmware holds the history back; reconnecting does not help.
+        case handshakeOff, pairingRefused, locked, unknown
     }
 
     public var kind: Kind
@@ -105,6 +110,11 @@ public enum StrapSyncHealth {
         }
         if historyLate, facts.handshakeOff {
             return StrapSyncWarning(kind: .noHistory, cause: .handshakeOff, since: lastHistoryAt, urgent: urgent)
+        }
+        // The strap said it is locked, or answered offloads twice with nothing: no settle wait, it already
+        // told us. Ahead of the out-of-range branch only while connected or the fact is the strap's own word.
+        if historyLate, facts.historyAccess == .locked || (facts.connected && facts.historyAccess == .heldBack) {
+            return StrapSyncWarning(kind: .noHistory, cause: .locked, since: lastHistoryAt, urgent: false)
         }
         if facts.connected {
             guard historyLate, let since = facts.connectedSince, now.timeIntervalSince(since) >= settle else {

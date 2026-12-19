@@ -9127,4 +9127,10 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_legacy_help">Disattiva gli avvisi automatici per i nuovi canali. Le impostazioni dei canali esistenti restano invariate.</string>
     <string name="notif_legacy_voip">Chiamate VoIP</string>
     <string name="notif_legacy_alarms">Sveglie e timer</string>
+    <string name="strap_access_locked_title">Il tuo strap è bloccato</string>
+    <string name="strap_access_held_back_title">Il tuo strap non invia lo storico</string>
+    <string name="strap_access_may_lock_title">Questo firmware può bloccare il tuo strap</string>
+    <string name="strap_access_what_to_do">Cosa puoi fare</string>
+    <string name="strap_access_locked_detail">Il suo firmware tiene i dati salvati per l’app ufficiale. Battito in diretta, HRV ed Effort funzionano finché il telefono è vicino, e Forge ne ricava le tue notti. Mancano passi, temperatura cutanea, ossigeno nel sangue e tutto ciò che è stato registrato lontano dal telefono.</string>
+    <string name="strap_access_may_lock_detail">Il firmware 50.43 e successivi può riservare i dati salvati all’app ufficiale. Forge lo controlla nei primi minuti dopo la connessione.</string>
 </resources>

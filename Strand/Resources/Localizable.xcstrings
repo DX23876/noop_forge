@@ -835324,6 +835324,354 @@
           }
         }
       }
+    },
+    "Your strap is locked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist gesperrt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correa está bloqueada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet est verrouillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo strap è bloccato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek jest zablokowany"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está bloqueada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш браслет заблокирован"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环已锁定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環已鎖定"
+          }
+        }
+      }
+    },
+    "Your strap sends no history" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap sendet keinen Verlauf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correa no envía historial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet n’envoie aucun historique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo strap non invia lo storico"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek nie wysyła historii"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira não envia histórico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет не передаёт историю"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环没有发送历史数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環沒有傳送歷史資料"
+          }
+        }
+      }
+    },
+    "This firmware can lock your strap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Firmware kann deinen Strap sperren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este firmware puede bloquear tu correa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce firmware peut verrouiller ton bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo firmware può bloccare il tuo strap"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oprogramowanie może zablokować twój pasek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este firmware pode bloquear a tua pulseira"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта прошивка может заблокировать браслет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此固件可能会锁定你的手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此韌體可能會鎖定你的手環"
+          }
+        }
+      }
+    },
+    "What you can do" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du tun kannst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué puedes hacer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tu peux faire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa puoi fare"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co możesz zrobić"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que podes fazer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что можно сделать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以怎么做"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以怎麼做"
+          }
+        }
+      }
+    },
+    "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Firmware behält die gespeicherten Daten für die offizielle App. Live-Puls, HRV und Effort funktionieren weiter, solange dein Handy in der Nähe ist, und Forge findet daraus deine Nächte. Schritte, Hauttemperatur, Blutsauerstoff und alles, was ohne Handy in der Nähe aufgezeichnet wurde, fehlen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su firmware guarda los datos almacenados para la app oficial. El pulso en directo, la VFC y el Effort siguen funcionando mientras el móvil está cerca, y Forge encuentra tus noches a partir de ellos. Faltan los pasos, la temperatura de la piel, el oxígeno en sangre y todo lo registrado mientras el móvil estaba lejos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son firmware garde les données enregistrées pour l’app officielle. Le pouls en direct, la VFC et l’Effort fonctionnent tant que ton téléphone est proche, et Forge en déduit tes nuits. Il manque les pas, la température cutanée, l’oxygène sanguin et tout ce qui a été enregistré loin du téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il suo firmware tiene i dati salvati per l’app ufficiale. Battito in diretta, HRV ed Effort funzionano finché il telefono è vicino, e Forge ne ricava le tue notti. Mancano passi, temperatura cutanea, ossigeno nel sangue e tutto ciò che è stato registrato lontano dal telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jego oprogramowanie zatrzymuje zapisane dane dla oficjalnej aplikacji. Tętno na żywo, HRV i Effort działają, dopóki telefon jest w pobliżu, a Forge znajduje na ich podstawie twoje noce. Brakuje kroków, temperatury skóry, natlenienia krwi i wszystkiego, co zapisano z dala od telefonu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O firmware guarda os dados armazenados para a app oficial. O pulso em direto, a VFC e o Effort continuam a funcionar enquanto o telemóvel está perto, e o Forge encontra as tuas noites a partir deles. Faltam os passos, a temperatura da pele, o oxigénio no sangue e tudo o que foi registado longe do telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошивка хранит записанные данные для официального приложения. Пульс в реальном времени, ВСР и Effort работают, пока телефон рядом, и Forge находит по ним ваши ночи. Нет шагов, температуры кожи, кислорода в крови и всего, что записано вдали от телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的固件把存储的数据留给官方应用。只要手机在附近，实时心率、HRV 和 Effort 仍可使用，Forge 也会据此识别你的睡眠。步数、皮肤温度、血氧以及手机不在身边时记录的数据都会缺失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的韌體把儲存的資料留給官方 App。只要手機在附近，即時心率、HRV 和 Effort 仍可使用，Forge 也會據此辨識你的睡眠。步數、皮膚溫度、血氧以及手機不在身邊時記錄的資料都會缺少。"
+          }
+        }
+      }
+    },
+    "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware 50.43 und neuer kann die gespeicherten Daten für die offizielle App zurückhalten. Forge prüft das in den ersten Minuten nach dem Verbinden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El firmware 50.43 y posteriores puede reservar los datos almacenados para la app oficial. Forge lo comprueba en los primeros minutos tras conectar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le firmware 50.43 et suivants peut réserver les données enregistrées à l’app officielle. Forge le vérifie dans les premières minutes après la connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il firmware 50.43 e successivi può riservare i dati salvati all’app ufficiale. Forge lo controlla nei primi minuti dopo la connessione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprogramowanie 50.43 i nowsze może zatrzymać zapisane dane dla oficjalnej aplikacji. Forge sprawdza to w pierwszych minutach po połączeniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O firmware 50.43 e posteriores pode reservar os dados armazenados para a app oficial. O Forge verifica isto nos primeiros minutos após ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошивка 50.43 и новее может удерживать записанные данные для официального приложения. Forge проверяет это в первые минуты после подключения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50.43 及更新的固件可能会把存储的数据留给官方应用。Forge 会在连接后的最初几分钟内检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50.43 及更新的韌體可能會把儲存的資料留給官方 App。Forge 會在連線後的最初幾分鐘內檢查。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

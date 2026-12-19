@@ -2,6 +2,7 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics   // ConnectionReadout - the #987 clock-latch / RTC-epoch readout parsers
 import WhoopStore
+import StrandCore
 import OuraProtocol
 import WhoopProtocol   // Whoop5Ecg.WristSelection — the MG ECG wrist-selection step
 
@@ -349,6 +350,9 @@ private struct DevicesContent: View {
                     // #987: clock latch + frame freshness + the 1970/71 RTC warning, active card only.
                     liveClockLine: device.status == .active ? strapClockState?.line : nil,
                     liveClockWarning: device.status == .active ? strapClockState?.warning : nil,
+                    liveHistoryAccess: device.status == .active && SourceCoordinator.isWhoop(device)
+                        ? StrapHistoryAccess.current(live, isWhoop5: DeviceFamily.isWhoop5Registry(model: device.model, brand: device.brand))
+                        : nil,
                     onMakeActive: { switchTarget = device },
                     onRename: { renameDraft = device.nickname ?? device.displayName; renameTarget = device },
                     onRemove: { removeTarget = device },
@@ -919,6 +923,8 @@ private struct DeviceCard: View {
     /// #987: the plain-words warning when the strap RTC reads ~1970/71 (never set, so it banks no
     /// history) - the single most common "no history" root cause, surfaced where the user looks first.
     var liveClockWarning: String? = nil
+    /// Whether the active strap gives its stored history (`StrapHistoryAccess`), nil for every other card.
+    var liveHistoryAccess: StrapHistoryAccess? = nil
     var dimmed: Bool = false
     var onMakeActive: () -> Void
     var onRename: () -> Void
@@ -1045,6 +1051,9 @@ private struct DeviceCard: View {
                         .foregroundStyle(StrandPalette.statusWarningForeground)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(warning)
+                }
+                if let access = liveHistoryAccess {
+                    StrapHistoryAccessNote(access: access)
                 }
 
                 HStack(spacing: 6) {

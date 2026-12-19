@@ -9143,4 +9143,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_legacy_help">Turn off automatic alerts for newly discovered channels. Existing channel settings stay the same.</string>
     <string name="notif_legacy_voip">VoIP calls</string>
     <string name="notif_legacy_alarms">Alarms and timers</string>
+    <string name="strap_access_locked_title">Your strap is locked</string>
+    <string name="strap_access_held_back_title">Your strap sends no history</string>
+    <string name="strap_access_may_lock_title">This firmware can lock your strap</string>
+    <string name="strap_access_what_to_do">What you can do</string>
+    <string name="strap_access_locked_detail">Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.</string>
+    <string name="strap_access_may_lock_detail">Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.</string>
 </resources>

@@ -1075,6 +1075,10 @@ private func decodeWhoop5CommandResponse(_ frame: [UInt8], fb: FieldBuilder, sch
             // the evidence instead; see `firmwareGateDiagnostic`.
             fb.parsed["fw_gate"] = .string(firmwareGateDiagnostic(payload: pay, nameEndIndex: i))
         }
+        if let lock = HelloLockState.decode(payload: pay) {
+            fb.parsed["lock_state"] = .string(lock.state.rawValue)
+            if let counter = lock.counterSeconds { fb.parsed["lock_counter_s"] = .int(Int(counter)) }
+        }
     }
 }
 

@@ -354,6 +354,10 @@ fun DevicesScreen(
                 // Historical record layout from the current backfill, distinct from strap firmware.
                 liveHistoryLayout = if (device.status == DeviceStatus.active.name && live.connected)
                     live.historyLayoutVersion else null,
+                liveHistoryAccess = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
+                    remember(live.strapLockState, live.historySyncExperimental, live.strapFirmware, live.connected) {
+                        viewModel.ble.historyAccess()
+                    } else null,
                 onMakeActive = { switchTarget = device },
                 onRename = { renameTarget = device },
                 onRemove = { removeTarget = device },
@@ -831,6 +835,8 @@ private fun DeviceCard(
     liveFirmware: String? = null,
     /** The active+connected strap's observed banked-history record layout (`hist_version`). */
     liveHistoryLayout: Int? = null,
+    /** Whether the active strap gives its stored history (`strap.historyAccess`), null for other cards. */
+    liveHistoryAccess: String? = null,
     onMakeActive: () -> Unit,
     onRename: () -> Unit,
     onRemove: (() -> Unit)?,
@@ -990,6 +996,7 @@ private fun DeviceCard(
                     onDeviceConfigProbe = onDeviceConfigProbe,
                 )
             }
+            liveHistoryAccess?.let { com.noop.ui.forge.StrapHistoryAccessNote(it) }
         }
     }
 
