@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-17 night (night shift: tester fixes and code health, local only)
+Last updated: 2026-12-19 (testing build age, local only)
 
 ## Release
 
@@ -15,6 +15,20 @@ Last updated: 2026-12-17 night (night shift: tester fixes and code health, local
   package tests) and Android CI, Core Linux, Source Hygiene, i18n Coverage and Tools Python on `e0d532394`.
   Not checked on a device: the 13.1.1 build itself.
 - Next analysis change needs AI-41 (AI-40 has shipped).
+
+## Testing build age (branch `feature/testing-build-age`, 2026-12-19, local only)
+
+- Trigger: a tester on Discord still ran `testing-latest` of 12 Dec (`da48b60`, carries the #84 WHOOP 4.0 beat gate
+  that drops exercise from day Effort) a week after 13.1.0 fixed it. Both read 13.1.0, so the update check said
+  "up to date". `testing-latest` is still that build; 13.1.x re-derives only the last 21 days for someone who ran it
+  (same recipe AI-40), older days stay gated until AI-41 ships. The #111 reply ("every day is scored again") is
+  wrong for testing-build users.
+- Built: core `BuildFreshness` (WhoopProtocol) + `build.freshness` (NoopCoreJNI); About line "Testing build from
+  … (… ago)" and a hub note from 14 days on (iPhone, Mac, Android); update check counts a later release of the same
+  version as newer for a testing build; testing release title leads with its date; `fork-release.yml` job
+  `outdate-testing` marks an older `testing-latest` OUTDATED.
+- Checked: WhoopProtocol tests, NoopCoreJNI build, Tools Python tests, i18n gate. Not checked: Apple app build and
+  StrandTests, both workflow changes on GitHub, the screens on a device. Not pushed.
 
 ## Working branch
 

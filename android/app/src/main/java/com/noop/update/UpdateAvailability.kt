@@ -158,7 +158,9 @@ object UpdateWatch {
         // feature that posted it (see [UpdateAvailability.shouldPruneAnnouncement]).
         if (UpdateAvailability.shouldPruneAnnouncement(
                 p.getString(KEY_LAST_POSTED_VERSION, null), currentVersion,
-                testingBuild = com.noop.core.CoreBuildFreshness.read(com.noop.BuildIdentity.stamp)?.isTesting == true)
+                testingBuild = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.noop.core.CoreBuildFreshness.read(com.noop.BuildIdentity.stamp)?.isTesting == true
+                })
         ) {
             val store = com.noop.ui.UpdateStore.from(context)
             store.items.filter { it.kind == com.noop.ui.UpdateKind.NEW_VERSION }
