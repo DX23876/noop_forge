@@ -6,6 +6,8 @@ import XCTest
 final class WearDetectEventTests: XCTestCase {
     /// State 1 -> 3 (off the body), reason 17, IR near 5, IR ratio 2, ambient 48, no touch, state count 300.
     private let wearOff = "aa3000f93001200080e14e6800002000010311050230000503040a00010228065a00000000002c01201c00000000803ea844aa5f"
+    /// State 3 -> 2 (back on the body), reason 20, touch, state count 5.
+    private let wearOn = "aa3000f93001200080e14e6800002000030214280902010503040a00000228065a00000000000500000000000000003f53150feb"
     /// The periodic 3 -> 3 report while off the body (reason 0, state count 7200).
     private let periodic = "aa3000f93001200080e14e680000200003030000001000050304000001000000000000000000201c4038000000000000a3c62ec4"
     /// wearOff declaring 16 body bytes at @14.
@@ -40,6 +42,15 @@ final class WearDetectEventTests: XCTestCase {
         XCTAssertEqual(p["wear_ambient_x16"]?.intValue, 48)
         XCTAssertEqual(p["wear_cap_touch"]?.intValue, 0)
         XCTAssertEqual(p["wear_state_count"]?.intValue, 300)
+    }
+
+    func testWearOnReportIsNotOffBody() {
+        let p = parseFrame(bytes(wearOn)).parsed
+        XCTAssertEqual(p["wear_state_from"]?.intValue, 3)
+        XCTAssertEqual(p["wear_state_to"]?.intValue, 2)
+        XCTAssertEqual(p["wear_off_body"]?.intValue, 0)
+        XCTAssertEqual(p["wear_cap_touch"]?.intValue, 1)
+        XCTAssertEqual(p["wear_reason"]?.intValue, 20)
     }
 
     func testPeriodicOffBodyReport() {
