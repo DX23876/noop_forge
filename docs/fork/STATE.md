@@ -3,7 +3,37 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-17 night (night shift: tester fixes and code health, local only)
+Last updated: 2026-12-19 evening (performance round for 13.2, branch `feature/perf-responsive`, local only)
+
+## Performance round (13.2, in progress)
+
+Branch `feature/perf-responsive` from `origin/main` `32a581918`, unpushed. Owner decisions Q1 to Q12 (grilling
+2026-12-19): everything in 13.2, measure before and after on the iPhone (Release, 51 s of scrolling and tab
+switches), no recipe bump (`Analysis migration required: no` on every commit). Before: 13 hangs, 13.0 s, longest
+2.1 s (trace in `~/NoopBackups/2026-12-19-perf/before.trace`). Committed so far:
+
+- `971b9cd6c` sleep curve memo, Apple Health energy buckets and heartbeat write-back off the main thread, vitals
+  readout off the main thread, muscle map and weekday memos, one R-R publish per packet.
+- `b6200f71d` change counters per kind of data in `WhoopStore` (`DataRevisions`, transaction observer, tests),
+  `Repository.reloadKey`, Today tiles and Strength/Muscles keyed on their kinds, live heart rate out of `AppModel`
+  (`LiveHeartRate`), food day-goal memo, training history grouping memo; Android body snapshot memo and a strap-log
+  line per analysis pass with the main-thread time held. Android `runBlocking` at screens and BLE: all already off
+  the main thread, unchanged.
+- `7a5784617` Sleep, Health, Training keyed on their kinds; Strength model reads kept per data change.
+- First after-measurement (Release, same flow): 7 hangs, 3.4 s, longest 1.1 s (`after.trace`). Its causes fixed in
+  `70b23e865`: one shared muscle-map path cache, Apple Health sample writer and the sleep/heart-rate write-back loops
+  off the main actor, the Food page lazy.
+- `9ed14a549` Android per-kind keys: core op `store.revisions`, `CoreRevisions`, `rememberDataKey`; only the daily
+  pass after a sync is filtered, every other change (`CoreShadow.outsideRevision`) reloads all screens as before.
+- `f0abe3efd` Android Food page as a LazyColumn.
+
+Deviation from Q7, told to the owner: the derived-value cache is in memory only, because the counters restart with
+each store open; an on-disk cache would need persisted counters (a schema change). Open: second
+after-measurement (Release build in `build/device-release` is ready; Xcode updated itself to 27.3 and its device
+components need the owner's first-launch install before `devicectl` can install), Today shared read (D), R-R read
+merge in the daytime stress inputs (F), photo round (Android Food page not yet looked at), tester message,
+`Tools/local-tests.sh`, push (owner's yes). Tools Python tests: 764 OK on `9ed14a549` plus the Food page.
+The Swift SDK for Android was reinstalled on 2026-12-19 (it was missing; the core build failed without it).
 
 ## Release
 
