@@ -3527,4 +3527,5 @@ already makes at revision 1 on every connect, it writes nothing, and a strap tha
 revision answers with a failure and nothing changes. Only that exact body passes the 5/MG send allow-list.
 Until a strap log confirms the reply, the state is shown and logged and gates nothing. The message list
 names only the strap's own "locked"; an empty-history streak keeps its neutral words, since an unset clock
-causes it too. The issue the BLE contract asks for is still to be filed (needs the owner's yes to post).
+causes it too. The owner decided no issue is filed for it (2026-12-19): the fork's maintainer is the owner and this
+record is the justification the BLE contract's issue-first rule asks for.
