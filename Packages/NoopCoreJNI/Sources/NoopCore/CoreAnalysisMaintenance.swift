@@ -1,5 +1,6 @@
 import Foundation
 import StrandCore
+import WhoopStore
 
 /// Settings › Calculations › "If scores look wrong" for Android: what the iPhone's `AnalysisMaintenanceSettingsCard`
 /// reads from the engine (the phase, the live progress, when the last repair finished) and the two repair actions
@@ -200,6 +201,13 @@ enum CoreAnalysisMaintenance {
                 ShadowSession.send(.analyze(owed.profile, owed.settings))
             }
             return #"{"ok":true}"#
+        case "store.revisions":
+            // The store's change counters per kind of data (`DataRevisions`), so a screen reloads on its own kinds.
+            guard let store = ShadowSession.storeAndPath?.store else { return #"{"error":"noStore"}"# }
+            let r = store.dataRevisions
+            var out: [String: Int] = [:]
+            for kind in DataRevisions.Kind.allCases { out[kind.name] = r[kind] }
+            return CoreRead.json(out)
         case "analysis.passLog":
             // The daily pass's own strap-log lines since the last call, for the Android strap log.
             return CoreRead.json(["lines": CoreAnalysis.PassLog.drain()])

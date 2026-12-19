@@ -229,7 +229,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     var configuring by remember { mutableStateOf<Sport?>(null) }
     val activeWorkout by viewModel.activeWorkout.collectAsStateWithLifecycle()
     // Also after each analysis pass, so a session synced while the tab stays open reaches Recent and the year.
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("strength", "workouts", "soreness", "profile", "daily")
     LaunchedEffect(revision, coreRevision) {
         val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
         snapshot = ForgeTabCache.put("training.snapshot", core(context) { CoreTraining.snapshot(dismissed) })

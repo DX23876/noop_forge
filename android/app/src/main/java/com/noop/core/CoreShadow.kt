@@ -23,7 +23,21 @@ object CoreShadow {
     @Volatile private var started = false
     private val revision = MutableStateFlow(0L)
     val dataRevision = revision.asStateFlow()
-    fun noteDataChanged() { revision.update { it + 1 } }
+    private val outside = MutableStateFlow(0L)
+    /**
+     * Changes the store's per-kind counters cannot see: a user action, an import, a preference, the language or new
+     * analysis choices. Every screen keyed on kinds reloads on it too; only the daily pass after a sync is filtered.
+     */
+    val outsideRevision = outside.asStateFlow()
+    fun noteDataChanged() {
+        outside.update { it + 1 }
+        noteStoreChanged()
+    }
+    private fun noteStoreChanged() {
+        revision.update { it + 1 }
+        CoreRevisions.refresh()
+    }
+    @Volatile private var lastAnalysisChoices: List<Any>? = null
 
     /**
      * Opens the core's store and starts the session once per process; after that, re-points the running session
@@ -237,7 +251,12 @@ object CoreShadow {
             SwiftCore.shadowAnalyze(age, sex, weightKg, heightCm, hrMaxOverride, effortBanister,
                                     sleepStagerV2, motionAwareWake, deepHrvWindow, dayCycleMode,
                                     healthspan, rhythmAge, extras)
-            noteDataChanged()
+            // The same choices as last time change only what the store counts; new ones (a profile edit, a Lab
+            // switch) can change any screen, so they reload everything as before.
+            val choices = listOf(age, sex, weightKg, heightCm, hrMaxOverride, effortBanister, sleepStagerV2,
+                                 motionAwareWake, deepHrvWindow, dayCycleMode, healthspan, rhythmAge, extras)
+            if (choices == lastAnalysisChoices) noteStoreChanged()
+            else { lastAnalysisChoices = choices; noteDataChanged() }
         }
     }
 
@@ -252,7 +271,7 @@ object CoreShadow {
     fun awaitQueuedAnalysis(): Boolean {
         check(android.os.Looper.myLooper() != android.os.Looper.getMainLooper())
         val completed = started && SwiftCore.shadowAwaitQueuedEvents()
-        if (completed) noteDataChanged()
+        if (completed) noteStoreChanged()
         flushPassLog()
         MainThreadBusyMeter.stop()?.let { line -> passLogSink?.invoke(line) }
         return completed

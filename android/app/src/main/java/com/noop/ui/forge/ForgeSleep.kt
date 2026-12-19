@@ -148,7 +148,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     // instead of the tiles moving to the new night while the ring and stages still show the old one: Room's
     // recent days (the tiles' fallback and every Room write) and the core's own revision (its passes and lanes).
     val recentDays by viewModel.recentDays.collectAsState()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("sleep", "daily", "series")
     LaunchedEffect(recentDays, coreRevision) {
         model = ForgeTabCache.put("sleep.model", withContext(Dispatchers.IO) {
             CoreRead.open(context)

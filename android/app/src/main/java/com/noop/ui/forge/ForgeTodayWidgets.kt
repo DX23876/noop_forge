@@ -1637,7 +1637,7 @@ private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: B
 private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifier, onOpen: () -> Unit, detailed: Boolean = false) {
     val context = LocalContext.current
     val today by viewModel.today.collectAsState()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("series")
     val read by produceState<Pair<Double, List<Double>>?>(null, coreRevision) {
         value = withContext(Dispatchers.IO) {
             runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) to
@@ -1681,7 +1681,7 @@ private fun agelessGap(gap: Double): String {
 @Composable
 internal fun AgeLessWideCard(onOpen: () -> Unit) {
     val context = LocalContext.current
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("series", "daily", "body", "profile")
     val week by produceState<com.noop.core.CoreAgeLess.Week?>(null, revision) {
         value = withContext(Dispatchers.IO) {
             CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.latest(context) }.getOrNull()

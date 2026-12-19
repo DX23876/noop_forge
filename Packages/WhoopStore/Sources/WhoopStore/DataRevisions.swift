@@ -24,8 +24,11 @@ public struct DataRevisions: Hashable, Sendable {
 
     public init() {}
 
-    public enum Kind: CaseIterable, Sendable {
+    public enum Kind: String, CaseIterable, Sendable {
         case sleep, workouts, strength, soreness, daily, body, food, energy, series, journal, profile
+
+        /// The name Android's screens key on (`CoreRevisions`).
+        public var name: String { rawValue }
     }
 
     public subscript(kind: Kind) -> Int {

@@ -187,7 +187,8 @@ public enum CoreCall {
         // The Roadmap page needs no store and no session: it reads two files from the repository.
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }
-        if op.hasPrefix("analysis."), let answer = await CoreAnalysisMaintenance.run(op, args) { return answer }
+        if op.hasPrefix("analysis.") || op == "store.revisions",
+           let answer = await CoreAnalysisMaintenance.run(op, args) { return answer }
         if op == "log.percent" {
             // The bar's rule is the core's, so both platforms move it the same way.
             let percent = LogBuildFlow(rawValue: args["flow"] as? String ?? "").flatMap { flow in

@@ -153,7 +153,7 @@ internal fun TodayWeekPlanForge(viewModel: AppViewModel, onOpen: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val workouts by viewModel.workouts.collectAsState()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("workouts", "strength", "profile")
     val zone = ZoneId.systemDefault()
     val today = com.noop.ui.logicalDayNow()
     val sundayFirst = WeekStartPrefs.sundayFirst(context)
@@ -253,7 +253,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val coreRevision = rememberDataKey("strength", "workouts", "profile")
     val today = com.noop.ui.logicalDayNow()
     val loaded by produceState<Pair<List<NextDay>, Map<String, String>>?>(null, coreRevision, today) {
         value = withContext(Dispatchers.IO) {
