@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DX23876/noop_forge/releases/latest"><img alt="Release 13.0" src="https://img.shields.io/badge/release-13.0-C8902F?style=for-the-badge"></a>
+  <a href="https://github.com/DX23876/noop_forge/releases/latest"><img alt="Release 13.1" src="https://img.shields.io/badge/release-13.1-C8902F?style=for-the-badge"></a>
   <img alt="iPhone, iPad, Mac, Apple Watch and Android" src="https://img.shields.io/badge/iPhone%20%C2%B7%20iPad%20%C2%B7%20Mac%20%C2%B7%20Watch%20%C2%B7%20Android-234F9E?style=for-the-badge">
   <a href="LICENSE"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20NC-6B737B?style=for-the-badge"></a>
   <a href="https://ko-fi.com/dx23876"><img alt="Support NOOP Forge on Ko-fi" src="https://img.shields.io/badge/Ko--fi-support%20Forge-FF7FA8?style=for-the-badge&logo=kofi&logoColor=white"></a>
@@ -30,17 +30,27 @@
 <p align="center">
   <img src="docs/assets/screenshots/v13.0.0/hero.webp" width="940" alt="Four screens of NOOP Forge in demo mode: Today with the Charge, Effort and Rest rings over a mountain photograph, the Health tab with last night's vitals, Today in dark mode and the muscle map">
 </p>
-<p align="center"><sub>NOOP Forge 13.0 in demo mode, with made up numbers.</sub></p>
+<p align="center"><sub>NOOP Forge 13.0 in demo mode, with made up numbers. Since 13.1 the app looks calmer: only the score rings glow.</sub></p>
 
 > [!WARNING]
 > **Keep your strap away from the official WHOOP app.** It installs firmware updates by itself. On WHOOP
 > 5.0 and MG, firmware **50.43.1.0** and **50.43.2.0** are reported to hold back data from independent
-> apps, and there is no way back. Never connect the strap to the WHOOP app again and uninstall it.
+> apps, and WHOOP offers no way back. Never connect the strap to the WHOOP app again and uninstall it.
 > [What has been reported and how to check your strap](https://dx23876.github.io/forge/firmware/).
+
+> [!NOTE]
+> **A locked WHOOP 5.0 or MG strap can be patched through [straplab.org](https://straplab.org).** Strap Lab is
+> an independent project with a flasher that runs in Chrome or Edge over Bluetooth, nothing to install. It writes a
+> patched firmware ("Lock bypass 50.44.1.0"); most people flash the original 50.41.1.0 first, then the patch. Many
+> people, among them members of the NOOP Discord, report that history syncs again afterwards. NOOP Forge has not
+> tested it on a strap of its own, is not part of Strap Lab and cannot undo a flash. Flashing can brick the strap,
+> void the warranty and break WHOOP's terms, so do it only with a strap you own and read Strap Lab's warning first.
+> Close Forge and every other app that talks to the strap while you flash. Forge itself still sends no command that
+> changes anything on the strap. [Details and limits](https://dx23876.github.io/forge/firmware/).
 
 > [!TIP]
 > **Forge is free. A WHOOP membership costs $199 to $359 a year.** Forge is built by one person in spare time:
-> 2,086 changes on 107 different days since July 2026 and 15 releases, for iPhone, Mac, Apple Watch and Android.
+> 3,026 changes on 124 different days since July 2026 and 17 releases, for iPhone, Mac, Apple Watch and Android.
 > If it saves you a membership, the price of one month on [Ko-fi](https://ko-fi.com/dx23876) keeps it moving.
 > [Why it helps](https://dx23876.github.io/forge/support/)
 
@@ -56,18 +66,18 @@ More than 500 features, checked against the code. The main areas:
 |---|---|
 | **Today** | Living Charge, Effort and Rest rings, a board of 26 measure and about 20 card tiles you arrange yourself, a timeline of the day, one Log sheet for everything |
 | **Scores** | Every factor with your own range and its effect, a scoring guide, history pages, the whole history rescored once when a formula changes |
-| **Sleep** | Stages against your typical night, sleep debt, a bedtime for full recovery, editing and adding nights, a silent strap alarm per weekday, a wind-down reminder; a phone smart alarm on Android |
+| **Sleep** | Stages against your typical night, sleep debt, a bedtime for full recovery, editing and adding nights, a silent strap alarm per weekday that can follow your phone's alarm, a wind-down reminder, a sleep history with hours, efficiency, resting heart rate and HRV |
 | **Health** | Vitals in your own range, six focus areas, about 55 metrics in Explore, a per-second Deep Timeline, a 60-second HRV reading, Trends, Compare, a weekly report |
-| **Stress and mind** | Hourly stress, stress check-ins with a buzz, 22 breathing patterns, resonance pace, journal, What works, mood, caffeine, water, cycle awareness |
-| **Training** | Strength logger with last time's sets and progression hints, rest timer on the Lock Screen, supersets, plate calculator, 1,324 exercises, routines, plans and plan builder |
+| **Stress and mind** | Hourly stress, stress check-ins with a buzz, 22 breathing patterns, resonance pace, a journal where every habit exists once with amount and time, what went together with your days, What works, mood, caffeine, water, cycle awareness |
+| **Training** | A Training tab for doing, with strength, walking and running plans in one week; strength logger with last time's sets and progression hints, rest timer on the Lock Screen, supersets, plate calculator, 1,324 exercises named the way gyms in your country name them, routines and a plan builder that knows your goal; past workouts imported from FIT, GPX and TCX |
 | **Running and cycling** | GPS with honest distance, voice feedback, zone and pace warnings, auto-pause, interval plans, pacer, elevation, GPX and FIT export |
 | **Muscles and load** | A muscle map for balance, fatigue and strength, strength and cardio load kept apart, room today, daily advice, VO₂max |
 | **Goals** | Daily to long-term goals with fair pace, protection for bad weeks, badges and records, widgets, Watch and Siri |
 | **Body, energy, nutrition** | Weight trend and forecast, tape and body fat, progress photos, three estimates of what you burn, a food log with barcode and label reading, a nutrition score, a diet plan with twelve ways of eating |
-| **ECG** | 30-second readings on the WHOOP MG with analysis and an Apple Watch comparison |
-| **AI coach** | Optional, your own key or server, 40 data tools, morning brief, plan book, memory you control, ten data permissions |
-| **Everywhere** | Home and Lock Screen widgets, Live Activities, Siri, an Apple Watch app, a Mac app with a menu bar, Android with Health Connect |
-| **Your data** | Imports from WHOOP, Apple Health, Health Connect, Hevy, Strong, FitNotes, Liftosaur, Oura, Fitbit, Garmin, Mi Fitness and workout files; one backup file, saved daily to a folder you choose |
+| **ECG** | 30-second readings on the WHOOP MG, on iPhone and on Android, with analysis, marked beats and an Apple Watch comparison |
+| **AI coach** | Optional, your own key, server or ChatGPT plan, 40 data tools, morning and evening briefings, plan book, a memory you can see and delete, ten data permissions |
+| **Everywhere** | Home and Lock Screen widgets, Live Activities, Siri, an Apple Watch app, a Mac app with a menu bar showing your rings, Android with Health Connect |
+| **Your data** | Imports from WHOOP, Apple Health, Health Connect, Hevy, Strong, FitNotes, Liftosaur, Oura, Fitbit, Garmin, Mi Fitness and workout files; one backup file, saved daily to a folder you choose; a switch for each kind of data written to Apple Health and Health Connect |
 
 Every area explained, with pictures: [dx23876.github.io/forge/features](https://dx23876.github.io/forge/features/).
 The full reference: [Feature guide](docs/FEATURES.md).
@@ -144,7 +154,8 @@ Bluetooth, Android services and the screens and asks the same Swift core for eve
 ```
 
 The app never sends commands that could change or erase anything on the strap, and checks every message
-from it for transmission errors.
+from it for transmission errors. Patching the strap's firmware is a separate step on [straplab.org](https://straplab.org),
+outside this project.
 
 </details>
 
