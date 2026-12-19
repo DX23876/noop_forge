@@ -23,8 +23,9 @@ struct FoodFastingCard: View {
                 // Idle with no fast ended today or yesterday: the timer's picture above Start, as on Android
                 // (`ForgeFasting.kt`). Decorative only.
                 if fasting.visibleEnded.isEmpty {
+                    // A strip, not the page's largest picture: the timer is idle (unslop round, 2026-12-19).
                     GoalHeroImage(name: "fastingHero")
-                        .frame(height: 200)
+                        .frame(height: 96)
                         .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
                 }
                 idleView
@@ -48,7 +49,8 @@ struct FoodFastingCard: View {
                 lengthMenu(selected: chosenTarget) { nextTarget = .some($0) }
             }
             Spacer(minLength: 8)
-            ForgeChip(title: String(localized: "Start"), systemImage: "play.fill", prominent: true) {
+            ForgeChip(title: String(localized: "Start"), systemImage: "play.fill", prominent: true,
+                      tint: ForgeColor.nutritionInk) {
                 Task { await fasting.start(targetMinutes: chosenTarget, repo: repo) }
             }
         }
@@ -67,7 +69,8 @@ struct FoodFastingCard: View {
                         .font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
                 }
                 Spacer(minLength: 8)
-                ForgeChip(title: String(localized: "End fast"), systemImage: "stop.fill", prominent: true) {
+                ForgeChip(title: String(localized: "End fast"), systemImage: "stop.fill", prominent: true,
+                      tint: ForgeColor.nutritionInk) {
                     Task { await fasting.stop(repo: repo) }
                 }
             }
@@ -119,9 +122,9 @@ struct FoodFastingCard: View {
     private var icon: some View {
         Image(systemName: "timer")
             .font(.system(.subheadline, weight: .semibold))
-            .foregroundStyle(ForgeColor.food)
+            .foregroundStyle(ForgeColor.nutritionInk)
             .frame(width: 34, height: 34)
-            .background(Circle().fill(ForgeColor.food.opacity(ForgeOpacity.wash)))
+            .background(Circle().fill(ForgeColor.nutritionAccent.opacity(0.35)))
     }
 
     /// The length picker: no set length, or one of the core's plain choices.
@@ -138,7 +141,7 @@ struct FoodFastingCard: View {
                 Image(systemName: "chevron.up.chevron.down").font(.caption2)
             }
             .font(ForgeFont.caption)
-            .foregroundStyle(ForgeColor.accent)
+            .foregroundStyle(ForgeColor.nutritionInk)
         }
     }
 }

@@ -187,7 +187,7 @@ private fun FavouriteTile(motif: String?, title: String, detail: String, modifie
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1)
             Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1)
         }
-        Icon(Icons.Rounded.Add, null, tint = Forge.colors.food, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.Add, null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(16.dp))
     }
 }
 

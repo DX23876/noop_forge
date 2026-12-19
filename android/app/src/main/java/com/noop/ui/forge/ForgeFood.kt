@@ -639,6 +639,13 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         CoreDietPlan.save(context, next); dietPlan = next
                     }
                 }
+                // The day's burn and drinking as two rows of one card, as iOS `FoodEnergyWaterCard` (unslop round 2026-12-19).
+                if (day == logicalDayNow()) {
+                    FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
+                                        onHydration = if (MoreDest.Hydration.shown(context)) {
+                                            { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
+                                        } else null)
+                }
                 summary?.otherKcal?.let { kcal -> FoodOtherIntakeNote(kcal, summary?.otherSource ?: "") }
                 if (keptMeals.isNotEmpty() || favouriteFoods.isNotEmpty()) {
                     FoodSectionHeader(stringResource(R.string.food_favourites))
@@ -768,7 +775,7 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         IconButton(onClick = { onDay(day.minusDays(1)) }) {
-            Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.food_previous_day), tint = colors.accent)
+            Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.food_previous_day), tint = colors.nutritionInk)
         }
         Spacer(Modifier.weight(1f))
         Row(Modifier.heightIn(min = 44.dp).clickable(role = androidx.compose.ui.semantics.Role.Button,
@@ -779,14 +786,14 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
         }
         if (day != logicalDayNow()) {
             Text(stringResource(R.string.food_today), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.accent,
-                 modifier = Modifier.clip(CircleShape).background(colors.accent.copy(alpha = 0.15f))
+                 color = colors.nutritionInk,
+                 modifier = Modifier.clip(CircleShape).background(colors.nutritionAccent.copy(alpha = 0.35f))
                      .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDay(logicalDayNow()) }
                      .padding(horizontal = 12.dp, vertical = 6.dp))
         }
         Spacer(Modifier.weight(1f))
         IconButton(onClick = { onDay(day.plusDays(1)) }) {
-            Icon(Icons.Rounded.ChevronRight, stringResource(R.string.food_next_day), tint = colors.accent)
+            Icon(Icons.Rounded.ChevronRight, stringResource(R.string.food_next_day), tint = colors.nutritionInk)
         }
     }
     if (choosing) {

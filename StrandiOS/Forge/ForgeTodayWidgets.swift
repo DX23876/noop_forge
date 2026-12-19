@@ -2213,11 +2213,13 @@ struct ForgeEnergyWidget: View {
     static func partsLine(_ summary: DailyEnergySummary?) -> String? {
         guard let summary, let resting = summary.basalBurnedSoFar, let active = summary.activeBurnedSoFar
         else { return nil }
-        var parts = [String(localized: "Resting") + " " + String(Int(resting.rounded()))]
+        // Grouped as every other figure ("1.612", not "1612"), as Android's card prints them.
+        let number = { (v: Double) in Int(v.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) }
+        var parts = [String(localized: "Resting") + " " + number(resting)]
         if let everyday = summary.everydayBurnedSoFar, everyday > 0 {
-            parts.append(String(localized: "Everyday") + " " + String(Int(everyday.rounded())))
+            parts.append(String(localized: "Everyday") + " " + number(everyday))
         }
-        parts.append(String(localized: "Active") + " " + String(Int(active.rounded())))
+        parts.append(String(localized: "Active") + " " + number(active))
         return parts.joined(separator: " · ")
     }
 

@@ -656,6 +656,8 @@ struct ForgeChip: View {
     let title: String
     var systemImage: String? = nil
     var prominent = false
+    /// A prominent chip's colour; the app accent unless the page has its own action colour (Nutrition).
+    var tint: Color = ForgeColor.accent
     let action: () -> Void
 
     var body: some View {
@@ -664,7 +666,7 @@ struct ForgeChip: View {
                 if let systemImage { Image(systemName: systemImage).font(.system(.subheadline, weight: .semibold)) }
                 Text(title).font(.system(.subheadline, weight: .medium)).lineLimit(1)
             }
-            .foregroundStyle(prominent ? ForgeColor.accent : ForgeColor.text)
+            .foregroundStyle(prominent ? tint : ForgeColor.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
             .background(Capsule().fill(ForgeColor.fill))

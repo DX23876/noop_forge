@@ -131,9 +131,14 @@ private struct FoodSetupHeader: View {
                     .overlay { Image(image).resizable().scaledToFill() }
                     .clipShape(.rect(cornerRadius: ForgeRadius.card))
                     .accessibilityHidden(true)
-                Text(title).font(ForgeFont.rounded(24)).foregroundStyle(ForgeColor.text)
-                Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Four points in from the row's edge: with zero insets the cell clipped the first letter of a
+                // line (the "B" of "Barcodes" in German, unslop round 2026-12-19).
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(title).font(ForgeFont.rounded(24)).foregroundStyle(ForgeColor.text)
+                    Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 4)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())

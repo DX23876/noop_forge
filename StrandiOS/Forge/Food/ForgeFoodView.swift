@@ -214,13 +214,11 @@ struct ForgeFoodView: View {
         // Without a plan its invitation stands in History alone.
         if model.plan != nil { DietPlanLine(model: model, open: openPlan) }
         DietBurnModelNote(model: model)
-        // Navigation prototype: the day's energy balance and water belong to food, so they sit on this tab.
+        // The day's burn and drinking belong to food (navigation round): one card with two rows, since the Today
+        // tiles did not fit side by side at half width (unslop round, 2026-12-19).
         if model.isToday {
-            HStack(alignment: .top, spacing: 12) {
-                ForgeEnergyWidget()
-                ForgeWaterWidget()
-            }
-            .padding(.top, 8)
+            FoodEnergyWaterCard()
+                .padding(.top, 8)
         }
         if let other = model.otherIntake {
             FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
@@ -263,17 +261,6 @@ struct ForgeFoodView: View {
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
-        }
-        if onProfile != nil {
-            // The bar's Food data, which a tab does not show.
-            ForgeGroup {
-                Button(action: openSettings) {
-                    ForgeRow(systemImage: "gearshape", tint: ForgeColor.secondary,
-                             title: String(localized: "Food data"), plainMark: true)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.top, 16)
         }
     }
 

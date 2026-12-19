@@ -98,7 +98,8 @@ internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Int) {
             val running = s.running
             if (running == null) {
                 // Idle with no fast ended today or yesterday: the timer's picture above Start. Decorative only.
-                if (s.ended.none { it.id !in hidden }) ForgePagePhoto(R.drawable.fasting_hero)
+                // A strip, not the page's largest picture: the timer is idle (unslop round, 2026-12-19, as iOS).
+                if (s.ended.none { it.id !in hidden }) ForgePagePhoto(R.drawable.fasting_hero, height = 96.dp)
                 val chosen = if (pickedSet) picked else s.lastTargetMinutes
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FastingIcon()
@@ -187,8 +188,8 @@ private fun FastingEndedRow(line: CoreFasting.Line, onDelete: () -> Unit) {
 
 @Composable
 private fun FastingIcon() {
-    Box(Modifier.size(34.dp).background(Forge.colors.food.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.Timer, null, tint = Forge.colors.food, modifier = Modifier.size(18.dp))
+    Box(Modifier.size(34.dp).background(Forge.colors.nutritionAccent.copy(alpha = 0.35f), CircleShape), contentAlignment = Alignment.Center) {
+        Icon(Icons.Rounded.Timer, null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -198,8 +199,8 @@ private fun FastingPill(text: String, icon: androidx.compose.ui.graphics.vector.
         verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.background(Forge.colors.inset, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(icon, null, tint = Forge.colors.food, modifier = Modifier.size(16.dp))
-            Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.food)
+            Icon(icon, null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(16.dp))
+            Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.nutritionInk)
         }
     }
 }
@@ -211,8 +212,8 @@ private fun FastingLengthMenu(selected: Int?, choicesHours: List<Int>, pick: (In
     Box {
         Row(Modifier.heightIn(min = 36.dp).clickable(role = Role.Button) { open = true }, verticalAlignment = Alignment.CenterVertically) {
             Text(selected?.let { stringResource(R.string.w23_length, hoursText(it / 60)) } ?: stringResource(R.string.w23_no_length),
-                 style = Forge.type.footnote, color = Forge.colors.accent)
-            Icon(Icons.Rounded.UnfoldMore, null, tint = Forge.colors.accent, modifier = Modifier.size(14.dp))
+                 style = Forge.type.footnote, color = Forge.colors.nutritionInk)
+            Icon(Icons.Rounded.UnfoldMore, null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(14.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.w23_no_length)) }, onClick = { open = false; pick(null) })

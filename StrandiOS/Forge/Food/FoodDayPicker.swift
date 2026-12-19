@@ -36,16 +36,17 @@ struct FoodDayPicker: View {
                 Button("Today") { model.day = Repository.logicalDayKey(.now) }
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Capsule().fill(ForgeColor.accent.opacity(0.15)))
+                    .background(Capsule().fill(ForgeColor.nutritionAccent.opacity(0.35)))
                     .transition(.opacity)
             }
             Spacer(minLength: 0)
             Button("Next day", systemImage: "chevron.right") { model.shiftDay(by: 1) }
                 .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
         }
-        .tint(ForgeColor.accent)
+        // The page's one action colour (unslop round, 2026-12-19): arrows, Today and the calendar in the sand ink.
+        .tint(ForgeColor.nutritionInk)
         .buttonStyle(.plain)
-        .foregroundStyle(ForgeColor.accent)
+        .foregroundStyle(ForgeColor.nutritionInk)
         .animation(.easeOut(duration: 0.2), value: model.isToday)
         .sheet(isPresented: $choosing) {
             NavigationStack {
