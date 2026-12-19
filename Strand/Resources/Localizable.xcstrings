@@ -835904,6 +835904,64 @@
           }
         }
       }
+    },
+    "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Abrufe hintereinander brachten keinen Verlauf. Das passiert, wenn die Uhr des Straps nie gestellt wurde oder seine Firmware den Verlauf zurückhält. Der Live-Puls funktioniert weiter, solange dein Handy in der Nähe ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos descargas seguidas no trajeron historial. Pasa cuando el reloj de la correa nunca se ajustó o su firmware retiene el historial. El pulso en directo sigue funcionando mientras el móvil está cerca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas transferências seguidas não trouxeram histórico. Acontece quando o relógio da pulseira nunca foi acertado ou o firmware retém o histórico. O pulso em direto continua a funcionar enquanto o telemóvel está perto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Две загрузки подряд не принесли истории. Так бывает, если часы браслета не были установлены или прошивка удерживает историю. Пульс в реальном времени работает, пока телефон рядом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续两次传输都没有历史数据。手环时钟从未设置，或固件扣留了历史数据时会出现这种情况。只要手机在附近，实时心率仍可使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續兩次傳輸都沒有歷史資料。手環時鐘從未設定，或韌體扣留了歷史資料時會出現這種情況。只要手機在附近，即時心率仍可使用。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -9167,4 +9167,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="strap_access_strap_lab">Strap Lab (straplab.org) peut le déverrouiller.</string>
     <string name="strap_access_state_locked">Verrouillé</string>
     <string name="strap_access_state_unlocked">Déverrouillé</string>
+    <string name="strap_access_held_back_detail">Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche.</string>
 </resources>

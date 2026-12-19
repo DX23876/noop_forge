@@ -3516,3 +3516,15 @@ AI-40 as a new rebuild step, no second bump.
 | Decision | Why |
 |---|---|
 | A cycle's shift day is the first night after the period on which that night and the next two each carry a fused luteal index above the highest of the six nights before it, at least four of those six present (`CycleShiftRule` in StrandAnalytics, the one resolver for the cycle page, the phase, the luteal comparison, the fertile-days history, the training pattern and the illness offset; Android reads it through the shared core). A night without a reading inside the three is skipped (at most two within five nights). The cycle length comes only from logged period starts (`CyclePhaseEngine.loggedCycleLength`); without a logged start the engine names no cycle day and no next-period window. A logged cycle with no rise yet is read as before the rise, never as the engine's luteal guess. The engine's elevation edges stay as chart markers only. Analysis migration: yes, riding on the unreleased AI-40; nothing is stored, every reader computes it on read | With a known cycle injected into a real wearer's nightly noise, the old rule (the first single night half a spread above the median, after the period) put the shift more than two days early in 53 to 73 % of cycles and found a rise in 68 of 69 runs without one; three over six was early in 4 to 7 % and found a false rise in 17 of 69, at the price of "no rise yet" more often, the better failure for a screen that promises nothing. The onset-gap cycle length was found in none of the runs (`docs/fork/research/oura-algorithms-comparison.md`, last section). Owner approved building it |
+
+## 2026-12-19 — The strap's lock state is read on every 5/MG connect
+
+The owner wants a locked strap named where an ordinary wearer looks (the Devices card, the set-up and the
+message list), not only in the strap log. So the 5/MG connect asks GET_HELLO (145) once more at revision 3,
+the revision that carries the lock state (`HelloLockState`, offsets re-derived from the public Strap Lab
+flasher). Why this is acceptable without a confirmation gate: it is the same read the static CLIENT_HELLO
+already makes at revision 1 on every connect, it writes nothing, and a strap that does not know the
+revision answers with a failure and nothing changes. Only that exact body passes the 5/MG send allow-list.
+Until a strap log confirms the reply, the state is shown and logged and gates nothing. The message list
+names only the strap's own "locked"; an empty-history streak keeps its neutral words, since an unset clock
+causes it too. The issue the BLE contract asks for is still to be filed (needs the owner's yes to post).

@@ -8976,4 +8976,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="strap_access_strap_lab">Strap Lab（straplab.org）可以解锁它。</string>
     <string name="strap_access_state_locked">已锁定</string>
     <string name="strap_access_state_unlocked">已解锁</string>
+    <string name="strap_access_held_back_detail">连续两次传输都没有历史数据。手环时钟从未设置，或固件扣留了历史数据时会出现这种情况。只要手机在附近，实时心率仍可使用。</string>
 </resources>

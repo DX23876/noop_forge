@@ -9092,4 +9092,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_access_strap_lab">Strap Lab (straplab.org) kann ihn entsperren.</string>
     <string name="strap_access_state_locked">Gesperrt</string>
     <string name="strap_access_state_unlocked">Entsperrt</string>
+    <string name="strap_access_held_back_detail">Zwei Abrufe hintereinander brachten keinen Verlauf. Das passiert, wenn die Uhr des Straps nie gestellt wurde oder seine Firmware den Verlauf zurückhält. Der Live-Puls funktioniert weiter, solange dein Handy in der Nähe ist.</string>
 </resources>

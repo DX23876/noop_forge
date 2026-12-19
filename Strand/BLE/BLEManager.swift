@@ -8063,6 +8063,11 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 // assert the clock was set while the Devices readout said 1970/71. The strap's actual
                 // answer now arrives as the "clock: …" ack line from FrameRouter.
                 log("WHOOP 5/MG: SET_CLOCK + GET_CLOCK sent — awaiting the strap's answer")
+                // The strap's own lock state (`HelloLockState`): the same GET_HELLO read the CLIENT_HELLO made
+                // at revision 1, asked once per connection at revision 3. Read-only and answered or refused by
+                // the strap without any state change; the owner wants a locked strap named where the wearer
+                // looks (decisions 2026-12-19). Only this exact body passes the allow-list below.
+                send(.getHello, payload: [HelloLockState.revision])
                 log("WHOOP 5/MG: scheduling first historical offload (connect)")
                 // Deferred ~1.5s so the puffin notify subscriptions settle before SEND_HISTORICAL_DATA,
                 // mirroring the WHOOP4 kick. requestSync → beginBackfill is itself gated on
@@ -8126,8 +8131,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
         // reply decodes to fw_harvard (4.0) / fw_version (5/MG) and FrameRouter posts it to LiveState.
         switch selectedModel.deviceFamily {
         case .whoop4: send(.reportVersionInfo)
-        // Revision 3 also carries the lock state (`HelloLockState`); the version sits at the same offset.
-        case .whoop5: send(.getHello, payload: [HelloLockState.revision])
+        // A 5/MG never reaches this 4.0 handshake: its revision-3 hello is sent from its own session start.
+        case .whoop5: break
         }
         sendSetClockBothForms()
         if clockRef == nil && !clockRequested {

@@ -6346,5 +6346,6 @@
   "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "Прошивка хранит ваш сон, шаги и восстановление для официального приложения, поэтому Forge видит только то, что приходит в реальном времени. Strap Lab (straplab.org) может его разблокировать. Откройте «Устройства», чтобы увидеть, что ещё работает.",
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) может его разблокировать.",
   "Strap locked": "Заблокирован",
-  "Strap unlocked": "Разблокирован"
+  "Strap unlocked": "Разблокирован",
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Две загрузки подряд не принесли истории. Так бывает, если часы браслета не были установлены или прошивка удерживает историю. Пульс в реальном времени работает, пока телефон рядом."
 }

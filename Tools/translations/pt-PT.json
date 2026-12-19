@@ -6368,5 +6368,6 @@
   "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "O firmware guarda o teu sono, os teus passos e a tua recuperação para a app oficial, por isso o Forge só vê o que chega em direto. O Strap Lab (straplab.org) pode desbloqueá-la. Abre Dispositivos para ver o que ainda funciona.",
   "Strap Lab (straplab.org) can unlock it.": "O Strap Lab (straplab.org) pode desbloqueá-la.",
   "Strap locked": "Bloqueada",
-  "Strap unlocked": "Desbloqueada"
+  "Strap unlocked": "Desbloqueada",
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Duas transferências seguidas não trouxeram histórico. Acontece quando o relógio da pulseira nunca foi acertado ou o firmware retém o histórico. O pulso em direto continua a funcionar enquanto o telemóvel está perto."
 }

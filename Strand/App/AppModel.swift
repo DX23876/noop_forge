@@ -603,7 +603,8 @@ final class AppModel: ObservableObject {
                 let access = StrapHistoryAccess.assess(isWhoop5: self.ble.isWhoop5,
                                                        lockState: lock, historyEmpty: empty,
                                                        firmware: self.live.strapFirmware)
-                if access == .locked || access == .heldBack {
+                // Only the strap's own word: an empty offload has other causes (`StrapHistoryAccess.heldBack`).
+                if access == .locked {
                     AppMessageNotifier.raise(.strapLocked, words: AppMessageText.strapLocked(), id: AppMessageKind.strapLocked.rawValue)
                 } else if lock == "unlocked", !empty {
                     AppMessageNotifier.withdraw(.strapLocked)
@@ -612,7 +613,8 @@ final class AppModel: ObservableObject {
             .store(in: &hrCancellables)
         // The moment a 5/MG is found to hold its history back, score from the live data at once rather
         // than at the next idle tick.
-        live.$historySyncExperimental
+        live.$historySyncExperimental.combineLatest(live.$strapLockState)
+            .map { empty, lock in empty || lock == "locked" }
             .removeDuplicates()
             .filter { $0 }
             .sink { [weak self] _ in Task { [weak self] in await self?.runAnalysisWithoutSyncIfDue() } }
@@ -1115,12 +1117,18 @@ final class AppModel: ObservableObject {
     /// Spaced two hours apart; days whose inputs did not move are reused.
     func runAnalysisWithoutSyncIfDue() async {
         let key = "analysis.withoutSync.lastPassAt"
+        let heldKey = "analysis.withoutSync.heldBackAt"
         let now = Date().timeIntervalSince1970
         let last = UserDefaults.standard.object(forKey: key) as? Double
-        guard AnalysisWithoutSync.isDue(now: now, historyEmpty: live.historySyncExperimental,
-                                        lastSyncedAt: live.lastSyncedAt, lastPassAt: last) else { return }
+        let heldBack = live.historySyncExperimental || live.strapLockState == "locked"
+        // Remembered past the link, which resets the flag on every disconnect.
+        if heldBack { UserDefaults.standard.set(now, forKey: heldKey) }
+        guard AnalysisWithoutSync.isDue(now: now, historyEmpty: heldBack, lastSyncedAt: live.lastSyncedAt,
+                                        lastPassAt: last,
+                                        heldBackSeenAt: UserDefaults.standard.object(forKey: heldKey) as? Double)
+        else { return }
         UserDefaults.standard.set(now, forKey: key)
-        live.append(log: "re-score: trigger=no-sync (history " + (live.historySyncExperimental ? "held back" : "sync stale") + ")")
+        live.append(log: "re-score: trigger=no-sync (history " + (heldBack ? "held back" : "sync stale") + ")")
         await intelligence.analyzeRecent(skipIfUnchanged: true, allowDayReuse: true, reason: .rawMutation)
     }
 

@@ -9239,4 +9239,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="strap_access_strap_lab">Strap Lab (straplab.org) może go odblokować.</string>
     <string name="strap_access_state_locked">Zablokowany</string>
     <string name="strap_access_state_unlocked">Odblokowany</string>
+    <string name="strap_access_held_back_detail">Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu.</string>
 </resources>

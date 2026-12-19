@@ -9136,4 +9136,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_access_strap_lab">Strap Lab (straplab.org) può sbloccarlo.</string>
     <string name="strap_access_state_locked">Bloccato</string>
     <string name="strap_access_state_unlocked">Sbloccato</string>
+    <string name="strap_access_held_back_detail">Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino.</string>
 </resources>

@@ -9152,4 +9152,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_access_strap_lab">Strap Lab (straplab.org) can unlock it.</string>
     <string name="strap_access_state_locked">Locked</string>
     <string name="strap_access_state_unlocked">Unlocked</string>
+    <string name="strap_access_held_back_detail">Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.</string>
 </resources>

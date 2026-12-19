@@ -6524,5 +6524,6 @@
   "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "它的韌體把你的睡眠、步數和恢復資料留給官方 App，所以 Forge 只能看到即時傳來的資料。Strap Lab（straplab.org）可以解鎖它。打開「裝置」查看仍可使用的功能。",
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab（straplab.org）可以解鎖它。",
   "Strap locked": "已鎖定",
-  "Strap unlocked": "已解鎖"
+  "Strap unlocked": "已解鎖",
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "連續兩次傳輸都沒有歷史資料。手環時鐘從未設定，或韌體扣留了歷史資料時會出現這種情況。只要手機在附近，即時心率仍可使用。"
 }

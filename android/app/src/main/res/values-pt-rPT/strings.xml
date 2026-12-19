@@ -9160,4 +9160,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="strap_access_strap_lab">O Strap Lab (straplab.org) pode desbloqueá-la.</string>
     <string name="strap_access_state_locked">Bloqueada</string>
     <string name="strap_access_state_unlocked">Desbloqueada</string>
+    <string name="strap_access_held_back_detail">Duas transferências seguidas não trouxeram histórico. Acontece quando o relógio da pulseira nunca foi acertado ou o firmware retém o histórico. O pulso em direto continua a funcionar enquanto o telemóvel está perto.</string>
 </resources>

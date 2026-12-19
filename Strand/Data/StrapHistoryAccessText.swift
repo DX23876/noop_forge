@@ -23,7 +23,9 @@ extension StrapHistoryAccess {
 
     var detail: String? {
         switch self {
-        case .locked, .heldBack:
+        case .heldBack:
+            return String(localized: "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.")
+        case .locked:
             return String(localized: "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.")
         case .mayLock:
             return String(localized: "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.")
@@ -41,10 +43,10 @@ struct StrapHistoryAccessNote: View {
     var body: some View {
         if let title = access.title, let detail = access.detail {
             VStack(alignment: .leading, spacing: 6) {
-                Label(title, systemImage: access == .mayLock ? "info.circle.fill" : "lock.fill")
+                Label(title, systemImage: access == .locked ? "lock.fill" : access == .heldBack ? "exclamationmark.triangle.fill" : "info.circle.fill")
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(access == .mayLock ? StrandPalette.textPrimary : StrandPalette.statusWarningForeground)
-                Text(access == .mayLock ? detail : detail + " " + String(localized: "Strap Lab (straplab.org) can unlock it."))
+                Text(access == .locked ? detail + " " + String(localized: "Strap Lab (straplab.org) can unlock it.") : detail)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

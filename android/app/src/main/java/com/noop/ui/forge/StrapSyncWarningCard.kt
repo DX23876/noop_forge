@@ -166,15 +166,15 @@ internal const val STRAP_ACCESS_HELP_URL = "https://dx23876.github.io/forge/firm
 internal fun StrapHistoryAccessNote(access: String, modifier: Modifier = Modifier) {
     val (title, detail) = when (access) {
         "locked" -> R.string.strap_access_locked_title to R.string.strap_access_locked_detail
-        "held_back" -> R.string.strap_access_held_back_title to R.string.strap_access_locked_detail
+        "held_back" -> R.string.strap_access_held_back_title to R.string.strap_access_held_back_detail
         "may_lock" -> R.string.strap_access_may_lock_title to R.string.strap_access_may_lock_detail
         else -> return
     }
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(title), style = NoopType.subhead,
-            color = if (access == "may_lock") Palette.textPrimary else Palette.statusWarning)
-        Text(stringResource(detail) + if (access == "may_lock") "" else " " + stringResource(R.string.strap_access_strap_lab),
+            color = if (access == "may_lock") Palette.textPrimary else Palette.statusWarningForeground)
+        Text(stringResource(detail) + if (access == "locked") " " + stringResource(R.string.strap_access_strap_lab) else "",
             style = NoopType.footnote, color = Palette.textSecondary)
         androidx.compose.material3.TextButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) },
             contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {

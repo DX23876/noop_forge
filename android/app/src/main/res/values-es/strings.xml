@@ -9168,4 +9168,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_access_strap_lab">Strap Lab (straplab.org) puede desbloquearla.</string>
     <string name="strap_access_state_locked">Bloqueada</string>
     <string name="strap_access_state_unlocked">Desbloqueada</string>
+    <string name="strap_access_held_back_detail">Dos descargas seguidas no trajeron historial. Pasa cuando el reloj de la correa nunca se ajustó o su firmware retiene el historial. El pulso en directo sigue funcionando mientras el móvil está cerca.</string>
 </resources>

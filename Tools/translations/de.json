@@ -6370,5 +6370,6 @@
   "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "Seine Firmware behält deinen Schlaf, deine Schritte und deine Recovery für die offizielle App, deshalb sieht Forge nur, was live ankommt. Strap Lab (straplab.org) kann ihn entsperren. Unter Geräte siehst du, was noch funktioniert.",
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) kann ihn entsperren.",
   "Strap locked": "Gesperrt",
-  "Strap unlocked": "Entsperrt"
+  "Strap unlocked": "Entsperrt",
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Zwei Abrufe hintereinander brachten keinen Verlauf. Das passiert, wenn die Uhr des Straps nie gestellt wurde oder seine Firmware den Verlauf zurückhält. Der Live-Puls funktioniert weiter, solange dein Handy in der Nähe ist."
 }

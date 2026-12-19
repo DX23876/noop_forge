@@ -110,8 +110,10 @@ final class StrapSyncHealthTests: XCTestCase {
         f.historyAccess = .locked
         XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: nil, lastSeenAt: nil, now: now),
                        StrapSyncWarning(kind: .noHistory, cause: .locked, since: nil, urgent: false))
+        // An empty history alone is not a lock: it keeps the plain warning once the link has settled.
         f.historyAccess = .heldBack
-        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: nil, now: now)?.cause, .locked)
+        XCTAssertNil(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: nil, now: now))
+        XCTAssertEqual(StrapSyncHealth.warning(facts(), lastHistoryAt: ago(hours: 30), lastSeenAt: nil, now: now)?.cause, .unknown)
     }
 
     func testAPairingFaultStillComesFirst() {

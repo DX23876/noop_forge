@@ -19,6 +19,18 @@ final class AnalysisWithoutSyncTests: XCTestCase {
         XCTAssertTrue(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: now - 13 * 3600, lastPassAt: nil))
     }
 
+    func testAHeldBackHistoryOutlivesTheLink() {
+        // Seen held back an hour ago, link dropped since: still due, never synced.
+        XCTAssertTrue(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: nil, lastPassAt: nil,
+                                                heldBackSeenAt: now - 3600))
+        // A sync completed after it: the history flows again.
+        XCTAssertFalse(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: now - 600, lastPassAt: nil,
+                                                 heldBackSeenAt: now - 3600))
+        // Too long ago.
+        XCTAssertFalse(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: nil, lastPassAt: nil,
+                                                 heldBackSeenAt: now - 80 * 3600))
+    }
+
     func testPassesAreSpaced() {
         XCTAssertFalse(AnalysisWithoutSync.isDue(now: now, historyEmpty: true, lastSyncedAt: nil, lastPassAt: now - 3600))
         XCTAssertTrue(AnalysisWithoutSync.isDue(now: now, historyEmpty: true, lastSyncedAt: nil, lastPassAt: now - 2 * 3600))

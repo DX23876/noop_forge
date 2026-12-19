@@ -3372,6 +3372,7 @@ class WhoopBleClient(
     private var lastLockFacts: Pair<String?, Boolean>? = null
 
     /** Tells the message list a locked strap, or that it unlocked (`AppMessageNotifier.updateStrapLocked`). */
+    @Synchronized
     private fun noteLockFacts() {
         val s = _state.value
         val facts = s.strapLockState to s.historySyncExperimental
@@ -9828,8 +9829,8 @@ class WhoopBleClient(
         // in Framing.
         when (connectedFamily) {
             DeviceFamily.WHOOP4 -> send(CommandNumber.REPORT_VERSION_INFO)
-            // Revision 3 also carries the lock state (Swift `HelloLockState`); the version sits at the same offset.
-            DeviceFamily.WHOOP5 -> send(CommandNumber.GET_HELLO, byteArrayOf(3))
+            // A 5/MG never reaches this 4.0 handshake: its revision-3 hello goes out from its own handshake tail.
+            DeviceFamily.WHOOP5 -> Unit
         }
         sendSetClockBothForms()
         // GET_CLOCK's payload length is firmware-specific, exactly like SET_CLOCK's: newer firmware
@@ -11631,6 +11632,9 @@ class WhoopBleClient(
                 // was set while the Devices readout said 1970/71. The strap's own answer now arrives as
                 // the "clock: …" line above. Twin of the Apple wording.
                 log("WHOOP 5/MG: SET_CLOCK + GET_CLOCK sent — awaiting the strap's answer")
+                // The strap's own lock state (Swift `HelloLockState`): the GET_HELLO read the CLIENT_HELLO made
+                // at revision 1, asked once per connection at revision 3. Read-only; Apple twin in BLEManager.
+                send(CommandNumber.GET_HELLO, byteArrayOf(3), withResponse = true)
                 if (!backfillStarted) {
                     backfillStarted = true
                     handler.postDelayed({ requestSync(BackfillTrigger.CONNECT) }, INITIAL_BACKFILL_DELAY_MS)

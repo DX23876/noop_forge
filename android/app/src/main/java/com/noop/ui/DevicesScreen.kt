@@ -131,6 +131,11 @@ fun DevicesScreen(
 ) {
     val scope = rememberCoroutineScope()
     val live by viewModel.live.collectAsStateWithLifecycle()
+    // Whether the active strap gives its history (`strap.historyAccess`), read off the main thread: it is a core call.
+    val historyAccess by androidx.compose.runtime.produceState<String?>(null, live.strapLockState,
+        live.historySyncExperimental, live.strapFirmware, live.connected) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { viewModel.ble.historyAccess() }
+    }
     // #2075: a ring reports its OWN charge and does not funnel into live.batteryPct.
     val ouraBatteryPct by viewModel.ouraBatteryPct.collectAsStateWithLifecycle()
     val ouraWearState by viewModel.ouraWearState.collectAsStateWithLifecycle()
@@ -357,9 +362,7 @@ fun DevicesScreen(
                 liveLockState = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
                     live.strapLockState else null,
                 liveHistoryAccess = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
-                    remember(live.strapLockState, live.historySyncExperimental, live.strapFirmware, live.connected) {
-                        viewModel.ble.historyAccess()
-                    } else null,
+                    historyAccess else null,
                 onMakeActive = { switchTarget = device },
                 onRename = { renameTarget = device },
                 onRemove = { removeTarget = device },

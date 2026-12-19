@@ -111,9 +111,9 @@ public enum StrapSyncHealth {
         if historyLate, facts.handshakeOff {
             return StrapSyncWarning(kind: .noHistory, cause: .handshakeOff, since: lastHistoryAt, urgent: urgent)
         }
-        // The strap said it is locked, or answered offloads twice with nothing: no settle wait, it already
-        // told us. Ahead of the out-of-range branch only while connected or the fact is the strap's own word.
-        if historyLate, facts.historyAccess == .locked || (facts.connected && facts.historyAccess == .heldBack) {
+        // The strap said it is locked: no settle wait, it already told us. Only its own word names the lock; an
+        // empty offload has other causes (a clock never set) and keeps the plain no-history warning below.
+        if historyLate, facts.historyAccess == .locked {
             return StrapSyncWarning(kind: .noHistory, cause: .locked, since: lastHistoryAt, urgent: false)
         }
         if facts.connected {
