@@ -173,7 +173,7 @@ internal fun StrapHistoryAccessNote(access: String, modifier: Modifier = Modifie
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(title), style = NoopType.subhead,
-            color = if (access == "may_lock") Palette.textPrimary else Palette.statusWarningForeground)
+            color = if (access == "may_lock") Palette.textPrimary else ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         Text(stringResource(detail) + if (access == "locked") " " + stringResource(R.string.strap_access_strap_lab) else "",
             style = NoopType.footnote, color = Palette.textSecondary)
         androidx.compose.material3.TextButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) },
