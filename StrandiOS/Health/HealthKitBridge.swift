@@ -1931,14 +1931,18 @@ final class HealthKitBridge: ObservableObject {
         let count = try await HealthSampleWriter.save(samples, store: store, db: whoopStore)
         let expected = Set(samples.compactMap { ($0.metadata?[HKMetadataKeySyncIdentifier] as? String).map { type.identifier + "|" + $0 } })
         let predicate = HKQuery.predicateForObjects(from: HKSource.default())
-        let stale = try await HealthSampleWriter.query(type: type, predicate: predicate, store: store).filter { sample in
-            guard let rawKey = sample.metadata?[HKMetadataKeyExternalUUID] as? String else { return false }
-            let key = HealthSampleWriter.canonicalExternalKey(rawKey)
-            guard key.hasPrefix("noop:sleep:"), let start = Int(key.dropFirst("noop:sleep:".count)),
-                  start >= fromTs, start <= toTs, !holdingStarts.contains(start) else { return false }
-            if let syncId = sample.metadata?[HKMetadataKeySyncIdentifier] as? String { return !expected.contains(syncId) }
-            return !keys.contains(key)
-        }
+        let written = try await HealthSampleWriter.query(type: type, predicate: predicate, store: store)
+        // Every stage sample NOOP ever wrote, walked off the main thread.
+        let stale = await Task.detached(priority: .utility) {
+            written.filter { sample in
+                guard let rawKey = sample.metadata?[HKMetadataKeyExternalUUID] as? String else { return false }
+                let key = HealthSampleWriter.canonicalExternalKey(rawKey)
+                guard key.hasPrefix("noop:sleep:"), let start = Int(key.dropFirst("noop:sleep:".count)),
+                      start >= fromTs, start <= toTs, !holdingStarts.contains(start) else { return false }
+                if let syncId = sample.metadata?[HKMetadataKeySyncIdentifier] as? String { return !expected.contains(syncId) }
+                return !keys.contains(key)
+            }
+        }.value
         if !stale.isEmpty {
             try await store.delete(stale)
             HealthSyncStats.recordDeleted(stale.count)
@@ -2262,16 +2266,20 @@ final class HealthKitBridge: ObservableObject {
             buckets: buckets.map { .init(startTs: $0.ts, bpm: $0.bpm) },
             encoding: heartRateEncoding,
             nowTs: nowTs)
-        let samples = descriptors.map { descriptor in
-            let key = "noop:hr:\(descriptor.bucketTs)"
-            return HKQuantitySample(type: type,
-                                    quantity: .init(unit: unit, doubleValue: descriptor.bpm),
-                                    start: Date(timeIntervalSince1970: TimeInterval(descriptor.startTs)),
-                                    end: Date(timeIntervalSince1970: TimeInterval(descriptor.endTs)),
-                                    metadata: [HKMetadataKeyExternalUUID: key,
-                                               Self.originMetadataKey: Self.originMetadataValue,
-                                               HKMetadataKeyAlgorithmVersion: NSNumber(value: 1)])
-        }
+        // Up to two weeks of minutes on a first run: built off the main thread.
+        let originKey = Self.originMetadataKey, originValue = Self.originMetadataValue
+        let samples = await Task.detached(priority: .utility) {
+            descriptors.map { descriptor in
+                let key = "noop:hr:\(descriptor.bucketTs)"
+                return HKQuantitySample(type: type,
+                                        quantity: .init(unit: unit, doubleValue: descriptor.bpm),
+                                        start: Date(timeIntervalSince1970: TimeInterval(descriptor.startTs)),
+                                        end: Date(timeIntervalSince1970: TimeInterval(descriptor.endTs)),
+                                        metadata: [HKMetadataKeyExternalUUID: key,
+                                                   originKey: originValue,
+                                                   HKMetadataKeyAlgorithmVersion: NSNumber(value: 1)])
+            }
+        }.value
         // First run backfills ~20k samples (14 d × 1440/day); chunk the saves so no single HealthKit
         // transaction is oversized. Cursor only advances past what actually saved.
         var lastSaved = cursor
