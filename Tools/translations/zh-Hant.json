@@ -6514,5 +6514,8 @@
   "Remove token": "移除權杖",
   "Testing…": "正在測試…",
   "Buzz until tapped": "震動到輕點兩下為止",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重複震動，直到你輕點兩下手環，最多半分鐘。"
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重複震動，直到你輕點兩下手環，最多半分鐘。",
+  "Testing build from %@ (%@)": "%1$@ 的測試版本（%2$@）",
+  "This testing build was made %@.": "此測試版本建立於%@。",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "可能已有更新的測試版本或正式版本。在「關於」中點按「檢查更新」可查看最新正式版本。"
 }

@@ -6460,5 +6460,8 @@
   "Remove token": "移除令牌",
   "Testing…": "正在测试…",
   "Buzz until tapped": "振动到轻点两下为止",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重复振动，直到你轻点两下手环，最多半分钟。"
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "重复振动，直到你轻点两下手环，最多半分钟。",
+  "Testing build from %@ (%@)": "%1$@ 的测试版本（%2$@）",
+  "This testing build was made %@.": "此测试版本创建于%@。",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "可能已有更新的测试版本或正式版本。在“关于”中点按“检查更新”可查看最新正式版本。"
 }

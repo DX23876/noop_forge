@@ -363,6 +363,8 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
                 onOpen(ForgeSettingsSub.WhatsNew)
             }
         }
+        // A testing build also says, in words, which day it is from (`BuildAgeLine`, 2026-12-19).
+        rememberTestingBuildAge()?.let { BuildAgeLine(it) }
         // Which build this is (#47): the commit and date of the testing build, to read back beside a strap log.
         BuildIdentity.stamp?.let { stamp ->
             androidx.compose.foundation.text.selection.SelectionContainer {

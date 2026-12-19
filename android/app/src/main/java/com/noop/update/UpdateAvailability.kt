@@ -67,8 +67,10 @@ object UpdateAvailability {
      * not told again tomorrow, and the day after. An app that nags about something the user may not want
      * to act on quickly teaches people to ignore the bell, which costs more than the feature is worth.
      */
-    fun shouldPost(latest: String, current: String, lastPostedVersion: String?): Boolean {
-        if (!UpdateCheck.isNewer(latest, current)) return false
+    fun shouldPost(latest: String, current: String, lastPostedVersion: String?, newer: Boolean? = null): Boolean {
+        // [newer] is the update check's own answer, which for a testing build also counts a later release of
+        // the same version (`BuildFreshness` in the core); without it the version numbers decide.
+        if (!(newer ?: UpdateCheck.isNewer(latest, current))) return false
         return latest != lastPostedVersion
     }
 
@@ -84,8 +86,11 @@ object UpdateAvailability {
      * Must be evaluated even when the toggle is OFF: someone can post a row, switch the check off, then
      * update — and the stale row would otherwise outlive the feature that made it.
      */
-    fun shouldPruneAnnouncement(lastPostedVersion: String?, current: String): Boolean {
+    fun shouldPruneAnnouncement(lastPostedVersion: String?, current: String, testingBuild: Boolean = false): Boolean {
         if (lastPostedVersion.isNullOrEmpty()) return false
+        // A testing build told about the release of its own version has not caught up with it: only the
+        // release, stamped `release`, has.
+        if (testingBuild && !UpdateCheck.isNewer(current, lastPostedVersion)) return false
         return !UpdateCheck.isNewer(lastPostedVersion, current)
     }
 
@@ -152,7 +157,8 @@ object UpdateWatch {
         // Runs before every guard below, including the toggle: a stale announcement must not outlive the
         // feature that posted it (see [UpdateAvailability.shouldPruneAnnouncement]).
         if (UpdateAvailability.shouldPruneAnnouncement(
-                p.getString(KEY_LAST_POSTED_VERSION, null), currentVersion)
+                p.getString(KEY_LAST_POSTED_VERSION, null), currentVersion,
+                testingBuild = com.noop.core.CoreBuildFreshness.read(com.noop.BuildIdentity.stamp)?.isTesting == true)
         ) {
             val store = com.noop.ui.UpdateStore.from(context)
             store.items.filter { it.kind == com.noop.ui.UpdateKind.NEW_VERSION }
@@ -175,6 +181,7 @@ object UpdateWatch {
                 latest = available.version,
                 current = currentVersion,
                 lastPostedVersion = p.getString(KEY_LAST_POSTED_VERSION, null),
+                newer = true,
             )
         ) return
         p.edit().putString(KEY_LAST_POSTED_VERSION, available.version).apply()

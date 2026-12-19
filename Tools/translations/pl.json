@@ -7574,5 +7574,8 @@
   "Remove token": "Usuń token",
   "Testing…": "Testowanie…",
   "Buzz until tapped": "Wibruj do dwukrotnego stuknięcia",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Powtarza wibrację, aż dwukrotnie stukniesz w opaskę, najdłużej przez pół minuty."
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Powtarza wibrację, aż dwukrotnie stukniesz w opaskę, najdłużej przez pół minuty.",
+  "Testing build from %@ (%@)": "Wersja testowa z %1$@ (%2$@)",
+  "This testing build was made %@.": "Ta wersja testowa powstała %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Może być dostępna nowsza wersja testowa lub wydanie. „Sprawdź aktualizacje” w sekcji O pokazuje najnowsze wydanie."
 }

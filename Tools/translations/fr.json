@@ -6360,5 +6360,8 @@
   "Remove token": "Supprimer le jeton",
   "Testing…": "Test en cours…",
   "Buzz until tapped": "Vibrer jusqu’au double tapotement",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Répète la vibration jusqu’à ce que vous touchiez deux fois le bracelet, une demi-minute au plus."
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Répète la vibration jusqu’à ce que vous touchiez deux fois le bracelet, une demi-minute au plus.",
+  "Testing build from %@ (%@)": "Version de test du %1$@ (%2$@)",
+  "This testing build was made %@.": "Cette version de test a été créée %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Une version de test plus récente ou une version publiée est peut-être disponible. « Rechercher des mises à jour » dans À propos affiche la dernière version publiée."
 }

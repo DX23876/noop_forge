@@ -6336,5 +6336,8 @@
   "Remove token": "Удалить токен",
   "Testing…": "Проверка…",
   "Buzz until tapped": "Вибрировать до двойного касания",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Повторяет вибрацию, пока вы дважды не коснётесь браслета, не дольше полуминуты."
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Повторяет вибрацию, пока вы дважды не коснётесь браслета, не дольше полуминуты.",
+  "Testing build from %@ (%@)": "Тестовая сборка от %1$@ (%2$@)",
+  "This testing build was made %@.": "Эта тестовая сборка создана %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Возможно, вышла более новая тестовая сборка или релиз. «Проверить обновления» в разделе «О приложении» показывает последний релиз."
 }

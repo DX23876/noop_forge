@@ -7693,6 +7693,9 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp6_ss_whoop5">Laboratorio · WHOOP 5 / MG</string>
     <string name="fsp6_about_blurb">NOOP: todos tus datos, nada en la nube.</string>
     <string name="fsp6_about_pill">v%1$s</string>
+    <string name="forge_build_age_line">Versión de prueba del %1$s (%2$s)</string>
+    <string name="forge_build_age_stale_title">Esta versión de prueba se creó %1$s.</string>
+    <string name="forge_build_age_stale_detail">Puede que haya una versión de prueba más nueva o una versión publicada. «Buscar actualizaciones» en Acerca de muestra la versión publicada más reciente.</string>
     <string name="fsp6_about_check_note">Consulta la página del proyecto (GitHub) para ver la última versión cuando tocas. No se envía nada más.</string>
     <string name="fsp6_about_support">Apoyar el proyecto</string>
     <string name="fsp6_about_support_detail">Opcional: invita a un café en Ko-fi. NOOP sigue siendo gratis en cualquier caso.</string>

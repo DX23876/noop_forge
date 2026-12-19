@@ -7718,6 +7718,9 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp6_ss_whoop5">Лаборатория · WHOOP 5 / MG</string>
     <string name="fsp6_about_blurb">NOOP: все ваши данные, никакого облака.</string>
     <string name="fsp6_about_pill">v%1$s</string>
+    <string name="forge_build_age_line">Тестовая сборка от %1$s (%2$s)</string>
+    <string name="forge_build_age_stale_title">Эта тестовая сборка создана %1$s.</string>
+    <string name="forge_build_age_stale_detail">Возможно, вышла более новая тестовая сборка или релиз. «Проверить обновления» в разделе «О приложении» показывает последний релиз.</string>
     <string name="fsp6_about_check_note">Проверяет домашнюю страницу проекта (GitHub) на наличие последней версии при нажатии. Больше ничего не отправляется.</string>
     <string name="fsp6_about_support">Поддержать проект</string>
     <string name="fsp6_about_support_detail">По желанию: угостите кофе на Ko-fi. NOOP в любом случае остаётся бесплатным.</string>

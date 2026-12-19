@@ -6359,5 +6359,8 @@
   "Remove token": "Quitar token",
   "Testing…": "Probando…",
   "Buzz until tapped": "Vibrar hasta el doble toque",
-  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Repite la vibración hasta que toques dos veces la pulsera, durante medio minuto como máximo."
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Repite la vibración hasta que toques dos veces la pulsera, durante medio minuto como máximo.",
+  "Testing build from %@ (%@)": "Versión de prueba del %1$@ (%2$@)",
+  "This testing build was made %@.": "Esta versión de prueba se creó %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Puede que haya una versión de prueba más nueva o una versión publicada. «Buscar actualizaciones» en Acerca de muestra la versión publicada más reciente."
 }
