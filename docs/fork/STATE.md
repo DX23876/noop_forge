@@ -184,6 +184,12 @@ pieces, Android `compileFullDebugKotlin` and the `com.noop.notif` unit tests wit
 i18n gate. Not checked: any Xcode build (iOS, macOS), the Android APK with the core, a real strap's buzz counts,
 the notification listener on a phone.
 
+WHOOP 4.0 pull requests by @magnetarQ (2026-12-20, on main after `d4eabe290`): #135 (v24 @79 optical preset and
+clip flags), #136 (@86 percent or status byte), #138 (event 32, the wear detector's report) merged as submitted;
+#144 (nightly `hrv jitter dAcf1=` log line) merged without its Kotlin copy, since Android reads the line from the
+core. Decode output and a log line only: nothing stored, gated or scored, no analysis migration. Release notes:
+thank @magnetarQ.
+
 Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
 a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep
 write refuses a replaced store file), the iPhone profile photo, activity detection settings in the backup,

@@ -21,6 +21,13 @@ private func payloadLimit(_ frame: [UInt8], trailerStart: Int?) -> Int {
 // Local LE readers mirroring interpreter._read (nil when out of range). `limit` is the D7 payload bound
 // from `payloadLimit`; it is a required argument, never defaulted, so a field read added later cannot
 // silently skip the decision about where its bytes may come from.
+/// The 23 WHOOP 4.0 v24 @86 status bytes seen on one strap (41.17.6.0, 1,726 records, all with bit 0x40
+/// clear). An explicit list: an unseen combination of bits is classed `unknown`, not `status`.
+private let whoop4SpO2StatusBytes: Set<Int> = [
+    0x01, 0x02, 0x03, 0x04, 0x08, 0x10, 0x14, 0x18, 0x20, 0x24, 0x28, 0x30,
+    0x34, 0x38, 0x80, 0x84, 0x88, 0x90, 0x94, 0x98, 0xa0, 0xa4, 0xa8,
+]
+
 private func u8(_ f: [UInt8], _ off: Int, _ limit: Int) -> Int? {
     off >= 0 && off + 1 <= limit ? Int(f[off]) : nil
 }
@@ -182,6 +189,30 @@ func registerPostHooks() {
                 if let raw = u16(frame, 22, limit), raw <= 1100 { fb.parsed["battery_pct"] = .double(Double(raw) / 10) }
                 if let ch = u8(frame, 25, limit), ch <= 1 { fb.parsed["battery_charging"] = .int(ch) }
                 if let on = u8(frame, 26, limit), on <= 1 { fb.parsed["wrist_on"] = .int(on) }
+            }
+        } else if evName == "CAPTOUCH_AUTOTHRESHOLD_ACTION" {
+            // Event 32 on a WHOOP 4.0 (firmware 41.17.6.0) is the wear detector's report: a 32-byte body at @16 sent
+            // at every wear-detector state change and, while the strap is off the body, as a 3 -> 3 report every
+            // ~6,921 s (7,200 record periods). Measured on one strap: the strap's own console line "SIGPROC-WEAR-DETECT
+            // V5: moving from state a to state b (debug = d)" pairs one-to-one with an event 32 (31/31, clock fit RMS
+            // 7 ms), and the scaled inputs below match that line's values, floored (31/31). Entering state 3 came with
+            // a WRIST_OFF (event 10) within 2 s in 46 of 49 changes and leaving it with a WRIST_ON (event 9) in 47 of
+            // 49. States 1, 2, 4, 5 and 6 are not named; the reason code is not decoded; what the optical inputs
+            // measure physically is not established. The enum name is kept: it may describe event 32 on other
+            // families. u16@14 declares the body length (32 in all 349 distinct frames seen); a frame declaring
+            // another length, ending early, numbered 288, or with a non-finite f32@44 decodes no field.
+            if u8(frame, 7, limit) == 0, u16(frame, 14, limit) == 32, limit >= 48,
+               let stab = f32(frame, 44, limit), stab.isFinite,
+               let from = u8(frame, 16, limit), let to = u8(frame, 17, limit) {
+                fb.parsed["wear_state_from"] = .int(from)
+                fb.parsed["wear_state_to"] = .int(to)
+                fb.parsed["wear_off_body"] = .int(to == 3 ? 1 : 0)
+                if let r = u8(frame, 18, limit) { fb.parsed["wear_reason"] = .int(r) }
+                if let v = u8(frame, 19, limit) { fb.parsed["wear_ir_near_x16"] = .int(v) }
+                if let v = u8(frame, 20, limit) { fb.parsed["wear_ir_ratio_x4"] = .int(v) }
+                if let v = u8(frame, 21, limit) { fb.parsed["wear_ambient_x16"] = .int(v) }
+                if let v = u8(frame, 22, limit) { fb.parsed["wear_cap_touch"] = .int(v != 0 ? 1 : 0) }
+                if let v = u16(frame, 38, limit) { fb.parsed["wear_state_count"] = .int(v) }
             }
         } else if evName == "EXTENDED_BATTERY_INFORMATION" {
             // Not decoded by the WHOOP app; keep the heuristic mV scan only.
@@ -466,6 +497,33 @@ func registerPostHooks() {
         }
         fb.parsed["rr_intervals"] = .intArray(rrVals)
 
+        // WHOOP 4.0 v24 @86 (`spo2_candidate_86`) carries two kinds of output, and reading bits out of a
+        // percent-like value would invent flags (97 = 0x61 would look like 0x01). On one WHOOP 4.0 (41.17.6.0,
+        // 170,111 records) @86 was 0 outside measurement windows in every record; inside them (3,059 records,
+        // slot drive codes @81/@83 low nibbles 11/6 to 11/11) it was 77-100 in 1,332 records and one of 23
+        // status bytes, all with bit 0x40 clear, in 1,726; one record held 0x48, which fits neither. So when
+        // @86 is non-zero, `spo2_byte_class` says which kind it is and `spo2_status_bits` repeats a status byte
+        // as a bit set (bit meanings not established). The value stays unvalidated as SpO2; the raw byte is
+        // unchanged in `spo2_candidate_86`. Nothing is emitted for 0. Version 24 only, never the fallback.
+        if version == 24, !usingFallback, let v = u8(frame, 86, limit), v != 0,
+           let d2 = u8(frame, 81, limit), let d3 = u8(frame, 83, limit) {
+            let listedPair = (d2 & 0x0F) == 11 && (6...11).contains(d3 & 0x0F)
+            let cls: String
+            if listedPair && (77...100).contains(v) {
+                cls = "percent_like"
+            } else if listedPair && whoop4SpO2StatusBytes.contains(v) {
+                cls = "status"
+            } else {
+                cls = "unknown"
+            }
+            fb.add(86, 1, "spo2_byte_class", "spo2", value: .string(cls),
+                   note: "percent_like (77-100) / status (one of 23 seen status bytes) / unknown, under drive pairs 11/6-11/11 (WHOOP 4.0 41.17.6.0)")
+            if cls == "status" {
+                fb.add(86, 1, "spo2_status_bits", "spo2", value: .int(v),
+                       note: "the @86 status byte as a bit set; bit meanings not established")
+            }
+        }
+
         // WHOOP 4.0 v24 band sleep_state: bits 4-5 of @84 carry the strap's own state machine, 0 wake /
         // 1 still / 2 asleep / 3 up — the same codes and bit position as the 5/MG v18 @81 byte, so it feeds the
         // same `sleep_state` key, persist path and H7/H9 guards. Measured on a WHOOP 4.0 (41.17.6.0): equal to
@@ -478,6 +536,27 @@ func registerPostHooks() {
                    note: "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)")
             fb.add(84, 1, "sleep_state_byte", "sleep", value: .int(sb),
                    note: "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)")
+        }
+
+        // WHOOP 4.0 v24 @79, the high byte of the @78 slot-control word (#87). Measured on one strap
+        // (41.17.6.0) against live R11 frames joined at the exact device tick:
+        // - bits 0-3 are the optical preset of the NEXT R11 frame: preset p gives slot-1 drive (descriptor
+        //   u16 @3) 3:600, 5:900, 6:1150, 7:1400, 8:1750, 9:2200, 10:2750, 11:3350, in 24,219/24,219 pairs;
+        // - bit 4 / bit 6: slot 1 lane A / lane B clipped high (more than 40 of its 50 samples at the
+        //   positive rail, 2^19 - 1), same record: 23 / 36 cases, 0 disagreements in 24,219 frames. Lane B pins
+        //   the cutoff at 41 (a frame with 40 samples at the rail is unflagged); lane A only bounds it to 36-41;
+        // - bits 5 / 7 go with lane A / B running low: ">= 41 of 50 samples <= -131072" fits 24 / 27 cases with
+        //   0 errors (any count 36-44 also fits), but the positives come from 3 runs, so they stay in the raw byte.
+        // Version 24 only, never the fallback.
+        if version == 24, !usingFallback, let c = u8(frame, 79, limit) {
+            fb.add(79, 1, "optical_preset_next", "ppg", value: .int(Int(c & 0x0F)),
+                   note: "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)")
+            fb.add(79, 1, "optical_clip_a", "quality", value: .int(Int((c >> 4) & 1)),
+                   note: "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)")
+            fb.add(79, 1, "optical_clip_b", "quality", value: .int(Int((c >> 6) & 1)),
+                   note: "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)")
+            fb.add(79, 1, "optical_ctl_79", "ppg", value: .int(Int(c)),
+                   note: "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)")
         }
 
         // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated
