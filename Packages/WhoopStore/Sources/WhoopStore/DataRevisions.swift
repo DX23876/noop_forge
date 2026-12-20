@@ -82,13 +82,17 @@ public struct DataRevisions: Hashable, Sendable {
     }
 
     private static let exactTables: [String: Kind] = [
-        "sleepSession": .sleep, "dismissedSleep": .sleep, "sleepStateSample": .sleep,
+        // Not `sleepStateSample`: a per-second raw stream every offload batch writes (and, as a WITHOUT ROWID table,
+        // invisible to the update hook on converted stores). The pass's `sleepSession` writes mark new nights.
+        "sleepSession": .sleep, "dismissedSleep": .sleep,
         "liveSession": .workouts, "dismissedWorkout": .workouts, "activityCandidate": .workouts,
         "activitySuggestionAnswer": .workouts,
         "muscleRecoveryFeedback": .soreness,
         "dailyMetric": .daily, "appleDaily": .daily, "appleStepHour": .daily, "dayOwnership": .daily,
         "bodyWeightEntry": .body, "labMarker": .body,
         "metricSeries": .series,
+        // What the journal's effects and patterns derive (Today's "What works"); a pass can rewrite them alone.
+        "behaviourEffect": .journal, "hiddenPattern": .journal, "patternExperiment": .journal,
         "athleteProfile": .profile, "coreSetting": .profile, "goalPreferenceState": .profile,
     ]
 }

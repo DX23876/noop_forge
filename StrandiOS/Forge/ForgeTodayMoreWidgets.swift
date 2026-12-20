@@ -307,7 +307,7 @@ struct ForgeChangesWidget: View {
                 }
             }
         }
-        .task(id: repo.reloadKey(.daily, .series, .sleep)) {
+        .task(id: repo.reloadKeyWithCaches(.daily, .series, .sleep)) {
             rows = await TrendsChangeSummary.rows(repo: repo, span: 7)
             loaded = true
         }
@@ -367,7 +367,7 @@ struct ForgeWhatWorksWidget: View {
                 }
             }
         }
-        .task(id: repo.reloadKey(.daily, .series, .journal)) { await model.load(repo: repo) }
+        .task(id: repo.reloadKeyWithCaches(.daily, .series, .journal)) { await model.load(repo: repo) }
     }
 
     private func row(_ r: InsightsHubViewModel.Mover, widest: Double) -> some View {

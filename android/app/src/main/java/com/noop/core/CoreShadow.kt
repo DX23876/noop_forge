@@ -86,6 +86,15 @@ object CoreShadow {
                 .getOrNull()
         }?.let(::registeredWhoopIds)
         SwiftCore.call("shadow.devices", devicesArgs(activeId.orEmpty(), registered))
+        activeId?.let(::noteActive)
+    }
+
+    @Volatile private var lastActive: String? = null
+    /** A changed strap writes no counted table, yet every read follows it: every screen reloads, as before the kinds. */
+    private fun noteActive(id: String) {
+        val previous = lastActive
+        lastActive = id
+        if (previous != null && previous != id) noteDataChanged()
     }
 
     /**
@@ -93,7 +102,7 @@ object CoreShadow {
      * a strap switch reach the core under the new id. Cheap; safe on the Bluetooth thread.
      */
     fun followActive(activeId: String) {
-        if (started) SwiftCore.call("shadow.devices", devicesArgs(activeId, null))
+        if (started) { SwiftCore.call("shadow.devices", devicesArgs(activeId, null)); noteActive(activeId) }
     }
 
     /** The registry's WHOOP ids in registry order, as Room's `rawWhoopSourceIds` filters them. */

@@ -208,9 +208,18 @@ final class Repository: ObservableObject {
     /// What a view over stored data reloads on: the counters of the kinds it reads, and the calendar day, so a
     /// view of "today" moves on at midnight. A strap sync that wrote none of those kinds leaves the key equal.
     /// A view over raw streams (live heart rate, stress, steps so far) keeps `derivedReload` instead.
-    struct DataReloadKey: Hashable { let counters: [Int]; let day: String }
+    /// The strap is part of the key: re-pointing it writes no counted table, yet the reads follow the active id.
+    struct DataReloadKey: Hashable { let counters: [Int]; let day: String; let device: String; let caches: Int }
     func reloadKey(_ kinds: DataRevisions.Kind...) -> DataReloadKey {
-        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.localDayKey(Date()))
+        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.localDayKey(Date()),
+                      device: deviceId, caches: 0)
+    }
+    /// For a view that also reads this repository's in-memory caches (`days`, `sleeps`, `importedSleep`,
+    /// `restTraits`): those are filled by `refresh()` after the store commit, so the key moves with `refreshSeq` too.
+    /// Keyed on the counters alone it would rebuild from the old caches and keep that result after the refresh.
+    func reloadKeyWithCaches(_ kinds: DataRevisions.Kind...) -> DataReloadKey {
+        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.localDayKey(Date()),
+                      device: deviceId, caches: refreshSeq)
     }
 
     private func watchRevisions(of store: WhoopStore) {
@@ -221,11 +230,22 @@ final class Repository: ObservableObject {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 300_000_000)
                 gate.release()
-                guard let self, let store = self.store else { return }
-                let now = store.dataRevisions
-                if now != self.dataRevisions { self.dataRevisions = now }
+                self?.publishRevisions()
             }
         }
+    }
+
+    /// While an analysis pass runs, the counters are not published: a rebuild writes day after day for minutes, and
+    /// every page keyed on `.daily` would reload three times a second. The pass's end publishes them once. A pass
+    /// that never reports its end is waited for ten minutes at most.
+    private var passStartedAt: Date?
+    func noteAnalysisPassStarted() { passStartedAt = Date() }
+
+    private func publishRevisions() {
+        if let started = passStartedAt, Date().timeIntervalSince(started) < 600 { return }
+        guard let store else { return }
+        let now = store.dataRevisions
+        if now != dataRevisions { dataRevisions = now }
     }
 
     /// Daily metrics (recovery/strain/sleep/HRV/RHR…) over the recent window, oldest→newest.
@@ -315,7 +335,11 @@ final class Repository: ObservableObject {
     /// `refresh()` finds nothing changed and `refreshSeq` stays put: the Today widgets that read those series
     /// sat empty until the next launch. Widgets over derived data reload on `derivedReload` instead.
     @Published private(set) var analysisRevision = 0
-    func noteAnalysisPassFinished() { analysisRevision &+= 1 }
+    func noteAnalysisPassFinished() {
+        analysisRevision &+= 1
+        passStartedAt = nil
+        publishRevisions()
+    }
 
     /// What a view over derived series reloads on: a data refresh, a finished analysis pass or a committed
     /// energy-model window (the food targets and the energy card are priced from it).

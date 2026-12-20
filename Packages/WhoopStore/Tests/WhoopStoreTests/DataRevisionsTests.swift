@@ -48,6 +48,13 @@ final class DataRevisionsTests: XCTestCase {
         XCTAssertNotEqual(observer.revisions.key(.strength, .soreness), before)
     }
 
+    func testDerivedJournalTablesCountAndRawSleepStatesDoNot() {
+        XCTAssertEqual(DataRevisions.kind(ofTable: "behaviourEffect"), .journal)
+        XCTAssertEqual(DataRevisions.kind(ofTable: "hiddenPattern"), .journal)
+        XCTAssertEqual(DataRevisions.kind(ofTable: "patternExperiment"), .journal)
+        XCTAssertNil(DataRevisions.kind(ofTable: "sleepStateSample"))
+    }
+
     func testTableKinds() {
         XCTAssertEqual(DataRevisions.kind(ofTable: "foodMealItem"), .food)
         XCTAssertEqual(DataRevisions.kind(ofTable: "liftSet"), .strength)

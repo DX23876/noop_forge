@@ -66,7 +66,7 @@ struct SleepPresentationRevision: Hashable, Sendable {
 
     @MainActor init(repo: Repository) {
         sleepEdits = repo.sleepPresentationRevision
-        sequence = repo.reloadKey(.sleep, .daily, .series).counters; source = repo.deviceId; loaded = repo.loaded
+        sequence = repo.reloadKey(.sleep, .daily, .series).counters + [repo.refreshSeq]; source = repo.deviceId; loaded = repo.loaded
         timeZone = TimeZone.current.identifier; offset = TimeZone.current.secondsFromGMT()
         day = Repository.localDayKey(Date())
         dayCycle = UserDefaults.standard.string(forKey: DayCycleMode.storageKey) ?? ""
