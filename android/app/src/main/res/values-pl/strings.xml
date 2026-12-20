@@ -9351,4 +9351,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="strap_access_state_locked">Zablokowany</string>
     <string name="strap_access_state_unlocked">Odblokowany</string>
     <string name="strap_access_held_back_detail">Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu.</string>
+    <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Nie tylko pasek</string>
 </resources>

@@ -8386,5 +8386,10 @@
   "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu.",
   "Testing build from %@ (%@)": "Wersja testowa z %1$@ (%2$@)",
   "This testing build was made %@.": "Ta wersja testowa powstała %@.",
-  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Może być dostępna nowsza wersja testowa lub wydanie. „Sprawdź aktualizacje” w sekcji O pokazuje najnowsze wydanie."
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Może być dostępna nowsza wersja testowa lub wydanie. „Sprawdź aktualizacje” w sekcji O pokazuje najnowsze wydanie.",
+  "Beyond the strap": "Nie tylko pasek",
+  "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's.": "**NOOP bez paska (beta).** Apple Watch, a na Androidzie zegarek lub pierścień przez Health Connect, może zastąpić pasek: jego tętno, HRV i sen są oceniane jak dane z paska.",
+  "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals.": "**intervals.icu.** Wysyłaj tam treningi i poranne dane o samopoczuciu, pobieraj z powrotem jego aktywności i wykonuj zaplanowane treningi jako prowadzone interwały.",
+  "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom.": "**Jedzenie w mniej dotknięciach.** Wklej listę tego, co zjadłeś, zapisz garnek raz i jedz go porcjami, a każde usunięcie cofniesz z paska na dole.",
+  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**Szybsze strony.** Sen, Zdrowie i Trening otwierają się bez długich przerw, a strona odświeża się tylko wtedy, gdy zmienią się jej własne dane."
 }

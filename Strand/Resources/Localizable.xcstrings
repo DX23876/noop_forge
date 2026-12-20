@@ -896248,6 +896248,296 @@
           }
         }
       }
+    },
+    "Beyond the strap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über den Strap hinaus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más allá de la pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-delà du bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oltre la fascia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie tylko pasek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para além da alça"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не только браслет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不止于手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不止於手環"
+          }
+        }
+      }
+    },
+    "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP ohne Strap (Beta).** Eine Apple Watch, auf Android auch eine Uhr oder ein Ring über Health Connect, kann den Strap ersetzen: Puls, HRV und Schlaf werden wie beim Strap ausgewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP sin pulsera (Beta).** Un Apple Watch, o en Android un reloj o un anillo a través de Health Connect, puede sustituir a la pulsera: su frecuencia cardíaca, su VFC y su sueño se puntúan como los de la pulsera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP sans bracelet (bêta).** Une Apple Watch, ou sur Android une montre ou une bague via Health Connect, peut remplacer le bracelet : sa fréquence cardiaque, sa VFC et son sommeil sont évalués comme ceux du bracelet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP senza fascia (Beta).** Un Apple Watch, oppure su Android un orologio o un anello tramite Health Connect, può sostituire la fascia: frequenza cardiaca, HRV e sonno vengono valutati come quelli della fascia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP bez paska (beta).** Apple Watch, a na Androidzie zegarek lub pierścień przez Health Connect, może zastąpić pasek: jego tętno, HRV i sen są oceniane jak dane z paska."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP sem alça (Beta).** Um Apple Watch, ou no Android um relógio ou um anel através do Health Connect, pode substituir a alça: a frequência cardíaca, a VFC e o sono são avaliados como os da alça."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**NOOP без браслета (бета).** Apple Watch, а на Android часы или кольцо через Health Connect, могут заменить браслет: пульс, ВСР и сон оцениваются так же, как у браслета."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**无需手环的 NOOP（测试版）。** Apple Watch，或在 Android 上通过 Health Connect 连接的手表或指环，都可以代替手环：其心率、HRV 和睡眠会像手环一样被评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**無需手環的 NOOP（測試版）。** Apple Watch，或在 Android 上透過 Health Connect 連接的手錶或指環，都可以代替手環：其心率、HRV 和睡眠會像手環一樣被評分。"
+          }
+        }
+      }
+    },
+    "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Schicke deine Workouts und Morgenwerte dorthin, hole die Aktivitäten zurück und trainiere die geplanten Einheiten als geführte Intervalle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Envía allí tus entrenamientos y tus datos de bienestar de la mañana, trae de vuelta sus actividades y entrena sus sesiones planificadas como intervalos guiados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Envoyez-y vos séances et vos données de bien-être du matin, récupérez ses activités et suivez ses séances planifiées comme des intervalles guidés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Invia lì i tuoi allenamenti e i dati di benessere del mattino, riporta indietro le sue attività e svolgi i suoi allenamenti pianificati come intervalli guidati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Wysyłaj tam treningi i poranne dane o samopoczuciu, pobieraj z powrotem jego aktywności i wykonuj zaplanowane treningi jako prowadzone interwały."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Envie para lá os seus treinos e os dados de bem-estar da manhã, traga de volta as atividades e faça os treinos planeados como intervalos guiados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu.** Отправляйте туда тренировки и утренние показатели самочувствия, загружайте обратно его активности и выполняйте запланированные тренировки как интервалы с подсказками."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu。** 将你的训练和早晨的身心数据发送到那里，取回它的活动，并以引导式间歇完成它的计划训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**intervals.icu。** 將你的訓練和早晨的身心數據傳送到那裡，取回它的活動，並以引導式間歇完成它的計畫訓練。"
+          }
+        }
+      }
+    },
+    "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Essen mit weniger Tippen.** Füge eine Liste ein, was du gegessen hast, trage einen Topf einmal ein und iss ihn in Portionen, und nimm jedes Löschen über die Leiste unten zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Comida con menos toques.** Pega una lista de lo que comiste, registra una olla una vez y cómela por raciones, y deshaz cualquier borrado desde la barra de abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Les repas en moins de gestes.** Collez la liste de ce que vous avez mangé, enregistrez une marmite une seule fois et mangez-la en portions, et annulez toute suppression depuis la barre en bas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Il cibo con meno tocchi.** Incolla un elenco di ciò che hai mangiato, registra una pentola una volta sola e mangiala a porzioni, e annulla qualsiasi eliminazione dalla barra in basso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Jedzenie w mniej dotknięciach.** Wklej listę tego, co zjadłeś, zapisz garnek raz i jedz go porcjami, a każde usunięcie cofniesz z paska na dole."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Refeições com menos toques.** Cole uma lista do que comeu, registe uma panela uma vez e coma-a em porções, e anule qualquer eliminação na barra em baixo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Еда в меньше касаний.** Вставьте список того, что вы съели, запишите кастрюлю один раз и ешьте её порциями, а любое удаление отменяется на панели внизу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**更少点按记录饮食。** 粘贴你吃过的清单，一锅菜只记一次并按份食用，任何删除都可在底部栏撤销。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**更少點按記錄飲食。** 貼上你吃過的清單，一鍋菜只記一次並按份食用，任何刪除都可在底部列復原。"
+          }
+        }
+      }
+    },
+    "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Flottere Seiten.** Schlaf, Gesundheit und Training öffnen ohne lange Pausen, und eine Seite lädt nur neu, wenn sich ihre eigenen Daten geändert haben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Páginas más ágiles.** Sueño, Salud y Entrenamiento se abren sin las pausas largas, y una página solo se recarga cuando cambian sus propios datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Des pages plus vives.** Sommeil, Santé et Entraînement s'ouvrent sans les longues pauses, et une page ne se recharge que lorsque ses propres données ont changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Pagine più scattanti.** Sonno, Salute e Allenamento si aprono senza le lunghe pause, e una pagina si ricarica solo quando cambiano i suoi dati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Szybsze strony.** Sen, Zdrowie i Trening otwierają się bez długich przerw, a strona odświeża się tylko wtedy, gdy zmienią się jej własne dane."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Páginas mais rápidas.** Sono, Saúde e Treino abrem sem as pausas longas, e uma página só volta a carregar quando os seus próprios dados mudam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Более шустрые страницы.** Сон, Здоровье и Тренировки открываются без долгих пауз, а страница обновляется, только когда меняются её собственные данные."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**页面更流畅。** 睡眠、健康和训练打开时不再长时间停顿，页面仅在自身数据变化时才重新加载。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**頁面更流暢。** 睡眠、健康和訓練開啟時不再長時間停頓，頁面僅在自身數據變化時才重新載入。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

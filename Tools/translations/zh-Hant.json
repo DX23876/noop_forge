@@ -7327,5 +7327,10 @@
   "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "連續兩次傳輸都沒有歷史資料。手環時鐘從未設定，或韌體扣留了歷史資料時會出現這種情況。只要手機在附近，即時心率仍可使用。",
   "Testing build from %@ (%@)": "%1$@ 的測試版本（%2$@）",
   "This testing build was made %@.": "此測試版本建立於%@。",
-  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "可能已有更新的測試版本或正式版本。在「關於」中點按「檢查更新」可查看最新正式版本。"
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "可能已有更新的測試版本或正式版本。在「關於」中點按「檢查更新」可查看最新正式版本。",
+  "Beyond the strap": "不止於手環",
+  "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's.": "**無需手環的 NOOP（測試版）。** Apple Watch，或在 Android 上透過 Health Connect 連接的手錶或指環，都可以代替手環：其心率、HRV 和睡眠會像手環一樣被評分。",
+  "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals.": "**intervals.icu。** 將你的訓練和早晨的身心數據傳送到那裡，取回它的活動，並以引導式間歇完成它的計畫訓練。",
+  "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom.": "**更少點按記錄飲食。** 貼上你吃過的清單，一鍋菜只記一次並按份食用，任何刪除都可在底部列復原。",
+  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**頁面更流暢。** 睡眠、健康和訓練開啟時不再長時間停頓，頁面僅在自身數據變化時才重新載入。"
 }
