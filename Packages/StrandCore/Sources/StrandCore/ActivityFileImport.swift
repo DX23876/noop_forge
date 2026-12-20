@@ -80,7 +80,7 @@ public enum ActivityFileImport {
         )
         do {
             try await store.upsertDevice(id: source, mac: nil, name: "Workout files")
-            try await store.upsertWorkouts([row], deviceId: source)
+            try await upsertKeepingDaySteps(row, start: activity.start, store: store, calendar: calendar)
             let key = WorkoutKey(deviceId: source, startTs: row.startTs, sport: row.sport)
             if let ascent = activity.ascentM {
                 try await store.upsertWorkoutElevations([WorkoutElevationRow(
@@ -95,25 +95,42 @@ public enum ActivityFileImport {
                 let hr = activity.hrSamples.map { HRSample(ts: $0.ts, bpm: $0.bpm) }
                 try await store.insert(Streams(hr: hr), deviceId: source)
             }
-            // The day's file steps are the sum over all that day's sessions, so a second file adds to the first.
-            if (activity.steps ?? 0) > 0 {
-                let dayStart = calendar.startOfDay(for: activity.start)
-                let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
-                let daySteps = try await store.sumWorkoutSteps(deviceId: source,
-                                                               from: Int(dayStart.timeIntervalSince1970),
-                                                               to: Int(dayEnd.timeIntervalSince1970))
-                if daySteps > 0 {
-                    let metric = DailyMetric(day: StoreReader.localDayKey(activity.start), totalSleepMin: nil,
-                                             efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
-                                             disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil,
-                                             strain: nil, exerciseCount: nil, steps: daySteps)
-                    _ = try await store.upsertDailyMetrics([metric], deviceId: source)
-                }
-            }
             return .imported(sport: sport, startTs: row.startTs)
         } catch {
             return .failed(String(describing: error))
         }
+    }
+
+    /// Stores one activity-file session and its day's step total together (#1058). The total is the sum over all
+    /// of that day's sessions, so a second file adds to the first; it is written after every import, whatever
+    /// the file carried, because a re-import replaces its session's steps: a corrected file without steps takes
+    /// its old steps out of the day, and a day left with no steps has its total cleared instead of keeping the old
+    /// one. One transaction (`WhoopStore.upsertWorkoutKeepingDaySteps`), so a failed import changes neither, and
+    /// only the day's `steps` column is written.
+    public static func upsertKeepingDaySteps(_ row: WorkoutRow, start: Date, store: WhoopStore,
+                                             calendar: Calendar = .current) async throws {
+        let span = daySpan(containing: start, calendar: calendar)
+        try await store.upsertWorkoutKeepingDaySteps(row, deviceId: ActivityFileImporter.sourceId, day: span.key,
+                                                     dayFrom: Int(span.start.timeIntervalSince1970),
+                                                     dayTo: Int(span.end.timeIntervalSince1970))
+    }
+
+    /// The local day holding `date` in `calendar`'s time zone: its `yyyy-MM-dd` key and its [start, end) span, both
+    /// from ONE Gregorian calendar in that zone. The key and the span used to come from two clocks (the key from
+    /// the process's zone, the span from `calendar`), so a caller's zone that differs from the process's stored
+    /// the day's total under the neighbouring key. Gregorian whatever `calendar`'s own system, because day keys
+    /// are always Gregorian (`StoreReader.localDayKey`); the span is a calendar day, so 23 or 25 h across a
+    /// daylight-saving change. With the default `.current` calendar the key is the one `localDayKey` gives.
+    static func daySpan(containing date: Date, calendar: Calendar) -> (key: String, start: Date, end: Date) {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let start = gregorian.startOfDay(for: date)
+        // The day's own end, not `start` plus a day: where a clock change skips midnight the day starts at 01:00,
+        // and a day later is 01:00 of the next one.
+        let end = gregorian.dateInterval(of: .day, for: date)?.end ?? start.addingTimeInterval(86_400)
+        let parts = gregorian.dateComponents([.year, .month, .day], from: start)
+        let key = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        return (key, start, end)
     }
 
     /// Google's encoded polyline at five decimals, the format Android's `RouteMath.decode` reads.

@@ -160,6 +160,34 @@ extension WhoopStore {
         }
     }
 
+    /// Upserts one workout and, in the SAME transaction, rewrites its source's step total for the day as the sum of
+    /// that day's sessions (`startTs` in [`dayFrom`, `dayTo`)) into `dailyMetric(deviceId, day)`. Only the `steps`
+    /// column is written: a day with steps gets them (a row is created when there is none), a day left without
+    /// any has its stored total cleared, and a day that never had a row gets none. The row's other columns are
+    /// never touched. Either both writes land or neither does, so a session and its day total cannot disagree.
+    /// Returns the day's new total, nil when it has none.
+    @discardableResult
+    public func upsertWorkoutKeepingDaySteps(_ row: WorkoutRow, deviceId: String, day: String,
+                                             dayFrom: Int, dayTo: Int) async throws -> Int? {
+        try syncWrite { db in
+            try Self.writeWorkout(row, deviceId: deviceId, in: db)
+            let total = try Int.fetchOne(db, sql: """
+                SELECT COALESCE(SUM(steps), 0) FROM workout
+                WHERE deviceId = ? AND steps IS NOT NULL AND startTs >= ? AND startTs < ?
+                """, arguments: [deviceId, dayFrom, dayTo]) ?? 0
+            if total > 0 {
+                try db.execute(sql: """
+                    INSERT INTO dailyMetric (deviceId, day, steps) VALUES (?, ?, ?)
+                    ON CONFLICT(deviceId, day) DO UPDATE SET steps = excluded.steps
+                    """, arguments: [deviceId, day, total])
+                return total
+            }
+            try db.execute(sql: "UPDATE dailyMetric SET steps = NULL WHERE deviceId = ? AND day = ? AND steps IS NOT NULL",
+                           arguments: [deviceId, day])
+            return nil
+        }
+    }
+
     /// Set the encoded GPS route (Google polyline, five decimals) on one stored workout. Android draws it on the
     /// workout's map; Apple keeps its routes in files and leaves the column null. A missing row changes nothing.
     public func setWorkoutRoutePolyline(_ polyline: String?, key: WorkoutKey) async throws {
