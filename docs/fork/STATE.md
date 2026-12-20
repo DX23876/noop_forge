@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-20 (integration of the 13.2 work branches on `feature/integration-1220`, local only)
+Last updated: 2026-12-20 (13.2 work on `origin/main` `d4eabe290`, all workflows green; release 13.2.0 being prepared)
 
 ## Release readiness for 13.2 (2026-12-20, after `d4eabe290`)
 
@@ -15,10 +15,19 @@ Last updated: 2026-12-20 (integration of the 13.2 work branches on `feature/inte
   a watch live path has no Health Connect counterpart). Open: reading Health Connect's `SkinTemperatureRecord`,
   which needs a connect-client newer than 1.1.0-alpha07 and the skin-temperature permission; the core side
   (`CoreHealthPlatform.skinTemperature`) is ready.
-- Pending: PRs #135, #136, #138 and #144 (merged by the PR session on the owner's yes), the pinned-Xcode
-  `app-build.yml` run, release notes and the version bump.
+- Version: **13.2.0** (owner, 2026-12-20): new features and the AI-41 rebuild make it a minor release, and the
+  in-app roadmap and the website page /forge/13-2/ already say 13.2.
+- PRs #135, #136, #138 and #144 (magnetarQ): merged with the owner's yes on `feature/merge-prs-135-144` (its own
+  worktree) by the session "Website, README und Firmware-Patching Agent", #144 without its Kotlin copy;
+  `Tools/local-tests.sh` passed there; its push waits for the owner's yes in that session.
+- Pinned Xcode: `app-build.yml` dispatched on `d4eabe290` (run 50628796728), result pending.
+- Open before the release: the skin-temperature follow-up above (owner to decide: build now or move to 13.3),
+  release notes `docs/fork/releases/v13.2.0.md` with the "What's new" items in nine languages, the version bump
+  in `project.yml` and `android/app/build.gradle.kts`, `Tools/check_platform_parity.py --debt --strict`.
+- Not checked on a device: the AI-41 rebuild on a tester's phone (Android battery), the locked-strap reply on a
+  real 5/MG, the Apple Watch paths.
 
-## Integration 2026-12-20 (branch `feature/integration-1220`, from `origin/main` `94d66df2e`)
+## Integration 2026-12-20 (pushed to `origin/main` as `d4eabe290`, from `94d66df2e`)
 
 On the owner's word ("everything finished on main"): merged `feature/nav-prototype` (the 13.2 work branch with
 the calm round, intervals.icu, strapless devices, food journal and AI-41, reviewed 2026-12-18),
@@ -37,9 +46,9 @@ content is on main).
 Not checked on a device or strap: the locked-strap hello (revision 3) on a real 5/MG, the 4.0 probe line, the
 merged live heart rate on a running watch session.
 
-## Performance round (13.2, in progress)
+## Performance round (13.2, on main since `94d66df2e`)
 
-Branch `feature/perf-responsive` from `origin/main` `32a581918`, unpushed. Owner decisions Q1 to Q12 (grilling
+Branch `feature/perf-responsive` from `origin/main` `32a581918`, pushed as `94d66df2e`. Owner decisions Q1 to Q12 (grilling
 2026-12-19): everything in 13.2, measure before and after on the iPhone (Release, 51 s of scrolling and tab
 switches), no recipe bump (`Analysis migration required: no` on every commit). Before: 13 hangs, 13.0 s, longest
 2.1 s (trace in `~/NoopBackups/2026-12-19-perf/before.trace`). Committed so far:
@@ -60,11 +69,11 @@ switches), no recipe bump (`Analysis migration required: no` on every commit). B
 - `f0abe3efd` Android Food page as a LazyColumn.
 
 Deviation from Q7, told to the owner: the derived-value cache is in memory only, because the counters restart with
-each store open; an on-disk cache would need persisted counters (a schema change). Open: second
-after-measurement (Release build in `build/device-release` is ready; Xcode updated itself to 27.3 and its device
-components need the owner's first-launch install before `devicectl` can install), Today shared read (D), R-R read
-merge in the daytime stress inputs (F), photo round (Android Food page not yet looked at), tester message,
-`Tools/local-tests.sh`, push (owner's yes). Tools Python tests: 764 OK on `9ed14a549` plus the Food page.
+each store open; an on-disk cache would need persisted counters (a schema change). Second after-measurement (Release, same flow): 9 hangs, 2.8 s, longest 0.37 s;
+what is left is SwiftUI building a whole tab page, under 2 % in NOOP's own code. Photo round, code review and
+`Tools/local-tests.sh` done. Open for a later round: Today shared read and tabs keeping their content (D, the way
+under 250 ms), R-R read merge in the daytime stress inputs and the Health window re-read (F), the tester message
+(`backlog/plans/perf-tester-message-2026-12-19.md`, sent only on the owner's word). Tools Python tests: 764 OK on `9ed14a549` plus the Food page.
 The Swift SDK for Android was reinstalled on 2026-12-19 (it was missing; the core build failed without it).
 
 ## Checkpoint 2026-12-18 evening (branch `feature/nav-prototype`, review fixes and strapless merged, not pushed)
