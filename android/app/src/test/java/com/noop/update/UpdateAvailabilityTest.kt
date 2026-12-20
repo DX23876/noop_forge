@@ -97,11 +97,14 @@ class UpdateAvailabilityTest {
     /** A testing build of 13.1.0 told about the release 13.1.0 has not caught up with it (2026-12-19). */
     @Test
     fun `a later testing build of the same version drops the announcement`() {
-        // The release's day decides (review 2026-12-20): `releaseStillNewer` is the core's BuildFreshness answer.
+        // The release's day decides (review 2026-12-20): `builtAfterRelease` is the core's BuildFreshness answer,
+        // null for a row posted before the day was stored, which is kept.
         assertFalse(UpdateAvailability.shouldPruneAnnouncement("13.1.0", "13.1.0", testingBuild = true,
-                                                              releaseStillNewer = true))
+                                                              builtAfterRelease = false))
+        assertFalse(UpdateAvailability.shouldPruneAnnouncement("13.1.0", "13.1.0", testingBuild = true,
+                                                              builtAfterRelease = null))
         assertTrue(UpdateAvailability.shouldPruneAnnouncement("13.1.0", "13.1.0", testingBuild = true,
-                                                             releaseStillNewer = false))
+                                                             builtAfterRelease = true))
     }
 
     @Test

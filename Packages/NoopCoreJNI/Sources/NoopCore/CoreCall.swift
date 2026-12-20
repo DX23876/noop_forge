@@ -418,6 +418,7 @@ public enum CoreCall {
             let today = args["today"] as? String ?? BuildFreshness.utcDay(Date())
             struct Wire: Encodable {
                 let channel: String?; let day: String?; let ageDays: Int?; let stale: Bool; let releaseNewer: Bool?
+                let builtAfterRelease: Bool?
             }
             let latest = args["latestVersion"] as? String
             return CoreRead.json(Wire(
@@ -427,7 +428,9 @@ public enum CoreCall {
                 releaseNewer: latest.map {
                     BuildFreshness.releaseIsNewer(latestVersion: $0, publishedAt: args["publishedAt"] as? String,
                                                   currentVersion: string("currentVersion"), stamp: stamp)
-                }))
+                },
+                builtAfterRelease: BuildFreshness.builtAfterRelease(publishedAt: args["publishedAt"] as? String,
+                                                                    stamp: stamp)))
         case "tile.units":
             // The unit each measure is written in, from the one catalogue. Asked once and held, like the
             // colours. Without it Android's catalogue tiles stood with no unit at all: "91" beside the

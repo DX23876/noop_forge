@@ -67,6 +67,15 @@ public enum BuildFreshness {
         return published > built
     }
 
+    /// Whether a testing build was made on a later UTC day than the release was published, nil when either day is
+    /// unknown. The same day is not later: a stamp carries no time of day, so a build of that day may predate the
+    /// release, and an "update available" row about it must not be dropped on a guess.
+    public static func builtAfterRelease(publishedAt: String?, stamp: Stamp?) -> Bool? {
+        guard let stamp, let publishedAt, let published = dayNumber(String(publishedAt.prefix(10))),
+              let built = dayNumber(stamp.day) else { return nil }
+        return built > published
+    }
+
     /// Today's UTC day as `yyyy-MM-dd`, the calendar the stamp is written in.
     public static func utcDay(_ date: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)

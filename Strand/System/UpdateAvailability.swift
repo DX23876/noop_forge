@@ -75,15 +75,15 @@ enum UpdateAvailability {
     ///
     /// Must be evaluated even when the toggle is OFF: someone can post a row, switch the check off, then
     /// update — and the stale row would otherwise outlive the feature that made it.
-    /// [releaseStillNewer] is `BuildFreshness.releaseIsNewer` for the announced release against this install, when
-    /// the release's publication day is known: a testing build of the same version made after that day has caught
-    /// up with it, one made before has not.
+    /// [builtAfterRelease] is `BuildFreshness.builtAfterRelease` for the announced release, nil when its publication
+    /// day is unknown (a row posted before that day was kept): only a testing build of the same version made on a
+    /// later day than the release has caught up with it.
     static func shouldPruneAnnouncement(lastPostedVersion: String?, current: String, testingBuild: Bool = false,
-                                        releaseStillNewer: Bool? = nil) -> Bool {
+                                        builtAfterRelease: Bool? = nil) -> Bool {
         guard let posted = lastPostedVersion, !posted.isEmpty else { return false }
         // A testing build told about the release of its own version has caught up with it only once it was made
         // after that release; without the release's day, only the release itself (stamped `release`) has.
-        if testingBuild && !VersionCheck.isNewer(current, than: posted) { return releaseStillNewer == false }
+        if testingBuild && !VersionCheck.isNewer(current, than: posted) { return builtAfterRelease == true }
         return !VersionCheck.isNewer(posted, than: current)
     }
 
@@ -156,13 +156,10 @@ enum UpdateWatch {
         let stamp = BuildFreshness.parse(LiveState.buildStamp)
         let posted = d.string(forKey: Keys.lastPostedVersion)
         let postedPublishedAt = d.string(forKey: Keys.lastPostedPublishedAt)
-        let releaseStillNewer = posted.flatMap { version in
-            postedPublishedAt.map { BuildFreshness.releaseIsNewer(latestVersion: version, publishedAt: $0,
-                                                                  currentVersion: currentVersion, stamp: stamp) }
-        }
+        let builtAfterRelease = BuildFreshness.builtAfterRelease(publishedAt: postedPublishedAt, stamp: stamp)
         if UpdateAvailability.shouldPruneAnnouncement(
             lastPostedVersion: posted, current: currentVersion,
-            testingBuild: stamp?.isTesting ?? false, releaseStillNewer: releaseStillNewer) {
+            testingBuild: stamp?.isTesting ?? false, builtAfterRelease: builtAfterRelease) {
             for item in UpdateStore.shared.items where item.kind == .newVersion {
                 UpdateStore.shared.remove(item.id)
             }

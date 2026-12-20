@@ -18,6 +18,8 @@ object CoreBuildFreshness {
         val stale: Boolean,
         /** Only when a release was passed in. */
         val releaseNewer: Boolean?,
+        /** Made on a later UTC day than the release passed in was published; null when a day is unknown. */
+        val builtAfterRelease: Boolean? = null,
     ) {
         val isTesting: Boolean get() = channel == "testing"
     }
@@ -48,6 +50,7 @@ object CoreBuildFreshness {
             ageDays = if (has("ageDays")) o.getInt("ageDays") else null,
             stale = o.optBoolean("stale", false),
             releaseNewer = if (has("releaseNewer")) o.getBoolean("releaseNewer") else null,
+            builtAfterRelease = if (has("builtAfterRelease")) o.getBoolean("builtAfterRelease") else null,
         )
     }.getOrNull()
 }

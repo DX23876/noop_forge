@@ -60,6 +60,18 @@ final class BuildFreshnessTests: XCTestCase {
                                                      currentVersion: "13.1.0", stamp: nil))
     }
 
+    /// Only a later UTC day counts as made after the release: a stamp of the same day may predate it.
+    func testBuiltAfterReleaseNeedsALaterDay() {
+        let published = "2026-12-14T00:24:05Z"
+        XCTAssertEqual(BuildFreshness.builtAfterRelease(publishedAt: published,
+                                                        stamp: BuildFreshness.parse("testing abc1234 2026-12-15")), true)
+        XCTAssertEqual(BuildFreshness.builtAfterRelease(publishedAt: published,
+                                                        stamp: BuildFreshness.parse("testing abc1234 2026-12-14")), false)
+        XCTAssertNil(BuildFreshness.builtAfterRelease(publishedAt: nil,
+                                                      stamp: BuildFreshness.parse("testing abc1234 2026-12-15")))
+        XCTAssertNil(BuildFreshness.builtAfterRelease(publishedAt: published, stamp: nil))
+    }
+
     func testUTCDay() {
         XCTAssertEqual(BuildFreshness.utcDay(Date(timeIntervalSince1970: 0)), "1970-01-01")
         XCTAssertEqual(BuildFreshness.utcDay(Date(timeIntervalSince1970: 86_400 * 365 - 1)), "1970-12-31")

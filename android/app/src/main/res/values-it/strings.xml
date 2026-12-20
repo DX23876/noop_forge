@@ -9145,6 +9145,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_custom_buzz_count">Numero di vibrazioni (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibrazione</item>
+        <item quantity="many">%1$d vibrazioni</item>
         <item quantity="other">%1$d vibrazioni</item>
     </plurals>
     <string name="strap_actions_stop_alert">Tocca due volte il cinturino per interrompere gli avvisi impostati su «%1$s».</string>
@@ -9176,6 +9177,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_apps_discovery">Manca un’app o un canale? Dovrebbe apparire qui quando ricevi una notifica da quell’app o da quel canale.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d avviso attivo</item>
+        <item quantity="many">%1$d avvisi attivi</item>
         <item quantity="other">%1$d avvisi attivi</item>
     </plurals>
     <string name="notif_default_channel">Predefinito</string>

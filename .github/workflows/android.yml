@@ -142,10 +142,12 @@ jobs:
       # Gradle prints no test count, so a suite that lost tests to an exclusion or a broken filter still ends
       # "BUILD SUCCESSFUL" (I18N_CI_PLAN T8). The floors are the counts of 2026-12-09 (6843 in each flavour) rounded
       # down; raise them when tests are added, lower one only in the commit that removes tests on purpose.
+      # Lowered to 5850 on 2026-12-20: the Kotlin scoring engine and pipeline went to the shared core on 2026-12-17
+      # (e1f71b478, 84f444aea and their follow-ups), taking about 1000 Kotlin tests with them; main then ran 5894.
       - name: Count unit tests
         if: always()
         working-directory: android
-        run: python3 ../Tools/junit_count.py app/build/test-results/testFullDebugUnitTest app/build/test-results/testDemoDebugUnitTest --floor testFullDebugUnitTest=6800 --floor testDemoDebugUnitTest=6800 --summary "$GITHUB_STEP_SUMMARY"
+        run: python3 ../Tools/junit_count.py app/build/test-results/testFullDebugUnitTest app/build/test-results/testDemoDebugUnitTest --floor testFullDebugUnitTest=5850 --floor testDemoDebugUnitTest=5850 --summary "$GITHUB_STEP_SUMMARY"
 
       # The translation checks only (I18N_CI_PLAN §3.1 point 7; the `lint {}` block in app/build.gradle.kts): a
       # placeholder a translation drops or retypes, a missing plural form or key, a translation of nothing.

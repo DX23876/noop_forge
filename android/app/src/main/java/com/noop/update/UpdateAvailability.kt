@@ -87,12 +87,12 @@ object UpdateAvailability {
      * update — and the stale row would otherwise outlive the feature that made it.
      */
     fun shouldPruneAnnouncement(lastPostedVersion: String?, current: String, testingBuild: Boolean = false,
-                                releaseStillNewer: Boolean? = null): Boolean {
+                                builtAfterRelease: Boolean? = null): Boolean {
         if (lastPostedVersion.isNullOrEmpty()) return false
         // A testing build told about the release of its own version has caught up with it only once it was made
-        // after that release (`releaseStillNewer`, the core's `BuildFreshness`); without the release's day, only
-        // the release itself (stamped `release`) has.
-        if (testingBuild && !UpdateCheck.isNewer(current, lastPostedVersion)) return releaseStillNewer == false
+        // on a later day than that release (`builtAfterRelease`, the core's `BuildFreshness`); without the
+        // release's day, only the release itself (stamped `release`) has.
+        if (testingBuild && !UpdateCheck.isNewer(current, lastPostedVersion)) return builtAfterRelease == true
         return !UpdateCheck.isNewer(lastPostedVersion, current)
     }
 
@@ -168,7 +168,7 @@ object UpdateWatch {
         if (UpdateAvailability.shouldPruneAnnouncement(
                 posted, currentVersion,
                 testingBuild = freshness?.isTesting == true,
-                releaseStillNewer = freshness?.releaseNewer.takeIf { p.contains(KEY_LAST_POSTED_PUBLISHED_AT) })
+                builtAfterRelease = freshness?.builtAfterRelease)
         ) {
             val store = com.noop.ui.UpdateStore.from(context)
             store.items.filter { it.kind == com.noop.ui.UpdateKind.NEW_VERSION }

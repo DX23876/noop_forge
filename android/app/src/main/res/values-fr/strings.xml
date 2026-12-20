@@ -9176,6 +9176,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_custom_buzz_count">Nombre de vibrations (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibration</item>
+        <item quantity="many">%1$d vibrations</item>
         <item quantity="other">%1$d vibrations</item>
     </plurals>
     <string name="strap_actions_stop_alert">Touchez deux fois le bracelet pour arrêter les alertes réglées sur « %1$s ».</string>
@@ -9207,6 +9208,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_apps_discovery">Une appli ou un canal manque à la liste ? Il devrait apparaître ici dès que vous recevez une notification de cette appli ou de ce canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerte active</item>
+        <item quantity="many">%1$d alertes actives</item>
         <item quantity="other">%1$d alertes actives</item>
     </plurals>
     <string name="notif_default_channel">Par défaut</string>

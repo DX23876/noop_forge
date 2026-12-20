@@ -9169,6 +9169,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_custom_buzz_count">Número de vibrações (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibração</item>
+        <item quantity="many">%1$d vibrações</item>
         <item quantity="other">%1$d vibrações</item>
     </plurals>
     <string name="strap_actions_stop_alert">Toca duas vezes na pulseira para parar os alertas definidos como «%1$s».</string>
@@ -9200,6 +9201,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_apps_discovery">Falta uma aplicação ou um canal? Deverá aparecer aqui quando receber uma notificação dessa aplicação ou desse canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta ativo</item>
+        <item quantity="many">%1$d alertas ativos</item>
         <item quantity="other">%1$d alertas ativos</item>
     </plurals>
     <string name="notif_default_channel">Predefinido</string>

@@ -9177,6 +9177,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_custom_buzz_count">Número de vibraciones (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibración</item>
+        <item quantity="many">%1$d vibraciones</item>
         <item quantity="other">%1$d vibraciones</item>
     </plurals>
     <string name="strap_actions_stop_alert">Toca dos veces la pulsera para detener las alertas configuradas en «%1$s».</string>
@@ -9208,6 +9209,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_apps_discovery">¿Falta una app o un canal? Debería aparecer aquí cuando recibas una notificación de esa app o canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta activa</item>
+        <item quantity="many">%1$d alertas activas</item>
         <item quantity="other">%1$d alertas activas</item>
     </plurals>
     <string name="notif_default_channel">Predeterminado</string>

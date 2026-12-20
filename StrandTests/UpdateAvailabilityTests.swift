@@ -104,20 +104,20 @@ final class UpdateAvailabilityTests: XCTestCase {
         XCTAssertFalse(UpdateAvailability.shouldPruneAnnouncement(lastPostedVersion: "10.7.0", current: "10.6.0"))
     }
 
-    /// A later testing build of the same version, made after the announced release, has caught up with it: the
-    /// release's day decides (review 2026-12-20), not the version alone.
+    /// A later testing build of the same version, made on a later day than the announced release, has caught up with
+    /// it; one of the same day may predate it, and a row posted before the day was stored is kept (review 2026-12-20).
     func testALaterTestingBuildOfTheSameVersionDropsTheAnnouncement() {
-        let older = BuildFreshness.parse("testing abc1234 2026-12-12")
-        let newer = BuildFreshness.parse("testing def5678 2026-12-16")
         let published = "2026-12-14T00:24:05Z"
-        let stillNewerForOlder = BuildFreshness.releaseIsNewer(latestVersion: "13.1.0", publishedAt: published,
-                                                               currentVersion: "13.1.0", stamp: older)
-        let stillNewerForNewer = BuildFreshness.releaseIsNewer(latestVersion: "13.1.0", publishedAt: published,
-                                                               currentVersion: "13.1.0", stamp: newer)
-        XCTAssertFalse(UpdateAvailability.shouldPruneAnnouncement(lastPostedVersion: "13.1.0", current: "13.1.0",
-                                                                   testingBuild: true, releaseStillNewer: stillNewerForOlder))
-        XCTAssertTrue(UpdateAvailability.shouldPruneAnnouncement(lastPostedVersion: "13.1.0", current: "13.1.0",
-                                                                  testingBuild: true, releaseStillNewer: stillNewerForNewer))
+        func prune(_ stamp: String, _ publishedAt: String?) -> Bool {
+            UpdateAvailability.shouldPruneAnnouncement(
+                lastPostedVersion: "13.1.0", current: "13.1.0", testingBuild: true,
+                builtAfterRelease: BuildFreshness.builtAfterRelease(publishedAt: publishedAt,
+                                                                    stamp: BuildFreshness.parse(stamp)))
+        }
+        XCTAssertFalse(prune("testing abc1234 2026-12-12", published))
+        XCTAssertFalse(prune("testing abc1234 2026-12-14", published))
+        XCTAssertTrue(prune("testing def5678 2026-12-16", published))
+        XCTAssertFalse(prune("testing def5678 2026-12-16", nil))
     }
 
     /// A testing build of 13.1.0 told about the release 13.1.0 has not caught up with it (2026-12-19).
