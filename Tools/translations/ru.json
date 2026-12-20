@@ -7146,5 +7146,8 @@
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) может его разблокировать.",
   "Strap locked": "Заблокирован",
   "Strap unlocked": "Разблокирован",
-  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Две загрузки подряд не принесли истории. Так бывает, если часы браслета не были установлены или прошивка удерживает историю. Пульс в реальном времени работает, пока телефон рядом."
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Две загрузки подряд не принесли истории. Так бывает, если часы браслета не были установлены или прошивка удерживает историю. Пульс в реальном времени работает, пока телефон рядом.",
+  "Testing build from %@ (%@)": "Тестовая сборка от %1$@ (%2$@)",
+  "This testing build was made %@.": "Эта тестовая сборка создана %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Возможно, вышла более новая тестовая сборка или релиз. «Проверить обновления» в разделе «О приложении» показывает последний релиз."
 }

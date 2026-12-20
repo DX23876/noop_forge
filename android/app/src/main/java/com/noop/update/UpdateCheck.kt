@@ -52,7 +52,15 @@ object UpdateCheck {
                 val latest = json.getString("tag_name").removePrefix("v")
                 val url = json.getString("html_url")
                 val notes = cleanNotes(json.optString("body", ""))
-                if (isNewer(latest, currentVersion)) Result.Available(latest, url, notes)
+                // A testing build also counts a later release of its own version as newer (the core's
+                // `BuildFreshness`): the testing build of 12 Dec and the release of 14 Dec both read 13.1.0.
+                val newer = com.noop.core.CoreBuildFreshness.read(
+                    stamp = com.noop.BuildIdentity.stamp,
+                    currentVersion = currentVersion,
+                    latestVersion = latest,
+                    publishedAt = json.optString("published_at").takeIf { it.isNotEmpty() },
+                )?.releaseNewer ?: isNewer(latest, currentVersion)
+                if (newer) Result.Available(latest, url, notes)
                 else Result.UpToDate(latest)
             } finally {
                 conn.disconnect()

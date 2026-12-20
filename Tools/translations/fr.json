@@ -7170,5 +7170,8 @@
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) peut le déverrouiller.",
   "Strap locked": "Verrouillé",
   "Strap unlocked": "Déverrouillé",
-  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche."
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche.",
+  "Testing build from %@ (%@)": "Version de test du %1$@ (%2$@)",
+  "This testing build was made %@.": "Cette version de test a été créée %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Une version de test plus récente ou une version publiée est peut-être disponible. « Rechercher des mises à jour » dans À propos affiche la dernière version publiée."
 }

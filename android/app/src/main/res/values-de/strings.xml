@@ -7661,6 +7661,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp6_ss_whoop5">Labor · WHOOP 5 / MG</string>
     <string name="fsp6_about_blurb">NOOP: all deine Daten, nichts in der Cloud.</string>
     <string name="fsp6_about_pill">v%1$s</string>
+    <string name="forge_build_age_line">Testing-Build vom %1$s (%2$s)</string>
+    <string name="forge_build_age_stale_title">Dieser Testing-Build wurde %1$s erstellt.</string>
+    <string name="forge_build_age_stale_detail">Vielleicht gibt es einen neueren Testing-Build oder einen Release. „Nach Updates suchen“ unter Über zeigt den neuesten Release.</string>
     <string name="fsp6_about_check_note">Prüft beim Tippen das Zuhause des Projekts (GitHub) auf die neueste Version. Sonst wird nichts gesendet.</string>
     <string name="fsp6_about_support">Projekt unterstützen</string>
     <string name="fsp6_about_support_detail">Freiwillig: ein Kaffee auf Ko-fi. NOOP bleibt so oder so kostenlos.</string>

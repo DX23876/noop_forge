@@ -396,6 +396,8 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
                 Icon(Icons.Rounded.Close, stringResource(R.string.forge_cancel), tint = Forge.sceneInk.text)
             }
         }
+        // A testing build from two weeks on says it may be out of date (`StaleBuildNote`).
+        StaleBuildNote { onOpen(ForgeSettingsPage.About) }
         HUB_GROUPS.forEach { (titleRes, pages) ->
             if (titleRes != 0) SectionHeader(stringResource(titleRes))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
@@ -451,6 +453,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 Text(stringResource(R.string.forge_hub_search), style = Forge.type.body, color = colors.textSecondary)
             }
         }
+        StaleBuildNote { onOpen(ForgeSettingsPage.About) }
         SettingsGroupSurface(contentPadding = 0.dp) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
                     .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),

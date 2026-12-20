@@ -410,9 +410,12 @@ jobs:
               exit 1
             fi
           fi
+          # The title leads with the day the build was made (2026-12-19): a testing build carries the version
+          # of the release it leads up to, so "13.1.0" first made the build of 12 Dec look as new as the release
+          # of 14 Dec. fork-release.yml marks this release OUTDATED when a release overtakes it.
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --target "${{ github.sha }}" \
-            --title "TESTING BUILD · NOOP Forge ${VER} · ${DATE} · ${SHA} · not a release" \
-            --notes "**This is a testing build, not a release.** It is built from a branch under test and refreshed in place, so this tag always holds the newest one. Every file here carries \`testing\` in its name, and the app says \`testing\` beside its version under About, so an installed build can always be told apart from a release.
+            --title "TESTING BUILD · ${DATE} · NOOP Forge ${VER} · ${SHA} · not a release" \
+            --notes "**This is a testing build from ${DATE}, not a release.** If a release of NOOP Forge came out after ${DATE}, it is newer than this build: install the release instead. It is built from a branch under test and refreshed in place, so this tag always holds the newest one. Every file here carries \`testing\` in its name, and the app says \`testing\` beside its version under About, so an installed build can always be told apart from a release.
 
           ${SUMMARY}
 

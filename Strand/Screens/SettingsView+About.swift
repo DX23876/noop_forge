@@ -56,6 +56,11 @@ extension SettingsPageContent {
                     // directly under the version it belongs to, and a word in front of it would be one more
                     // string in every catalogue. Only stamped builds show the row at all, which every CI
                     // build is; one built from a working copy has nothing honest to put here.
+                    // A testing build also says, in words, which day it is from: the stamp alone did not tell a
+                    // tester that the build they kept was older than the release that fixed their bug (2026-12-19).
+                    if let age = BuildAge.reading() {
+                        BuildAgeLine(reading: age)
+                    }
                     if let stamp = LiveState.buildStamp {
                         Text(verbatim: stamp)
                             .font(StrandFont.footnote)

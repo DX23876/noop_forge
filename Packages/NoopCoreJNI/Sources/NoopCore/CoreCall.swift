@@ -411,6 +411,23 @@ public enum CoreCall {
         case "media.cancel": await CoreExerciseMedia.shared.cancel(); return ok(true)
         case "media.disabled": await CoreExerciseMedia.shared.setDisabled(args["disabled"] as? Bool ?? false); return ok(true)
         case "media.delete": return ok(await CoreExerciseMedia.shared.delete())
+        case "build.freshness":
+            // How old the installed build is and whether a published release is newer (`BuildFreshness`), so
+            // About and the update check on Android say what the iPhone says. Answered without the store.
+            let stamp = BuildFreshness.parse(args["stamp"] as? String)
+            let today = args["today"] as? String ?? BuildFreshness.utcDay(Date())
+            struct Wire: Encodable {
+                let channel: String?; let day: String?; let ageDays: Int?; let stale: Bool; let releaseNewer: Bool?
+            }
+            let latest = args["latestVersion"] as? String
+            return CoreRead.json(Wire(
+                channel: stamp?.channel, day: stamp?.day,
+                ageDays: stamp.flatMap { BuildFreshness.ageDays(buildDay: $0.day, today: today) },
+                stale: BuildFreshness.isStale(stamp, today: today),
+                releaseNewer: latest.map {
+                    BuildFreshness.releaseIsNewer(latestVersion: $0, publishedAt: args["publishedAt"] as? String,
+                                                  currentVersion: string("currentVersion"), stamp: stamp)
+                }))
         case "tile.units":
             // The unit each measure is written in, from the one catalogue. Asked once and held, like the
             // colours. Without it Android's catalogue tiles stood with no unit at all: "91" beside the

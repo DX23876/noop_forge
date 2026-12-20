@@ -7727,6 +7727,9 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp6_ss_whoop5">Lab · WHOOP 5 / MG</string>
     <string name="fsp6_about_blurb">NOOP: all your data, none of the cloud.</string>
     <string name="fsp6_about_pill">v%1$s</string>
+    <string name="forge_build_age_line">Testing build from %1$s (%2$s)</string>
+    <string name="forge_build_age_stale_title">This testing build was made %1$s.</string>
+    <string name="forge_build_age_stale_detail">A newer testing build or a release may be out. Check for updates under About shows the newest release.</string>
     <string name="fsp6_about_check_note">Checks the project\'s home (GitHub) for the latest version when you tap. Nothing else is sent.</string>
     <string name="fsp6_about_support">Support the project</string>
     <string name="fsp6_about_support_detail">Optional: buy a coffee on Ko-fi. NOOP stays free either way.</string>

@@ -7324,5 +7324,8 @@
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab（straplab.org）可以解鎖它。",
   "Strap locked": "已鎖定",
   "Strap unlocked": "已解鎖",
-  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "連續兩次傳輸都沒有歷史資料。手環時鐘從未設定，或韌體扣留了歷史資料時會出現這種情況。只要手機在附近，即時心率仍可使用。"
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "連續兩次傳輸都沒有歷史資料。手環時鐘從未設定，或韌體扣留了歷史資料時會出現這種情況。只要手機在附近，即時心率仍可使用。",
+  "Testing build from %@ (%@)": "%1$@ 的測試版本（%2$@）",
+  "This testing build was made %@.": "此測試版本建立於%@。",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "可能已有更新的測試版本或正式版本。在「關於」中點按「檢查更新」可查看最新正式版本。"
 }

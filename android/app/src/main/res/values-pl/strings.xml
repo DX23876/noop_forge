@@ -7732,6 +7732,9 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp6_ss_whoop5">Laboratorium · WHOOP 5 / MG</string>
     <string name="fsp6_about_blurb">NOOP: wszystkie Twoje dane, bez chmury.</string>
     <string name="fsp6_about_pill">v%1$s</string>
+    <string name="forge_build_age_line">Wersja testowa z %1$s (%2$s)</string>
+    <string name="forge_build_age_stale_title">Ta wersja testowa powstała %1$s.</string>
+    <string name="forge_build_age_stale_detail">Może być dostępna nowsza wersja testowa lub wydanie. „Sprawdź aktualizacje” w sekcji O pokazuje najnowsze wydanie.</string>
     <string name="fsp6_about_check_note">Po dotknięciu sprawdza stronę główną projektu (GitHub) pod kątem najnowszej wersji. Nic więcej nie jest wysyłane.</string>
     <string name="fsp6_about_support">Wesprzyj projekt</string>
     <string name="fsp6_about_support_detail">Opcjonalnie: postaw kawę na Ko-fi. NOOP i tak pozostaje darmowy.</string>

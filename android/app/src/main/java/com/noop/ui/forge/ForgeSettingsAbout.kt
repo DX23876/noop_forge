@@ -377,6 +377,8 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
                  modifier = Modifier.weight(1f, fill = false))
             ForgeBadgePill(stringResource(R.string.fsp6_about_pill, BuildConfig.VERSION_NAME), ForgeBadgeTone.Neutral)
         }
+        // A testing build also says, in words, which day it is from (`BuildAgeLine`, 2026-12-19).
+        rememberTestingBuildAge()?.let { BuildAgeLine(it) }
         // Which build this is (#47): the commit and date of the testing build, to read back beside a strap log.
         BuildIdentity.stamp?.let { stamp ->
             androidx.compose.foundation.text.selection.SelectionContainer {

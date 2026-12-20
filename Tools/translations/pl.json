@@ -8383,5 +8383,8 @@
   "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) może go odblokować.",
   "Strap locked": "Zablokowany",
   "Strap unlocked": "Odblokowany",
-  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu."
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu.",
+  "Testing build from %@ (%@)": "Wersja testowa z %1$@ (%2$@)",
+  "This testing build was made %@.": "Ta wersja testowa powstała %@.",
+  "A newer testing build or a release may be out. Check for updates under About shows the newest release.": "Może być dostępna nowsza wersja testowa lub wydanie. „Sprawdź aktualizacje” w sekcji O pokazuje najnowsze wydanie."
 }

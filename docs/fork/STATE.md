@@ -58,6 +58,8 @@ The Swift SDK for Android was reinstalled on 2026-12-19 (it was missing; the cor
 - Known gaps: Android has no inbox entry for failures, no send button on the training-hub session page, uploads without GPS route.
 - Nothing pushed. Prototypes A to L still behind `--proto-today`.
 
+Last updated: 2026-12-19 (testing build age, local only)
+
 ## Release
 
 - Shipped: **13.1.1** (`v13.1.1-dx`, 2026-12-16, run 49729473635 on `e0d532394`, sideload source `b0b5808c0`):
@@ -73,6 +75,22 @@ Sleep edges (2026-12-17 evening, local only, tool and docs): `Tools/SleepPSG --s
 detection against the lab. A heart-rate trim of the night's edges was measured on sleep-accel and Wearanize+
 and rejected (decisions.md, 2026-12-17); the app is unchanged. Open: the WHOOP 4.0 tester's next log, and
 whether phone use should also move a night's start (today it marks pre-sleep phone time awake only).
+
+## Testing build age (branch `feature/testing-build-age`, 2026-12-19, local only)
+
+- Trigger: a tester on Discord still ran `testing-latest` of 12 Dec (`da48b60`, carries the #84 WHOOP 4.0 beat gate
+  that drops exercise from day Effort) a week after 13.1.0 fixed it. Both read 13.1.0, so the update check said
+  "up to date". `testing-latest` is still that build; 13.1.x re-derives only the last 21 days for someone who ran it
+  (same recipe AI-40), older days stay gated until AI-41 ships. The #111 reply ("every day is scored again") is
+  wrong for testing-build users.
+- Built: core `BuildFreshness` (WhoopProtocol) + `build.freshness` (NoopCoreJNI); About line "Testing build from
+  … (… ago)" and a hub note from 14 days on (iPhone, Mac, Android); update check counts a later release of the same
+  version as newer for a testing build; testing release title leads with its date; `fork-release.yml` job
+  `outdate-testing` marks an older `testing-latest` OUTDATED.
+- Checked: WhoopProtocol tests, NoopCoreJNI build, Tools Python tests, i18n gate, Android compile + new unit tests,
+  macOS build + `UpdateAvailabilityTests` (19/19), NOOPiOS simulator build, all under Xcode 27.2 (not the pinned
+  Xcode). Not checked: full `Tools/local-tests.sh`, both workflow changes on GitHub, the screens on a device or
+  simulator. Not pushed.
 
 ## Working branch
 
