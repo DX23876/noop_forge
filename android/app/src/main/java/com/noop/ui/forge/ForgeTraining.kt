@@ -107,6 +107,7 @@ import com.noop.analytics.Sport
 import com.noop.analytics.WorkoutSport
 import com.noop.core.CoreRead
 import com.noop.core.CorePrefs
+import com.noop.core.CoreGymCoach
 import com.noop.core.CoreTraining
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -118,6 +119,7 @@ import com.noop.ui.StartWorkoutSheet
 import com.noop.ui.rememberRequestLocation
 import com.noop.ui.sportIcon
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
@@ -275,8 +277,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         var tuning by remember { mutableStateOf(false) }
         // The new design's header, as iOS's `ForgeLargeHeader`: the title with today's date, the profile at the end.
         if (openMore != null) TabHeader(stringResource(R.string.forge_training), onProfile = LocalForgeOpenSettings.current ?: openMore, onSearch = rememberOpenSearch(),
-                          coach = CoachPage("training", java.time.LocalDate.now().toString()), viewModel = viewModel,
-                          onTune = stringResource(R.string.forge_th_workout_settings) to { tuning = true })
+                          coach = CoachPage("training", java.time.LocalDate.now().toString()), viewModel = viewModel)
         else Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.forge_training_overline), style = Forge.type.overline,
@@ -538,6 +539,20 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                      Icons.Rounded.FitnessCenter) { page = TrainingPage.Muscles }
             }
         }
+        // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS), with the workout settings that
+        // left the header's sliders. Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both
+        // phones colour it alike.
+        if (ForgeDesign.preview) ForgeAllInFooter(stringResource(R.string.f_all_in_training), listOf(
+            AllInGroup(stringResource(R.string.f_group_train), listOf(
+                AllInEntry(stringResource(R.string.forge_tr_goals), Icons.Rounded.TrackChanges, MenuTopic.goals.hue) { more.push(MoreRoute.Dest(MoreDest.Goals)) },
+                AllInEntry(stringResource(R.string.forge_history_title), Icons.Rounded.History, MenuHue.green) { page = TrainingPage.History },
+                AllInEntry(stringResource(R.string.forge_library_title), Icons.Rounded.Search, MenuTopic.journal.hue) { page = TrainingPage.Library })),
+            AllInGroup(stringResource(R.string.f_group_understand), listOf(
+                AllInEntry(stringResource(R.string.forge_th_strength), Icons.Rounded.FitnessCenter, MenuHue.indigo) { page = TrainingPage.Strength },
+                AllInEntry(stringResource(R.string.forge_th_muscle_analytics), Icons.Rounded.FitnessCenter, MenuTopic.body.hue) { page = TrainingPage.Muscles },
+                AllInEntry(stringResource(R.string.forge_tl_cardio), Icons.Rounded.Speed, MenuTopic.heart.hue) { page = TrainingPage.Cardio },
+                AllInEntry(stringResource(R.string.forge_w_training_load), Icons.Rounded.Speed, MenuHue.teal) { page = TrainingPage.Load },
+                AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.neutral.hue) { tuning = true }))))
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 
@@ -578,7 +593,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.Session -> ForgeTrainingSession(s?.exercises.orEmpty(), onClose = close,
                         onSaved = { id -> page = TrainingPage.Saved(id); reload(); viewModel.loadWorkouts() },
                         strap = remember(viewModel) { StrapTapHost(claim = { viewModel.strapDoubleTapOverride = it },
-                                             confirm = { viewModel.buzz(1) }, log = viewModel::strapLog) })
+                                             confirm = { viewModel.buzz(1) }, log = viewModel::strapLog) },
+                        heartRate = { viewModel.bpm.value })
                     // A routine with no plan named joins the plan being followed, which the store
                     // decides once for both platforms.
                     is TrainingPage.Routine -> ForgeRoutineEditorPage(
@@ -827,7 +843,7 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
                     }
                 })
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { summary = null }) { Text("OK") } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { summary = null }) { Text(stringResource(R.string.forge_library_ok)) } },
         )
     }
 }
@@ -1218,7 +1234,8 @@ private fun StarterPlans(onClose: () -> Unit) {
 @Composable
 private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose: () -> Unit,
                                  onSaved: (String) -> Unit = { onClose() },
-                                 strap: StrapTapHost? = null) {
+                                 strap: StrapTapHost? = null,
+                                 heartRate: () -> Int? = { null }) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // The rest after a completed set (`LiftSessionView.restBand`); the screen stays on while logging when asked.
@@ -1250,6 +1267,51 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     // The page's one line of passing news: why a strap double-tap did nothing
     // (`NativeWorkoutSessionModel.strapDoubleTap`), and that a change was not saved. Tapping it clears it.
     var strapNotice by remember { mutableStateOf<String?>(null) }
+    // Coaching in the gym (W2-1, iOS `NativeWorkoutSessionModel.loadOffer`, `lighterDay`, `GymRestReadiness`): the
+    // one next weight after a set (W3-C: the logged reserve's offer first, else the history's), the lighter day at the
+    // start and the ready cue, all decided and worded in the core.
+    var coachHint by remember { mutableStateOf<CoreGymCoach.Hint?>(null) }
+    var lighter by remember { mutableStateOf<CoreGymCoach.Lighter?>(null) }
+    var coach by remember { mutableStateOf(CoreGymCoach.State(false, null)) }
+    var cue by remember { mutableStateOf(CoreGymCoach.Cue.NONE) }
+    /** Live readings of this sitting (epoch seconds, bpm), about three hours at most, for the set's peak. */
+    val liveSamples = remember { ArrayDeque<Pair<Long, Int>>() }
+    val chargeName = stringResource(R.string.trends_charge)
+    LaunchedEffect(Unit) {
+        coach = core(context) { CoreGymCoach.state(emptyList()) }
+        if (coach.mayCoach) {
+            val dismissed = dismissedTrainingWorkouts(context)
+            lighter = core(context) { CoreGymCoach.lighterDay(chargeName, dismissed) }
+        }
+    }
+    LaunchedEffect(Unit) {
+        var tick = 0
+        while (true) {
+            val nowSec = System.currentTimeMillis() / 1000
+            heartRate()?.takeIf { it > 0 }?.let { bpm ->
+                if (liveSamples.lastOrNull()?.first != nowSec) liveSamples.addLast(nowSec to bpm)
+                while (liveSamples.size > 10_800) liveSamples.removeFirst()
+            }
+            // The session's level is read again every half minute, as the strap flushes.
+            if (tick % 30 == 29) {
+                val bpms = liveSamples.map { it.second }
+                coach = core(context) { CoreGymCoach.state(bpms) }
+            }
+            tick++
+            delay(1_000)
+        }
+    }
+    /**
+     * After a logged set, or a reserve logged for one: the one next weight for that exercise (`GymCoach.nextSet`), the
+     * logged reserve's offer first, else the history's while the dial lets the gym coach speak (the core checks it).
+     */
+    fun askCoach(exercise: String, set: String) = scope.launch {
+        val dismissed = dismissedTrainingWorkouts(context)
+        // The stored unit, step and plates; the core resolves the step and the unit by the iPhone's rule.
+        val stepPrefs = TrainingStepPrefs.coreArgs(context)
+        val hint = core(context) { CoreGymCoach.afterSet(exercise, set, stepPrefs, dismissed) }
+        if (hint != null || coachHint?.exercise == exercise) coachHint = hint
+    }
     /**
      * One change to the draft, through the core, which answers with the draft it SAVED. A nil answer is
      * therefore not nothing: the store refused the write (a busy timeout under a long backfill, a full
@@ -1298,7 +1360,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 after.exercises.forEach { e ->
                     e.sets.firstOrNull { set -> set.done && before?.exercises?.firstOrNull { it.id == e.id }
                         ?.sets?.firstOrNull { it.id == set.id }?.done == false }
-                        ?.let { startRest(e, it, restPause = step.segment == "restPause") }
+                        ?.let {
+                            startRest(e, it, restPause = step.segment == "restPause")
+                            lighter = null
+                            askCoach(e.id, it.id)
+                        }
                 }
                 host.log("Strength session: double-tap completed the next set")
             }
@@ -1407,6 +1473,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             // Every reader of the store reads again, the goal cards included: without it the tab kept "no workouts
             // this week" and the goal at 0/4 after a saved session (emulator walk-through 2026-11-27).
             com.noop.core.CoreShadow.noteDataChanged()
+            // intervals.icu: the core uploads the session now when uploads are on and automatic.
+            com.noop.ui.IntervalsICUAutoScheduler.afterWorkoutSaved(context)
             finished?.sessionId?.let(onSaved) ?: onClose()
             return
         }
@@ -1539,8 +1607,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  onCopyDown = if (exercise.sets.drop(i + 1).any { !it.done && it.warmup == set.warmup }) {
                                      { change { CoreTraining.copySet(exercise.id, set.id) } }
                                  } else null) { updated ->
-                        change { CoreTraining.setValues(exercise.id, updated) }
-                        if (!set.done && updated.done) startRest(exercise, set)
+                        val saving = change { CoreTraining.setValues(exercise.id, updated) }
+                        if (!set.done && updated.done) {
+                            startRest(exercise, set)
+                            // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
+                            lighter = null
+                            saving.invokeOnCompletion { askCoach(exercise.id, set.id) }
+                        }
                     }
                 }
                 Row(Modifier.fillMaxWidth().heightIn(min = 40.dp)
@@ -1585,6 +1658,21 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Text(notice, style = Forge.type.subhead, color = Forge.colors.text)
                     }
                 }
+                lighter?.let { card ->
+                    GymLighterCard(card, onTake = {
+                        lighter = null
+                        change { CoreGymCoach.answerLighterDay(true) }
+                    }, onDismiss = {
+                        lighter = null
+                        scope.launch { core(context) { CoreGymCoach.answerLighterDay(false) } }
+                    })
+                }
+                coachHint?.let { hint ->
+                    GymHintCard(hint, onTake = {
+                        coachHint = null
+                        change { CoreGymCoach.acceptWeight(hint) }
+                    }, onDismiss = { coachHint = null })
+                }
                 when (layout) {
                     "focus" -> d.exercises.getOrNull(d.activeIndex)?.let { exercise ->
                         val index = d.activeIndex
@@ -1610,7 +1698,18 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             }
         }
         rest?.let { r ->
-            RestDock(r, onChange = { rest = it },
+            // The ready cue (iOS `GymRestReadiness`): live readings against the set's peak and the session's level.
+            LaunchedEffect(r.startedAtMs, r.pausedLeftMs, coach.mayCoach) {
+                cue = CoreGymCoach.Cue.NONE
+                while (coach.mayCoach && r.pausedLeftMs == null) {
+                    val nowSec = System.currentTimeMillis() / 1000
+                    val recent = liveSamples.filter { it.first >= r.startedAtMs / 1000 - 120 }
+                    val floor = coach.floor
+                    cue = core(context) { CoreGymCoach.restCue(recent, r.startedAtMs / 1000, nowSec, floor) }
+                    delay(2_000)
+                }
+            }
+            RestDock(r, onChange = { rest = it }, cue = cue,
                      modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
     }
@@ -1644,7 +1743,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     }
     effortRequest?.let { (exerciseId, set) ->
         EffortPickerSheet(effortScale, set.effortValue?.takeIf { set.effortScale == effortScale },
-            onPick = { value -> change { CoreTraining.setEffort(exerciseId, set.id, effortScale, value) } },
+            onPick = { value ->
+                val saving = change { CoreTraining.setEffort(exerciseId, set.id, effortScale, value) }
+                // A reserve logged for a done set can change the next set's offer, as on the iPhone.
+                if (set.done) saving.invokeOnCompletion { askCoach(exerciseId, set.id) }
+            },
             onDismiss = { effortRequest = null })
     }
     finishProblem?.let { problem ->
@@ -1655,7 +1758,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         CoreTraining.Finish.NO_DRAFT -> R.string.forge_training_finish_gone
                         else -> R.string.forge_training_finish_failed
                     })) },
-                    confirmButton = { TextButton(onClick = { finishProblem = null }) { Text(stringResource(android.R.string.ok)) } })
+                    confirmButton = { TextButton(onClick = { finishProblem = null }) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
     }
     if (finishing) {
         // iOS's `LiftSessionView.finishSheet`, not a bare dialog with a number in it: the question, what
@@ -1747,15 +1850,18 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
             }
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            TrainingGroupRow(Icons.Rounded.Add, Forge.colors.effort, stringResource(R.string.forge_th_browse_starters), "", false) { onOpen(TrainingPage.Starters) }
-            TrainingGroupRow(Icons.Rounded.FitnessCenter, Forge.colors.effort, stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
-            TrainingGroupRow(Icons.Rounded.Search, Forge.colors.effort, stringResource(R.string.forge_library_title),
+            // Six rows on tiles: one hue each (the menu-colour rule, ForgeMenuHues), not six times the effort orange.
+            TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", false) { onOpen(TrainingPage.Starters) }
+            TrainingGroupRow(Icons.Rounded.FitnessCenter, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
+            // no topic of its own; a free hue
+            TrainingGroupRow(Icons.Rounded.Search, MenuHue.blue.color(), stringResource(R.string.forge_library_title),
                              stringResource(R.string.forge_library_subtitle), true) { onOpen(TrainingPage.Library) }
-            TrainingGroupRow(Icons.Rounded.History, Forge.colors.effort, stringResource(R.string.forge_history_title),
+            TrainingGroupRow(Icons.Rounded.History, MenuTopic.journal.color(), stringResource(R.string.forge_history_title),
                              stringResource(R.string.forge_history_subtitle), true) { onOpen(TrainingPage.History) }
-            TrainingGroupRow(Icons.Rounded.FitnessCenter, Forge.colors.effort, stringResource(R.string.forge_th_muscle_analytics),
+            TrainingGroupRow(Icons.Rounded.FitnessCenter, MenuTopic.body.color(), stringResource(R.string.forge_th_muscle_analytics),
                              stringResource(R.string.forge_th_explore_muscles), true) { onOpen(TrainingPage.Muscles) }
-            TrainingGroupRow(Icons.Rounded.Add, Forge.colors.effort, stringResource(R.string.forge_lifting_title),
+            // water teal is the Hevy import's; another import in the neighbouring hue
+            TrainingGroupRow(Icons.Rounded.Add, MenuHue.cyan.color(), stringResource(R.string.forge_lifting_title),
                              stringResource(R.string.forge_lifting_detail), true) { onOpen(TrainingPage.Import) }
         }
     }

@@ -49,6 +49,7 @@ import com.noop.data.WorkoutRow
 import com.noop.ui.AppViewModel
 import com.noop.ui.UnitPrefs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
@@ -72,16 +73,24 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
     data class Loaded(val week: List<CoreTraining.PlannedDay>, val routines: Map<String, String>, val plan: List<CoreCoach.PlanRow>,
                       val effort: Map<String, Double>)
     val rest = stringResource(R.string.forge_wp_rest_day)
-    val loaded by produceState<Loaded?>(null, coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the week it held when the page was last shown in this process (`produceCachedState`); the schedule,
+    // the coach's plan and the effort series are read side by side behind it.
+    val loaded by produceCachedState<Loaded?>("weekPlan.page.${LocalDate.now()}", null, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            val snap = runCatching { CoreTraining.snapshot(dismissedTrainingWorkouts(context), days = 14) }.getOrNull()
-            val plan = runCatching { CoreCoach.plan(UnitPrefs.effortScale(context).raw) }.getOrNull()
-            val today = LocalDate.now()
-            val effort = CoreRead.series(CoreRead.Metric.Effort, today.minusDays(8).toString(), today.plusDays(7).toString())
-                .associate { it.day to it.value }
-            Loaded(snap?.week.orEmpty(), snap?.routines.orEmpty().associate { it.id to it.title },
-                   plan?.let { it.pending + it.agreed + it.recent }.orEmpty(), effort)
+            kotlinx.coroutines.coroutineScope {
+                val snapRead = async { runCatching { CoreTraining.snapshot(dismissedTrainingWorkouts(context), days = 14) }.getOrNull() }
+                val planRead = async { runCatching { CoreCoach.plan(UnitPrefs.effortScale(context).raw) }.getOrNull() }
+                val today = LocalDate.now()
+                val effortRead = async {
+                    CoreRead.series(CoreRead.Metric.Effort, today.minusDays(8).toString(), today.plusDays(7).toString())
+                        .associate { it.day to it.value }
+                }
+                val snap = snapRead.await()
+                val plan = planRead.await()
+                Loaded(snap?.week.orEmpty(), snap?.routines.orEmpty().associate { it.id to it.title },
+                       plan?.let { it.pending + it.agreed + it.recent }.orEmpty(), effortRead.await())
+            }
         }
     }
     val l = loaded

@@ -10,4 +10,6 @@ import Combine
 final class LiveHeartRate: ObservableObject {
     /// Smoothed, display-ready live heart rate: median over a short window, spike-filtered (`AppModel.bpm`).
     @Published var bpm: Int?
+    /// The reading measured this moment by whatever the wearer has on (`LiveHeartRateHub.live`), strap or watch.
+    @Published var liveBPM: Int?
 }

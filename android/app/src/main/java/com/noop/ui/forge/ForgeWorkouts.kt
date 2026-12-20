@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -85,7 +86,12 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     }
     val onManage = { managing = true }
     val colors = Forge.colors
-    val all by viewModel.workouts.collectAsState()
+    val loaded by viewModel.workouts.collectAsState()
+    // The shared undo bar (decision 7, 2026-12-17; iOS `ForgeWorkoutsView.deleteWithUndo`): a deleted session leaves
+    // the page at once and is deleted when the bar goes.
+    val undo = rememberForgeUndoState()
+    var hidden by remember { mutableStateOf(emptySet<String>()) }
+    val all = if (hidden.isEmpty()) loaded else loaded.filter { workoutKey(it) !in hidden }
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     val sundayFirst = WeekStartPrefs.sundayFirst(context)
@@ -99,6 +105,21 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     var detail by remember { mutableStateOf<WorkoutRow?>(null) }
     val titles = rememberSessionTitles(rows)
     BackHandler(onBack = onBack)
+    val deleteWithUndo: (WorkoutRow) -> Unit = { row ->
+        val key = workoutKey(row)
+        hidden = hidden + key
+        val day = Instant.ofEpochSecond(row.startTs).atZone(zone).toLocalDate()
+            .format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), DAY_MONTH_ONLY), Locale.getDefault()))
+        undo.offer(context.getString(R.string.forge_b_deleted, "${WorkoutEditing.displaySport(row.sport)}, $day"),
+                   failure = context.getString(R.string.forge_b_not_deleted_workout),
+                   undo = { hidden = hidden - key },
+                   commit = {
+                       val deleted = viewModel.deleteWorkoutsNow(listOf(row))
+                       hidden = hidden - key
+                       deleted
+                   })
+    }
+    Box(Modifier.fillMaxSize()) {
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_wk_title), onBack)
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -108,6 +129,8 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
         val weekOfFormat = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), DAY_MONTH_ONLY), Locale.getDefault())
         CalendarCard(rows, first, today, ::dayOf)
         WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) })
+        // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
+        ForgeHeartRecoveryCard()
         rows.groupBy { weekStart(dayOf(it)) }.toSortedMap(compareByDescending { it }).forEach { (start, week) ->
             Text(when (start) {
                 thisWeek -> stringResource(R.string.forge_wk_this_week)
@@ -118,14 +141,18 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                 week.forEachIndexed { i, row ->
                     if (i > 0) Box(Modifier.padding(start = 64.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                    SessionRow(viewModel, row, sessionName(row, titles), onOpen = { detail = row }, onEdit = { r, copy -> editing = r to copy })
+                    SessionRow(viewModel, row, sessionName(row, titles), onOpen = { detail = row }, onEdit = { r, copy -> editing = r to copy },
+                               onDelete = deleteWithUndo)
                 }
             }
         }
         if (rows.isEmpty()) {
+            ForgePagePhoto(R.drawable.empty_workouts)
             Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         }
+    }
+    ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
     }
     detail?.let { row ->
         com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
@@ -146,8 +173,9 @@ internal fun rememberSessionTitles(rows: List<WorkoutRow>): Map<String, String> 
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val from = rows.minOfOrNull { it.startTs } ?: 0L
     val to = rows.maxOfOrNull { it.startTs } ?: 0L
-    val titles by androidx.compose.runtime.produceState(emptyMap<String, String>(), from, to, rows.size, revision) {
-        value = if (rows.isEmpty()) emptyMap()
+    // Opens on the names it held for this span when the page was last shown, and reads again behind them.
+    val titles by produceCachedState("workouts.titles.$from.$to.${rows.size}", emptyMap<String, String>(), revision) {
+        if (rows.isEmpty()) emptyMap()
                 else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     com.noop.core.CoreWorkoutRows.sessionTitles(from, to + 1)
                 }
@@ -245,7 +273,8 @@ private fun Stat(value: String, label: String, modifier: Modifier) {
 /** One session: its sport, when and how long (and how far), its Effort; holding it shows what can be done with it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, onOpen: () -> Unit, onEdit: (WorkoutRow, Boolean) -> Unit) {
+private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, onOpen: () -> Unit, onEdit: (WorkoutRow, Boolean) -> Unit,
+                       onDelete: ((WorkoutRow) -> Unit)? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
     val effortFormat = rememberEffortFormat()
@@ -285,11 +314,14 @@ private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, o
             // The menu hangs from the button, as iOS's; a long press on the row opens the same one there.
             Box {
                 ForgeWorkoutMoreButton { menu = true }
-                ForgeWorkoutMenu(viewModel, row, expanded = menu, onDismiss = { menu = false }, onEdit = onEdit)
+                ForgeWorkoutMenu(viewModel, row, expanded = menu, onDismiss = { menu = false }, onEdit = onEdit, onDelete = onDelete)
             }
         }
     }
 }
+
+/** A session's natural key, as the classic list selects it. */
+private fun workoutKey(row: WorkoutRow): String = "${row.startTs}|${row.sport}"
 
 /** The "•••" with its menu in one, for a workout's own page; [onRemoved] closes that page after a delete. */
 @Composable
@@ -317,7 +349,8 @@ internal fun ForgeWorkoutMoreButton(onClick: () -> Unit) {
  */
 @Composable
 internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded: Boolean, onDismiss: () -> Unit,
-                              onEdit: (WorkoutRow, Boolean) -> Unit, onRemoved: () -> Unit = {}) {
+                              onEdit: (WorkoutRow, Boolean) -> Unit, onRemoved: () -> Unit = {},
+                              onDelete: ((WorkoutRow) -> Unit)? = null) {
     val colors = Forge.colors
     var relabel by remember { mutableStateOf(false) }
     var confirmRemoval by remember { mutableStateOf(false) }
@@ -335,7 +368,11 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_edit_b454359e)) },
                                  onClick = { onDismiss(); onEdit(row, false) })
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
-                                 onClick = { onDismiss(); viewModel.deleteWorkout(row); onRemoved() })
+                                 onClick = {
+                                     onDismiss()
+                                     // A list with the undo bar takes the delete (iOS `forgeWorkoutDelete`); otherwise it goes now.
+                                     if (onDelete != null) onDelete(row) else { viewModel.deleteWorkout(row); onRemoved() }
+                                 })
             }
             else -> if (CoreWorkouts.canRemove(row.source)) {
                 // Edited in place: [ForgeWorkoutEditDialog] saves the correction and removes this import, so the

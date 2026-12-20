@@ -841,6 +841,10 @@ extension WorkoutDetailView {
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
             forgeExport
+            #if os(iOS)
+            // The wearer's own intervals.icu account, while one is connected and workout upload is on.
+            IntervalsICUWorkoutSendRow(row: row)
+            #endif
         }
         .toolbar {
             if showsDone {

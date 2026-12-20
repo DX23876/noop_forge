@@ -586,7 +586,7 @@ private fun GoalDatePicker(seconds: Double, onDismiss: () -> Unit, onPick: (Doub
                     val day = java.time.Instant.ofEpochMilli(it).atZone(utc).toLocalDate()
                     onPick(day.atTime(12, 0).atZone(zone).toEpochSecond().toDouble())
                 }
-            }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) }
+            }) { Text(androidx.compose.ui.res.stringResource(com.noop.R.string.forge_library_ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(android.R.string.cancel)) } },
     ) { androidx.compose.material3.DatePicker(state) }

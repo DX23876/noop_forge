@@ -13,7 +13,9 @@ NOOP is **offline-first, on-device, and anonymous**: no NOOP server, account, cl
 and **not a medical device** (see the [Disclaimer](../DISCLAIMER.md#5-not-a-medical-device)). The
 user-controlled exceptions are narrow: Coach requests go directly to the configured provider, a
 source-built Oura lane imports data from the user's own account, an opt-in Hevy lane imports the user's
-own strength training from theirs, an explicit download fetches the optional exercise media pack or
+own strength training from theirs, an opt-in intervals.icu lane (the user's own account and API key, off until
+connected) sends their daily wellness values and workouts to that account, automatically only if they choose it and
+otherwise after a preview, and reads back their activities and planned workouts ([plan](fork/intervals-icu/PLAN.md)), an explicit download fetches the optional exercise media pack or
 exercise definitions from a source the user picks, the update checker reads public GitHub release
 metadata manually or, when enabled, at most once per day, and the in-app Project page (Roadmap, Problems,
 Wishes) reads two public files from this repository while it is open (`docs/roadmap.json`, `docs/app-feed.json`). The Android

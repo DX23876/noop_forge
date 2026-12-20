@@ -222,6 +222,12 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                 }
             }
         }
+        // "Still open from the last days" under today's goals, in a card of its own (iOS `MissedGoalsBlock(inCard:)`).
+        if (output.missed.isNotEmpty()) {
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+                ForgeMissedGoalsBlock(output.missed, onAnswered = onChanged)
+            }
+        }
 
         // The measured daily goals, one slot each, as the iOS "Daily" list offers them (`DailyGoalSheet`).
         GoalSectionHeader(stringResource(R.string.forge_goals_daily))
@@ -835,11 +841,11 @@ private fun slotValue(slot: String, value: Double): String = when (slot) {
  */
 @Composable
 fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle: (CoreGoals.Action) -> Unit,
-                        onOpenGoal: ((String) -> Unit)? = null, forge: Boolean = false) {
+                        onOpenGoal: ((String) -> Unit)? = null, forge: Boolean = false, onMissedAnswered: () -> Unit = {}) {
     output ?: return
     val spot = output.spotlight
-    if (spot.rows.isEmpty() && output.today.isEmpty() && spot.weekTotal + spot.monthTotal == 0) return
-    if (forge) { ForgeBoardGoalsCard(output, onOpen, onToggle, onOpenGoal); return }
+    if (spot.rows.isEmpty() && output.today.isEmpty() && spot.weekTotal + spot.monthTotal == 0 && output.missed.isEmpty()) return
+    if (forge) { ForgeBoardGoalsCard(output, onOpen, onToggle, onOpenGoal, onMissedAnswered); return }
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         SectionHeader(stringResource(R.string.forge_goals_more_title))
@@ -892,6 +898,10 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
                          modifier = Modifier.size(16.dp))
                 }
             }
+            if (output.missed.isNotEmpty()) {
+                if (spot.rows.isNotEmpty() || output.today.isNotEmpty() || parts.isNotEmpty()) RowDivider()
+                ForgeMissedGoalsBlock(output.missed, limit = 3, onAll = onOpen, onAnswered = onMissedAnswered)
+            }
         }
     }
 }
@@ -903,7 +913,7 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
  */
 @Composable
 private fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, onToggle: (CoreGoals.Action) -> Unit,
-                                onOpenGoal: ((String) -> Unit)?) {
+                                onOpenGoal: ((String) -> Unit)?, onMissedAnswered: () -> Unit) {
     val spot = output.spotlight
     val colors = Forge.colors
     @Composable fun divider() = Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
@@ -957,6 +967,11 @@ private fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, on
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary,
                  modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 4.dp))
+        }
+        // Daily goals NOOP could not see done, asked the next day (§17j), at most three on Today (iOS `GoalsTodaySection`).
+        if (output.missed.isNotEmpty()) {
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            ForgeMissedGoalsBlock(output.missed, limit = 3, onAll = onOpen, onAnswered = onMissedAnswered)
         }
     }
 }

@@ -188,6 +188,9 @@ final class Repository: ObservableObject {
     /// hypnogram) instead of the generic "On-device", and flag the split as the ring's RAW on-device stages.
     /// Not a stored value and never crosses `.noopbak`, so no Android twin is required.
     var activeDeviceIsOura: Bool { DeviceBrandCatalog.isOura(deviceId) }
+    /// True when the Apple Watch is the active device (NOOP without a strap): its nights are Apple's own,
+    /// so the sleep surfaces name it as their source instead of "On-device".
+    var activeDeviceIsAppleWatch: Bool { deviceId == HealthPlatformDevice.appleWatch }
     private var store: WhoopStore?
 
     /// The store's change counters per kind of data (`DataRevisions`), published at most every 300 ms. A view
@@ -928,12 +931,13 @@ final class Repository: ObservableObject {
     /// used solely to pick which stored row is Today and to anchor the Today HR-trend window start; stored
     /// row keys are never rewritten.
     nonisolated static func logicalDay(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> Date {
-        now.addingTimeInterval(-Double(rolloverHour) * 3_600)
+        LogicalDay.date(now, rolloverHour: rolloverHour)
     }
 
-    /// `yyyy-MM-dd` key for the logical day of `now` (see `logicalDay`).
+    /// `yyyy-MM-dd` key for the logical day of `now` (see `logicalDay`), and the day a logged moment (a drink,
+    /// a meal, a cycle entry) belongs to. The core's `LogicalDay.key`, the one definition of the boundary.
     nonisolated static func logicalDayKey(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> String {
-        localDayKey(logicalDay(now, rolloverHour: rolloverHour))
+        LogicalDay.key(now, rolloverHour: rolloverHour)
     }
 
     /// Whether a running day total last stored for `day` is today's. A total still being counted has no older
@@ -1011,6 +1015,11 @@ final class Repository: ObservableObject {
             _ = await FoodDemoSeed.seedIfEmpty(store: opened, days: 28)
             // And the same four months of journal answers, leaning on the mornings just written.
             _ = await JournalDemoSeed.seedIfEmpty(store: opened)
+            // The pages the account alone leaves empty (a planned trip, ended fasts, the pulse after runs, felt
+            // sessions), the same rows the Android demo writes.
+            _ = await DemoExtrasSeed.seedIfNeeded(store: opened)
+            // And the year so far as a letter in the inbox, which is this app's own store.
+            await YearLetterDelivery.seedDemoInbox(repo: self)
         }
         #endif
         return opened
@@ -1026,7 +1035,7 @@ final class Repository: ObservableObject {
     /// The Today warning when the strap's history stops arriving (`StrapSyncHealth`, shared with Android).
     func strapSyncWarning(facts: StrapLinkFacts, now: Date = Date()) async -> StrapSyncWarning? {
         guard facts.hasStrap, let store = await storeHandle() else { return nil }
-        return await StrapSyncHealth.read(store: store, deviceId: deviceId, facts: facts, now: now)
+        return await TodayStateLine.strapReading(store: store, deviceId: deviceId, facts: facts, now: now).warning
     }
 
     // MARK: - Native training
@@ -1468,6 +1477,8 @@ final class Repository: ObservableObject {
     }
 
     private func performRefresh(days nDays: Int) async {
+        // The first refresh, store open included, is the core's first snapshot (`NoopSignposts`, W2-7).
+        if !loaded { NoopSignposts.firstSnapshotBegan() }
         guard let store = await ensureStore() else { return }
         refreshGen &+= 1
         let myGen = refreshGen
@@ -1594,7 +1605,10 @@ final class Repository: ObservableObject {
         if sleepsChanged { self.sleeps = merged.sleeps }
         if vitalRowsChanged { self.vitalRows = merged.vitalRows }
         if freshnessChanged { self.freshness = merged.freshness }
-        if !loaded { self.loaded = true }
+        if !loaded {
+            self.loaded = true
+            NoopSignposts.firstSnapshotLoaded()
+        }
         // Drop the Explorer's cross-catalog memo rather than leaving it to be evicted lazily by a key
         // mismatch: its key is about to go stale, and lazy eviction only frees the memory when the NEXT
         // scan replaces it — so a user who opens Explore once and never returns keeps a whole catalog of
@@ -2044,6 +2058,11 @@ final class Repository: ObservableObject {
         // does. What stays here is the one thing that is this platform's own: WHERE the "the wearer
         // deleted this" markers live, which on Apple is UserDefaults and on Android the store's own table.
         let priorTombstones = dismissedSleepSpans
+        // The night's scores before the write, for the line its page says once it is scored again (wave 3,
+        // `SleepCorrectionEcho`; Android captures them in `CoreSleepEdit` the same way).
+        let scoresBefore = await SleepCorrectionEcho.capture(
+            reader: storeReader(store),
+            days: SleepCorrectionEcho.days(blockEnds: group.map(\.endTs), newEndTs: newEndTs))
         // `editTimesExplained` also says what the store observed when it refused, for the log line below.
         // Without it every refusal after planning read "refused: writeFailed", and a swapped database file,
         // a row a concurrent pass had just replaced and an SQLite error were one and the same line (tester
@@ -2084,6 +2103,7 @@ final class Repository: ObservableObject {
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
                            outcome: "saved", retired: done.retired.count)
+            await SleepCorrectionEcho.hold(scoresBefore, store: store, now: Int(Date().timeIntervalSince1970))
             sleepPresentationRevision &+= 1
             await refresh()
             return .success(SleepGroupEditResult(
@@ -2908,6 +2928,12 @@ final class Repository: ObservableObject {
         return try? await store.scoreInputSource(deviceId: resolvedSource, day: day, key: metricKey)
     }
 
+    /// `scoreProvenanceTag` for every day of one computed series at once, keyed by day.
+    func scoreProvenanceTags(resolvedSource: String, metricKey: String) async -> [String: String] {
+        guard resolvedSource.hasSuffix("-noop"), let store = await ensureStore() else { return [:] }
+        return (try? await store.scoreInputSources(deviceId: resolvedSource, key: metricKey)) ?? [:]
+    }
+
 
     /// The candidate (source, key) pairs to try for `key`, in precedence order (`MetricResolver`).
     static func sourceCandidates(forKey key: String, preferredSource: String,
@@ -3195,8 +3221,9 @@ final class Repository: ObservableObject {
     /// The lively moments for now (`LivelyMomentsText`): the morning talk and an honoured workout, as Momentum rows.
     func livelyMoments(now: Date = Date()) async -> [MomentumMessage] {
         guard let store = await ensureStore() else { return [] }
+        let inbox = await MainActor.run { UpdateStore.shared.messageInbox }
         return await LivelyMomentsText.messages(reader: storeReader(store), now: now,
-                                                dismissedDetectedSpans: dismissedDetectedSpans)
+                                                dismissedDetectedSpans: dismissedDetectedSpans, inbox: inbox)
     }
 
     /// Stores a tapped answer of a lively moment.
@@ -3208,11 +3235,15 @@ final class Repository: ObservableObject {
 
     func hiddenPatternWords() async -> HiddenPatternsText.Words? {
         guard let store = await ensureStore() else { return nil }
-        let rows = (try? await store.hiddenPatterns()) ?? []
+        let rows = (try? await HiddenPatternsPass.trusted(store: store)) ?? []
         let reactions = await HiddenPatternsPass.reactions(store: store, ids: rows.map(\.id))
         let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
                                   uniquingKeysWith: { _, b in b })
-        return HiddenPatternsText.words(rows, reactions: reactions) {
+        // While nothing is found, how long until the first search can run (the search's own rule).
+        let waiting = rows.isEmpty
+            ? HiddenPatterns.daysUntilFirstSearch(historyDays: await HiddenPatternsPass.historyDays(reader: storeReader(store)))
+            : nil
+        return HiddenPatternsText.words(rows, reactions: reactions, daysUntilSearch: waiting) {
             JournalAnswers.displayName($0, languageTag: Self.journalLanguageTag, settings: settings)
         }
     }
@@ -3376,37 +3407,62 @@ final class Repository: ObservableObject {
     }
 
     /// Write one native answer (day per the importer's wake-day convention).
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String? = nil) async {
-        guard let store = await ensureStore() else { return }
+    /// Answers whether the answer was stored (wave 3: the missed-goal question comes back when it was not).
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String? = nil) async -> Bool {
+        guard let store = await ensureStore() else { return false }
         // A journal event under the behaviour the name stands for (journal plan 2026-12-07); the old rows stay.
-        try? await JournalBook.answer(store: store, day: day, named: question, answer: answeredYes, note: notes)
+        do {
+            try await JournalBook.answer(store: store, day: day, named: question, answer: answeredYes, note: notes)
+        } catch {
+            return false
+        }
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
+        return true
     }
 
     /// Write one native NUMERIC answer (#322): stores the value AND answeredYes=true, so the existing
     /// BehaviorInsights with/without split treats a numeric log as "behaviour occurred" unchanged,
     /// while the value is carried for dose-response. Day per the importer's wake-day convention.
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async {
-        guard let store = await ensureStore() else { return }
-        try? await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
+    /// Answers whether the answer was stored, so a screen that showed the choice first can say when it was not.
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async -> Bool {
+        guard let store = await ensureStore() else { return false }
+        do {
+            try await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
+        } catch {
+            return false
+        }
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
+        return true
     }
 
     /// Clear one native answer (never touches imported rows , scoped to the dedicated source id).
-    func clearJournalAnswer(day: String, question: String) async {
-        guard let store = await ensureStore() else { return }
+    /// Answers whether every clear was stored (see `saveJournalNumeric`).
+    @discardableResult
+    func clearJournalAnswer(day: String, question: String) async -> Bool {
+        guard let store = await ensureStore() else { return false }
+        var stored = true
         // Clearing a merged question clears the native row under EVERY wording it reads as — otherwise
         // a folded-away row would surface again the moment the target's row was gone, and the chip
         // would refuse to empty. Verbatim wordings, because that is what the primary key stores.
         // Imported rows are never touched: this is scoped to "noop-journal" as it always was.
         for wording in journalWordings(of: question) {
-            _ = try? await store.deleteJournal(deviceId: Self.journalDeviceId, day: day,
-                                               question: wording)
+            do {
+                _ = try await store.deleteJournal(deviceId: Self.journalDeviceId, day: day, question: wording)
+            } catch {
+                stored = false
+            }
         }
-        try? await JournalBook.clear(store: store, day: day, named: question)
+        do {
+            try await JournalBook.clear(store: store, day: day, named: question)
+        } catch {
+            stored = false
+        }
         scheduleJournalIndexRefresh()
+        return stored
     }
 
     /// All workouts (WHOOP + Apple Health + manual + grandfathered detected bouts), newest first.
@@ -3874,29 +3930,36 @@ final class Repository: ObservableObject {
     /// Dismiss a grandfathered DETECTED bout the user says isn't a workout. Records its span for legacy
     /// compatibility and suggestion suppression, then deletes the current row so it disappears immediately.
     /// Idempotent: a span already present isn't duplicated. (#107/#2187)
-    func dismissDetected(_ row: WorkoutRow) async {
-        guard WorkoutSource.classify(row.source) == .detected else { return }
+    /// Answers whether the bout is gone from the list: true once its dismissal is kept, which `workoutRows`
+    /// filters on whether or not the row delete below went through.
+    @discardableResult
+    func dismissDetected(_ row: WorkoutRow) async -> Bool {
+        guard WorkoutSource.classify(row.source) == .detected else { return false }
         defer { scheduleEnergyRefresh(coveringStart: row.startTs) }
         let token = WorkoutSource.dismissedToken(for: row)
         var spans = dismissedDetectedSpans
         if !spans.contains(token) { spans.append(token); dismissedDetectedSpans = spans }
-        guard let store = await ensureStore() else { return }
+        guard let store = await ensureStore() else { return true }
         // The displayed history is a union across current and archived computed ids; `source` is the
         // detected row's owning id and is therefore the only safe deletion target.
         _ = try? await store.deleteWorkouts(deviceId: row.source, sport: row.sport,
                                             from: row.startTs, to: row.startTs)
+        return true
     }
 
     /// Delete ONE workout by natural key. A detected row carries its computed owner in `source` and also
     /// gets a durable dismissal marker; everything else the screen can delete (manual) lives under the
     /// active strap id.
-    func deleteWorkout(_ row: WorkoutRow) async {
-        if WorkoutSource.classify(row.source) == .detected { await dismissDetected(row); return }
+    ///
+    /// Answers whether the row was deleted, so a caller removes what hangs on it (its GPS route) only after it is
+    /// gone, and an undo bar can say when it was not.
+    @discardableResult
+    func deleteWorkout(_ row: WorkoutRow) async -> Bool {
+        if WorkoutSource.classify(row.source) == .detected { return await dismissDetected(row) }
         defer { scheduleEnergyRefresh(coveringStart: row.startTs) }
-        guard let store = await ensureStore() else { return }
+        guard let store = await ensureStore() else { return false }
         if row.source.hasPrefix("native-training") {
-            await deleteNativeWorkoutRow(row, store: store)
-            return
+            return await deleteNativeWorkoutRow(row, store: store)
         }
         // Sweep every STRAP namespace, not just the active one. A manual row banked under a retained
         // strap or a computed sibling is shown by `workoutRows` and was previously undeletable: the
@@ -3911,10 +3974,12 @@ final class Repository: ObservableObject {
         // removes the row the wearer tapped and its copies in the strap namespaces, nothing else. An
         // overlapping-but-differently-keyed session is NOT touched; collapsing those is the dedup's job
         // at display time, not a delete's.
+        var deleted = 0
         for id in Self.deletableWorkoutNamespaces(rawIds: rawPhysiologyReadIds(store: store)) {
-            _ = try? await store.deleteWorkouts(deviceId: id, sport: row.sport,
-                                                from: row.startTs, to: row.startTs)
+            deleted += (try? await store.deleteWorkouts(deviceId: id, sport: row.sport,
+                                                        from: row.startTs, to: row.startTs)) ?? 0
         }
+        return deleted > 0
     }
 
     /// Remove an imported Apple Health or Health Connect session from NOOP only (DX23876/noop#73): it stays in the
@@ -3938,17 +4003,19 @@ final class Repository: ObservableObject {
     /// pointed at it, and the legacy manual "Strength Training" recording the list was hiding as its twin.
     /// The last one matters: `hidingLegacyStrengthRecordings` only hides a twin while its native row exists,
     /// so deleting the native alone would uncover the recording and the delete would again look ignored.
-    private func deleteNativeWorkoutRow(_ row: WorkoutRow, store: WhoopStore) async {
+    @discardableResult
+    private func deleteNativeWorkoutRow(_ row: WorkoutRow, store: WhoopStore) async -> Bool {
         let natives = ((try? await store.nativeWorkouts(from: row.startTs, to: row.startTs)) ?? [])
             .filter { NativeTrainingProjection.workoutRow($0).source == row.source }
-        guard !natives.isEmpty else { return }
+        guard !natives.isEmpty else { return false }
+        var removed = 0
         let strength = WorkoutSource.sportKey("Strength Training")
         let namespaces = Self.deletableWorkoutNamespaces(rawIds: rawPhysiologyReadIds(store: store))
         var linkKeys: [String] = []
         for native in natives {
             let projected = NativeTrainingProjection.workoutRow(native)
             linkKeys.append("\(projected.source)|\(projected.startTs)|\(WorkoutSource.sportKey(projected.sport))")
-            do { try await store.deleteNativeWorkout(id: native.id) } catch { continue }
+            do { try await store.deleteNativeWorkout(id: native.id); removed += 1 } catch { continue }
             for id in namespaces {
                 let candidates = (try? await store.workouts(deviceId: id, from: projected.startTs - 86_400,
                                                             to: projected.endTs, limit: 500)) ?? []
@@ -3962,6 +4029,7 @@ final class Repository: ObservableObject {
             }
         }
         _ = try? await store.deleteTrainingSessionLinks(componentKeys: linkKeys)
+        return removed > 0
     }
 
     /// #64: merge two-or-more overlapping / adjacent MANUAL or DETECTED sessions into ONE manual session
@@ -4055,14 +4123,22 @@ final class Repository: ObservableObject {
     /// #64: bulk-delete the selected sessions, routing per class exactly like the single-row path
     /// (detected → durable dismiss, manual → delete). Imported rows are never selectable, so never reach
     /// here. The caller reloads afterwards.
-    func bulkDeleteWorkouts(_ rows: [WorkoutRow]) async {
+    ///
+    /// A deleted session's GPS route goes only after its row is gone, so a row that failed keeps its route.
+    /// Answers the rows that were not deleted, empty when all went.
+    @discardableResult
+    func bulkDeleteWorkouts(_ rows: [WorkoutRow]) async -> [WorkoutRow] {
+        var kept: [WorkoutRow] = []
         for r in rows {
             switch WorkoutSource.classify(r.source) {
-            case .detected: await dismissDetected(r)
-            case .manual, .confirmed: await deleteWorkout(r)
+            case .detected:
+                if !(await dismissDetected(r)) { kept.append(r) }
+            case .manual, .confirmed:
+                if await deleteWorkout(r) { RouteStore.remove(startTs: r.startTs, sport: r.sport) } else { kept.append(r) }
             case .whoop, .apple, .lifting, .activityFile, .hevy, .oura: continue
             }
         }
+        return kept
     }
 
     // MARK: - Activity detection , dismissals carried over from the old Today card

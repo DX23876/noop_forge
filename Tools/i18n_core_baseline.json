@@ -258,8 +258,7 @@
       "Dedup(#1284): dropped \\(…) kept \\(…) - heal",
       "Dedup(#899): removed \\(…) overlapping duplicate sleep ",
       "Dedup(#899): swept \\(…) device id(s), removed ",
-      "Heal(#547): purged \\(…) raw + \\(…) computed row(s) with implausible (bad-clock) timestamps; rescoring the real days.",
-      "No scored nights yet. Wear the strap with NOOP connected overnight and the engine will score your charge, effort and rest itself, no WHOOP cloud required."
+      "Heal(#547): purged \\(…) raw + \\(…) computed row(s) with implausible (bad-clock) timestamps; rescoring the real days."
     ],
     "Packages/StrandCore/Sources/StrandCore/ExerciseDBProviderClient.swift": [
       "Exercise data: ExerciseDB V1 / AscendAPI — oss.exercisedb.dev."

@@ -237,6 +237,37 @@ object HealthConnectImporter {
      */
     private const val HYDRATION_WINDOW_DAYS = 30L
 
+    /** The app's label for a Health Connect writer ("Oura", "Samsung Health"), its package when it has none. */
+    private fun appLabel(context: Context, pkg: String): String = runCatching {
+        val pm = context.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    }.getOrNull() ?: KNOWN_WRITERS[pkg] ?: pkg
+
+    /** Labels for common writers, for when Android does not let NOOP see the app (package visibility). */
+    private val KNOWN_WRITERS = mapOf(
+        "com.ouraring.oura" to "Oura",
+        "com.samsung.android.shealth" to "Samsung Health",
+        "com.google.android.apps.fitness" to "Google Fit",
+        "com.fitbit.FitbitMobile" to "Fitbit",
+        "com.garmin.android.apps.connectmobile" to "Garmin Connect",
+        "com.huawei.health" to "Huawei Health",
+        "com.mi.health" to "Mi Fitness",
+        "com.xiaomi.wearable" to "Mi Fitness",
+        "com.withings.wiscale2" to "Withings",
+        "com.ultrahuman.android" to "Ultrahuman",
+        "fi.polar.polarflow" to "Polar Flow",
+        "com.huami.watch.hmwatchmanager" to "Zepp",
+    )
+
+    /** Health Connect's device type as the core's wearable kind (`HealthWearableSource.Kind`). */
+    private fun deviceKind(type: Int?): String = when (type) {
+        androidx.health.connect.client.records.metadata.Device.TYPE_WATCH -> "watch"
+        androidx.health.connect.client.records.metadata.Device.TYPE_RING -> "ring"
+        androidx.health.connect.client.records.metadata.Device.TYPE_FITNESS_BAND -> "band"
+        androidx.health.connect.client.records.metadata.Device.TYPE_PHONE -> "phone"
+        else -> "other"
+    }
+
     /**
      * The selected types. A selection stored per type wins, even an empty one (the wearer switched
      * everything off; the import button says so). An install that only has the older per-group selection
@@ -634,6 +665,10 @@ object HealthConnectImporter {
         // #949: imported water, ml per local day. Separate from `acc` because it is written to the
         // hydration source (HydrationStore), not the health-connect aggregates.
         val hydrationMl = HashMap<String, Double>()
+        // The water window in LOGICAL days (rolling at 04:00, `HydrationStore.dayKey`), the days hand-logged water and
+        // Today use: a drink at 01:30 counts to the evening before, imported or tapped. One reading of the clock for
+        // the read range and the window written below, so the two cannot straddle a rollover.
+        val hydrationToday = com.noop.ui.logicalDayNow(zone)
         // Whether the water read actually COMPLETED. Distinct from "found nothing": the write below
         // replaces the stored figure, so a swallowed read error must not be mistaken for an authoritative
         // zero and wipe 30 days of imported water.
@@ -659,6 +694,14 @@ object HealthConnectImporter {
         // screen (which reads repo.sleepSessions) fell to its empty state. Keep each night's bounds +
         // per-stage minutes here, paired with its wake day for the coveredDays gate at write-out.
         val hcSleepSessions = ArrayList<Pair<String, SleepSession>>()
+        // A wearable's own readings for the core (NOOP without a strap): heart rate, every night with its stages,
+        // HRV and respiratory rate, each with its writer, so the core reads one watch, ring or band
+        // (`CoreHealthPlatform`, `HealthWearableSource`).
+        val watchReadings = com.noop.core.CoreHealthPlatform()
+        fun wearable(metadata: androidx.health.connect.client.records.metadata.Metadata): Int {
+            val pkg = metadata.dataOrigin.packageName
+            return watchReadings.source(pkg, appLabel(context, pkg), deviceKind(metadata.device?.type))
+        }
         // Sessions whose route Health Connect holds back until the wearer allows routes there ([routesAwaitingConsent]).
         var routesHeldBack = 0
         // The phone's steps per HOUR and per source, for the core's gap rule: a walk inside a stretch the
@@ -685,6 +728,8 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.startTime, r.startZoneOffset))
                 val src = r.metadata.dataOrigin.packageName
                 b.stepsBySource[src] = (b.stepsBySource[src] ?: 0L) + r.count
+                watchReadings.movement(r.startTime.epochSecond, r.endTime.epochSecond, r.count, null,
+                                       wearable(r.metadata))
                 spreadOverHours(r.startTime, r.endTime, r.count, zone) { hour, steps ->
                     if (hour >= hourlyStepsFrom) {
                         val byHour = stepsByHourBySource.getOrPut(hour) { HashMap() }
@@ -710,15 +755,19 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.startTime, r.startZoneOffset))
                 val src = r.metadata.dataOrigin.packageName
                 b.activeKcalBySource[src] = (b.activeKcalBySource[src] ?: 0.0) + r.energy.inKilocalories
+                watchReadings.movement(r.startTime.epochSecond, r.endTime.epochSecond, null,
+                                       r.energy.inKilocalories, wearable(r.metadata))
                 activeKcalRecords.add(
                 KcalRecord(r.startTime.epochSecond, r.endTime.epochSecond, r.energy.inKilocalories, src))
             }
             // --- Heart rate (instantaneous samples) -> per-day average ---
             readSelected(HeartRateRecord::class) { r ->
+                val src = wearable(r.metadata)
                 for (s in r.samples) {
                     val b = bucket(dayOf(s.time, r.startZoneOffset))
                     b.hrSum += s.beatsPerMinute
                     b.hrCount += 1
+                    watchReadings.heartRate(s.time.epochSecond, s.beatsPerMinute, src)
                 }
             }
             // --- Resting heart rate -> per-day average (rounded to Int) ---
@@ -732,6 +781,7 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.time, r.zoneOffset))
                 b.hrvSum += r.heartRateVariabilityMillis
                 b.hrvCount += 1
+                watchReadings.hrvRmssd(r.time.epochSecond, r.heartRateVariabilityMillis, wearable(r.metadata))
             }
             // --- Sleep sessions -> per-day total sleep minutes, assigned to the WAKE day ---
             readSelected(SleepSessionRecord::class) { r ->
@@ -756,6 +806,14 @@ object HealthConnectImporter {
                     endTs = r.endTime.epochSecond,
                     stagesJSON = hcStagesJson(r),
                 ))
+                val source = r.metadata.dataOrigin.packageName
+                val src = wearable(r.metadata)
+                if (r.stages.isEmpty()) {
+                    watchReadings.sleepStage(r.startTime.epochSecond, r.endTime.epochSecond, "sleeping", source, src)
+                } else for (st in r.stages) {
+                    watchReadings.sleepStage(st.startTime.epochSecond, st.endTime.epochSecond, hcStageName(st.stage),
+                                             source, src)
+                }
             }
             // --- SpO2 (%) -> per-day average ---
             readSelected(OxygenSaturationRecord::class) { r ->
@@ -768,6 +826,7 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.time, r.zoneOffset))
                 b.respSum += r.rate
                 b.respCount += 1
+                watchReadings.respiratoryRate(r.time.epochSecond, r.rate, wearable(r.metadata))
             }
             // --- VO2 max (ml/kg/min) -> latest value of the day wins ---
             readSelected(Vo2MaxRecord::class) { r ->
@@ -960,20 +1019,21 @@ object HealthConnectImporter {
             // because a phone and a watch both measure THE SAME walk; two apps writing water are logging
             // DIFFERENT drinks — a smart bottle and a manual entry are two real glasses, not one counted
             // twice. Taking the max here would silently drop whichever app logged less.
-            val hydrationStart = LocalDate.now(zone).minusDays(HYDRATION_WINDOW_DAYS - 1)
-                .atStartOfDay(zone).toInstant()
+            val hydrationStart = hydrationToday.minusDays(HYDRATION_WINDOW_DAYS - 1)
+                .atTime(com.noop.ui.LOGICAL_DAY_ROLLOVER_TIME).atZone(zone).toInstant()
             hydrationReadOk = readSelected(
                 HydrationRecord::class, TimeRangeFilter.between(hydrationStart, end),
             ) { r ->
                 // #1002: hydration deliberately keeps the PHONE's zone, unlike every other record here.
-                // Its write is a windowed REPLACE: `windowDays` below is built from LocalDate.now(zone),
+                // Its write is a windowed REPLACE: `windowDays` below is built from `hydrationToday`,
                 // and HydrationStore.importWindow keeps only keys IN that window — anything else is
                 // dropped, not merged. Keying a record by its own offset can move it a day off the phone
                 // zone, so a drink near either edge of the window would land outside it and be silently
                 // discarded. Losing water quietly in a replace path is a worse bug than the one this fixes
                 // (see #986). Correcting it properly means making the window offset-aware too, which is a
                 // change to shared code with an iOS twin, so it is left for its own PR.
-                val day = dayOf(r.startTime, null)
+                // The logical day in the phone's zone, as a tapped drink is keyed (`HydrationStore.log`).
+                val day = HydrationStore.dayKey(r.startTime.epochSecond)
                 hydrationMl[day] = (hydrationMl[day] ?: 0.0) + r.volume.inMilliliters
             }
         } catch (e: Exception) {
@@ -997,9 +1057,8 @@ object HealthConnectImporter {
             HealthPermission.getReadPermission(HydrationRecord::class) in granted &&
             NoopPrefs.hydrationTracking(context)
         ) {
-            val today = LocalDate.now(zone)
             val windowDays = (0 until HYDRATION_WINDOW_DAYS.toInt())
-                .map { today.minusDays(it.toLong()).toString() }
+                .map { hydrationToday.minusDays(it.toLong()).toString() }
             try {
                 HydrationStore.setImported(repo, HydrationStore.importWindow(windowDays, hydrationMl))
             } catch (e: Exception) {
@@ -1165,6 +1224,8 @@ object HealthConnectImporter {
                 stale.forEach { repo.deleteWorkout(it) }
             }
             changed = com.noop.core.CoreHealthConnect.store(appleRows, hourRows, metricSeriesRows, dailyRows, workouts)
+            // The watch's own readings, stored by the core under its own device; they never touch the strap's.
+            watchReadings.store(context, window.readStart.epochSecond, window.readEnd.epochSecond)
             // #983: write the collected sleep sessions under WHOOP, but ONLY for days the strap does not
             // already cover (same guard as the daily rows) so a real strap night is never shadowed.
             sleepRows = changedSleep(
@@ -1463,6 +1524,16 @@ object HealthConnectImporter {
         }
         seg("light", light); seg("deep", deep); seg("rem", rem); seg("awake", awake)
         return if (arr.length() == 0) null else arr.toString()
+    }
+
+    /** The core's name for a Health Connect sleep stage (`HealthPlatformIngest.stage`). */
+    private fun hcStageName(stage: Int): String = when (stage) {
+        SleepSessionRecord.STAGE_TYPE_LIGHT -> "light"
+        SleepSessionRecord.STAGE_TYPE_DEEP -> "deep"
+        SleepSessionRecord.STAGE_TYPE_REM -> "rem"
+        SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> "awake"
+        SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> "outOfBed"
+        else -> "sleeping"
     }
 
     /** SleepSessionRecord stage ints that count as "asleep". */

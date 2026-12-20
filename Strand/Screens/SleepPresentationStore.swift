@@ -89,6 +89,9 @@ final class SleepPresentationStore: ObservableObject {
     }) { self.loadMotion = loadMotion }
 
     private var revision: SleepPresentationRevision?
+    /// The last presentation that finished, kept across revisions so a page that opens again draws it on its first
+    /// frame while the current revision is read (`peekPresentation`). Never handed out for another strap.
+    private var lastFinished: (revision: SleepPresentationRevision, value: SleepPresentation)?
     private let histories = PresentationTaskCache<SleepPresentationRevision, SleepPresentation>(capacity: 1)
     private let nights = PresentationTaskCache<Int, Night?>()
     private let heartRates = PresentationTaskCache<String, [HRBucket]>()
@@ -102,7 +105,7 @@ final class SleepPresentationStore: ObservableObject {
     func presentation(repo: Repository, revision key: SleepPresentationRevision) async throws -> SleepPresentation {
         guard key == SleepPresentationRevision(repo: repo) else { throw CancellationError() }
         adopt(key)
-        return try await histories.value(for: key) {
+        let built = try await histories.value(for: key) {
             let days = repo.days, sleeps = repo.sleeps, imported = repo.importedSleep, traits = repo.restTraits
             let sessions = await repo.allSleepSessions()
             try Task.checkCancellation()
@@ -122,6 +125,16 @@ final class SleepPresentationStore: ObservableObject {
             guard key == SleepPresentationRevision(repo: repo) else { throw CancellationError() }
             return result
         }
+        if revision == key { lastFinished = (key, built) }
+        return built
+    }
+
+    /// The presentation already in memory, without waiting: the current revision's when it has finished, else
+    /// the last one that finished for the same strap. Presentation timing only; the figures are the ones that
+    /// presentation was built with, and the caller's own read replaces it.
+    func peekPresentation(repo: Repository) -> SleepPresentation? {
+        guard let last = lastFinished, last.revision.source == repo.deviceId else { return nil }
+        return last.value
     }
 
     func night(offset: Int, presentation: SleepPresentation, repo: Repository,

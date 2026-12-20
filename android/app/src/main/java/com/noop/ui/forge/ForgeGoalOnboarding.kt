@@ -330,4 +330,4 @@ internal fun TargetDateDialog(seconds: Double, onDismiss: () -> Unit, onPick: (D
 }
 
 @Composable
-private fun stringResourceOk() = androidx.compose.ui.res.stringResource(android.R.string.ok)
+private fun stringResourceOk() = androidx.compose.ui.res.stringResource(com.noop.R.string.forge_library_ok)

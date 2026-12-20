@@ -79,6 +79,8 @@ enum CoreMessages {
                 /// The evening letter's journal question (`LetterQuestion.asked`), its answer once given, and the
                 /// words of its two buttons.
                 let question: String?, answer: Bool?, yes: String, no: String
+                /// The letter's kind, for "Doesn't fit" (`coach.letter.misfit`).
+                let kind: String
             }
             return CoreRead.json(Wire(
                 from: String(localized: "From \(name)"), date: date,
@@ -87,7 +89,7 @@ enum CoreMessages {
                 figures: letter.figures.map { Figure(label: $0.label, valueText: $0.valueText, share: $0.share,
                                                      beforeShare: $0.beforeShare, changeText: $0.changeText) },
                 signature: letter.signature, question: letter.question?.asked, answer: letter.question?.answer,
-                yes: String(localized: "Yes"), no: String(localized: "No")))
+                yes: String(localized: "Yes"), no: String(localized: "No"), kind: message.kind.rawValue))
         case "messages.answerQuestion":
             // Yes or no on an evening letter's question: kept on the letter; Kotlin saves it with `journal.answer`.
             guard let answer = args["answer"] as? Bool, let q = inbox.answerQuestion(id(), answer: answer) else {
@@ -100,6 +102,11 @@ enum CoreMessages {
             let letterId = inbox.popupLetter(mode: mode, now: now)
             struct Wire: Encodable { let inbox: String; let id: String? }
             return CoreRead.json(Wire(inbox: inbox.encoded(), id: letterId))
+        case "messages.morningLetter":
+            // Today's morning letter, which the morning talk carries (plan "lebendig"); id null when none.
+            let today = args["today"] as? String ?? LogicalDay.key(Date())
+            struct Found: Encodable { let id: String? }
+            return CoreRead.json(Found(id: LivelyMomentsText.morningLetterID(in: inbox, today: today)))
         case "messages.setLetter":
             inbox.setLetter(id(), text: args["text"] as? String ?? "")
             return CoreRead.json(["inbox": inbox.encoded()])

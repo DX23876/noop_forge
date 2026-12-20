@@ -189,6 +189,16 @@
   "longTerm" : [
 
   ],
+  "missed" : [
+    {
+      "actionId" : "7B0A4E52-1C1D-4C51-9D57-0C8E1E7B9A10",
+      "day" : "2026-12-16",
+      "id" : "7B0A4E52-1C1D-4C51-9D57-0C8E1E7B9A10:2026-12-16",
+      "kind" : "manual",
+      "question" : "Done yesterday?",
+      "title" : "Stretch"
+    }
+  ],
   "motivation" : {
     "badges" : [
       {
@@ -604,6 +614,7 @@
   "today" : [
 
   ],
+  "todayLine" : "1 of 1 weekly goals on course",
   "updatedAt" : 1797073200,
   "week" : [
 

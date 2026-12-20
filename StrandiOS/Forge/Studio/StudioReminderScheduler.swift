@@ -48,12 +48,14 @@ enum StudioReminderScheduler {
         for note in notes {
             let parts = DayKeyNumbers.of(note.day)
             guard parts.count == 3 else { continue }
+            let when = DateComponents(year: parts[0], month: parts[1], day: parts[2],
+                                      hour: note.minute / 60, minute: note.minute % 60)
+            // The dial, a pause running then and the planned sessions' own switch (decision 3, `VoiceGate`).
+            if let fire = Calendar.current.date(from: when), !VoiceGate.mayPlan(.trainingPlan, at: fire) { continue }
             let content = UNMutableNotificationContent()
             content.title = title(note)
             content.body = body(note)
-            content.sound = .default
-            let when = DateComponents(year: parts[0], month: parts[1], day: parts[2],
-                                      hour: note.minute / 60, minute: note.minute % 60)
+            VoiceGate.dress(content, .trainingPlan, id: "plan.\(note.id)", planned: true)
             try? await center.add(UNNotificationRequest(
                 identifier: note.id, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))

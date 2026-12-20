@@ -27,220 +27,157 @@ extension SettingsPageContent {
     var bundleVersionString: String { UpdateWatch.installedVersion }
 
     var aboutCard: some View {
+        // The page already says "About", so the card carries no head row of its own (unslop 2026-12-18): with the
+        // blurb hidden the new design draws no "About ⓘ" row above the version.
         SettingsSection(
             icon: "info.circle.fill",
             title: "About",
-            blurb: "NOOP: all your data, none of the cloud."
+            blurb: "NOOP: all your data, none of the cloud.",
+            forgeBlurbHidden: true
         ) {
-            VStack(alignment: .leading, spacing: 16) {
+            // Every child is a row of its own, so the new design's list draws the hairlines between them and the
+            // links, What's new and the update check read as one kind of row (unslop 2026-12-18).
+            Group {
                 // The app's own name, as the onboarding and the home screen give it (design review 2026-11-28).
-                // Name and version on one line, What's new beside them when it fits, under them when not: the
-                // longer name cut the button to "Was i…" on a phone.
-                let name = HStack(spacing: 10) {
-                    Text("NOOP Forge")
-                        .font(StrandFont.title2)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .lineLimit(1)
-                        .fixedSize()
-                    StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)
-                }
-                let whatsNew = NoopButton("What's new", systemImage: "sparkles", kind: .secondary) {
-                    presentedSheet = .whatsNew
-                }
-                ViewThatFits(in: .horizontal) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     HStack(spacing: 10) {
-                        name
-                        Spacer(minLength: 8)
-                        whatsNew.fixedSize()
+                        Text("NOOP Forge")
+                            .font(StrandFont.title2)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .lineLimit(1)
+                            .fixedSize()
+                        StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)
                     }
-                    VStack(alignment: .leading, spacing: 10) {
-                        name
-                        whatsNew
+                    // Which BUILD this is (#47). The pill above is the release train, which every testing
+                    // build of a version shares; this is the commit and the date the testing build was made
+                    // from, so a screenshot of this row and a strap log from the same install agree. Only
+                    // shown when the build was stamped — see LiveState.buildStamp.
+                    // The stamp alone, with no label: it is an identifier to read back to us, it sits
+                    // directly under the version it belongs to, and a word in front of it would be one more
+                    // string in every catalogue. Only stamped builds show the row at all, which every CI
+                    // build is; one built from a working copy has nothing honest to put here.
+                    if let stamp = LiveState.buildStamp {
+                        Text(verbatim: stamp)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .textSelection(.enabled)
                     }
                 }
 
-                // Which BUILD this is (#47). The pill above is the release train, which every testing
-                // build of a version shares; this is the commit and the date the testing build was made
-                // from, so a screenshot of this row and a strap log from the same install agree. Only
-                // shown when the build was stamped — see LiveState.buildStamp.
-                // The stamp alone, with no label: it is an identifier to read back to us, it sits
-                // directly under the version it belongs to, and a word in front of it would be one more
-                // string in every catalogue. Only stamped builds show the row at all, which every CI
-                // build is; one built from a working copy has nothing honest to put here.
-                if let stamp = LiveState.buildStamp {
-                    Text(verbatim: stamp)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .textSelection(.enabled)
+                Button {
+                    presentedSheet = .whatsNew
+                } label: {
+                    AboutRowLabel(symbol: "sparkles", title: Text("What's new"))
                 }
+                .buttonStyle(LiquidPressStyle())
 
                 // Third-party licence acknowledgements, moved here from an inline link on the
                 // Muscle Map screen so every credited source lives in one place.
                 Button {
                     presentedSheet = .acknowledgements
                 } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "doc.text.magnifyingglass")
-                            .appleInspiredMenuIcon("intelligence")
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Acknowledgements")
-                                .font(SettingsRowFont.title)
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Third-party content NOOP uses under its own licence.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
+                    AboutRowLabel(symbol: "doc.text.magnifyingglass", topic: .journal, title: Text("Acknowledgements"),
+                                  subtitle: Text("Third-party content NOOP uses under its own licence."))
                 }
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("Acknowledgements")
 
+                // What was checked against a sleep lab and what was not (wave 2, "How accurate is Forge?").
+                Button {
+                    presentedSheet = .accuracy
+                } label: {
+                    // What a sleep lab checked: the sleep topic.
+                    AboutRowLabel(symbol: "checkmark.seal", topic: .sleep, title: Text("How accurate is Forge?"),
+                                  subtitle: Text("What was checked in a sleep lab and what was not."))
+                }
+                .buttonStyle(LiquidPressStyle())
+
                 // Check for updates — a single, user-initiated read of GitHub's public releases API.
                 // No background polling, no auto-update; sends nothing about you, just reads the version.
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    HStack(spacing: NoopMetrics.space2 + 2) {
-                        Button {
-                            // Compare the ACTUAL installed bundle version against GitHub's latest, not the
-                            // hand-maintained AppChangelog.currentVersion (which drifts stale and told v7
-                            // users they were behind, #697-adjacent). Mirrors Android's BuildConfig check.
-                            updateChecker.check(currentVersion: bundleVersionString)
-                        } label: {
-                            if updateChecker.state == .checking {
-                                HStack(spacing: NoopMetrics.space1 + 2) {
-                                    ProgressView().controlSize(.small)
-                                    Text("Checking…")
-                                }
-                            } else {
-                                Label("Check for updates", systemImage: "arrow.triangle.2.circlepath")
-                            }
-                        }
-                        .buttonStyle(NoopButtonStyle(.secondary))
-                        .disabled(updateChecker.state == .checking)
+                Button {
+                    // Compare the ACTUAL installed bundle version against GitHub's latest, not the
+                    // hand-maintained AppChangelog.currentVersion (which drifts stale and told v7
+                    // users they were behind, #697-adjacent). Mirrors Android's BuildConfig check.
+                    updateChecker.check(currentVersion: bundleVersionString)
+                } label: {
+                    AboutRowLabel(symbol: "arrow.triangle.2.circlepath", title: Text("Check for updates"),
+                                  subtitle: updateCheckStatus,
+                                  subtitleColor: updateChecker.state == .failed
+                                      ? StrandPalette.statusWarningForeground : StrandPalette.textSecondary,
+                                  trailing: updateChecker.state == .checking ? .progress : .empty)
+                }
+                .buttonStyle(LiquidPressStyle())
+                .disabled(updateChecker.state == .checking)
 
-                        if case .upToDate(let v) = updateChecker.state {
-                            Text("You're on the latest (\(v)).")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                        } else if case .failed = updateChecker.state {
-                            Text("Couldn't check. Try again.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.statusWarningForeground)
-                        }
-                        Spacer()
+                // #1659: the automatic half. iOS cannot auto-update a sideloaded build at all — no API
+                // lets an app install or re-sign an .ipa — so noticing and saying so is the whole of
+                // what is possible. ON by default, because a sideloaded app has no store to tell the
+                // user anything and a setting nobody finds is the feature not existing; switching it
+                // off here stops the request entirely. See UpdateAvailability.defaultEnabled.
+                // Its line is the page's one word on what the check sends: the second paragraph that
+                // repeated it for the manual check is gone (unslop 2026-12-18).
+                Toggle(isOn: $autoCheckUpdates) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Check automatically")
+                            .font(SettingsRowFont.value)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text("Once a day, NOOP asks GitHub for the latest version number and puts a note in your Inbox if there's a newer one. Nothing about you is sent, and it never installs anything.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                .tint(StrandPalette.accent)
 
-                    // #1659: the automatic half. iOS cannot auto-update a sideloaded build at all — no API
-                    // lets an app install or re-sign an .ipa — so noticing and saying so is the whole of
-                    // what is possible. ON by default, because a sideloaded app has no store to tell the
-                    // user anything and a setting nobody finds is the feature not existing; switching it
-                    // off here stops the request entirely. See UpdateAvailability.defaultEnabled.
-                    Toggle(isOn: $autoCheckUpdates) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Check automatically")
+                // Update available: show what's new, with a download straight to the release.
+                if case .available(let v, let url, let notes) = updateChecker.state {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Version \(v) is available")
                                 .font(SettingsRowFont.value)
                                 .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Once a day, NOOP asks GitHub for the latest version number and puts a note in Updates if there's a newer one. Nothing about you is sent, and it never installs anything.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textSecondary)
+                            Spacer()
+                            UpdateDownloadButton(url: url)
+                        }
+                        if !notes.isEmpty {
+                            ScrollView {
+                                Text(notes)
+                                    .font(StrandFont.footnote)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            #if os(iOS)
+                            // #697/#horizontal-swipe parity, see ScreenScaffold.
+                            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                            #endif
+                            .frame(maxHeight: 150)
                         }
                     }
-                    .tint(StrandPalette.accent)
-
-                    // Update available: show what's new, with a download straight to the release.
-                    if case .available(let v, let url, let notes) = updateChecker.state {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text("Version \(v) is available")
-                                    .font(SettingsRowFont.value)
-                                    .foregroundStyle(StrandPalette.textPrimary)
-                                Spacer()
-                                UpdateDownloadButton(url: url)
-                            }
-                            if !notes.isEmpty {
-                                ScrollView {
-                                    Text(notes)
-                                        .font(StrandFont.footnote)
-                                        .foregroundStyle(StrandPalette.textSecondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                }
-                                #if os(iOS)
-                                // #697/#horizontal-swipe parity, see ScreenScaffold.
-                                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                                #endif
-                                .frame(maxHeight: 150)
-                            }
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(StrandPalette.surfaceInset,
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(StrandPalette.accent.opacity(0.3), lineWidth: 1)
-                        )
-                    }
-
-                    Text("Checks the project's home (GitHub) for the latest version when you tap. Nothing else is sent.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textSecondary)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(StrandPalette.surfaceInset,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(StrandPalette.accent.opacity(0.3), lineWidth: 1)
+                    )
                 }
+            }
 
+            Group {
                 // Project home — NOOP's code, releases, issues and wiki live on GitHub.
                 Link(destination: ProjectLinks.repository) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "chevron.left.forwardslash.chevron.right")
-                            .appleInspiredMenuIcon("settings.about")
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Project home & source")
-                                .font(SettingsRowFont.title)
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            Text("GitHub: code, releases, issues and the wiki.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
+                    // Documentation too, but Acknowledgements holds brown on this page; blue is free.
+                    AboutRowLabel(symbol: "chevron.left.forwardslash.chevron.right", hue: .blue, title: Text("Project home & source"),
+                                  subtitle: Text("GitHub: code, releases, issues and the wiki."), trailing: .external)
                 }
                 .accessibilityLabel("Project home and source code on GitHub")
 
                 // Optional donation link (Ko-fi). A plain browser link: no card, no prompt, no request.
                 Link(destination: ProjectLinks.support) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "cup.and.saucer.fill")
-                            .appleInspiredMenuIcon("settings.about")
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Support the project")
-                                .font(SettingsRowFont.title)
-                                .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Optional: buy a coffee on Ko-fi. NOOP stays free either way.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
+                    AboutRowLabel(symbol: "cup.and.saucer.fill", title: Text("Support the project"),
+                                  subtitle: Text("Optional: buy a coffee on Ko-fi. NOOP stays free either way."),
+                                  trailing: .external)
                 }
                 .accessibilityLabel("Support the project on Ko-fi")
 
@@ -269,21 +206,28 @@ extension SettingsPageContent {
                         .stroke(StrandPalette.statusWarning.opacity(0.25), lineWidth: 1)
                 )
 
-                rowDivider
-
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Built on").strandOverline()
                     attribution(repo: "johnmiddleton12/my-whoop", note: String(localized: "WHOOP 4.0 protocol"))
                     attribution(repo: "b-nnett/goose", note: String(localized: "WHOOP 5.0 protocol"))
+                    Text("Open-source BLE reverse-engineering work. Thank you.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .padding(.top, 2)
                 }
-
-                Text("Open-source BLE reverse-engineering work. Thank you.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
             }
         }
     }
 
+    /// The line under "Check for updates": what the last check found, or nothing before the first one.
+    var updateCheckStatus: Text? {
+        switch updateChecker.state {
+        case .checking: return Text("Checking…")
+        case .upToDate(let v): return Text("You're on the latest (\(v)).")
+        case .failed: return Text("Couldn't check. Try again.")
+        case .idle, .available: return nil
+        }
+    }
     func attribution(repo: String, note: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "chevron.right")
@@ -392,11 +336,13 @@ extension SettingsPageContent {
     @ViewBuilder
     var iphoneForgeRows: some View {
         Button { presentedSheet = .diagnostics } label: {
-            SettingsLinkLabel(icon: SettingsIcon("stethoscope"), title: Text("Diagnostics"),
+            // A report of the device, not the heart: grey, as nothing else fits on the Help page.
+            SettingsLinkLabel(icon: SettingsIcon("stethoscope", topic: .neutral), title: Text("Diagnostics"),
                               info: Text("Device, iOS build, Data Protection and sideload status, for bug reports."))
         }
         .buttonStyle(.plain)
-        SettingsRowLabel(icon: SettingsIcon("iphone"), title: Text("Using NOOP on iPhone"),
+        // A device row, but "About Apple Watch data" holds blue on the Help page; teal is free.
+        SettingsRowLabel(icon: SettingsIcon("iphone", hue: .teal), title: Text("Using NOOP on iPhone"),
                          info: Text(verbatim: iphoneExpectationParagraphs))
         if let days = IOSDiagnostics.capture().expiryDaysRemaining() {
             Text(expiryMessage(days))
@@ -432,4 +378,51 @@ extension SettingsPageContent {
         }
     }
     #endif
+}
+
+/// One row of the About card: a plain symbol in its topic's colour (no coloured square, menu colours 2026-12-18), the
+/// title over an optional line, and at the end a chevron, the arrow of a link that leaves the app, a spinner while
+/// something runs, or nothing (`empty`). Every subtitle is left aligned, also inside a `Link`, which centres by default.
+struct AboutRowLabel: View {
+    enum TrailingMark { case chevron, external, progress, empty }
+
+    let symbol: String
+    /// The symbol's topic or explicit hue where the symbol alone does not say it (`SettingsIcon`).
+    var topic: MenuTopic? = nil
+    var hue: AppleInspiredColorRole? = nil
+    let title: Text
+    var subtitle: Text? = nil
+    var subtitleColor: Color = StrandPalette.textSecondary
+    var trailing: TrailingMark = .chevron
+
+    var body: some View {
+        HStack(spacing: SettingsListMetrics.gap) {
+            SettingsTile(icon: SettingsIcon(symbol, topic: topic, hue: hue))
+            VStack(alignment: .leading, spacing: 1) {
+                title
+                    .font(SettingsRowFont.title)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                if let subtitle {
+                    subtitle
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(subtitleColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            switch trailing {
+            case .chevron, .external:
+                Image(systemName: trailing == .external ? "arrow.up.right" : "chevron.right")
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityHidden(true)
+            case .progress:
+                ProgressView().controlSize(.small)
+            case .empty:
+                EmptyView()
+            }
+        }
+        .contentShape(Rectangle())
+    }
 }

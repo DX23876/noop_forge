@@ -3516,3 +3516,188 @@ AI-40 as a new rebuild step, no second bump.
 | Decision | Why |
 |---|---|
 | A cycle's shift day is the first night after the period on which that night and the next two each carry a fused luteal index above the highest of the six nights before it, at least four of those six present (`CycleShiftRule` in StrandAnalytics, the one resolver for the cycle page, the phase, the luteal comparison, the fertile-days history, the training pattern and the illness offset; Android reads it through the shared core). A night without a reading inside the three is skipped (at most two within five nights). The cycle length comes only from logged period starts (`CyclePhaseEngine.loggedCycleLength`); without a logged start the engine names no cycle day and no next-period window. A logged cycle with no rise yet is read as before the rise, never as the engine's luteal guess. The engine's elevation edges stay as chart markers only. Analysis migration: yes, riding on the unreleased AI-40; nothing is stored, every reader computes it on read | With a known cycle injected into a real wearer's nightly noise, the old rule (the first single night half a spread above the median, after the period) put the shift more than two days early in 53 to 73 % of cycles and found a rise in 68 of 69 runs without one; three over six was early in 4 to 7 % and found a false rise in 17 of 69, at the price of "no rise yet" more often, the better failure for a screen that promises nothing. The onset-gap cycle length was found in none of the runs (`docs/fork/research/oura-algorithms-comparison.md`, last section). Owner approved building it |
+
+## 2026-12-17 — Forge as one counterpart ("lebendig")
+
+Concept page: claude.ai artifact "Forge als Gegenüber" (owner's account); working notes and plan in
+`docs/fork/lebendig/`. The owner said "Go mit deinen Empfehlungen" for all seven open questions and asked for
+everything on one branch (`feature/lebendig`), agents allowed.
+
+| Decision | Why |
+|---|---|
+| A conversation ledger in the core (`StrandCore`, a WhoopStore table) comes before any new kind of message. Every channel that speaks on its own (Momentum, timeline notices, inbox, coach notes and messages, letters, the lively moments, the notifiers) asks it before speaking: one admission path, one day budget across channels, one "seen", fatigue per topic (three dismissals in a row pause a topic for a week) | Today seven channels can speak on one morning, one Momentum message can stand in five places, five day budgets and four ways of dismissing know nothing of each other |
+| One voice per moment. In the morning: with the coach on, the morning letter; without it, the morning talk; never both. The sleep question is asked once a morning | The journal morning sheet and the morning talk both asked about the night and wrote the same scale |
+| The journal morning sheet no longer opens over the rings. Yesterday's journal becomes a card under the advice; the sheet stays as a setting for those who want it | A half-awake wearer saw a sheet before the scores |
+| Hidden patterns, suggestions and experiments open to every wearer, gated on a count on the owner's real data first (how many would be confirmed in a year, how many are trivial) | The strongest personal statistics were behind an owner-only switch |
+| Buttons on cards act at once with a five-second undo; they ask only on a conflict or when more than today changes | Open since the Momentum round of 2026-12-09 |
+| Food badges stay, with their own switch beside the goal motivation switch | The only game mechanic in the app; the wearer decides |
+| The ledger is in the backup, without coach texts | "Learns me" should survive a phone change |
+| Every question has a reader and a visible consequence; everything the app learns from answers is shown on one page ("What Forge learned about you") with "not true" and "forget" | The workout feel answer was stored and never read; plan adaptations were only told to the model |
+| Proactive statements only from the confirmed or clear stage of the newer engines, on a trusted baseline, worded as "went together with" | Scientific integrity; the older engines' normal approximations flatter small samples |
+
+**Analysis migration required: no** — presentation, new logs and a ledger; no derived value changes meaning.
+
+## 2026-12-17 — The app-wide review: all fourteen recommendations accepted
+
+The owner accepted every recommendation of the app-wide UX review and the navigation map. The list and
+the packages are in [`design/forge-rounds-2026-12-17.md`](design/forge-rounds-2026-12-17.md).
+
+| Decision | Why |
+|---|---|
+| One undo bar for every delete, a confirmation only for a whole meal or several workouts | Nothing is lost silently, without a dialog in every flow |
+| Every notification through the conversation ledger | The dial must govern everything Forge says, mornings may not repeat themselves |
+| Readable export of everything and "delete everything" | The wearer's data are theirs from the first to the last day |
+| Each function has one home and one page; the Health Monitor and the old duplicates go | Nothing has to be searched for, and nothing exists twice in two designs |
+| The coach thumb acts through the ledger | A button without effect deceives |
+
+**Analysis migration required: no** — presentation, routing, notifications and export.
+
+## 2026-12-17 — Heart rate does not move a night's edges; detection is now scored against the lab
+
+A WHOOP 4.0 tester (Discord, 2026-12-17) reported that wake-ups are missed, the morning wake time trails by 10
+to 15 minutes and time in bed reading counts as sleep. Detection sets a night's start and end from wrist
+stillness alone and confirms the whole run by heart rate, so lying still awake reads as sleep. A synthetic
+night reproduced it: 20 minutes awake and still after waking (68 bpm against 52 asleep) added 16 minutes of
+sleep; phone-like wrist movement and day sleep after a night shift were detected correctly.
+
+`Tools/SleepPSG --section edges` now replays `SleepStager.detectSleep` itself over the lab nights and scores
+onset, final awakening, wake share and sleep time against the hypnogram. Today's detector (V3, one gravity
+vector a second): the night starts a median 9 minutes before the lab's sleep onset on both sets with heart
+rate, the final awakening is right to the minute, sleep is over-counted by 22 minutes (sleep-accel, 31) and
+8 minutes (Wearanize+, 88).
+
+The candidate (`HeartRateEdgeTrim`, now in the tool only): a minute is awake-like above the night's median
+heart rate plus 10 % (at least 5 bpm); the night starts at the first 5 sleep-like minutes and ends after the
+last, moving an edge 5 to 60 minutes. On Wearanize+, which played no part in choosing it, the onset median
+moves from −9.2 to −0.8 minutes and the mean sleep over-count from +8.2 to −4.3, but per night nothing gets
+better: the mean absolute wake error 5.3 → 5.2 points, the absolute sleep-time error 25.1 → 25.2 minutes,
+and nights over-calling wake by more than 5 points rise from 8 to 19. In the lab, lying still awake often
+runs at the heart rate of early light sleep or of morning REM (sleep-accel 8530312: 41 minutes of REM before
+the final awakening cut; 1449548: awake after the final awakening at a lower rate than the REM before it).
+Trimming only the onset or only the end, looked at afterwards, does not change that picture.
+
+Decided: no default and no Lab entry. The rule removes the average bias but not the error of a night, and
+loosening the guard would buy a better mean, not a better night. Asked by the owner whether the benefit
+outweighs the guard: on these numbers it does not. The evidence that does separate "still and awake" is
+the phone: since 13.1.0 phone use counts as awake and ends a night the wearer lies in with the phone
+(`e51af4248`). Not measurable in a sleep lab; the tester's next log is the check.
+
+Analysis migration required: no (tool and documentation only; the app is unchanged)
+
+## 2026-12-18 — Hidden patterns stay in the Lab after the real-data count
+
+The owner's rule was: no patterns for everyone without a count on real data first. The count ran on the
+newest complete real copy (data through 2026-11-28; a fresh pull over Wi-Fi came back truncated), with the
+branch's own pass (`HiddenPatterns.findingsAndWatchList`, about 1,600 candidates per search,
+Benjamini-Hochberg q 0.10, effect at least 0.25 spread, morning-before check, five-occasion follow-up).
+Result: two hypotheses surfaced in early dated searches and both were rejected by their follow-up; nothing
+is confirmed, checking or watched on the full history (the best test would need q 0.26). A circular-shift
+null on the same data gives about one false "holds up" in 20 to 30 long histories, matching the code's own
+figure. Decision: the show switch stays in the Lab (default off); the pass keeps running for everyone. If it
+is ever shown to all, show only confirmed rows and suggest only from a pattern that held at two successive
+weekly searches. Recount after a clean USB pull once the in-app journal has a few months of answers.
+
+Analysis migration required: no
+
+## 2026-12-18 — intervals.icu lane
+
+The owner asked for an intervals.icu integration for every wearer, in all four directions (wellness up,
+workouts up, activities down, planned workouts down), with sending "automatic or on button press,
+selectable". Auth is the wearer's personal API key (the documented basic-auth scheme), because OAuth would
+need a client secret the open-source app cannot keep. Automatic sending is accepted as the second
+continuous outbound stream and the first to a third-party service; the button with a preview is the
+default. Forge Strain is never sent as training load, Recovery only as opt-in `readiness`. Plan:
+`docs/fork/intervals-icu/PLAN.md`; scope sentence in `docs/SCOPE.md`.
+
+Analysis migration required: no
+
+
+## 2026-12-09 — NOOP without a strap: the Apple Watch scores like a strap
+
+The owner asked for NOOP to work with an Apple Watch (or an Oura ring) and no WHOOP strap, with scores as close
+to the strap's as the hardware allows, and told the session to build every stage and decide open questions
+itself. The owner's own decisions (Apple's sleep and calories for the watch, Oura over Bluetooth, Android over
+Health Connect through the core, history carries on across a device change, the watch alarm last) are in the
+plan file of that session. The session decided these, each with its reason:
+
+| Decision | Why |
+|---|---|
+| The watch's own readings are stored as streams under a device of their own, `apple-watch`; Health's daily totals, workouts and body data stay under `apple-health` | The analysis then scores the watch with the strap's code. A separate id also means removing the watch as a device can never delete Health's imports, which the shared id `apple-health` risked |
+| The registry row moves from `apple-health` to `apple-watch` in GRDB v122 (v114 to v121 went to main's own tables in the merges of 2026-12-10 and 2026-12-16), only for `sourceKind = liveAppleWatch` | A one-time rename with a test; dayOwnership follows. Nothing else used the row id |
+| The watch owns a day only while it is the active device (`resolveDayOwner`) | Otherwise a strap wearer's day without strap data would be scored from the watch into `my-whoop-noop`, and the watch's SDNN would enter the strap's RMSSD baseline |
+| The comparison runs as a lean second pass (`WatchParallelScoring`), not as a second full `DailyAnalysis` pass | The full pass also detects workouts, learns the step calibration, refreshes the energy model and writes suggestions; running it twice would do all that twice for one device. The lean pass reuses `analyzeDay`, the provided-night path, `ChargeBaselines` and the recovery recompute, so the numbers come from the same code |
+| The watch's nights are taken as Apple reports them (the provided-night path, #804), never restaged | Owner decision 1; Apple's stager sees the watch's motion and HR, ours would see only sparse HR |
+| Night resting HR: the lowest mean of three consecutive readings, at least twelve readings in the night | The strap's rule (lowest five-minute stretch) needs dense HR; three readings of a watch's five-minute cadence span about the same time. Twelve keeps a night with a few stray readings out |
+| Night HRV: the mean of the watch's readings inside the night, RMSSD preferred, SDNN otherwise, never mixed; one reading is enough | Apple writes a handful of SDNN readings a night. The baseline is per device, so SDNN only meets SDNN. Since 2026-12-10 the watch's heartbeat series give true RMSSD, cleaned like the strap's beats (`HealthStreamMapping.rmssd`); a night with series uses only them, SDNN stands in only where there are none |
+| Effort reads the stream's cadence: a median gap of four minutes or more lets each reading count up to 1.5 times that gap, at most ten minutes; twelve readings at least | At Apple's daily cadence the strap's two-minute cap dropped more than half the day. The rule is derived from the stream itself, so every caller (day, live Today, workouts) agrees, and every strap stream keeps two minutes bit-identically |
+| Respiratory rate is stored as the device's own rate, like a ring's, and reaches the night, never the stager | It is Apple's per-night value, not a raw signal; the same path Oura uses (`OuraRespScale`) |
+| Wrist temperature: one value per night, laid once a minute over its span | The existing skin-temperature funnel then applies unchanged; the night's mean equals Apple's value |
+| SpO₂ is not mapped as a stream | Health's daily SpO₂ under `apple-health` already reaches the tile; a watch's few spot readings add nothing to a score |
+| Nights are replaced in their window on every sync (`replaceHealthPlatformSleepSessions`), corrected nights kept | Apple can move a night's start after a late sync; an upsert keyed by start would keep both versions |
+| While the watch is the active device, NOOP writes nothing back to Health | Every night, vital and heart rate NOOP holds then came from the watch's own samples; writing them would double them in Health under NOOP's name |
+| One sync reads at most 120 days of watch readings | Enough for the 90-night Charge baseline; the full-history import is otherwise unbounded |
+| The DEBUG simulator seed passes NOOP's "not written by NOOP" filter through its own marker | The seed is written by the app itself but stands in for a real watch; release builds do not contain it |
+| The Lab switch "Score the watch alongside" is off by default, iOS only, and scores 90 days on its first turn | The comparison needs history at once; Android has no watch streams until Health Connect follows (stage 8) |
+| Analysis migration: yes, carried by AI-40 (unreleased) | Effort's cadence rule and the watch's day ownership change derived values; the strap's days do not move |
+| A strap day is any day with a daily row under one of the strap's ids; only other days take the watch's scores (`MetricResolver.deviceFallbackSources`), in the one resolver every chart reads | Owner decision 5 (history carries on) within the 2026-08-25 rule: never two devices within a day. A day row is the cheapest test for "the strap was there"; a strap day with a missing Charge stays empty rather than borrowing the watch's |
+| Setup asks "What do you wear?" after the expectations; the Apple Watch skips Bluetooth, wearing and the scan and gets one step with Apple Health and three habits (wear it at night, let the watch track sleep, charge it by day) | The watch needs no pairing in NOOP; its data arrives through Health. The habits are what decides whether a night exists at all. The choice is greyed out with the reason where the signature forbids Health. Texts avoid the score names, which follow their own name table |
+| `AppleWatchAboutView` stays as written | With this branch its promises hold: Rest from Apple's own nights, Charge from the watch's HRV against its own baseline (calibrating first), wrist temperature in Charge, Effort from the watch's heart rate. Rewriting it would cost every language for no change in meaning. The one gap it does not name, stress, is said in setup |
+| The watch alarm is a plain alarm at the set time, ringing up to ten minutes, sent only while the Apple Watch is the active device | watchOS lets only the watch app schedule a smart-alarm session (`WKExtendedRuntimeSession`, at most 30 minutes, background mode `alarm`), and the app cannot read sleep stages during the night, so a "smart" moment would be invented. A strap wearer keeps the strap alarm, so one alarm never rings twice. The window travels in the application context the watch already reads and is scheduled again at every watch app launch. Not tested on a real watch |
+| Android reads a watch through Health Connect into `health-connect-watch` with the core's mapping (`healthPlatform.ingest`); Kotlin only collects | Owner decision 4; the core rule (logic only in the core). Heart rate is taken only from records whose device is a watch, so a phone's or a scale's readings never become a "watch night". Health Connect's HRV is RMSSD and is stored as such |
+| A Health Connect watch registers itself in the core (`healthConnectWatch` source kind) and becomes active only where the empty seeded WHOOP row is active; the rule is the core's `HealthPlatformIngest.autoActivates`, which the Apple Watch now uses too | Same behaviour as upstream's Apple Watch (it takes over a strapless install, never a real strap), stated once. No new screen was needed on Android, so no new strings |
+| A health-platform device owns a day only while it is active (both watches) | The rule of 2026-12-09 for the Apple Watch, extended by id so the Android watch's RMSSD never enters a strap's baseline |
+| Android's source coordinator opens no Bluetooth link for the Health Connect watch | Mirrors iOS `switchToAppleWatch`; without it the activation would have started a generic strap scan |
+| Without a strap the Settings hub hides the strap row and Strap Actions (iOS `StrapOnly`, Android the same check) | The owner's plan, stage 5. The Alarms page stays, since its time now drives the watch alarm. The BuzzStrap and SyncStrap shortcuts stay listed: App Shortcuts cannot be hidden per device, and without a strap they only open the app, with nothing sent |
+| Setup and expectations say the watch's scores "come close to a strap's, they are not the same" instead of "scores them the same way" | Same formulas, different sensors and cadence; until the strap-versus-watch comparison passed its fixed limits, a promise of equal scores would be untrue (2026-12-10) |
+| The watch-app row in Settings is named "NOOP on Apple Watch" | The watch can be the data source through Apple Health while the watch app is not installed; "Apple Watch" with "no Apple Watch paired" read as if the data source were missing (2026-12-10) |
+| Row lists and sleep pages name "Apple Watch" (Android: "Health Connect") for the watch's own rows and the scores computed from them, through one core resolver `ScoreProvenance.healthPlatformName` | "On-device" hid that the inputs came from a watch. One name per source for the hero and the rows (2026-12-10) |
+| The Explorer names a computed day "Apple Watch" from its stored input provenance, not from the active device | The pass writes watch scores under `my-whoop-noop`, so the row id alone cannot tell a watch day from a strap day; the active device would relabel old strap days after a switch (2026-12-10) |
+| Setup offers the Oura ring (Beta) beside strap and watch; its step opens the existing takeover (`AddDeviceWizard` at the Oura consent gate) instead of a second copy | The takeover with its irreversible-consent tick already exists and is parity-checked; a second flow would be a second readout of the same decision. No Oura subscription note: the direct Bluetooth path needs no Oura account, and what the ring yields without one is unverified (2026-12-10) |
+| Gadgetbridge's Oura Ring 4 draft (PR #6086) is used as a fact source only, through a separate reader that wrote a code-free description; nothing is ported, seven differences are listed as Ring 4 capture candidates in `docs/OURA_PROTOCOL.md` §10 | Gadgetbridge is AGPL-3.0, which cannot sit inside a PolyForm Noncommercial app; NOOP's own Oura decoder already covers more (own key install, the ring's own sleep phases, SpO₂), so a port would add little and change no decoder without a Ring 4 night (2026-12-10) |
+| Code from reverse-engineering repos may be adopted where its license allows, decompile-derived included (owner, 2026-12-10). open_oura (MIT since 2026) is adapted with its notice in ATTRIBUTION.md, starting with the hardware-family prefix table for the Oura generation; GPL (open_ring) and unlicensed repos stay facts only; Oura's decrypted models and the classifier trained from Oura's stager are not taken | The owner lifted the "no decompiled code" line for this fork. A license only grants what its author owns: MIT on open_oura covers Thomas Marchand's code, not Oura's model weights, and publishing those in a public repository invites a takedown. A Ring 4 reports `ORE_06`, which the old "`_NN` is the generation" rule left unresolved |
+| Effort 0 on the simulator seed is not changed in the scoring; the seed gets a midday walk instead | The seed's daytime pulse stayed below half the heart-rate reserve, where Edwards zones start, so a strap with the same pulse also scores 0. Workout days scored normally (2026-12-10) |
+
+## 2026-12-10 — The cycle's temperature rise is "three over six"
+
+| Decision | Why |
+|---|---|
+| A cycle's shift day is the first night after the period on which that night and the next two each carry a fused luteal index above the highest of the six nights before it, at least four of those six present (`CycleShiftRule` in StrandAnalytics, the one resolver for the cycle page, the phase, the luteal comparison, the fertile-days history, the training pattern and the illness offset; Android reads it through the shared core). A night without a reading inside the three is skipped (at most two within five nights). The cycle length comes only from logged period starts (`CyclePhaseEngine.loggedCycleLength`); without a logged start the engine names no cycle day and no next-period window. A logged cycle with no rise yet is read as before the rise, never as the engine's luteal guess. The engine's elevation edges stay as chart markers only. Analysis migration: yes, riding on the unreleased AI-40; nothing is stored, every reader computes it on read | With a known cycle injected into a real wearer's nightly noise, the old rule (the first single night half a spread above the median, after the period) put the shift more than two days early in 53 to 73 % of cycles and found a rise in 68 of 69 runs without one; three over six was early in 4 to 7 % and found a false rise in 17 of 69, at the price of "no rise yet" more often, the better failure for a screen that promises nothing. The onset-gap cycle length was found in none of the runs (`docs/fork/research/oura-algorithms-comparison.md`, last section). Owner approved building it |
+
+## 2026-12-10 — Apple Watch as near a strap as it gets: what is built, what stays honest
+
+| Decision | Why |
+|---|---|
+| Live heart rate from the watch comes **on demand only**: Live, a cardio workout or a Live Session asks the watch for a session (`startWatchApp`), which streams about once a second and ends when the last asker leaves, at the latest 75 s after the last keep-alive. A live-only session is discarded, so Health keeps no workout for it. Never all day. | A running workout session costs a watch about what a workout costs; all-day live would drain it. The owner asked for efficiency. |
+| Every live heart-rate reader goes through one core resolver: strap, then the watch session, then the latest Health reading with its age; each value carries its source, and a workout locks to its first live source. | `AGENTS.md`: two readouts of one fact must not disagree; a workout must not mix a strap's and a watch's pulse. |
+| Without the NOOP watch app the phone shows the latest Health reading with its age and one sentence, never "No live connection". | Honest, and a watch wearer is never told to pick a wearable they already wear. |
+| Hour-by-hour stress, the advanced stress card, workout auto-detection, nap check, the inactivity reminder, the sleep restlessness strip and the strap's sleep settings are hidden or explained for a watch wearer, not rebuilt. | They need beat-to-beat data or strap motion; the watch gives heart rate every few minutes and third-party apps get no live R-R. A watch motion recorder (CMSensorRecorder) is a later Lab item, after the first strap-versus-watch comparison shows what is missed. |
+| A watch workout's energy is the figure the watch recorded, spread over the buckets the watch measured; strap workouts keep the model's price. Rides on AI-40 through the existing energy rebuild. | The day's total and the workout's tile showed different numbers for the same workout. |
+| Health Connect skin temperature without a baseline is not stored. | A delta alone has no level; storing it as a temperature would fake one. Revisit if real watches only write deltas. |
+| Not in this round: blood pressure, NOOP's own ECG (Apple's ECG is already read), SpO₂ on watches without it, wrist temperature before Series 8, the cycle phase without a logged period. | Hardware or a separate question. |
+
+## 2026-12-16: Strapless to strap level, second round
+
+| Decision | Why |
+|---|---|
+| Hour-by-hour stress is shown for a watch, marked "estimated", where the wearable's movement is stored: six readings spread over 40 minutes score an hour, an hour that walked for 30 % of its five-minute movement buckets is masked. Supersedes the 2026-12-10 row that hid it. | The hourly score is heart rate above the calm floor with no beat-to-beat term, so sparse readings can carry it; the watch's readings lean to a still wrist, when stress shows. Without movement a walk would read as stress, so a wearable with none stays hidden. |
+| Effort between a watch's readings is estimated by a heart-rate model driven by movement, behind a default-off Lab switch. | Synthetic tests show it recovers walks between readings that wait for a still wrist; one method on synthetic data is not validation (AGENTS: track a varying input on real data first). |
+| Any wearable that writes heart rate and nights to Health or Health Connect counts, with a picker; one wearable is read at a time. | A ring or band is as much a strapless wearer's device as a watch; mixing two would blend two sensors in one night. |
+| Watch-only days take the watch's own active energy plus basal, under AI-41. | Owner's decision of 2026-12-09; the strap model has no strap data to price those days. |
+| Not rebuilt for a watch: minute HRV, the rhythm picture, blood pressure, raw-data donation, strap battery and offload, ECG on Android. | The watch gives no beat-to-beat stream or optical trace, and Health Connect holds no ECG. |
+
+
+## 2026-12-18: coloured menu symbols, no colour twice in one menu
+
+The owner found the menus colourless after the calm-chrome direction (2026-12-14) and the unslop round
+(2026-12-17). Every menu and submenu (Settings, You, the "More about …" lists, the log sheet, About,
+Notifications, Help, journal lists) draws its row symbols plain, without tile or disc, in the colour of
+its topic, the same everywhere, as Apple Health does: heart red, sleep indigo, training orange, food green,
+water and data teal, coach purple, body pink, device blue, mind mint, journal brown, goals yellow. No hue twice
+on one page: where two rows share one, the less central row gets a deliberate override. Destructive red and score
+colours keep their own. The "App icon colours" switch still turns them grey. iOS `MenuTopic` (StrandDesign) and Android `ForgeMenuHues.kt` hold the one table.
+Same evening, seen on the phone: plain symbols looked ragged next to Apple's (each symbol its own width and
+weight). The owner chose Apple's Settings look for every menu in the app: each menu symbol white and filled on a
+rounded square tile in its topic hue, 29 pt in list rows. Topics, overrides and the no-repeat rule are unchanged.
+This takes back the 2026-11-28 "no coloured squares in list rows" for menus.
+Exception, same evening: the log sheet (the Plus on Today) keeps its smaller round neutral discs with the symbol in
+its topic colour; the owner found them better than the large tiles there. Menu rows keep the tiles.

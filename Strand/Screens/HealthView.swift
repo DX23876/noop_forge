@@ -178,6 +178,7 @@ private struct HealthFirstRunContent: View {
     /// value, else R-R-derived (the strap streams R-R even when its HR field reads 0).
     private var displayHR: Int? {
         if let hr = liveHR.bpm, hr > 0 { return hr }
+        if let hr = liveHR.liveBPM, hr > 0 { return hr }
         if let hr = live.heartRate, hr > 0 { return hr }
         if let last = live.rr.last, last > 0 { return Int((60_000.0 / Double(last)).rounded()) }
         return nil
@@ -224,7 +225,8 @@ struct FirstRunConnectionCard: View {
 /// copy explains itself when no strap is connected; while a sync runs it shows the in-progress pill +
 /// the live chunk count (never a fabricated percent — total pending is unknowable from the protocol);
 /// otherwise it shows when history last synced.
-private struct SyncStatusSection: View {
+/// Internal, not private: the strap page shows it too (navigation round 2026-12-17, the Health Monitor left iOS).
+struct SyncStatusSection: View {
     @EnvironmentObject var live: LiveState
     @EnvironmentObject var model: AppModel
 
@@ -342,6 +344,7 @@ private struct HeartRateSection: View {
     /// should show THIS". Falls back to the reported value, then R-R-derived, only until the median has a sample.
     private var displayHR: Int? {
         if let hr = liveHR.bpm, hr > 0 { return hr }
+        if let hr = liveHR.liveBPM, hr > 0 { return hr }
         if let hr = live.heartRate, hr > 0 { return hr }
         if let last = live.rr.last, last > 0 { return Int((60_000.0 / Double(last)).rounded()) }
         return nil
@@ -846,7 +849,8 @@ private struct ContributorBar: View {
 /// The checklist groups inputs by ROLE exactly as the engine reports them: "Drives your Fitness Age"
 /// (age/sex/resting-HR/activity) vs "Sharpens your VO₂max" (height+weight/waist) — never implying the body
 /// measurements sharpen the age (the body term cancels in the model).
-private struct FitnessAgeSection: View {
+/// Internal, not private: the AgeLess page shows it too (navigation round 2026-12-17, the Health Monitor left iOS).
+struct FitnessAgeSection: View {
     @EnvironmentObject var repo: Repository
     @EnvironmentObject var profile: ProfileStore
     /// Drives the not-ready card's "refresh Fitness Age" button (force an immediate recompute).

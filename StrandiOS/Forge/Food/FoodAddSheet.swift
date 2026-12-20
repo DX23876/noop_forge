@@ -35,6 +35,8 @@ struct FoodAddSheet: View {
     @State private var pastedBlock: PastedText?
     @State private var copiedTemplate = 0
     @State private var editingPot: FoodRecipe?
+    /// Asked when the sheet is closed with foods still in the cart, so a filled cart is never lost by one tap.
+    @State private var confirmingDiscard = false
 
     private var mode: FoodProductDataMode { FoodProductDataMode(rawValue: modeRaw) ?? .none }
 
@@ -143,7 +145,15 @@ struct FoodAddSheet: View {
             }
             .sensoryFeedback(.success, trigger: copiedTemplate)
             .sheet(item: $editingPot) { FoodPotEditSheet(pot: $0, model: model).environmentObject(repo) }
+            .confirmationDialog(Text(discardTitle), isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("Discard", role: .destructive, action: discard)
+                Button("Keep adding", role: .cancel) {}
+            } message: {
+                Text("Nothing in the cart is logged yet.")
+            }
         }
+        // A filled cart is not swiped away: Close asks first instead (decision 7, 2026-12-17).
+        .interactiveDismissDisabled(!cart.isEmpty)
         // One tint wherever the sheet is opened from: Today's stack and Health's tint their bars differently.
         .tint(ForgeColor.accent)
     }
@@ -228,6 +238,10 @@ struct FoodAddSheet: View {
     // MARK: Actions
 
     private var startTime: Date { slot?.at ?? model.defaultTime() }
+    /// The cart's clock time on the shown day. The picker sets hours and minutes only, so at 01:00 on today (the
+    /// evening before, by the 04:00 day) a picked 22:00 would land on the calendar date's evening, a day ahead;
+    /// placed on the shown logical day it stays on the page it was added from.
+    private var loggedAt: Date { LogicalDay.moment(onDay: model.day, timeOf: time) ?? time }
     private func copyTemplate() {
         UIPasteboard.general.string = FoodBlockFormat.template(language: Locale.current.language.languageCode?.identifier ?? "en")
         copiedTemplate += 1
@@ -235,11 +249,20 @@ struct FoodAddSheet: View {
     /// A portion of a pot is logged at once, at the sheet's time and meal; the sheet closes unless the cart holds more.
     private func logPortion(_ pot: FoodRecipe, _ servings: Double) {
         Task {
-            guard await model.logPortion(of: pot, servings: servings, at: time, meal: meal ?? slot?.mark, repo: repo) else { return }
+            guard await model.logPortion(of: pot, servings: servings, at: loggedAt, meal: meal ?? slot?.mark, repo: repo) else { return }
             if cart.isEmpty { dismiss() }
         }
     }
-    private func close() { dismiss() }
+    private func close() {
+        if cart.isEmpty { dismiss() } else { confirmingDiscard = true }
+    }
+    private func discard() {
+        cart.removeAll()
+        dismiss()
+    }
+    private var discardTitle: String {
+        cart.count == 1 ? String(localized: "Discard 1 item?") : String(localized: "Discard \(cart.count) items?")
+    }
     private func openProductData() { showProductData = true }
     private func openScan() { showScan = true }
     private func openQuick() { showQuick = true }
@@ -263,7 +286,7 @@ struct FoodAddSheet: View {
     /// The warning while logging: only while losing weight, with the switch on, when the cart takes the day more than
     /// 20 % over its goal.
     private var overGoal: (dayKcal: Double, goalKcal: Double)? {
-        let cartDay = Repository.localDayKey(time)
+        let cartDay = FoodLog.day(of: loggedAt)
         guard FoodReminders.warnOn, let goal = model.calories(for: cartDay)?.kcal else { return nil }
         let adding = NutrientAmounts.sum(cart.map(\.totals))[.energyKcal] ?? 0
         let before = cartDay == model.day ? model.eatenKcal : 0
@@ -294,16 +317,20 @@ struct FoodAddSheet: View {
         Task { await model.setFavourite(item, on: on, repo: repo); await search.loadLists(repo: repo) }
     }
 
-    private func saveQuick(_ quick: FoodQuickEntry) {
+    /// The quick sheet stays open until the entry is stored; a failed save keeps its input there (decision 7).
+    private func saveQuick(_ quick: FoodQuickEntry) async -> Bool {
         var entry = quick
         entry.meal = slot?.mark
-        Task { if await model.quick(entry, repo: repo) { dismiss() } }
+        guard await model.quick(entry, repo: repo) else { return false }
+        showQuick = false
+        if cart.isEmpty { dismiss() }
+        return true
     }
 
     private func addCart() {
         saving = true
         Task {
-            let done = await model.log(cart, at: time, meal: meal, repo: repo, coach: coach)
+            let done = await model.log(cart, at: loggedAt, meal: meal, repo: repo, coach: coach)
             saving = false
             if done { dismiss() }
         }

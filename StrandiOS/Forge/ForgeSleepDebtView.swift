@@ -24,6 +24,14 @@ struct ForgeSleepDebtView: View {
     @State private var span: Span = .fortnight
     @State private var napMinByDay: [String: Double]?
 
+    /// `napMinByDay` is the nap credit the Sleep page's model already holds (`SleepModel.napSleepMinByDay`), so the
+    /// page draws on its first frame; without it the page works the credit out from `groups` itself.
+    init(groups: [[CachedSleepSession]], habitualMidsleepSec: Int?, napMinByDay: [String: Double]? = nil) {
+        self.groups = groups
+        self.habitualMidsleepSec = habitualMidsleepSec
+        _napMinByDay = State(initialValue: napMinByDay)
+    }
+
     enum Span: Int, CaseIterable, Identifiable {
         case fortnight = 14, month = 30, quarter = 90
         var id: Int { rawValue }
@@ -61,6 +69,9 @@ struct ForgeSleepDebtView: View {
         .background(ForgeBackground(tab: .sleep))
         .forgeDetailBar(title: String(localized: "Sleep debt"), showsTitle: true)
         .task(id: repo.refreshSeq) {
+            // The credit comes from `groups`, which a refresh does not change here, so a map handed over by the
+            // Sleep page (or read once) is already the answer.
+            guard napMinByDay == nil else { return }
             let groups = groups, habitual = habitualMidsleepSec
             // The same nap credit the card's ledger counts; decoding every day's blocks stays off the main thread.
             napMinByDay = await Task.detached(priority: .userInitiated) {

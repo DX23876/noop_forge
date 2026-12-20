@@ -201,13 +201,25 @@ enum TrainingPreferences {
         let unit = weightUnit
         let incrementKey = unit == .pounds ? imperialWeightIncrementKey : weightIncrementKey
         let plateKey = unit == .pounds ? imperialPlatePairsKey : platePairsKey
+        return weightStep(for: equipmentIds, unit: unit,
+                          configuredKg: UserDefaults.standard.double(forKey: incrementKey),
+                          platePairs: UserDefaults.standard.string(forKey: plateKey), steps: weightSteps)
+    }
+
+    /// The one rule behind every weight step, from what a platform stores for the unit in force: the iPhone reads
+    /// UserDefaults above, Android hands its stored values to the core (`training.coach.afterSet`). A missing or zero
+    /// step and missing plates take the unit's defaults (2.5 kg or 5 lb; the standard plates); equipment ids are
+    /// read in their canonical form.
+    static func weightStep(for equipmentIds: [String], unit: TrainingWeightUnit, configuredKg: Double?,
+                           platePairs: String?, steps: WeightSteps?) -> Double {
         let defaultIncrement = unit == .pounds ? defaultImperialWeightIncrementKg : defaultWeightIncrementKg
         let defaultPlates = unit == .pounds ? defaultImperialPlatePairsKg : defaultPlatePairs
-        let configured = UserDefaults.standard.double(forKey: incrementKey)
-        let plates = (UserDefaults.standard.string(forKey: plateKey) ?? defaultPlates)
-            .split(separator: ",").compactMap { Double($0) }
+        let plates = (platePairs ?? defaultPlates).split(separator: ",").compactMap {
+            Double($0.trimmingCharacters(in: .whitespaces))
+        }
+        let configured = configuredKg ?? 0
         return WeightIncrement.step(equipmentIds: equipmentIds.map(TrainingDisplayNames.canonicalEquipment),
-                                    platePairsKg: plates, steps: weightSteps,
+                                    platePairsKg: plates, steps: steps ?? WeightSteps(),
                                     fallbackKg: configured > 0 ? configured : defaultIncrement)
     }
 

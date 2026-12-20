@@ -22,7 +22,7 @@ public struct FoodAddSlot: Equatable, Sendable, Identifiable {
     /// A meal with nothing logged: now when that is its time of day, else its usual hour, never ahead of now.
     public static func empty(_ kind: FoodLog.MealKind, day: String, now: Date = Date(),
                              calendar: Calendar = .current) -> FoodAddSlot {
-        let isToday = StoreReader.localDayKey(now) == day
+        let isToday = LogicalDay.key(now) == day
         if isToday, FoodLog.MealKind.around(now, calendar: calendar) == kind {
             return FoodAddSlot(kind: kind, mark: kind, at: now)
         }

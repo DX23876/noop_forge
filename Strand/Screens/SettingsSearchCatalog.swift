@@ -45,7 +45,7 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
 ///
 /// Six pages are complete screens of their own (`isStandaloneScreen`); the rest are built from cards
 /// inside `SettingsView`.
-enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable {
+enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codable {
     case roadmap
     case profile, goals
     case strap, batteryRecording, strapActions
@@ -367,7 +367,7 @@ enum SettingsSearchCatalog {
             id: .calculation,
             title: "Calculations",
             keywords: ["day start", "day cycle", "midnight",
-                       "HRV window", "deep sleep", "sleep stage method", "wake check", "scoring", "nap", "naps"]
+                       "HRV window", "deep sleep", "wake check", "scoring", "nap", "naps"]
         ),
         SettingsSearchEntry(
             id: .scoreRepair,
@@ -408,7 +408,8 @@ enum SettingsSearchCatalog {
             title: "Lab",
             keywords: ["experimental", "beta", "stress baseline", "training-based VO2max",
                        "daily rhythm", "rhythm age", "rhythm visualization", "CosinorAge", "blood oxygen",
-                       "SpO₂ estimate", "Oura"]
+                       "SpO₂ estimate", "Oura", "sleep stage method", "sleep start", "sleep stages",
+                       "self-hosted push", "server", "push", "experimental devices", "Garmin", "Amazfit"]
         ),
         SettingsSearchEntry(
             id: .labWhoop5,
@@ -426,11 +427,16 @@ enum SettingsSearchCatalog {
 
     /// The entries matching a raw query field, in catalog order (which is screen order — an unranked
     /// list keeps the layout the user already learned). An empty query returns everything.
-    static func matching(_ query: String) -> [SettingsSearchEntry] {
+    static func matching(_ query: String, watchActive: Bool = false) -> [SettingsSearchEntry] {
         entries.filter { entry in
-            SearchMatch.matches(query: query, in: entry.searchTerms)
+            !(watchActive && strapOnlyEntries.contains(entry.id))
+                && SearchMatch.matches(query: query, in: entry.searchTerms)
         }
     }
+
+    /// Entries that only act on a strap. While the Apple Watch is the active device search leaves them
+    /// out, the same rows the Settings hub hides for it, so search never leads to a page that cannot work.
+    static let strapOnlyEntries: Set<SettingsSectionID> = [.strap, .strapActions, .batteryRecording]
 
     /// True when this section should stay on screen for the given query.
     static func section(_ id: SettingsSectionID, matches query: String) -> Bool {

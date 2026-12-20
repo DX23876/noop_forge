@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -130,8 +129,9 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
     val colors = Forge.colors
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val today = com.noop.ui.logicalDayNow()
-    val rows by produceState<List<ChangeSummary.Row>?>(null, coreRevision, today) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the rows it held when Today was last shown (of this strap and day), and reads again behind them.
+    val rows by produceCachedState<List<ChangeSummary.Row>?>("today.w.changes.$strapId.$today", null, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val from = today.minusDays(14).toString()
             val series = ChangeSummary.measures.associateWith { m ->
@@ -154,6 +154,10 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (list.isEmpty()) {
             if (rows != null) ForgeTileEmpty(Icons.Rounded.Insights, stringResource(R.string.forge_ch_wait), colors.accent)
+            // Before the first read: quiet bars where the headline and the bar will be (W2-7).
+            else Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                ForgeLoadingBar(140.dp, 18.dp); ForgeLoadingBar(200.dp, 8.dp)
+            }
             return@ForgeCard
         }
         val (head, top) = ChangeSummary.headline(list)

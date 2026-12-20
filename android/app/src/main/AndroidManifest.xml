@@ -198,6 +198,9 @@
         android:theme="@style/Theme.NOOP"
         tools:targetApi="34"
         android:enableOnBackInvokedCallback="true">
+        <!-- Lets Perfetto and Android Studio's profiler record the speed intervals (`NoopTrace`) in a release
+             build without making it debuggable (owner's yes, 2026-12-18). Android 10 and newer. -->
+        <profileable android:shell="true" tools:targetApi="29" />
 
         <!--
           MainActivity no longer carries the LAUNCHER intent-filter itself. The home-screen entry
@@ -234,6 +237,14 @@
 
         <!-- Sign in with ChatGPT: the browser returns here once the loopback listener has read the callback
              (`ChatGPTLogin`). It only brings NOOP back to the front; the URL carries nothing. -->
+        <!-- The launcher shortcuts "Log water" and "Rate workout" (`QuickShortcuts`): no page of its own. -->
+        <activity
+            android:name="com.noop.ui.QuickLogActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name="com.noop.ui.ChatGPTReturnActivity"
             android:exported="true"
@@ -303,6 +314,32 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
 
+        <!-- Forge wave 2: Quick Settings tiles, Android's side of the iPhone's Control Center controls. -->
+        <service
+            android:name="com.noop.tiles.SyncStrapTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_heart"
+            android:label="@string/w23_tile_sync"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.LiveHeartRateTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_heart"
+            android:label="@string/w23_tile_live_hr"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <service
             android:name="com.noop.notif.QuietHoursProvider"
             android:exported="true"
@@ -319,6 +356,13 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.app.action.NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED" />
                 <action android:name="android.app.action.AUTOMATIC_ZEN_RULE_STATUS_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Forge wave 2: a time zone change looks for a trip and may send the one jet-lag notification. -->
+        <receiver android:name="com.noop.notif.JetLagZoneReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -350,6 +394,11 @@
         <!-- The activity-detection notification buttons: save, not training (fork, ActivitySuggestionNotifier.kt). -->
         <receiver
             android:name="com.noop.notif.ActivitySuggestionActionReceiver"
+            android:exported="false" />
+
+        <!-- The workout rating notification's answer buttons (fork, SessionRatingReminderWorker.kt). -->
+        <receiver
+            android:name="com.noop.notif.SessionRatingActionReceiver"
             android:exported="false" />
 
         <!-- The goal notification buttons: tick off, remind in an hour (fork, GoalNoticeNotifier.kt). -->

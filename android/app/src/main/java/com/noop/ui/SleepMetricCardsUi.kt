@@ -405,9 +405,9 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
             footer = {
                 SleepChartFooter(
                     listOf(
-                        "Avg" to (avg?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
-                        "Min" to (hours.minOrNull()?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
-                        "Max" to (hours.maxOrNull()?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
+                        "Avg" to (avg?.let { String.format(Locale.getDefault(), "%.1f h", it) } ?: "—"),
+                        "Min" to (hours.minOrNull()?.let { String.format(Locale.getDefault(), "%.1f h", it) } ?: "—"),
+                        "Max" to (hours.maxOrNull()?.let { String.format(Locale.getDefault(), "%.1f h", it) } ?: "—"),
                         "Nights" to "${hours.size}",
                     ),
                 )
@@ -423,7 +423,7 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
                         selectionEnabled = true,
                         selectionLabels = dates.map(::shortDayLabel),
                         // #1662: hours with one decimal and the unit, matching the Avg/Min/Max row above.
-                        formatValue = { String.format(Locale.US, "%.1f h", it) },
+                        formatValue = { String.format(Locale.getDefault(), "%.1f h", it) },
                     )
                     DateAxisRow(dates)
                 }
@@ -697,8 +697,8 @@ internal fun HoursVsNeededCard(m: SleepModel) {
             SleepHairline()
             Row(modifier = Modifier.fillMaxWidth()) {
                 listOf(
-                    "Slept" to String.format(Locale.US, "%.1f h", sleptH),
-                    "Needed" to String.format(Locale.US, "%.1f h", neededH),
+                    "Slept" to String.format(Locale.getDefault(), "%.1f h", sleptH),
+                    "Needed" to String.format(Locale.getDefault(), "%.1f h", neededH),
                     "Debt" to if (debtH > 0.05) durationText(debtH * 60.0) else "None",   // #691: h+m, not "0.6 h"
                 ).forEach { (lbl, v) ->
                     Column(modifier = Modifier.weight(1f)) {

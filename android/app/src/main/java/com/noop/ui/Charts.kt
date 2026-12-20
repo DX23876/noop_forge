@@ -274,6 +274,8 @@ fun Sparkline(
     color: Color = Palette.accent,
     area: Boolean = false,
     endDot: Boolean = false,
+    /** The stroke's width; null keeps the tiles' historic 2 px. */
+    lineWidth: androidx.compose.ui.unit.Dp? = null,
 ) {
     // PERF (#scroll-jank): the point mapping + Path were rebuilt inside the Canvas draw lambda EVERY
     // frame. drawWithCache tessellates the Path ONCE (keyed on the values + size — the cache block
@@ -289,7 +291,7 @@ fun Sparkline(
             .height(Metrics.sparklineHeight)
             .clearAndSetSemantics { contentDescription = axSummary }
             .drawWithCache {
-                val strokePx = 2f
+                val strokePx = lineWidth?.toPx() ?: 2f
                 val pad = strokePx
                 val pts = pointsFor(values, size.width, size.height, pad, pad)
                 if (pts.isEmpty()) {

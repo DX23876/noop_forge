@@ -1,5 +1,6 @@
 package com.noop.alarm
 
+import com.noop.notif.stage
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -97,6 +98,14 @@ object WindDownScheduler {
             Thread { com.noop.notif.DailyLetterNotifier.check(context.applicationContext) }.start()
             return
         }
+        // The dial, a pause and the reminder's own switch govern it (decision 3, `ConversationGate`), asked off the
+        // receiver's thread since the ledger reads the store.
+        Thread { runCatching { postVoiced(context.applicationContext) } }.start()
+    }
+
+    private fun postVoiced(context: Context) {
+        val answer = com.noop.notif.ConversationGate.voice("wind-down", "wind-down.${java.time.LocalDate.now()}")
+        if (!answer.speak) return
         ensureChannel(context)
         runCatching {
             val open = PendingIntent.getActivity(
@@ -109,7 +118,7 @@ object WindDownScheduler {
                 .setContentText(context.getString(R.string.notif_winddown_body))
                 .setContentIntent(open)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .stage(answer)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .build()

@@ -33,6 +33,9 @@ struct DataSourcesView: View {
     @State private var hevyKeyDraft = ""
     @State private var confirmHevyForget = false
     @State private var hevyAutoInterval = HevySyncState.autoInterval
+    /// The intervals.icu row's state ("Not connected", "Connected as …"), read when the page appears rather than on
+    /// every redraw, since it reads the Keychain.
+    @State private var intervalsICULine = ""
     // Activity-file (GPX / TCX / FIT) import state — same lightweight, self-contained pattern: parse the
     // file, upsert one workout row under the "activity-file" source, and persist optional measured
     // summaries like file steps under that source, refresh. No HR Effort is touched.
@@ -88,6 +91,9 @@ struct DataSourcesView: View {
                 xiaomiCard.staggeredAppear(index: 2)
                 nutritionCard.staggeredAppear(index: 3)
                 hevyCard.staggeredAppear(index: 4)
+                #if os(iOS)
+                intervalsICUCard.staggeredAppear(index: 4)
+                #endif
                 liftingCard.staggeredAppear(index: 5)
                 activityFileCard.staggeredAppear(index: 6)
                 wearableCard.staggeredAppear(index: 7)
@@ -274,6 +280,26 @@ struct DataSourcesView: View {
             Text("This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.")
         }
     }
+
+    #if os(iOS)
+    /// The intervals.icu lane: its own page (`IntervalsICUView`), reached from here like the other sources.
+    private var intervalsICUCard: some View {
+        card(title: "intervals.icu", icon: "figure.run",
+             subtitle: String(localized: "Send your values and workouts to your own intervals.icu account, and fetch activities and your plan back.")) {
+            NavigationLink {
+                IntervalsICUView()
+            } label: {
+                SettingsLinkLabel(title: Text(verbatim: "intervals.icu"), value: intervalsICULine)
+            }
+            .buttonStyle(.plain)
+        }
+        .onAppear {
+            intervalsICULine = IntervalsICUApp.isConnected
+                ? String(localized: "Connected as \(IntervalsICUApp.athleteName ?? IntervalsICUSettings.load().athleteID)")
+                : String(localized: "Not connected")
+        }
+    }
+    #endif
 
     /// Connection state at a glance. `nil` while the card is idle and unconnected — an empty pill is
     /// noise on a source nobody has set up.

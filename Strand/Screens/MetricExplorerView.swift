@@ -1669,10 +1669,20 @@ struct MetricDetailView: View {
             }
             sourceByDay = attributed
         } else {
-            var attributed = Dictionary(resolution.points.map { ($0.day, $0.source) },
-                                        uniquingKeysWith: { first, _ in first })
-            for day in appleFilledDays where attributed[day] == nil { attributed[day] = Repository.appleHealthSource }
-            sourceByDay = attributed
+            var bySource = Dictionary(resolution.points.map { ($0.day, $0.source) },
+                                      uniquingKeysWith: { first, _ in first })
+            for day in appleFilledDays where bySource[day] == nil { bySource[day] = Repository.appleHealthSource }
+            // A score NOOP computed from a watch's readings names the watch, as the hero does: the
+            // stored input provenance says which device fed that day, so a strap day keeps "On-device".
+            for computed in Set(bySource.values) where computed.hasSuffix("-noop") {
+                let tags = await repo.scoreProvenanceTags(resolvedSource: computed, metricKey: metric.key)
+                for (day, source) in bySource where source == computed {
+                    if let tag = tags[day], ScoreProvenance.healthPlatformName(sourceId: tag) != nil {
+                        bySource[day] = tag
+                    }
+                }
+            }
+            sourceByDay = bySource
         }
         // #103/queue-11a follow-up: fill in the spo2 candidate fallback for any day this Explorer's
         // calibrated `spo2` series has no reading for — the SAME fallback Today's Key Metrics tile,

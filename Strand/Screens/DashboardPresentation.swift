@@ -95,7 +95,7 @@ extension View {
 
 /// A tapped Effort readout keeps its day even when that day has no computed value.
 /// Analysis migration required: no. This gates presentation; scoring and persisted values are unchanged.
-struct DashboardEffortReadout: Hashable {
+struct DashboardEffortReadout: Hashable, Codable {
     let day: String
     let value: Double?
 

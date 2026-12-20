@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -199,6 +198,15 @@ private fun WhyRow(label: String, value: String, delta: Int, usual: String?, tra
                                        Size(3.dp.toPx(), size.height), CornerRadius(1.5f, 1.5f)) }
                 val x = (size.width * (v / 100)).toFloat().coerceIn(7.dp.toPx(), size.width - 7.dp.toPx())
                 drawCircle(colors.surfaceTop, 7.dp.toPx(), Offset(x, cy)); drawCircle(dot, 5.dp.toPx(), Offset(x, cy))
+                // The direction as a mark inside the dot too, not by colour alone (Forge round 2026-12-17), as iOS.
+                val a = 2.dp.toPx(); val sw = 1.2.dp.toPx()
+                when {
+                    delta > 0 -> { drawLine(colors.surfaceTop, Offset(x - a, cy + a / 2), Offset(x, cy - a / 2), sw)
+                                   drawLine(colors.surfaceTop, Offset(x, cy - a / 2), Offset(x + a, cy + a / 2), sw) }
+                    delta < 0 -> { drawLine(colors.surfaceTop, Offset(x - a, cy - a / 2), Offset(x, cy + a / 2), sw)
+                                   drawLine(colors.surfaceTop, Offset(x, cy + a / 2), Offset(x + a, cy - a / 2), sw) }
+                    else -> drawLine(colors.surfaceTop, Offset(x - a, cy), Offset(x + a, cy), sw)
+                }
             }
         }
         usual?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
@@ -224,8 +232,10 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     val todays = workouts.filter { java.time.Instant.ofEpochSecond(it.startTs).atZone(ZoneId.systemDefault()).toLocalDate() == today }
         .sortedByDescending { it.startTs }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val days by produceState(emptyList<Triple<String, Double, Double?>>(), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // The score pages open on what they read last (`ForgeTabCache`) and read again behind it, as iOS draws them
+    // from the daily rows in memory, so the chart does not pop in.
+    val days by produceCachedState("score.effort.days.${viewModel.activeStrapId}.$today", emptyList<Triple<String, Double, Double?>>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val from = today.minusDays(30).toString(); val to = today.toString()
             val charges = CoreRead.series(CoreRead.Metric.Charge, from, to).associate { it.day to it.value }
@@ -245,6 +255,8 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         ScoreHero(effortStored, colors.effort, OrganicMetric.Effort,
                   target?.let { stringResource(R.string.forge_sp_target, whole(it.start), whole(it.endInclusive)) },
                   stringResource(R.string.forge_effort), sentence, format)
+        // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
+        ForgeEffortLabNote()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
                  style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
@@ -286,30 +298,35 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
 
 /** The new design's Rest page (iOS `ForgeRestDetailView`), reading the Sleep tab's own night and model. */
 @Composable
-internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () -> Unit, onHistory: () -> Unit) {
+internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () -> Unit, onHistory: () -> Unit,
+                           carriedCaption: String? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val recentDays by viewModel.recentDays.collectAsState()
-    val night by produceState<CoreRead.Night?>(null, coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the night, model and chart this page read last (`ForgeTabCache`), as iOS's Rest page draws the model
+    // the Sleep store already holds, and reads again behind them.
+    val strap = viewModel.activeStrapId
+    val night by produceCachedState<CoreRead.Night?>("score.rest.night.$strap", null, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = System.currentTimeMillis() / 1000
             CoreRead.nights(now - 3 * 86_400, now + 86_400).maxByOrNull { it.endTs }
         }
     }
-    val model by produceState<com.noop.ui.SleepModel?>(null, coreRevision, recentDays) {
-        value = withContext(Dispatchers.IO) { runCatching { nightDetailModel(viewModel, recentDays) }.getOrNull() }
+    val model by produceCachedState<com.noop.ui.SleepModel?>("score.rest.model.$strap", null, coreRevision, recentDays) {
+        withContext(Dispatchers.IO) { runCatching { nightDetailModel(viewModel, recentDays) }.getOrNull() }
     }
-    val days by produceState(emptyList<Pair<String, Double>>(), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    val days by produceCachedState("score.rest.days.$strap.${LocalDate.now()}", emptyList<Pair<String, Double>>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             val today = LocalDate.now()
             CoreRead.series(CoreRead.Metric.Rest, today.minusDays(30).toString(), today.toString()).takeLast(14).map { it.day to it.value }
         }
     }
     val clock = rememberClockFormatter()
     SettingsColumn {
-        ScorePageHead(stringResource(R.string.forge_rest), stringResource(R.string.forge_last_night), onBack)
+        // Whose night a carried Rest is, as the ring's line names it (`TodaySnapshot.restCarriedDay`).
+        ScorePageHead(stringResource(R.string.forge_rest), carriedCaption ?: stringResource(R.string.forge_last_night), onBack)
         val sentence = night?.let { n ->
             val zone = ZoneId.systemDefault()
             stringResource(R.string.forge_sp_asleep_span, TodayTimeline.hoursMinutes(SleepSummary.of(n).asleepMin.toDouble()),
@@ -381,8 +398,9 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
     val drivers = remember(baselines, row, traits) { com.noop.ui.recoveryChargeDrivers(baselines, row, traits) }
     val tier = remember(baselines, row) { com.noop.ui.chargeConfidenceTier(baselines, row) }
     // Each driver's usual range from the 30 nights before the shown one, placed by the shared core.
-    val ranges by produceState(emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
-        value = withContext(Dispatchers.IO) {
+    val ranges by produceCachedState("score.charge.ranges.${viewModel.activeStrapId}.${row?.day}",
+                                     emptyMap<com.noop.analytics.ChargeDriverLabel, com.noop.core.CoreChargeRange.Range>(), row, recent) {
+        withContext(Dispatchers.IO) {
             val r = row ?: return@withContext emptyMap()
             val before = recent.filter { it.day < r.day }.takeLast(30)
             fun figure(label: com.noop.analytics.ChargeDriverLabel, d: com.noop.data.DailyMetric): Double? = when (label) {
@@ -400,8 +418,8 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         }
     }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val days by produceState(emptyList<Pair<String, Double>>(), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    val days by produceCachedState("score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}", emptyList<Pair<String, Double>>(), coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = LocalDate.now()
             CoreRead.series(CoreRead.Metric.Charge, now.minusDays(30).toString(), now.toString()).takeLast(14).map { it.day to it.value }
@@ -422,10 +440,12 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         else stringResource(R.string.forge_last_night)
     SettingsColumn {
         ScorePageHead(stringResource(R.string.forge_charge), overline, onBack)
-        ScoreHero(pct, colors.charge, OrganicMetric.Charge, bandWord, stringResource(R.string.forge_charge), null)
+        // The band's colour, as Today's ring draws the same figure (`chargeRing`, one resolver for both).
+        ScoreHero(pct, pct?.let { colors.chargeRing(it) } ?: colors.charge, OrganicMetric.Charge, bandWord,
+                  stringResource(R.string.forge_charge), null)
         // Only today's own Charge sets today's target; a carried one names its night above instead.
-        val todayTarget = todayEffortTarget(pct)
-        if (!carried) todayTarget?.let { t ->
+        val todayTarget = todayEffortTarget(if (carried) null else pct)
+        todayTarget?.let { t ->
             Text(stringResource(R.string.forge_ch_target, whole(t.start), whole(t.endInclusive)),
                  style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.effort,
                  textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

@@ -103,7 +103,10 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
     }
     // Match the Settings `showFiveMGControls` gate exactly: pref OR a live-detected 5/MG this session, so a
     // 5/MG connected before its pref is written still sees the experimental block. (SettingsScreen.kt:346.)
-    val is5MG = selectedModelName == WhoopModel.WHOOP5_MG.name || live.whoop5Detected
+    // With a Health Connect watch as the active device the strap probes (connection, battery, the raw-data collector,
+    // the 5/MG diagnostics) have nothing to talk to, so they stay out of the page, as on iOS.
+    val watch = vm.watchActive()
+    val is5MG = (selectedModelName == WhoopModel.WHOOP5_MG.name || live.whoop5Detected) && !watch
     val puffinExperiment = remember { PuffinExperiment.from(context) }
     var protocolProbes by remember { mutableStateOf(puffinExperiment.isEnabled) }
     var passiveRawCapture by remember { mutableStateOf(puffinExperiment.isCaptureEnabled) }
@@ -174,6 +177,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val modes = TestCentreLayout.visibleModes(is5MG)
+                    .filter { !watch || (it.domain != TestDomain.CONNECTION && it.domain != TestDomain.BATTERY) }
                 // Resolve each mode's active flag ONCE. `active()` is a pref read, and for UNIVERSAL it
                 // falls through to anyActive(), which sweeps every domain doing one each. The row below
                 // needs the same answer, so asking twice per recomposition would spend on this screen
@@ -240,7 +244,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
         // --- Section 2: Diagnostic tools ---
         if (section == null || section == TestCentreSection.Diagnostics) DiagnosticToolsCard(vm)
 
-        if (section == null) SettingsSectionTC(
+        if (section == null && !watch) SettingsSectionTC(
             icon = Icons.AutoMirrored.Filled.DirectionsWalk,
             title = stringResource(R.string.ground_truth_title),
             blurb = stringResource(R.string.ground_truth_test_centre_desc),

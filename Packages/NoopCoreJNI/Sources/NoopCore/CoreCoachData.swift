@@ -259,8 +259,22 @@ final class CoreCoachData: CoachDataReading {
                                                                    manualVO2: enteredVO2max()).prepared)
     }
 
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async {}
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async {}
+    /// The coach's journal answers, through the journal book as on the iPhone (`Repository.saveJournalAnswer`). These
+    /// were empty before 2026-12-17, so a "Logged" from the coach on Android stored nothing.
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async -> Bool {
+        (try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: answeredYes,
+                                       note: notes)) != nil
+    }
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async -> Bool {
+        (try? await JournalBook.answer(store: reader.store, day: day, named: question, answer: true, amount: value,
+                                       note: notes)) != nil
+    }
+    /// Takes back a weigh-in the coach logged (its receipt's undo).
+    func deleteWeight(id: String) async -> Bool {
+        await CoreBody.deleteWeight(store: reader.store, id: id)
+    }
 
     private func range(days: Int, fullHistory: Bool) -> (from: String, to: String) {
         if fullHistory { return ("0000-01-01", "9999-12-31") }

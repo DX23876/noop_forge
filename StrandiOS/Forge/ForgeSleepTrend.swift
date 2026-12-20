@@ -340,6 +340,25 @@ struct SleepTrendChart: View {
         )
         .frame(height: 190)
         .accessibilityLabel(Text("\(metric.label) night by night"))
+        .accessibilityValue(Text(spokenSummary))
+    }
+
+    /// What the chart shows in words, for VoiceOver: the nights drawn, their lowest and highest, the latest, and the
+    /// line it is measured against.
+    private var spokenSummary: String {
+        let values = nightly.suffix(Int(visibleDays.rounded())).map(\.value)
+        guard let last = values.last, let lo = values.min(), let hi = values.max() else {
+            return String(localized: "No nights to show yet")
+        }
+        let unit = metric.unit
+        var parts = [String(localized: "\(values.count) nights, from \(metric.format(lo)) to \(metric.format(hi)) \(unit)"),
+                     String(localized: "latest \(metric.format(last)) \(unit)")]
+        if metric == .hours {
+            parts.append(String(localized: "need \(ForgeTodayView.hoursMinutes(needHours * 60)) h"))
+        } else if let usual {
+            parts.append(String(localized: "usually \(metric.format(usual)) \(unit)"))
+        }
+        return parts.joined(separator: ", ")
     }
 
     private var footer: some View {

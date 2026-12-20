@@ -27,6 +27,8 @@ object CoreMessages {
         val paragraphs: List<String>, val figures: List<Figure>, val signature: String,
         /** The evening letter's journal question, its answer once given, and the button words. */
         val question: String? = null, val answer: Boolean? = null, val yes: String = "", val no: String = "",
+        /** The letter's kind (`AppMessageKind` raw value), for "Doesn't fit". */
+        val kind: String = "",
     )
     data class Figure(val label: String, val valueText: String, val share: Float, val beforeShare: Float?, val changeText: String?)
 
@@ -104,7 +106,7 @@ object CoreMessages {
             },
             o.optString("signature"),
             question = opt("question"), answer = if (o.has("answer") && !o.isNull("answer")) o.optBoolean("answer") else null,
-            yes = o.optString("yes"), no = o.optString("no"),
+            yes = o.optString("yes"), no = o.optString("no"), kind = o.optString("kind"),
         ).takeIf { opt("title") != null }
     }
 
@@ -124,6 +126,12 @@ object CoreMessages {
             ?: return null
         val id = if (o.isNull("id") || !o.has("id")) return null else o.optString("id")
         return o.optString("inbox") to id
+    }
+
+    /** Today's morning letter, which the morning talk card carries since it no longer opens by itself. */
+    fun morningLetter(inbox: String?): String? {
+        val o = call("messages.morningLetter", JSONObject().put("inbox", inbox ?: "")) ?: return null
+        return if (o.isNull("id") || !o.has("id")) null else o.optString("id")
     }
 
     /** Stores the coach's own words for a letter (`AppMessage.letter`). */

@@ -585,7 +585,7 @@ struct EcgReadingListView: View {
             if let store = await repo.storeHandle() { readings = (try? await store.ecgReadings()) ?? [] }
             refreshToken &+= 1
         }
-        .alert("The reading could not be deleted.", isPresented: $deleteFailed) { Button("OK", role: .cancel) {} }
+        .alert("The reading couldn't be deleted. It is still saved; try again.", isPresented: $deleteFailed) { Button("OK", role: .cancel) {} }
         .navigationTitle("Saved ECGs (Beta)")
         #if os(iOS)
         .navigationBarTitleDisplayMode(NoopVisualStyle.skin == .forge ? .inline : .automatic)

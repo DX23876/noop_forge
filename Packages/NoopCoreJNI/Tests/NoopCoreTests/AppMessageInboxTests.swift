@@ -153,6 +153,14 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + 20), "only once")
     }
 
+    func testTheMorningLetterNeverOpensOverThePage() {
+        // Plan "lebendig" 2026-12-17: the morning has one voice, the morning talk card, which carries the letter.
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .morningLetter, id: "morning-letter:2026-12-17", title: "Good morning", body: "b", now: now)
+        inbox.setLetter("morning-letter:2026-12-17", text: "A calm night.")
+        XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + AppMessageInbox.letterWritingGrace + 10))
+    }
+
     func testAWeekLetterWithoutTheCoachsWordsOpensOnceTheCoachHadItsTime() {
         var inbox = AppMessageInbox()
         weekLetter(&inbox, at: now)

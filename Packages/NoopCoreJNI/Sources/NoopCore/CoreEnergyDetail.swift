@@ -51,7 +51,9 @@ enum CoreEnergyDetail {
     @MainActor
     static func read(reader: StoreReader, settings: CoreGoals.Settings, day requested: String?, comparison: String,
                      now: Date = Date()) async -> Output {
-        let today = StoreReader.localDayKey(now)
+        // The LOGICAL day (04:00 roll), as Today and iOS's Energy page: at 01:00 the page opens on the evening before,
+        // not on an hour-old calendar day (review 2026-12-17).
+        let today = LogicalDay.key(now)
         let day = requested.flatMap { $0.isEmpty ? nil : $0 } ?? today
         let mode = ["previousDay", "sevenDay", "thirtyDay"].contains(comparison) ? comparison : "sevenDay"
         guard let profile = settings.energyProfile else {

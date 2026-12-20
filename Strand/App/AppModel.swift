@@ -93,6 +93,12 @@ final class AppModel: ObservableObject {
     let appleDeviceId = "apple-health"
     /// Observable snapshot driven by the BLE engine (connection, HR, battery, log).
     let live: LiveState
+    /// The one live heart rate every surface shows: the strap, else a running Apple Watch session, else the
+    /// newest Apple Health reading with its age (`LiveHeartRateResolver`). Also owns the on-demand watch session.
+    let liveHeartRate = LiveHeartRateHub()
+    /// The source the running cardio workout records from, fixed by its first sample, so its trace never
+    /// switches between the strap and the watch. In memory only: after a relaunch the next sample fixes it again.
+    private var workoutHeartRateLock = LiveHeartRateSourceLock()
     /// CoreBluetooth engine , scans, connects, bonds, streams.
     let ble: BLEManager
     /// Read model over the on-device store (dashboard + detail screens).
@@ -353,6 +359,11 @@ final class AppModel: ObservableObject {
         get { liveHR.bpm }
         set { liveHR.bpm = newValue }
     }
+    /// The heart rate measured this moment by whatever the wearer has on (the strap's smoothed figure, else the
+    /// watch's running session), from the one live resolver (`LiveHeartRateHub.live`). A screen that works on the
+    /// pulse now (breathing, biofeedback) reads this rather than `bpm`, which only a Bluetooth device fills.
+    /// Kept in `liveHR` beside `bpm`, for the same reason.
+    var liveBPM: Int? { liveHR.liveBPM }
     private var hrWindow: [(t: Date, v: Double)] = []
     private var hrCancellables = Set<AnyCancellable>()
     /// Drives the READ spine off the registry's active device (#814 HIGH-1). A Devices-screen
@@ -380,6 +391,8 @@ final class AppModel: ObservableObject {
     /// Keeps Repository's physical WHOOP source union in memory. This prevents visible presentation
     /// requests from synchronously waiting on the registry database while analysis uses its readers.
     private var readSourceListCancellable: AnyCancellable?
+    /// Keeps the live heart-rate hub's wearer (strap, Apple Watch or neither) on the registry's active device.
+    private var liveHeartRateWearerCancellable: AnyCancellable?
     /// Latched once the read-spine subscription has delivered its FIRST `activeDeviceId`. That first
     /// delivery is the publisher replaying the CURRENT value at subscribe time — a launch-time re-point,
     /// not a device change — and it must not force a full re-score. See `adoptActiveDeviceFromReadSpine`.
@@ -420,7 +433,11 @@ final class AppModel: ObservableObject {
         // app session, so there's no retain-cycle risk worth a weak dance here. (Sleep overhaul §2.5.)
         let analysisHost = AppAnalysisHost()
         analysisHost.diagnosticSink = { [live] line, domain in live.append(log: line, domain: domain) }
-        analysisHost.passFinishedSink = { [repo] in repo.noteAnalysisPassFinished() }
+        analysisHost.passFinishedSink = { [repo] in
+            repo.noteAnalysisPassFinished()
+            // intervals.icu's automatic directions run after a finished analysis pass, throttled inside.
+            IntervalsICUAutoRunner.afterAnalysisPass(repo: repo)
+        }
         analysisHost.passStartedSink = { [repo] in repo.noteAnalysisPassStarted() }
         self.intelligence = IntelligenceEngine(repo: repo, profile: profile, deviceId: deviceId, host: analysisHost)
         // Workouts & GPS test mode (Test Centre): wire the Repository (auto-detect inputs/why + cross-source
@@ -466,6 +483,27 @@ final class AppModel: ObservableObject {
                 self.ingestHR(heartRate: self.live.heartRate, rr: rr)
             }
             .store(in: &hrCancellables)
+        // The strap's facts for the one live heart-rate resolver: the link and the display figure (the smoothed
+        // median, else the raw reading), the same pair the widget and the banner have always shown. CombineLatest
+        // hands over the values being written, so a clear is seen as a clear. Synchronous on purpose: `ingestHR`
+        // publishes `bpm` and then records the workout sample from the hub, which must already hold that figure.
+        Publishers.CombineLatest3(live.$connected, liveHR.$bpm, live.$heartRate)
+            .sink { [weak self] connected, smoothed, raw in
+                self?.liveHeartRate.updateStrap(connected: connected, bpm: smoothed ?? raw)
+            }
+            .store(in: &hrCancellables)
+        // Lab: the watch's Effort fill is a process-wide switch the analysis reads (`SparseHeartRateFill`).
+        SparseHeartRateFill.setEnabled(PuffinExperiment.watchEffortFillEnabled)
+        liveHeartRate.$reading
+            .map { $0.flatMap { $0.source.isLive ? $0.bpm : nil } }
+            .removeDuplicates()
+            .sink { [weak self] in self?.liveHR.liveBPM = $0 }
+            .store(in: &hrCancellables)
+        // A watch sample reaches a running cardio workout the same way a strap sample does.
+        liveHeartRate.onWatchSample = { [weak self] in self?.captureWorkoutSample() }
+        #if DEBUG
+        LiveHeartRateDemo.startStrapFeedIfRequested(live)
+        #endif
 
         // #2117: bank the device's R-R transport facts whenever a link comes up. Shell-independent on
         // purpose: the classic Today already reads these three for its own note, but the Liquid shell is
@@ -964,6 +1002,12 @@ final class AppModel: ObservableObject {
                     $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
                 })
             }
+        liveHeartRateWearerCancellable = registry.$activeDeviceId
+            .combineLatest(registry.$devices)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] activeId, devices in
+                self?.liveHeartRate.updateWearer(LiveHeartRateHub.wearer(activeId: activeId, devices: devices))
+            }
     }
 
     /// The read-spine subscription's own entry point into `adoptActiveDevice`, which classifies the FIRST
@@ -1242,6 +1286,7 @@ final class AppModel: ObservableObject {
         let started = Date()
         let validatedTarget = targetZone.flatMap { (1...5).contains($0) ? $0 : nil }
         activeWorkout = ActiveWorkout(start: started, sport: resolved, targetZone: validatedTarget)
+        workoutHeartRateLock.reset()
         // Raw-motion donation, if the wearer ticked THIS sport. The expectation is only a hint for
         // spreading the windows; a session that ends early simply stops where it is.
         RawDonationRecorder.shared.begin(sport: resolved, expected: Self.donationExpectedSeconds)
@@ -1677,6 +1722,8 @@ final class AppModel: ObservableObject {
                 ActiveWorkoutPersistence.clear()
                 gpsRecorder.journal.clear()
                 lastWorkout = recording.row
+                // The saved session goes to intervals.icu when workout upload is on and automatic.
+                IntervalsICUAutoRunner.afterWorkoutSaved(repo: repo)
                 let personalBest = try? await repo.personalBest(for: recording)
                 if let best = personalBest {
                     // A note on the messages page too (plan B4), so it is still there after the summary closes.
@@ -1814,8 +1861,18 @@ final class AppModel: ObservableObject {
 
     func workoutHeartRate(at now: Date) -> Int? {
         guard let workout = activeWorkout else { return nil }
-        return WorkoutFreshReading.resolve(bpm.map(Double.init), observedAt: workout.samples.last.map { Double($0.ts) },
+        return WorkoutFreshReading.resolve(workoutLiveBpm.map(Double.init),
+            observedAt: workout.samples.last.map { Double($0.ts) },
             now: now.timeIntervalSince1970, paused: workout.isPaused).map { Int($0) }
+    }
+
+    /// The live heart rate a running workout shows and records: the resolver's live reading, from the source
+    /// the workout's first sample came from (`workoutHeartRateLock`). Nil for an Apple Health figure, which is
+    /// never live, and for the other source when both stream.
+    var workoutLiveBpm: Int? {
+        guard let reading = liveHeartRate.live else { return nil }
+        if let locked = workoutHeartRateLock.source, locked != reading.source { return nil }
+        return reading.bpm
     }
 
     /// The existing ceiling coach has priority over encouragement to increase intensity.
@@ -1825,7 +1882,8 @@ final class AppModel: ObservableObject {
     /// from `ingestHR` on every fresh sample; a no-op when no workout is running. Recomputing strain
     /// over the growing window each sample is cheap at the ~1 Hz live-HR cadence.
     private func captureWorkoutSample() {
-        guard var w = activeWorkout, !w.isPaused, let hr = bpm else { return }
+        guard var w = activeWorkout, !w.isPaused,
+              let hr = workoutHeartRateLock.admit(liveHeartRate.live) else { return }
         let capturedAt = Date.now
         let now = Int(capturedAt.timeIntervalSince1970)
         workoutRecording.recordHeartRate(hr, at: w.elapsed(at: capturedAt))
@@ -2290,6 +2348,23 @@ final class AppModel: ObservableObject {
     }
 
     #if os(iOS)
+    /// Setup ended with the Apple Watch chosen (`OnboardingDevice.storageKey`): the watch becomes the device now,
+    /// where it may (`HealthPlatformIngest.chooseInSetup`), instead of after the first Health import. A strap or
+    /// ring choice leaves the registry alone. The key is removed either way, so this runs once.
+    func applySetupDeviceChoice() async {
+        let defaults = UserDefaults.standard
+        guard let raw = defaults.string(forKey: OnboardingDevice.storageKey) else { return }
+        defaults.removeObject(forKey: OnboardingDevice.storageKey)
+        guard OnboardingDevice(rawValue: raw) == .appleWatch else { return }
+        await wireSourceCoordinator()
+        guard let registry = deviceRegistry, let store = await repo.storeHandle() else { return }
+        let active = (try? await HealthPlatformIngest.chooseInSetup(
+            deviceId: AppleWatchDevice.deviceId, brand: "Apple", model: "Apple Watch",
+            sourceKind: .liveAppleWatch, store: store)) ?? false
+        registry.reload()
+        if active { await adoptActiveDevice(AppleWatchDevice.deviceId) }
+    }
+
     /// Materialize Apple Health as a device and update the source that feeds Today.
     /// Only replaces the seeded WHOOP row while it is still a placeholder with no strap and no data;
     /// a physical or user-selected source always keeps priority.
@@ -2537,7 +2612,8 @@ final class AppModel: ObservableObject {
         let body = GoalReminderLines.steps.map { "\(base) \($0)" } ?? base
         AlertInbox.post(.inactivity, title: String(localized: "Move reminder"), message: body)
         #if os(iOS)
-        postWristAlert(identifier: "inactivity-nudge", title: String(localized: "Move reminder"), body: body)
+        postWristAlert(identifier: "inactivity-nudge", title: String(localized: "Move reminder"), body: body,
+                       voice: .inactivity)
         #endif
     }
 
@@ -2565,18 +2641,22 @@ final class AppModel: ObservableObject {
         let identifier = stressCheckInNotificationId
         let title = String(localized: "Stress check-ins")
         let body = String(localized: "Your HRV dipped while you were still. Want a minute to breathe?")
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            // Quiet (provisional) permission delivers too, as NOOP's other reminders do.
-            switch settings.authorizationStatus {
-            case .authorized, .provisional, .ephemeral: break
-            default: return
+        Task { @MainActor in
+            // One voice among the others (decision 3): the dial, a pause, its switch and the day's budget.
+            guard await VoiceGate.ask(.stress, id: "stress.\(Int(date.timeIntervalSince1970))", at: date) else { return }
+            let center = UNUserNotificationCenter.current()
+            center.getNotificationSettings { settings in
+                // Quiet (provisional) permission delivers too, as NOOP's other reminders do.
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral: break
+                default: return
+                }
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                VoiceGate.dress(content, .stress)
+                center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
             }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
         }
         #endif
     }
@@ -2592,16 +2672,25 @@ final class AppModel: ObservableObject {
     /// Shared post path: gate on the wrist-alerts master, then deliver only if the OS already authorized
     /// notifications (no second system prompt , BatteryNotifier-style status-only check). A fresh
     /// identifier per category means a new alert replaces the old one rather than stacking.
-    private static func postWristAlert(identifier: String, title: String, body: String) {
+    /// `voice`: the ledger voice it speaks for (the move reminder), nil for the smart alarm's confirmation, which is an
+    /// alarm the wearer set and no voice the dial may silence (`NotificationExemption.smartAlarm`).
+    private static func postWristAlert(identifier: String, title: String, body: String,
+                                       voice: NotificationVoice? = nil) {
         guard UserDefaults.standard.bool(forKey: wristAlertsMasterKey) else { return }
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+        Task { @MainActor in
+            if let voice, !(await VoiceGate.ask(voice, id: "\(identifier).\(Int(Date().timeIntervalSince1970) / 60)")) {
+                return
+            }
+            let center = UNUserNotificationCenter.current()
+            center.getNotificationSettings { settings in
+                guard settings.authorizationStatus == .authorized else { return }
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                content.sound = .default
+                if let voice { VoiceGate.dress(content, voice) }
+                center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+            }
         }
     }
     #endif
@@ -2793,6 +2882,9 @@ final class AppModel: ObservableObject {
         await checkSleepDebt(reader: repo.storeReader(store))
         await checkDayStreak(reader: repo.storeReader(store))
         await checkWeekRecap(reader: repo.storeReader(store))
+        // The year letter, in the first two weeks of January only (`YearReviewRead.annual`); Kotlin twin:
+        // `YearLetterNotifier`.
+        await YearLetterDelivery.checkAnnual(repo: repo)
         await checkCoachMessages()
         checkHelpTip()
         await checkPatternLetters()

@@ -275,7 +275,7 @@ struct JournalDayCard: View {
 
     @ViewBuilder private var stackRow: some View {
         VStack(alignment: .leading, spacing: 12) {
-            JournalOverline(text: String(localized: "Your sets"), symbol: "square.stack.3d.up.fill", tint: StrandPalette.accent)
+            JournalOverline(text: String(localized: "Your sets"), symbol: "square.stack.3d.up.fill", hue: MenuTopic.journal.role)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(model.stacks) { stack in
@@ -324,7 +324,8 @@ struct JournalDayCard: View {
     private func groupSection(_ group: JournalBook.Group, page: JournalBook.DayPage) -> some View {
         let tint = JournalTint.category(group.category)
         return VStack(alignment: .leading, spacing: 8) {
-            JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category), tint: tint)
+            JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category),
+                            hue: JournalTint.menuRole(group.category))
                 .padding(.horizontal, 4)
                 .padding(.top, 8)
             tiles(group.rows, tint: tint, page: page)
@@ -390,8 +391,7 @@ struct JournalDayCard: View {
                 withAnimation(.easeInOut(duration: 0.25)) { showMostlySame.toggle() }
             } label: {
                 HStack(spacing: 8) {
-                    JournalOverline(text: String(localized: "Mostly the same"), symbol: "equal.circle.fill",
-                                    tint: StrandPalette.textSecondary)
+                    JournalOverline(text: String(localized: "Mostly the same"), symbol: "equal.circle.fill")
                     Spacer()
                     Text(verbatim: "\(page.mostlySame.count)")
                         .font(StrandFont.subhead.monospacedDigit())
@@ -534,22 +534,23 @@ private struct JournalPageLoader: ViewModifier {
     }
 }
 
-/// A quiet section label with its symbol in the section's colour.
+/// A section header in sentence case (calm chrome, 2026-12-14: no uppercase tracked labels). A section's symbol
+/// takes its category's menu hue (menu colours, 2026-12-18); a label without one stays in the secondary colour.
 struct JournalOverline: View {
     let text: String
     var symbol: String?
-    var tint: Color = StrandPalette.textSecondary
+    var hue: AppleInspiredColorRole? = nil
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var colouredIcons = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
         HStack(spacing: 8) {
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(hue.map { MenuHues.color($0, enabled: colouredIcons) } ?? StrandPalette.textSecondary)
             }
-            Text(verbatim: text.uppercased())
-                .font(.system(.footnote, weight: .semibold))
-                .tracking(1.4)
+            Text(verbatim: text)
+                .font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
         }
         .accessibilityElement(children: .combine)
@@ -775,14 +776,13 @@ struct JournalEntryRow: View, Equatable {
         return .open
     }
 
-    /// The entry's symbol in a soft circle of its section's colour.
+    /// The entry's symbol on the menu tile in its section's menu hue (menu colours, 2026-12-18), grey and faded once
+    /// answered no. It keeps its 32 pt box, so the names and the intake chips below stay where they were.
     private var icon: some View {
-        Image(systemName: entry?.symbol ?? "circle")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(isNo ? StrandPalette.textTertiary : tint)
+        MenuSymbolTile(symbol: entry?.symbol ?? "circle",
+                       role: isNo ? MenuTopic.neutral.role : JournalTint.menuRole(entry?.category ?? ""))
+            .opacity(isNo ? 0.5 : 1)
             .frame(width: 32, height: 32)
-            .background(Circle().fill((isNo ? StrandPalette.textTertiary : tint).opacity(0.18)))
-            .accessibilityHidden(true)
     }
 
     private var stateWord: String? {
@@ -853,6 +853,25 @@ enum JournalTint {
         case .mind: return StrandPalette.metricPurple
         case .life: return StrandPalette.stressColor
         case .other, nil: return StrandPalette.accent
+        }
+    }
+
+    /// A category's hue in menus: its section header and its entries' symbols (menu colours, 2026-12-18). The
+    /// owner's topics where one fits (drinks water, food, sleep, movement training, body, mind); the others take
+    /// the hues left, so the sections of one page never share a colour.
+    static func menuRole(_ category: String) -> AppleInspiredColorRole {
+        switch JournalBehaviourCategory(rawValue: category) {
+        case .drinks: return MenuTopic.water.role
+        case .food: return MenuTopic.food.role
+        case .supplements: return .cyan
+        case .medication: return .blue
+        case .cycle: return .red
+        case .sleepEvening: return MenuTopic.sleep.role
+        case .movement: return MenuTopic.training.role
+        case .body: return MenuTopic.body.role
+        case .mind: return MenuTopic.mind.role
+        case .life: return MenuTopic.goals.role
+        case .other, nil: return MenuTopic.neutral.role
         }
     }
 

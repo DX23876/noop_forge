@@ -232,7 +232,7 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         SettingsChoiceRow(
             stringResource(R.string.l10n_settings_screen_clock_04f6b3ea), Icons.Rounded.AccessTime,
             listOf(ClockFormatPreference.SYSTEM, ClockFormatPreference.TWELVE_HOUR, ClockFormatPreference.TWENTY_FOUR_HOUR),
-            clock, clockLabel,
+            clock, clockLabel, tint = MenuTopic.device.color(),
         ) { change { ClockPrefs.setPreference(context, it) } }
         RowDivider()
         // The first day of the week (iOS `TrainingWeekStart`): training, the weekly review and the week strips follow it.
@@ -240,7 +240,8 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         SettingsChoiceRow(
             stringResource(R.string.fsp4_week_start), Icons.Rounded.CalendarToday,
             listOf(false, true),
-            WeekStartPrefs.sundayFirst(context), weekLabel,
+            // no topic of its own; a free hue for the calendar
+            WeekStartPrefs.sundayFirst(context), weekLabel, tint = MenuHue.yellow.color(),
         ) { change { WeekStartPrefs.set(context, it) } }
         Text(stringResource(R.string.fsp4_week_start_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
@@ -252,7 +253,7 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         SettingsChoiceRow(
             stringResource(R.string.units_body_measurements), Icons.Rounded.Straighten,
             listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
-            UnitPrefs.system(context), bodyLabel,
+            UnitPrefs.system(context), bodyLabel, tint = MenuTopic.body.color(),
         ) { change { NoopPrefs.setUnitSystem(context, it) } }
         RowDivider()
         val distanceLabel: @Composable (UnitSystem) -> String = {
@@ -261,7 +262,7 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         SettingsChoiceRow(
             stringResource(R.string.units_exercise_distance_pace), Icons.Rounded.DirectionsRun,
             listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
-            UnitPrefs.distanceSystem(context), distanceLabel,
+            UnitPrefs.distanceSystem(context), distanceLabel, tint = MenuTopic.training.color(),
         ) { change { NoopPrefs.setDistanceUnitSystem(context, it) } }
         RowDivider()
         // Unset follows the body measurements, which is what the first choice says.
@@ -277,7 +278,8 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         SettingsChoiceRow(
             stringResource(R.string.l10n_settings_screen_temperature_0a9062a9), Icons.Rounded.Thermostat,
             listOf("", TemperatureUnit.CELSIUS.raw, TemperatureUnit.FAHRENHEIT.raw),
-            temperatureRaw, temperatureLabel,
+            // no topic of its own; warmth in a free hue
+            temperatureRaw, temperatureLabel, tint = MenuHue.red.color(),
         ) { change { NoopPrefs.setTemperatureUnit(context, TemperatureUnit.fromRaw(it)) } }
         RowDivider()
         val skinLabel: @Composable (SkinTempDisplay.Kind) -> String = {
@@ -287,14 +289,16 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         SettingsChoiceRow(
             stringResource(R.string.l10n_settings_screen_skin_temperature_fc103030), Icons.Rounded.TouchApp,
             listOf(SkinTempDisplay.Kind.ABSOLUTE, SkinTempDisplay.Kind.DEVIATION),
-            UnitPrefs.skinTempPreferred(context), skinLabel,
+            // body pink is the measurements'; skin temperature is read through the night
+            UnitPrefs.skinTempPreferred(context), skinLabel, tint = MenuTopic.sleep.color(),
         ) { change { NoopPrefs.setSkinTempDisplay(context, it) } }
         RowDivider()
         val effortLabel: @Composable (EffortScale) -> String = { if (it == EffortScale.HUNDRED) "0–100" else "0–21" }
         SettingsChoiceRow(
             stringResource(R.string.l10n_settings_screen_effort_scale_81afa9ef), Icons.Rounded.Speed,
             listOf(EffortScale.HUNDRED, EffortScale.WHOOP),
-            UnitPrefs.effortScale(context), effortLabel,
+            // training orange is distance's; how a score is shown is the coach's subject
+            UnitPrefs.effortScale(context), effortLabel, tint = MenuTopic.coach.color(),
         ) { change { UnitPrefs.setEffortScale(context, it) } }
     }
 }

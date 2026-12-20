@@ -635,6 +635,8 @@ internal class WorkoutsController(
             // of only after the next strap offload sync. IGNORE-on-conflict makes a later sync of the
             // same seconds a no-op.
             runCatching { if (samples.isNotEmpty()) repository.insertHr(samples) }
+            // intervals.icu: the core uploads it now when uploads are on and automatic; otherwise nothing happens.
+            if (saved) IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
             // The Workouts screen collects this list even while the live capture sheet is open. Refresh
             // after the row and HR are persisted so its sessions, stats and first-workout empty state
             // update without leaving and re-entering the screen.
@@ -952,6 +954,8 @@ internal class WorkoutsController(
         scope.launch {
             runCatching { repository.relabelDetected(row, sport, deviceId) }
             loadWorkouts()
+            // A confirmed strap workout is the wearer's own recording: intervals.icu gets it when uploads are automatic.
+            IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
         }
     }
 
@@ -1045,6 +1049,26 @@ internal class WorkoutsController(
             runCatching { repository.bulkDeleteWorkouts(rows) }
             loadWorkouts()
         }
+    }
+
+    /**
+     * The undo bar's commit (decision 7, 2026-12-17; iOS `WorkoutsView.deleteWithUndo`): deletes the sessions now, one
+     * as [deleteWorkout] does (Health Connect write-back included), several as [bulkDeleteWorkouts] does, and answers
+     * whether the write went through. The list reloads either way, so a failed delete shows its sessions again.
+     */
+    suspend fun deleteWorkoutsNow(rows: List<WorkoutRow>): Boolean {
+        if (rows.isEmpty()) return true
+        val single = rows.singleOrNull()
+        val deleted = withContext(Dispatchers.IO) {
+            runCatching {
+                if (single != null) repository.deleteWorkout(single) else repository.bulkDeleteWorkouts(rows)
+            }.isSuccess
+        }
+        loadWorkouts()
+        if (deleted && single != null && hcWriteback()) {
+            runCatching { HealthConnectWriter.deleteExercise(appContext, single.startTs) }
+        }
+        return deleted
     }
 
     private companion object {

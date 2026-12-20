@@ -18,6 +18,9 @@ import WhoopStore
 import StrandTraining
 import WhoopProtocol
 
+// Menu colours (2026-12-18): nearly every row on Training is the training topic, more rows than there are hues.
+// Each group keeps its colours apart: the first training row of a group keeps orange and the others name a free
+// hue (`hue:`) by what they are, a bell red, a sun yellow.
 extension SettingsPageContent {
     // MARK: - Training
 
@@ -79,7 +82,7 @@ extension SettingsPageContent {
     }
 
     var trainingWeightStepRow: some View {
-        FormRow(icon: SettingsIcon("plusminus"), label: "Weight step") {
+        FormRow(icon: SettingsIcon("plusminus", hue: .green), label: "Weight step") {
             Picker("Weight step", selection: trainingWeightIncrementBinding) {
                 ForEach(trainingWeightUnit == .pounds
                         ? TrainingPreferences.imperialWeightIncrementChoicesKg
@@ -93,15 +96,16 @@ extension SettingsPageContent {
     /// One step per kind of equipment (round-2 plan D.4); "Same as weight step" leaves the kind on the step above.
     var trainingWeightStepsRows: some View {
         VStack(spacing: 0) {
-            trainingWeightStepsRow("Dumbbells", "dumbbell.fill", \.dumbbellKg)
-            trainingWeightStepsRow("Machines", "gearshape.fill", \.machineKg)
-            trainingWeightStepsRow("Kettlebells", "scalemass", \.kettlebellKg)
-            trainingWeightStepsRow("Cables", "cable.connector", \.cableKg)
+            trainingWeightStepsRow("Dumbbells", "dumbbell.fill", \.dumbbellKg, hue: .indigo)
+            trainingWeightStepsRow("Machines", "gearshape.fill", \.machineKg, hue: .blue)
+            trainingWeightStepsRow("Kettlebells", "scalemass", \.kettlebellKg, hue: .brown)
+            trainingWeightStepsRow("Cables", "cable.connector", \.cableKg, hue: .teal)
         }
     }
 
     func trainingWeightStepsRow(_ label: LocalizedStringKey, _ symbol: String,
-                                        _ path: WritableKeyPath<WeightSteps, Double?>) -> some View {
+                                        _ path: WritableKeyPath<WeightSteps, Double?>,
+                                        hue: AppleInspiredColorRole? = nil) -> some View {
         let binding = Binding<Double>(
             get: { TrainingPreferences.weightSteps[keyPath: path] ?? 0 },
             set: { value in
@@ -110,7 +114,7 @@ extension SettingsPageContent {
                 TrainingPreferences.setWeightSteps(steps)
                 trainingWeightStepsRevision += 1
             })
-        return FormRow(icon: SettingsIcon(symbol), label: label) {
+        return FormRow(icon: SettingsIcon(symbol, hue: hue), label: label) {
             Picker(label, selection: binding) {
                 Text("Same as weight step").tag(0.0)
                 ForEach(trainingWeightUnit == .pounds
@@ -126,7 +130,7 @@ extension SettingsPageContent {
     var trainingNewExerciseSetsStepper: some View {
         Stepper(value: $trainingNewExerciseSets,
                 in: 1...6) {
-            trainingLabel("Sets for a new exercise: \(trainingNewExerciseSets)", "square.stack.fill")
+            trainingLabel("Sets for a new exercise: \(trainingNewExerciseSets)", "square.stack.fill", hue: .purple)
         }.font(SettingsRowFont.value)
     }
 
@@ -139,21 +143,21 @@ extension SettingsPageContent {
 
     var trainingWarmupRestStepper: some View {
         Stepper(value: $trainingWarmupRestSeconds, in: 0...300, step: 15) {
-            trainingLabel("Warm-up rest: \(trainingWarmupRestSeconds) sec", "flame.fill")
+            trainingLabel("Warm-up rest: \(trainingWarmupRestSeconds) sec", "flame.fill", hue: .red)
         }.font(SettingsRowFont.value)
     }
 
     var trainingRestPauseStepper: some View {
         Stepper(value: $trainingRestPauseSeconds, in: 5...60, step: 5) {
-            trainingLabel("Rest-pause: \(trainingRestPauseSeconds) sec", "pause.fill")
+            trainingLabel("Rest-pause: \(trainingRestPauseSeconds) sec", "pause.fill", hue: .mint)
         }.font(SettingsRowFont.value)
     }
 
     /// A training setting's name: with its tile in the new design, as plain text in the classic look.
     @ViewBuilder
-    func trainingLabel(_ title: LocalizedStringKey, _ symbol: String) -> some View {
+    func trainingLabel(_ title: LocalizedStringKey, _ symbol: String, hue: AppleInspiredColorRole? = nil) -> some View {
         if NoopVisualStyle.skin == .forge {
-            SettingsRowLabel(icon: SettingsIcon(symbol), title: Text(title))
+            SettingsRowLabel(icon: SettingsIcon(symbol, hue: hue), title: Text(title))
         } else {
             Text(title)
         }
@@ -161,12 +165,12 @@ extension SettingsPageContent {
 
     var trainingTimerToggles: some View {
         SettingsRowStack {
-            Toggle(isOn: $trainingTimerFeedback) { trainingLabel("Show a notification", "bell.fill") }
+            Toggle(isOn: $trainingTimerFeedback) { trainingLabel("Show a notification", "bell.fill", hue: .red) }
                 .accessibilityHint(Text("Notifies you when rest or a timed set ends"))
-            Toggle(isOn: $trainingSound) { trainingLabel("Play a sound", "speaker.wave.2.fill") }.disabled(!trainingTimerFeedback)
+            Toggle(isOn: $trainingSound) { trainingLabel("Play a sound", "speaker.wave.2.fill", hue: .pink) }.disabled(!trainingTimerFeedback)
             Toggle(isOn: $trainingHaptics) { trainingLabel("Vibration", "iphone.radiowaves.left.and.right") }
                 .accessibilityHint(Text("Vibrates when you complete a set and, with the notification on, when a timer ends"))
-            Toggle(isOn: $trainingStrapRestBuzz) { trainingLabel("Buzz the strap 5 seconds early", "waveform") }
+            Toggle(isOn: $trainingStrapRestBuzz) { trainingLabel("Buzz the strap 5 seconds early", "waveform", hue: .cyan) }
                 .accessibilityHint(Text("The strap vibrates three times five seconds before a rest ends"))
         }
     }
@@ -195,7 +199,7 @@ extension SettingsPageContent {
     }
 
     var trainingKeepScreenOnToggle: some View {
-        Toggle(isOn: $workoutKeepScreenOn) { trainingLabel("Keep screen on during a workout", "sun.max.fill") }
+        Toggle(isOn: $workoutKeepScreenOn) { trainingLabel("Keep screen on during a workout", "sun.max.fill", hue: .yellow) }
             .accessibilityHint("Stops the screen dimming while a workout is recording")
     }
 
@@ -231,7 +235,7 @@ extension SettingsPageContent {
                 #if os(iOS)
                 // The Lock Screen display is a Live Activity whose one switch lives on the Notifications
                 // page; this row leads there rather than repeating it (its default follows live heart rate).
-                SettingsNavRow(icon: (symbol: "lock.iphone", id: "notifications"),
+                SettingsNavRow(icon: (symbol: "lock.iphone", id: "notifications"), hue: .indigo,
                                title: "Lock Screen display",
                                page: .notifications)
                 #endif
@@ -317,7 +321,7 @@ extension SettingsPageContent {
                 rowDivider
                 // The Lock Screen display is a Live Activity whose one switch lives on the Notifications
                 // page; this row leads there rather than repeating it (its default follows live heart rate).
-                SettingsNavRow(icon: (symbol: "lock.iphone", id: "notifications"),
+                SettingsNavRow(icon: (symbol: "lock.iphone", id: "notifications"), hue: .indigo,
                                title: "Lock Screen display",
                                subtitle: "Sets and rest countdown while a workout runs. Separate from the notification.",
                                page: .notifications)

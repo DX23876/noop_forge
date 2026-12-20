@@ -102,7 +102,7 @@ struct StressCheckInCard: View {
     /// An honest one-liner with the two estimates the engine surfaced, framed as "your own number".
     private func honestLine(_ nudge: StressNudgeCenter.Nudge) -> String? {
         guard let fast = nudge.fastRMSSD, let base = nudge.baselineRMSSD, base > 0 else { return nil }
-        return String(format: String(localized: "RMSSD %.0f ms now vs your ~%.0f ms baseline (estimate from PPG-derived R-R)."),
+        return String(format: String(localized: "Your HRV is %.0f ms now, against your usual of about %.0f ms (an estimate)."),
                       fast, base)
     }
 }

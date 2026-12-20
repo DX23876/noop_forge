@@ -48,6 +48,7 @@ import com.noop.data.WhoopRepository
 import com.noop.push.SelfHostedPushScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
+        com.noop.widget.ScoreNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
@@ -93,6 +95,8 @@ class MainActivity : ComponentActivity() {
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
+        // The launcher's "Log water" and "Rate workout" (iOS's two App Intents), kept current with the app.
+        lifecycleScope.launch(Dispatchers.IO) { com.noop.ui.QuickShortcuts.publish(applicationContext) }
         // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
         // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
         lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
@@ -127,8 +131,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug capture start `demo_fresh`: the gates passed, nothing seeded. First, before anything opens the core.
+        com.noop.ui.forge.ForgeDemoStart.acceptFresh(this, intent)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
+        com.noop.widget.ScoreNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
@@ -189,7 +196,7 @@ class MainActivity : ComponentActivity() {
         // 46-to-108 range and this phone 76 ms over 53 to 105, from what was supposed to be one account.
         // Both seeders refuse a store that already holds days, so it was never a conflict, only a race —
         // and a race decides which account the wearer gets.
-        if (BuildConfig.ENABLE_DEMO) {
+        if (BuildConfig.ENABLE_DEMO && !com.noop.ui.forge.ForgeDemoStart.fresh) {
             // The demo account's body, from the same shared dataset, because a history without a person
             // leaves the calorie goal, the zones and the body pages with nothing to start from.
             //
@@ -212,7 +219,14 @@ class MainActivity : ComponentActivity() {
         // appears, notifications when it enables the background keep-alive, so the OS prompt never
         // lands before the screen that justifies it.
         if (NoopPrefs.of(this).getBoolean(NoopPrefs.KEY_ONBOARDED, false)) {
-            requestBlePermissions()
+            // A wearer whose active device is a Health Connect watch has no Bluetooth link to ask for,
+            // so only notifications are pre-warmed (the onboarding skipped the Bluetooth step for them too).
+            lifecycleScope.launch {
+                val active = withContext(Dispatchers.IO) {
+                    runCatching { (application as NoopApplication).deviceRegistry.activeDeviceId() }.getOrNull()
+                }
+                requestBlePermissions(bluetooth = !com.noop.core.CoreHealthPlatform.isActive(active))
+            }
         }
 
         // Re-arm the daily debug export (#510) so its schedule self-heals after a reboot or app update
@@ -238,6 +252,8 @@ class MainActivity : ComponentActivity() {
         runCatching { BackupSync.reschedule(applicationContext) }
         // The automatic Hevy import: re-arm the worker on the chosen interval (cancelled when off or no key).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { HevyAutoImportScheduler.reschedule(applicationContext) } }
+        // The automatic intervals.icu runs: re-arm the worker (cancelled without a key or an automatic direction).
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { IntervalsICUAutoScheduler.reschedule(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { BackupSync.catchUpIfDue(applicationContext) }
         }
@@ -280,15 +296,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Request the BLE permissions appropriate to the running OS version. */
-    private fun requestBlePermissions() {
+    private fun requestBlePermissions(bluetooth: Boolean = true) {
         val needed = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Android 12+: granular Bluetooth permissions.
-                add(Manifest.permission.BLUETOOTH_SCAN)
-                add(Manifest.permission.BLUETOOTH_CONNECT)
-            } else {
-                // Pre-12: location is required for BLE scanning.
-                add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (bluetooth) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Android 12+: granular Bluetooth permissions.
+                    add(Manifest.permission.BLUETOOTH_SCAN)
+                    add(Manifest.permission.BLUETOOTH_CONNECT)
+                } else {
+                    // Pre-12: location is required for BLE scanning.
+                    add(Manifest.permission.ACCESS_FINE_LOCATION)
+                }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 add(Manifest.permission.POST_NOTIFICATIONS)
@@ -705,6 +723,18 @@ object NoopPrefs {
 
     fun whoop4Spo2Candidate(context: Context): Boolean =
         of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, false)
+
+    /** Lab "Experimental devices" (decision 13, 2026-12-17), as iOS's `PuffinExperiment.experimentalDevicesKey`: the
+     *  add-device assistant offers Oura, Amazfit and Zepp, Mi Band and Garmin only while this is on. Default off; a
+     *  device already added keeps working either way. */
+    const val KEY_LAB_EXPERIMENTAL_DEVICES = "noopLabExperimentalDevices"
+
+    fun labExperimentalDevices(context: Context): Boolean =
+        of(context).getBoolean(KEY_LAB_EXPERIMENTAL_DEVICES, false)
+
+    fun setLabExperimentalDevices(context: Context, enabled: Boolean) {
+        of(context).edit().putBoolean(KEY_LAB_EXPERIMENTAL_DEVICES, enabled).apply()
+    }
 
     fun setWhoop4Spo2Candidate(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_WHOOP4_SPO2_CANDIDATE, enabled).apply()

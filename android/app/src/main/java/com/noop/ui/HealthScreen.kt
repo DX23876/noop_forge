@@ -93,6 +93,7 @@ import com.noop.analytics.VitalBands
 import com.noop.ble.LiveState
 import com.noop.data.DailyMetric
 import com.noop.data.Vo2MaxEstimator
+import com.noop.data.WhoopRepository
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -2727,6 +2728,15 @@ private fun buildVitalDetail(
     }
 }
 
+/**
+ * The source each day of a resolved series is shown under in a readings table (core `read.readingsSources`): a day NOOP
+ * computed from a watch's readings names that watch, every other day keeps its own source, which the caller falls back
+ * to for a day missing here (and for the whole map when there is no core). Runs off the main thread. `vo2max_est` does
+ * not come this way: it keeps its estimator path.
+ */
+private suspend fun daySources(key: String, points: List<WhoopRepository.ResolvedMetricPoint>): Map<String, String> =
+    withContext(Dispatchers.IO) { com.noop.core.CoreResolvedSeries.readingsSources(key, points) }.orEmpty()
+
 /** Build a metric-detail trend for a [SERIES_BACKED_VITAL_KEYS] key by reading its persisted series from
  *  the repo (async): Fitness Age + Vitality off the computed strap the IntelligenceEngine writes, Steps
  *  off the resolved step series (imported ∪ estimated), Active Energy off the Apple-Health import. Colours
@@ -2742,7 +2752,8 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         color = Palette.restColor,
         readings = vm.repo.resolvedSeries("sleep_performance", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
-            .points.map { VitalReading(it.day, it.value, it.source) },
+            .let { r -> val named = daySources("sleep_performance", r.points)
+                r.points.map { VitalReading(it.day, it.value, named[it.day] ?: it.source) } },
         format = { it.roundToInt().toString() },
     )
     "fitness_age" -> VitalDetailModel(
@@ -2805,22 +2816,24 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         // estimate); this brings Android to parity. Real strap steps live in DailyMetric.steps; imported
         // steps in AppleDaily; the estimate in the "steps_est" series — three disjoint stores, so the
         // per-day `?:` chain never double-counts.
-        val real = vm.repo.resolvedSeries("steps", "my-whoop", "0000-00-00", "9999-99-99",
+        val realResolved = vm.repo.resolvedSeries("steps", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
-            .points.asSequence()
+        val realNamed = daySources("steps", realResolved.points)
+        val real = realResolved.points.asSequence()
             .filter { it.value.isFinite() && it.value >= 0.0 }
-            .associateBy({ it.day }, { VitalReading(it.day, it.value, it.source) })
+            .associateBy({ it.day }, { VitalReading(it.day, it.value, realNamed[it.day] ?: it.source) })
         val imported = LinkedHashMap<String, VitalReading>()
         for (r in vm.repo.appleDaily("apple-health", "0000-01-01", "9999-12-31") +
             vm.repo.appleDaily("health-connect", "0000-01-01", "9999-12-31")) {
             val s = r.steps
             if (s != null && s >= 0) imported.putIfAbsent(r.day, VitalReading(r.day, s.toDouble(), r.deviceId))
         }
-        val est = vm.repo.resolvedSeries("steps_est", "my-whoop", "0000-00-00", "9999-99-99",
+        val estResolved = vm.repo.resolvedSeries("steps_est", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
-            .points.asSequence()
+        val estNamed = daySources("steps_est", estResolved.points)
+        val est = estResolved.points.asSequence()
             .filter { it.value.isFinite() && it.value >= 0.0 }
-            .associateBy({ it.day }, { VitalReading(it.day, it.value, it.source) })
+            .associateBy({ it.day }, { VitalReading(it.day, it.value, estNamed[it.day] ?: it.source) })
         VitalDetailModel(
             key = key,
             title = uiString(R.string.l10n_health_screen_steps_cdde4f20),
@@ -2844,9 +2857,10 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         // 5.0 user whose calories are on-device, and disagreed with the Key-Metrics tile. Resolve per day
         // IMPORTED-FIRST (the phone's activeKcal, else NOOP's on-device estimate) — matching the tile + card
         // so the chart + Readings agree, while keeping every imported day in the union.
-        val real = vm.repo.resolvedSeries("active_kcal", "my-whoop", "0000-00-00", "9999-99-99",
+        val realResolved = vm.repo.resolvedSeries("active_kcal", "my-whoop", "0000-00-00", "9999-99-99",
             strapDeviceId = vm.activeStrapId)
-            .points.associateBy({ it.day }, { VitalReading(it.day, it.value, it.source) })
+        val realNamed = daySources("active_kcal", realResolved.points)
+        val real = realResolved.points.associateBy({ it.day }, { VitalReading(it.day, it.value, realNamed[it.day] ?: it.source) })
         val imported = LinkedHashMap<String, VitalReading>()
         for (r in vm.repo.appleDaily("apple-health", "0000-01-01", "9999-12-31") +
             vm.repo.appleDaily("health-connect", "0000-01-01", "9999-12-31")) {

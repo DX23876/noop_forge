@@ -94,11 +94,14 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
         if (viewModel != null && onBattery != null) TodayHeaderBattery(viewModel, onBattery)
         // Bell, add, coach, then the profile, as iOS's header orders them (owner 2026-11-28).
         bell?.invoke()
-        Box(Modifier.size(HEADER_BUTTON).background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape)
-                .clickable(role = Role.Button, onClick = onQuickActions)
+        // The plus on the same glass circle as the other controls, its glyph in the accent (calm round, 2026-12-18, as
+        // iOS), inside the 44 dp target.
+        Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onQuickActions)
                 .semantics { contentDescription = quickLabel },
             contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
+            HeaderCircle {
+                Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.accent, modifier = Modifier.size(HEADER_GLYPH + 2.dp))
+            }
         }
         coach?.invoke()
         // A gear rather than the wearer's picture (owner 2026-12-06), as iOS's header: the page it opens holds the
@@ -114,7 +117,7 @@ internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
         HeaderCircle {
-            Icon(Icons.Rounded.Settings, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Settings, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
         }
     }
 }

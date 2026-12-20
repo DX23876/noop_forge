@@ -62,6 +62,9 @@ class ForgeLogicTest {
         assertEquals(100f, HeroRingLayout.diameter(240.dp).value, 0.01f)
         assertEquals(129.6f, HeroRingLayout.diameter(360.dp).value, 0.01f)
         assertEquals(150f, HeroRingLayout.diameter(700.dp).value, 0.01f)
+        // Today draws its rings 12 % smaller than the shared size (calm round, 2026-12-18), as iOS.
+        assertEquals(114.048f, HeroRingLayout.todayDiameter(360.dp).value, 0.01f)
+        assertEquals(132f, HeroRingLayout.todayDiameter(700.dp).value, 0.01f)
     }
 
     @Test fun theSkyInterpolatesTheSwiftKeyframes() {

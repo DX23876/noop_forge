@@ -26,11 +26,17 @@ object CoreWorkouts {
     private const val HEALTH_CONNECT = "health-connect"
     private const val ACTIVITY_FILE = "activity-file"
 
-    /** Mirrors `WhoopStore.removableImportSources`: the core refuses any namespace outside it. */
+    /**
+     * Mirrors `WhoopStore.removableImportSources`: the core refuses any namespace outside it. An activity fetched
+     * from intervals.icu (source `intervals`, `WorkoutSource.intervalsICUSource`) is an activity file stored in the
+     * activity-file namespace.
+     */
     private fun namespace(source: String): String? = when (source.lowercase()) {
         "apple-health", "apple_health" -> "apple-health"
         HEALTH_CONNECT -> HEALTH_CONNECT
-        ACTIVITY_FILE -> ACTIVITY_FILE
+        ACTIVITY_FILE, INTERVALS -> ACTIVITY_FILE
         else -> null
     }
+
+    private const val INTERVALS = "intervals"
 }

@@ -27,8 +27,11 @@ object DataBackup {
         /** The new database is in place; tell the user to relaunch NOOP. */
         data object NeedsRestart : ImportResult
 
-        /** Import failed and the original database is untouched. */
-        data class Failed(val message: String) : ImportResult
+        /**
+         * Import failed and the original database is untouched. [safetyStop]: nothing ran because the copy of the
+         * current data could not be written (package E).
+         */
+        data class Failed(val message: String, val safetyStop: Boolean = false) : ImportResult
 
         /** The restore stopped ONLY because the database exceeds the ceiling; the caller can offer to go ahead. */
         data class TooLarge(val message: String, val limitBytes: Long) : ImportResult
@@ -90,15 +93,23 @@ object DataBackup {
      * Restore the backup at [uri] over the core's store. On any error the current store is left as it was. On
      * success the caller MUST restart the app.
      */
-    fun importFrom(context: Context, uri: Uri, allowOversize: Boolean = false): ImportResult {
+    fun importFrom(context: Context, uri: Uri, allowOversize: Boolean = false,
+                   withSafetyCopy: Boolean = true): ImportResult {
         val appContext = context.applicationContext
         val input = runCatching { appContext.contentResolver.openInputStream(uri) }.getOrNull()
             ?: return ImportResult.Failed("Could not open the chosen file.")
-        return when (val result = input.use { CoreBackup.import(appContext, it, allowOversize) }) {
+        return when (val result = input.use { CoreBackup.import(appContext, it, allowOversize, withSafetyCopy) }) {
             CoreBackup.Result.Imported -> ImportResult.NeedsRestart
             is CoreBackup.Result.TooLarge ->
                 ImportResult.TooLarge("The backup archive is too large to restore safely.", MAX_BACKUP_SQLITE_BYTES)
-            is CoreBackup.Result.Failed -> ImportResult.Failed(importFailure(result.why))
+            is CoreBackup.Result.Failed ->
+                if (result.why.startsWith(CoreBackup.SAFETY_COPY_PREFIX)) {
+                    ImportResult.Failed(appContext.getString(com.noop.R.string.e_safety_failed,
+                                                             result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX)),
+                                        safetyStop = true)
+                } else {
+                    ImportResult.Failed(importFailure(result.why))
+                }
             CoreBackup.Result.Done -> ImportResult.Failed(importFailure("done"))
         }
     }

@@ -1,6 +1,5 @@
 package com.noop.ui.forge
 
-import com.noop.core.StudioText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,7 +70,6 @@ import com.noop.core.CoreRead
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -95,13 +93,18 @@ internal fun SleepSectionTitle(text: String) {
     Text(text, style = Forge.type.title2, color = Forge.colors.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
 }
 
-/** Tomorrow's wake time from the phone alarm, with its per-day override (`Calendar.DAY_OF_WEEK`, Sunday 1). */
+/**
+ * Tomorrow's wake time from the phone alarm, with its per-day override (`Calendar.DAY_OF_WEEK`, Sunday 1). Tomorrow is
+ * counted from the LOGICAL day (04:00 roll), as iOS's `tonightAnchor` and Today: at 01:00 the alarm that rings next is
+ * this morning's, not the one a day later.
+ */
 @Composable
 internal fun rememberTomorrowWake(viewModel: AppViewModel): ZonedDateTime {
     val wakeBase by viewModel.phoneAlarmTargetMinutes.collectAsState()
     val overrides by viewModel.phoneAlarmDayOverrides.collectAsState()
     val zone = ZoneId.systemDefault()
-    val tomorrow = LocalDate.now(zone).plusDays(1)
+    // From the logical day (04:00 rollover), as iOS's `ForgeToday.bedtime`: at 01:00 tonight's bedtime is the one just past.
+    val tomorrow = com.noop.ui.logicalDayNow(zone).plusDays(1)
     val dow = tomorrow.dayOfWeek.value % 7 + 1
     return tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
 }
@@ -191,6 +194,7 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
         val parts = stageParts(night)
         if (!hasStageMinutes(night)) {
             Text(stringResource(R.string.forge_sl_no_stages), style = Forge.type.body, color = colors.textSecondary)
+            NightRecordNotes(night, sparseNote = "none")
             return@ForgeCard
         }
         // Without the make-up bar the card ends at the lanes, or at the figures, with no gap of its own (iOS ends at
@@ -275,11 +279,47 @@ internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura
     Spacer(Modifier.height(ForgeMetrics.space3))
     Row(Modifier.fillMaxWidth()) {
         NightFigure(stringResource(R.string.forge_sl_time_asleep), facts.asleepMin,
-                    facts.typicalAsleepMin, colors.text, Modifier.weight(1f))
+                    facts.typicalAsleepMin, facts.typicalAsleepNights, colors.text, Modifier.weight(1f))
         NightFigure(stringResource(R.string.forge_sl_restorative), facts.restorativeMin,
-                    facts.typicalRestorativeMin, colors.sleepRem, Modifier.weight(1f))
+                    facts.typicalRestorativeMin, facts.typicalRestorativeNights, colors.sleepRem, Modifier.weight(1f))
     }
+    NightRecordNotes(night, facts.sparseNote)
     if (trailingGap) Spacer(Modifier.height(ForgeMetrics.space3))
+}
+
+/**
+ * Where the night came from and how much of it was measured, as iOS's `recordNotes`: "Partly measured" with the share
+ * that has stage data, the patchy-movement caption at the loudness the core chose, and the source. All three are the
+ * core's (`NightRecord`, through the night and `sleep.nightFacts`); nothing here changes a figure.
+ */
+@Composable
+internal fun NightRecordNotes(night: CoreRead.Night, sparseNote: String) {
+    val colors = Forge.colors
+    val source = when (night.source) {
+        "whoopImport" -> stringResource(R.string.forge_h_source_whoop_import)
+        "deviceStages" -> stringResource(R.string.forge_h_source_device_stages)
+        "onDevice" -> stringResource(R.string.forge_h_source_on_device)
+        else -> null
+    }
+    if (night.partialPercent == null && sparseNote == "none" && source == null) return
+    Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        night.partialPercent?.let { pct ->
+            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ForgeStateChip(stringResource(R.string.forge_h_partly_measured), colors.effort)
+                Text(stringResource(R.string.forge_h_partly_measured_body, pct), style = Forge.type.caption,
+                     color = colors.textSecondary)
+            }
+        }
+        when (sparseNote) {
+            "prominent" -> Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ForgeStateChip(stringResource(R.string.forge_h_may_be_incomplete), colors.effort)
+                Text(stringResource(R.string.forge_h_may_be_incomplete_body), style = Forge.type.caption,
+                     color = colors.textSecondary)
+            }
+            "subtle" -> Text(stringResource(R.string.forge_h_rough_stages), style = Forge.type.caption, color = colors.textSecondary)
+        }
+        source?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
+    }
 }
 
 /** "8:13 h": a length as the Sleep page writes every one, iOS's `ForgeSleepView.durationText` (owner, 2026-11-28). */
@@ -287,15 +327,16 @@ internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura
 internal fun hoursText(minutes: Double): String = stringResource(R.string.forge_sl_hours, TodayTimeline.hoursMinutes(minutes))
 
 @Composable
-private fun NightFigure(label: String, minutes: Double, typical: Double?, tint: Color, modifier: Modifier) {
+private fun NightFigure(label: String, minutes: Double, typical: Double?, typicalNights: Int, tint: Color,
+                        modifier: Modifier) {
     val colors = Forge.colors
     Column(modifier.semantics(mergeDescendants = true) { }) {
         Text(hoursText(minutes), style = Forge.type.title1, color = tint, maxLines = 1)
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
              maxLines = 2)
         if (typical != null) {
-            Text(StudioText.t("usually %@", hoursText(typical)),
-                 style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(usualText(hoursText(typical), typicalNights),
+                 style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
     }
 }

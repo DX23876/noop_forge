@@ -259,6 +259,62 @@ public enum LivelyMoments {
         return nil
     }
 
+    // MARK: - How you felt against the measured night
+
+    /// What the morning answers add up to (plan "lebendig", 2026-12-17): the morning talk promised that over the weeks
+    /// the wearer sees whether how they feel matches the measured night, and this keeps the promise. Only a
+    /// description of the wearer's own nights, never a cause: the nights called poor against the ones woken rested from.
+    public struct FeltSleep: Equatable, Sendable {
+        /// Answers on the felt sleep scale in the window.
+        public let answered: Int
+        public let poorNights: Int
+        public let restedNights: Int
+        /// Mean asleep minutes of the nights called poor, and of the ones woken rested from; nil until each side has
+        /// `minimumPerSide` nights with a measured night.
+        public let poorMinutes: Int?
+        public let restedMinutes: Int?
+        /// How many more poor or rested nights are needed before the comparison, 0 once it stands.
+        public var missing: Int { max(0, minimumPerSide - poorNights) + max(0, minimumPerSide - restedNights) }
+
+        public init(answered: Int, poorNights: Int, restedNights: Int, poorMinutes: Int?, restedMinutes: Int?) {
+            self.answered = answered; self.poorNights = poorNights; self.restedNights = restedNights
+            self.poorMinutes = poorMinutes; self.restedMinutes = restedMinutes
+        }
+    }
+
+    /// Nights per side before the comparison is said.
+    public static let minimumPerSide = 5
+    /// The window the comparison reads.
+    public static let feltWindowDays = 120
+
+    /// The comparison from answers (day of the evening, felt scale 1...5) and asleep minutes per wake day.
+    public static func feltSleep(answers: [String: Int], asleepByWakeDay: [String: Double]) -> FeltSleep {
+        var poor: [Double] = [], rested: [Double] = []
+        for (day, scale) in answers {
+            guard let minutes = asleepByWakeDay[ConversationLedger.day(day, minus: -1)], minutes > 0 else { continue }
+            if scale <= 2 { poor.append(minutes) } else if scale >= 4 { rested.append(minutes) }
+        }
+        func mean(_ v: [Double]) -> Int? {
+            v.count >= minimumPerSide ? Int((v.reduce(0, +) / Double(v.count)).rounded()) : nil
+        }
+        let both = poor.count >= minimumPerSide && rested.count >= minimumPerSide
+        return FeltSleep(answered: answers.count, poorNights: poor.count, restedNights: rested.count,
+                         poorMinutes: both ? mean(poor) : nil, restedMinutes: both ? mean(rested) : nil)
+    }
+
+    /// The comparison read from the store, ending at `now`.
+    public static func feltSleep(reader: StoreReader, now: Date = Date()) async -> FeltSleep {
+        let to = StoreReader.localDayKey(now)
+        let from = StoreReader.localDayKey(now.addingTimeInterval(-Double(feltWindowDays) * 86_400))
+        let events = (try? await reader.store.journalEvents(from: from, to: to, behaviourId: sleepScale)) ?? []
+        var answers: [String: Int] = [:]
+        for e in events where e.answer { if let scale = e.scale { answers[e.day] = scale } }
+        let days = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: to),
+                                          computed: await reader.unionComputedDailyMetrics(from: from, to: to))
+        let asleep = Dictionary(days.compactMap { d in d.totalSleepMin.map { (d.day, $0) } }, uniquingKeysWith: { a, _ in a })
+        return feltSleep(answers: answers, asleepByWakeDay: asleep)
+    }
+
     // MARK: - Answering
 
     /// Stores the morning answer (1...3) as the felt sleep scale under `day`, the night's evening (`Morning.day`).

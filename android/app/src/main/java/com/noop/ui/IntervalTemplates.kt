@@ -53,7 +53,11 @@ object IntervalCore {
     /** Whether a sport runs with intervals: endurance sports and HIIT. */
     fun offered(sport: String): Boolean = call("intervals.offered", JSONObject().put("sport", sport))?.optBoolean("offered") ?: false
 
-    fun list(): List<JSONObject> = call("intervals.list")?.optJSONArray("templates")?.let { a ->
+    /**
+     * The templates, today's intervals.icu plan first (each carries `intervalsICU`). With [context] the wearer's
+     * maximum and zones go along, so a planned workout with heart-rate targets can be offered.
+     */
+    fun list(context: Context? = null): List<JSONObject> = call("intervals.list", zoneArgs(context))?.optJSONArray("templates")?.let { a ->
         (0 until a.length()).mapNotNull { a.optJSONObject(it) }
     } ?: emptyList()
 
@@ -63,8 +67,12 @@ object IntervalCore {
         call("intervals.describe", JSONObject().put("template", template).put("imperial", imperial)) ?: JSONObject()
     fun save(template: JSONObject): Boolean = call("intervals.save", JSONObject().put("template", template))?.optBoolean("saved") ?: false
     fun delete(id: String) { call("intervals.delete", JSONObject().put("id", id)) }
-    fun phases(id: String): String? = call("intervals.phases", JSONObject().put("id", id))
+    fun phases(id: String, context: Context? = null): String? = call("intervals.phases", zoneArgs(context).put("id", id))
         ?.let { o -> o.optString("phases").takeIf { o.has("phases") && !o.isNull("phases") } }
+
+    /** The wearer's maximum heart rate and zone edges for the intervals.icu plan, or no arguments without [context]. */
+    private fun zoneArgs(context: Context?): JSONObject =
+        context?.let { com.noop.core.CoreIntervalsICU.zoneArgs(it) } ?: JSONObject()
 
     fun saveLaps(guidance: String, row: com.noop.data.WorkoutRow, seconds: Double, meters: Double) {
         call("intervals.saveLaps", JSONObject().put("guidance", guidance).put("deviceId", row.deviceId)
@@ -103,7 +111,7 @@ fun IntervalStartPicker(gpsOn: Boolean) {
     var words by remember { mutableStateOf(JSONObject()) }
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(revision) {
-        withContext(Dispatchers.Default) { templates = IntervalCore.list(); words = IntervalCore.words() }
+        withContext(Dispatchers.Default) { templates = IntervalCore.list(c); words = IntervalCore.words() }
     }
     var enabled by remember { mutableStateOf(GuidedPlanPrefs.enabled(c)) }
     var selectedId by remember { mutableStateOf(GuidedPlanPrefs.selected(c)) }
@@ -113,7 +121,7 @@ fun IntervalStartPicker(gpsOn: Boolean) {
     var listing by remember { mutableStateOf(false) }
     fun choose(t: JSONObject?) {
         if (t == null) { GuidedPlanPrefs.setEnabled(c, false); enabled = false; return }
-        val phases = IntervalCore.phases(t.optString("id")) ?: return
+        val phases = IntervalCore.phases(t.optString("id"), c) ?: return
         GuidedPlanPrefs.pick(c, t.optString("id"), phases)
         selectedId = t.optString("id"); enabled = true
     }
@@ -128,6 +136,11 @@ fun IntervalStartPicker(gpsOn: Boolean) {
                     DropdownMenuItem(text = {
                         Column {
                             Text(t.optString("name"), style = NoopType.body)
+                            // A workout from the wearer's intervals.icu plan says where it came from.
+                            if (t.optBoolean("intervalsICU")) {
+                                Text(androidx.compose.ui.res.stringResource(com.noop.R.string.icu_from_intervals),
+                                     style = NoopType.caption, color = Palette.accent)
+                            }
                             Text(t.optString("summary"), style = NoopType.caption, color = Palette.textSecondary)
                         }
                     }, onClick = { open = false; choose(t) })
@@ -149,7 +162,7 @@ fun IntervalStartPicker(gpsOn: Boolean) {
         IntervalTemplateEditorDialog(t, words, onDismiss = { editing = null }) { saved ->
             editing = null
             revision++
-            val phases = IntervalCore.phases(saved.optString("id"))
+            val phases = IntervalCore.phases(saved.optString("id"), c)
             if (phases != null) { GuidedPlanPrefs.pick(c, saved.optString("id"), phases); selectedId = saved.optString("id"); enabled = true }
         }
     }
@@ -167,7 +180,8 @@ fun IntervalTemplatesDialog(onDismiss: () -> Unit) {
     LaunchedEffect(revision) {
         withContext(Dispatchers.Default) { templates = IntervalCore.list(); words = IntervalCore.words() }
     }
-    val own = templates.filter { !it.optBoolean("builtIn") && !it.optBoolean("studio") }
+    // The intervals.icu plan is offered in the start sheet only; it is not the wearer's to edit here.
+    val own = templates.filter { !it.optBoolean("builtIn") && !it.optBoolean("studio") && !it.optBoolean("intervalsICU") }
     val builtIns = templates.filter { it.optBoolean("builtIn") }
     AlertDialog(
         onDismissRequest = onDismiss,

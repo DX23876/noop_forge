@@ -135,6 +135,9 @@ public enum Bridge {
             // Four months of journal answers that lean on those mornings, so "What went together" has something
             // true to show.
             await JournalDemoSeed.seedIfEmpty(store: reader.store)
+            // The pages the account alone leaves empty (a planned trip, ended fasts, the pulse after runs, felt
+            // sessions), the same rows the iPhone demo writes. The year letter is posted by Kotlin (its inbox).
+            await DemoExtrasSeed.seedIfNeeded(store: reader.store)
             // The meals and workouts just written reach the journal now, not only at the next daily pass, which
             // may have started before the seed (the iPhone demo shows them from the first open as well).
             await JournalSources.run(reader: reader)

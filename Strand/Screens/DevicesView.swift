@@ -1961,7 +1961,7 @@ struct DeviceCardCatalog: View {
     }
 
     private static func watch(_ caps: Set<Metric>) -> PairedDevice {
-        PairedDevice(id: "apple-health", brand: "Apple", model: "Apple Watch", nickname: nil,
+        PairedDevice(id: HealthPlatformDevice.appleWatch, brand: "Apple", model: "Apple Watch", nickname: nil,
                      peripheralId: nil, sourceKind: .liveAppleWatch, capabilities: caps,
                      status: .paired, addedAt: 0, lastSeenAt: 0)
     }

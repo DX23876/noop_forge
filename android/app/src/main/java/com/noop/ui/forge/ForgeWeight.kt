@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -88,6 +89,10 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
     var logging by remember { mutableStateOf<WeighInDraft?>(null) }
     var editingEvent by remember { mutableStateOf<EventDraft?>(null) }
     var settings by remember { mutableStateOf(false) }
+    // The shared undo bar (decision 7, 2026-12-17; iOS `WeightDetailView.deleteWithUndo`): a deleted weigh-in leaves
+    // the logbook at once and is deleted when the bar goes.
+    val undo = rememberForgeUndoState()
+    var hiddenWeighIns by remember { mutableStateOf(emptySet<String>()) }
     androidx.activity.compose.BackHandler(enabled = logging != null || editingEvent != null || settings) {
         logging = null; editingEvent = null; settings = false
     }
@@ -110,7 +115,21 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                 if (ok) com.noop.notif.BodyMeasurementReminder.refresh(context)
                 ok
             }
-        }, onDelete = draft.id?.let { id -> { after(done = { logging = null }) { CoreWeight.deleteWeight(context, id) } } })
+        }, onDelete = draft.id?.let { id -> {
+            logging = null
+            hiddenWeighIns = hiddenWeighIns + id
+            val label = listOfNotNull(fmt.dayMonth.format(draft.at.atZone(ZoneId.systemDefault())), draft.kg?.let(fmt::mass))
+                .joinToString(", ")
+            undo.offer(context.getString(R.string.forge_b_deleted, label),
+                       failure = context.getString(R.string.forge_b_not_deleted_weigh_in),
+                       undo = { hiddenWeighIns = hiddenWeighIns - id },
+                       commit = {
+                           val deleted = withContext(Dispatchers.IO) { CoreWeight.deleteWeight(context, id) }
+                           hiddenWeighIns = hiddenWeighIns - id
+                           revision++
+                           deleted
+                       })
+        } })
         return
     }
     editingEvent?.let { draft ->
@@ -128,6 +147,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
         return
     }
 
+    Box(Modifier.fillMaxSize()) {
     SettingsColumn {
         PageTitle(stringResource(R.string.wt_title), onBack) {
             // Logging a weigh-in from the top, as iOS's header button does: on the overview the wide button sits
@@ -164,11 +184,13 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
         when (section) {
             0 -> Overview(p, s, fmt, onRate = { mode -> after { CoreWeight.saveSettings(p.settings.copy(rateMode = mode)) } },
                           onEvent = { editingEvent = it }, onLog = { logging = WeighInDraft(null, s.latest.kg, Instant.now(), null) })
-            1 -> History(p, s, fmt, onLog = { logging = WeighInDraft(null, s.latest.kg, Instant.now(), null) },
+            1 -> History(p, s, fmt, hidden = hiddenWeighIns, onLog = { logging = WeighInDraft(null, s.latest.kg, Instant.now(), null) },
                          onEdit = { row -> row.reading.id?.let { logging = WeighInDraft(it, row.reading.kg, Instant.ofEpochSecond(row.reading.at), row.reading.note,
                                                                                     row.reading.waterMark) } })
             else -> Reports(p, s, fmt)
         }
+    }
+    ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -602,8 +624,8 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
 // MARK: History
 
 @Composable
-private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightFormat, onLog: () -> Unit,
-                    onEdit: (CoreWeight.LogRow) -> Unit) {
+private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightFormat, hidden: Set<String> = emptySet(),
+                    onLog: () -> Unit, onEdit: (CoreWeight.LogRow) -> Unit) {
     val colors = Forge.colors
     var range by remember { mutableIntStateOf(1) }
     val ranges = listOf(30, 90, 365, 0)
@@ -628,7 +650,7 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
             Text(stringResource(R.string.wt_col_trend), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.width(64.dp), textAlign = TextAlign.End)
             Text(stringResource(R.string.wt_col_week), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.width(60.dp), textAlign = TextAlign.End)
         }
-        s.log.take(400).forEach { row ->
+        s.log.take(400).filter { it.reading.id == null || it.reading.id !in hidden }.forEach { row ->
             HorizontalDivider(color = colors.divider, modifier = Modifier.padding(start = ForgeMetrics.space4))
             Column(Modifier.fillMaxWidth().clickable(enabled = row.reading.id != null) { onEdit(row) }
                        .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2)) {

@@ -25,7 +25,9 @@ public struct FoodLogEntry: Equatable, Sendable {
     public var id: String
     /// When it was eaten (seconds since 1970).
     public var loggedAt: Int
-    /// The local calendar day of `loggedAt`, as the day totals are keyed.
+    /// The day the entry counts to, as the day totals are keyed: the LOGICAL day of `loggedAt` (rolling at 04:00,
+    /// `FoodLog.day(of:)` in StrandCore) for entries written from 2026-12-18, the calendar day for older ones. Kept as
+    /// written; never re-keyed, so each entry counts once, on one day.
     public var day: String
     /// A meal chosen by the wearer; nil groups the entry by its time.
     public var meal: String?

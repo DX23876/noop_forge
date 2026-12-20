@@ -16,6 +16,9 @@ struct TrainingLoadView: View {
     @State private var adviceBounce = 0
     @State private var confirmRecompute = false
     @State private var settingsOpen = false
+    /// "With your rating from yesterday" under the session load, only when that rating fed it (wave 3,
+    /// `AnswerEchoText.trainingLoadNote`; Android asks `learned.answerNote`).
+    @State private var answerNote: String?
     @AppStorage(TrainingGuidancePrefs.labInstrumentsKey) private var labInstruments = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -63,7 +66,10 @@ struct TrainingLoadView: View {
                                    forgeUsesBanner: false))
         // Plain symbols and status words on both pages, no tile or capsule behind each (design round 2026-12-02).
         .environment(\.forgeQuietSymbols, true)
-        .task(id: repo.refreshSeq) { await model.load(repo: repo) }
+        .task(id: repo.refreshSeq) {
+            await model.load(repo: repo)
+            if let store = await repo.storeHandle() { answerNote = await AnswerEchoText.trainingLoadNote(store: store) }
+        }
         .sheet(item: $openSummary) { detail in summarySheet(detail) }
         .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
     }
@@ -408,10 +414,17 @@ struct TrainingLoadView: View {
                 if let session = model.session, session.measuredCount > 0 {
                     Divider().overlay(StrandPalette.hairline)
                     Button { openSummary = .session } label: {
-                        ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.forgeTrainingAccent,
-                                     title: String(localized: "Session load"),
-                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from how hard and how long you trained, last seven days"),
-                                     showsChevron: true) { EmptyView() }
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.forgeTrainingAccent,
+                                         title: String(localized: "Session load"),
+                                         subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from how hard and how long you trained, last seven days"),
+                                         showsChevron: true) { EmptyView() }
+                            // The rating given yesterday that this figure now counts, under it (wave 3).
+                            if let answerNote {
+                                Text(answerNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                    .padding(.leading, 28 + NoopMetrics.space3)
+                            }
+                        }
                     }
                     .buttonStyle(LiquidPressStyle())
                 }
@@ -1522,6 +1535,10 @@ struct TrainingLoadView: View {
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
+            #if os(iOS)
+            // The way back to the Lab switch that shows this figure (decision 13).
+            ForgeVO2LabNote()
+            #endif
             // AI-26: the lab check behind keeping this out of AgeLess and the VO₂max goal.
             Text("A rough estimate: at walking pace it barely followed measured VO₂max in a lab check, and a pulse raised by medication or a meal reads as effort. AgeLess and goals do not use it.")
                 .font(StrandFont.caption)
@@ -1924,8 +1941,8 @@ struct TrainingLoadView: View {
     }
 
     private func effortText(_ lane: TrainingLoadModel.Lane) -> String {
-        let total = Int(lane.sevenDayTotal.rounded())
-        return String(localized: "\(total) TRIMP")
+        let total = Int(lane.sevenDayTotal.rounded()).formatted()
+        return String(localized: "\(total) cardio points")
     }
 
     private func sessionText(_ lane: TrainingLoadModel.Lane?) -> String {

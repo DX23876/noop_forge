@@ -22,6 +22,9 @@ struct SmartAlarmView: View {
     // alarm over BLE) and the behavior store (the alarm's persisted on/time/weekdays).
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var behavior: BehaviorStore
+    /// The Apple Watch is the active device: the alarm then rings on the watch, not on a strap.
+    @EnvironmentObject private var repo: Repository
+    private var watchActive: Bool { repo.activeDeviceIsAppleWatch }
 
     @State private var windDownOn = WindDownNudge.isEnabled
     /// Shown when the user flips the nudge on but notifications are denied at the OS level — the reminder
@@ -53,10 +56,10 @@ struct SmartAlarmView: View {
                 windowHero
                 if Self.forge {
                     // New design: when it goes off first, then the alarm, the schedule and the evening.
-                    strapRejectedCard
-                    ForgeSectionHeading("Strap wake-alarm")
+                    if !watchActive { strapRejectedCard }
+                    ForgeSectionHeading(watchActive ? "Watch wake-alarm" : "Strap wake-alarm")
                     strapAlarmCard
-                    if behavior.smartAlarmEnabled && strapAlarmWillArm {
+                    if behavior.smartAlarmEnabled && strapAlarmWillArm && !watchActive {
                         ForgeSectionHeading("When the strap will not wake you")
                         strapAlarmLimitsCard
                     }
@@ -67,7 +70,7 @@ struct SmartAlarmView: View {
                     DisclosureGroup {
                         honestyCard
                     } label: {
-                        Text("The strap alarm is a silent buzz, not a sound")
+                        Text(watchActive ? "The watch alarm is a plain alarm" : "The strap alarm is a silent buzz, not a sound")
                             .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
@@ -75,8 +78,8 @@ struct SmartAlarmView: View {
                 } else {
                     wakeScheduleCard
                     strapAlarmCard
-                    strapRejectedCard   // #34: only shows when the strap keeps refusing the alarm
-                    if behavior.smartAlarmEnabled && strapAlarmWillArm { strapAlarmLimitsCard }
+                    if !watchActive { strapRejectedCard }   // #34: only shows when the strap keeps refusing the alarm
+                    if behavior.smartAlarmEnabled && strapAlarmWillArm && !watchActive { strapAlarmLimitsCard }
                     windDownCard
                     honestyCard
                 }
@@ -309,7 +312,13 @@ struct SmartAlarmView: View {
     // phone wake. The strap alarm is real, but it's a gentle wrist buzz, not a sound, so we say plainly
     // to keep a backup, and that the louder smart wake lives on Android.
     @ViewBuilder private var honestyCard: some View {
-        if Self.forge {
+        if watchActive {
+            Text("Your Apple Watch rings at the time you set, as a plain alarm. It does not look for light sleep first. It needs the NOOP app on your watch, opened at least once. Keep your phone's built-in Clock alarm as your real backup.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, NoopMetrics.space2)
+        } else if Self.forge {
             Text("The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup. NOOP's phone-based smart wake (light-sleep detection) is available on the Android app.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -350,7 +359,7 @@ struct SmartAlarmView: View {
                         Image(systemName: "alarm.fill")
                             .appleInspiredMenuIcon("alarms")
                             .accessibilityHidden(true)
-                        Text("Strap wake-alarm")
+                        Text(watchActive ? "Watch wake-alarm" : "Strap wake-alarm")
                             .font(StrandFont.title2)
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
@@ -359,10 +368,10 @@ struct SmartAlarmView: View {
 
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Wake me with a strap buzz")
+                        Text(watchActive ? "Wake me with my Apple Watch" : "Wake me with a strap buzz")
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text(Self.forge ? "Arms the strap to buzz at your wake time, even if NOOP is closed." : "Arms the strap to buzz at your wake time, even if NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
+                        Text(watchActive ? "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the NOOP app on your watch." : Self.forge ? "Arms the strap to buzz at your wake time, even if NOOP is closed." : "Arms the strap to buzz at your wake time, even if NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -370,7 +379,7 @@ struct SmartAlarmView: View {
                     Spacer()
                     Toggle("", isOn: $behavior.smartAlarmEnabled)
                         .labelsHidden().toggleStyle(.switch).appleInspiredTint("alarms")
-                        .accessibilityLabel("Wake me with a strap buzz")
+                        .accessibilityLabel(watchActive ? "Wake me with my Apple Watch" : "Wake me with a strap buzz")
                 }
                 .frame(minHeight: 42)
 
@@ -393,7 +402,12 @@ struct SmartAlarmView: View {
                     // was truth-synced once a real 4.0 wake was confirmed (PR #535: official-app wire
                     // capture + on-device buzz by the capture author); 5/MG remains experimental, so this
                     // gated branch keeps its backup-alarm wording.
-                    if model.whoop5Detected && !PuffinExperiment.isEnabled {
+                    if watchActive {
+                        Text("The alarm rings on your Apple Watch at your wake time. Open the NOOP app on your watch once so it can take the alarm, and keep a backup alarm for anything you cannot miss.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else if model.whoop5Detected && !PuffinExperiment.isEnabled {
                         Text("WHOOP 5/MG strap alarms require Protocol probes (Test Centre → 5/MG protocol diagnostics). Your wake time is saved, but the strap is not armed yet. Keep a backup alarm.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.statusWarningForeground)
@@ -526,8 +540,12 @@ struct SmartAlarmView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                         // Says when this time wakes anybody, beside the picker people actually read.
                         Text(followsPhoneAlarm
-                             ? "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead."
-                             : "Your strap alarm and the wind-down reminder both use this time. It only wakes you when the strap alarm is on.")
+                             ? (watchActive
+                                ? "The wind-down reminder uses this time. Your watch alarm follows your phone's alarm instead."
+                                : "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead.")
+                             : (watchActive
+                                ? "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on."
+                                : "Your strap alarm and the wind-down reminder both use this time. It only wakes you when the strap alarm is on."))
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -606,7 +624,7 @@ struct SmartAlarmView: View {
                     // Answers "so what actually wakes me?" where a reminder could be mistaken for it.
                     // Only shown when there IS a strap alarm to name.
                     if let next = nextStrapAlarmLabel {
-                        Text("Your strap alarm is what wakes you, next on \(next).")
+                        Text(watchActive ? "Your watch alarm is what wakes you, next on \(next)." : "Your strap alarm is what wakes you, next on \(next).")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)

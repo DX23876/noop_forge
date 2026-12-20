@@ -56,33 +56,44 @@ enum FoodReminders {
     static func refresh(model: ForgeFoodModel, now: Date = .now) {
         let center = UNUserNotificationCenter.current()
         let calendar = Calendar.current
-        let today = Repository.localDayKey(now)
+        // The logical day (04:00 roll), the day the food log counts to: at 01:00 the look back that is planned is
+        // the evening before's, for the morning ahead, and that evening's reminder is past.
+        let logicalNow = Repository.logicalDay(now)
+        let today = Repository.logicalDayKey(now)
         center.removePendingNotificationRequests(withIdentifiers: [morningId, eveningId])
 
         // The one sleep window (`SleepWindow`: measured nights, else the alarm's wake time minus the need).
         let window = SleepWindowProvider.current
         if morningOn, let recap = model.tomorrowRecap(today: today), let content = morningContent(recap),
-           let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) {
+           let tomorrow = calendar.date(byAdding: .day, value: 1, to: logicalNow) {
             // Half an hour after the usual wake time, so it waits for the morning.
             let minutes = window.morningMinute
             var when = calendar.dateComponents([.year, .month, .day], from: tomorrow)
             when.hour = minutes / 60
             when.minute = minutes % 60
-            center.add(UNNotificationRequest(identifier: morningId, content: content,
-                                             trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+            // The dial, a pause running then and the meal reminders' own switch (decision 3, `VoiceGate`).
+            let fire = calendar.date(from: when) ?? tomorrow
+            VoiceGate.dress(content, .food, id: "food.morning.\(Repository.localDayKey(fire))", planned: true)
+            if VoiceGate.mayPlan(.food, at: fire) {
+                center.add(UNNotificationRequest(identifier: morningId, content: content,
+                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+            }
         }
 
         if eveningOn, let gap = model.eveningGap(today: today) {
             let bed = window.bedtimeMinute
             let time = FoodNotice.eveningTime(usualBedtime: DateComponents(hour: bed / 60, minute: bed % 60))
-            var when = calendar.dateComponents([.year, .month, .day], from: now)
+            var when = calendar.dateComponents([.year, .month, .day], from: logicalNow)
             when.hour = time.hour
             when.minute = time.minute
             // Never in the two hours before bed nor in quiet hours (`TrainingNotificationPolicy`): what one meal
             // could still do tonight is said in tomorrow morning's look back instead.
             if let fire = calendar.date(from: when), fire > now,
-               TrainingNotificationGate.decide(.foodReminder, id: "\(eveningId)-\(today)", at: fire).sends {
-                center.add(UNNotificationRequest(identifier: eveningId, content: eveningContent(gap),
+               TrainingNotificationGate.decide(.foodReminder, id: "\(eveningId)-\(today)", at: fire).sends,
+               VoiceGate.mayPlan(.food, at: fire) {
+                let content = eveningContent(gap)
+                VoiceGate.dress(content, .food, id: "food.evening.\(today)", planned: true)
+                center.add(UNNotificationRequest(identifier: eveningId, content: content,
                                                  trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
             }
         }

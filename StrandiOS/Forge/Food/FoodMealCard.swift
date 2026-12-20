@@ -20,6 +20,8 @@ struct FoodMealCard: View {
     /// The hidden single plates' recipe ids and what keeps one ("Save as dish").
     var keepableDishes: Set<String> = []
     var onKeepDish: (([FoodLogEntry]) -> Void)? = nil
+    /// Asked before a whole meal of several dishes goes (`UndoDelete.needsConfirmation`); the undo bar follows.
+    @State private var confirmingDelete = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -66,12 +68,25 @@ struct FoodMealCard: View {
             }
         }
         .forgeCard()
+        .confirmationDialog(Text("Delete \(FoodText.meal(meal.kind))?"), isPresented: $confirmingDelete,
+                            titleVisibility: .visible) {
+            Button("Delete meal", role: .destructive) { onDelete(meal.entries) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All \(FoodLog.dishes(meal.entries).count) foods of this meal go. You can undo it right after.")
+        }
     }
 
     private func copyMeal() { onCopy(meal.entries) }
     private func recipeMeal() { onRecipe(meal.entries) }
     private func keepMeal() { onKeep?(meal.entries) }
-    private func deleteMeal() { onDelete(meal.entries) }
+    private func deleteMeal() {
+        if UndoDelete.needsConfirmation(.meal, count: FoodLog.dishes(meal.entries).count) {
+            confirmingDelete = true
+        } else {
+            onDelete(meal.entries)
+        }
+    }
 }
 /// A portion from a pot: one dish, named after the pot, with its ingredients folded under it. Copying or deleting
 /// it takes the whole portion; a tap on an ingredient edits only that one in this portion.

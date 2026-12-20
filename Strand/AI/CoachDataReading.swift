@@ -80,6 +80,9 @@ protocol CoachDataReading: AnyObject {
     /// The journal's entries as the wearer has them, named in the app's language.
     func journalBookEntries() async -> [JournalBook.Entry]
     func logWeight(kg: Double, at: Date, note: String?, source: WeightSource) async -> BodyWeightRow?
+    /// Removes a weigh-in NOOP owns; false for an unknown id. The undo of a weigh-in the coach logged.
+    @discardableResult
+    func deleteWeight(id: String) async -> Bool
 
     /// The wearer's profile as the coach reads it (Apple's `ProfileStore`, Android's preferences).
     func coachProfile() -> CoachProfile
@@ -89,8 +92,12 @@ protocol CoachDataReading: AnyObject {
     func refreshCoachCheckIn() async
     func trainingLoadBrief() async -> String
 
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async
-    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async
+    /// Answers whether the answer was stored, so a screen that let the question go can bring it back (wave 3).
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async -> Bool
+    /// Answers whether the answer was stored.
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double, notes: String?) async -> Bool
 }
 
 /// Repository's default arguments, for callers holding the protocol.
@@ -138,10 +145,12 @@ extension CoachDataReading {
     func logWeight(kg: Double, at: Date = Date()) async -> BodyWeightRow? {
         await logWeight(kg: kg, at: at, note: nil, source: .manual)
     }
-    func saveJournalAnswer(day: String, question: String, answeredYes: Bool) async {
+    @discardableResult
+    func saveJournalAnswer(day: String, question: String, answeredYes: Bool) async -> Bool {
         await saveJournalAnswer(day: day, question: question, answeredYes: answeredYes, notes: nil)
     }
-    func saveJournalNumeric(day: String, question: String, value: Double) async {
+    @discardableResult
+    func saveJournalNumeric(day: String, question: String, value: Double) async -> Bool {
         await saveJournalNumeric(day: day, question: question, value: value, notes: nil)
     }
 }

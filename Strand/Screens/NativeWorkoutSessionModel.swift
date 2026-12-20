@@ -1,6 +1,8 @@
 import Foundation
+import StrandCore
 import StrandDesign
 import StrandTraining
+import WhoopStore
 
 /// The editing model of one strength session: the persisted `WorkoutDraft` and every change a wearer
 /// makes to it. Owned by `ActiveSessionController`, so there is exactly one per session no matter how
@@ -20,47 +22,85 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// Why the last strap double-tap or Watch "complete set" was not acted on, shown on the phone and the
     /// Lock Screen: the missing buzz alone does not say why. Cleared by the next completed set, or dismissed.
     @Published private(set) var strapNotice: String?
-    /// The load offered for the next set after a set with its reserve logged (`SessionRegulation.nextSetOffer`).
+    /// The one load offered for the next set (`GymCoach.nextSet`): from the reserve logged for the set, else the gym
+    /// coach's rule of thumb from this exercise's history. Android shows the same offer through the core.
     @Published private(set) var loadOffer: LoadOffer?
 
     struct LoadOffer: Equatable {
         let exerciseId: UUID
         let setId: UUID
-        let weightKg: Double
-        let heavier: Bool
+        let next: GymCoach.NextSet
     }
 
-    /// Looks for an offer after set `setIndex` of exercise `exerciseIndex`; replaces any earlier one.
+    /// The history the gym coach reads (`GymCoachReads`), handed over by the logger, which holds the session's
+    /// context. Nil until then: no hint from history.
+    var coachPerformance: TrainingPerformanceHistory?
+    /// Whether the dial lets the gym coach speak (`GymCoach.mayCoach`), read when the logger opens.
+    var coachAllowed = false
+    /// The lighter day offered at the start (`GymCoach.lighterDay`), until it is answered or a set is logged.
+    @Published private(set) var lighterDay: GymCoach.LighterDay?
+
+    /// Looks for an offer after set `setIndex` of exercise `exerciseIndex`; replaces any earlier one. The core decides
+    /// (`GymCoach.nextSet`): the offer from a logged reserve comes first; without one, the gym coach's rule of thumb
+    /// from this exercise's history, only while the dial lets it speak.
     private func refreshLoadOffer(exerciseIndex: Int, setIndex: Int) {
         let exercise = draft.exercises[exerciseIndex]
-        let step = TrainingPreferences.weightStep(for: exercise.equipmentSnapshot?.equipmentIds ?? [])
-        guard let offer = SessionRegulation.nextSetOffer(sets: exercise.sets, completed: setIndex, weightStepKg: step)
-        else {
-            if loadOffer?.exerciseId == exercise.id { loadOffer = nil }
+        let step = TrainingPreferences.weightStep(for: GymCoachReads.equipmentIds(exercise,
+                                                                                  definition: definitions[exercise.exerciseId]))
+        if let next = GymCoachReads.nextSet(draft: draft, exerciseIndex: exerciseIndex, setIndex: setIndex,
+                                            performance: coachAllowed ? coachPerformance : nil,
+                                            definition: definitions[exercise.exerciseId], stepKg: step) {
+            loadOffer = LoadOffer(exerciseId: exercise.id, setId: exercise.sets[next.setIndex].id, next: next)
             return
         }
-        let current = exercise.sets[offer.setIndex].weightKg ?? exercise.sets[setIndex].weightKg ?? 0
-        loadOffer = LoadOffer(exerciseId: exercise.id, setId: exercise.sets[offer.setIndex].id,
-                              weightKg: offer.weightKg, heavier: offer.weightKg > current)
+        if loadOffer?.exerciseId == exercise.id { loadOffer = nil }
     }
 
-    /// Takes the offered load for its set.
+    /// Takes the offered load for its set. The gym coach's offer also moves the open sets that rode along with it.
     func acceptLoadOffer() {
         guard let offer = loadOffer,
               let e = draft.exercises.firstIndex(where: { $0.id == offer.exerciseId }),
               let s = draft.exercises[e].sets.firstIndex(where: { $0.id == offer.setId }) else { loadOffer = nil; return }
-        draft.exercises[e].sets[s].weightKg = offer.weightKg
+        GymCoach.accept(offer.next, exerciseIndex: e, setIndex: s, in: &draft)
         loadOffer = nil
         touchAndPersist()
     }
 
     func dismissLoadOffer() { loadOffer = nil }
 
+    /// Reads the lighter-day suggestion at the start of the session and asks the conversation ledger for its card.
+    /// `today` is Today's row (last night and today's Charge).
+    func offerLighterDay(today: DailyMetric?) async {
+        guard lighterDay == nil, !isRetrospective, let performance = coachPerformance else { return }
+        let now = Int(Date().timeIntervalSince1970)
+        guard let day = GymCoachReads.lighterDay(draft: draft, exercises: Array(definitions.values),
+                                                 performance: performance, today: today, now: now),
+              let book = await VoiceGate.book(),
+              await book.askLighterDay(sessionStart: draft.startedAt, today: Repository.localDayKey(Date()), now: now)
+        else { return }
+        // A set logged while the ledger was asked ends the start.
+        guard !draft.exercises.contains(where: { $0.sets.contains(where: \.isCompleted) }) else { return }
+        lighterDay = day
+    }
+
+    /// The answer to the lighter-day card: taken, every exercise keeps fewer open sets; either way it does not return.
+    func answerLighterDay(took: Bool) {
+        guard lighterDay != nil else { return }
+        lighterDay = nil
+        if took {
+            GymCoach.applyLighterDay(to: &draft)
+            touchAndPersist(immediate: true)
+        }
+        let start = draft.startedAt
+        Task { @MainActor in await VoiceGate.book()?.answerLighterDay(sessionStart: start, took: took) }
+    }
+
     nonisolated let id = UUID()
     private let repo: Repository
     private unowned let controller: ActiveSessionController
     private let exerciseTitles: [String: String]
     private let exerciseModes: [String: TrainingMeasurementMode]
+    private let definitions: [String: TrainingExercise]
     private var pendingPersist: Task<Void, Never>?
     private var debouncedPersist: Task<Void, Never>?
     private var discarded = false
@@ -90,6 +130,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         // Names as the wearer reads them (Lock Screen, watch, notices); nothing here is stored.
         self.exerciseTitles = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, ExerciseNameText.title($0)) })
         self.exerciseModes = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0.mode) })
+        self.definitions = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         self.strapBuzz = strapBuzz
         self.strapLog = strapLog
         restoreConfirmedFields()
@@ -311,6 +352,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
                 setId: draft.exercises[exerciseIndex].sets.first(where: { !$0.isCompleted })?.id)
             startRestAfterCompletedSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
             refreshLoadOffer(exerciseIndex: exerciseIndex, setIndex: setIndex)
+            // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
+            lighterDay = nil
         }
         touchAndPersist(immediate: true)
     }

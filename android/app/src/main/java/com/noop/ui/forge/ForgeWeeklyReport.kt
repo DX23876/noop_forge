@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +42,7 @@ import com.noop.ui.EffortScale
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -97,14 +97,20 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val workouts by viewModel.workouts.collectAsState()
     data class Loaded(val weeks: Pair<ForgeWeekly.Week, ForgeWeekly.Week>?, val needMin: Double)
-    val loaded by produceState(Loaded(null, 480.0), coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    // Opens on the weeks it held when the report was last shown in this process, for this strap and day
+    // (`produceCachedState`); the five series are read side by side behind it.
+    val loaded by produceCachedState("weeklyReport.${viewModel.activeStrapId}.${LocalDate.now()}", Loaded(null, 480.0), coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val today = LocalDate.now()
             val from = today.minusDays(21).toString(); val to = today.toString()
             fun map(m: CoreRead.Metric) = CoreRead.series(m, from, to).associate { it.day to it.value }
-            val charge = map(CoreRead.Metric.Charge); val effort = map(CoreRead.Metric.Effort); val rest = map(CoreRead.Metric.Rest)
-            val sleep = map(CoreRead.Metric.SleepMinutes); val steps = map(CoreRead.Metric.Steps)
+            val read = kotlinx.coroutines.coroutineScope {
+                listOf(CoreRead.Metric.Charge, CoreRead.Metric.Effort, CoreRead.Metric.Rest, CoreRead.Metric.SleepMinutes,
+                       CoreRead.Metric.Steps).map { m -> async { map(m) } }.map { it.await() }
+            }
+            val charge = read[0]; val effort = read[1]; val rest = read[2]
+            val sleep = read[3]; val steps = read[4]
             // The training week starts where Training's does: Monday (Android never stores another start).
             val weeks = ForgeWeekly.weeks(today, DayOfWeek.MONDAY) { d ->
                 ForgeWeekly.DayValues(charge[d], effort[d], rest[d], sleep[d], steps[d])
@@ -127,8 +133,8 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                  style = Forge.type.title1, color = Forge.sceneInk.text)
         }
         // The coach's weekly review on top when there is one this week (iOS `weeklyNote`), else "Your week".
-        val review by produceState<com.noop.core.CoreCoach.Note?>(null, coreRevision) {
-            value = if (onAsk == null) null else withContext(Dispatchers.IO) {
+        val review by produceCachedState<com.noop.core.CoreCoach.Note?>("weeklyReport.review.${onAsk != null}", null, coreRevision) {
+            if (onAsk == null) null else withContext(Dispatchers.IO) {
                 runCatching { com.noop.core.CoreCoach.notes(days = 7).firstOrNull { it.origin == "weeklyReview" } }.getOrNull()
             }
         }
@@ -194,8 +200,8 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
                 stringResource(R.string.forge_wr_h_avg), detail?.let { d -> stringResource(R.string.forge_wr_min_vs, if (d >= 0) "+" else "−", abs(d)) }) }
         }
         // The week's change on the weight trend, from the weight page's own snapshot (owner, 2026-11-26).
-        val weightPage by produceState<com.noop.core.CoreWeight.Page?>(null, coreRevision) {
-            value = withContext(Dispatchers.IO) { runCatching { com.noop.core.CoreWeight.page(context) }.getOrNull() }
+        val weightPage by produceCachedState<com.noop.core.CoreWeight.Page?>("weeklyReport.weight", null, coreRevision) {
+            withContext(Dispatchers.IO) { runCatching { com.noop.core.CoreWeight.page(context) }.getOrNull() }
         }
         val weightFmt = rememberWeightFormat(com.noop.ui.UnitPrefs.system(context))
         weightPage?.snapshot?.let { w ->

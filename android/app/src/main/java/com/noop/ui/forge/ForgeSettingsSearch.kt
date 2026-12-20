@@ -8,7 +8,9 @@ import com.noop.R
  * lives on and the words a person might type looking for it. Keywords stay English, as on iOS (a reader of another
  * language still finds a section by its own, translated, name).
  */
-internal class SettingsSearchEntry(val page: ForgeSettingsPage, @StringRes val titleRes: Int, val keywords: List<String>)
+internal class SettingsSearchEntry(val page: ForgeSettingsPage, @StringRes val titleRes: Int, val keywords: List<String>,
+                                  /** Acts on a strap only: search leaves it out while a Health Connect watch is the active device. */
+                                  val strapOnly: Boolean = false)
 
 /**
  * The sections of the Settings in screen order, as iOS `SettingsSearchCatalog.entries` lists them. Left out on
@@ -27,16 +29,16 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         listOf("goal", "rest days", "step goal", "daily steps", "streak", "badges", "records", "motivation", "week bar")),
     SettingsSearchEntry(ForgeSettingsPage.Strap, R.string.l10n_settings_screen_strap_02b88eeb,
         listOf("bluetooth", "pairing", "connection", "re-scan", "disconnect", "strap log", "strap name", "rename", "sync",
-               "keep screen on")),
+               "keep screen on"), strapOnly = true),
     SettingsSearchEntry(ForgeSettingsPage.Strap, R.string.health_connect_category_steps,
         listOf("step count", "step-count correction", "steps estimate", "calibration", "too many steps", "WHOOP 4.0 steps")),
     SettingsSearchEntry(ForgeSettingsPage.Strap, R.string.fsp2_hrs_title,
         listOf("broadcast", "heart-rate sensor", "Garmin", "Zwift", "Peloton", "treadmill", "bike computer", "gym")),
     SettingsSearchEntry(ForgeSettingsPage.BatteryRecording, R.string.forge_settings_battery,
         listOf("battery", "power saving", "low power", "strap battery", "low refresh", "continuous HRV", "beat-to-beat",
-               "R-R", "overnight only")),
+               "R-R", "overnight only"), strapOnly = true),
     SettingsSearchEntry(ForgeSettingsPage.StrapActions, R.string.forge_settings_actions,
-        listOf("double-tap", "buzz the time", "nap detection", "wear")),
+        listOf("double-tap", "buzz the time", "nap detection", "wear"), strapOnly = true),
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.forge_tap_setting,
         listOf("double-tap", "double tap", "complete a set", "log a set", "strength training")),
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.forge_training,
@@ -105,7 +107,11 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "auto-backup")),
     SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.fsp6_ss_imports,
         listOf("Health Connect", "data sources", "WHOOP export", "CSV", "Mi Band", "storage", "clean up")),
-    SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.nav_self_hosted_push,
+    // The intervals.icu page opens from the card in Data sources, on this page.
+    SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.icu_title,
+        listOf("intervals.icu", "intervals icu", "wellness upload", "send values", "upload workouts", "training plan",
+               "planned workouts", "fetch activities")),
+    SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.nav_self_hosted_push,
         listOf("push", "server", "self-hosted", "agent", "AI agent", "Tailscale", "inbox", "meal suggestions", "webhook")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.forge_settings_guides,
         listOf("how NOOP works", "how your scores work", "limitations", "what works", "help")),
@@ -115,7 +121,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         listOf("export raw sensor data", "CSV", "decoded streams", "device info")),
     SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.forge_settings_lab,
         listOf("experimental", "beta", "stress baseline", "training-based VO2max", "daily rhythm",
-               "rhythm age", "CosinorAge", "Oura")),
+               "rhythm age", "CosinorAge", "Oura", "experimental devices", "Garmin", "Amazfit", "Mi Band")),
     SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.fsp6_ss_whoop5,
         listOf("deep-data unlock", "R22", "ECG", "MG", "WHOOP 5", "protocol probes", "frame capture")),
     SettingsSearchEntry(ForgeSettingsPage.About, R.string.l10n_settings_screen_about_6b21fb79,
@@ -123,8 +129,12 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "support", "donate", "Ko-fi")),
 )
 
-/** The sections whose own name or keywords contain [query], in screen order, as iOS `SettingsSearchCatalog.matching`. */
-internal fun matchingSettingsEntries(query: String, title: (Int) -> String): List<SettingsSearchEntry> =
+/**
+ * The sections whose own name or keywords contain [query], in screen order, as iOS `SettingsSearchCatalog.matching`.
+ * With a watch as the active device the strap-only sections (Strap, Battery & Recording, Strap Actions) are left out, the
+ * same rows the Settings hub hides, so search never leads to a page that cannot work.
+ */
+internal fun matchingSettingsEntries(query: String, watchActive: Boolean = false, title: (Int) -> String): List<SettingsSearchEntry> =
     SETTINGS_SEARCH_ENTRIES.filter { e ->
-        (listOf(title(e.titleRes)) + e.keywords).any { it.contains(query, ignoreCase = true) }
+        !(watchActive && e.strapOnly) && (listOf(title(e.titleRes)) + e.keywords).any { it.contains(query, ignoreCase = true) }
     }

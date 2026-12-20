@@ -40,7 +40,8 @@ final class AppAnalysisHost: AnalysisHost {
             effortStrengthBonus: PuffinExperiment.effortStrengthBonusEnabled,
             sleepStagerMethod: PuffinExperiment.sleepStagerMethod(in: defaults),
             sleepStagingRecipe: PuffinExperiment.sleepStagingRecipe(in: defaults),
-            whoop4Spo2Candidate: defaults.bool(forKey: PuffinExperiment.whoop4Spo2CandidateKey))
+            whoop4Spo2Candidate: defaults.bool(forKey: PuffinExperiment.whoop4Spo2CandidateKey),
+            watchParallel: defaults.bool(forKey: PuffinExperiment.watchParallelKey))
     }
 
     func diagnostic(_ line: String, domain: TestDomain?) {

@@ -41,6 +41,29 @@ final class ScoreInputProvenanceStoreTests: XCTestCase {
         XCTAssertEqual(source, "polar-1")
     }
 
+    func testSeriesProvenanceReadsEveryDayOfOneKeyAtOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        let days = [makeDaily(day: "2026-07-24", recovery: 71, strain: 42),
+                    makeDaily(day: "2026-07-25", recovery: 60, strain: 30)]
+        try await store.persistComputedScores(
+            dailyMetrics: days,
+            metricPoints: [],
+            provenance: [
+                ScoreInputProvenanceRow(day: "2026-07-24", key: "recovery", sourceId: "apple-watch"),
+                ScoreInputProvenanceRow(day: "2026-07-25", key: "recovery", sourceId: "my-whoop"),
+                ScoreInputProvenanceRow(day: "2026-07-25", key: "strain", sourceId: "apple-watch"),
+            ],
+            deviceId: "my-whoop-noop",
+            from: "2026-07-24",
+            to: "2026-07-25"
+        )
+
+        let recovery = try await store.scoreInputSources(deviceId: "my-whoop-noop", key: "recovery")
+        XCTAssertEqual(recovery, ["2026-07-24": "apple-watch", "2026-07-25": "my-whoop"])
+        let strain = try await store.scoreInputSources(deviceId: "my-whoop-noop", key: "strain")
+        XCTAssertEqual(strain, ["2026-07-25": "apple-watch"])
+    }
+
     func testReplacingWindowRemovesProvenanceForMissingMetric() async throws {
         let store = try await WhoopStore.inMemory()
         let day = "2026-07-24"

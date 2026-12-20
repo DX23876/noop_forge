@@ -23,8 +23,10 @@ struct ForgeTrainingFlagship: View {
     var onAsk: ((String) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profileStore: ProfileStore
-    @State private var walk: TrainingLadderState?
-    @State private var run: TrainingLadderState?
+    /// The walking and running plans as the last read in this run found them (`ForgeLastValues`), so the section
+    /// built again draws its cards at once; read again behind them.
+    @State private var walk: TrainingLadderState? = ForgeLastValues.value(ForgeTrainingFlagship.ladderKey(.walk))
+    @State private var run: TrainingLadderState? = ForgeLastValues.value(ForgeTrainingFlagship.ladderKey(.run))
     @State private var setup: LadderPlan.Kind?
     @State private var editingLadder: LadderPlan.Kind?
     @State private var choosingPlan = false
@@ -245,12 +247,26 @@ struct ForgeTrainingFlagship: View {
         }
     }
 
+    /// Where a plan's last read is kept in memory, by day: today's session belongs to today.
+    static func ladderKey(_ kind: LadderPlan.Kind) -> String { ForgeLastValues.dayKey("training.ladder." + kind.rawValue) }
+
+    /// The two plans and the Studio read side by side; none depends on another.
     private func load() async {
         let hold = guidance?.safety.noProgression ?? false
-        walk = await TrainingLadderState.read(repo: repo, kind: .walk, hold: hold)
-        run = await TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
-        await studio.load(repo: repo)
-        await studio.loadAgeLess(repo: repo, age: profileStore.exactAge, sexValue: profileStore.sex)
+        let repo = repo, studio = studio, age = profileStore.exactAge, sex = profileStore.sex
+        async let walkRead = TrainingLadderState.read(repo: repo, kind: .walk, hold: hold)
+        async let runRead = TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
+        async let studioRead: Void = studio.load(repo: repo)
+        async let ageLessRead: Void = studio.loadAgeLess(repo: repo, age: age, sexValue: sex)
+        let (walkState, runState) = await (walkRead, runRead)
+        if !Task.isCancelled {
+            walk = walkState
+            run = runState
+            ForgeLastValues.keep(walkState, Self.ladderKey(.walk))
+            ForgeLastValues.keep(runState, Self.ladderKey(.run))
+        }
+        await studioRead
+        await ageLessRead
         #if DEBUG
         if let page = StudioDemoPage.requested {
             if page == .builder { buildingStudio = StudioBuildRequest(system: nil) } else { demoPage = page }
@@ -432,8 +448,14 @@ struct ForgeLadderPlanPage: View {
     let kind: LadderPlan.Kind
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
+    /// The plan as the Training tab last read it, so the page opens drawn; read again behind it.
     @State private var state: TrainingLadderState?
     @State private var confirmEnd = false
+
+    init(kind: LadderPlan.Kind) {
+        self.kind = kind
+        _state = State(initialValue: ForgeLastValues.value(ForgeTrainingFlagship.ladderKey(kind)))
+    }
 
     var body: some View {
         ScrollView {
@@ -472,7 +494,10 @@ struct ForgeLadderPlanPage: View {
 
     private func load() async {
         let hold = repo.trainingGuidance?.safety.noProgression ?? false
-        state = await TrainingLadderState.read(repo: repo, kind: kind, hold: hold)
+        let read = await TrainingLadderState.read(repo: repo, kind: kind, hold: hold)
+        guard !Task.isCancelled else { return }
+        state = read
+        ForgeLastValues.keep(read, ForgeTrainingFlagship.ladderKey(kind))
     }
 
     /// How far the plan has come, 0 to 1: the race plan with the weeks gone, a ladder with its stages. One rule for
@@ -814,8 +839,11 @@ struct ForgeNewPlanSheet: View {
 /// ago (`FitnessProfile`), the biggest real change as the headline, no total and no comparison with others.
 struct ForgeFitnessProfileCard: View {
     let history: ResolvedStrengthHistory
+    /// False while the strength history is still being read: the card keeps what it shows until it is there.
+    var historyReady = true
     @EnvironmentObject private var repo: Repository
-    @State private var profile: FitnessProfile.Profile?
+    /// The profile as the last read in this run found it (`ForgeLastValues`), kept while the next read runs.
+    @State private var profile: FitnessProfile.Profile? = ForgeLastValues.value(ForgeLastValues.dayKey("training.fitnessProfile"))
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -842,7 +870,10 @@ struct ForgeFitnessProfileCard: View {
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
         }
-        .task(id: "\(repo.refreshSeq)|\(history.workouts.count)") { await load() }
+        .task(id: "\(repo.refreshSeq)|\(history.workouts.count)|\(historyReady)") {
+            guard historyReady else { return }
+            await load()
+        }
     }
 
     /// The dimension's symbol and the colour of its measure.
@@ -893,9 +924,12 @@ struct ForgeFitnessProfileCard: View {
         let offset = TimeZone.current.secondsFromGMT()
         let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
                                                               templates: history.templates, tzOffsetSeconds: offset) }
-        profile = FitnessProfile.profile([FitnessProfile.endurance(vo2, today: today),
-                                          FitnessProfile.strength(lifts, today: today),
-                                          FitnessProfile.movement(steps, today: today)])
+        guard !Task.isCancelled else { return }
+        let read = FitnessProfile.profile([FitnessProfile.endurance(vo2, today: today),
+                                           FitnessProfile.strength(lifts, today: today),
+                                           FitnessProfile.movement(steps, today: today)])
+        profile = read
+        ForgeLastValues.keep(read, ForgeLastValues.dayKey("training.fitnessProfile"))
     }
 }
 
@@ -910,8 +944,11 @@ extension LadderPlan.Kind: @retroactive Identifiable {
 /// both shared with Android.
 struct ForgeWhatWorksCard: View {
     let history: ResolvedStrengthHistory
+    /// False while the strength history is still being read: the card keeps what it shows until it is there.
+    var historyReady = true
     @EnvironmentObject private var repo: Repository
-    @State private var findings: [WhatWorks.Finding] = []
+    /// The findings as the last read in this run found them (`ForgeLastValues`), kept while the next read runs.
+    @State private var findings: [WhatWorks.Finding] = ForgeLastValues.value(ForgeLastValues.dayKey("training.whatWorks")) ?? []
     @State private var explaining = false
     @State private var expanded = false
 
@@ -960,7 +997,10 @@ struct ForgeWhatWorksCard: View {
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
         }
-        .task(id: "\(repo.refreshSeq)|\(history.workouts.count)") { await load() }
+        .task(id: "\(repo.refreshSeq)|\(history.workouts.count)|\(historyReady)") {
+            guard historyReady else { return }
+            await load()
+        }
     }
 
     /// The pair's symbol and the colour of the measure it is about (Charge, training, sleep).
@@ -1066,21 +1106,31 @@ struct ForgeWhatWorksCard: View {
     private func load() async {
         let today = Repository.localDayKey(Date())
         let days = repo.days.map { WhatWorksFeed.Day(day: $0.day, recovery: $0.recovery, sleepMinutes: $0.totalSleepMin) }
-        let journal = await repo.journalEntries(days: 365).filter(\.answeredYes)
-            .map { (day: $0.day, question: $0.question, notes: $0.notes) }
+        // The journal, the workouts and the food log are read side by side; none depends on another.
+        let repo = repo
+        async let journalRead = repo.journalEntries(days: 365)
+        async let workoutsRead = repo.workoutRows(days: 365)
+        async let foodRead: [WhatWorksFeed.CarbIntake] = Self.carbs(repo: repo, today: today)
         let ids = Set(history.workouts.flatMap { $0.exercises.compactMap(\.templateId) })
         let offset = TimeZone.current.secondsFromGMT()
         let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
                                                               templates: history.templates, tzOffsetSeconds: offset) }
-        let cardio = CardioSession.sessions(await repo.workoutRows(days: 365), tzOffsetSeconds: offset)
-        var carbs: [WhatWorksFeed.CarbIntake] = []
-        if let store = await repo.storeHandle() {
-            let from = WeeklyDigestEngine.addDays(today, -365)
-            carbs = FoodCarbIntake.intakes((try? await store.foodLogEntries(from: from, to: today)) ?? [])
-        }
+        let journal = await journalRead.filter(\.answeredYes)
+            .map { (day: $0.day, question: $0.question, notes: $0.notes) }
+        let cardio = CardioSession.sessions(await workoutsRead, tzOffsetSeconds: offset)
+        let carbs = await foodRead
+        guard !Task.isCancelled else { return }
         findings = WhatWorksFeed.displayOrder(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts,
                                                                       cardio: cardio, carbs: carbs,
                                                                       tzOffsetSeconds: offset, today: today))
+        ForgeLastValues.keep(findings, ForgeLastValues.dayKey("training.whatWorks"))
+    }
+
+    /// The year's carbohydrate intakes from the food log, empty without a store.
+    private static func carbs(repo: Repository, today: String) async -> [WhatWorksFeed.CarbIntake] {
+        guard let store = await repo.storeHandle() else { return [] }
+        let from = WeeklyDigestEngine.addDays(today, -365)
+        return FoodCarbIntake.intakes((try? await store.foodLogEntries(from: from, to: today)) ?? [])
     }
 }
 

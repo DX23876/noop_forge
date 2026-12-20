@@ -25,12 +25,14 @@ import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noop.ui.rememberWatchActive
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GridView
@@ -159,8 +161,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
          listOf("food", "nutrition", "meal", "diary", "calories", "protein", "barcode", "essen", "ernahrung")),
     Energy(MoreCategory.HealthBody, R.string.forge_energy_title, Icons.Rounded.LocalFireDepartment,
            listOf("calories", "tdee", "maintenance", "deficit", "intake", "bmr", "planning", "kcal", "diet", "surplus")),
+    // The Health Monitor's old entry (navigation round 2026-12-17): it now opens the Health tab, where the vitals live.
     Health(MoreCategory.HealthBody, R.string.nav_health, Icons.Rounded.Favorite,
-           listOf("biometrics", "fitness age", "vitality", "skin temperature")),
+           listOf("biometrics", "vitality", "skin temperature", "vitals"), searchOnly = true),
     AgeLess(MoreCategory.HealthBody, R.string.forge_ageless_title, Icons.Rounded.HourglassBottom,
             listOf("healthspan", "biological age", "age", "levers")),
     RhythmAge(MoreCategory.HealthBody, R.string.forge_rhythm_title, Icons.Rounded.WbTwilight,
@@ -194,13 +197,16 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     TrainingLoad(MoreCategory.HealthBody, R.string.forge_more_training_load, Icons.Rounded.BarChart,
                  listOf("strength load", "cardio load", "session RPE", "sRPE", "acute", "chronic", "training stress"),
                  searchOnly = true),
+    // The inbox behind Today's bell (package F, iOS's search entry "Messages" on Today): found by the search too.
+    Inbox(null, R.string.f_messages, Icons.Rounded.Notifications,
+          listOf("inbox", "messages", "letters", "coach letter", "updates", "notifications", "news"), searchOnly = true),
 }
 
 /** Each category page's rows in iOS order (`MoreCatalog.groups`); Goals is listed in Analysis as well as at the root. */
 internal val MORE_GROUPS: Map<MoreCategory, List<MoreDest>> = mapOf(
     MoreCategory.Analysis to listOf(MoreDest.Momentum, MoreDest.Insights, MoreDest.Scoring, MoreDest.Goals,
                                     MoreDest.Journal, MoreDest.Explore, MoreDest.Compare, MoreDest.Fused),
-    MoreCategory.HealthBody to listOf(MoreDest.Training, MoreDest.Body, MoreDest.Food, MoreDest.Energy, MoreDest.Health,
+    MoreCategory.HealthBody to listOf(MoreDest.Training, MoreDest.Body, MoreDest.Food, MoreDest.Energy,
                                       MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Biomarkers, MoreDest.Stress,
                                       MoreDest.BeatRhythm, MoreDest.Ecg),
     MoreCategory.Tools to listOf(MoreDest.Live, MoreDest.Breathe),
@@ -217,6 +223,9 @@ internal fun MoreDest.shown(context: android.content.Context): Boolean =
         // "Enable AI Coach" off hides the coach, as on iOS; Settings → AI Coach keeps the switch to bring it back.
         MoreDest.Coach -> com.noop.ui.BottomBarStyleStore.coachEnabled
         MoreDest.Hydration -> com.noop.ui.NoopPrefs.hydrationTracking(context)
+        // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores (as on iOS).
+        MoreDest.BeatRhythm -> !com.noop.core.CoreHealthPlatform.isActive(
+            (context.applicationContext as? com.noop.NoopApplication)?.activeDeviceId)
         else -> true
     }
 
@@ -265,6 +274,8 @@ fun rememberMoreNavigator(): MoreNavigator {
 fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
                       onOpenSettingsPage: (ForgeSettingsPage) -> Unit = { onOpenSettings() }) {
     val context = LocalContext.current
+    // The one watch-active question, so the Settings results leave out what the hub leaves out.
+    val watchActive = rememberWatchActive()
     var query by rememberSaveable { mutableStateOf("") }
     // Opening a page from the search closes the keyboard first; otherwise it stayed up over the page it opened.
     val focus = LocalFocusManager.current
@@ -289,7 +300,7 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
         val metrics = com.noop.ui.exploreMetricHits(q)
         // iOS lists up to six Settings sections, each by its own name with "Settings" under it; here the page it
         // lives on is the caption, since a tap opens that page.
-        val pages = matchingSettingsEntries(q) { context.getString(it) }.take(6)
+        val pages = matchingSettingsEntries(q, watchActive) { context.getString(it) }.take(6)
         if (hits.isEmpty() && pages.isEmpty() && metrics.isEmpty()) {
             Text(stringResource(R.string.forge_more_no_results), style = Forge.type.subhead,
                  color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
@@ -432,7 +443,7 @@ internal fun DestCard(dests: List<MoreDest>, onOpen: (MoreDest) -> Unit) {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         dests.forEachIndexed { i, d ->
             MoreHubRow(d.icon, destTint(d), stringResource(d.titleRes)) { onOpen(d) }
-            if (i < dests.lastIndex) HubDivider()
+            if (i < dests.lastIndex) HubDivider(MenuRowLabelInset)
         }
     }
 }
@@ -454,16 +465,52 @@ private fun SearchField(query: String, modifier: Modifier = Modifier, onChange: 
     )
 }
 
+/** A category's menu colour on More's first page (ForgeMenuHues). */
 @Composable
 private fun categoryTint(c: MoreCategory): Color = when (c) {
-    MoreCategory.Analysis -> ForgeTokens.Color.systemPurple.resolve()
-    MoreCategory.HealthBody -> ForgeTokens.Color.systemRed.resolve()
-    MoreCategory.Tools -> ForgeTokens.Color.systemCyan.resolve()
+    MoreCategory.Analysis -> MenuTopic.coach.color()
+    MoreCategory.HealthBody -> MenuTopic.heart.color()
+    MoreCategory.Tools -> MenuHue.cyan.color()   // device blue is the device row's at the top of More
 }
 
+/**
+ * A destination's menu colour (ForgeMenuHues): its topic, with an explicit hue where its category page already
+ * carries that colour, so no page of More shows one hue twice.
+ */
+internal val MoreDest.menuHue: MenuHue
+    get() = when (this) {
+        // Analysis
+        MoreDest.Momentum -> MenuHue.green           // goals yellow is the Goals row's on the same page
+        MoreDest.Insights -> MenuTopic.coach.hue
+        MoreDest.Scoring -> MenuHue.orange           // coach purple is Insights'
+        MoreDest.Goals -> MenuTopic.goals.hue
+        MoreDest.Journal -> MenuTopic.journal.hue
+        MoreDest.Explore -> MenuTopic.neutral.hue
+        MoreDest.Compare -> MenuHue.blue             // neutral gray is Explore's
+        MoreDest.Fused -> MenuTopic.water.hue
+        // Health and body
+        MoreDest.Training, MoreDest.Workouts, MoreDest.Strength, MoreDest.TrainingLoad -> MenuTopic.training.hue
+        MoreDest.Body, MoreDest.Weight -> MenuTopic.body.hue
+        MoreDest.Food -> MenuTopic.food.hue
+        MoreDest.Energy -> MenuHue.yellow            // food green is Food's
+        MoreDest.AgeLess -> MenuTopic.coach.hue
+        MoreDest.RhythmAge -> MenuTopic.sleep.hue
+        MoreDest.Biomarkers -> MenuHue.blue          // a lab value; heart red is the ECG's
+        MoreDest.Stress -> MenuTopic.mind.hue
+        MoreDest.BeatRhythm -> MenuHue.cyan          // heart red is the ECG's
+        MoreDest.Ecg, MoreDest.Health, MoreDest.Cardio -> MenuTopic.heart.hue
+        MoreDest.Hydration -> MenuTopic.water.hue
+        // Tools and the rest
+        MoreDest.Live -> MenuTopic.heart.hue
+        MoreDest.Breathe -> MenuTopic.mind.hue
+        MoreDest.Settings -> MenuTopic.neutral.hue   // device blue is the device row's at the top of More
+        MoreDest.Alarms -> MenuTopic.sleep.hue
+        MoreDest.Coach -> MenuTopic.coach.hue
+        MoreDest.Inbox -> MenuTopic.neutral.hue
+    }
+
 @Composable
-private fun destTint(d: MoreDest): Color = d.category?.let { categoryTint(it) }
-    ?: if (d == MoreDest.Goals) ForgeTokens.Color.systemOrange.resolve() else ForgeTokens.Color.systemGray.resolve()
+private fun destTint(d: MoreDest): Color = d.menuHue.color()
 
 /** Opens one destination: Android's own screen for it, in the Forge frame. */
 @Composable
@@ -484,6 +531,19 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
     }
     if (dest == MoreDest.Journal) {
         JournalDestination(viewModel, onBack, onOpenInsights = { onOpen(MoreDest.Insights) })
+        return
+    }
+    // The Health Monitor is gone (navigation round 2026-12-17): its vitals are the Health tab's, its live heart rate
+    // Live readings, its sync the strap page and its fitness age AgeLess. A route that still names it lands on the tab.
+    // The inbox is Today's (its bell): the search hands over there, as iOS's search opens `.forge(.inbox)`.
+    if (dest == MoreDest.Inbox) {
+        val select = LocalForgeTabSelect.current
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Today); ForgeHelpRequest.target = "updates" }
+        return
+    }
+    if (dest == MoreDest.Health) {
+        val select = LocalForgeTabSelect.current
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Health) }
         return
     }
     when (dest) {
@@ -566,8 +626,6 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Explore -> TrendsExploreScreen(viewModel)
             MoreDest.Compare -> CompareScreen(viewModel)
             MoreDest.Fused -> FusedRecordRoute(viewModel)
-            MoreDest.Health -> HealthScreen(viewModel, onOpenLabBook = { onOpen(MoreDest.Biomarkers) },
-                                            onOpenFusedRecord = { onOpen(MoreDest.Fused) })
             MoreDest.Biomarkers -> LabBookScreen(viewModel)
             MoreDest.Stress -> {
                 // The new design, with "Ask coach" handing the coach this page's read and opening the chat.
@@ -583,8 +641,8 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Breathe -> BreatheScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
-            MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
-            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad -> Unit
+            MoreDest.Health, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
+            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox -> Unit
         }
     }
 }
@@ -644,7 +702,7 @@ private fun MoreDest.picture(): PagePicture? {
         MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air, ForgeTokens.StrandPalette.metricCyan.resolve())
         MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart, ForgeTokens.StrandPalette.metricRose.resolve())
         MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
-        MoreDest.Workouts -> PagePicture(Icons.Rounded.DirectionsRun, Icons.Rounded.LocalFireDepartment, c.effort)
+        // Workouts has none: its orange disc with a runner and a badge was decoration only (unslop round 2026-12-18, as iOS).
         MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())
         else -> null
     }
@@ -670,16 +728,19 @@ private fun JournalDestination(
     onOpenInsights: () -> Unit,
 ) {
     val title = stringResource(MoreDest.Journal.titleRes)
-    var whatWorks by remember { mutableStateOf(false) }
-    BackHandler(enabled = whatWorks) { whatWorks = false }
-    if (whatWorks) {
-        Hosted(null, onBack = { whatWorks = false }) {
-            com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = onOpenInsights)
+    // One journal page (navigation round 2026-12-17, as iOS): the day card and the reminder here, What works one tap
+    // away, and the old journal page's experiments, effects, activity costs and caffeine behind its own row, without
+    // a second day card.
+    var experiments by remember { mutableStateOf(false) }
+    BackHandler(enabled = experiments) { experiments = false }
+    if (experiments) {
+        Hosted(null, onBack = { experiments = false }) {
+            com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = onOpenInsights, journalHidden = true)
         }
     } else {
         Hosted(title, onBack) {
-            ForgeJournalPage(viewModel, title, onBack, onWhatWorks = { whatWorks = true },
-                             showNotifications = showNotifications)
+            ForgeJournalPage(viewModel, title, onBack, onWhatWorks = onOpenInsights,
+                             onExperiments = { experiments = true }, showNotifications = showNotifications)
         }
     }
 }

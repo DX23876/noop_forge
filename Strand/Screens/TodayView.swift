@@ -993,6 +993,9 @@ struct TodayView: View {
         if rawSource == spo2CandidateAttributionSource {
             return PuffinExperiment.spo2CandidateCaption
         }
+        // A watch's own rows and the scores NOOP computed from them name the watch (NOOP without a strap):
+        // "On-device" would hide that the inputs came from a watch, not a strap.
+        if let watch = ScoreProvenance.healthPlatformName(sourceId: rawSource) { return watch }
         if rawSource.hasSuffix("-noop") { return String(localized: "On-device") }
         if rawSource == deviceId || rawSource == Repository.whoopSource { return Self.whoopBrandName }
         if rawSource == Repository.appleHealthSource { return "Apple Health" }
@@ -1039,14 +1042,14 @@ struct TodayView: View {
     /// separate from the cross-lane `provenanceDisplayLabel` so the Today-only "Apple Watch" relabel never
     /// leaks into the Kotlin-mirrored footer mapping.
     static func isWatchSource(_ rawSource: String?, appleHealthSource: String) -> Bool {
-        rawSource == appleHealthSource
+        rawSource == appleHealthSource || rawSource == HealthPlatformDevice.appleWatch
     }
 
     /// PURE (unit-testable), the Today chip label for a resolved source, relabelling the Apple-Health
     /// source as "Apple Watch" (the device the audience knows) and otherwise deferring to the shared
     /// provenance label so Whoop / on-device read identically to the footer.
     static func todayProvenanceChipLabel(rawSource: String, deviceId: String, appleHealthSource: String) -> String {
-        if rawSource == appleHealthSource { return "Apple Watch" }
+        if isWatchSource(rawSource, appleHealthSource: appleHealthSource) { return "Apple Watch" }
         return provenanceDisplayLabel(rawSource: rawSource, deviceId: deviceId)
     }
 
@@ -1381,7 +1384,7 @@ struct TodayView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Updates")
+                .accessibilityLabel("Inbox")
                 // One entry point for section order/visibility and both nested card editors — same sheet,
                 // same persisted layout, as Liquid Today's own customization button.
                 Button { customizationDestination = .today } label: {
@@ -1485,8 +1488,8 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(updateStore.unreadCount > 0
-                            ? "Updates, \(updateStore.unreadCount) unread"
-                            : "Updates")
+                            ? "Inbox, \(updateStore.unreadCount) unread"
+                            : "Inbox")
     }
 
     /// The local hour driving the day-cycle scene. DEBUG promo harness: a pinned `--demo-hour` frame
@@ -1665,7 +1668,7 @@ struct TodayView: View {
             // The Updates "ringer" on the TRAILING (top-right) edge of the window toolbar
             // (iOS hosts it in the compact top bar instead).
             ToolbarItem(placement: .primaryAction) {
-                updateBell.help("Updates")
+                updateBell.help("Inbox")
             }
             // The customization button, macOS toolbar twin of the iOS top-bar icon.
             ToolbarItem(placement: .primaryAction) {
@@ -1823,7 +1826,7 @@ struct TodayView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Dismiss to Updates")
+        .accessibilityLabel("Move to Inbox")
     }
 
     // MARK: First-run scoring-guide card (one-time, dismissible)
@@ -2640,6 +2643,8 @@ struct TodayView: View {
         case .goalJourney:     showGoalJourney = true
         case .plan:            showPlan = true
         case .liveSession:     showLiveSession = true
+        case .morningLetter:   NavRouter.request(.morningLetter)
+        case .journalYesterday: NavRouter.request(.journalYesterday)
         case .none:            break
         }
     }
@@ -5015,11 +5020,12 @@ struct TodayView: View {
             return
         }
         let sequence = repo.hydrationSeq
-        let day = Repository.localDayKey(Date())
+        // The 04:00 day a drink counts to (`HydrationRead.day`), as the phone's Today and the hydration page read it.
+        let day = HydrationRead.day(of: Date())
         let goal = repo.hydrationGoalML(profileSex: profile.sex)
         let total = await repo.hydrationTotal(day: day)
         guard !Task.isCancelled, hydrationEnabled, sequence == repo.hydrationSeq,
-              day == Repository.localDayKey(Date()) else { return }
+              day == HydrationRead.day(of: Date()) else { return }
         hydrationTotalML = total
         hydrationGoalML = goal
     }

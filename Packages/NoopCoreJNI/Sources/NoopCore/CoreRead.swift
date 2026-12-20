@@ -79,6 +79,14 @@ public enum CoreRead {
         public var minutes: Minutes?
         /// The stored rows behind this night, oldest first. Empty only when the night carries none.
         public var blocks: [Block] = []
+        /// Where the night came from (`NightRecord.Source`), nil when its rows do not say.
+        public var source: String? = nil
+        /// The share of the night's window with stage data, floored, only when the night is partial
+        /// (`NightRecord.partialPercent`).
+        public var partialPercent: Int? = nil
+        /// Whether the night was staged on patchy movement; how loudly that is said needs the wearer's usual
+        /// night, which `sleep.nightFacts` decides (`NightRecord.sparseNote`).
+        public var stagingSparse: Bool? = nil
     }
 
     /// A sleep block off a day's main night (`SleepNight.naps`), with its asleep minutes.
@@ -171,7 +179,12 @@ public enum CoreRead {
                              .sorted { $0.effectiveStartTs < $1.effectiveStartTs }
                              .map { Night.Block(deviceId: $0.deviceId, startTs: $0.startTs,
                                                 endTs: $0.endTs, effectiveStartTs: $0.effectiveStartTs,
-                                                edited: $0.userEdited) })
+                                                edited: $0.userEdited) },
+                         // Where the night came from and how much of it was measured, as the iPhone's Sleep page
+                         // says it under the night (`NightRecord`).
+                         source: NightRecord.source(deviceIds: main.group.map(\.deviceId))?.rawValue,
+                         partialPercent: NightRecord.partialPercent(coverage: HypnogramCoverage.groupFraction(main.group)),
+                         stagingSparse: main.group.contains { $0.stagingSparse == true })
         }.sorted { $0.startTs < $1.startTs }
     }
 

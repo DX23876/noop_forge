@@ -17,8 +17,10 @@ struct ForgeFitnessProgressCards: View {
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
-    @State private var recent: [WorkoutRow] = []
-    @State private var recentLoaded = false
+    /// The last 30 days' sessions, the same read the Training tab keeps (`ForgeLastValues`), so the key values draw
+    /// at once when the tab read them first.
+    @State private var recent: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("training.recent")) ?? []
+    @State private var recentLoaded = (ForgeLastValues.value(ForgeLastValues.dayKey("training.recent")) as [WorkoutRow]?) != nil
 
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
     private var distanceSystem: UnitSystem {
@@ -28,15 +30,24 @@ struct ForgeFitnessProgressCards: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             // Release C (Q74, Q30): your fitness against your own eight weeks ago, with the self tests.
-            ForgeFitnessProfileCard(history: hub.resolvedHistory)
+            // Both wait for the strength history: worked out over the empty one first, they replaced their kept
+            // figures with a strength-less reading for a moment.
+            ForgeFitnessProfileCard(history: hub.resolvedHistory, historyReady: hub.loaded)
             // Release C (Q50 to Q52): what works for you, compact until opened.
-            ForgeWhatWorksCard(history: hub.resolvedHistory)
+            ForgeWhatWorksCard(history: hub.resolvedHistory, historyReady: hub.loaded)
             keyValues
         }
         .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") {
-            await hub.load(repo: repo, session: session, weekStartsOn: weekStart)
-            recent = (await repo.workoutRows(days: 30, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
-            recentLoaded = true
+            // The plan library and the sessions read side by side.
+            let repo = repo, hub = hub, session = session, weekStart = weekStart
+            async let hubRead: Void = hub.load(repo: repo, session: session, weekStartsOn: weekStart)
+            let rows = (await repo.workoutRows(days: 30, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
+            if !Task.isCancelled {
+                recent = rows
+                recentLoaded = true
+                ForgeLastValues.keep(rows, ForgeLastValues.dayKey("training.recent"))
+            }
+            await hubRead
         }
     }
 

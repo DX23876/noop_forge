@@ -27,6 +27,13 @@ internal object StressCheckInNotifier {
 
     fun post(context: Context) {
         if (!BiofeedbackPrefs.automaticCheckIns(context)) return
+        // One voice among the others (decision 3, `ConversationGate`), asked off the caller's thread.
+        kotlin.concurrent.thread(name = "noop-stress-voice") { runCatching { postVoiced(context) } }
+    }
+
+    private fun postVoiced(context: Context) {
+        val answer = ConversationGate.voice("stress-checkin", "stress.${System.currentTimeMillis() / 1000}")
+        if (!answer.speak) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val title = context.getString(R.string.notif_stress_check_ins)
         manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, title, NotificationManager.IMPORTANCE_DEFAULT))
@@ -42,6 +49,7 @@ internal object StressCheckInNotifier {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
+            .stage(answer)
             .build()
         WristNotifications.nudge(context, ID, notification)
     }

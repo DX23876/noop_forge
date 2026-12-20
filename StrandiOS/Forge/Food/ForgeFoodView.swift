@@ -20,15 +20,25 @@ struct ForgeFoodView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
-    @State private var model = ForgeFoodModel()
+    /// The tab's page keeps one model for the app's life (`ForgeFoodModel.tabModel`), so built again it draws the
+    /// day it already read at once; a page pushed from elsewhere reads its own.
+    @State private var model: ForgeFoodModel
+
+    init(onAsk: @escaping (String) -> Void = { _ in }, opensAdd: Bool = false, onProfile: (() -> Void)? = nil) {
+        self.onAsk = onAsk
+        self.opensAdd = opensAdd
+        self.onProfile = onProfile
+        _model = State(initialValue: onProfile != nil ? ForgeFoodModel.tabModel : ForgeFoodModel())
+    }
     /// Set once the arrival sheet has been shown, so coming back from a subpage does not open it again.
     @State private var openedAdd = false
     @State private var scrolledPast = false
     /// Whether the page has scrolled under the status bar, which then gets the tabs' backdrop.
     @State private var underClock = false
-    /// The calendar day the page last knew as today. As the Nutrition tab the page lives as long as the app, so
-    /// past midnight it would still show yesterday; a page left on today moves on with the date (`followToday`).
-    @State private var knownToday = Repository.localDayKey(.now)
+    /// The day the page last knew as today: the logical day (04:00 roll), as Today's. As the Nutrition tab the page
+    /// lives as long as the app, so past 04:00 it would still show yesterday; a page left on today moves on with the
+    /// day (`followToday`).
+    @State private var knownToday = Repository.logicalDayKey(.now)
     @Environment(\.scenePhase) private var scenePhase
     @State private var showAdd = false
     /// Food blocks handed over (`FoodBlockInbox`, a queue), opened in the preview one after another.
@@ -74,19 +84,9 @@ struct ForgeFoodView: View {
                 if let onProfile {
                     // No day beside the title: the day row right below already names it, and two readouts of one
                     // fact must not be able to disagree.
+                    // The same header as every tab (decision 11); Food data is listed under "All in Nutrition".
                     ForgeLargeHeader(title: "Nutrition", subtitle: "", onProfile: onProfile) {
-                        ForgeCoachButton(page: .nutrition, day: model.day)
-                        ForgeSearchButton()
-                        // The page's own settings in the header, as on Training: Food data was reachable only from the
-                        // bottom of the day or from the add sheet (photo round 2026-12-08).
-                        Button(action: openSettings) {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                                .frame(width: 36, height: 36).forgeGlassCapsule()
-                                .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Food data"))
+                        ForgeTabActions(tab: .nutrition, page: .nutrition, day: model.day)
                     }
                     .padding(.horizontal, -16)
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the
@@ -109,6 +109,10 @@ struct ForgeFoodView: View {
                 case .day: daySection
                 case .history: historySection
                 }
+                // As the tab's root only: pushed from elsewhere the page is one day's food, not the tab.
+                if onProfile != nil {
+                    ForgeAllInFooter(tab: .nutrition, groups: ForgeAllIn.nutrition(openSettings: openSettings))
+                }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
@@ -125,7 +129,11 @@ struct ForgeFoodView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: underClock)
-        .safeAreaInset(edge: .bottom, spacing: 0) { if section == .day { addButton } }
+        // Under the add button's inset, so the bar stands above the button instead of over it.
+        .forgeUndoBar(model.undo)
+        // The button's height and its gap become the page's bottom inset, so the last rows (the favourites on a short
+        // day) scroll clear of it and end a gap above it instead of under it (unslop round 2026-12-18).
+        .safeAreaInset(edge: .bottom, spacing: NoopMetrics.space3) { if section == .day { addButton } }
         // Leaving the tab ends on the day again; a pushed subpage comes back to the view it was opened from.
         .onDisappear { if subpage == nil { section = .day } }
         .forgeDetailBar(title: String(localized: "Nutrition"), showsTitle: scrolledPast)
@@ -146,6 +154,8 @@ struct ForgeFoodView: View {
             openAddOnArrival()
         }
         .sensoryFeedback(.success, trigger: model.savedRevision)
+        // A meal logged while a fast runs asks once whether it ended the fast; read again after a save or a sheet.
+        .forgeFastingQuestion(trigger: "\(model.savedRevision)|\(showAdd)|\(addSlot == nil)|\(favouritePick == nil)|\(inboxBlock == nil)")
         .sensoryFeedback(.selection, trigger: model.day)
         .task {
             followToday()
@@ -206,6 +216,12 @@ struct ForgeFoodView: View {
         // Without a plan its invitation stands in History alone.
         if model.plan != nil { DietPlanLine(model: model, open: openPlan) }
         DietBurnModelNote(model: model)
+        // The day's burn and drinking belong to food (navigation round): one card with two rows, since the Today
+        // tiles did not fit side by side at half width (unslop round, 2026-12-19).
+        if model.isToday {
+            FoodEnergyWaterCard()
+                .padding(.top, 8)
+        }
         if let other = model.otherIntake {
             FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
         }
@@ -215,6 +231,12 @@ struct ForgeFoodView: View {
             FoodFavouritesBar(meals: model.savedMeals, foods: model.favouriteFoods,
                               logMeal: logSavedMeal, pickFood: pickFavourite,
                               editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
+        }
+        // The fasting timer beside the meals (Forge wave 2): a plain clock, started and ended here or from Log.
+        if model.isToday {
+            FoodSectionHeader(title: String(localized: "Fasting"))
+                .padding(.top, 16)
+            FoodFastingCard(fasting: ForgeFastingModel.shared, undo: model.undo)
         }
         FoodSectionHeader(title: String(localized: "Meals"))
             .padding(.top, 16)
@@ -241,17 +263,6 @@ struct ForgeFoodView: View {
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
-        }
-        if onProfile != nil {
-            // The bar's Food data, which a tab does not show.
-            ForgeGroup {
-                Button(action: openSettings) {
-                    ForgeRow(systemImage: "gearshape", tint: ForgeColor.secondary,
-                             title: String(localized: "Food data"), plainMark: true)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.top, 16)
         }
     }
 
@@ -395,7 +406,7 @@ struct ForgeFoodView: View {
 
     /// A page showing today moves to the new today once the date has changed; another day stays where it was put.
     private func followToday() {
-        let today = Repository.localDayKey(.now)
+        let today = Repository.logicalDayKey(.now)
         guard today != knownToday else { return }
         if model.day == knownToday { model.day = today }
         knownToday = today
@@ -429,7 +440,8 @@ struct ForgeFoodView: View {
         model.day = day
         section = .day
     }
-    private func delete(_ entries: [FoodLogEntry]) { Task { await model.delete(entries, repo: repo) } }
+    /// Every delete on the page goes through the undo bar (decision 7, 2026-12-17); a whole meal was confirmed first.
+    private func delete(_ entries: [FoodLogEntry]) { model.deleteWithUndo(entries, repo: repo) }
 
     private func keep(_ entries: [FoodLogEntry]) {
         keepName = model.suggestedName(for: entries)

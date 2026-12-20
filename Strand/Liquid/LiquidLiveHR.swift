@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 /// The live heart-rate readout leaf, shared by BOTH Today screens — `LiquidTodayView.heartRateSection`
 /// and the classic `TodayView.heartRateTrendSection`. It lived inside LiquidTodayView.swift while Liquid
@@ -33,6 +34,11 @@ struct LiquidLiveHR: View {
     var onScrubChange: (Bool) -> Void = { _ in }
 
     @EnvironmentObject private var live: LiveState
+    /// The one live resolver (`LiveHeartRateHub`): the big number and the beat-by-beat line come from its live
+    /// reading (a streaming strap, or a running Apple Watch session), never from `LiveState` on their own.
+    @EnvironmentObject private var model: AppModel
+    /// The resolver's live reading, mirrored on each change so this leaf alone redraws.
+    @State private var current: LiveHeartRateReading?
     @State private var samples: [Double] = []
     @State private var beat = false
     /// Which sample the finger is over (nil = not scrubbing). The OWNER of the gesture, per
@@ -42,7 +48,7 @@ struct LiquidLiveHR: View {
     @State private var threadWidth: CGFloat = 0
     private let maxSamples = 90   // ~1.5 min of 1 Hz live HR, enough to read the shape
 
-    private var isLive: Bool { showsLive && live.connected && samples.count >= 2 }
+    private var isLive: Bool { showsLive && current != nil && samples.count >= 2 }
     private var series: [Double] { isLive ? samples : fallback }
     /// The sample under the finger, if any — this is what the readout shows while scrubbing.
     private var scrubbedBpm: Int? {
@@ -54,10 +60,7 @@ struct LiquidLiveHR: View {
     /// day's trace still shows without a live strap; a past day, which has no live reading, keeps its last average.
     private var bigBpm: Int? {
         if let scrubbed = scrubbedBpm { return scrubbed }
-        if showsLive {
-            guard let hr = live.heartRate, hr > 0, live.connected else { return nil }
-            return hr
-        }
+        if showsLive { return current?.bpm }
         if let last = fallback.last { return Int(last.rounded()) }
         return nil
     }
@@ -73,6 +76,7 @@ struct LiquidLiveHR: View {
             return showsLive ? String(localized: "5-minute average · since midnight")
                              : String(localized: "5-minute average · selected day")
         }
+        if model.liveHeartRate.wearer == .appleWatch { return String(localized: "Open Live for your watch's heart rate") }
         return live.connected && showsLive ? String(localized: "Waiting for the strap")
                                           : String(localized: "Strap not connected")
     }
@@ -131,19 +135,27 @@ struct LiquidLiveHR: View {
                     stat(String(localized: "Max"), series.max())
                 }
             } else {
-                Text(live.connected ? "Waiting for a live heartbeat…" : "Connect your strap to see live heart rate")
+                Text(model.liveHeartRate.wearer == .appleWatch
+                     ? "Open Live to see the heart rate from your Apple Watch"
+                     : (live.connected ? "Waiting for a live heartbeat…" : "Connect your strap to see live heart rate"))
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 24)
             }
         }
-        .onAppear { if samples.isEmpty, let hr = live.heartRate, hr > 0 { samples = [Double(hr)] } }
-        .onChangeCompat(of: live.heartRate) { hr in
-            // No live heart rate (the strap off the wrist, or gone): drop the trace, so the card stops calling an
-            // old one "Live" (#2422).
-            guard let hr, hr > 0 else { samples.removeAll(); return }
-            samples.append(Double(hr))
+        // The publisher hands over the current reading on subscription, which seeds the line.
+        .onAppear { model.liveHeartRate.attachViewer() }
+        .onDisappear { model.liveHeartRate.detachViewer() }
+        .onReceive(model.liveHeartRate.$reading) { reading in
+            let next = reading.flatMap { $0.source.isLive ? $0 : nil }
+            // No live heart rate (the strap off the wrist, the watch session over): drop the trace, so the card
+            // stops calling an old one "Live" (#2422). A change of source starts the line over, so the strap's
+            // beats and the watch's never join into one line.
+            guard let next else { samples.removeAll(); current = nil; return }
+            if next.source != current?.source { samples.removeAll() }
+            current = next
+            samples.append(Double(next.bpm))
             if samples.count > maxSamples { samples.removeFirst(samples.count - maxSamples) }
             beat.toggle()
         }

@@ -64,6 +64,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -73,10 +75,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noop.ui.CardAppearance
 
 /** Whether card washes are drawn at all (off since the calm-chrome round, iOS `ForgeCardModifier.drawsWash`). */
 private const val DRAWS_CARD_WASH = false
+
+/**
+ * A page's picture: a photo across the width, rounded like a card and cropped from the top, above an empty state's
+ * title or at the head of a page. Decorative only, so a screen reader skips it.
+ */
+@Composable
+fun ForgePagePhoto(@androidx.annotation.DrawableRes photo: Int, modifier: Modifier = Modifier, height: Dp = 200.dp) {
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(photo), contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
+        modifier = modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
+}
 
 /**
  * A card as the iOS screens draw it (`NoopCardChrome` with iOS's quiet edges and quiet rims): an opaque raised
@@ -250,10 +264,20 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                       overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.padding(top = ForgeMetrics.space2 + ForgeMetrics.space1))
-        if (value == null) {
+        // Loading is not empty (`ForgeLoadPhase`, W2-7): before the page's first read, a calm bar in the figure's place.
+        if (ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = value != null) == ForgeLoadPhase.Loading) {
+            val loadingLabel = stringResource(R.string.forge_a_loading)
+            Box(Modifier.semantics { contentDescription = loadingLabel }, contentAlignment = Alignment.BottomStart) {
+                // Held at the height of a value line, as the empty tile below, so the row keeps its height.
+                Text(noData, style = metricTileFigure(), color = Color.Transparent, maxLines = 1, softWrap = false,
+                     modifier = Modifier.width(1.dp).clearAndSetSemantics {})
+                // Scaled with the figure (28 to 22, calm round 2026-12-18).
+                ForgeLoadingBar(50.dp, 17.dp, Modifier.padding(bottom = 4.dp))
+            }
+        } else if (value == null) {
             // Held at the height of a value line, so a tile without data stays as tall as its neighbour.
             Box(contentAlignment = Alignment.BottomStart) {
-                Text(noData, style = Forge.type.title1, color = Color.Transparent, maxLines = 1, softWrap = false,
+                Text(noData, style = metricTileFigure(), color = Color.Transparent, maxLines = 1, softWrap = false,
                      modifier = Modifier.width(1.dp).clearAndSetSemantics {})
                 // Two lines, so a longer quiet line ("Not synced yet") wraps in a narrow tile instead of being cut.
                 Text(noData, style = Forge.type.subhead, color = colors.textTertiary, maxLines = 2,
@@ -263,7 +287,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
             Row(verticalAlignment = Alignment.Bottom) {
                 // The value and unit give way first, shrinking together until they fit (a narrow phone, a large
                 // font); the change chip always shows whole.
-                val title = Forge.type.title1
+                val title = metricTileFigure()
                 val small = Forge.type.subhead
                 var scale by remember(value, unit) { mutableFloatStateOf(1f) }
                 Text(
@@ -302,6 +326,10 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
         }
     }
 }
+
+/** A key metric tile's figure: 22 rather than the title's 28 (calm round, 2026-12-18, as iOS's `ForgeMetricTile`). */
+@Composable
+private fun metricTileFigure() = Forge.type.title1.copy(fontSize = 22.sp)
 
 /** The smallest a tile value shrinks to before it is cut. */
 private const val MIN_TILE_SCALE = 0.6f
@@ -403,8 +431,10 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
         ForgeBadgeTone.Attention -> colors.effort to colors.effort.copy(alpha = 0.14f)
         ForgeBadgeTone.Neutral -> colors.textSecondary to colors.inset
     }
-    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
-         modifier = Modifier.background(wash, CircleShape).padding(horizontal = 10.dp, vertical = 3.dp))
+    // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ink,
+         modifier = Modifier.background(wash, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+             .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
 /** iOS `ForgeDirection`: which way a figure moves its score, an arrow with "raises", "lowers" or "neutral". */

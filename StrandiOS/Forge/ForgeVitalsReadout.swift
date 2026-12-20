@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import Combine
 import StrandAnalytics
 import StrandCore
 import WhoopStore
@@ -15,21 +16,33 @@ import WhoopStore
 final class ForgeVitalsReadout: ObservableObject {
     static let shared = ForgeVitalsReadout()
 
-    /// Everything a resolve depends on. `refreshSeq` stands for the source rows: the Repository assigns
-    /// `vitalRows` only in the publish that bumps it; `dayCount` covers previews, which set `days` alone.
+    /// What a screen shows the vitals against: the loaded store, the logical day and the reader's units. A screen
+    /// keys its resolve on this and treats a snapshot with an equal key as current, so a data refresh, which does
+    /// not change the key, keeps the last snapshot on screen while the readout builds the next (`follow`) instead
+    /// of putting every vital tile back to loading.
     struct Key: Hashable {
-        let refreshSeq: Int
-        let dayCount: Int
+        /// A snapshot built before the store's first refresh holds no rows, so it is never current once loaded.
+        let loaded: Bool
         let todayKey: String
         let unitSystem: String
         let temperature: String
         let skinTemp: String
     }
 
+    /// Everything a resolve depends on: the key plus the source rows. `refreshSeq` stands for the rows: the
+    /// Repository assigns `vitalRows` only in the publish that bumps it; `dayCount` covers previews, which set
+    /// `days` alone.
+    struct Revision: Hashable {
+        let key: Key
+        let refreshSeq: Int
+        let dayCount: Int
+    }
+
     /// Immutable once built; the readings' closures are pure number formatters, so handing a snapshot to the
     /// screens that wait on the same resolve shares nothing mutable.
     struct Snapshot: @unchecked Sendable {
-        let key: Key
+        let revision: Revision
+        var key: Key { revision.key }
         /// The logical day every line under the vitals is read against: the snapshot's one clock.
         var todayKey: String { key.todayKey }
         let readings: [BodyVitalReading]
@@ -67,34 +80,58 @@ final class ForgeVitalsReadout: ObservableObject {
     }
 
     @Published private(set) var snapshot: Snapshot?
-    private var inflight: (key: Key, task: Task<Snapshot, Never>)?
+    private var inflight: (revision: Revision, task: Task<Snapshot, Never>)?
+    /// The repository whose refreshes the readout follows once a screen has asked (`follow`).
+    private weak var followedRepo: Repository?
+    private var following: AnyCancellable?
 
     /// The key for `now` and the reader's current unit choices.
     func key(repo: Repository, now: Date) -> Key {
         let defaults = UserDefaults.standard
-        return Key(refreshSeq: repo.refreshSeq, dayCount: repo.days.count,
-                   todayKey: BodyVitalSigns.logicalDayKey(now),
+        return Key(loaded: repo.loaded, todayKey: BodyVitalSigns.logicalDayKey(now),
                    unitSystem: defaults.string(forKey: UnitPrefs.systemKey) ?? "",
                    temperature: defaults.string(forKey: UnitPrefs.temperatureKey) ?? "",
                    skinTemp: defaults.string(forKey: UnitPrefs.skinTempDisplayKey) ?? "")
     }
 
-    /// The snapshot for `now`, resolved at most once per key however many screens ask at the same moment.
+    private func revision(repo: Repository, now: Date) -> Revision {
+        Revision(key: key(repo: repo, now: now), refreshSeq: repo.refreshSeq, dayCount: repo.days.count)
+    }
+
+    /// The snapshot for `now`, resolved at most once per revision however many screens ask at the same moment.
     @discardableResult
     func resolve(repo: Repository, now: Date = Date()) async -> Snapshot {
-        let key = self.key(repo: repo, now: now)
-        if let snapshot, snapshot.key == key { return snapshot }
-        if let inflight, inflight.key == key { return await inflight.task.value }
-        let task = Task { await Self.build(repo: repo, key: key, now: now) }
-        inflight = (key, task)
+        follow(repo)
+        let revision = self.revision(repo: repo, now: now)
+        if let snapshot, snapshot.revision == revision { return snapshot }
+        if let inflight, inflight.revision == revision { return await inflight.task.value }
+        let task = Task { await Self.build(repo: repo, revision: revision, now: now) }
+        inflight = (revision, task)
         let built = await task.value
-        if inflight?.key == key { inflight = nil }
-        // A slower resolve for an older key never replaces a newer one.
-        if snapshot == nil || snapshot?.key == key || inflight == nil { snapshot = built }
+        if inflight?.revision == revision { inflight = nil }
+        // A slower resolve for an older revision never replaces a newer one.
+        if snapshot == nil || snapshot?.revision == revision || inflight == nil { snapshot = built }
         return built
     }
 
-    private static func build(repo: Repository, key: Key, now: Date) async -> Snapshot {
+    /// Builds the next snapshot after each data refresh by itself, since the screens' key does not change with one:
+    /// the last snapshot stays on screen until the new one replaces it. `@Published` sends before the value is
+    /// stored, so the resolve runs on the next turn of the main actor, once the refresh has landed.
+    private func follow(_ repo: Repository) {
+        guard followedRepo !== repo else { return }
+        followedRepo = repo
+        following = repo.$refreshSeq.removeDuplicates()
+            .combineLatest(repo.$days.map(\.count).removeDuplicates())
+            .dropFirst()
+            .sink { [weak self, weak repo] _ in
+                Task { @MainActor in
+                    guard let self, let repo else { return }
+                    await self.resolve(repo: repo)
+                }
+            }
+    }
+
+    private static func build(repo: Repository, revision: Revision, now: Date) async -> Snapshot {
         // The flags the shipped Health tiles read, so an over-counted night is captioned identically, and the
         // strap's own nightly blood-oxygen estimate.
         let overCount = await repo.exploreSeries(key: "hrv_rr_overcount", source: "my-whoop", days: 14)
@@ -104,13 +141,15 @@ final class ForgeVitalsReadout: ObservableObject {
         let rows = repo.vitalMetricRows
         // The readings, bands and history walk every vital row of every day: off the main thread.
         return await Task.detached(priority: .userInitiated) {
-            compute(rows: rows, key: key, now: now, candidateByDay: candidateByDay, overCountByDay: overCountByDay)
+            compute(rows: rows, revision: revision, now: now, candidateByDay: candidateByDay,
+                    overCountByDay: overCountByDay)
         }.value
     }
 
-    nonisolated private static func compute(rows: [SourcedDailyMetric], key: Key, now: Date,
+    nonisolated private static func compute(rows: [SourcedDailyMetric], revision: Revision, now: Date,
                                             candidateByDay: [String: Double],
                                             overCountByDay: [String: Double]) -> Snapshot {
+        let key = revision.key
         let system = UnitSystem(rawValue: key.unitSystem) ?? .metric
         let readings = BodyVitalSigns.readings(
             sourceRows: rows,
@@ -125,7 +164,7 @@ final class ForgeVitalsReadout: ObservableObject {
         for r in readings {
             if let band = usualBand(r, rows: rows) { bands[r.key] = band }
         }
-        return Snapshot(key: key, readings: readings, lastDay: lastDay, bands: bands)
+        return Snapshot(revision: revision, readings: readings, lastDay: lastDay, bands: bands)
     }
 
     // MARK: - The newest stored day per vital

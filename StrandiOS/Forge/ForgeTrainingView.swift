@@ -53,10 +53,14 @@ struct ForgeTrainingView: View {
     }
     @ObservedObject private var layoutStore = ForgePageLayoutStore.training
     @State private var page = Page.workouts
-    /// Strength history for the body card's muscle map; nil until read.
-    @State private var muscleHistory: ResolvedStrengthHistory?
+    /// Strength history for the body card's muscle map; nil until read. The last read in this run seeds it
+    /// (`ForgeLastValues`), so the tab built again draws the map at once.
+    @State private var muscleHistory: ResolvedStrengthHistory? = ForgeLastValues.value(ForgeLastValues.dayKey("training.muscles"))
 
-    @State private var recent: [WorkoutRow] = [] { didSet { weeksMemo.key = nil } }
+    /// The last 30 days' sessions, from the last read in this run while the next read runs.
+    @State private var recent: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("training.recent")) ?? [] {
+        didSet { weeksMemo.key = nil }
+    }
     /// `historyWeeks` kept until `recent` or the first weekday changes: the page re-renders on every published
     /// change of the models it observes, and grouping a month of sessions by week each time was wasted.
     @State private var weeksMemo = WeeksMemo()
@@ -65,7 +69,7 @@ struct ForgeTrainingView: View {
         var weeks: [(start: Date, rows: [WorkoutRow])] = []
     }
     /// False until the first read: "nothing recorded" and "0 workouts" only once that is known, not while loading.
-    @State private var recentLoaded = false
+    @State private var recentLoaded = (ForgeLastValues.value(ForgeLastValues.dayKey("training.recent")) as [WorkoutRow]?) != nil
 
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
 
@@ -87,19 +91,10 @@ struct ForgeTrainingView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    // The same header as every tab (decision 11); the training settings moved from a sliders button
+                    // here into "All in Training" at the foot of the page.
                     ForgeLargeHeader(title: "Training", onProfile: onProfile) {
-                        ForgeCoachButton(page: .training, day: Repository.logicalDayKey(Date()))
-                        ForgeSearchButton()
-                        // Sliders, not a second gear: the header's own gear opens the app settings (photo round
-                        // 2026-12-08 showed two gears side by side).
-                        Button { settingsOpen = true } label: {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                                .frame(width: 36, height: 36).forgeGlassCapsule()
-                                .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(TrainingFlagshipText.trainingSettings))
+                        ForgeTabActions(tab: .training, page: .training, day: Repository.logicalDayKey(Date()))
                     }.id("forge-training-top")
                     // The tab is for acting (design round 2026-12-02): start, today's advice, every plan, the week,
                     // routines and recent sessions. Understanding lives one tap away, on Training Load and on
@@ -136,6 +131,7 @@ struct ForgeTrainingView: View {
                         case .history:
                             history
                         }
+                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.training(openSettings: { settingsOpen = true }))
                     }
                     .padding(.horizontal, 16)
                 }
@@ -173,9 +169,16 @@ struct ForgeTrainingView: View {
         return VStack(alignment: .leading, spacing: 4) {
             // No "This week" line: the section heading above already says it (design check 2026-12-02).
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(workouts.isEmpty ? String(localized: "No workouts yet")
-                                      : String(localized: "\(workouts.count) workouts"))
-                    .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+                if !recentLoaded {
+                    // Still reading: the count's place, never "No workouts yet" before the week is known (W2-7).
+                    LoadingBar(width: 150, height: 24)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("loading"))
+                } else {
+                    Text(workouts.isEmpty ? String(localized: "No workouts yet")
+                                          : String(localized: "\(workouts.count) workouts"))
+                        .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+                }
                 if !workouts.isEmpty {
                     Text(Self.duration(minutes)).font(.system(.body, weight: .medium))
                         .foregroundStyle(ForgeColor.secondary)
@@ -566,11 +569,24 @@ struct ForgeTrainingView: View {
 
     // MARK: Load
 
+    /// The three reads run side by side; the week's sessions land first, as they lead the page.
     private func load(force: Bool = false) async {
-        await hub.load(repo: repo, session: session, weekStartsOn: weekStart, force: force)
-        muscleHistory = await repo.resolvedStrengthHistory(days: 120)
-        recent = (await repo.workoutRows(days: 30, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
-        recentLoaded = true
+        let repo = repo, hub = hub, session = session, weekStart = weekStart
+        async let hubRead: Void = hub.load(repo: repo, session: session, weekStartsOn: weekStart, force: force)
+        async let strengthRead = repo.resolvedStrengthHistory(days: 120)
+        async let rowsRead = repo.workoutRows(days: 30, reconcileHrCap: 0)
+        let rows = (await rowsRead).sorted { $0.startTs > $1.startTs }
+        if !Task.isCancelled {
+            recent = rows
+            recentLoaded = true
+            ForgeLastValues.keep(rows, ForgeLastValues.dayKey("training.recent"))
+        }
+        let strength = await strengthRead
+        if !Task.isCancelled {
+            muscleHistory = strength
+            ForgeLastValues.keep(strength, ForgeLastValues.dayKey("training.muscles"))
+        }
+        await hubRead
     }
 }
 #endif

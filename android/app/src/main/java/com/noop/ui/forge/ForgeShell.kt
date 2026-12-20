@@ -112,6 +112,15 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
     val openMore = LocalForgeOpenMore.current
     // The coach has no tab in the new design: every "ask the coach" that selected it opens the coach sheet.
     val openCoach = LocalForgeOpenCoach.current
+    // A tap on another tab to that tab's first frame (`NoopTrace`, W2-7): begun by the bar or rail, ended here.
+    androidx.compose.runtime.LaunchedEffect(tab) {
+        com.noop.NoopTrace.nextFrame()
+        com.noop.NoopTrace.tabShown(tab.name)
+    }
+    val choose: (ForgeTab) -> Unit = { t ->
+        if (t != chosen) com.noop.NoopTrace.tabSwitchBegan(t.name)
+        chosen = t
+    }
     val select: (ForgeTab) -> Unit = { t ->
         when {
             t in shown -> chosen = t
@@ -127,13 +136,13 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
             if (width == ForgeWidth.Compact) {
                 Box(Modifier.fillMaxSize()) {
                     Content(tab, width, PaddingValues(bottom = ForgeMetrics.tabBarClearance + 16.dp), screen)
-                    ForgeTabBar(tab, onSelect = { chosen = it },
+                    ForgeTabBar(tab, onSelect = choose,
                                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                                     .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp))
                 }
             } else {
                 Row(Modifier.fillMaxSize()) {
-                    ForgeRail(tab, onSelect = { chosen = it })
+                    ForgeRail(tab, onSelect = choose)
                     Box(Modifier.weight(1f).fillMaxHeight()) {
                         Content(tab, width, PaddingValues(bottom = ForgeMetrics.space4), screen)
                     }
@@ -196,7 +205,7 @@ private fun ForgeRail(current: ForgeTab, onSelect: (ForgeTab) -> Unit) {
 /** The tab bar's colour for the open tab, as iOS's `ForgeColor.tabTint`: in Colorful each area its own, Training in its
  *  page's orange (calm-chrome round, 2026-12-14); the calm profiles take the accent. */
 @Composable
-private fun forgeTabTint(tab: ForgeTab): Color {
+internal fun forgeTabTint(tab: ForgeTab): Color {
     val colors = Forge.colors
     if (ForgeColorProfile.current != ForgeColorProfile.Colorful) return colors.accent
     fun dyn(light: Long, dark: Long) = Color(if (colors.dark) dark else light)

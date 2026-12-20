@@ -121,7 +121,8 @@ private tailrec fun Context.activity(): android.app.Activity? = when (this) {
  */
 @Composable
 internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
-                      modifier: Modifier = Modifier) {
+                      modifier: Modifier = Modifier,
+                      cue: com.noop.core.CoreGymCoach.Cue = com.noop.core.CoreGymCoach.Cue.NONE) {
     val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val alertAt = remember(rest) { RestNotification.alertTime(rest.endsAtMs, RestTimerPrefs.early(context)) }
@@ -157,7 +158,8 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.forge_lg_rest), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                // "Ready" once the gym coach's cue says the heart rate is back most of the way (W2-1).
+                GymRestCaption(cue, stringResource(R.string.forge_lg_rest))
                 Text(clock((leftMs / 1000).coerceAtLeast(0)), color = Forge.colors.text,
                      style = Forge.type.title1.copy(fontSize = 30.sp, fontFeatureSettings = "tnum"),
                      modifier = Modifier.semantics { contentDescription = context.getString(R.string.forge_lg_rest_remaining) })
@@ -186,6 +188,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                      .padding(horizontal = 14.dp, vertical = 7.dp))
         }
         LoggerBar((1f - leftMs.toFloat() / totalMs).coerceIn(0f, 1f), accent)
+        GymRestLine(cue)
     }
 }
 

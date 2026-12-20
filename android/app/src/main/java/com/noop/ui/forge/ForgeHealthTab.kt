@@ -8,7 +8,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.collectAsState
@@ -66,6 +66,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -101,6 +102,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     val context = LocalContext.current
     val colors = Forge.colors
     val days by viewModel.recentDays.collectAsStateWithLifecycle()
+    // The days have answered once (W2-7): until then the vitals are loading, not "No readings yet".
+    val daysRead by viewModel.recentDaysRead.collectAsStateWithLifecycle()
     val spo2CandidateByDay by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
     val hrvOverCountByDay by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
     var settingsOpen by remember { mutableStateOf(false) }
@@ -145,7 +148,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     var cycleOpen by remember { mutableStateOf(false) }
     var cycleLogFirst by remember { mutableStateOf(false) }
     var fullDayOpen by remember { mutableStateOf(false) }
-    var focus by remember { mutableStateOf<FocusArea?>(null) }
     val selectTab = LocalForgeTabSelect.current
 
     Column(
@@ -177,18 +179,17 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                             Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.headline,
                                  color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })
-                            Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
+                            if (!daysRead) {
+                                // Loading is not empty (`ForgeLoadPhase`): a quiet bar where the count will stand.
+                                val loadingLabel = stringResource(R.string.forge_a_loading)
+                                ForgeLoadingBar(160.dp, 14.dp, Modifier.padding(vertical = 3.dp)
+                                    .semantics { contentDescription = loadingLabel })
+                            } else Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
                                  else StudioText.t("%lld of %lld in your usual range", inRange, scored.size),
                                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
                         }
-                        // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
-                        scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let {
-                            Box(Modifier.arrangeHold(arrange)) {
-                                OffRangeCard(it, onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
-                                    com.noop.ui.CoachHandoff.pendingPrompt = prompt; selectTab(ForgeTab.Coach)
-                                } else null)
-                            }
-                        }
+                        // No card of its own for a vital outside the range (calm round, 2026-12-18, as iOS): its tile
+                        // already says so, and the card showed the same vital a second time above it.
                         HealthLiveReadingsRow { open(MoreDest.Live) }
 
                         val columns = tileColumns.coerceIn(2, 3)
@@ -238,8 +239,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                         val tap = { if (editingTiles) tilePick = key else openMeasure(key) }
                                         val interaction = Modifier.fillMaxSize().combinedClickable(
                                             role = Role.Button, onClick = tap, onLongClick = onHold, onLongClickLabel = editLabel)
-                                        if (vital != null) VitalTile(vital, interaction)
-                                        else MeasureTile(viewModel, key, interaction)
+                                        androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !daysRead) {
+                                            if (vital != null) VitalTile(vital, interaction)
+                                            else MeasureTile(viewModel, key, interaction)
+                                        }
                                         if (editingTiles) {
                                             RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }
                                             Row(Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
@@ -268,6 +271,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 Text(stringResource(R.string.forge_hv_add), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
                             }
                         }
+                        // The way back to the Lab switch behind a WHOOP 4.0's blood oxygen (iOS `ForgeSpo2LabNote`).
+                        if (!editingTiles) ForgeSpo2LabNote(viewModel)
                         if (!editingTiles) {
                             Box(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
                                 .clickable(role = Role.Button, onClickLabel = editLabel) { editingTiles = true },
@@ -297,15 +302,36 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         Heading(stringResource(R.string.forge_health_long_term))
                         if (MoreDest.AgeLess.shown(context)) AgeLessWideCard { open(MoreDest.AgeLess) }
                         HealthWeekInRings(days) { trendsOpen = true }
-                        HealthLongTermLinks(rhythm = MoreDest.RhythmAge.shown(context), onWeekly = { weeklyOpen = true },
-                                            onRhythm = { open(MoreDest.RhythmAge) })
                     }
-                    "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange),
-                                      verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        // The three areas that have no tab of their own, as iOS: Training and Sleep are tabs, Explore and Compare
-                        // live on the profile page.
-                        Heading(stringResource(R.string.forge_hh_areas))
-                        HealthAreaTiles { area -> focus = area }
+                    "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
+                        // "All in Health" (navigation round 2026-12-17, as iOS's `ForgeHealthAllIn`): everything the tab
+                        // holds, one tap each, in place of the Vitals, Body and Mind area pages. The weekly report and
+                        // the daily rhythm moved here from the long-term section.
+                        ForgeAllInFooter(stringResource(R.string.f_all_in_health), listOf(
+                            AllInGroup(stringResource(R.string.f_group_heart), listOfNotNull(
+                                MoreDest.Live.allIn(MenuHue.orange, onOpen = { open(it) }),
+                                // More rows than hues: no hue twice in one group; the hues are iOS's, row for row.
+                                AllInEntry(stringResource(R.string.f_heart_rate_day), Icons.Rounded.MonitorHeart, MenuHue.yellow) { fullDayOpen = true },
+                                MoreDest.Ecg.allIn(MenuHue.cyan, onOpen = { open(it) }),
+                                // A watch never stores the R-R intervals the beat-to-beat picture reads (as iOS's list).
+                                if (MoreDest.BeatRhythm.shown(context)) MoreDest.BeatRhythm.allIn(MenuHue.indigo, onOpen = { open(it) }) else null)),
+                            AllInGroup(stringResource(R.string.f_group_body), listOfNotNull(
+                                MoreDest.Weight.allIn(MenuTopic.body.hue, onOpen = { open(it) }),
+                                MoreDest.Body.allIn(MenuHue.teal, onOpen = { open(it) }),
+                                MoreDest.Biomarkers.allIn(MenuHue.blue, onOpen = { open(it) }),
+                                if (cycleOn) AllInEntry(stringResource(R.string.f_cycle), Icons.Rounded.CalendarMonth, MenuHue.brown) { cycleOpen = true } else null)),
+                            AllInGroup(stringResource(R.string.f_group_mind), listOf(
+                                MoreDest.Stress.allIn(MenuTopic.mind.hue, onOpen = { open(it) }),
+                                MoreDest.Breathe.allIn(MenuHue.indigo, onOpen = { open(it) }))),
+                            AllInGroup(stringResource(R.string.f_group_over_time), listOfNotNull(
+                                if (MoreDest.AgeLess.shown(context)) MoreDest.AgeLess.allIn(MenuTopic.goals.hue, onOpen = { open(it) }) else null,
+                                AllInEntry(stringResource(R.string.nav_trends), Icons.Rounded.ShowChart, MenuTopic.neutral.hue) { trendsOpen = true },
+                                AllInEntry(stringResource(R.string.forge_hv_weekly), Icons.Rounded.CalendarMonth, MenuTopic.journal.hue) { weeklyOpen = true },
+                                if (MoreDest.RhythmAge.shown(context)) MoreDest.RhythmAge.allIn(MenuTopic.sleep.hue, lab = true, onOpen = { open(it) }) else null)),
+                            AllInGroup(stringResource(R.string.f_group_discover), listOf(
+                                MoreDest.Insights.allIn(MenuTopic.coach.hue, onOpen = { open(it) }),
+                                AllInEntry(stringResource(R.string.f_all_metrics), Icons.Rounded.Explore, MenuTopic.device.hue) { open(MoreDest.Explore) },
+                                MoreDest.Compare.allIn(MenuTopic.water.hue, onOpen = { open(it) })))))
                     }
                 }
             }
@@ -314,20 +340,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 
-    focus?.let { area ->
-        ForgeOverlayPage(onDismiss = { focus = null }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
-                androidx.activity.compose.BackHandler { focus = null }
-                // A page opened from the area (ECG, Trends, the cycle) lies over it, as a vital does, so Back
-                // returns to the area: closing the area first sent Back from ECG straight to the Health tab
-                // (2026-12-02). Only a jump to another tab leaves the area.
-                FocusAreaPage(area, viewModel, onBack = { focus = null }, onOpen = { open(it) },
-                              onOpenVital = { vitalKey = it },
-                              onAction = { a -> when (a) { "sleep" -> { focus = null; selectTab(ForgeTab.Sleep) }
-                                  "trends" -> trendsOpen = true; "cycle" -> cycleOpen = true; "fullDay" -> fullDayOpen = true } })
-            }
-        }
-    }
     if (weeklyOpen) {
         ForgeOverlayPage(onDismiss = { weeklyOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
@@ -421,7 +433,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                 contentAlignment = Alignment.Center) {
                 HeaderCircle {
                     Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
-                         tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+                         tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
                 }
             }
             Spacer(Modifier.size(ForgeMetrics.space1))
@@ -432,11 +444,13 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                 contentAlignment = Alignment.Center) {
                 HeaderCircle {
                     Icon(Icons.Rounded.Tune, contentDescription = label,
-                         tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+                         tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
                 }
             }
             Spacer(Modifier.size(ForgeMetrics.space1))
         }
+        // The plus of every tab, as iOS's `ForgeTabActions` (navigation round 2026-12-17): the Log sheet.
+        if (ForgeDesign.preview) HeaderPlusButton()
         HeaderGearButton(stringResource(R.string.forge_qa_profile_settings), onProfile)
     }
 }
@@ -455,56 +469,32 @@ private fun Heading(text: String) {
          modifier = Modifier.padding(top = ForgeMetrics.space3))
 }
 
-/** The first vital outside the range, using the same comparison as the Heart page. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
-    val colors = Forge.colors
-    val band = androidx.compose.runtime.key(v.key, v.value, v.bandHistory, v.banding) {
-        val comparison by produceState<com.noop.core.CoreForgeDisplay.UsualBand?>(null) {
-            value = withContext(Dispatchers.IO) { resolveVitalBand(v) }
-        }
-        comparison
-    }
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-        VitalBandRow(v, band, isAlert = true)
-        // The coach's two questions while the coach is on, as iOS's `offRangeCard`.
-        if (onAsk != null) {
-            Spacer(Modifier.height(ForgeMetrics.space3))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    StudioText.t("What's causing it?") to
-                        StudioText.t("My %@ was outside my usual range last night. What could be causing it?", v.label),
-                    StudioText.t("Should I rest?") to
-                        StudioText.t("My %@ was outside my usual range last night. Should I rest or train lighter today?", v.label),
-                ).forEach { (title, prompt) ->
-                    Text(title, style = Forge.type.body, color = colors.text,
-                         modifier = Modifier.background(colors.inset, CircleShape)
-                             .clickable(role = Role.Button) { onAsk(prompt) }.padding(horizontal = 16.dp, vertical = 10.dp))
-                }
-            }
-        }
-    }
-}
-
 /** One vital: its name, the figure large with the unit small beside it, and its recent course. */
 @Composable
 private fun VitalTile(v: Vital, modifier: Modifier) {
     val colors = Forge.colors
+    // Loading is not empty (`ForgeLoadPhase`, W2-7): before the days' first read a quiet bar, not a dash.
+    val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = v.value != null)
     ForgeCard(modifier, contentPadding = 14.dp) {
         Text(v.label, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space1))
-        Text(
+        if (phase == ForgeLoadPhase.Loading) {
+            val loadingLabel = stringResource(R.string.forge_a_loading)
+            ForgeLoadingBar(64.dp, 26.dp, Modifier.padding(vertical = 4.dp).semantics { contentDescription = loadingLabel })
+        } else Text(
             buildAnnotatedString {
                 append(v.value?.let(v.format) ?: "–")
                 if (v.value != null && v.unit.isNotEmpty()) {
                     withStyle(Forge.type.footnote.toSpanStyle().copy(color = colors.textSecondary)) { append(" " + v.unit) }
                 }
             },
-            style = Forge.type.heroNumber, color = colors.text, maxLines = 1,
+            // The figure at 22 rather than 34, and the course as a thin line in the page's accent rather than each
+            // vital's own colour (calm round, 2026-12-18, as iOS's `ForgeMetricTile`).
+            style = Forge.type.heroNumber.copy(fontSize = 22.sp), color = colors.text, maxLines = 1,
         )
         Spacer(Modifier.height(ForgeMetrics.space2))
-        if (v.sparkline.size > 1) Sparkline(v.sparkline, color = v.metricColor, area = ForgeDesign.preview, endDot = ForgeDesign.preview)
+        if (v.sparkline.size > 1) Sparkline(v.sparkline, color = forgeTabTint(ForgeTab.Health), area = ForgeDesign.preview,
+                                            endDot = ForgeDesign.preview, lineWidth = 1.5.dp)
         VitalBadge(v)
     }
 }
@@ -525,8 +515,10 @@ private fun VitalBadge(v: Vital) {
         else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to colors.effort
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
-    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1,
-         modifier = Modifier.background(tint.copy(alpha = 0.14f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp))
+    // Never cut at a large font scale (review 2026-12-17: "Abseits der …"): the verdict wraps in a rounded box.
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
+         modifier = Modifier.background(tint.copy(alpha = 0.14f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+             .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
 /** The wearer's vital tiles in order and the tiles per row, as iOS's `ForgeVitalTileStore` keeps them (same keys). */
@@ -558,8 +550,13 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val context = LocalContext.current
     val colors = Forge.colors
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val points by androidx.compose.runtime.produceState(emptyList<Pair<String?, Double>>(), key, revision) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    // Opens on the series the tile read last (`ForgeTabCache`), so a return to the tab draws it at once and a refresh
+    // keeps it on screen. Without one, the tile is loading until the series has come back once (W2-7), not
+    // "No data yet" (`ForgeLoadPhase`).
+    val cacheKey = "health.measure.$key.${viewModel.activeStrapId}"
+    val cached = remember(cacheKey) { ForgeTabCache.get<Any>(cacheKey) != null }
+    val points by produceCachedState(cacheKey, emptyList<Pair<String?, Double>>(), key, revision) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { null to it.age } }.getOrNull().orEmpty()
             // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
             else if (key == "vo2max") runCatching {
@@ -574,6 +571,7 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
             }
         }
     }
+    val read = cached || ForgeTabCache.isRead(cacheKey)
     val values = points.map { it.second }
     val last = values.lastOrNull().takeIf { key != "steps" || com.noop.ui.isRunningDay(points.lastOrNull()?.first) }
     val units = UnitPrefs.system(context)
@@ -587,9 +585,12 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     } }
     val unit = when (key) { "weight" -> com.noop.ui.UnitFormatter.massUnit(units); "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
-    MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
-               modifier,
-               below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.takeLast(60), tint) } })
+    androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !read) {
+        MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
+                   modifier,
+                   below = values.takeIf { it.size > 1 }?.let { v -> @Composable {
+                       KeyTileSpark(v.takeLast(60), forgeTabTint(ForgeTab.Health), lineWidth = 1.5.dp) } })
+    }
 }
 
 @Composable
@@ -668,8 +669,9 @@ private fun RemoveBadge(modifier: Modifier, onClick: () -> Unit) {
 
 
 /**
- * One row of the Long term group, iOS's `ForgeRow` with `plainMark` value for value: the symbol alone in its colour
- * in a 28 frame, 12 to a 16 semibold title over a 13 subtitle, 16 by 12 of padding, a chevron (owner, 2026-11-28).
+ * One menu row, iOS's `ForgeRow` value for value: the symbol on its hue's tile ([ForgeMenuIcon], the menu-colour rule
+ * of 2026-12-18), 12 to a 16 semibold title over a 13 subtitle, 16 by 12 of padding, a chevron. A divider between two
+ * of these starts at [MenuRowLabelInset], under the title.
  */
 @Composable
 internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color,
@@ -678,9 +680,7 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        }
+        ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.size(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text,
