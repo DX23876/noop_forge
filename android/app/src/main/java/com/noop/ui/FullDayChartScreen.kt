@@ -321,7 +321,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(metric.title)
-                        Text(resolutionSubtitle(points, isRaw, bucketSeconds),
+                        Text(resolutionSubtitle(metric, points, isRaw, bucketSeconds),
                             style = NoopType.footnote, color = Palette.textTertiary)
                     }
                     displayPoints.lastOrNull()?.let {
@@ -392,7 +392,9 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                     }
                 }
 
-                if (displayPoints.isNotEmpty()) {
+                // No Min/Avg/Max for the band's sleep_state: its codes are categories, so an average (wake and
+                // up average to "asleep") or an ordering means nothing. Mirrors iOS.
+                if (displayPoints.isNotEmpty() && metric != TimelineMetric.BandSleepState) {
                     val vals = displayPoints.map { it.value }
                     Row(modifier = Modifier.fillMaxWidth()) {
                         TimelineStat(stringResource(R.string.timeline_min), formatValue(metric, vals.minOrNull() ?: 0.0), Modifier.weight(1f))
@@ -554,6 +556,12 @@ private suspend fun readTimeline(
                 }
     }
     if (raw.isEmpty() || bucket <= 1L) return@withContext raw
+    // The band's sleep_state codes are categories: each bucket shows its most-reported state, never a mean
+    // that could name a state the strap never reported (dominantBandStateBuckets). Mirrors Swift.
+    if (metric == TimelineMetric.BandSleepState) {
+        return@withContext dominantBandStateBuckets(raw.map { it.ts to Math.round(it.value).toInt() }, bucket)
+            .map { (ts, state) -> TimelinePoint(ts, state.toDouble()) }
+    }
     downsampleTimeline(raw, bucket)
 }
 
@@ -576,9 +584,14 @@ fun downsampleTimeline(points: List<TimelinePoint>, bucketSeconds: Long): List<T
 
 // MARK: - Presentation
 
-private fun resolutionSubtitle(points: List<TimelinePoint>, isRaw: Boolean, bucketSeconds: Long): String {
+@Composable
+private fun resolutionSubtitle(metric: TimelineMetric, points: List<TimelinePoint>, isRaw: Boolean, bucketSeconds: Long): String {
     if (points.isEmpty()) return "—"
     if (isRaw) return com.noop.core.StudioText.t("Raw · per second")
+    if (metric == TimelineMetric.BandSleepState) {
+        return if (bucketSeconds % 60L == 0L) stringResource(R.string.forge_timeline_minutes, bucketSeconds / 60)
+        else stringResource(R.string.forge_routine_seconds, bucketSeconds)
+    }
     val m = bucketSeconds / 60
     return if (m >= 1) com.noop.core.StudioText.t("%lld-minute average", m) else com.noop.core.StudioText.t("%lld-second average", bucketSeconds)
 }
@@ -607,9 +620,9 @@ private fun formatValue(metric: TimelineMetric, v: Double): String = when (metri
     // temp to °F upfront so the chart's axis (plotted from the same points) agrees with this readout (#101).
     TimelineMetric.SkinTemp -> String.format(Locale.US, "%.1f", v)
     TimelineMetric.Spo2, TimelineMetric.Motion -> String.format(Locale.US, "%.2f", v)
-    // #175: name the band's own state at the nearest code so the readout reads "asleep", not "2.0". A
-    // bucket-averaged fractional value (when zoomed out) rounds to the nearest code — honest for a readout
-    // label; the track itself plots the numeric code. Names the BAND's reported state, never a derived stage.
+    // #175: name the band's own state so the readout reads "asleep", not "2.0". Every plotted value is a whole
+    // code: raw rows zoomed in, each bucket's most-reported state zoomed out (dominantBandStateBuckets), never
+    // a mean. Names the BAND's reported state, never a derived stage.
     TimelineMetric.BandSleepState -> when (Math.round(v).toInt()) {
         0 -> "wake"
         1 -> "still"

@@ -275,7 +275,9 @@ struct FullDayChartView: View {
                 chart
             }
         } footer: {
-            if !series.points.isEmpty { statsFooter }
+            // No Min/Avg/Max for the band's sleep_state: its codes are categories, so an average (wake and up
+            // average to "asleep") or an ordering means nothing. The chart and its readout name the states.
+            if !series.points.isEmpty && metric != .bandSleepState { statsFooter }
         }
     }
 
@@ -475,6 +477,10 @@ struct FullDayChartView: View {
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }
         if series.isRaw { return String(localized: "Raw · per second") }
+        if metric == .bandSleepState {
+            // The state is a category. Only the bucket duration is a measurement.
+            return Duration.seconds(series.bucketSeconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
+        }
         let m = series.bucketSeconds / 60
         return m >= 1 ? String(localized: "\(m)-minute average")
                       : String(localized: "\(series.bucketSeconds)-second average")
@@ -511,9 +517,9 @@ struct FullDayChartView: View {
         }
     }
 
-    /// #175: map the band's 0-3 sleep_state code to its word. A bucket-averaged fractional value (when
-    /// zoomed out) is rounded to the nearest code — honest for a readout label; the track itself plots the
-    /// numeric code. This names the BAND's own reported state, never a stage NOOP derives.
+    /// #175: map the band's 0-3 sleep_state code to its word. Every plotted value is a whole code: raw rows
+    /// when zoomed in, each bucket's most-reported state when zoomed out (`BandSleepStateBuckets`), never a
+    /// mean. This names the BAND's own reported state, never a stage NOOP derives.
     static func bandStateLabel(_ v: Double) -> String {
         switch Int(v.rounded()) {
         case 0: return String(localized: "wake")

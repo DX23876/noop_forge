@@ -2663,8 +2663,9 @@ final class Repository: ObservableObject {
             perId.append(await timelineRawMetric(metric: metric, store: store, source: id,
                                                  family: familyById[id] ?? .whoop5, from: from, to: to))
         }
+        let categorical = metric == .bandSleepState
         let points = await Task.detached(priority: .utility) {
-            Self.dedupSortDownsampleRaw(perId, isRaw: isRaw, bucketSeconds: bucket)
+            Self.dedupSortDownsampleRaw(perId, isRaw: isRaw, bucketSeconds: bucket, categorical: categorical)
         }.value
         guard !points.isEmpty else { return TimelineSeries(points: [], isRaw: isRaw, bucketSeconds: bucket) }
         return TimelineSeries(points: points, isRaw: isRaw, bucketSeconds: isRaw ? 1 : bucket)
@@ -2881,9 +2882,11 @@ final class Repository: ObservableObject {
     /// wins, preserving each source's read order), sorts ascending, and either returns the raw points
     /// (`isRaw`) or mean-bins them onto the `bucketSeconds` grid. Identical semantics to the in-line
     /// version it replaced , moved off `@MainActor` so a dense multi-hour window can't freeze the UI.
+    /// `categorical` (the band's sleep_state codes) takes each bucket's most-reported state instead of a
+    /// mean, which could name a state the strap never reported (`BandSleepStateBuckets`).
     /// `nonisolated static` so it's callable from a `Task.detached` and unit-testable off the actor.
     nonisolated static func dedupSortDownsampleRaw(_ perId: [[TrendPoint]], isRaw: Bool,
-                                                   bucketSeconds: Int) -> [TrendPoint] {
+                                                   bucketSeconds: Int, categorical: Bool = false) -> [TrendPoint] {
         var raw: [TrendPoint] = []
         var seenTs = Set<Int>()
         for points in perId {
@@ -2894,6 +2897,11 @@ final class Repository: ObservableObject {
         }
         raw.sort { $0.date < $1.date }
         if isRaw { return raw }
+        if categorical {
+            let samples = raw.map { (ts: Int($0.date.timeIntervalSince1970), state: Int($0.value.rounded())) }
+            return BandSleepStateBuckets.dominant(samples, bucketSeconds: bucketSeconds)
+                .map { timelinePoint($0.ts, Double($0.state)) }
+        }
         return downsampleToBuckets(raw, bucketSeconds: bucketSeconds)
     }
 
