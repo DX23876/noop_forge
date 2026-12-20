@@ -929,9 +929,9 @@ final class Repository: ObservableObject {
     /// The hour the LOGICAL day rolls (04:00 local). Between midnight and this hour, "Today" stays put.
     nonisolated static let logicalDayRolloverHour = LogicalDay.rolloverHour
 
-    /// The LOGICAL local day for `now` , the calendar date of `now - rolloverHour hours`. Rolls at
-    /// 04:00 local rather than midnight, so the small hours after midnight still resolve to the prior
-    /// calendar date's row instead of an empty new-calendar-day row (#144). Pure + injectable so the
+    /// The LOGICAL local day for `now` (the core's `LogicalDay.date`: noon of that day; read only its date). Rolls
+    /// at 04:00 local wall-clock time rather than midnight, so the small hours after midnight still resolve to the
+    /// prior calendar date's row instead of an empty new-calendar-day row (#144). Pure + injectable so the
     /// boundary is testable (23:59 → same day, 01:00 → previous day, 04:01 → new day). Presentation-only:
     /// used solely to pick which stored row is Today and to anchor the Today HR-trend window start; stored
     /// row keys are never rewritten.

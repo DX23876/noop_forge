@@ -18,9 +18,8 @@ public enum HydrationRead {
 
     public static func history(store: WhoopStore?, days: Int, now: Date) async -> [(day: String, value: Double)] {
         let n = max(1, days)
-        let today = LogicalDay.date(now)
-        let from = today.addingTimeInterval(-Double(n - 1) * 86_400)
-        let fromKey = StoreReader.localDayKey(from), toKey = StoreReader.localDayKey(today)
+        let dayKeys = LogicalDay.days(endingAt: now, count: n).map(StoreReader.localDayKey)
+        let fromKey = dayKeys[0], toKey = dayKeys[n - 1]
         var byDay: [String: Double] = [:]
         if let store {
             for key in [manualKey, importedKey] {
@@ -28,9 +27,6 @@ public enum HydrationRead {
                 for point in points { byDay[point.day, default: 0] += point.value }
             }
         }
-        return (0..<n).map { index in
-            let key = StoreReader.localDayKey(today.addingTimeInterval(-Double(n - 1 - index) * 86_400))
-            return (key, byDay[key] ?? 0)
-        }
+        return dayKeys.map { key in (key, byDay[key] ?? 0) }
     }
 }
