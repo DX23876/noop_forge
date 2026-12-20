@@ -58,7 +58,14 @@ struct StrapSyncWarningCard: View {
 
     @ViewBuilder
     private func action(_ warning: StrapSyncWarning) -> some View {
-        if warning.kind == .noHistory, warning.cause != .pairingRefused {
+        if warning.cause == .locked {
+            // Reconnecting does not help a locked strap; the firmware page says what does.
+            Link(destination: StrapHistoryAccess.helpURL) {
+                Label(String(localized: "What you can do"), systemImage: "arrow.up.right.square")
+            }
+            .buttonStyle(.bordered)
+            .tint(StrandPalette.statusWarning)
+        } else if warning.kind == .noHistory, warning.cause != .pairingRefused {
             Button {
                 // An explicit Connect: one fresh handshake even while it is switched off (`BLEManager.connect`).
                 model.ble.connect()
@@ -79,6 +86,7 @@ struct StrapSyncWarningCard: View {
     }
 
     static func title(_ warning: StrapSyncWarning) -> String {
+        if warning.cause == .locked { return String(localized: "Your strap is locked") }
         switch warning.kind {
         case .noHistory: return String(localized: "Your strap only sends live heart rate")
         case .outOfRange: return String(localized: "Your strap is out of reach")
@@ -95,6 +103,9 @@ struct StrapSyncWarningCard: View {
         case (.outOfRange, _):
             lines.append(since.map { String(localized: "Last contact \($0). Bring your phone close to the strap and keep NOOP open for a moment.") }
                 ?? String(localized: "Bring your phone close to the strap and keep NOOP open for a moment."))
+        case (.noHistory, .locked):
+            lines.append(StrapHistoryAccess.locked.detail ?? "")
+            lines.append(String(localized: "Strap Lab (straplab.org) can unlock it."))
         case (.noHistory, .pairingRefused):
             lines.append(String(localized: "It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect it in Devices."))
         case (.noHistory, _):

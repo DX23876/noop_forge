@@ -7252,5 +7252,16 @@
   "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (%@).": "Ancora nessuno storico dello stress. Il punteggio giornaliero di stress appare dopo qualche notte di frequenza cardiaca dal tuo dispositivo indossabile (%@).",
   "Apple Watch (Beta)": "Apple Watch (beta)",
   "Your weigh-ins say %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your weigh-ins?": "Le tue pesate dicono %@ kcal al giorno, il tuo Apple Watch %@. Adattare i valori dell’orologio alle tue pesate?",
-  "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins.": "Dopo sei settimane le tue pesate possono verificare le calorie del tuo Apple Watch: %lld di 21 giorni registrati per intero, %lld di 10 pesate."
+  "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins.": "Dopo sei settimane le tue pesate possono verificare le calorie del tuo Apple Watch: %lld di 21 giorni registrati per intero, %lld di 10 pesate.",
+  "Your strap is locked": "Il tuo strap è bloccato",
+  "Your strap sends no history": "Il tuo strap non invia lo storico",
+  "This firmware can lock your strap": "Questo firmware può bloccare il tuo strap",
+  "What you can do": "Cosa puoi fare",
+  "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "Il suo firmware tiene i dati salvati per l’app ufficiale. Battito in diretta, HRV ed Effort funzionano finché il telefono è vicino, e Forge ne ricava le tue notti. Mancano passi, temperatura cutanea, ossigeno nel sangue e tutto ciò che è stato registrato lontano dal telefono.",
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "Il firmware 50.43 e successivi può riservare i dati salvati all’app ufficiale. Forge lo controlla nei primi minuti dopo la connessione.",
+  "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "Il suo firmware tiene sonno, passi e recupero per l’app ufficiale, quindi Forge vede solo ciò che arriva in diretta. Strap Lab (straplab.org) può sbloccarlo. Apri Dispositivi per vedere cosa funziona ancora.",
+  "Strap Lab (straplab.org) can unlock it.": "Strap Lab (straplab.org) può sbloccarlo.",
+  "Strap locked": "Bloccato",
+  "Strap unlocked": "Sbloccato",
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino."
 }

@@ -51,6 +51,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case backupDeviceOnly = "backup-device-only"
     /// Backups into the folder failed twice in a row (`BackupChecks.noteRun`).
     case backupFailing = "backup-failing"
+    /// The strap keeps its stored history for the official app (`StrapHistoryAccess`): said once per strap,
+    /// loudly, because the wearer otherwise only sees thin nights.
+    case strapLocked = "strap-locked"
     case nightMissing = "night-missing"
     case notWorn = "not-worn"
     case restingHRUp = "resting-hr-up"
@@ -84,7 +87,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
 
     var priority: AppMessagePriority {
         switch self {
-        case .batteryCritical, .batteryBedtime, .nightMissing, .illness: return .urgent
+        case .batteryCritical, .batteryBedtime, .nightMissing, .illness, .strapLocked: return .urgent
         case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .backupFailing, .notWorn, .restingHRUp, .skinTempUp,
              .sleepDebt:
             return .important
@@ -103,7 +106,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     var topic: String {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
-             .notWorn: return "strap"
+             .notWorn, .strapLocked: return "strap"
         case .nightMissing, .sleepDebt: return "sleep"
         case .illness, .restingHRUp, .skinTempUp: return "body"
         case .inactivity, .personalBest: return "activity"
@@ -127,7 +130,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt, .backupFailing: return 2 * day
         case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
              .coachPlan, .helpTip, .didYouKnow, .morningLetter, .eveningLetter: return 7 * day
-        case .coachSuggestion, .experimentResult: return 14 * day
+        case .coachSuggestion, .experimentResult, .strapLocked: return 14 * day
         // As long as the list keeps anything (`AppMessageInbox.keepSeconds`).
         case .yearLetter: return 30 * day
         case .dayStreak: return 2 * day
@@ -138,7 +141,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     var destination: String? {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
-             .nightMissing, .notWorn: return "devices"
+             .nightMissing, .notWorn, .strapLocked: return "devices"
         case .backupDeviceOnly, .backupFailing: return "backupSync"
         case .sleepDebt: return "sleep"
         case .goalMilestone, .dayStreak: return "goals"
@@ -159,6 +162,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     var symbol: String {
         switch self {
         case .nightMissing: return "moon.zzz"
+        case .strapLocked: return "lock.fill"
         case .notWorn: return "applewatch.slash"
         case .restingHRUp: return "heart.text.square"
         case .sleepDebt: return "bed.double"
@@ -480,6 +484,7 @@ enum AppMessageText {
         case .batteryStale: return batteryStale(pct: int("pct"), ageLabel: ageLabel(int("ageSeconds")))
         case .batteryFull: return batteryFull()
         case .nightMissing: return nightMissing()
+        case .strapLocked: return strapLocked()
         case .notWorn: return notWorn(nights: int("nights"))
         case .restingHRUp: return restingHRUp(nights: int("nights"), bpm: int("bpm"))
         case .skinTempUp: return skinTempUp()
@@ -494,6 +499,12 @@ enum AppMessageText {
              .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult, .morningLetter,
              .eveningLetter: return nil
         }
+    }
+
+    /// The strap holds its stored history back (`StrapHistoryAccess`). Names the one free way out the wearer has.
+    static func strapLocked() -> Words {
+        Words(title: String(localized: "Your strap is locked"),
+              body: String(localized: "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works."))
     }
 
     /// Two hours past the usual wake time and no night has arrived (`MissingNightRule`).

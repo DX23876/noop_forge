@@ -168,6 +168,9 @@ data class LiveState(
      *  Devices card. Null until the handshake response decodes. The Swift WhoopProtocol decodes the
      *  same fields; this is the Android send → state → UI wiring. */
     val strapFirmware: String? = null,
+    /** The lock state from the strap's revision-3 hello ("locked", "unlocked", "not_initialised"), Swift
+     *  `LiveState.strapLockState`. Null until a 5/MG answers it; cleared with the firmware on disconnect. */
+    val strapLockState: String? = null,
     /** Historical record layout version (`hist_version`, e.g. v24/v25 on WHOOP 4.0) observed from the
      *  active connection's backfill. This is distinct from [strapFirmware]: FW 41.17.6.0 is the strap
      *  firmware build, while v24/v25 is the binary layout used by banked history records. */
@@ -1522,7 +1525,7 @@ class WhoopBleClient(
                 connected = false, bonded = false, encryptedBond = false,
                 backfilling = false, syncChunksThisSession = 0, charging = null,
                 // Stale firmware/layout readouts must not outlive the dropped link.
-                strapFirmware = null, historyLayoutVersion = null,
+                strapFirmware = null, strapLockState = null, historyLayoutVersion = null,
                 // #580: the 5/MG "history experimental" note is per-link — a fresh connect re-derives it
                 // from the next offload, so it must not outlive the dropped link.
                 historySyncExperimental = false,
@@ -1573,7 +1576,7 @@ class WhoopBleClient(
         fun releasedLiveState(previous: LiveState): LiveState =
             previous.clearedBiometrics().copy(
                 connected = false, bonded = false, encryptedBond = false,
-                charging = null, strapFirmware = null, historyLayoutVersion = null,
+                charging = null, strapFirmware = null, strapLockState = null, historyLayoutVersion = null,
                 pairingHint = null, scanning = false,
                 statusNote = null,
                 // Pack readout dies with the link, the same rule as [charging]: a card still showing
@@ -3354,8 +3357,36 @@ class WhoopBleClient(
             .put("connected", _state.value.connected)
             .put("handshakeOff", runCatching { com.noop.ui.NoopPrefs.helloSuppressed(context, address) }.getOrDefault(false))
             .put("pairingRefused", autoReconnectPausedForBondLoop)
+            .put("historyAccess", historyAccess())
         connectedSinceSec?.let { facts.put("connectedSinceSec", it) }
         return facts.toString()
+    }
+
+    /** Whether the strap gives its stored history, the core's `StrapHistoryAccess` (`strap.historyAccess`):
+     *  "locked", "held_back", "may_lock" or "open". One resolver for the pairing step, Devices and Today. */
+    fun historyAccess(): String {
+        val s = _state.value
+        if (!s.connected && s.strapLockState == null) return "open"
+        val args = org.json.JSONObject()
+            .put("isWhoop5", connectedFamily == DeviceFamily.WHOOP5)
+            .put("historyEmpty", s.historySyncExperimental)
+        s.strapLockState?.let { args.put("lockState", it) }
+        s.strapFirmware?.let { args.put("firmware", it) }
+        return runCatching { com.noop.core.SwiftCore.call("strap.historyAccess", args.toString()) }.getOrNull() ?: "open"
+    }
+
+    /** The last lock facts the message list was told about, so it hears each change once. */
+    private var lastLockFacts: Pair<String?, Boolean>? = null
+
+    /** Tells the message list a locked strap, or that it unlocked (`AppMessageNotifier.updateStrapLocked`). */
+    @Synchronized
+    private fun noteLockFacts() {
+        val s = _state.value
+        val facts = s.strapLockState to s.historySyncExperimental
+        if (facts == lastLockFacts) return
+        lastLockFacts = facts
+        val access = historyAccess()
+        runCatching { com.noop.notif.AppMessageNotifier.updateStrapLocked(context, access, s.strapLockState, s.historySyncExperimental) }
     }
 
     init {
@@ -4800,6 +4831,9 @@ class WhoopBleClient(
                 ) && ecgProbeArmed) &&
                 cmd != CommandNumber.SET_CLOCK && cmd != CommandNumber.GET_CLOCK &&
                 cmd != CommandNumber.GET_DATA_RANGE &&
+                // GET_HELLO (145) revision 3, the read the CLIENT_HELLO already makes at revision 1, asked
+                // once after the handshake for the lock state (Swift `HelloLockState`). Only this body passes.
+                !(cmd == CommandNumber.GET_HELLO && payload.contentEquals(byteArrayOf(3))) &&
                 cmd != CommandNumber.SET_ALARM_TIME && cmd != CommandNumber.DISABLE_ALARM &&
                 // REBOOT_STRAP (29) over puffin: opcode shared with 4.0, framing is the puffin form built
                 // below. NOT hardware-confirmed on 5/MG — rebootStrap() logs the COMMAND_RESPONSE so a strap
@@ -9214,6 +9248,16 @@ class WhoopBleClient(
 
                     }
 
+                    // The strap's own lock state (revision-3 hello), as Swift FrameRouter: a transition is rare-event
+                    // evidence, logged once per change with the entitlement time left.
+                    (parsed.parsed["lock_state"] as? String)?.let { lock ->
+                        if (_state.value.strapLockState != lock) {
+                            _state.update { it.copy(strapLockState = lock) }
+                            val days = (parsed.parsed["lock_counter_s"] as? Long)?.let { " (counter ${it / 86_400} days)" } ?: ""
+                            log("Strap lock state: ${lock.uppercase()}$days")
+                            ioScope.launch { noteLockFacts() }
+                        }
+                    }
                     // #1634: the 5/MG hello decoded no firmware. The guards fail closed by design, so this is the
                     // only place that can say WHY - a different generation byte vs a MOVED offset. Logged once per
                     // connection (the value is stable), so a capture from an undecoded strap carries the evidence.
@@ -9799,7 +9843,8 @@ class WhoopBleClient(
         // in Framing.
         when (connectedFamily) {
             DeviceFamily.WHOOP4 -> send(CommandNumber.REPORT_VERSION_INFO)
-            DeviceFamily.WHOOP5 -> send(CommandNumber.GET_HELLO)
+            // A 5/MG never reaches this 4.0 handshake: its revision-3 hello goes out from its own handshake tail.
+            DeviceFamily.WHOOP5 -> Unit
         }
         sendSetClockBothForms()
         // GET_CLOCK's payload length is firmware-specific, exactly like SET_CLOCK's: newer firmware
@@ -11601,6 +11646,9 @@ class WhoopBleClient(
                 // was set while the Devices readout said 1970/71. The strap's own answer now arrives as
                 // the "clock: …" line above. Twin of the Apple wording.
                 log("WHOOP 5/MG: SET_CLOCK + GET_CLOCK sent — awaiting the strap's answer")
+                // The strap's own lock state (Swift `HelloLockState`): the GET_HELLO read the CLIENT_HELLO made
+                // at revision 1, asked once per connection at revision 3. Read-only; Apple twin in BLEManager.
+                send(CommandNumber.GET_HELLO, byteArrayOf(3), withResponse = true)
                 if (!backfillStarted) {
                     backfillStarted = true
                     handler.postDelayed({ requestSync(BackfillTrigger.CONNECT) }, INITIAL_BACKFILL_DELAY_MS)
@@ -12441,6 +12489,8 @@ class WhoopBleClient(
         handler.removeCallbacks(backfillTimeoutRunnable)
         backfillDrain.clear()
         closeWhoop5BackfillCapture(flushSummary = true)
+        // An empty-history streak may just have crossed: the message list hears it (`noteLockFacts`).
+        if (connectedFamily == DeviceFamily.WHOOP5) ioScope.launch { noteLockFacts() }
         log("Backfill: session ended — reason=$reason" + sessionEndedOutcome(reason, persistedSensorRows))
         // Downstream export also treats a WHOOP 4 idle timeout with persisted rows as successful: that
         // firmware routinely finishes productive offloads without emitting HISTORY_COMPLETE.
@@ -13054,6 +13104,7 @@ class WhoopBleClient(
             historyPendingSync = false,   // #1164: a stale "pending" must not outlive the link
             charging = null,        // a stale charging flag must not outlive the link
             strapFirmware = null,   // nor stale firmware/layout versions
+            strapLockState = null,
             historyLayoutVersion = null,
         ) }
         // Multi-WHOOP: the link is down — clear the published connected address so SourceCoordinator's

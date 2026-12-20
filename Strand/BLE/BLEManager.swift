@@ -1975,7 +1975,8 @@ public final class BLEManager: NSObject, ObservableObject {
             .uuidString
         return StrapLinkFacts(hasStrap: id != nil, connected: state.connected, connectedSince: state.connectedAt,
                               handshakeOff: HelloSuppressionStore.suppressed(id),
-                              pairingRefused: autoReconnectPausedForBondLoop)
+                              pairingRefused: autoReconnectPausedForBondLoop,
+                              historyAccess: StrapHistoryAccess.current(state, isWhoop5: selectedModel.deviceFamily == .whoop5))
     }
     private static var lastConnectedPeripheralUUID: UUID? {
         UserDefaults.standard.string(forKey: lastConnectedPeripheralKey).flatMap(UUID.init(uuidString:))
@@ -2613,6 +2614,12 @@ public final class BLEManager: NSObject, ObservableObject {
                 || (DeviceConfigReadProbe.isReadOnlyOpcode(command.rawValue) && deviceConfigReport != nil)
                 || command == .sendHistoricalData || command == .historicalDataResult
                 || command == .setClock || command == .getClock
+                // GET_HELLO (145) revision 3 over puffin: the same read the static CLIENT_HELLO already
+                // makes on every connect (revision 1), asked once more after the handshake for the
+                // revision that carries the strap's lock state (`HelloLockState`). Read-only; a strap
+                // that does not know revision 3 answers with a failure and nothing changes. Only this
+                // exact body passes, so no other GET_HELLO form can be written.
+                || (command == .getHello && payload == [HelloLockState.revision])
                 // Bounded Raw Data Collector only. These writes remain impossible unless the explicit
                 // user-started capture window is in flight; normal sync never enables this gate.
                 || (rawCaptureInFlight && (command == .startRawData
@@ -7351,6 +7358,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         state.charging = nil          // a stale charging flag must not outlive the link
         state.batteryMv = nil         // #592: a stale pack voltage must not outlive the link
         state.strapFirmware = nil     // a stale firmware version must not outlive the link
+        state.strapLockState = nil
         state.extendedBatteryProbe = nil  // #592: drop a stale probe result on disconnect
         state.bodyLocationProbe = nil     // #690: drop a stale probe result on disconnect
         state.featureFlagProbe = nil      // #761: drop a stale probe result on disconnect
@@ -8057,6 +8065,11 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 // assert the clock was set while the Devices readout said 1970/71. The strap's actual
                 // answer now arrives as the "clock: …" ack line from FrameRouter.
                 log("WHOOP 5/MG: SET_CLOCK + GET_CLOCK sent — awaiting the strap's answer")
+                // The strap's own lock state (`HelloLockState`): the same GET_HELLO read the CLIENT_HELLO made
+                // at revision 1, asked once per connection at revision 3. Read-only and answered or refused by
+                // the strap without any state change; the owner wants a locked strap named where the wearer
+                // looks (decisions 2026-12-19). Only this exact body passes the allow-list below.
+                send(.getHello, payload: [HelloLockState.revision])
                 log("WHOOP 5/MG: scheduling first historical offload (connect)")
                 // Deferred ~1.5s so the puffin notify subscriptions settle before SEND_HISTORICAL_DATA,
                 // mirroring the WHOOP4 kick. requestSync → beginBackfill is itself gated on
@@ -8120,7 +8133,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
         // reply decodes to fw_harvard (4.0) / fw_version (5/MG) and FrameRouter posts it to LiveState.
         switch selectedModel.deviceFamily {
         case .whoop4: send(.reportVersionInfo)
-        case .whoop5: send(.getHello)
+        // A 5/MG never reaches this 4.0 handshake: its revision-3 hello is sent from its own session start.
+        case .whoop5: break
         }
         sendSetClockBothForms()
         if clockRef == nil && !clockRequested {

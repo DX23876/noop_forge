@@ -9259,4 +9259,14 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="life_mt_strap">Alça</string>
     <string name="wearable_source_title">Dispositivo vestível</string>
     <string name="wearable_source_blurb">O NOOP lê um só dispositivo do Health Connect para que dois nunca se misturem. Automático mantém o que mediu mais noites. Uma mudança volta a ler os últimos meses desse dispositivo.</string>
+    <string name="strap_access_locked_title">A tua pulseira está bloqueada</string>
+    <string name="strap_access_held_back_title">A tua pulseira não envia histórico</string>
+    <string name="strap_access_may_lock_title">Este firmware pode bloquear a tua pulseira</string>
+    <string name="strap_access_what_to_do">O que podes fazer</string>
+    <string name="strap_access_locked_detail">O firmware guarda os dados armazenados para a app oficial. O pulso em direto, a VFC e o Effort continuam a funcionar enquanto o telemóvel está perto, e o Forge encontra as tuas noites a partir deles. Faltam os passos, a temperatura da pele, o oxigénio no sangue e tudo o que foi registado longe do telemóvel.</string>
+    <string name="strap_access_may_lock_detail">O firmware 50.43 e posteriores pode reservar os dados armazenados para a app oficial. O Forge verifica isto nos primeiros minutos após ligar.</string>
+    <string name="strap_access_strap_lab">O Strap Lab (straplab.org) pode desbloqueá-la.</string>
+    <string name="strap_access_state_locked">Bloqueada</string>
+    <string name="strap_access_state_unlocked">Desbloqueada</string>
+    <string name="strap_access_held_back_detail">Duas transferências seguidas não trouxeram histórico. Acontece quando o relógio da pulseira nunca foi acertado ou o firmware retém o histórico. O pulso em direto continua a funcionar enquanto o telemóvel está perto.</string>
 </resources>

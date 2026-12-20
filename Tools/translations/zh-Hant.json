@@ -7313,5 +7313,16 @@
   "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (%@).": "還沒有壓力記錄。你的穿戴裝置（%@）記錄幾晚心率後，每日壓力分數就會出現。",
   "Apple Watch (Beta)": "Apple Watch（測試版）",
   "Your weigh-ins say %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your weigh-ins?": "你的稱重顯示每天 %@ 大卡，你的 Apple Watch 顯示 %@。要依稱重校準手錶的數值嗎？",
-  "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins.": "六週後，你的稱重可以核對 Apple Watch 的卡路里數值：已完整記錄 %lld/21 天，稱重 %lld/10 次。"
+  "Your weigh-ins can check your Apple Watch's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins.": "六週後，你的稱重可以核對 Apple Watch 的卡路里數值：已完整記錄 %lld/21 天，稱重 %lld/10 次。",
+  "Your strap is locked": "你的手環已鎖定",
+  "Your strap sends no history": "你的手環沒有傳送歷史資料",
+  "This firmware can lock your strap": "此韌體可能會鎖定你的手環",
+  "What you can do": "你可以怎麼做",
+  "Its firmware keeps the stored data for the official app. Live heart rate, HRV and Effort still work while your phone is near, and Forge finds your nights from them. Steps, skin temperature, blood oxygen and anything recorded while the phone was away are missing.": "它的韌體把儲存的資料留給官方 App。只要手機在附近，即時心率、HRV 和 Effort 仍可使用，Forge 也會據此辨識你的睡眠。步數、皮膚溫度、血氧以及手機不在身邊時記錄的資料都會缺少。",
+  "Firmware 50.43 and later can keep the stored data for the official app. Forge checks this in the first minutes after connecting.": "50.43 及更新的韌體可能會把儲存的資料留給官方 App。Forge 會在連線後的最初幾分鐘內檢查。",
+  "Its firmware keeps your sleep, steps and recovery for the official app, so Forge only sees what arrives live. Strap Lab (straplab.org) can unlock it. Open Devices to see what still works.": "它的韌體把你的睡眠、步數和恢復資料留給官方 App，所以 Forge 只能看到即時傳來的資料。Strap Lab（straplab.org）可以解鎖它。打開「裝置」查看仍可使用的功能。",
+  "Strap Lab (straplab.org) can unlock it.": "Strap Lab（straplab.org）可以解鎖它。",
+  "Strap locked": "已鎖定",
+  "Strap unlocked": "已解鎖",
+  "Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.": "連續兩次傳輸都沒有歷史資料。手環時鐘從未設定，或韌體扣留了歷史資料時會出現這種情況。只要手機在附近，即時心率仍可使用。"
 }

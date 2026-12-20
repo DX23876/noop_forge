@@ -9075,4 +9075,14 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="life_mt_strap">手环</string>
     <string name="wearable_source_title">穿戴设备</string>
     <string name="wearable_source_blurb">NOOP 只从 Health Connect 读取一个穿戴设备，两个设备的数据绝不混在一起。“自动”保留测量夜晚最多的那个。更换后会重新读取该设备最近几个月的数据。</string>
+    <string name="strap_access_locked_title">你的手环已锁定</string>
+    <string name="strap_access_held_back_title">你的手环没有发送历史数据</string>
+    <string name="strap_access_may_lock_title">此固件可能会锁定你的手环</string>
+    <string name="strap_access_what_to_do">你可以怎么做</string>
+    <string name="strap_access_locked_detail">它的固件把存储的数据留给官方应用。只要手机在附近，实时心率、HRV 和 Effort 仍可使用，Forge 也会据此识别你的睡眠。步数、皮肤温度、血氧以及手机不在身边时记录的数据都会缺失。</string>
+    <string name="strap_access_may_lock_detail">50.43 及更新的固件可能会把存储的数据留给官方应用。Forge 会在连接后的最初几分钟内检查。</string>
+    <string name="strap_access_strap_lab">Strap Lab（straplab.org）可以解锁它。</string>
+    <string name="strap_access_state_locked">已锁定</string>
+    <string name="strap_access_state_unlocked">已解锁</string>
+    <string name="strap_access_held_back_detail">连续两次传输都没有历史数据。手环时钟从未设置，或固件扣留了历史数据时会出现这种情况。只要手机在附近，实时心率仍可使用。</string>
 </resources>

@@ -9266,4 +9266,14 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="life_mt_strap">Bracelet</string>
     <string name="wearable_source_title">Objet connecté</string>
     <string name="wearable_source_blurb">NOOP lit un seul objet connecté dans Health Connect pour que deux ne se mélangent jamais. Automatique garde celui qui a mesuré le plus de nuits. Un changement relit les derniers mois de cet objet.</string>
+    <string name="strap_access_locked_title">Ton bracelet est verrouillé</string>
+    <string name="strap_access_held_back_title">Ton bracelet n’envoie aucun historique</string>
+    <string name="strap_access_may_lock_title">Ce firmware peut verrouiller ton bracelet</string>
+    <string name="strap_access_what_to_do">Ce que tu peux faire</string>
+    <string name="strap_access_locked_detail">Son firmware garde les données enregistrées pour l’app officielle. Le pouls en direct, la VFC et l’Effort fonctionnent tant que ton téléphone est proche, et Forge en déduit tes nuits. Il manque les pas, la température cutanée, l’oxygène sanguin et tout ce qui a été enregistré loin du téléphone.</string>
+    <string name="strap_access_may_lock_detail">Le firmware 50.43 et suivants peut réserver les données enregistrées à l’app officielle. Forge le vérifie dans les premières minutes après la connexion.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) peut le déverrouiller.</string>
+    <string name="strap_access_state_locked">Verrouillé</string>
+    <string name="strap_access_state_unlocked">Déverrouillé</string>
+    <string name="strap_access_held_back_detail">Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche.</string>
 </resources>

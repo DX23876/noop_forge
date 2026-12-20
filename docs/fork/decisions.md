@@ -3701,3 +3701,16 @@ rounded square tile in its topic hue, 29 pt in list rows. Topics, overrides and 
 This takes back the 2026-11-28 "no coloured squares in list rows" for menus.
 Exception, same evening: the log sheet (the Plus on Today) keeps its smaller round neutral discs with the symbol in
 its topic colour; the owner found them better than the large tiles there. Menu rows keep the tiles.
+
+## 2026-12-19 — The strap's lock state is read on every 5/MG connect
+
+The owner wants a locked strap named where an ordinary wearer looks (the Devices card, the set-up and the
+message list), not only in the strap log. So the 5/MG connect asks GET_HELLO (145) once more at revision 3,
+the revision that carries the lock state (`HelloLockState`, offsets re-derived from the public Strap Lab
+flasher). Why this is acceptable without a confirmation gate: it is the same read the static CLIENT_HELLO
+already makes at revision 1 on every connect, it writes nothing, and a strap that does not know the
+revision answers with a failure and nothing changes. Only that exact body passes the 5/MG send allow-list.
+Until a strap log confirms the reply, the state is shown and logged and gates nothing. The message list
+names only the strap's own "locked"; an empty-history streak keeps its neutral words, since an unset clock
+causes it too. The owner decided no issue is filed for it (2026-12-19): the fork's maintainer is the owner and this
+record is the justification the BLE contract's issue-first rule asks for.

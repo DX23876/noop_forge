@@ -316,6 +316,17 @@ Xcode (not the pinned one); Android Kotlin and the Swift core for Android compil
 Android unit tests, the photo round. Open for the owner: two after-workout questions (card feel versus 1 to 10 rating),
 step 5 needs the iPhone database for the real-data count, receipts after a sleep edit deferred.
 
+## Checkpoint 2026-12-19 (branch `feature/locked-strap`, from origin/main 5d1edc787, not pushed)
+
+Locked-strap detection, commit d1431fcf9: GET_HELLO revision 3 lock state (`HelloLockState`), one resolver
+(`StrapHistoryAccess`), warnings at pairing, on the Devices card and in Today's strap warning (cause `locked`),
+and the day analysis without a history sync (`AnalysisWithoutSync`, iOS and Mac). Checked: package tests of the
+touched suites, Tools tests (764), i18n gate, doc-comment lint, iPhone simulator build (local Xcode, not the
+pinned one), Android compile and FramingTest. Not checked: a real strap (the revision-3 reply and its offsets
+are re-derived from Strap Lab and unconfirmed on a NOOP capture), the full `Tools/local-tests.sh`, the Mac
+build, photos. Open owner question: whether the app may name straplab.org (today it links only the website's
+firmware page).
+
 ## Checkpoint 2026-12-17 morning (tester report and owner's list, local only, not pushed)
 
 Branch `feature/forge-polish`, 44 commits over `origin/main` (which carries 3 roadmap-feed bot commits on top,

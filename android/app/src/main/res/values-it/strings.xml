@@ -9235,4 +9235,14 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="life_mt_strap">Fascia</string>
     <string name="wearable_source_title">Dispositivo indossabile</string>
     <string name="wearable_source_blurb">NOOP legge un solo dispositivo da Health Connect, così due non si mescolano mai. Automatico tiene quello che ha misurato più notti. Un cambio rilegge gli ultimi mesi di quel dispositivo.</string>
+    <string name="strap_access_locked_title">Il tuo strap è bloccato</string>
+    <string name="strap_access_held_back_title">Il tuo strap non invia lo storico</string>
+    <string name="strap_access_may_lock_title">Questo firmware può bloccare il tuo strap</string>
+    <string name="strap_access_what_to_do">Cosa puoi fare</string>
+    <string name="strap_access_locked_detail">Il suo firmware tiene i dati salvati per l’app ufficiale. Battito in diretta, HRV ed Effort funzionano finché il telefono è vicino, e Forge ne ricava le tue notti. Mancano passi, temperatura cutanea, ossigeno nel sangue e tutto ciò che è stato registrato lontano dal telefono.</string>
+    <string name="strap_access_may_lock_detail">Il firmware 50.43 e successivi può riservare i dati salvati all’app ufficiale. Forge lo controlla nei primi minuti dopo la connessione.</string>
+    <string name="strap_access_strap_lab">Strap Lab (straplab.org) può sbloccarlo.</string>
+    <string name="strap_access_state_locked">Bloccato</string>
+    <string name="strap_access_state_unlocked">Sbloccato</string>
+    <string name="strap_access_held_back_detail">Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino.</string>
 </resources>

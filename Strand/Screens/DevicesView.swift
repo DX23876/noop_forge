@@ -2,6 +2,7 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics   // ConnectionReadout - the #987 clock-latch / RTC-epoch readout parsers
 import WhoopStore
+import StrandCore
 import OuraProtocol
 import WhoopProtocol   // Whoop5Ecg.WristSelection — the MG ECG wrist-selection step
 
@@ -289,6 +290,9 @@ private struct DevicesContent: View {
                 // restart without the strap it is unknown and saved readings would vanish with it. The sheet
                 // itself says when a new reading cannot start.
                 let ecgReadingGate = device.status == .active && ecgEnabled && SourceCoordinator.isWhoop(device)
+                // Whether the active strap gives its history (`StrapHistoryAccess`), resolved here so the card
+                // call stays small enough for the type checker.
+                let strapLock = StrapLockInfo.active(device, live: live)
                 DeviceCard(
                     device: device,
                     isActive: device.status == .active,
@@ -349,6 +353,7 @@ private struct DevicesContent: View {
                     // #987: clock latch + frame freshness + the 1970/71 RTC warning, active card only.
                     liveClockLine: device.status == .active ? strapClockState?.line : nil,
                     liveClockWarning: device.status == .active ? strapClockState?.warning : nil,
+                    liveStrapLock: strapLock,
                     onMakeActive: { switchTarget = device },
                     onRename: { renameDraft = device.nickname ?? device.displayName; renameTarget = device },
                     onRemove: { removeTarget = device },
@@ -920,6 +925,8 @@ private struct DeviceCard: View {
     /// #987: the plain-words warning when the strap RTC reads ~1970/71 (never set, so it banks no
     /// history) - the single most common "no history" root cause, surfaced where the user looks first.
     var liveClockWarning: String? = nil
+    /// The active strap's lock state and whether it gives its stored history, nil for every other card.
+    var liveStrapLock: StrapLockInfo? = nil
     var dimmed: Bool = false
     var onMakeActive: () -> Void
     var onRename: () -> Void
@@ -1047,6 +1054,9 @@ private struct DeviceCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(warning)
                 }
+                if let access = liveStrapLock?.access {
+                    StrapHistoryAccessNote(access: access)
+                }
 
                 HStack(spacing: 6) {
                     Text(lastSeenLine)
@@ -1059,6 +1069,14 @@ private struct DeviceCard: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .accessibilityLabel("Firmware version \(fw)")
+                    }
+                    // The strap's own lock state (revision-3 hello), in plain words beside the firmware, so a
+                    // wearer sees it without the strap log.
+                    if let lock = liveStrapLock?.lockState, lock == "locked" || lock == "unlocked" {
+                        Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        Text(lock == "locked" ? String(localized: "Strap locked") : String(localized: "Strap unlocked"))
+                            .font(StrandFont.footnote.weight(lock == "locked" ? .semibold : .regular))
+                            .foregroundStyle(lock == "locked" ? StrandPalette.statusWarningForeground : StrandPalette.textSecondary)
                     }
                     // #592: strap pack voltage beside the percent, when the battery event has reported it.
                     if let mv = liveBatteryMv {
@@ -2072,3 +2090,16 @@ struct BondRefusedDemoScreen: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// The active strap's own lock state and the resolved history access, for its Devices card (`StrapHistoryAccess`).
+struct StrapLockInfo: Equatable {
+    let access: StrapHistoryAccess
+    let lockState: String?
+
+    /// Only for the active WHOOP; nil for every other card.
+    @MainActor static func active(_ device: PairedDevice, live: LiveState) -> StrapLockInfo? {
+        guard device.status == .active, SourceCoordinator.isWhoop(device) else { return nil }
+        let isWhoop5 = DeviceFamily.isWhoop5Registry(model: device.model, brand: device.brand)
+        return StrapLockInfo(access: StrapHistoryAccess.current(live, isWhoop5: isWhoop5), lockState: live.strapLockState)
+    }
+}

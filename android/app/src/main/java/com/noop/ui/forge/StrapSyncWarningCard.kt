@@ -111,6 +111,10 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                 outOfRange -> add(since?.let { stringResource(R.string.strap_sync_last_contact, it) }
                     ?: stringResource(R.string.strap_sync_bring_close))
                 w.cause == "pairingRefused" -> add(stringResource(R.string.strap_sync_pairing_refused))
+                w.cause == "locked" -> {
+                    add(stringResource(R.string.strap_access_locked_detail))
+                    add(stringResource(R.string.strap_access_strap_lab))
+                }
                 else -> {
                     add(since?.let { stringResource(R.string.strap_sync_none_since, it) }
                         ?: stringResource(R.string.strap_sync_none_yet))
@@ -137,12 +141,22 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                         tint = Palette.statusWarning)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(if (outOfRange) R.string.strap_sync_title_out_of_range else R.string.strap_sync_title_no_history),
+                    Text(stringResource(when {
+                        outOfRange -> R.string.strap_sync_title_out_of_range
+                        w.cause == "locked" -> R.string.strap_access_locked_title
+                        else -> R.string.strap_sync_title_no_history
+                    }),
                         style = NoopType.headline, color = Palette.textPrimary)
                     Text(lines.joinToString(" "), style = NoopType.subhead, color = Palette.textSecondary)
                 }
             }
-            if (!outOfRange && w.cause != "pairingRefused") {
+            if (w.cause == "locked") {
+                // Reconnecting does not help a locked strap; the firmware page says what does.
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                OutlinedButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) }) {
+                    Text(stringResource(R.string.strap_access_what_to_do), color = Palette.statusWarning)
+                }
+            } else if (!outOfRange && w.cause != "pairingRefused") {
                 // An explicit Connect: one fresh handshake even while it is switched off (`WhoopBleClient.connect`).
                 Button(onClick = { viewModel.connect() },
                     colors = ButtonDefaults.buttonColors(containerColor = Palette.statusWarning)) {
@@ -154,6 +168,34 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                     Text(stringResource(R.string.strap_sync_open_devices), color = Palette.statusWarning)
                 }
             }
+        }
+    }
+}
+
+/** The public page about the firmware, the Swift `StrapHistoryAccess.helpURL`. */
+internal const val STRAP_ACCESS_HELP_URL = "https://dx23876.github.io/forge/firmware/"
+
+/**
+ * A calm note naming whether the strap gives its stored history (`strap.historyAccess`), as iOS's
+ * `StrapHistoryAccessNote`. Draws nothing for "open".
+ */
+@Composable
+internal fun StrapHistoryAccessNote(access: String, modifier: Modifier = Modifier) {
+    val (title, detail) = when (access) {
+        "locked" -> R.string.strap_access_locked_title to R.string.strap_access_locked_detail
+        "held_back" -> R.string.strap_access_held_back_title to R.string.strap_access_held_back_detail
+        "may_lock" -> R.string.strap_access_may_lock_title to R.string.strap_access_may_lock_detail
+        else -> return
+    }
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(title), style = NoopType.subhead,
+            color = if (access == "may_lock") Palette.textPrimary else ForgeTokens.StrandPalette.statusWarningForeground.resolve())
+        Text(stringResource(detail) + if (access == "locked") " " + stringResource(R.string.strap_access_strap_lab) else "",
+            style = NoopType.footnote, color = Palette.textSecondary)
+        androidx.compose.material3.TextButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) },
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+            Text(stringResource(R.string.strap_access_what_to_do), style = NoopType.footnote)
         }
     }
 }

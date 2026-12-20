@@ -639,6 +639,31 @@ final class AppModel: ObservableObject {
         // trailing edge, so the dashboard still refreshes with the newly-synced data , freshness is kept,
         // we just stop re-doing it dozens of times mid-download. removeDuplicates() still drops a slice that
         // stamped an identical second; the trailing refresh after a real change is never dropped.
+        // A locked strap is said once, loudly, in the message list (`AppMessageKind.strapLocked`), and taken back
+        // only when the strap itself says it is unlocked and history arrives; a dropped link proves nothing.
+        live.$strapLockState.combineLatest(live.$historySyncExperimental)
+            .removeDuplicates { $0 == $1 }
+            .sink { [weak self] lock, empty in
+                guard let self else { return }
+                let access = StrapHistoryAccess.assess(isWhoop5: self.ble.isWhoop5,
+                                                       lockState: lock, historyEmpty: empty,
+                                                       firmware: self.live.strapFirmware)
+                // Only the strap's own word: an empty offload has other causes (`StrapHistoryAccess.heldBack`).
+                if access == .locked {
+                    AppMessageNotifier.raise(.strapLocked, words: AppMessageText.strapLocked(), id: AppMessageKind.strapLocked.rawValue)
+                } else if lock == "unlocked", !empty {
+                    AppMessageNotifier.withdraw(.strapLocked)
+                }
+            }
+            .store(in: &hrCancellables)
+        // The moment a 5/MG is found to hold its history back, score from the live data at once rather
+        // than at the next idle tick.
+        live.$historySyncExperimental.combineLatest(live.$strapLockState)
+            .map { empty, lock in empty || lock == "locked" }
+            .removeDuplicates()
+            .filter { $0 }
+            .sink { [weak self] _ in Task { [weak self] in await self?.runAnalysisWithoutSyncIfDue() } }
+            .store(in: &hrCancellables)
         live.$lastSyncedAt
             .dropFirst()
             .compactMap { $0 }
@@ -842,6 +867,10 @@ final class AppModel: ObservableObject {
                 // only a UI backstop; real sync/import/edit paths already request their authoritative
                 // recompute. Keep this pass strictly current-day and field-scoped.
                 await self.refreshCurrentDayActivity()
+                // A strap that holds its history back never completes an offload, so the data-driven
+                // pass below the sync never runs and no night is found or day closed. Run it here
+                // instead when that is the case (`AnalysisWithoutSync`).
+                await self.runAnalysisWithoutSyncIfDue()
                 if !effortMaintenanceStarted {
                     effortMaintenanceStarted = true
                     // Exact-day HR + strain only, newest first. Seven days per resumable generation and
@@ -1133,6 +1162,26 @@ final class AppModel: ObservableObject {
     /// A slice landed while the heavy pass was already running, so its days are not in that pass. One
     /// follow-up is re-armed rather than queued per slice. Twin of `analyzeAfterBackfillPending`.
     private var postOffloadRefreshPending = false
+
+    /// The full day analysis when no history sync stands for the nights since (`AnalysisWithoutSync`):
+    /// the strap reported an empty history twice, or its last completed sync is over 12 hours old.
+    /// Spaced two hours apart; days whose inputs did not move are reused.
+    func runAnalysisWithoutSyncIfDue() async {
+        let key = "analysis.withoutSync.lastPassAt"
+        let heldKey = "analysis.withoutSync.heldBackAt"
+        let now = Date().timeIntervalSince1970
+        let last = UserDefaults.standard.object(forKey: key) as? Double
+        let heldBack = live.historySyncExperimental || live.strapLockState == "locked"
+        // Remembered past the link, which resets the flag on every disconnect.
+        if heldBack { UserDefaults.standard.set(now, forKey: heldKey) }
+        guard AnalysisWithoutSync.isDue(now: now, historyEmpty: heldBack, lastSyncedAt: live.lastSyncedAt,
+                                        lastPassAt: last,
+                                        heldBackSeenAt: UserDefaults.standard.object(forKey: heldKey) as? Double)
+        else { return }
+        UserDefaults.standard.set(now, forKey: key)
+        live.append(log: "re-score: trigger=no-sync (history " + (heldBack ? "held back" : "sync stale") + ")")
+        await intelligence.analyzeRecent(skipIfUnchanged: true, allowDayReuse: true, reason: .rawMutation)
+    }
 
     private func refreshAfterCompletedBackfill() async {
         live.append(log: "Backfill: refreshing dashboard cache from completed sync")

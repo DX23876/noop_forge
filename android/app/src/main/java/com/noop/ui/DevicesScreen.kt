@@ -131,6 +131,11 @@ fun DevicesScreen(
 ) {
     val scope = rememberCoroutineScope()
     val live by viewModel.live.collectAsStateWithLifecycle()
+    // Whether the active strap gives its history (`strap.historyAccess`), read off the main thread: it is a core call.
+    val historyAccess by androidx.compose.runtime.produceState<String?>(null, live.strapLockState,
+        live.historySyncExperimental, live.strapFirmware, live.connected) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { viewModel.ble.historyAccess() }
+    }
     // #2075: a ring reports its OWN charge and does not funnel into live.batteryPct.
     val ouraBatteryPct by viewModel.ouraBatteryPct.collectAsStateWithLifecycle()
     val ouraWearState by viewModel.ouraWearState.collectAsStateWithLifecycle()
@@ -354,6 +359,10 @@ fun DevicesScreen(
                 // Historical record layout from the current backfill, distinct from strap firmware.
                 liveHistoryLayout = if (device.status == DeviceStatus.active.name && live.connected)
                     live.historyLayoutVersion else null,
+                liveLockState = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
+                    live.strapLockState else null,
+                liveHistoryAccess = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device))
+                    historyAccess else null,
                 onMakeActive = { switchTarget = device },
                 onRename = { renameTarget = device },
                 onRemove = { removeTarget = device },
@@ -831,6 +840,10 @@ private fun DeviceCard(
     liveFirmware: String? = null,
     /** The active+connected strap's observed banked-history record layout (`hist_version`). */
     liveHistoryLayout: Int? = null,
+    /** Whether the active strap gives its stored history (`strap.historyAccess`), null for other cards. */
+    liveHistoryAccess: String? = null,
+    /** The active strap's own lock state ("locked", "unlocked"), null when it has not said (iOS `liveLockState`). */
+    liveLockState: String? = null,
     onMakeActive: () -> Unit,
     onRename: () -> Unit,
     onRemove: (() -> Unit)?,
@@ -958,6 +971,11 @@ private fun DeviceCard(
                 Text(
                     lastSeenLine(device, isLiveConnected, bondRefused) +
                         (liveFirmware?.let { " · FW $it" } ?: "") +
+                        when (liveLockState) {
+                            "locked" -> " · " + stringResource(R.string.strap_access_state_locked)
+                            "unlocked" -> " · " + stringResource(R.string.strap_access_state_unlocked)
+                            else -> ""
+                        } +
                         voltsSuffix +
                         packSuffix +
                         (historyLayoutLine(liveHistoryLayout)?.let { " · $it" } ?: ""),
@@ -990,6 +1008,7 @@ private fun DeviceCard(
                     onDeviceConfigProbe = onDeviceConfigProbe,
                 )
             }
+            liveHistoryAccess?.let { com.noop.ui.forge.StrapHistoryAccessNote(it) }
         }
     }
 

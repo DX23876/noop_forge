@@ -103,6 +103,31 @@ final class StrapSyncHealthTests: XCTestCase {
                                              lastHistoryAt: ago(hours: 2), lastSeenAt: ago(hours: 2), now: now))
     }
 
+    // MARK: - A locked strap
+
+    func testALockedStrapIsNamedAtOnceAndNeverUrgent() {
+        var f = facts(connectedFor: 0.1)
+        f.historyAccess = .locked
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: nil, lastSeenAt: nil, now: now),
+                       StrapSyncWarning(kind: .noHistory, cause: .locked, since: nil, urgent: false))
+        // An empty history alone is not a lock: it keeps the plain warning once the link has settled.
+        f.historyAccess = .heldBack
+        XCTAssertNil(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: nil, now: now))
+        XCTAssertEqual(StrapSyncHealth.warning(facts(), lastHistoryAt: ago(hours: 30), lastSeenAt: nil, now: now)?.cause, .unknown)
+    }
+
+    func testAPairingFaultStillComesFirst() {
+        var f = facts(pairingRefused: true)
+        f.historyAccess = .locked
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: nil, lastSeenAt: nil, now: now)?.cause, .pairingRefused)
+    }
+
+    func testAMayLockFirmwareAloneWarnsNothingExtra() {
+        var f = facts(connectedFor: 0.1)
+        f.historyAccess = .mayLock
+        XCTAssertNil(StrapSyncHealth.warning(f, lastHistoryAt: nil, lastSeenAt: nil, now: now))
+    }
+
     // MARK: - Read from the store
 
     func testTheStoreSuppliesTheLastHistoryAndTheLastLiveHeartRate() async throws {
