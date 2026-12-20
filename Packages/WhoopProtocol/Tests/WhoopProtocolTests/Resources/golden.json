@@ -4371,6 +4371,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -4402,6 +4438,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 48,
 "motion_intensity": 1.639519203260036e-43,
@@ -4697,6 +4737,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -4728,6 +4804,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 49,
 "motion_intensity": 1.639519203260036e-43,
@@ -5023,6 +5103,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5054,6 +5170,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 50,
 "motion_intensity": 1.639519203260036e-43,
@@ -5349,6 +5469,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5380,6 +5536,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 51,
 "motion_intensity": 1.639519203260036e-43,
@@ -5675,6 +5835,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5706,6 +5902,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 52,
 "motion_intensity": 1.639519203260036e-43,
@@ -6001,6 +6201,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -6032,6 +6268,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 53,
 "motion_intensity": 1.639519203260036e-43,
@@ -6327,6 +6567,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -6358,6 +6634,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 54,
 "motion_intensity": 1.639519203260036e-43,
@@ -6653,6 +6933,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -6684,6 +7000,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 55,
 "motion_intensity": 1.639519203260036e-43,
@@ -6979,6 +7299,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7010,6 +7366,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 56,
 "motion_intensity": 1.639519203260036e-43,
@@ -7305,6 +7665,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7336,6 +7732,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 57,
 "motion_intensity": 1.639519203260036e-43,
@@ -7631,6 +8031,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7662,6 +8098,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 58,
 "motion_intensity": 1.639519203260036e-43,
@@ -7957,6 +8397,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7988,6 +8464,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 59,
 "motion_intensity": 1.639519203260036e-43,
@@ -8283,6 +8763,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -8314,6 +8830,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 60,
 "motion_intensity": 1.639519203260036e-43,
@@ -8609,6 +9129,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -8640,6 +9196,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 61,
 "motion_intensity": 1.639519203260036e-43,
@@ -8935,6 +9495,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -8966,6 +9562,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 62,
 "motion_intensity": 1.639519203260036e-43,
@@ -9261,6 +9861,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9292,6 +9928,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 63,
 "motion_intensity": 1.639519203260036e-43,
@@ -9587,6 +10227,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9618,6 +10294,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 64,
 "motion_intensity": 1.639519203260036e-43,
@@ -9913,6 +10593,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9944,6 +10660,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 65,
 "motion_intensity": 1.639519203260036e-43,
@@ -10239,6 +10959,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10270,6 +11026,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 66,
 "motion_intensity": 1.639519203260036e-43,
@@ -10565,6 +11325,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10596,6 +11392,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 67,
 "motion_intensity": 1.639519203260036e-43,
@@ -10891,6 +11691,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10922,6 +11758,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 68,
 "motion_intensity": 1.639519203260036e-43,
@@ -11217,6 +12057,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -11248,6 +12124,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 69,
 "motion_intensity": 1.639519203260036e-43,
@@ -11543,6 +12423,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -11574,6 +12490,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 70,
 "motion_intensity": 1.639519203260036e-43,
@@ -11869,6 +12789,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -11900,6 +12856,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 71,
 "motion_intensity": 1.639519203260036e-43,
@@ -12195,6 +13155,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12226,6 +13222,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 72,
 "motion_intensity": 1.639519203260036e-43,
@@ -12521,6 +13521,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12552,6 +13588,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 73,
 "motion_intensity": 1.639519203260036e-43,
@@ -12847,6 +13887,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12878,6 +13954,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 74,
 "motion_intensity": 1.639519203260036e-43,
@@ -13173,6 +14253,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -13204,6 +14320,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 75,
 "motion_intensity": 1.639519203260036e-43,
@@ -13499,6 +14619,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -13530,6 +14686,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 76,
 "motion_intensity": 1.639519203260036e-43,
@@ -13825,6 +14985,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -13856,6 +15052,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 77,
 "motion_intensity": 1.639519203260036e-43,
@@ -14151,6 +15351,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14182,6 +15418,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 78,
 "motion_intensity": 1.639519203260036e-43,
@@ -14477,6 +15717,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14508,6 +15784,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 79,
 "motion_intensity": 1.639519203260036e-43,
@@ -14803,6 +16083,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14834,6 +16150,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 80,
 "motion_intensity": 1.639519203260036e-43,
@@ -15129,6 +16449,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -15160,6 +16516,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 81,
 "motion_intensity": 1.639519203260036e-43,
@@ -15455,6 +16815,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -15486,6 +16882,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 82,
 "motion_intensity": 1.639519203260036e-43,
@@ -15781,6 +17181,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -15812,6 +17248,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 83,
 "motion_intensity": 1.639519203260036e-43,
@@ -16107,6 +17547,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16138,6 +17614,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 84,
 "motion_intensity": 1.639519203260036e-43,
@@ -16433,6 +17913,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16464,6 +17980,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 85,
 "motion_intensity": 1.639519203260036e-43,
@@ -16759,6 +18279,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16790,6 +18346,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 86,
 "motion_intensity": 1.639519203260036e-43,
@@ -17085,6 +18645,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -17116,6 +18712,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 87,
 "motion_intensity": 1.639519203260036e-43,
@@ -17411,6 +19011,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -17442,6 +19078,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 88,
 "motion_intensity": 1.639519203260036e-43,
@@ -17737,6 +19377,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -17768,6 +19444,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 89,
 "motion_intensity": 1.639519203260036e-43,
@@ -18063,6 +19743,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18094,6 +19810,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 90,
 "motion_intensity": 1.639519203260036e-43,
@@ -18389,6 +20109,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18420,6 +20176,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 91,
 "motion_intensity": 1.639519203260036e-43,
@@ -18715,6 +20475,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18746,6 +20542,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 92,
 "motion_intensity": 1.639519203260036e-43,
@@ -19041,6 +20841,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19072,6 +20908,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 93,
 "motion_intensity": 1.639519203260036e-43,
@@ -19367,6 +21207,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19398,6 +21274,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 94,
 "motion_intensity": 1.639519203260036e-43,
@@ -19693,6 +21573,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19724,6 +21640,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 95,
 "motion_intensity": 1.639519203260036e-43,
@@ -20019,6 +21939,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -20050,6 +22006,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 96,
 "motion_intensity": 1.639519203260036e-43,
@@ -20345,6 +22305,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -20376,6 +22372,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 97,
 "motion_intensity": 1.639519203260036e-43,
@@ -20671,6 +22671,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -20702,6 +22738,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 98,
 "motion_intensity": 1.639519203260036e-43,
@@ -20997,6 +23037,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -21028,6 +23104,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 99,
 "motion_intensity": 1.639519203260036e-43,
@@ -21323,6 +23403,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -21354,6 +23470,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 100,
 "motion_intensity": 1.639519203260036e-43,
@@ -21649,6 +23769,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -21680,6 +23836,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 101,
 "motion_intensity": 1.639519203260036e-43,
@@ -21975,6 +24135,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -22006,6 +24202,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 102,
 "motion_intensity": 1.639519203260036e-43,
@@ -22301,6 +24501,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -22332,6 +24568,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 103,
 "motion_intensity": 1.639519203260036e-43,
@@ -22627,6 +24867,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -22658,6 +24934,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 104,
 "motion_intensity": 1.639519203260036e-43,
@@ -22953,6 +25233,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -22984,6 +25300,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 105,
 "motion_intensity": 1.639519203260036e-43,
@@ -23279,6 +25599,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -23310,6 +25666,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 106,
 "motion_intensity": 1.639519203260036e-43,
@@ -23605,6 +25965,42 @@
 "note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
 },
 {
+"off": 79,
+"len": 1,
+"name": "optical_preset_next",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "optical preset of the next R11 frame (bits 0-3 of @79); slot-1 drive 3:600 5:900 6:1150 7:1400 8:1750 9:2200 10:2750 11:3350 (WHOOP 4.0 41.17.6.0; units unknown)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_a",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane A clipped high (bit 4 of @79; >40 of 50 samples at 2^19-1, 23/23, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_clip_b",
+"cat": "quality",
+"value": 0,
+"raw": "00",
+"note": "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)"
+},
+{
+"off": 79,
+"len": 1,
+"name": "optical_ctl_79",
+"cat": "ppg",
+"value": 0,
+"raw": "00",
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -23636,6 +26032,10 @@
 ],
 "sleep_state": 0,
 "sleep_state_byte": 0,
+"optical_preset_next": 0,
+"optical_clip_a": 0,
+"optical_clip_b": 0,
+"optical_ctl_79": 0,
 "coarse_temp": 0,
 "beat_confidence": 107,
 "motion_intensity": 1.639519203260036e-43,
