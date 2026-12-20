@@ -346,7 +346,8 @@ struct SleepTrendChart: View {
     /// What the chart shows in words, for VoiceOver: the nights drawn, their lowest and highest, the latest, and the
     /// line it is measured against.
     private var spokenSummary: String {
-        let values = nightly.suffix(Int(visibleDays.rounded())).map(\.value)
+        let s = series
+        let values = s.nightly.suffix(Int(visibleDays.rounded())).map(\.value)
         guard let last = values.last, let lo = values.min(), let hi = values.max() else {
             return String(localized: "No nights to show yet")
         }
@@ -355,7 +356,7 @@ struct SleepTrendChart: View {
                      String(localized: "latest \(metric.format(last)) \(unit)")]
         if metric == .hours {
             parts.append(String(localized: "need \(ForgeTodayView.hoursMinutes(needHours * 60)) h"))
-        } else if let usual {
+        } else if let usual = s.usual {
             parts.append(String(localized: "usually \(metric.format(usual)) \(unit)"))
         }
         return parts.joined(separator: ", ")
