@@ -1,5 +1,6 @@
 import XCTest
 @testable import Strand
+import WhoopProtocol
 
 /// The #1659 automatic update check.
 ///

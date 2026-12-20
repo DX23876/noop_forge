@@ -26,6 +26,6 @@ final class CoachReceiptsTests: XCTestCase {
         r.undoneAt = Date(timeIntervalSince1970: 1_800_000_100)
         let back = try JSONDecoder().decode(CoachWriteReceipt.self, from: JSONEncoder().encode(r))
         XCTAssertEqual(back, r)
-        XCTAssertTrue(back.isUndone)
+        XCTAssertTrue(back.isClosed)
     }
 }
