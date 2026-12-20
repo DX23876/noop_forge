@@ -21,8 +21,9 @@ Last updated: 2026-12-20 (13.2 work on `origin/main` `d4eabe290`, all workflows 
   worktree) by the session "Website, README und Firmware-Patching Agent", #144 without its Kotlin copy;
   `Tools/local-tests.sh` passed there; its push waits for the owner's yes in that session.
 - Pinned Xcode: `app-build.yml` dispatched on `d4eabe290` (run 50628796728), result pending.
-- Open before the release: the skin-temperature follow-up above (owner to decide: build now or move to 13.3),
-  release notes `docs/fork/releases/v13.2.0.md` with the "What's new" items in nine languages, the version bump
+- Skin temperature from Health Connect moves to 13.3 (owner, 2026-12-20; decisions.md), so the parity debt is
+  clear for 13.2.
+- Open before the release: release notes `docs/fork/releases/v13.2.0.md` with the "What's new" items in nine languages, the version bump
   in `project.yml` and `android/app/build.gradle.kts`, `Tools/check_platform_parity.py --debt --strict`.
 - Not checked on a device: the AI-41 rebuild on a tester's phone (Android battery), the locked-strap reply on a
   real 5/MG, the Apple Watch paths.

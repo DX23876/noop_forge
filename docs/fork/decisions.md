@@ -3714,3 +3714,13 @@ Until a strap log confirms the reply, the state is shown and logged and gates no
 names only the strap's own "locked"; an empty-history streak keeps its neutral words, since an unset clock
 causes it too. The owner decided no issue is filed for it (2026-12-19): the fork's maintainer is the owner and this
 record is the justification the BLE contract's issue-first rule asks for.
+
+## 2026-12-20 — Health Connect skin temperature moves to 13.3
+
+Android does not read Health Connect's `SkinTemperatureRecord` in 13.2. The record needs a connect-client newer
+than 1.1.0-alpha07 and a new read permission, and neither has been on a device; a library change with a new
+permission request days before a release is the larger risk than a watch wearer on Android getting skin
+temperature one version later. The core side is ready (`CoreHealthPlatform.skinTemperature`,
+`HealthStreamMapping.skinTemperatureSpans`), so 13.3 adds only the library bump, the permission and the read in
+the Health Connect import. The readings table's per-day sources, the other half of that follow-up, shipped in
+94f92201e. Decided by the owner. Analysis migration required: no.
