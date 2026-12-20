@@ -190,6 +190,30 @@ func registerPostHooks() {
                 if let ch = u8(frame, 25, limit), ch <= 1 { fb.parsed["battery_charging"] = .int(ch) }
                 if let on = u8(frame, 26, limit), on <= 1 { fb.parsed["wrist_on"] = .int(on) }
             }
+        } else if evName == "CAPTOUCH_AUTOTHRESHOLD_ACTION" {
+            // Event 32 on a WHOOP 4.0 (firmware 41.17.6.0) is the wear detector's report: a 32-byte body at @16 sent
+            // at every wear-detector state change and, while the strap is off the body, as a 3 -> 3 report every
+            // ~6,921 s (7,200 record periods). Measured on one strap: the strap's own console line "SIGPROC-WEAR-DETECT
+            // V5: moving from state a to state b (debug = d)" pairs one-to-one with an event 32 (31/31, clock fit RMS
+            // 7 ms), and the scaled inputs below match that line's values, floored (31/31). Entering state 3 came with
+            // a WRIST_OFF (event 10) within 2 s in 46 of 49 changes and leaving it with a WRIST_ON (event 9) in 47 of
+            // 49. States 1, 2, 4, 5 and 6 are not named; the reason code is not decoded; what the optical inputs
+            // measure physically is not established. The enum name is kept: it may describe event 32 on other
+            // families. u16@14 declares the body length (32 in all 349 distinct frames seen); a frame declaring
+            // another length, ending early, numbered 288, or with a non-finite f32@44 decodes no field.
+            if u8(frame, 7, limit) == 0, u16(frame, 14, limit) == 32, limit >= 48,
+               let stab = f32(frame, 44, limit), stab.isFinite,
+               let from = u8(frame, 16, limit), let to = u8(frame, 17, limit) {
+                fb.parsed["wear_state_from"] = .int(from)
+                fb.parsed["wear_state_to"] = .int(to)
+                fb.parsed["wear_off_body"] = .int(to == 3 ? 1 : 0)
+                if let r = u8(frame, 18, limit) { fb.parsed["wear_reason"] = .int(r) }
+                if let v = u8(frame, 19, limit) { fb.parsed["wear_ir_near_x16"] = .int(v) }
+                if let v = u8(frame, 20, limit) { fb.parsed["wear_ir_ratio_x4"] = .int(v) }
+                if let v = u8(frame, 21, limit) { fb.parsed["wear_ambient_x16"] = .int(v) }
+                if let v = u8(frame, 22, limit) { fb.parsed["wear_cap_touch"] = .int(v != 0 ? 1 : 0) }
+                if let v = u16(frame, 38, limit) { fb.parsed["wear_state_count"] = .int(v) }
+            }
         } else if evName == "EXTENDED_BATTERY_INFORMATION" {
             // Not decoded by the WHOOP app; keep the heuristic mV scan only.
             let payEnd = limit
