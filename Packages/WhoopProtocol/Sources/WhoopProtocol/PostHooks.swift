@@ -21,6 +21,13 @@ private func payloadLimit(_ frame: [UInt8], trailerStart: Int?) -> Int {
 // Local LE readers mirroring interpreter._read (nil when out of range). `limit` is the D7 payload bound
 // from `payloadLimit`; it is a required argument, never defaulted, so a field read added later cannot
 // silently skip the decision about where its bytes may come from.
+/// The 23 WHOOP 4.0 v24 @86 status bytes seen on one strap (41.17.6.0, 1,726 records, all with bit 0x40
+/// clear). An explicit list: an unseen combination of bits is classed `unknown`, not `status`.
+private let whoop4SpO2StatusBytes: Set<Int> = [
+    0x01, 0x02, 0x03, 0x04, 0x08, 0x10, 0x14, 0x18, 0x20, 0x24, 0x28, 0x30,
+    0x34, 0x38, 0x80, 0x84, 0x88, 0x90, 0x94, 0x98, 0xa0, 0xa4, 0xa8,
+]
+
 private func u8(_ f: [UInt8], _ off: Int, _ limit: Int) -> Int? {
     off >= 0 && off + 1 <= limit ? Int(f[off]) : nil
 }
@@ -465,6 +472,33 @@ func registerPostHooks() {
             }
         }
         fb.parsed["rr_intervals"] = .intArray(rrVals)
+
+        // WHOOP 4.0 v24 @86 (`spo2_candidate_86`) carries two kinds of output, and reading bits out of a
+        // percent-like value would invent flags (97 = 0x61 would look like 0x01). On one WHOOP 4.0 (41.17.6.0,
+        // 170,111 records) @86 was 0 outside measurement windows in every record; inside them (3,059 records,
+        // slot drive codes @81/@83 low nibbles 11/6 to 11/11) it was 77-100 in 1,332 records and one of 23
+        // status bytes, all with bit 0x40 clear, in 1,726; one record held 0x48, which fits neither. So when
+        // @86 is non-zero, `spo2_byte_class` says which kind it is and `spo2_status_bits` repeats a status byte
+        // as a bit set (bit meanings not established). The value stays unvalidated as SpO2; the raw byte is
+        // unchanged in `spo2_candidate_86`. Nothing is emitted for 0. Version 24 only, never the fallback.
+        if version == 24, !usingFallback, let v = u8(frame, 86, limit), v != 0,
+           let d2 = u8(frame, 81, limit), let d3 = u8(frame, 83, limit) {
+            let listedPair = (d2 & 0x0F) == 11 && (6...11).contains(d3 & 0x0F)
+            let cls: String
+            if listedPair && (77...100).contains(v) {
+                cls = "percent_like"
+            } else if listedPair && whoop4SpO2StatusBytes.contains(v) {
+                cls = "status"
+            } else {
+                cls = "unknown"
+            }
+            fb.add(86, 1, "spo2_byte_class", "spo2", value: .string(cls),
+                   note: "percent_like (77-100) / status (one of 23 seen status bytes) / unknown, under drive pairs 11/6-11/11 (WHOOP 4.0 41.17.6.0)")
+            if cls == "status" {
+                fb.add(86, 1, "spo2_status_bits", "spo2", value: .int(v),
+                       note: "the @86 status byte as a bit set; bit meanings not established")
+            }
+        }
 
         // WHOOP 4.0 v24 band sleep_state: bits 4-5 of @84 carry the strap's own state machine, 0 wake /
         // 1 still / 2 asleep / 3 up — the same codes and bit position as the 5/MG v18 @81 byte, so it feeds the

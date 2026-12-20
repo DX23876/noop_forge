@@ -217,6 +217,12 @@ private fun histVersionLayout(version: Int): HistVersion? = when (version) {
     else -> null
 }
 
+/** The 23 WHOOP 4.0 v24 @86 status bytes seen on one strap (41.17.6.0); twin of Swift `whoop4SpO2StatusBytes`. */
+private val WHOOP4_SPO2_STATUS_BYTES = setOf(
+    0x01, 0x02, 0x03, 0x04, 0x08, 0x10, 0x14, 0x18, 0x20, 0x24, 0x28, 0x30,
+    0x34, 0x38, 0x80, 0x84, 0x88, 0x90, 0x94, 0x98, 0xa0, 0xa4, 0xa8,
+)
+
 /**
  * Decode a single type-47 HISTORICAL_DATA frame into the same flat parsed-map keys the Swift
  * `postHooks["historical_data"]` produces. Returns null when the frame is not a valid type-47
@@ -347,6 +353,23 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
         frame.histU16(19, limit)?.let { out["coarse_temp"] = it }
         frame.histF32(36, limit)?.let { out["motion_intensity"] = it }
         frame.histU32(92, limit)?.let { out["step_counter_92"] = it }
+        // WHOOP 4.0 v24 @86 byte class: when @86 is non-zero, say whether it is a percent-like value (77-100)
+        // or one of the 23 seen status bytes, under drive pairs 11/6-11/11 (@81/@83 low nibbles); anything else
+        // is "unknown". Status bytes repeat as `spo2_status_bits`. Twin of Swift PostHooks "historical_data";
+        // the evidence is in its comment.
+        val b86 = frame.histU8(86, limit)
+        val d81 = frame.histU8(81, limit)
+        val d83 = frame.histU8(83, limit)
+        if (b86 != null && b86 != 0 && d81 != null && d83 != null) {
+            val listedPair = (d81 and 0x0F) == 11 && (d83 and 0x0F) in 6..11
+            val cls = when {
+                listedPair && b86 in 77..100 -> "percent_like"
+                listedPair && b86 in WHOOP4_SPO2_STATUS_BYTES -> "status"
+                else -> "unknown"
+            }
+            out["spo2_byte_class"] = cls
+            if (cls == "status") out["spo2_status_bits"] = b86
+        }
     }
 
     // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated orientation
