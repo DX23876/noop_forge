@@ -2925,6 +2925,15 @@ public final class DailyAnalysis {
                     // stored rows: the clock offset the segment choice exists to be immune to, and the one
                     // number that says whether that immunity is still needed.
                     diagLine += "\nrr paths day=\(res.daily.day) \(RRDeliveryPaths.segmentCensus(sleepRrRows))"
+                    // Report-only: lag-1 autocorrelation of the ΔNN behind `rmssd` above
+                    // (`HRVAnalyzer.successiveDiffAcf1`: ~0 for uncorrelated changes, cos 2πf for breathing,
+                    // −0.5 white interval noise, −2/3 white beat-time noise). A hint of beat-timing jitter,
+                    // not a measure of it. Same cleaned series and adjacency as the RMSSD. A line of its own
+                    // so the `hrv diag` fields stay as they are.
+                    let jitterSeries = HRVAnalyzer.cleanRRGapAware(sleepRr)
+                    let dAcf1 = HRVAnalyzer.successiveDiffAcf1(jitterSeries.nn, jitterSeries.contiguous)
+                    diagLine += "\nhrv jitter day=\(res.daily.day) dAcf1="
+                        + (dAcf1.map { String(format: "%.3f", $0) } ?? "nil")
                     if offset == 0, let first = sleepRrRows.first, let last = sleepRrRows.last,
                        let raw = try? await store.rawRrIntervals(deviceId: owner, from: first.ts,
                                                                  to: last.ts, limit: Int.max) {
