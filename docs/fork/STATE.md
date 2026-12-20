@@ -5,6 +5,25 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-20 (integration of the 13.2 work branches on `feature/integration-1220`, local only)
 
+## Integration 2026-12-20 (branch `feature/integration-1220`, from `origin/main` `94d66df2e`)
+
+On the owner's word ("everything finished on main"): merged `feature/nav-prototype` (the 13.2 work branch with
+the calm round, intervals.icu, strapless devices, food journal and AI-41, reviewed 2026-12-18),
+`feature/locked-strap`, `feature/testing-build-age` and `fix/offload-wrist-log`; took the roadmap commit from
+`feature/forge-polish` (its README commits were already on main). Conflicts with the performance round resolved
+in the merge commits (live heart rate kept apart from `AppModel`, Forge pages on per-kind reload keys with the
+work branch's last-read memory); the Android Food page made lazy again on the merged page. Code review of the
+integration: ten findings, nine fixed in `a917672f2`, one not a defect (stated in that commit).
+
+Left out on purpose: the coach branches of August and September (`claude/continue-previous-session-07be89`,
+`claude/ai-coach-baustellen-b783e2`, `feature/coach-performance-and-cost`, `claude/semantic-memory-audit-ec0d27`;
+the coach analysis was paused on 2026-09-24), `feature/training-load-instruments` (colours never approved),
+`local/fw-flash-lab` (local only), `feature/integration-1217` and `claude/website-readme-update-85d35e` (their
+content is on main).
+
+Not checked on a device or strap: the locked-strap hello (revision 3) on a real 5/MG, the 4.0 probe line, the
+merged live heart rate on a running watch session.
+
 ## Performance round (13.2, in progress)
 
 Branch `feature/perf-responsive` from `origin/main` `32a581918`, unpushed. Owner decisions Q1 to Q12 (grilling
