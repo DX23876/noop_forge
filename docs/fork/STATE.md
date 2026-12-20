@@ -5,6 +5,19 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-20 (integration of the 13.2 work branches on `feature/integration-1220`, local only)
 
+## Release readiness for 13.2 (2026-12-20, after `d4eabe290`)
+
+- On main and green on every workflow (`d4eabe290`): the 2026-12-20 integration below. The owner's iPhone runs
+  its Release build; AI-41 had already run there with an earlier install, so no rebuild showed on that phone.
+- Android follow-ups since v13.1.1-dx: eight of nine were built and only lacked their `Android-closes` line,
+  closed in this commit (intervals.icu page, worker, key and workout action in 5644f6d6a; the intervals
+  classification in b7efc5cec; the Health Connect watch as active device and the readings sources in 94f92201e;
+  a watch live path has no Health Connect counterpart). Open: reading Health Connect's `SkinTemperatureRecord`,
+  which needs a connect-client newer than 1.1.0-alpha07 and the skin-temperature permission; the core side
+  (`CoreHealthPlatform.skinTemperature`) is ready.
+- Pending: PRs #135, #136, #138 and #144 (merged by the PR session on the owner's yes), the pinned-Xcode
+  `app-build.yml` run, release notes and the version bump.
+
 ## Integration 2026-12-20 (branch `feature/integration-1220`, from `origin/main` `94d66df2e`)
 
 On the owner's word ("everything finished on main"): merged `feature/nav-prototype` (the 13.2 work branch with
