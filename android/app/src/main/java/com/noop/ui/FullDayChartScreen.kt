@@ -128,8 +128,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // 4.0-v24 with data on other days would contradict itself. `ever*` default true (assume produced) so a
     // 4.0-v24 never flashes the wrong message before the async reads resolve.
     var isWhoop5 by remember { mutableStateOf(false) }
+    // Respiration is unsupported on EVERY WHOOP (4.0, 5/MG, the legacy "WHOOP" label): none sends a breathing
+    // stream; a 4.0's stored @80 is an optical control word (#2945). Mirrors iOS `activeStrapIsWhoop`.
+    var isWhoop by remember { mutableStateOf(false) }
     var everSpo2 by remember { mutableStateOf(true) }
-    var everResp by remember { mutableStateOf(true) }
     // What the source pill calls the owned source: the active device's registry display name (nickname,
     // else "Brand Model"), so an active Oura ring reads "Oura …" over the ring's own series instead of the
     // strap label this row shipped with. null (no registry row) keeps the legacy "My WHOOP". Mirrors iOS
@@ -144,9 +146,9 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         // and false for a non-WHOOP device whose banked stream that estimate refuses.
         val whoop5 = DeviceFamily.isWhoop5Registry(d?.model, d?.brand)
         isWhoop5 = whoop5
+        isWhoop = !OuraRespScale.isRingRateStream(deviceId) && DeviceFamily.forRegistryDevice(d?.model, d?.brand) != null
         val now = System.currentTimeMillis() / 1000
         everSpo2 = !whoop5 || runCatching { vm.repo.spo2Samples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
-        everResp = !whoop5 || runCatching { vm.repo.respSamples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
     }
     // The visible window the gestures drive; null → the whole day.
     var window by remember { mutableStateOf<LongRange?>(null) }
@@ -314,11 +316,12 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                             loading && points.isEmpty() ->
                                 Text(stringResource(R.string.timeline_loading_day), style = NoopType.footnote, color = Palette.textTertiary)
                             points.isEmpty() -> {
-                                // #623: the metric is genuinely UNSUPPORTED on this strap only when it's a
-                                // 5.0-family strap that has never produced it — not merely an empty window.
-                                val metricUnsupported = ownedOnly && isWhoop5 && when (metric) {
-                                    TimelineMetric.Spo2 -> !everSpo2
-                                    TimelineMetric.Respiration -> !everResp
+                                // #623: the metric is genuinely UNSUPPORTED on this strap — SpO2 on a 5.0-family
+                                // strap that has never produced it, respiration on any WHOOP — not merely an
+                                // empty window.
+                                val metricUnsupported = ownedOnly && when (metric) {
+                                    TimelineMetric.Spo2 -> isWhoop5 && !everSpo2
+                                    TimelineMetric.Respiration -> isWhoop
                                     else -> false
                                 }
                                 EmptyTimelineState(metric, ownedOnly, metricUnsupported)
@@ -405,11 +408,10 @@ private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metri
     ) {
         Text(stringResource(R.string.timeline_empty_metric, metric.title.lowercase(Locale.US)),
             style = NoopType.body, color = Palette.textSecondary)
-        // #623: when SpO2 / raw respiration is genuinely unsupported on this strap (a 5.0-family strap that
-        // has never produced it — those are 4.0-only wire signals), say so instead of a generic "nothing
-        // offloaded" that reads as broken, and point respiration at the Health screen where the R-R/RSA
-        // estimate surfaces. [metricUnsupported] already folds in the family + never-produced + ownedOnly
-        // gate, so a 4.0-v24 with data on other days keeps the generic message.
+        // #623: when SpO2 (a 5.0-family strap that has never produced it) or respiration (any WHOOP) is
+        // genuinely unsupported on this strap, say so instead of a generic "nothing offloaded" that reads as
+        // broken, and point respiration at the Health screen where the R-R/RSA estimate surfaces.
+        // [metricUnsupported] already folds in the family + never-produced + ownedOnly gate.
         val reason = when {
             metricUnsupported && metric == TimelineMetric.Spo2 ->
                 stringResource(R.string.timeline_spo2_not_on_whoop5)
@@ -494,12 +496,13 @@ private suspend fun readTimeline(
                 .map { TimelinePoint(it.ts, skinTempCelsius(it.raw, family)) }
         }
         TimelineMetric.Respiration ->
-            // Two quantities share this table: a WHOOP's raw respiration ADC waveform (plotted verbatim,
-            // as before) and an Oura ring's own per-window RATE in milli-bpm (0x6A instrumentation), which
-            // is scaled back to breaths/min so the track reads as ~14-16 instead of ~14,375.
-            // `OuraRespScale` is the single place that mapping lives. Mirrors Swift.
-            runCatching { repo.respSamples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
-                .map { TimelinePoint(it.ts, OuraRespScale.displayValue(it.raw, deviceId)) }
+            // Only a device that measures a breathing RATE has rows to show: an Oura ring (0x6A) or a watch
+            // read through a health platform, stored in milli-bpm and plotted as breaths/min. A WHOOP's rows
+            // are the 4.0 @80 optical slot-control word (#2945), not breathing, so they are not read at all;
+            // the rows stay stored. `OuraRespScale` is the single place that rule lives. Mirrors Swift.
+            if (!OuraRespScale.isRingRateStream(deviceId)) emptyList()
+            else runCatching { repo.respSamples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
+                .mapNotNull { row -> OuraRespScale.timelineRate(row.raw, deviceId)?.let { TimelinePoint(row.ts, it) } }
         TimelineMetric.Motion ->
             runCatching { repo.gravitySamplesUnion(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
                 .map { TimelinePoint(it.ts, kotlin.math.sqrt(it.x * it.x + it.y * it.y + it.z * it.z)) }
@@ -566,6 +569,7 @@ private fun unitSuffix(metric: TimelineMetric, tempUnit: TemperatureUnit): Strin
     TimelineMetric.SkinTemp -> UnitFormatter.temperatureUnit(tempUnit)   // #101: °C / °F per preference
     TimelineMetric.Hrv -> " ms"
     TimelineMetric.Movement -> " s"   // seconds of movement per ~30 s window (ring's 0x47 activity)
+    TimelineMetric.Respiration -> " br/min"   // only breathing rates reach this track (OuraRespScale)
     else -> ""
 }
 

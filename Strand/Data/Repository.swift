@@ -2681,6 +2681,18 @@ final class Repository: ObservableObject {
         return DeviceFamily.isWhoop5Registry(model: d?.model, brand: d?.brand)
     }
 
+    /// Is the ACTIVE device a WHOOP of any family (4.0, 5.0/MG, or the legacy "WHOOP" label)? Gates the
+    /// deep timeline's respiration empty-state copy: no WHOOP sends a breathing stream, and every WHOOP's
+    /// estimated rate (R-R) is on the Health screen. A ring or a watch whose rows ARE a rate is never one;
+    /// a positively non-WHOOP brand is not one (#1086). No store → `false`, the generic copy.
+    /// Twin of Android's `FullDayChartScreen`.
+    func activeStrapIsWhoop() -> Bool {
+        guard let store, !OuraRespScale.isRingRateStream(deviceId: deviceId) else { return false }
+        let devices = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
+        let d = devices.first(where: { $0.id == deviceId })
+        return DeviceFamily.forRegistryDevice(model: d?.model, brand: d?.brand) != nil
+    }
+
     /// The active device's registry display name (nickname, else "Brand Model") for a screen that names
     /// the source of what it plots — the Deep Timeline's source row. `nil` when the active id has no
     /// registry row (the pre-registry seeded strap), so the caller keeps its legacy "My WHOOP" copy.
@@ -2703,6 +2715,8 @@ final class Repository: ObservableObject {
         case .spo2:
             return !(((try? await store.spo2Samples(deviceId: deviceId, from: 0, to: now, limit: 1)) ?? []).isEmpty)
         case .respiration:
+            // Only breathing-rate rows count (`OuraRespScale`): a WHOOP's stored `@80` words are not respiration.
+            guard OuraRespScale.isRingRateStream(deviceId: deviceId) else { return false }
             return !(((try? await store.respSamples(deviceId: deviceId, from: 0, to: now, limit: 1)) ?? []).isEmpty)
         default:
             return true
@@ -2711,8 +2725,9 @@ final class Repository: ObservableObject {
 
     /// Raw points for a non-HR timeline metric, mapped to display units (skin temp → °C DEVICE-FAMILY-AWARE
     /// via `skinTempCelsius`: 5/MG centidegrees (#156), WHOOP 4.0 v24 raw ADC (#938); HRV → per-RR
-    /// instantaneous from RR ms; respiration/SpO₂/motion as the stored signal). Empty when the strap
-    /// offloaded nothing for the window. `family` is the strap that wrote `source`'s rows.
+    /// instantaneous from RR ms; respiration as breaths/min from rate-measuring devices only; SpO₂/motion as
+    /// the stored signal). Empty when the strap offloaded nothing for the window. `family` is the strap that
+    /// wrote `source`'s rows.
     private func timelineRawMetric(metric: TimelineMetric, store: WhoopStore, source: String,
                                    family: DeviceFamily, from: Int, to: Int) async -> [TrendPoint] {
         switch metric {
@@ -2758,13 +2773,16 @@ final class Repository: ObservableObject {
                     .map { Self.timelinePoint($0.ts, skinTempCelsius(raw: $0.raw, family: family)) }
             }.value
         case .respiration:
-            // Two quantities share this table: a WHOOP's raw respiration ADC waveform (plotted verbatim,
-            // as before) and an Oura ring's own per-window RATE in milli-bpm (0x6A instrumentation), which
-            // is scaled back to breaths/min so the track reads as ~14–16 instead of ~14,375.
-            // `OuraRespScale` is the single place that mapping lives.
+            // Only a device that measures a breathing RATE has rows to show: an Oura ring (0x6A) or a watch
+            // read through a health platform, stored in milli-bpm and plotted as breaths/min. A WHOOP's rows
+            // are the 4.0 `@80` optical slot-control word (#2945), not breathing, so its ids are not read at
+            // all; the rows stay stored. `OuraRespScale` is the single place that rule lives.
+            guard OuraRespScale.isRingRateStream(deviceId: source) else { return [] }
             let s = (try? await store.respSamples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
             return await Task.detached(priority: .utility) {
-                s.map { Self.timelinePoint($0.ts, OuraRespScale.displayValue(raw: $0.raw, deviceId: source)) }
+                s.compactMap { row in
+                    OuraRespScale.timelineRate(raw: row.raw, deviceId: source).map { Self.timelinePoint(row.ts, $0) }
+                }
             }.value
         case .motion:
             // Gravity vector magnitude as a coarse movement signal (1 g at rest).
