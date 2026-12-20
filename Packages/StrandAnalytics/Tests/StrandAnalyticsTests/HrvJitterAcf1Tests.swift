@@ -1,10 +1,9 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// `HRVAnalyzer.successiveDiffAcf1`, the report-only beat-timing jitter readout. Twin of Android's
-/// `HrvJitterAcf1Test`. The expected values are the textbook ones: a slow tachogram differences to ACF1
-/// near 1, a breathing line at f cycles per beat to cos(2πf), white interval noise to −1/2 and white
-/// beat-time noise to −2/3.
+/// `HRVAnalyzer.successiveDiffAcf1`, the report-only beat-timing jitter readout. The expected values
+/// are the textbook ones: a slow tachogram differences to ACF1 near 1, a breathing line at f cycles per
+/// beat to cos(2πf), white interval noise to −1/2 and white beat-time noise to −2/3.
 final class HrvJitterAcf1Tests: XCTestCase {
 
     /// Deterministic uniform noise in −1...1 (an LCG; quality is ample for a mean-of-thousands check).

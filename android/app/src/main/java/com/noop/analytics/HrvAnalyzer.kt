@@ -236,51 +236,6 @@ object HrvAnalyzer {
         return if (count < 1) null else sqrt(sumSq / count.toDouble())
     }
 
-    /** Fewest lag-1 pairs (three adjacent cleaned beats each) [successiveDiffAcf1] judges a series on. */
-    const val MIN_ACF1_PAIRS = 30
-
-    /**
-     * Lag-1 autocorrelation of the gap-aware successive differences (the ΔNN [rmssdGapAware] squares), or
-     * null with fewer than [MIN_ACF1_PAIRS] lag-1 pairs or no spread. REPORT-ONLY. Reference values under
-     * their own assumptions: about 0 for uncorrelated changes, −0.5 white interval noise, −2/3 white
-     * beat-time noise, cos(2πf) breathing. It does not quantify the timing-error share of RMSSD. Pearson
-     * correlation of the matched pairs, each side on its own mean, so it stays in −1..1. Swift twin:
-     * `HRVAnalyzer.successiveDiffAcf1`.
-     */
-    fun successiveDiffAcf1(nn: List<Double>, contiguous: List<Boolean>): Double? {
-        require(nn.size == contiguous.size) { "nn and contiguous must be the same length" }
-        if (nn.size < 3) return null
-        val diff = DoubleArray(nn.size)
-        for (i in 1 until nn.size) if (contiguous[i]) diff[i] = nn[i] - nn[i - 1]
-        // Pass 1: the means of the current and previous differences over the matched pairs only.
-        var curSum = 0.0
-        var prevSum = 0.0
-        var pairs = 0
-        for (i in 2 until nn.size) {
-            if (!contiguous[i] || !contiguous[i - 1]) continue
-            curSum += diff[i]
-            prevSum += diff[i - 1]
-            pairs += 1
-        }
-        if (pairs < MIN_ACF1_PAIRS) return null
-        val curMean = curSum / pairs.toDouble()
-        val prevMean = prevSum / pairs.toDouble()
-        // Pass 2: Pearson correlation of those pairs.
-        var lagSum = 0.0
-        var curSq = 0.0
-        var prevSq = 0.0
-        for (i in 2 until nn.size) {
-            if (!contiguous[i] || !contiguous[i - 1]) continue
-            val a = diff[i] - curMean
-            val b = diff[i - 1] - prevMean
-            lagSum += a * b
-            curSq += a * a
-            prevSq += b * b
-        }
-        if (curSq <= 0.0 || prevSq <= 0.0) return null
-        return lagSum / sqrt(curSq * prevSq)
-    }
-
     /**
      * pNN50 (% of successive |ΔNN| > 50 ms) counting only gap-free pairs, mirroring [rmssdGapAware].
      * Identical to the plain pNN50 when there are no gaps. Returns null when no valid pair exists.

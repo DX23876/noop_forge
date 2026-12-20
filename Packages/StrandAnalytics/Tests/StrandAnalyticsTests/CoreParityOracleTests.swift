@@ -243,14 +243,6 @@ final class CoreParityOracleTests: XCTestCase {
                    return ["nn": (0..<r.int(0...200)).map { _ in base + r.double(-150...150) }]
                },
                run: { a in nn(HRVAnalyzer.rmssdRaw(a["nn"] as! [Double])) }),
-        Oracle(name: "HRVAnalyzer.successiveDiffAcf1",
-               inputs: cases(40, seed: 44) { r in
-                   let base = r.double(500...1300)
-                   let n = r.int(0...240)
-                   return ["nn": (0..<n).map { _ in base + r.double(-150...150) },
-                           "contiguous": (0..<n).map { i in i > 0 && r.chance(0.9) }]
-               },
-               run: { a in nn(HRVAnalyzer.successiveDiffAcf1(a["nn"] as! [Double], a["contiguous"] as! [Bool])) }),
         Oracle(name: "DaytimeStress.analyze",
                inputs: cases(12, seed: 12) { r in
                    let start = 1_760_000_000 - 1_760_000_000 % 86_400 + r.int(0...6) * 3_600

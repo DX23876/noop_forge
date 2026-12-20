@@ -333,7 +333,7 @@ public enum HRVAnalyzer {
     /// It is the Pearson correlation of the matched pairs only: each side is centred on its own mean over
     /// those pairs, so a difference that belongs to no pair has no effect, and the result stays in −1...1
     /// however fragmented the series is.
-    /// Kotlin twin: `HrvAnalyzer.successiveDiffAcf1`.
+    /// Core only: Android reads the diagnostic line from the shared core and has no Kotlin copy.
     public static func successiveDiffAcf1(_ nn: [Double], _ contiguous: [Bool]) -> Double? {
         precondition(nn.count == contiguous.count, "nn and contiguous must be the same length")
         guard nn.count >= 3 else { return nil }

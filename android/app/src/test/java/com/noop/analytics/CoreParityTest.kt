@@ -105,9 +105,6 @@ class CoreParityTest {
                 "maxHR" to set.maxHR, "seconds" to t.seconds, "below" to t.belowZone1)
         },
         "HRVAnalyzer.rmssdRaw" to { i -> HrvAnalyzer.rmssdRaw(doubles(i.getJSONArray("nn"))) },
-        "HRVAnalyzer.successiveDiffAcf1" to { i ->
-            HrvAnalyzer.successiveDiffAcf1(doubles(i.getJSONArray("nn")), bools(i.getJSONArray("contiguous")))
-        },
         "DaytimeStress.analyze" to { i ->
             val rrRows = i.getJSONArray("rr")
             val rr = (0 until rrRows.length()).map { k ->
