@@ -67,6 +67,24 @@ class LogicalDayDstTest {
         }
     }
 
+    /** The Today rail (ForgeTodayTimeline): today is [logicalDayNow], yesterday the calendar day before it. */
+    @Test
+    fun theTimelinesTodayAndYesterdayAcrossNewYorkChanges() {
+        val ny = "America/New_York"
+        val cases = listOf(
+            Triple(at(ny, LocalDate.of(2026, 3, 8), 4, 30), "2026-03-08", "2026-03-07"),
+            Triple(at(ny, LocalDate.of(2026, 11, 1), 3, 30), "2026-10-31", "2026-10-30"),
+            Triple(at(ny, LocalDate.of(2026, 3, 8), 3, 30), "2026-03-07", "2026-03-06"),
+            Triple(at(ny, LocalDate.of(2026, 11, 1), 4, 0), "2026-11-01", "2026-10-31"),
+        )
+        for ((now, today, yesterday) in cases) {
+            val t = logicalDay(now)
+            assertEquals("$now", today, t.toString())
+            assertEquals("$now", yesterday, t.minusDays(1).toString())
+            assertEquals("$now", listOf(yesterday, today), logicalDayKeysEndingAt(now, 2))
+        }
+    }
+
     @Test
     fun sevenDayWindowsAcrossTransitionsHaveNoRepeatedOrMissingDates() {
         val qatar = Triple("Asia/Qatar", LocalDate.of(2026, 3, 8), LocalDate.of(2026, 11, 1))

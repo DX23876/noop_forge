@@ -130,6 +130,31 @@ final class LogicalDayDSTTests: XCTestCase {
         }
     }
 
+    /// The Today timeline's today and yesterday (ForgeTodayView) come from one `now` by calendar steps. "Now minus
+    /// 86,400 s" gave 6 Mar for yesterday at 04:30 on 8 Mar, and 31 Oct (= today) at 03:30 on 1 Nov.
+    func testTheTimelinesTodayAndYesterdayAcrossNewYorkChanges() {
+        let cal = calendar("America/New_York")
+        let cases: [(DateComponents, String, String)] = [
+            (DateComponents(year: 2026, month: 3, day: 8, hour: 4, minute: 30), "2026-03-08", "2026-03-07"),
+            (DateComponents(year: 2026, month: 11, day: 1, hour: 3, minute: 30), "2026-10-31", "2026-10-30"),
+            (DateComponents(year: 2026, month: 3, day: 8, hour: 3, minute: 30), "2026-03-07", "2026-03-06"),
+            (DateComponents(year: 2026, month: 11, day: 1, hour: 4, minute: 0), "2026-11-01", "2026-10-31"),
+            (DateComponents(year: 2027, month: 1, day: 1, hour: 3, minute: 59), "2026-12-31", "2026-12-30"),
+        ]
+        for (parts, today, yesterday) in cases {
+            let now = cal.date(from: parts)!
+            let pair = LogicalDay.days(endingAt: now, count: 2, calendar: cal).map { dayString($0, cal) }
+            XCTAssertEqual(pair, [yesterday, today], "\(parts)")
+        }
+    }
+
+    func testKeysAreTheDaysAsDayKeys() {
+        let now = Date(timeIntervalSince1970: 1_773_000_000)
+        XCTAssertEqual(LogicalDay.keys(endingAt: now, count: 2),
+                       LogicalDay.days(endingAt: now, count: 2).map(StoreReader.localDayKey))
+        XCTAssertEqual(LogicalDay.keys(endingAt: now, count: 2).last, LogicalDay.key(now))
+    }
+
     func testTheWaterHistoryUsesTheSameWindow() async throws {
         // In the machine's own zone: `history` lists exactly the window `days(endingAt:)` gives.
         let now = Date(timeIntervalSince1970: 1_773_000_000)

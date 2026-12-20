@@ -15,8 +15,8 @@ public enum LogicalDay {
     ///
     /// The boundary is the local wall clock, not elapsed time: subtracting four hours of seconds put 04:00-05:00
     /// on a spring-forward day on the day before, and 03:00-04:00 on a fall-back day on the new day. Noon is the
-    /// anchor because no zone changes its clock at noon, so a day step or a formatter in a nearby zone cannot
-    /// move it onto another date.
+    /// anchor because daylight-saving changes happen overnight, so noon is hours from the nearest one and a
+    /// one-hour shift around it stays on the same date.
     public static func date(_ now: Date, rolloverHour: Int = rolloverHour, calendar: Calendar = .current) -> Date {
         let dayStart = calendar.startOfDay(for: now)
         let logicalStart = calendar.component(.hour, from: now) < rolloverHour
@@ -41,6 +41,12 @@ public enum LogicalDay {
             let day = calendar.date(byAdding: .day, value: -back, to: today) ?? today
             return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
         }
+    }
+
+    /// `yyyy-MM-dd` keys of the `count` logical days ending on `now`'s, oldest first (`days(endingAt:)`): today is
+    /// the last, yesterday the one before. One `now` for all of them, so they cannot straddle a rollover.
+    public static func keys(endingAt now: Date, count: Int, rolloverHour: Int = rolloverHour) -> [String] {
+        days(endingAt: now, count: count, rolloverHour: rolloverHour).map(StoreReader.localDayKey)
     }
 
     /// The moment with `time`'s clock time that belongs to the logical day `day`: a clock time before the rollover
