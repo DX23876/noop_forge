@@ -309,7 +309,7 @@ public enum HRVAnalyzer {
         return pairs < 1 ? nil : Double(nn50) / Double(pairs) * 100.0
     }
 
-    // MARK: - Beat-timing jitter readout (report-only)
+    // MARK: - Successive-difference correlation readout (report-only)
 
     /// Fewest lag-1 pairs (three adjacent cleaned beats each) `successiveDiffAcf1` judges a series on.
     /// Below it the estimate is noisier than what it is meant to show.
@@ -320,14 +320,14 @@ public enum HRVAnalyzer {
     /// gates or scores on it.
     ///
     /// Reference values, each under its own assumption: uncorrelated beat-to-beat changes give about 0,
-    /// and slow drift pushes it towards +1. White noise on the interval values gives −0.5. White noise on
-    /// the beat TIMES (a detector placing each beat a little early or late) gives −2/3, because each timing
-    /// error enters two intervals with opposite signs. Breathing alone gives cos(2πf), with f in breaths
-    /// per beat: about 0 at 15 breaths/min and 60 bpm, and −0.5 only at one breath every 3 beats. More
-    /// negative values can be consistent with beat-timing jitter, but physiological variation and other
-    /// sources of interval variability can produce similar values. This metric does not quantify the
-    /// contribution of timing error to RMSSD, and no validated cut-off exists, so it is a number in the
-    /// diagnostic log and not a gate.
+    /// and slow drift pushes it towards +1. White noise on the interval values gives −0.5, and white noise
+    /// on the beat times gives −2/3, because each timing error enters two intervals with opposite signs. A
+    /// pure breathing sinusoid sampled once per beat gives cos(2πf), with f in breaths per beat: about 0 at
+    /// 15 breaths/min and 60 bpm, and −0.5 only at one breath every 3 beats. Real series mix these, and how
+    /// the series is built matters too: missed or merged beats, and beats joined across a gap whose
+    /// timestamps don't line up, can also push it negative. So it describes how successive changes relate,
+    /// not where they come from. It does not measure timing error or its share of RMSSD, and no validated
+    /// cut-off exists, so it is a number in the diagnostic log and not a gate.
     ///
     /// A difference needs two adjacent beats and a lag-1 pair needs three, so a dropped beat breaks both.
     /// It is the Pearson correlation of the matched pairs only: each side is centred on its own mean over

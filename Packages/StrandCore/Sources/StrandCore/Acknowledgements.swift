@@ -83,7 +83,7 @@ public enum Acknowledgements {
         Contributor(handle: "@59n", work: "One HRV value per night when the history is rebuilt in Apple Health"),
         Contributor(handle: "@sondrealf", work: "The whole day's heart rate as a Today card, an Apple Health sync that no longer hangs on an unanswered query"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@pilleuspulcher-blip", work: "Widgets that show today's Rest and Effort"),
-        Contributor(handle: "@magnetarQ", work: "WHOOP 4.0 strap condition report, R11 lanes, per-second fields, beatless heart rate kept out of scores, Linux package tests, the v24 @68 and @70 fields documented, the @79, @86 and wear detector decodes, the HRV jitter line"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@magnetarQ", work: "WHOOP 4.0 strap condition report, R11 lanes, per-second fields, beatless heart rate kept out of scores, Linux package tests, the v24 @68 and @70 fields documented, the @79, @86 and wear detector decodes, the HRV dacf1 line"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@vkashyap13", work: "Workout suggestions refresh after a strap sync"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@Partixel", work: "Android notifications on the wrist, quiet hours that end at waking, the WHOOP 4.0 buzz count"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@fadkeprasad", work: "Power-saving cadence for automatic syncs"),

@@ -186,7 +186,7 @@ the notification listener on a phone.
 
 WHOOP 4.0 pull requests by @magnetarQ (2026-12-20, on main after `d4eabe290`): #135 (v24 @79 optical preset and
 clip flags), #136 (@86 percent or status byte), #138 (event 32, the wear detector's report) merged as submitted;
-#144 (nightly `hrv jitter dAcf1=` log line) merged without its Kotlin copy, since Android reads the line from the
+#144 (nightly `hrv dacf1 dAcf1=` log line) merged without its Kotlin copy, since Android reads the line from the
 core. Decode output and a log line only: nothing stored, gated or scored, no analysis migration. Release notes:
 thank @magnetarQ.
 

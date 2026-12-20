@@ -2927,12 +2927,13 @@ public final class DailyAnalysis {
                     diagLine += "\nrr paths day=\(res.daily.day) \(RRDeliveryPaths.segmentCensus(sleepRrRows))"
                     // Report-only: lag-1 autocorrelation of the ΔNN behind `rmssd` above
                     // (`HRVAnalyzer.successiveDiffAcf1`: ~0 for uncorrelated changes, cos 2πf for breathing,
-                    // −0.5 white interval noise, −2/3 white beat-time noise). A hint of beat-timing jitter,
-                    // not a measure of it. Same cleaned series and adjacency as the RMSSD. A line of its own
-                    // so the `hrv diag` fields stay as they are.
-                    let jitterSeries = HRVAnalyzer.cleanRRGapAware(sleepRr)
-                    let dAcf1 = HRVAnalyzer.successiveDiffAcf1(jitterSeries.nn, jitterSeries.contiguous)
-                    diagLine += "\nhrv jitter day=\(res.daily.day) dAcf1="
+                    // −0.5 white interval noise, −2/3 white beat-time noise). Missed, merged or misjoined
+                    // beats can move it as well, so it says nothing on its own about where the variation comes
+                    // from. Same cleaned series and adjacency as the RMSSD. A line of its own so the
+                    // `hrv diag` fields stay as they are.
+                    let acfSeries = HRVAnalyzer.cleanRRGapAware(sleepRr)
+                    let dAcf1 = HRVAnalyzer.successiveDiffAcf1(acfSeries.nn, acfSeries.contiguous)
+                    diagLine += "\nhrv dacf1 day=\(res.daily.day) dAcf1="
                         + (dAcf1.map { String(format: "%.3f", $0) } ?? "nil")
                     if offset == 0, let first = sleepRrRows.first, let last = sleepRrRows.last,
                        let raw = try? await store.rawRrIntervals(deviceId: owner, from: first.ts,
