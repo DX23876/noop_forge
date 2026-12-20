@@ -2322,12 +2322,6 @@ public final class DailyAnalysis {
             // `weight` holds for the whole window, `weight` is that day's own. Rebuilding the current
             // side without the day would diff against some other day's weight and invent a difference.
             var firstSemanticMismatch: (day: String, stored: String)? = nil
-            // #938: the WHOOP 4.0 ADC offset is per-device, not per-night. Learn one anchor per owner
-            // from the whole scan window and reuse it for every night so cross-night deviations survive.
-            let skinAnchorScanFrom = nowLocalMidnight - (maxDays - 1) * 86_400 - StreamReadCap.lookbackSeconds
-            let skinAnchorScanTo = nowLocalMidnight + 18 * 3_600
-            var skinAnchorByOwner: [String: Double] = [:]
-            var skinAnchorResolvedOwners = Set<String>()
             // The ceiling each day's energy model used, so a detected bout's calories (which backfill real
             // rows without energy) are priced on the curve the day's workouts are.
             let workoutPeakByDay = await self.repo.energyPeakMETByDay(
@@ -2494,8 +2488,11 @@ public final class DailyAnalysis {
                 // `analyzeDay` as what they are: the device's OWN measured respiratory rate, which
                 // becomes the night's `respRateBpm` instead of the RSA estimate. A WHOOP owner gets the
                 // rows in the first list and nothing in the second, so its night is unchanged.
-                let respRows = (try? await store.respSamples(deviceId: owner, from: from, to: to,
-                                                             limit: Int.max)) ?? []
+                // `forScoring` keeps no device's rows, so only a rate stream (`forVendorRate`) needs the read: a
+                // WHOOP owner's rows (the 4.0's @80 control word) are not read at all.
+                let respRows = OuraRespScale.isRingRateStream(deviceId: owner)
+                    ? ((try? await store.respSamples(deviceId: owner, from: from, to: to, limit: Int.max)) ?? [])
+                    : []
                 let resp = OuraRespScale.forScoring(respRows, deviceId: owner)
                 let vendorResp = OuraRespScale.forVendorRate(respRows, deviceId: owner)
                 let grav = (try? await store.gravitySamples(deviceId: owner, from: from, to: to, limit: Int.max)) ?? []
@@ -2511,33 +2508,9 @@ public final class DailyAnalysis {
                 let skinFamily = Self.skinTempFamily(forOwner: owner, devices: regDevices)
                 // #1467: the worn-gate timestamp tolerance for this owner (0 for WHOOP, byte-identical).
                 let skinWornToleranceSec = Self.skinTempWornToleranceSec(forOwner: owner, devices: regDevices)
-                // #938 (second capture): learn THIS device's worn skin-temp anchor raw ONCE, WINDOW-WIDE (the
-                // whole scan window's skin samples), not per-night. The @72 skin-temp ADC's register offset is
-                // per-device — a second real 4.0 strap shares the no-contact floor (~509) + 11-bit saturation
-                // (2047) but a worn band ~1100–1600 (nightly mean raw ~1290), which the global 826 anchor maps
-                // to 47–72 °C, so 100% of its worn samples fail the 28–42 °C gate (kept=0, no baseline, no
-                // signal). WINDOW-WIDE, not per-night: a per-night re-centre would subtract each night's own
-                // mean and ERASE the cross-night deviation the skinTempDevC signal exists to carry.
-                // Deterministic per run; SAFE because the skin baseline is re-folded from the SAME window's
-                // nightly means every run, so this constant offset cancels in the deviation. nil for a non-4.0
-                // owner (`.whoop5` ignores the anchor) or when <100 in-band samples exist → the conversion
-                // falls back to the global anchor (byte-identical to today).
-                let skinAnchorRaw: Double?
-                if skinFamily == .whoop4 {
-                    if !skinAnchorResolvedOwners.contains(owner) {
-                        let windowSkin = (try? await store.skinTempSamples(deviceId: owner,
-                                                                           from: skinAnchorScanFrom,
-                                                                           to: skinAnchorScanTo,
-                                                                           limit: Int.max)) ?? []
-                        if let anchor = Whoop4SkinTemp.deviceAnchorRaw(windowSkin.map { $0.raw }) {
-                            skinAnchorByOwner[owner] = anchor
-                        }
-                        skinAnchorResolvedOwners.insert(owner)
-                    }
-                    skinAnchorRaw = skinAnchorByOwner[owner]
-                } else {
-                    skinAnchorRaw = nil
-                }
+                // No WHOOP 4.0 anchor scan: the 4.0 banks decidegrees at @76 and `skinTempCelsius` ignores the
+                // anchor for it, so analyzeDay gets none (#938's window-wide scan read the whole window's skin
+                // rows for a value nothing converted with). The diagnostics still learn it for their own lines.
                 // Wrist-wear events in the night window, paired into off-wrist [start, end) intervals for the
                 // off-wrist sleep backstop (#500). The HR-gap proxy in the stager is the always-on guard;
                 // these explicit intervals sharpen it under the FRACTIONAL rule (#504) , a session is dropped
@@ -2775,7 +2748,6 @@ public final class DailyAnalysis {
                                                      dayGravity: dayGrav,
                                                      skinTemp: skin,
                                                      skinTempFamily: skinFamily,   // #938
-                                                     skinTempAnchorRaw: skinAnchorRaw,   // #938 second capture
                                                      skinTempWornToleranceSec: skinWornToleranceSec,   // #1467
                                                      spo2: spo2,                   // #93
                                                      profile: dayProfile, baselines: baselines1,
