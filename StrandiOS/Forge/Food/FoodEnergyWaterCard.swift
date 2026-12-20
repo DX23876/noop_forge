@@ -37,7 +37,9 @@ struct FoodEnergyWaterCard: View {
             }
             .buttonStyle(.plain)
         }
-        .task(id: repo.derivedReload) { await load() }
+        // The burn so far moves with the raw streams (`derivedReload`); a logged drink moves only the series counter,
+        // and the key's day turns over at the logical day's 04:00 too.
+        .task(id: [AnyHashable(repo.derivedReload), AnyHashable(repo.reloadKey(.series))]) { await load() }
     }
 
     /// "of 4.2 L · 38 %", from the same goal the Drinking page uses.

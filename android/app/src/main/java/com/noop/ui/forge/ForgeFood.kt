@@ -718,7 +718,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     }
                 }
                 if (s != null) {
-                    items(s.meals) { meal ->
+                    // Keyed on the meal, so a card's open menu or delete confirmation stays with its meal when a reload
+                    // adds or removes one above it. An entry belongs to one meal, so its first entry names it.
+                    items(s.meals, key = { "meal-${it.kind}-${it.start}-${it.entries.firstOrNull()?.id}" }) { meal ->
                         MealCard(meal, showPicture = mealPictures, onEdit = { editing = it },
                                  onKeep = { keepingIds = meal.entries.filter { it.grams != null }.map { it.id } },
                                  onCopy = { copyingMeal = meal }, onAdd = { addTo(meal.slot) }, potNames = potNames,

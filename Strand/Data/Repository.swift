@@ -213,15 +213,20 @@ final class Repository: ObservableObject {
     /// A view over raw streams (live heart rate, stress, steps so far) keeps `derivedReload` instead.
     /// The strap is part of the key: re-pointing it writes no counted table, yet the reads follow the active id.
     struct DataReloadKey: Hashable { let counters: [Int]; let day: String; let device: String; let caches: Int }
+    /// The day part of every reload key: the calendar day and the logical day (which rolls at 04:00), so a view
+    /// reading either reloads when its own day turns over.
+    private static func reloadDay(_ now: Date = Date()) -> String {
+        localDayKey(now) + "|" + logicalDayKey(now)
+    }
     func reloadKey(_ kinds: DataRevisions.Kind...) -> DataReloadKey {
-        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.localDayKey(Date()),
+        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.reloadDay(),
                       device: deviceId, caches: 0)
     }
     /// For a view that also reads this repository's in-memory caches (`days`, `sleeps`, `importedSleep`,
     /// `restTraits`): those are filled by `refresh()` after the store commit, so the key moves with `refreshSeq` too.
     /// Keyed on the counters alone it would rebuild from the old caches and keep that result after the refresh.
     func reloadKeyWithCaches(_ kinds: DataRevisions.Kind...) -> DataReloadKey {
-        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.localDayKey(Date()),
+        DataReloadKey(counters: kinds.map { dataRevisions[$0] }, day: Repository.reloadDay(),
                       device: deviceId, caches: refreshSeq)
     }
 

@@ -19,6 +19,18 @@ enum CoreStrap {
                                      urgent: warning.urgent))
     }
 
+    /// The strap's link facts as Kotlin's `strapLinkFactsJson()` sends them: one parser for the warning card and
+    /// Today's state line, so the two readouts of the strap stand on the same facts.
+    static func linkFacts(_ args: [String: Any]) -> StrapLinkFacts {
+        StrapLinkFacts(hasStrap: args["hasStrap"] as? Bool ?? false,
+                       connected: args["connected"] as? Bool ?? false,
+                       connectedSince: date(args["connectedSinceSec"]),
+                       handshakeOff: args["handshakeOff"] as? Bool ?? false,
+                       pairingRefused: args["pairingRefused"] as? Bool ?? false,
+                       historyAccess: (args["historyAccess"] as? String)
+                           .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open)
+    }
+
     static func date(_ value: Any?) -> Date? {
         (value as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
     }
@@ -31,13 +43,7 @@ enum CoreStrap {
                                                retries: (args["retries"] as? NSNumber)?.intValue ?? 0, now: now)
             return due ? "true" : "false"
         case "strap.syncHealth":
-            let facts = StrapLinkFacts(hasStrap: args["hasStrap"] as? Bool ?? false,
-                                       connected: args["connected"] as? Bool ?? false,
-                                       connectedSince: date(args["connectedSinceSec"]),
-                                       handshakeOff: args["handshakeOff"] as? Bool ?? false,
-                                       pairingRefused: args["pairingRefused"] as? Bool ?? false,
-                                       historyAccess: (args["historyAccess"] as? String)
-                                           .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open)
+            let facts = linkFacts(args)
             guard let (store, _) = ShadowSession.storeAndPath else { return "null" }
             // The reading Today's state line reads too (`TodayStateLine.strapReading`): Android passes both the same
             // `nowSec`, so the card and "No data from your strap since" stand on one clock.

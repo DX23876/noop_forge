@@ -31,7 +31,8 @@ object UpdateCheck {
 
     sealed interface Result {
         data class UpToDate(val version: String) : Result
-        data class Available(val version: String, val url: String, val notes: String) : Result
+        data class Available(val version: String, val url: String, val notes: String,
+                             val publishedAt: String? = null) : Result
         object Failed : Result
     }
 
@@ -60,7 +61,7 @@ object UpdateCheck {
                     latestVersion = latest,
                     publishedAt = json.optString("published_at").takeIf { it.isNotEmpty() },
                 )?.releaseNewer ?: isNewer(latest, currentVersion)
-                if (newer) Result.Available(latest, url, notes)
+                if (newer) Result.Available(latest, url, notes, json.optString("published_at").takeIf { it.isNotEmpty() })
                 else Result.UpToDate(latest)
             } finally {
                 conn.disconnect()

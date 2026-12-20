@@ -42,7 +42,7 @@ struct StrapHistoryAccessNote: View {
 
     var body: some View {
         if let title = access.title, let detail = access.detail {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Label(title, systemImage: access == .locked ? "lock.fill" : access == .heldBack ? "exclamationmark.triangle.fill" : "info.circle.fill")
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(access == .mayLock ? StrandPalette.textPrimary : StrandPalette.statusWarningForeground)

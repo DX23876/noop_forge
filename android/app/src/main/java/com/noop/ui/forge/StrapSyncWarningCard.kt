@@ -188,7 +188,7 @@ internal fun StrapHistoryAccessNote(access: String, modifier: Modifier = Modifie
         else -> return
     }
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Text(stringResource(title), style = NoopType.subhead,
             color = if (access == "may_lock") Palette.textPrimary else ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         Text(stringResource(detail) + if (access == "locked") " " + stringResource(R.string.strap_access_strap_lab) else "",

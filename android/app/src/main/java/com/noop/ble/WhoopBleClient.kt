@@ -4833,7 +4833,7 @@ class WhoopBleClient(
                 cmd != CommandNumber.GET_DATA_RANGE &&
                 // GET_HELLO (145) revision 3, the read the CLIENT_HELLO already makes at revision 1, asked
                 // once after the handshake for the lock state (Swift `HelloLockState`). Only this body passes.
-                !(cmd == CommandNumber.GET_HELLO && payload.contentEquals(byteArrayOf(3))) &&
+                !(cmd == CommandNumber.GET_HELLO && payload.contentEquals(byteArrayOf(Framing.HELLO_LOCK_REVISION))) &&
                 cmd != CommandNumber.SET_ALARM_TIME && cmd != CommandNumber.DISABLE_ALARM &&
                 // REBOOT_STRAP (29) over puffin: opcode shared with 4.0, framing is the puffin form built
                 // below. NOT hardware-confirmed on 5/MG — rebootStrap() logs the COMMAND_RESPONSE so a strap
@@ -11648,7 +11648,7 @@ class WhoopBleClient(
                 log("WHOOP 5/MG: SET_CLOCK + GET_CLOCK sent — awaiting the strap's answer")
                 // The strap's own lock state (Swift `HelloLockState`): the GET_HELLO read the CLIENT_HELLO made
                 // at revision 1, asked once per connection at revision 3. Read-only; Apple twin in BLEManager.
-                send(CommandNumber.GET_HELLO, byteArrayOf(3), withResponse = true)
+                send(CommandNumber.GET_HELLO, byteArrayOf(Framing.HELLO_LOCK_REVISION), withResponse = true)
                 if (!backfillStarted) {
                     backfillStarted = true
                     handler.postDelayed({ requestSync(BackfillTrigger.CONNECT) }, INITIAL_BACKFILL_DELAY_MS)

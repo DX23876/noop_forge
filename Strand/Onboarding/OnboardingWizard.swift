@@ -956,9 +956,10 @@ private struct BondedStep: View {
                     live, isWhoop5: live.strapLockState != nil || (live.strapFirmware?.hasPrefix("50.") ?? false))
                 if access != .open {
                     StrapHistoryAccessNote(access: access)
-                        .padding(16)
+                        .padding(NoopMetrics.cardPadding)
                         .frame(maxWidth: 460, alignment: .leading)
-                        .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(StrandPalette.surfaceRaised,
+                                    in: RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
                         .transition(.opacity)
                 }
                 Spacer()

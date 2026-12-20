@@ -1176,7 +1176,8 @@ final class AppModel: ObservableObject {
         if heldBack { UserDefaults.standard.set(now, forKey: heldKey) }
         guard AnalysisWithoutSync.isDue(now: now, historyEmpty: heldBack, lastSyncedAt: live.lastSyncedAt,
                                         lastPassAt: last,
-                                        heldBackSeenAt: UserDefaults.standard.object(forKey: heldKey) as? Double)
+                                        heldBackSeenAt: UserDefaults.standard.object(forKey: heldKey) as? Double,
+                                        strapConnected: live.connected)
         else { return }
         UserDefaults.standard.set(now, forKey: key)
         live.append(log: "re-score: trigger=no-sync (history " + (heldBack ? "held back" : "sync stale") + ")")

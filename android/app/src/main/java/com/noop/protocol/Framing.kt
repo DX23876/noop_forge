@@ -324,6 +324,8 @@ data class FrameCheck(
 )
 
 object Framing {
+    /** The GET_HELLO revision whose reply carries the strap's lock state (Swift `HelloLockState.revision`). */
+    const val HELLO_LOCK_REVISION: Byte = 3
 
     // MARK: - validation
 

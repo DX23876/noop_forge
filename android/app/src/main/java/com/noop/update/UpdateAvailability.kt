@@ -86,11 +86,13 @@ object UpdateAvailability {
      * Must be evaluated even when the toggle is OFF: someone can post a row, switch the check off, then
      * update — and the stale row would otherwise outlive the feature that made it.
      */
-    fun shouldPruneAnnouncement(lastPostedVersion: String?, current: String, testingBuild: Boolean = false): Boolean {
+    fun shouldPruneAnnouncement(lastPostedVersion: String?, current: String, testingBuild: Boolean = false,
+                                releaseStillNewer: Boolean? = null): Boolean {
         if (lastPostedVersion.isNullOrEmpty()) return false
-        // A testing build told about the release of its own version has not caught up with it: only the
-        // release, stamped `release`, has.
-        if (testingBuild && !UpdateCheck.isNewer(current, lastPostedVersion)) return false
+        // A testing build told about the release of its own version has caught up with it only once it was made
+        // after that release (`releaseStillNewer`, the core's `BuildFreshness`); without the release's day, only
+        // the release itself (stamped `release`) has.
+        if (testingBuild && !UpdateCheck.isNewer(current, lastPostedVersion)) return releaseStillNewer == false
         return !UpdateCheck.isNewer(lastPostedVersion, current)
     }
 
@@ -128,6 +130,8 @@ object UpdateWatch {
     const val KEY_ENABLED = "updates.autoCheck"
     const val KEY_LAST_CHECKED_AT = "updates.lastCheckedAt"
     const val KEY_LAST_POSTED_VERSION = "updates.lastPostedVersion"
+    /** GitHub's `published_at` of the announced release, so a later testing build can tell it caught up. */
+    const val KEY_LAST_POSTED_PUBLISHED_AT = "updates.lastPostedPublishedAt"
 
     fun isEnabled(context: android.content.Context): Boolean =
         prefs(context).getBoolean(KEY_ENABLED, UpdateAvailability.DEFAULT_ENABLED)
@@ -156,16 +160,20 @@ object UpdateWatch {
         val p = prefs(context)
         // Runs before every guard below, including the toggle: a stale announcement must not outlive the
         // feature that posted it (see [UpdateAvailability.shouldPruneAnnouncement]).
+        val posted = p.getString(KEY_LAST_POSTED_VERSION, null)
+        val freshness = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreBuildFreshness.read(com.noop.BuildIdentity.stamp, currentVersion = currentVersion,
+                latestVersion = posted, publishedAt = p.getString(KEY_LAST_POSTED_PUBLISHED_AT, null))
+        }
         if (UpdateAvailability.shouldPruneAnnouncement(
-                p.getString(KEY_LAST_POSTED_VERSION, null), currentVersion,
-                testingBuild = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    com.noop.core.CoreBuildFreshness.read(com.noop.BuildIdentity.stamp)?.isTesting == true
-                })
+                posted, currentVersion,
+                testingBuild = freshness?.isTesting == true,
+                releaseStillNewer = freshness?.releaseNewer.takeIf { p.contains(KEY_LAST_POSTED_PUBLISHED_AT) })
         ) {
             val store = com.noop.ui.UpdateStore.from(context)
             store.items.filter { it.kind == com.noop.ui.UpdateKind.NEW_VERSION }
                 .forEach { store.remove(it.id) }
-            p.edit().remove(KEY_LAST_POSTED_VERSION).apply()
+            p.edit().remove(KEY_LAST_POSTED_VERSION).remove(KEY_LAST_POSTED_PUBLISHED_AT).apply()
         }
         if (!UpdateAvailability.shouldCheckNow(
                 enabled = isEnabled(context),
@@ -186,7 +194,9 @@ object UpdateWatch {
                 newer = true,
             )
         ) return
-        p.edit().putString(KEY_LAST_POSTED_VERSION, available.version).apply()
+        p.edit().putString(KEY_LAST_POSTED_VERSION, available.version)
+            .apply { available.publishedAt?.let { putString(KEY_LAST_POSTED_PUBLISHED_AT, it) } ?: remove(KEY_LAST_POSTED_PUBLISHED_AT) }
+            .apply()
         // Localized HERE, at the platform edge, so the row reads in the user's language; composeMessage
         // only assembles what it is handed. No sideload sentence on Android: an APK has no seven-day
         // re-sign and no AltStore, so the iOS-only advice would be noise. That is the one place the

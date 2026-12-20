@@ -22,11 +22,7 @@ enum CoreTodayState {
         func date(_ key: String) -> Date? { (args[key] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } }
         // The strap warning card's tick (`nowSec`), so the line and the card read the strap on one clock.
         let now = date("nowSec") ?? now
-        let facts = StrapLinkFacts(hasStrap: args["hasStrap"] as? Bool ?? false,
-                                   connected: args["connected"] as? Bool ?? false,
-                                   connectedSince: date("connectedSinceSec"),
-                                   handshakeOff: args["handshakeOff"] as? Bool ?? false,
-                                   pairingRefused: args["pairingRefused"] as? Bool ?? false)
+        let facts = CoreStrap.linkFacts(args)
         let snapshot = await CoreTodaySnapshot.snapshot(reader: reader, day: nil,
                                                         hrvEpoch: (args["hrvEpoch"] as? NSNumber)?.doubleValue ?? 0,
                                                         recoveryEpoch: (args["recoveryEpoch"] as? NSNumber)?.doubleValue ?? 0,

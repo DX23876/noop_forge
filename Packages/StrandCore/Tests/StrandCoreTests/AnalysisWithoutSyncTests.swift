@@ -19,6 +19,15 @@ final class AnalysisWithoutSyncTests: XCTestCase {
         XCTAssertTrue(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: now - 13 * 3600, lastPassAt: nil))
     }
 
+    /// A strap in a drawer or a wearer on another device: an old sync alone starts no pass (review 2026-12-20).
+    func testAStaleSyncWithoutALinkedStrapRunsNothing() {
+        let now: TimeInterval = 1_800_000_000
+        XCTAssertFalse(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: now - 3 * 86_400,
+                                                 lastPassAt: nil, strapConnected: false))
+        XCTAssertTrue(AnalysisWithoutSync.isDue(now: now, historyEmpty: true, lastSyncedAt: now - 3 * 86_400,
+                                                lastPassAt: nil, strapConnected: false))
+    }
+
     func testAHeldBackHistoryOutlivesTheLink() {
         // Seen held back an hour ago, link dropped since: still due, never synced.
         XCTAssertTrue(AnalysisWithoutSync.isDue(now: now, historyEmpty: false, lastSyncedAt: nil, lastPassAt: nil,

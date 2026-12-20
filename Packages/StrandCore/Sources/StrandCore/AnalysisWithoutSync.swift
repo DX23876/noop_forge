@@ -25,14 +25,17 @@ public enum AnalysisWithoutSync {
     ///   - heldBackSeenAt: unix seconds the strap last held its history back (empty streak or its own word).
     ///     The link-level flag resets on every disconnect, so a strap that drops the link often would
     ///     otherwise never be held back long enough to be scored.
+    ///   - strapConnected: a strap is linked now. A stale sync only stands for nights the strap holds back while it
+    ///     answers; a strap in a drawer, or a wearer on another device, has no new nights for this pass to score.
     public static func isDue(now: TimeInterval, historyEmpty: Bool, lastSyncedAt: TimeInterval?,
-                             lastPassAt: TimeInterval?, heldBackSeenAt: TimeInterval? = nil) -> Bool {
+                             lastPassAt: TimeInterval?, heldBackSeenAt: TimeInterval? = nil,
+                             strapConnected: Bool = true) -> Bool {
         if let last = lastPassAt, now - last < minimumGap, now >= last { return false }
         if historyEmpty { return true }
         if let seen = heldBackSeenAt, now - seen < heldBackMemory, lastSyncedAt.map({ $0 < seen }) ?? true {
             return true
         }
-        guard let synced = lastSyncedAt else { return false }
+        guard strapConnected, let synced = lastSyncedAt else { return false }
         return now - synced >= staleSync
     }
 }

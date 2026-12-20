@@ -94,6 +94,9 @@ final class ForgeVitalsReadout: ObservableObject {
                    skinTemp: defaults.string(forKey: UnitPrefs.skinTempDisplayKey) ?? "")
     }
 
+    /// Counts the resolves that started a build, so only the latest one stores its snapshot.
+    private var generation = 0
+
     private func revision(repo: Repository, now: Date) -> Revision {
         Revision(key: key(repo: repo, now: now), refreshSeq: repo.refreshSeq, dayCount: repo.days.count)
     }
@@ -107,10 +110,13 @@ final class ForgeVitalsReadout: ObservableObject {
         if let inflight, inflight.revision == revision { return await inflight.task.value }
         let task = Task { await Self.build(repo: repo, revision: revision, now: now) }
         inflight = (revision, task)
+        generation &+= 1
+        let started = generation
         let built = await task.value
         if inflight?.revision == revision { inflight = nil }
-        // A slower resolve for an older revision never replaces a newer one.
-        if snapshot == nil || snapshot?.revision == revision || inflight == nil { snapshot = built }
+        // A slower resolve for an older revision never replaces a newer one: the build runs detached, so an older
+        // one can finish last. Only the latest resolve started may store its result.
+        if snapshot == nil || started == generation { snapshot = built }
         return built
     }
 
