@@ -3,28 +3,23 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-20 (13.2 work on `origin/main` `d4eabe290`, all workflows green; release 13.2.0 being prepared)
+Last updated: 2026-12-20 (13.2.0 testing build on testing-latest, main at `3f2c898b7`)
 
-## Release readiness for 13.2 (2026-12-20, after `d4eabe290`)
+## Release readiness for 13.2 (2026-12-20, main at `3f2c898b7`)
 
-- On main and green on every workflow (`d4eabe290`): the 2026-12-20 integration below. The owner's iPhone runs
-  its Release build; AI-41 had already run there with an earlier install, so no rebuild showed on that phone.
-- Android follow-ups since v13.1.1-dx: eight of nine were built and only lacked their `Android-closes` line,
-  closed in this commit (intervals.icu page, worker, key and workout action in 5644f6d6a; the intervals
-  classification in b7efc5cec; the Health Connect watch as active device and the readings sources in 94f92201e;
-  a watch live path has no Health Connect counterpart). Open: reading Health Connect's `SkinTemperatureRecord`,
-  which needs a connect-client newer than 1.1.0-alpha07 and the skin-temperature permission; the core side
-  (`CoreHealthPlatform.skinTemperature`) is ready.
-- Version: **13.2.0** (owner, 2026-12-20): new features and the AI-41 rebuild make it a minor release, and the
-  in-app roadmap and the website page /forge/13-2/ already say 13.2.
-- PRs #135, #136, #138 and #144 (magnetarQ): merged with the owner's yes on `feature/merge-prs-135-144` (its own
-  worktree) by the session "Website, README und Firmware-Patching Agent", #144 without its Kotlin copy;
-  `Tools/local-tests.sh` passed there; its push waits for the owner's yes in that session.
-- Pinned Xcode: `app-build.yml` dispatched on `d4eabe290` (run 50628796728), result pending.
-- Skin temperature from Health Connect moves to 13.3 (owner, 2026-12-20; decisions.md), so the parity debt is
-  clear for 13.2.
-- Open before the release: release notes `docs/fork/releases/v13.2.0.md` with the "What's new" items in nine languages, the version bump
-  in `project.yml` and `android/app/build.gradle.kts`, `Tools/check_platform_parity.py --debt --strict`.
+- On main: the release preparation (`2df7051ae`: notes `docs/fork/releases/v13.2.0.md`, the "What's new" card in
+  nine languages, version 13.2.0 build 337), the skin-temperature decision, the closed Android follow-ups and
+  the four magnetarQ PRs. `Tools/local-tests.sh` passed on trees `d709d44e7` and `790ee591c`; every workflow
+  passed on `b38128fb4`, including `app-build.yml` with the pinned Xcode (run 50628796728, iOS and macOS).
+- PRs #135, #136, #138 and #144 (magnetarQ) show as merged. #144 was revised by its author after the first
+  merge (log line `hrv dacf1` instead of `hrv jitter`, softer notes, same arithmetic); the revised head came in
+  with `3f2c898b7`, again without its Kotlin copy, test and parity fixture.
+- Testing build 13.2.0 on `testing-latest` (run 50646530925, all legs green, APK attached), built from
+  `b38128fb4`: it carries the first #144 head, so its log line still reads `hrv jitter`.
+- Version **13.2.0** (owner, 2026-12-20). Parity debt `--debt --strict` is clear; Health Connect skin
+  temperature moves to 13.3 (decisions.md).
+- Open: the release itself (tag, `fork-release.yml`, owner's yes) after tester feedback; the tester message
+  is drafted in the chat, sent by the owner.
 - Not checked on a device: the AI-41 rebuild on a tester's phone (Android battery), the locked-strap reply on a
   real 5/MG, the Apple Watch paths.
 
