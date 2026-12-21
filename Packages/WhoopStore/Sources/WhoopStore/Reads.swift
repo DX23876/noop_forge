@@ -65,7 +65,7 @@ extension WhoopStore {
     /// scorable (#172). The PPG `bpm` is REAL, so it is ROUND-ed to the `HRSample.bpm` Int domain.
     public nonisolated func hrSamples(deviceId: String, from: Int, to: Int, limit: Int) async throws -> [HRSample] {
         try await asyncRead { db in
-            try Row.fetchAll(db, sql: """
+            let rows = try Row.fetchCursor(db, sql: """
                 SELECT ts, bpm FROM (
                     SELECT ts, bpm FROM hrSample
                     WHERE deviceId = ? AND ts >= ? AND ts <= ?
@@ -80,7 +80,14 @@ extension WhoopStore {
                 """, arguments: [deviceId, from, to,
                                  deviceId, from, to,
                                  limit])
-                .map { HRSample(ts: $0["ts"], bpm: $0["bpm"]) }
+            // A cursor builds each sample as its row is stepped. `Row.fetchAll(...).map` first copied every row
+            // into an array of `Row`s, then built the samples: a long scan held twice over. Same rows, same order,
+            // same values (the PPG rounding is done in SQL, as before).
+            var samples: [HRSample] = []
+            while let row = try rows.next() {
+                samples.append(HRSample(ts: row["ts"], bpm: row["bpm"]))
+            }
+            return samples
         }
     }
 
