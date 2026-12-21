@@ -151,28 +151,28 @@ private fun YouContent(viewModel: AppViewModel, tab: ForgeTab?, onClose: () -> U
                 // goals yellow is the Goals tile's; the trophy's orange
                 YouRow(Icons.Rounded.EmojiEvents, stringResource(R.string.forge_you_achievements), MenuHue.orange, onBadges)))
             val tabSettings = when (tab) {
-                ForgeTab.Today, ForgeTab.Trends -> ForgeSettingsPage.TodayTrends
+                ForgeTab.Trends -> ForgeSettingsPage.TodayTrends
                 ForgeTab.Training -> ForgeSettingsPage.Training
                 ForgeTab.Sleep -> ForgeSettingsPage.Sleep
                 ForgeTab.Nutrition -> ForgeSettingsPage.Nutrition
                 ForgeTab.Coach -> ForgeSettingsPage.Coach
-                ForgeTab.Health, ForgeTab.More, null -> null
+                ForgeTab.Today, ForgeTab.Health, ForgeTab.More, null -> null
             }
-            YouRows(listOf(
-
-                YouRow(Icons.Rounded.Settings, stringResource(R.string.nav_settings), MenuTopic.device.hue, onSettings)))
-            tabSettings?.let { page ->
-                val shape = RoundedCornerShape(ForgeMetrics.cardRadius)
-                val tint = page.menuTopic.symbol()
-                Box(Modifier.fillMaxWidth().clip(shape).background(forgeCardSurface())
-                    .background(tint.copy(alpha = 0.08f)).border(ForgeMetrics.hairline, tint, shape)) {
-                    Box(Modifier.padding(horizontal = ForgeMetrics.space4)) {
+            YouMenuCard {
+                HealthLinkRow(Icons.Rounded.Settings, MenuTopic.device.symbol(), stringResource(R.string.nav_settings), null, onSettings)
+                tabSettings?.let { page ->
+                    val shape = RoundedCornerShape(ForgeMetrics.cardRadius)
+                    val tint = page.menuTopic.symbol()
+                    Box(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space2).clip(shape)
+                        .background(tint.copy(alpha = 0.08f)).border(ForgeMetrics.hairline, tint, shape)
+                        .padding(horizontal = ForgeMetrics.space2)) {
                         SettingsShortcutRow(stringResource(page.titleRes)) { onPage(page) }
                     }
                 }
+                HealthLinkRow(Icons.AutoMirrored.Rounded.Help, MenuHue.mint.symbol(), stringResource(R.string.f_you_help), null) {
+                    onPage(ForgeSettingsPage.Help)
+                }
             }
-            YouRows(listOf(
-                YouRow(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.f_you_help), MenuHue.mint) { onPage(ForgeSettingsPage.Help) }))
             Spacer(Modifier.size(ForgeMetrics.space4))
         }
     }
@@ -240,9 +240,15 @@ private fun YouTitleRow(onClose: () -> Unit) {
 /** A group of rows in one card, as iOS's `ForgeGroup` of `ForgeRow`, each symbol on its menu hue's tile. */
 @Composable
 private fun YouRows(rows: List<YouRow>) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(forgeCardSurface())) {
+    YouMenuCard {
         rows.forEach { HealthLinkRow(it.icon, it.hue.symbol(), it.title, null, it.onClick) }
     }
+}
+
+@Composable
+private fun YouMenuCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(forgeCardSurface()),
+           content = content)
 }
 
 private class YouRow(val icon: ImageVector, val title: String, val hue: MenuHue, val onClick: () -> Unit)
