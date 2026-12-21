@@ -51,6 +51,31 @@ enum CoreStudioBuilder {
         case "studio.builder.adjust":
             b.adjust()
             builders[id] = b
+        case "studio.builder.sessionSave":
+            // A session of the review's first week saved from its sheet (the iPhone's `onSave` of the review card).
+            guard let sessionId = args["sessionId"] as? String,
+                  let session = CoreStudio.decode(StudioSession.self, args["session"]) else {
+                return CoreStudio.error("args")
+            }
+            let swaps = (args["swaps"] as? [[String: Any]] ?? []).compactMap { s -> (String, StudioSwapChoice)? in
+                guard let entry = s["entryId"] as? String, let exercise = s["exerciseId"] as? String else { return nil }
+                return (entry, StudioSwapChoice(exerciseId: exercise, scope: .wholePlan,
+                                                neverAgain: (s["neverAgain"] as? Bool) ?? false))
+            }
+            let likes = args["likes"] as? [String] ?? []
+            let limits = host.limits
+            b.saveReviewedSession(session, sessionId: sessionId, swaps: swaps, likes: likes,
+                                  catalogue: studio.exercises, now: Int(Date().timeIntervalSince1970)) {
+                studio.validated($0, limits: limits)
+            }
+            builders[id] = b
+        case "studio.builder.sessionRemove":
+            guard let sessionId = args["sessionId"] as? String else { return CoreStudio.error("args") }
+            let limits = host.limits
+            b.removeReviewedSession(sessionId: sessionId, now: Int(Date().timeIntervalSince1970)) {
+                studio.validated($0, limits: limits)
+            }
+            builders[id] = b
         case "studio.builder.finish":
             guard let plan = b.finishedPlan else { return CoreStudio.error("plan") }
             if (args["activate"] as? Bool) == true { await studio.activate(plan, repo: host) }
@@ -204,6 +229,11 @@ enum CoreStudioBuilder {
             case "poolLength": b.setup.poolLengthM = int(value)
             case "swim400": b.setup.statedSwim400S = int(value)
             case "swim200": b.setup.statedSwim200S = int(value)
+            case "want":
+                // An exercise the wearer asks for by hand: `{exercise: id, on: Bool}`.
+                if let d = value as? [String: Any], let id = d["exercise"] as? String {
+                    b.want(id, bool(d["on"]) ?? false)
+                }
             case "spare":
                 guard let d = value as? [String: Any], let part = BodyCare.Part(rawValue: d["part"] as? String ?? "") else { continue }
                 b.spare(part, bool(d["on"]) ?? false)
@@ -340,7 +370,8 @@ enum CoreStudioBuilder {
         }
         if b.trainsStrength {
             out["strength"] = ["prefs": CoreStudio.encode(b.strengthPrefs) as Any,
-                               "recommended": CoreStudio.encode(b.recommendedStrength) as Any, "detailed": s.detailed]
+                               "recommended": CoreStudio.encode(b.recommendedStrength) as Any, "detailed": s.detailed,
+                               "wanted": s.wanted.map { ["id": $0, "name": studio.exerciseName($0)] }]
         }
         if !b.hasEatingPlan {
             let suggested = StudioSetup.suggestedEating(b.goals)
@@ -459,6 +490,9 @@ enum CoreStudioBuilder {
             },
             "adjusted": b.adjusted.map { StudioFindingText.sentence($0, goals: b.goals.goals) },
             "plan": CoreStudio.encode(plan) as Any,
+            // What a session's sheet needs to change the exercises before the plan starts (`StudioSessionSheet`).
+            "setup": CoreStudio.encode(plan.setup) as Any, "detailed": plan.setup.detailed,
+            "hasStrength": plan.week(0).contains { if case .strength = $0.content { return true } else { return false } },
             "audit": CoreStudio.encode(studio.audit(plan, limits: host.limits)) as Any,
             "today": studio.today,
             "experience": studio.profile.experience.rawValue,

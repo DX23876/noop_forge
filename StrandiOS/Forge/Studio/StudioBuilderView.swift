@@ -33,6 +33,15 @@ struct StudioBuilderView: View {
     @State private var editing: StudioGoal?
     @State private var editingFixed = false
     @State private var saving = false
+    /// A session of the review's first week opened for editing, and the changes its sheet collects for the whole plan.
+    @State private var reviewing: ReviewedSession?
+    @State private var pendingSwaps: [(String, StudioSwapChoice)] = []
+    @State private var pendingLikes: [String] = []
+
+    private struct ReviewedSession: Identifiable {
+        let session: StudioSession
+        var id: String { session.id }
+    }
 
     private var card: StudioBuilderCard { b.card }
     private var goals: StudioGoalStack { b.goals }
@@ -93,6 +102,28 @@ struct StudioBuilderView: View {
             }
             .sheet(isPresented: $editingFixed) {
                 StudioFixedSessionsSheet(availability: $b.availability)
+            }
+            // A session of the first week opened from the review: the exercises can be changed, added or taken out
+            // before the plan starts, as on the plan's own page.
+            .sheet(item: $reviewing, onDismiss: { pendingSwaps = []; pendingLikes = [] }) { item in
+                StudioSessionSheet(session: item.session, detailed: b.setup.detailed, exercises: studio.exercises,
+                                   onSave: { edited in
+                                       b.saveReviewedSession(edited, sessionId: item.session.id, swaps: pendingSwaps,
+                                                             likes: pendingLikes, catalogue: studio.exercises,
+                                                             now: Int(Date().timeIntervalSince1970)) {
+                                           studio.validated($0, limits: limits)
+                                       }
+                                       pendingSwaps = []
+                                       pendingLikes = []
+                                   },
+                                   onRemove: {
+                                       b.removeReviewedSession(sessionId: item.session.id,
+                                                               now: Int(Date().timeIntervalSince1970)) {
+                                           studio.validated($0, limits: limits)
+                                       }
+                                   },
+                                   setup: b.setup,
+                                   onSwapWholePlan: { entry, choice in pendingSwaps.append((entry.id, choice)) })
             }
             // A sport goal taken off the stack takes its played days with it.
             .onChange(of: goals.goals.map(\.id)) { _, _ in
@@ -297,6 +328,8 @@ struct StudioBuilderView: View {
                 StudioStrengthPrefsCard(prefs: Binding(get: { b.strengthPrefs },
                                                        set: { b.setup.strength = $0 }),
                                         recommended: b.recommendedStrength, detailed: setup.detailed)
+                StudioWantedExercisesCard(wanted: $b.setup.wanted, exercises: studio.exercises,
+                                          name: studio.exerciseName)
             }
             healthAndFood
             if !b.hasEatingPlan {
@@ -606,8 +639,13 @@ struct StudioBuilderView: View {
                                 return (day, plan.datedWeek(0).filter { $0.day == day }.map(\.session))
                             },
                             canMove: { _, _ in false },
+                            onOpen: { reviewing = ReviewedSession(session: $0) },
                             exerciseName: studio.exerciseName,
                             today: studio.today)
+            if plan.week(0).contains(where: { if case .strength = $0.content { return true } else { return false } }) {
+                Text(String(localized: "Tap a session to change its exercises before you start."))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
             let repaired = b.adjusted
             if !repaired.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {

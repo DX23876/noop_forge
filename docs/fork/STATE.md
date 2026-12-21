@@ -3,7 +3,35 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-20 (13.2.0 testing build on testing-latest, main at `3f2c898b7`)
+Last updated: 2026-12-21 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
+
+## Strength gaps round (2026-12-21, branch `feature/strength-gaps-1221`, from `feature/integration-1220`, not pushed)
+
+Review of the whole strength path after `4ed2d9482` (planned Studio strength sessions could not be started).
+
+- **Apple Watch:** `WatchTrainingPackBuilder` carried only `plan.routines` and the followed program's routines, so a
+  Studio strength session of today (a routine in the resting carrier program) never reached the watch. It now adds
+  `StudioPlanSync.todayRoutines` to the pack's routines and planned ids. Same root cause as `4ed2d9482`.
+- **Android logger:** the set and exercise menus of the iPhone logger now exist on Android through the core
+  (`training.changeDraft`: `moveExercise`, `skipExercise`, `setKind`, `technique`, `duplicateSet`, `addWarmup`). Their
+  rules moved from `NativeWorkoutSessionModel` into `NativeWorkoutEngine`. Android also shows the progression line
+  and opens the exercise history.
+- **Studio, choosing exercises:** the builder's strength step has a "Your exercises" card writing
+  `StudioSetup.wanted`. Nothing set it before except a like, and the solver only honoured it when the split had a
+  slot of the exercise's movement: an isolation or any "other"-movement exercise (Archer Pull Up, Lateral Raise,
+  Barbell Curl in a three-day split) was dropped without a word. `PlanBuilder.placeUnfilledPins` now puts such a
+  pin into the shortest session, behind the main lifts, so the time trim cuts the ordinary extras first. The first week on the review step opens
+  each session in `StudioSessionSheet` before "Start plan": swap, add, remove, saved through the one validator
+  (`saveReviewedSession`, `studio.builder.sessionSave`/`sessionRemove`). iPhone and Android.
+- Checked: `swift test` StrandTraining (`WorkoutSetMenuTests`), NoopCoreJNI (`CoreTrainingSetMenuTests`,
+  `CoreStudioBuilderWantedTests`), `i18n_audit --ci` and `doc_comment_lint` pass.
+- Analysis migration required: no.
+- Found in the walk-through, not fixed: the logger header, the running-workout bar and the history title a Studio
+  session "Full body A" in English while the plan shows "Ganzkörper A" (the routine stores the engine's English
+  title, `StudioMaterialize`); the goal tiles of both builders have uneven heights; the Kraftplan board put 48 hard
+  sets a week on the legs of a four-day "get stronger" plan for a beginner (solver balance, not looked into).
+- Not checked: the watch on a real device, the Android screens on an emulator, whether the Today cards and widgets
+  count Studio routines as planned.
 
 ## Release readiness for 13.2 (2026-12-20, main at `3f2c898b7`)
 
