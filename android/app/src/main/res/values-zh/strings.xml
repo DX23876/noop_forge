@@ -5374,7 +5374,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s 克 · %3$s 大卡</string>
     <string name="forge_sl_tonight">今晚</string>
     <string name="forge_sl_full_recovery">以完全恢复</string>
-    <string name="forge_sl_need_alarm">需要 %1$s 小时 · 闹钟 %2$s</string>
     <string name="forge_sl_bed_counts">就寝时间按“闹钟”中设置的 %1$s 小时计算。</string>
     <string name="forge_sl_this_night">这一晚</string>
     <string name="forge_sl_no_stages">这一晚没有睡眠阶段。</string>

@@ -5461,7 +5461,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s г · %3$s ккал</string>
     <string name="forge_sl_tonight">Сегодня ночью</string>
     <string name="forge_sl_full_recovery">для полного восстановления</string>
-    <string name="forge_sl_need_alarm">Нужно %1$s ч · будильник %2$s</string>
     <string name="forge_sl_bed_counts">Время отхода ко сну рассчитано на %1$s ч, как задано в Будильниках.</string>
     <string name="forge_sl_this_night">Эта ночь</string>
     <string name="forge_sl_no_stages">Для этой ночи нет фаз сна.</string>

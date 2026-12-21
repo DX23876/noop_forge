@@ -133,7 +133,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
                  color = colors.rest, maxLines = 1)
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+        RowDivider()
         Spacer(Modifier.height(ForgeMetrics.space3))
         Text(stringResource(R.string.forge_sl_need, TodayTimeline.hoursMinutes(need)),
              style = Forge.type.subhead, color = colors.textSecondary)
@@ -143,7 +143,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
                  style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(top = ForgeMetrics.space1))
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+        RowDivider()
         Spacer(Modifier.height(ForgeMetrics.space3))
         com.noop.ui.NextAlarmReadout(viewModel)
     }

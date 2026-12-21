@@ -5530,7 +5530,6 @@
     <string name="food_off_name" translatable="false">Open Food Facts</string>
     <string name="forge_sl_tonight">Tonight</string>
     <string name="forge_sl_full_recovery">for full recovery</string>
-    <string name="forge_sl_need_alarm">Need %1$s h · alarm %2$s</string>
     <string name="forge_sl_bed_counts">Bedtime counts %1$s h, as set in Alarms.</string>
     <string name="forge_sl_this_night">This night</string>
     <string name="forge_sl_no_stages">No sleep stages for this night.</string>

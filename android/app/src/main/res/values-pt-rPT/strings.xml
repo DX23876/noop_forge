@@ -5448,7 +5448,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Esta noite</string>
     <string name="forge_sl_full_recovery">para recuperação completa</string>
-    <string name="forge_sl_need_alarm">Necessidade %1$s h · alarme %2$s</string>
     <string name="forge_sl_bed_counts">A hora de deitar conta %1$s h, como definido em Alarmes.</string>
     <string name="forge_sl_this_night">Esta noite</string>
     <string name="forge_sl_no_stages">Sem fases de sono para esta noite.</string>
