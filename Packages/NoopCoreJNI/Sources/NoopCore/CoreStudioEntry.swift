@@ -23,6 +23,8 @@ enum CoreStudioEntry {
                 await studio.loadFeedback(repo: host)
                 await studio.loadAppSignals(repo: host)
             }
+            // Today's routines are read on every call: a session logged or skipped since takes its start away.
+            await studio.loadTodayRoutines(repo: host)
             return CoreStudio.object(activeCard(plan, studio: studio, host: host))
         case "studio.entry.drafts":
             return CoreStudio.object(["drafts": studio.drafts.map { draft -> [String: Any] in
@@ -95,10 +97,13 @@ enum CoreStudioEntry {
             switch session.content {
             case .endurance: row["start"] = "guided"
             case .strength:
-                // This session's own routine of this week; the shell starts it only when it holds that routine today.
-                if let week = current {
+                // This session's own routine of this week among today's open ones (`StudioPlanSync.todayRoutines`),
+                // never another session's: a missing routine shows no start rather than a wrong one.
+                if let week = current,
+                   let routine = StudioMaterialize.routine(of: session, planId: plan.id, week: week,
+                                                           among: studio.todayRoutines) {
                     row["start"] = "routine"
-                    row["routineId"] = StudioMaterialize.routineId(planId: plan.id, week: week, sessionId: session.id).uuidString
+                    row["routineId"] = routine.id.uuidString
                 }
             default: break
             }

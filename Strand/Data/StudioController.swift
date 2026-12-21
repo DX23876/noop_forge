@@ -23,6 +23,9 @@ final class StudioController: ObservableObject {
     @Published private(set) var loaded = false
     @Published private(set) var active: StudioPlan?
     @Published private(set) var drafts: [StudioPlan] = []
+    /// Today's open strength routines of the active plan (`StudioPlanSync.todayRoutines`), which its starts look their
+    /// own session up in: the followed programme's open routines never hold them, because the carrier rests.
+    @Published private(set) var todayRoutines: [TrainingRoutine] = []
     @Published private(set) var profile = AthleteProfile(computedFor: "")
     @Published private(set) var exercises: [TrainingExercise] = []
     /// The catalogue name of each lift the profile keys by `ExerciseIdentity` key, resolved once per load.
@@ -68,9 +71,20 @@ final class StudioController: ObservableObject {
         }
         active = rows.first { $0.status == .active }?.plan
         drafts = rows.filter { $0.status == .draft }.compactMap(\.plan)
+        await loadTodayRoutines(repo: repo)
         // The cardio lane's own load, the unit `PlanSimulation` prices the plan in (never the day strain).
         history = await repo.studioCardioLaneDailyLoads()
         loaded = true
+    }
+
+    /// Reads today's open strength routines of the active plan again (after a logged or skipped session too).
+    func loadTodayRoutines(repo: any StudioRepository) async {
+        guard active != nil, let store = await repo.studioStore() else {
+            if !todayRoutines.isEmpty { todayRoutines = [] }
+            return
+        }
+        let open = await StudioPlanSync.todayRoutines(store: store, today: today)
+        if open != todayRoutines { todayRoutines = open }
     }
 
     /// Reads the AgeLess start once per screen: nil without an age or a sex in the profile.

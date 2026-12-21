@@ -91,7 +91,7 @@ struct ForgeTrainingFlagship: View {
                 .padding(.horizontal, 4).padding(.top, 12)
             }
             if let plan = studio.active {
-                StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
+                StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: studio.todayRoutines,
                                  onStartRoutine: onStartRoutine, onStartRoutineFromSheet: onStartRoutineFromSheet,
                                  advice: guidance?.advice)
             }

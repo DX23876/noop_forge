@@ -139,4 +139,29 @@ final class StudioPlanSyncTests: XCTestCase {
         let none = try await StudioPlanSync.refresh(store: store, today: today, now: 31)
         XCTAssertNil(none, "no plan is active")
     }
+
+    /// The plans card's start for a strength session: the carrier rests, so the followed programme's routines never
+    /// held the Studio's, and no Start showed (owner 2026-12-21).
+    func testTodaysStrengthRoutineIsThereToStartUntilItIsAnswered() async throws {
+        let store = try await WhoopStore.inMemory()
+        let friday = "2026-12-11"
+        try await store.saveStudioPlan(plan(), status: .active)
+        _ = try await StudioPlanSync.refresh(store: store, today: friday, now: 10)
+        let week = try await store.trainingPlan(today: friday)
+        XCTAssertTrue(week.routines.isEmpty, "the one plan still never places them by weekday")
+
+        let open = await StudioPlanSync.todayRoutines(store: store, today: friday, now: 10)
+        XCTAssertEqual(open.map(\.id), [StudioMaterialize.routineId(planId: "P", week: 0, sessionId: "s1")])
+        let found = StudioMaterialize.routine(of: lift(), planId: "P", week: 0, among: open)
+        XCTAssertEqual(found?.title, "Lower body")
+        let wednesday = await StudioPlanSync.todayRoutines(store: store, today: today, now: 10)
+        XCTAssertTrue(wednesday.isEmpty, "the run day has no routine")
+
+        let fetched = try await store.plannedDay(id: "studio:P:0:s1")
+        var done = try XCTUnwrap(fetched)
+        done.status = .done
+        try await store.upsertPlannedDays([done])
+        let after = await StudioPlanSync.todayRoutines(store: store, today: friday, now: 10)
+        XCTAssertTrue(after.isEmpty, "an answered session starts no more")
+    }
 }

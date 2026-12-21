@@ -376,8 +376,15 @@ public enum CoreTraining {
             await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
                                                dismissedDetectedSpans: dismissedWorkoutSpans)
         }
-        let wanted = Set(routineIds.compactMap(UUID.init(uuidString:)))
-        let routines = plan.routines.filter { wanted.contains($0.id) }
+        // The followed programme's routines, and a Studio plan's, which its resting carrier keeps out of `plan`.
+        let wanted = routineIds.compactMap(UUID.init(uuidString:))
+        var known = Dictionary(plan.routines.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        if wanted.contains(where: { known[$0] == nil }) {
+            for routine in (try? await store.trainingRoutines()) ?? [] where known[routine.id] == nil {
+                known[routine.id] = routine
+            }
+        }
+        let routines = wanted.compactMap { known[$0] }
         let context = TrainingStartContext(exercises: exercises, plan: plan, workouts: workouts,
                                            performance: TrainingPerformanceHistory(native: workouts, resolved: history,
                                                                                    exercises: exercises))

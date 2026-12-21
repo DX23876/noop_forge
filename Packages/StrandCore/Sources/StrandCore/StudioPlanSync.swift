@@ -127,6 +127,27 @@ public enum StudioPlanSync {
                       routinesWritten: routines.count, routinesRemoved: orphans.count)
     }
 
+    /// Today's open strength routines of the active plan, in the order of its rows: what a Studio start looks its own
+    /// session up in (`StudioMaterialize.routine(of:planId:week:among:)`). The carrier rests, so `TrainingPlan` never
+    /// holds these routines and the followed programme's open routines cannot answer for them. Left out: a row the
+    /// wearer answered, a routine a saved workout of today ran (`PlannedToday`) and one marked as not happening today
+    /// (`PlanSkipping`). `now` bounds the workouts read around today.
+    public static func todayRoutines(store: WhoopStore, today: String,
+                                     now: Int = Int(Date().timeIntervalSince1970)) async -> [TrainingRoutine] {
+        guard let plan = try? await store.activeStudioPlan()?.plan else { return [] }
+        let rows = ((try? await store.plannedDays(from: today, to: today, source: .studio)) ?? [])
+            .filter { StudioMaterialize.belongs($0, to: plan.id) && $0.status.isOpen }
+            .sorted { $0.id < $1.id }
+        let planned = rows.compactMap(\.routineId)
+        guard !planned.isEmpty else { return [] }
+        let workouts = (try? await store.nativeWorkouts(from: now - 2 * 86_400, to: now + 86_400)) ?? []
+        let open = Set(PlannedToday.openRoutineIds(planned, day: today, workouts: workouts))
+        let skipped = await PlanSkipping.skipped(store: store, day: today)
+        let stored = (try? await store.trainingRoutines(programId: StudioMaterialize.programId(planId: plan.id))) ?? []
+        let byId = Dictionary(stored.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return planned.filter { open.contains($0) && !skipped.contains($0) }.compactMap { byId[$0] }
+    }
+
     /// Removes a plan's open days from today on (as `LadderPlanSync.end` does for a ladder plan).
     static func removeOpenDays(store: WhoopStore, planId: String, today: String) async throws {
         let open = try await store.plannedDays(from: today, to: "9999-12-31", source: .studio)
