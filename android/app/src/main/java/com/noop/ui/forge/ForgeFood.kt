@@ -661,7 +661,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         planDay?.let { FoodPlanDayLines(it) }
                         if (sentence.isNotEmpty()) FoodSentence(sentence)
                         q?.let { FoodNoteLine(it) { showScore = true } }
-                        DietPlanLine(dietPlan, planResolved) {
+                        if (!asTab) DietPlanLine(dietPlan, planResolved) {
                             if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
                         }
                         dietPlan?.let { p ->
@@ -740,16 +740,18 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 item(key = "day.footer") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         if (asTab) {
-                            // "All in Nutrition" at the end of the page (navigation round 2026-12-17, as iOS): energy, water and the
-                            // food data, each one tap. The food data left the header's sliders for this list.
-                            // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
-                            val openDest: (MoreDest) -> Unit = { more.push(MoreRoute.Dest(it)) }
-                            ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), listOf(
-                                AllInGroup(stringResource(R.string.f_group_eat_drink), listOfNotNull(
-                                    MoreDest.Energy.allIn(MenuTopic.food.hue, onOpen = openDest),
-                                    if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(MenuTopic.water.hue, onOpen = openDest) else null))))
+                            val hydration = if (MoreDest.Hydration.shown(context)) listOf(
+                                AllInGroup(stringResource(R.string.f_group_eat_drink), listOf(
+                                    MoreDest.Hydration.allIn(MenuTopic.water.hue) { more.push(MoreRoute.Dest(it)) }
+                                ))
+                            ) else emptyList()
+                            ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), hydration)
                             SettingsCard(null, null) {
                                 SettingsShortcutRow(stringResource(R.string.energy_settings)) { settingsSub = ForgeSettingsSub.Energy }
+                                RowDivider()
+                                SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
+                                    if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
+                                }
                                 RowDivider()
                                 SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
                             }
