@@ -109,6 +109,7 @@ import com.noop.core.CoreRead
 import com.noop.core.CorePrefs
 import com.noop.core.CoreGymCoach
 import com.noop.core.CoreTraining
+import com.noop.core.StudioText
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.noop.ui.AppViewModel
@@ -1253,6 +1254,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var painFor by remember { mutableStateOf<Pair<String, CoreTraining.JointPain>?>(null) }
     // The plate calculator's starting total, while it is open (`TrainingPlateRequest`).
     var plateTarget by remember { mutableStateOf<Double?>(null) }
+    // The exercise whose library page, with the wearer's history of it, is open ("Exercise history").
+    var historyFor by remember { mutableStateOf<String?>(null) }
     var finishing by remember { mutableStateOf(false) }
     // Why a finish did not save, as the core names it, so the dialog stops blaming the sets for a clock
     // that went backwards or a store that refused the write (#43, #47).
@@ -1419,6 +1422,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             },
             confirmButton = { TextButton(onClick = { painFor = null }) { Text(pain.keep) } })
     }
+    historyFor?.let { id ->
+        BackHandler { historyFor = null }
+        ForgeExerciseDetailPage(id, onClose = { historyFor = null })
+        return
+    }
     plateTarget?.let { kg ->
         ForgePlateCalculator(kg, onClose = { plateTarget = null })
         return
@@ -1563,6 +1571,20 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             else if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.forge_lg_superset_next)) },
                                 onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
+                            // The rest of the iPhone's exercise menu, its words from the shared catalogue.
+                            DropdownMenuItem(text = { Text(StudioText.t("Add warm-up set")) },
+                                             onClick = { menu = false; change { CoreTraining.addWarmup(exercise.id) } })
+                            val position = draft?.exercises?.indexOfFirst { it.id == exercise.id } ?: -1
+                            DropdownMenuItem(text = { Text(StudioText.t("Move up")) }, enabled = position > 0,
+                                             onClick = { menu = false; change { CoreTraining.moveExercise(exercise.id, -1) } })
+                            DropdownMenuItem(text = { Text(StudioText.t("Move down")) },
+                                             enabled = position >= 0 && position + 1 < (draft?.exercises?.size ?: 0),
+                                             onClick = { menu = false; change { CoreTraining.moveExercise(exercise.id, 1) } })
+                            DropdownMenuItem(text = { Text(StudioText.t("Exercise history")) },
+                                             onClick = { menu = false; historyFor = exercise.exerciseId })
+                            if (exercise.sets.any { !it.done }) DropdownMenuItem(
+                                text = { Text(StudioText.t("Skip remaining sets")) },
+                                onClick = { menu = false; change { CoreTraining.skipExercise(exercise.id) } })
                             DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_remove), color = ForgeTokens.Color.systemRed.resolve()) },
                                              onClick = { menu = false; change { CoreTraining.removeExercise(exercise.id) } })
                         }
@@ -1579,6 +1601,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     exercise.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2) }
                     LoggerChips(stringResource(R.string.forge_lg_rest_chip, restText(exercise.restSeconds)),
                                 onRest = { restRequest = exercise }, onNote = { noteRequest = exercise })
+                    // Why today's target is what it is (`forgeGuidance` on the iPhone).
+                    progressionLine(exercise.progressionReason)?.let {
+                        Text(it, style = Forge.type.caption, color = Forge.colors.accent)
+                    }
                 }
                 // Compact (`compactExerciseCard`) shows only the next open set, or that the exercise is complete.
                 val shown = if (compact) exercise.sets.withIndex().filter { !it.value.done }.take(1)
@@ -1589,19 +1615,24 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     Text(stringResource(R.string.forge_wl_complete), style = Forge.type.caption, color = Forge.colors.charge)
                 } else LoggerSetHeader(columns, previousColumn, effortScale)
                 var working = 0
-                val numbers = exercise.sets.map { if (it.warmup) null else ++working }
+                // One set number everywhere: a warm-up and a drop or rest-pause segment take none of their own.
+                val numbers = exercise.sets.map { if (it.warmup || it.segment) null else ++working }
                 shown.forEach { (i, set) ->
                     LoggerSetRow(numbers[i], set, columns, previous[set.id], previousColumn, isNext = figures?.nextSetId == set.id,
                                  massUnits = massUnits, distanceUnits = distanceUnits, effortScale = effortScale,
                                  onEffort = { effortRequest = exercise.id to set },
                                  // The core is the authority (`NativeWorkoutEngine.canRemoveSet`) and also
                                  // refuses a set that drop-set segments hang off; this gate is the cheap
-                                 // half of that rule, which is all Android needs because its logger has no
-                                 // way to create a segment. Were that to change, the refusal would be
-                                 // silent and this gate would have to ask the core instead of guessing.
-                                 onRemove = if (exercise.sets.size > 1) {
+                                 // half of that rule: a set with segments hanging off it keeps its menu entry
+                                 // away, so the refusal is never silent.
+                                 onRemove = if (exercise.sets.size > 1 && exercise.sets.none { it.parentSetId == set.id }) {
                                      { change { CoreTraining.removeSet(exercise.id, set.id) } }
                                  } else null,
+                                 onKind = { phase, intensifier ->
+                                     change { CoreTraining.setKind(exercise.id, set.id, phase, intensifier) } },
+                                 onTechnique = { intensifier ->
+                                     change { CoreTraining.technique(exercise.id, set.id, intensifier) } },
+                                 onDuplicate = { change { CoreTraining.duplicateSet(exercise.id, set.id) } },
                                  // Offered only where there is a later open set to carry the numbers
                                  // into, so the entry never appears with nothing to do.
                                  onCopyDown = if (exercise.sets.drop(i + 1).any { !it.done && it.warmup == set.warmup }) {

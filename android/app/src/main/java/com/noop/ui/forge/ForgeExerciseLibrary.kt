@@ -507,6 +507,22 @@ private fun LibraryFilterSheet(c: CoreTrainingLibrary.Catalog, region: String?, 
     }
 }
 
+/** One exercise's library page (the movement, its muscles and the wearer's history of it) from outside the library,
+ *  as the logger's "Exercise history" opens it. */
+@Composable
+fun ForgeExerciseDetailPage(id: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember(context) { NoopPrefs.of(context) }
+    var payload by remember { mutableStateOf(prefs.getString(FAVORITES, "").orEmpty()) }
+    val favorites = remember(payload) { payload.lineSequence().filter { it.isNotBlank() }.toSet() }
+    LibraryExercisePage(id, id in favorites, {
+        val values = favorites.toMutableSet()
+        if (!values.add(id)) values.remove(id)
+        payload = values.sorted().joinToString("\n")
+        prefs.edit().putString(FAVORITES, payload).apply()
+    }, onClose, onPick = null, onAdded = null)
+}
+
 @Composable
 private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: () -> Unit, onClose: () -> Unit,
                                 onPick: (() -> Unit)?, onAdded: (() -> Unit)?) {

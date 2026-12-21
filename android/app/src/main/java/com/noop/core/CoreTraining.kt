@@ -47,14 +47,23 @@ object CoreTraining {
     data class DraftSet(val id: String, val index: Int, val warmup: Boolean, val weightKg: Double?, val reps: Int?,
                         val done: Boolean, val leftReps: Int? = null, val rightReps: Int? = null,
                         val durationS: Int? = null, val distanceM: Double? = null,
-                        val effortScale: String? = null, val effortValue: Double? = null)
+                        val effortScale: String? = null, val effortValue: Double? = null,
+                        /** `none`, `failure`, `amrap`, `drop_set` or `rest_pause` (`TrainingSetIntensifier`). */
+                        val intensifier: String = "none",
+                        /** The set a drop or rest-pause segment hangs off; null for every other set. */
+                        val parentSetId: String? = null) {
+        /** A drop or rest-pause segment: it takes no set number of its own. */
+        val segment get() = parentSetId != null
+    }
     data class DraftExercise(val id: String, val exerciseId: String, val restSeconds: Int, val sets: List<DraftSet>,
                              val warmupRestSeconds: Int = 60, val note: String? = null,
                              /** What this exercise's load means here (`ExerciseLoadSemantics`), where it
                               *  differs from what the catalogue's measurement mode implies. */
                              val loadSemantics: String? = null,
                              /** The superset this exercise belongs to, null when it stands alone. */
-                             val supersetId: String? = null)
+                             val supersetId: String? = null,
+                             /** Why today's target is what it is (`ProgressionReason`), null where there is nothing to say. */
+                             val progressionReason: String? = null)
     data class Draft(val id: String, val title: String, val startedAt: Long, val exercises: List<DraftExercise>,
                      val activeExerciseId: String? = null, val note: String? = null, val paused: Boolean = false) {
         /** The exercise the focus view shows (`NativeWorkoutSessionModel.activeExerciseIndex`): the cursor's, else the first. */
@@ -201,6 +210,25 @@ object CoreTraining {
     fun dissolveSuperset(exercise: String): Draft? =
         call("training.changeDraft", JSONObject().put("change", "dissolveSuperset").put("exercise", exercise))?.let(::parseDraft)
 
+    /** One place up (-1) or down (+1) in the session. */
+    fun moveExercise(exercise: String, offset: Int): Draft? =
+        change(JSONObject().put("change", "moveExercise").put("exercise", exercise).put("offset", offset))
+    /** Ends the exercise early; the focus moves on to the next exercise with open sets. */
+    fun skipExercise(exercise: String): Draft? =
+        change(JSONObject().put("change", "skipExercise").put("exercise", exercise))
+    /** A set's phase (`work`, `warmup`) and intensifier (`none`, `failure`, `amrap`). */
+    fun setKind(exercise: String, set: String, phase: String, intensifier: String): Draft? =
+        change(JSONObject().put("change", "setKind").put("exercise", exercise).put("set", set)
+            .put("phase", phase).put("intensifier", intensifier))
+    /** A drop-set (`drop_set`) or rest-pause (`rest_pause`) segment right after the set. */
+    fun technique(exercise: String, set: String, intensifier: String): Draft? =
+        change(JSONObject().put("change", "technique").put("exercise", exercise).put("set", set)
+            .put("intensifier", intensifier))
+    fun duplicateSet(exercise: String, set: String): Draft? =
+        change(JSONObject().put("change", "duplicateSet").put("exercise", exercise).put("set", set))
+    /** A warm-up ramp from the first working set's load; nothing changes without a load to ramp from. */
+    fun addWarmup(exercise: String, incrementKg: Double = 2.5): Draft? =
+        change(JSONObject().put("change", "addWarmup").put("exercise", exercise).put("incrementKg", incrementKg))
     fun removeExercise(exercise: String): Draft? =
         call("training.changeDraft", JSONObject().put("change", "removeExercise").put("exercise", exercise))
             ?.let(::parseDraft)
@@ -347,9 +375,11 @@ object CoreTraining {
                                  s.optBoolean("isCompleted"), s.optIntOrNull("leftReps"), s.optIntOrNull("rightReps"),
                                  s.optIntOrNull("durationS"), s.optDoubleOrNull("distanceM"),
                                  s.optJSONObject("effort")?.optStringOrNull("scale"),
-                                 s.optJSONObject("effort")?.optDoubleOrNull("value"))
+                                 s.optJSONObject("effort")?.optDoubleOrNull("value"),
+                                 s.optString("intensifier", "none"), s.optStringOrNull("parentSetId"))
                     }, e.optInt("warmupRestSeconds", 60), e.optStringOrNull("note"),
-                    e.optJSONObject("equipmentSnapshot")?.optStringOrNull("loadSemantics"), e.optStringOrNull("supersetId"))
+                    e.optJSONObject("equipmentSnapshot")?.optStringOrNull("loadSemantics"), e.optStringOrNull("supersetId"),
+                    e.optStringOrNull("progressionReason"))
             }, o.optJSONObject("cursor")?.optStringOrNull("exerciseId"), o.optStringOrNull("note"),
             o.optString("state", "active") != "active")
     }

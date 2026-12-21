@@ -645,6 +645,47 @@ public enum CoreTraining {
             guard let exerciseUUID, let e = draft.exercises.firstIndex(where: { $0.id == exerciseUUID }),
                   draft.exercises.indices.contains(e + 1) else { return draft }
             try? NativeWorkoutEngine.formSuperset([draft.exercises[e].id, draft.exercises[e + 1].id], in: &draft)
+        case "moveExercise":
+            // One place up (-1) or down (+1) in the session, the engine's rule as on the iPhone's exercise menu.
+            guard let exerciseUUID, let offset = (args["offset"] as? NSNumber)?.intValue else { return draft }
+            try? NativeWorkoutEngine.moveExercise(exerciseUUID, by: offset, in: &draft)
+        case "skipExercise":
+            // Ends the exercise early and moves the focus on to the next exercise with open sets
+            // (`NativeWorkoutSessionModel.skipExercise`).
+            guard let exerciseUUID, let index = draft.exercises.firstIndex(where: { $0.id == exerciseUUID })
+            else { return draft }
+            let nextId = draft.exercises.indices
+                .first { $0 > index && draft.exercises[$0].sets.contains(where: { !$0.isCompleted }) }
+                .map { draft.exercises[$0].id }
+            try? NativeWorkoutEngine.skipRemainingSets(of: exerciseUUID, in: &draft)
+            if let nextId, let next = draft.exercises.first(where: { $0.id == nextId }) {
+                draft.cursor = .init(exerciseId: nextId, setId: next.sets.first(where: { !$0.isCompleted })?.id)
+            }
+        case "setKind":
+            // A set's phase (`work`, `warmup`) and intensifier (`none`, `failure`, `amrap`, as the engine names them).
+            guard let exerciseUUID, let setId = (args["set"] as? String).flatMap(UUID.init(uuidString:)),
+                  let phase = (args["phase"] as? String).flatMap(TrainingSetPhase.init(rawValue:)),
+                  let intensifier = (args["intensifier"] as? String).flatMap(TrainingSetIntensifier.init(rawValue:))
+            else { return draft }
+            try? NativeWorkoutEngine.setKind(setId, ofExercise: exerciseUUID, phase: phase,
+                                             intensifier: intensifier, in: &draft)
+        case "technique":
+            // A drop-set or rest-pause segment right after the set (`NativeWorkoutEngine.appendSegment`).
+            guard let setId = (args["set"] as? String).flatMap(UUID.init(uuidString:)),
+                  let intensifier = (args["intensifier"] as? String).flatMap(TrainingSetIntensifier.init(rawValue:))
+            else { return draft }
+            try? NativeWorkoutEngine.appendSegment(to: setId, intensifier: intensifier, in: &draft)
+        case "duplicateSet":
+            guard let exerciseUUID, let setId = (args["set"] as? String).flatMap(UUID.init(uuidString:))
+            else { return draft }
+            try? NativeWorkoutEngine.duplicateSet(setId, ofExercise: exerciseUUID, in: &draft)
+        case "addWarmup":
+            // A warm-up ramp from the first working set's load (`WarmupPlanner`), nothing without a load.
+            guard let exerciseUUID, let entry = draft.exercises.first(where: { $0.id == exerciseUUID }) else { return draft }
+            let definition = ((try? await store.trainingExercises()) ?? []).first { $0.id == entry.exerciseId }
+            let step = (args["incrementKg"] as? NSNumber)?.doubleValue ?? 2.5
+            try? NativeWorkoutEngine.addWarmup(to: exerciseUUID, mode: definition?.mode ?? .weightReps,
+                                               incrementKg: step, in: &draft)
         case "dissolveSuperset":
             guard let exerciseUUID, let group = draft.exercises.first(where: { $0.id == exerciseUUID })?.supersetId
             else { return draft }

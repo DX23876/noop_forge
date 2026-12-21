@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreTraining
+import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
 import kotlinx.coroutines.delay
@@ -305,6 +306,11 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                           massUnits: UnitSystem, distanceUnits: UnitSystem, effortScale: String,
                           onEffort: () -> Unit, onRemove: (() -> Unit)? = null,
                           onCopyDown: (() -> Unit)? = null,
+                          /** Phase and intensifier for the set (`TrainingSetPhase`, `TrainingSetIntensifier`). */
+                          onKind: ((phase: String, intensifier: String) -> Unit)? = null,
+                          /** A drop-set (`drop_set`) or rest-pause (`rest_pause`) segment after this set. */
+                          onTechnique: ((intensifier: String) -> Unit)? = null,
+                          onDuplicate: (() -> Unit)? = null,
                           onChange: (CoreTraining.DraftSet) -> Unit) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -335,17 +341,43 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
         // because every other part of the row is a field someone is typing in.
         var menu by remember(set.id) { mutableStateOf(false) }
         var removing by remember(set.id) { mutableStateOf(false) }
-        val holdable = onRemove != null || onCopyDown != null
+        val holdable = onRemove != null || onCopyDown != null || onKind != null || onTechnique != null
+            || onDuplicate != null
         Box(Modifier.size(LoggerColumns.set).background(Forge.colors.inset, RoundedCornerShape(8.dp))
                 .then(if (!holdable) Modifier else Modifier.combinedClickable(
                     onClick = {}, onLongClick = { menu = true })),
             contentAlignment = Alignment.Center) {
-            Text(if (set.warmup) stringResource(R.string.forge_lg_warmup_badge) else number?.toString() ?: "—", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = if (set.warmup) ForgeTokens.StrandPalette.metricAmber.resolve() else Forge.colors.text)
+            Text(setBadge(set, number), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                 color = when {
+                     set.warmup -> ForgeTokens.StrandPalette.metricAmber.resolve()
+                     set.intensifier != "none" -> Forge.colors.accent
+                     else -> Forge.colors.text
+                 }, maxLines = 1)
             DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                // The iPhone's set menu (`setKindMenu`), its words from the shared catalogue.
+                onKind?.let { kind ->
+                    DropdownMenuItem(text = { Text(StudioText.t("Working set")) },
+                                     onClick = { menu = false; kind("work", "none") })
+                    DropdownMenuItem(text = { Text(StudioText.t("Warm-up")) },
+                                     onClick = { menu = false; kind("warmup", "none") })
+                    if (!set.warmup && !set.segment) onTechnique?.let { technique ->
+                        DropdownMenuItem(text = { Text(StudioText.t("Drop set")) },
+                                         onClick = { menu = false; technique("drop_set") })
+                        DropdownMenuItem(text = { Text(StudioText.t("Rest-pause")) },
+                                         onClick = { menu = false; technique("rest_pause") })
+                    }
+                    DropdownMenuItem(text = { Text(StudioText.t("AMRAP")) },
+                                     onClick = { menu = false; kind("work", "amrap") })
+                    DropdownMenuItem(text = { Text(StudioText.t("To failure")) },
+                                     onClick = { menu = false; kind("work", "failure") })
+                }
                 onCopyDown?.let { copy ->
                     DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_copy_down)) },
                                      onClick = { menu = false; copy() })
+                }
+                onDuplicate?.let { duplicate ->
+                    DropdownMenuItem(text = { Text(StudioText.t("Duplicate set")) },
+                                     onClick = { menu = false; duplicate() })
                 }
                 onRemove?.let {
                     DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_remove),
@@ -520,4 +552,32 @@ internal fun LoggerNotesCard(note: String?, onSave: (String) -> Unit) {
                 }
             })
     }
+}
+
+/** The set's badge as the iPhone writes it (`setLabel`): W for a warm-up, D or RP for a segment, A or F for an
+ *  AMRAP or a set to failure, else the working-set number. */
+internal fun setBadge(set: CoreTraining.DraftSet, number: Int?): String = when {
+    set.warmup -> "W"
+    set.segment -> if (set.intensifier == "rest_pause") "RP" else "D"
+    else -> when (set.intensifier) {
+        "drop_set" -> "D"; "rest_pause" -> "RP"; "amrap" -> "A"; "failure" -> "F"
+        else -> number?.toString() ?: "—"
+    }
+}
+
+/** The sentence for a progression reason (`ProgressionReasonText.text`), nil where there is nothing worth saying. */
+internal fun progressionLine(reason: String?): String? = when (reason) {
+    "repeat_target" -> StudioText.t("Same target as last time")
+    "successful_session" -> StudioText.t("Every rep last time, load goes up")
+    "top_of_rep_range" -> StudioText.t("Top of the rep range, load goes up")
+    "exceptional_amrap" -> StudioText.t("Strong last set, bigger step up")
+    "stalled_deload" -> StudioText.t("Stalled, load goes down to rebuild")
+    "add_repetition" -> StudioText.t("One more rep than last time")
+    "add_set" -> StudioText.t("One more set than last time")
+    "add_load_or_variation" -> StudioText.t("Ready for more load or a harder variation")
+    "add_time" -> StudioText.t("A little longer than last time")
+    "held_by_safety" -> StudioText.t("Same as last time while your health comes first")
+    "light_week" -> StudioText.t("Welcome back: fewer sets this week, same weight")
+    "important_date" -> StudioText.t("Easy last time and your date matters, so two steps up")
+    else -> null
 }

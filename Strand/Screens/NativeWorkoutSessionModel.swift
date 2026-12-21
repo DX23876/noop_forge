@@ -305,20 +305,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
 
     func addWarmup(to exerciseId: UUID, mode: TrainingMeasurementMode, incrementKg: Double = 2.5) {
-        guard let exerciseIndex = draft.exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
-        let exercise = draft.exercises[exerciseIndex]
-        let firstWork = exercise.sets.first(where: { $0.phase == .work })
-        let suggestions = WarmupPlanner.suggestedSets(firstWorkSetKg: firstWork?.weightKg, mode: mode,
-                                                       incrementKg: incrementKg, count: 3)
-        guard !suggestions.isEmpty else { return }
-        let sets = suggestions.map { suggestion in
-            NativeWorkoutSet(index: 0, phase: .warmup,
-                             weightKg: suggestion.targetWeightKg,
-                             reps: suggestion.repsMin ?? firstWork?.reps ?? 8)
-        }
-        let insertion = exercise.sets.firstIndex(where: { $0.phase == .work }) ?? exercise.sets.count
-        draft.exercises[exerciseIndex].sets.insert(contentsOf: sets, at: insertion)
-        reindexSets(exerciseIndex)
+        guard let added = try? NativeWorkoutEngine.addWarmup(to: exerciseId, mode: mode, incrementKg: incrementKg,
+                                                             in: &draft), added > 0 else { return }
         touchAndPersist()
     }
 
@@ -328,10 +316,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
 
     func moveExercise(_ id: UUID, by offset: Int) {
-        guard let from = draft.exercises.firstIndex(where: { $0.id == id }) else { return }
-        let destination = from + offset
-        guard draft.exercises.indices.contains(destination) else { return }
-        try? NativeWorkoutEngine.moveExercise(id, to: destination, in: &draft)
+        guard (try? NativeWorkoutEngine.moveExercise(id, by: offset, in: &draft)) != nil else { return }
         touchAndPersist()
     }
 
@@ -539,8 +524,9 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
                  intensifier: TrainingSetIntensifier) {
         guard draft.exercises.indices.contains(exerciseIndex),
               draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
-        draft.exercises[exerciseIndex].sets[setIndex].phase = phase
-        draft.exercises[exerciseIndex].sets[setIndex].intensifier = intensifier
+        let exercise = draft.exercises[exerciseIndex]
+        try? NativeWorkoutEngine.setKind(exercise.sets[setIndex].id, ofExercise: exercise.id, phase: phase,
+                                         intensifier: intensifier, in: &draft)
         touchAndPersist()
     }
 
@@ -614,16 +600,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     func duplicateSet(exerciseIndex: Int, setIndex: Int) {
         guard draft.exercises.indices.contains(exerciseIndex),
               draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
-        let source = draft.exercises[exerciseIndex].sets[setIndex]
-        let duplicate = NativeWorkoutSet(index: 0, phase: source.phase,
-                                         intensifier: source.isClusterSegment ? .none : source.intensifier,
-                                         weightKg: source.weightKg, reps: source.reps,
-                                         leftReps: source.leftReps, rightReps: source.rightReps,
-                                         targetDurationS: source.targetDurationS,
-                                         durationS: source.durationS, distanceM: source.distanceM,
-                                         effort: source.effort)
-        draft.exercises[exerciseIndex].sets.insert(duplicate, at: setIndex + 1)
-        reindexSets(exerciseIndex)
+        let exercise = draft.exercises[exerciseIndex]
+        try? NativeWorkoutEngine.duplicateSet(exercise.sets[setIndex].id, ofExercise: exercise.id, in: &draft)
         touchAndPersist()
     }
 
@@ -722,12 +700,6 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
               draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
         NativeWorkoutEngine.editSet(setIndex, ofExercise: exerciseIndex, in: &draft, edit)
         touchAndPersist()
-    }
-
-    private func reindexSets(_ exerciseIndex: Int) {
-        for index in draft.exercises[exerciseIndex].sets.indices {
-            draft.exercises[exerciseIndex].sets[index].index = index
-        }
     }
 
     private func touchAndPersist(immediate: Bool = false) {
