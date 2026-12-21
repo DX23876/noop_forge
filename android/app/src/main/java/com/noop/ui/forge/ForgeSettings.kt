@@ -229,6 +229,7 @@ internal val HUB_GROUPS = listOf(
  */
 enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCard>? = null, val closes: Boolean = false) {
     Alarms(R.string.nav_alarms),
+    EnergyOverview(R.string.forge_energy_title),
     Energy(R.string.energy_settings),
     FoodData(R.string.food_data_title),
     FoodSetup(R.string.food_setup_again),
@@ -611,7 +612,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                         RowDivider()
                         LinkRow(stringResource(R.string.diet_plan_your_diet), null) { onOpen(ForgeSettingsSub.DietPlanner) }
                         RowDivider()
-                        LinkRow(stringResource(R.string.energy_settings), null) { onOpen(ForgeSettingsSub.Energy) }
+                        LinkRow(stringResource(R.string.forge_energy_title), null) { onOpen(ForgeSettingsSub.EnergyOverview) }
                     }
                     SettingsCard(null, null) {
                         LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
@@ -798,6 +799,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.Alarms -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.SmartAlarmScreen(viewModel) }
         ForgeSettingsSub.FoodData -> ForgeFoodDataPage(onBack)
         ForgeSettingsSub.FoodSetup -> ForgeFoodSetupPage { markFoodSetupDone(context); onBack() }
+        ForgeSettingsSub.EnergyOverview -> ForgeEnergyOverview(onBack)
         ForgeSettingsSub.Energy -> ForgeEnergyPlanPage(onBack, settings = true)
         ForgeSettingsSub.DietPlanner -> DietPlannerSettings(onBack)
         ForgeSettingsSub.StepsCalibration -> Hosted(stringResource(sub.titleRes), onBack) {

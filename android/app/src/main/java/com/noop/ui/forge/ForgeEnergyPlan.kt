@@ -39,6 +39,14 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+@Composable
+internal fun ForgeEnergyOverview(onBack: () -> Unit) {
+    var detail by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = detail) { detail = false }
+    if (detail) ForgeEnergyDetailPage(onBack = { detail = false })
+    else ForgeEnergyPlanPage(onBack, onDetail = { detail = true })
+}
+
 /**
  * Fork (DX23876), Android parity plan 2.3: the Energy Plan after `EnergyPlanView`: the band the three routes give
  * (formula, recorded burn, food and scale), today's intake against the day's forecast, the weekly target and what
