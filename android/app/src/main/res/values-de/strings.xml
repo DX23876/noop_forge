@@ -9206,7 +9206,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Über den Strap hinaus</string>
     <string name="coach_openai_key">OpenAI (API-Schlüssel)</string>
     <string name="coach_check_models">Täglich nach neuen Modellen suchen</string>
-    <string name="coach_follow_model">Neuestes empfohlenes Modell verwenden (%1$s)</string>
-    <string name="coach_model_cost">Automatische Wechsel können die Kosten ändern. Wenn du ein Modell wählst, bleibt es fest eingestellt.</string>
+    <string name="coach_follow_model_line">Immer die neueste Version dieses Modells nutzen</string>
+    <string name="coach_follow_model_line_note">Eine neuere Version derselben Reihe ersetzt es, nie eine andere Reihe. Schalte das aus, um genau das gewählte Modell zu behalten.</string>
     <string name="coach_new_models">Neue Modelle: %1$s</string>
 </resources>

@@ -350,7 +350,7 @@ public enum ChatGPTSignIn {
     }
 
     /// A `gpt-<major>[.<minor>][-<tier>]` slug, read for ranking; nil for anything else (`codex`, `o3`, ...).
-    private struct GPTSlug {
+    struct GPTSlug {
         let slug: String, major: Int, minor: Int, tier: String
         init?(_ slug: String) {
             let s = slug.lowercased()

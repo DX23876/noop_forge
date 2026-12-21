@@ -13,7 +13,7 @@ extension AICoachEngine {
     /// After a successful sign-in: the coach runs on the plan from now on, with the plan's own model list.
     func chatGPTSignedIn() async {
         provider = .chatGPT
-        resetCatalogue()
+        resetCatalogue(connected: true)
         explicitlyDisconnected = false
         await refreshModels(.signIn)
         objectWillChange.send()

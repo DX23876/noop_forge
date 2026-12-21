@@ -182,7 +182,6 @@ object CoreCoach {
         val models: List<String> = emptyList(), val selected: String = "",
         val additions: List<String> = emptyList(), val recommended: String? = null,
         val daily: Boolean = false, val follow: Boolean = false,
-        val excludedModelPattern: Regex? = null,
     )
 
     enum class ModelAction(val wire: String) {
@@ -199,8 +198,7 @@ object CoreCoach {
         val additions = o.optJSONArray("additions") ?: return null
         return Catalogue(List(models.length()) { models.optString(it) }, o.optString("selected"),
                          List(additions.length()) { additions.optString(it) }, o.optString("recommended").ifBlank { null },
-                         o.optBoolean("daily"), o.optBoolean("follow"),
-                         o.optString("excludedModelPattern").takeIf { it.isNotEmpty() }?.toRegex())
+                         o.optBoolean("daily"), o.optBoolean("follow"))
     }
 
     // The chat overhaul (COACH_CHAT_PLAN.md, part B): each op the iOS chat calls on the engine.

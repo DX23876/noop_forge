@@ -12,6 +12,16 @@ public struct CoachCatalogue: Codable, Equatable {
 
     public init() {}
 
+    /// A freshly connected account: daily checks on, and the model moves to newer versions of its own family
+    /// (owner decision 2026-12-21: "the newest model" is the default, within a family only). Installs that already
+    /// had a model keep the plain `init()` and stay on exactly what they chose.
+    public static var newConnection: Self {
+        var catalogue = Self()
+        catalogue.daily = true
+        catalogue.follow = true
+        return catalogue
+    }
+
     public static let interval: TimeInterval = 24 * 60 * 60
 
     public func isDue(at now: Date = Date()) -> Bool {
@@ -23,8 +33,15 @@ public struct CoachCatalogue: Codable, Equatable {
         if !enabled { follow = false }
     }
 
+    /// Following needs the checks that find newer versions, so turning it on turns them on too.
     public mutating func setFollow(_ enabled: Bool) {
-        follow = enabled && daily && recommended != nil
+        follow = enabled
+        if enabled { daily = true }
+    }
+
+    /// The newer version of `current`'s family when following is on and the list has one, else nil.
+    public func followed(from current: String) -> String? {
+        follow ? CoachModelFamily.newer(than: current, in: models) : nil
     }
 
     public mutating func dismiss() { additions = [] }
@@ -43,12 +60,6 @@ public struct CoachCatalogue: Codable, Equatable {
         return true
     }
 
-    public mutating func removeModels(where remove: (String) -> Bool) {
-        models.removeAll(where: remove)
-        additions.removeAll(where: remove)
-        if let pick = recommended, remove(pick) { recommended = nil }
-        if recommended == nil { follow = false }
-    }
 
     public func picker(fallback: [String], selected: String) -> [String] {
         let ids = models.isEmpty ? fallback : models

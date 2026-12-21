@@ -9352,7 +9352,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Не только браслет</string>
     <string name="coach_openai_key">OpenAI (ключ API)</string>
     <string name="coach_check_models">Ежедневно проверять наличие новых моделей</string>
-    <string name="coach_follow_model">Использовать последнюю рекомендованную модель (%1$s)</string>
-    <string name="coach_model_cost">Автоматическая смена модели может повлиять на стоимость. При ручном выборе модель закрепляется.</string>
+    <string name="coach_follow_model_line">Использовать новейшую версию этой модели</string>
+    <string name="coach_follow_model_line_note">Его заменяет более новая версия той же линейки, но не другая линейка. Выключите, чтобы оставить именно выбранную модель.</string>
     <string name="coach_new_models">Новые модели: %1$s</string>
 </resources>

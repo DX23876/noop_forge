@@ -9351,7 +9351,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Nie tylko pasek</string>
     <string name="coach_openai_key">OpenAI (klucz API)</string>
     <string name="coach_check_models">Codziennie sprawdzaj dostępność nowych modeli</string>
-    <string name="coach_follow_model">Używaj najnowszego zalecanego modelu (%1$s)</string>
-    <string name="coach_model_cost">Automatyczne zmiany mogą wpłynąć na koszt. Ręczny wybór modelu wyłącza automatyczne zmiany.</string>
+    <string name="coach_follow_model_line">Używaj najnowszej wersji tego modelu</string>
+    <string name="coach_follow_model_line_note">Zastępuje go nowsza wersja z tej samej linii, nigdy inna linia. Wyłącz, aby zachować dokładnie wybrany model.</string>
     <string name="coach_new_models">Nowe modele: %1$s</string>
 </resources>

@@ -460,8 +460,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         _error.value = null
         _keyRejected.value = false
         _keyVersion.value += 1
-        // Saving a key never contacts the provider (#288).
-        updateModels(ModelAction.RESET)
+        // Saving a key never contacts the provider (#288). A new credential starts with daily checks and following
+        // the model's own line on (owner decision 2026-12-21); the first check runs when the Coach settings open.
+        updateModels(ModelAction.RESET, true)
     }
 
     /** Clear the stored key and reset the transcript back to the setup screen. */

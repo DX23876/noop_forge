@@ -342,11 +342,10 @@ extension CoachSettingsView {
     private var catalogueControls: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Toggle("Check for new models daily", isOn: $coach.checkDaily)
-            if coach.checkDaily, let pick = coach.catalogue.recommended {
-                Toggle("Use latest recommended model (\(pick))", isOn: $coach.followRecommended)
-                Text("Automatic changes may affect cost. Choosing a model pins it.")
-                    .foregroundStyle(StrandPalette.textSecondary)
-            }
+            // Within the model's own line only (owner decision 2026-12-21): a newer Terra replaces Terra, never Astra.
+            Toggle("Use the newest version of this model", isOn: $coach.followRecommended)
+            Text("A newer version of the same line replaces it, never a different line. Turn this off to keep exactly the model you chose.")
+                .foregroundStyle(StrandPalette.textSecondary)
             NewModelNotice()
         }
         .font(StrandFont.footnote)

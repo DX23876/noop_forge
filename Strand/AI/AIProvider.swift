@@ -44,12 +44,11 @@ enum AIProvider: String, CaseIterable, Identifiable {
 
     var requiresModelChoice: Bool { self == .openAI }
 
-    var excludedModelPattern: String? {
-        requiresModelChoice ? OpenAIClient.legacyModelPattern : nil
-    }
-
+    /// A saved or typed model id as the coach uses it: any non-empty id, older models included. The wearer may keep
+    /// a model OpenAI still serves (owner decision 2026-12-21); a model it stopped serving is answered by its own
+    /// error when the coach asks, not by this app guessing ahead.
     func restoredModel(_ id: String?) -> String? {
-        guard let id, !id.isEmpty, !requiresModelChoice || !OpenAIClient.isLegacyModel(id) else { return nil }
+        guard let id, !id.isEmpty else { return nil }
         return id
     }
 

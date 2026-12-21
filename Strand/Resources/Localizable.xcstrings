@@ -129,130 +129,130 @@
         }
       }
     },
-    "Automatic changes may affect cost. Choosing a model pins it." : {
+    "A newer version of the same line replaces it, never a different line. Turn this off to keep exactly the model you chose." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatische Wechsel können die Kosten ändern. Wenn du ein Modell wählst, bleibt es fest eingestellt."
+            "value" : "Eine neuere Version derselben Reihe ersetzt es, nie eine andere Reihe. Schalte das aus, um genau das gewählte Modell zu behalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic changes may affect cost. Choosing a model pins it."
+            "value" : "A newer version of the same line replaces it, never a different line. Turn this off to keep exactly the model you chose."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los cambios automáticos pueden afectar al coste. Si eliges un modelo, se mantendrá fijo."
+            "value" : "Una versión más reciente de la misma línea lo sustituye, nunca otra línea. Desactívalo para conservar exactamente el modelo que elegiste."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les changements automatiques peuvent modifier le coût. Si vous choisissez un modèle, il reste sélectionné."
+            "value" : "Une version plus récente de la même gamme le remplace, jamais une autre gamme. Désactive cette option pour garder exactement le modèle choisi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I cambi automatici possono incidere sul costo. Se scegli un modello, rimane selezionato."
+            "value" : "Una versione più recente della stessa linea lo sostituisce, mai un'altra linea. Disattiva per mantenere esattamente il modello scelto."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatyczne zmiany mogą wpłynąć na koszt. Ręczny wybór modelu wyłącza automatyczne zmiany."
+            "value" : "Zastępuje go nowsza wersja z tej samej linii, nigdy inna linia. Wyłącz, aby zachować dokładnie wybrany model."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As alterações automáticas podem afetar o custo. Se escolher um modelo, este mantém-se selecionado."
+            "value" : "Uma versão mais recente da mesma linha substitui-o, nunca outra linha. Desativa para manteres exatamente o modelo que escolheste."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматическая смена модели может повлиять на стоимость. При ручном выборе модель закрепляется."
+            "value" : "Его заменяет более новая версия той же линейки, но не другая линейка. Выключите, чтобы оставить именно выбранную модель."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自动切换可能影响费用。手动选择后将固定使用该模型。"
+            "value" : "只会换成同一系列的较新版本，绝不会换成其他系列。关闭后将始终使用你选择的模型。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動切換可能影響費用。手動選取後將固定使用該模型。"
+            "value" : "只會換成同一系列的較新版本，絕不會換成其他系列。關閉後將始終使用你選擇的模型。"
           }
         }
       }
     },
-    "Use latest recommended model (%@)" : {
+    "Use the newest version of this model" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuestes empfohlenes Modell verwenden (%@)"
+            "value" : "Immer die neueste Version dieses Modells nutzen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use latest recommended model (%@)"
+            "value" : "Use the newest version of this model"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar el último modelo recomendado (%@)"
+            "value" : "Usar la versión más reciente de este modelo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser le dernier modèle recommandé (%@)"
+            "value" : "Utiliser la version la plus récente de ce modèle"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa il modello consigliato più recente (%@)"
+            "value" : "Usa la versione più recente di questo modello"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Używaj najnowszego zalecanego modelu (%@)"
+            "value" : "Używaj najnowszej wersji tego modelu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar o modelo recomendado mais recente (%@)"
+            "value" : "Usar a versão mais recente deste modelo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использовать последнюю рекомендованную модель (%@)"
+            "value" : "Использовать новейшую версию этой модели"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用最新推荐模型（%@）"
+            "value" : "使用此模型的最新版本"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用最新推薦模型（%@）"
+            "value" : "使用此模型的最新版本"
           }
         }
       }

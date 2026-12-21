@@ -9088,7 +9088,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">不止于手环</string>
     <string name="coach_openai_key">OpenAI（API 密钥）</string>
     <string name="coach_check_models">每天检查新模型</string>
-    <string name="coach_follow_model">使用最新推荐模型（%1$s）</string>
-    <string name="coach_model_cost">自动切换可能影响费用。手动选择后将固定使用该模型。</string>
+    <string name="coach_follow_model_line">使用此模型的最新版本</string>
+    <string name="coach_follow_model_line_note">只会换成同一系列的较新版本，绝不会换成其他系列。关闭后将始终使用你选择的模型。</string>
     <string name="coach_new_models">新模型：%1$s</string>
 </resources>

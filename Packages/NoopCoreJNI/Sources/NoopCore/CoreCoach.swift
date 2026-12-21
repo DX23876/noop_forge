@@ -643,7 +643,6 @@ enum CoreCoach {
     private struct ModelState: Encodable {
         let models: [String]
         let selected: String
-        let excludedModelPattern: String?
         let additions: [String]
         let recommended: String?
         let daily: Bool
@@ -671,7 +670,7 @@ enum CoreCoach {
         case .check: await coach.checkModelsIfDue()
         case .signedIn: await coach.chatGPTSignedIn()
         case .refresh: await coach.refreshModels()
-        case .reset: coach.resetCatalogue()
+        case .reset: coach.resetCatalogue(connected: enabled)
         case .daily:
             coach.checkDaily = enabled
             if enabled { await coach.checkModelsIfDue() }
@@ -685,7 +684,6 @@ enum CoreCoach {
         }
         let state = coach.catalogue
         return CoreRead.json(ModelState(models: coach.availableModels, selected: coach.model,
-                                        excludedModelPattern: provider.excludedModelPattern,
                                         additions: state.additions, recommended: state.recommended,
                                         daily: state.daily, follow: state.follow))
     }
@@ -703,9 +701,6 @@ enum CoreCoach {
         if let id = args["model"] as? String, !id.isEmpty || coach.provider.requiresModelChoice {
             let model = coach.provider.restoredModel(id) ?? ""
             if coach.model != model { coach.model = model }
-            if coach.provider.requiresModelChoice && model.isEmpty && coach.followRecommended {
-                coach.followRecommended = false
-            }
         }
         if let consent = args["consent"] as? Bool, coach.dataConsent != consent { coach.dataConsent = consent }
         if let url = args["customBaseUrl"] as? String, coach.customBaseURL != url { coach.customBaseURL = url }

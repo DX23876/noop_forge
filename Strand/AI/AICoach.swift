@@ -827,11 +827,7 @@ final class AICoachEngine: ObservableObject {
     }
     private func saveBackgroundModel(_ id: String, role: CoachModelRole) {
         guard let key = role.overrideDefaultsKey else { return }
-        let defaults = UserDefaults.standard
-        defaults.set(id, forKey: key)
-        if provider.requiresModelChoice, !id.isEmpty, pendingRoles.remove(role) != nil {
-            defaults.set(pendingRoles.map(\.rawValue), forKey: Self.pendingRolesKey)
-        }
+        UserDefaults.standard.set(id, forKey: key)
     }
 
     /// Whether the coach auto-summarises a conversation (via the optional cheap model) when the user
@@ -888,41 +884,6 @@ final class AICoachEngine: ObservableObject {
     private static let providerKey = "ai.provider"
     private static let modelKey = "ai.model"
 
-    private static let pendingRolesKey = "ai.openAI.rolesNeedingChoice"
-    private var pendingRoles: Set<CoachModelRole>
-
-    /// The saved set doubles as the migration marker. Empty means every role is resolved.
-    private static func restorePendingRoles(active: AIProvider) -> Set<CoachModelRole> {
-        let defaults = UserDefaults.standard
-        if let saved = defaults.stringArray(forKey: pendingRolesKey) {
-            return Set(saved.compactMap(CoachModelRole.init(rawValue:)))
-        }
-
-        let owner = AIProvider.openAI.rawValue
-        func clearLegacy(_ key: String) -> Bool {
-            guard let id = defaults.string(forKey: key), OpenAIClient.isLegacyModel(id) else { return false }
-            defaults.removeObject(forKey: key)
-            return true
-        }
-
-        var cache = CoachCatalogue.load(owner)
-        cache.removeModels(where: OpenAIClient.isLegacyModel)
-        var pending = Set<CoachModelRole>()
-        for role in CoachModelRole.allCases {
-            let key = role.overrideDefaultsKey ?? modelKey
-            let saved = clearLegacy(key + "." + owner)
-            let current = active.requiresModelChoice && clearLegacy(key)
-            guard active.requiresModelChoice ? current : saved else { continue }
-            switch role {
-            case .chat: cache.setFollow(false)
-            case .summary, .cardAnalysis: pending.insert(role)
-            case .deepAnalysis: break
-            }
-        }
-        cache.save(owner)
-        defaults.set(pending.map(\.rawValue), forKey: pendingRolesKey)
-        return pending
-    }
 
     private static let consentKey = "ai.dataConsent"
     private static let customConnectedKey = "ai.customConnected"
@@ -1257,7 +1218,6 @@ final class AICoachEngine: ObservableObject {
         AIKeyStore.migrateLegacyKey(currentProvider: (saved ?? .openAI).rawValue)
         let storedProvider = saved ?? (AIKeyStore.read(owner: AIProvider.openAI.rawValue) == nil ? .chatGPT : .openAI)
         ChatGPTAccount.migrateModels()
-        self.pendingRoles = Self.restorePendingRoles(active: storedProvider)
         self.provider = storedProvider
         let restoredCatalogue = CoachCatalogue.load(storedProvider.rawValue)
         self.currentCatalogue = restoredCatalogue
@@ -1729,8 +1689,10 @@ final class AICoachEngine: ObservableObject {
         explicitlyDisconnected = false
         clearError()
         objectWillChange.send() // `hasKey` is computed; nudge SwiftUI to re-read it.
-        // #288: key storage is local. Checks require fresh consent for the new credential.
-        resetCatalogue()
+        // A new credential starts a new catalogue: daily checks and following the model's own family are on by
+        // default (owner decision 2026-12-21). Saving the key itself still sends nothing (#288); the first check
+        // runs when the Coach settings or the Coach open.
+        resetCatalogue(connected: true)
     }
 
     /// Whether any provider other than the selected one still has a key stored. Gates the sweeping
@@ -1767,11 +1729,11 @@ final class AICoachEngine: ObservableObject {
 
     // MARK: Live model list
 
-    /// A manual choice pins the model, including an ID absent from the live list.
+    /// A manual choice, including an ID absent from the live list. Following stays as it was: with it on, the
+    /// choice names the family whose newer versions the coach moves to; with it off, the coach keeps exactly this.
     func setCustomModel(_ id: String) {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard provider.restoredModel(trimmed) != nil else { return }
-        followRecommended = false
         model = trimmed
     }
 
@@ -1838,9 +1800,11 @@ final class AICoachEngine: ObservableObject {
     @Published private var catalogueRequest: UUID?
     var checkingModels: Bool { catalogueRequest != nil }
 
-    func resetCatalogue() {
+    /// `connected`: a credential was just saved or signed in, so the new catalogue starts with the defaults of a new
+    /// connection (`CoachCatalogue.newConnection`). Clearing a credential starts an empty one.
+    func resetCatalogue(connected: Bool = false) {
         catalogueRequest = nil
-        catalogue = CoachCatalogue()
+        catalogue = connected ? .newConnection : CoachCatalogue()
     }
 
     func dismissNewModels() { catalogue.dismiss() }
@@ -1850,12 +1814,22 @@ final class AICoachEngine: ObservableObject {
         set { catalogue.setDaily(newValue) }
     }
 
+    /// "Use the newest version of this model": moves the chosen model, and each background model, to a newer
+    /// version of its own family when the list has one. Never to another family (Terra stays Terra).
     var followRecommended: Bool {
         get { catalogue.follow }
         set {
             catalogue.setFollow(newValue)
-            if catalogue.follow, let pick = catalogue.recommended { model = pick }
+            followFamilies()
         }
+    }
+
+    /// Moves every chosen model to the newest version of its family in the current list, when following is on.
+    private func followFamilies() {
+        if let newer = catalogue.followed(from: model) { model = newer }
+        if let newer = catalogue.followed(from: memoryModel) { memoryModel = newer }
+        if let newer = catalogue.followed(from: cardModel) { cardModel = newer }
+        if let newer = catalogue.followed(from: deepModel) { deepModel = newer }
     }
 
     func checkModelsIfDue() async {
@@ -1888,12 +1862,11 @@ final class AICoachEngine: ObservableObject {
             guard catalogueRequest == request, !silent || (checkDaily && isConfigured) else { return }
             guard catalogue.update(listing.ids, recommended: listing.recommended) else { throw AICoachError.decode }
             let blank = model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            if catalogue.follow, !(provider.requiresModelChoice && blank), let pick = catalogue.recommended {
-                model = pick
-            } else if (reason == .signIn && !catalogue.models.contains(model)) ||
-                        (blank && (provider == .custom || provider == .chatGPT)) {
+            if (reason == .signIn && !catalogue.models.contains(model)) ||
+                (blank && (provider == .custom || provider == .chatGPT)) {
                 model = catalogue.models[0]
             }
+            followFamilies()
             if let details = listing.details {
                 openRouterToolCapableModels = Set(details.filter(\.supportsTools).map(\.id))
                 let prices = Self.modelPrices(from: details)
@@ -5007,8 +4980,6 @@ final class AICoachEngine: ObservableObject {
         switch role {
         case .chat: return chat
         case .summary, .cardAnalysis:
-            // Removing an explicit pin must not silently start billing a different model.
-            if provider.requiresModelChoice && pendingRoles.contains(role) { return "" }
             let cheap = provider == .chatGPT ? ChatGPTSignIn.recommendedCheapModel(in: catalogue.models) ?? "" : provider.cheapModel
             return firstNonEmpty(role == .summary ? memoryModel : cardModel, cheap, chat)
         case .deepAnalysis: return firstNonEmpty(deepModel, chat)

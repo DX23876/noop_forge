@@ -9282,7 +9282,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Más allá de la pulsera</string>
     <string name="coach_openai_key">OpenAI (clave de API)</string>
     <string name="coach_check_models">Buscar nuevos modelos a diario</string>
-    <string name="coach_follow_model">Usar el último modelo recomendado (%1$s)</string>
-    <string name="coach_model_cost">Los cambios automáticos pueden afectar al coste. Si eliges un modelo, se mantendrá fijo.</string>
+    <string name="coach_follow_model_line">Usar la versión más reciente de este modelo</string>
+    <string name="coach_follow_model_line_note">Una versión más reciente de la misma línea lo sustituye, nunca otra línea. Desactívalo para conservar exactamente el modelo que elegiste.</string>
     <string name="coach_new_models">Nuevos modelos: %1$s</string>
 </resources>

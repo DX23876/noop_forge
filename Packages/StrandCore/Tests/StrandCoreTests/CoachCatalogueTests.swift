@@ -14,16 +14,28 @@ final class CoachCatalogueTests: XCTestCase {
         XCTAssertTrue(catalogue.isDue(at: start.addingTimeInterval(86_400)))
     }
 
-    func testFollowRequiresDailyChecksAndAnAvailableRecommendation() {
-        catalogue.setDaily(true)
-        catalogue.update(["a"], recommended: "missing")
-        catalogue.setFollow(true)
-        XCTAssertFalse(catalogue.follow)
-        catalogue.update(["a"], recommended: "a")
+    func testFollowTurnsOnTheChecksItNeedsAndEndsWithThem() {
         catalogue.setFollow(true)
         XCTAssertTrue(catalogue.follow)
+        XCTAssertTrue(catalogue.daily)
         catalogue.setDaily(false)
         XCTAssertFalse(catalogue.follow)
+    }
+
+    func testFollowingMovesUpWithinTheFamilyOnly() {
+        catalogue.update(["gpt-6.3-astra", "gpt-6.2-terra", "gpt-6.1-terra", "gpt-6.4-sol"], recommended: "gpt-6.3-astra")
+        XCTAssertNil(catalogue.followed(from: "gpt-6.1-terra"), "following is off")
+        catalogue.setFollow(true)
+        XCTAssertEqual(catalogue.followed(from: "gpt-6.1-terra"), "gpt-6.2-terra")
+        XCTAssertNil(catalogue.followed(from: "gpt-6.2-terra"), "already the newest Terra; never Astra or Sol")
+        XCTAssertNil(catalogue.followed(from: "my-local-model"))
+    }
+
+    func testANewConnectionFollowsByDefaultAndAPlainCatalogueDoesNot() {
+        XCTAssertTrue(CoachCatalogue.newConnection.daily)
+        XCTAssertTrue(CoachCatalogue.newConnection.follow)
+        XCTAssertFalse(CoachCatalogue().follow)
+        XCTAssertNotEqual(CoachCatalogue.newConnection, CoachCatalogue(), "a new connection is saved, not dropped as empty")
     }
 
     func testOnlyNewAvailableModelsStayUnreadUntilDismissed() {

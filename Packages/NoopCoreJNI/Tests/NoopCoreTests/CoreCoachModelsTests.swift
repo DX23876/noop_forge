@@ -19,84 +19,80 @@ final class CoreCoachModelsTests: CoachModelTestCase {
         }
     }
 
-    func testDailyDiscoveryDoesNotChangeTheModelUntilFollowIsEnabled() async throws {
+    func testFollowingMovesToTheNewestOfTheSameFamilyOnly() async throws {
         let (reader, coach) = try await makeCoreCoach()
         defer { AIKeyStore.clear(owner: "openAI") }
         coach.provider = .openAI
         coach.resetCatalogue()
-        coach.fetchModelsOverride = { _, _ in .gpt(["gpt-6.1-terra", "gpt-6.3-astra"]) }
+        coach.fetchModelsOverride = { _, _ in .gpt(["gpt-6.1-terra", "gpt-6.2-terra", "gpt-6.3-astra"]) }
         func apply(_ action: String, model: String) async -> String {
             await CoreCoach.run("coach.models", args: ["provider": "openAI", "action": action,
                 "key": "fixture", "model": model, "value": true], reader: reader)
         }
         _ = await apply("daily", model: "gpt-6.1-terra")
-        XCTAssertEqual(coach.model, "gpt-6.1-terra")
-        XCTAssertEqual(coach.availableModels, ["gpt-6.3-astra", "gpt-6.1-terra"])
+        XCTAssertEqual(coach.model, "gpt-6.1-terra", "checking alone changes nothing")
         _ = await apply("follow", model: "gpt-6.1-terra")
-        XCTAssertEqual(coach.model, "gpt-6.3-astra")
+        XCTAssertEqual(coach.model, "gpt-6.2-terra", "the newest Terra, never Astra")
         _ = await apply("select", model: "gpt-6.1-terra")
-        XCTAssertFalse(coach.followRecommended)
+        XCTAssertTrue(coach.followRecommended, "choosing a model names the family to follow")
         XCTAssertEqual(coach.model, "gpt-6.1-terra")
+        _ = await apply("select", model: "gpt-6.3-astra")
+        _ = await apply("refresh", model: "gpt-6.3-astra")
+        XCTAssertEqual(coach.model, "gpt-6.3-astra", "already the newest Astra")
     }
 
-    func testMigrationRemovesRetiredModelsFromTheStoredCatalogue() async throws {
+    func testOlderModelsAndTheirCatalogueSurviveTheUpdate() async throws {
         var cache = CoachCatalogue()
-        cache.update(["gpt-4o", "gpt-6.3-astra"], recommended: "gpt-4o")
-        cache.save("openAI")
-        _ = try await makeCoreCoach()
-        let saved = CoachCatalogue.load("openAI")
-        XCTAssertEqual(saved.models, ["gpt-6.3-astra"])
-        XCTAssertNil(saved.recommended)
-    }
-
-    func testRetiredSummaryRequiresASeparateChoiceUntilReplaced() async throws {
-        let defaults = UserDefaults.standard
-        defaults.set("openAI", forKey: "ai.provider")
-        defaults.set("gpt-6.3-astra", forKey: "ai.model")
-        defaults.set("gpt-4o-mini", forKey: "ai.memoryModel")
-        let (_, coach) = try await makeCoreCoach()
-        XCTAssertEqual(coach.model, "gpt-6.3-astra")
-        XCTAssertTrue(coach.model(for: .summary).isEmpty)
-        XCTAssertNil(defaults.string(forKey: "ai.memoryModel"))
-        XCTAssertEqual(defaults.stringArray(forKey: "ai.openAI.rolesNeedingChoice"), ["summary"])
-        coach.memoryModel = "gpt-6-luna"
-        XCTAssertEqual(coach.model(for: .summary), "gpt-6-luna")
-        XCTAssertEqual(defaults.stringArray(forKey: "ai.openAI.rolesNeedingChoice"), [])
-    }
-
-    func testAndroidReceivesTheSameExclusionsAsTheCorePicker() async throws {
-        let (reader, coach) = try await makeCoreCoach()
-        let response = await CoreCoach.run("coach.models", args: ["provider": "openAI", "action": "check",
-            "key": "", "model": "gpt-5-mini"], reader: reader)
-        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(response.utf8)) as? [String: Any])
-        XCTAssertEqual(json["excludedModelPattern"] as? String, OpenAIClient.legacyModelPattern)
-        XCTAssertEqual(json["selected"] as? String, "")
-        coach.setCustomModel("GPT-5.4")
-        XCTAssertTrue(coach.model.isEmpty)
-        XCTAssertEqual(AIProvider.custom.restoredModel("gpt-4o"), "gpt-4o")
-    }
-
-    func testRetiredPinRequiresAChoiceEvenWhenFollowingWasEnabled() async throws {
-        var cache = CoachCatalogue()
-        cache.update(["gpt-6.3-astra"], recommended: "gpt-6.3-astra")
-        cache.setDaily(true)
-        cache.setFollow(true)
+        cache.update(["gpt-4o", "gpt-6.3-astra"], recommended: "gpt-6.3-astra")
         cache.save("openAI")
         let defaults = UserDefaults.standard
         defaults.set("openAI", forKey: "ai.provider")
         defaults.set("gpt-5-mini", forKey: "ai.model")
+        defaults.set("gpt-4o-mini", forKey: "ai.memoryModel")
         let (_, coach) = try await makeCoreCoach()
-        XCTAssertTrue(coach.checkDaily)
-        XCTAssertFalse(coach.followRecommended)
+        XCTAssertEqual(coach.model, "gpt-5-mini")
+        XCTAssertEqual(coach.model(for: .summary), "gpt-4o-mini")
+        XCTAssertEqual(defaults.string(forKey: "ai.memoryModel"), "gpt-4o-mini")
+        XCTAssertEqual(CoachCatalogue.load("openAI").models, ["gpt-4o", "gpt-6.3-astra"])
+        XCTAssertFalse(coach.followRecommended, "an install that already chose a model keeps exactly that")
+    }
+
+    func testAnOlderModelCanBeTypedAndAndroidGetsNoExclusions() async throws {
+        let (reader, coach) = try await makeCoreCoach()
+        let response = await CoreCoach.run("coach.models", args: ["provider": "openAI", "action": "check",
+            "key": "", "model": "gpt-5-mini"], reader: reader)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(response.utf8)) as? [String: Any])
+        XCTAssertNil(json["excludedModelPattern"])
+        XCTAssertEqual(json["selected"] as? String, "gpt-5-mini")
+        coach.setCustomModel("GPT-5.4")
+        XCTAssertEqual(coach.model, "GPT-5.4")
+    }
+
+    func testAFollowedOlderModelMovesWithinItsOwnLine() async throws {
+        let defaults = UserDefaults.standard
+        defaults.set("openAI", forKey: "ai.provider")
+        defaults.set("gpt-5-mini", forKey: "ai.model")
+        let (_, coach) = try await makeCoreCoach()
         XCTAssertTrue(AIKeyStore.save("fixture", owner: "openAI"))
         defer { AIKeyStore.clear(owner: "openAI") }
+        coach.followRecommended = true
         coach.fetchModelsOverride = { _, _ in .gpt(["gpt-6.3-astra"]) }
         await coach.refreshModels()
-        XCTAssertFalse(coach.followRecommended)
-        XCTAssertTrue(coach.model.isEmpty)
-        XCTAssertTrue(coach.availableModels.contains("gpt-6.3-astra"))
-        await coach.testConnection()
-        XCTAssertEqual(coach.connectionTest, .failed(AICoachError.noModel.localizedDescription))
+        XCTAssertEqual(coach.model, "gpt-5-mini", "no newer mini listed, and never another line")
+        coach.fetchModelsOverride = { _, _ in .gpt(["gpt-6.3-astra", "gpt-5.4-mini"]) }
+        await coach.refreshModels()
+        XCTAssertEqual(coach.model, "gpt-5.4-mini")
+    }
+
+    func testSavingAKeyStartsANewConnectionThatFollows() async throws {
+        let (_, coach) = try await makeCoreCoach()
+        coach.provider = .anthropic
+        coach.setKey("fixture")
+        defer { coach.clearKey() }
+        XCTAssertTrue(coach.checkDaily)
+        XCTAssertTrue(coach.followRecommended)
+        coach.clearKey()
+        XCTAssertFalse(coach.followRecommended, "a cleared credential leaves an empty catalogue")
     }
 
     func testDismissDoesNotReconfigureOrClearTheCredential() async throws {

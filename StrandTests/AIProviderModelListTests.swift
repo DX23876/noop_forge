@@ -90,7 +90,8 @@ final class AIProviderModelListTests: XCTestCase {
         XCTAssertEqual(GeminiClient().parseModels(gemini), ["gemini-flash"])
     }
 
-    func testOpenAIExcludesLegacyFamiliesAndAcceptsFutureVersions() throws {
+    /// Older generations stay offered: a wearer may keep the model they chose (owner decision 2026-12-21).
+    func testOpenAIKeepsOlderGenerationsAndAcceptsFutureVersions() throws {
         let body: [String: Any] = [
             "data": [
                 ["id": "gpt-4o"],
@@ -103,7 +104,7 @@ final class AIProviderModelListTests: XCTestCase {
             ]
         ]
         let data = try JSONSerialization.data(withJSONObject: body)
-        XCTAssertEqual(OpenAIClient().parseModels(data), ["gpt-6.3-astra", "gpt-10"])
+        XCTAssertEqual(OpenAIClient().parseModels(data), ["gpt-4o", "o3-mini", "gpt-5.4-mini", "gpt-6.3-astra", "gpt-10"])
         XCTAssertTrue(OpenAIClient(access: .chatGPT).parseModels(data).contains("gpt-4o"))
     }
 

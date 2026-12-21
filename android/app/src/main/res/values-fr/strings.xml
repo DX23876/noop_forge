@@ -9281,7 +9281,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Au-delà du bracelet</string>
     <string name="coach_openai_key">OpenAI (clé API)</string>
     <string name="coach_check_models">Rechercher de nouveaux modèles chaque jour</string>
-    <string name="coach_follow_model">Utiliser le dernier modèle recommandé (%1$s)</string>
-    <string name="coach_model_cost">Les changements automatiques peuvent modifier le coût. Si vous choisissez un modèle, il reste sélectionné.</string>
+    <string name="coach_follow_model_line">Utiliser la version la plus récente de ce modèle</string>
+    <string name="coach_follow_model_line_note">Une version plus récente de la même gamme le remplace, jamais une autre gamme. Désactive cette option pour garder exactement le modèle choisi.</string>
     <string name="coach_new_models">Nouveaux modèles : %1$s</string>
 </resources>

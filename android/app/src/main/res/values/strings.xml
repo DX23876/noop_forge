@@ -8809,8 +8809,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="coach_setup_provider">Provider</string>
     <string name="coach_openai_key">OpenAI (API key)</string>
     <string name="coach_check_models">Check for new models daily</string>
-    <string name="coach_follow_model">Use latest recommended model (%1$s)</string>
-    <string name="coach_model_cost">Automatic changes may affect cost. Choosing a model pins it.</string>
+    <string name="coach_follow_model_line">Use the newest version of this model</string>
+    <string name="coach_follow_model_line_note">A newer version of the same line replaces it, never a different line. Turn this off to keep exactly the model you chose.</string>
     <string name="coach_new_models">New models: %1$s</string>
     <string name="coach_choose_model">Choose a model</string>
     <string name="coach_setup_model">Model</string>

@@ -27,20 +27,14 @@ struct OpenAIClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         return .gpt(parseModels(data))
     }
 
-    // The Android picker uses this same pattern for typed entries.
-    static let legacyModelPattern = #"(?i)^(?:o[0-9]|gpt-[0-5](?![0-9]))"#
-
-    static func isLegacyModel(_ id: String) -> Bool {
-        id.trimmingCharacters(in: .whitespacesAndNewlines)
-            .range(of: legacyModelPattern, options: .regularExpression) != nil
-    }
-
+    /// The chat models of an API account: every GPT generation and the o-series reasoning models, older ones
+    /// included so a wearer can keep the model they chose. Audio, image, search and similar models are left out.
     func parseModels(_ data: Data) -> [String] {
         let ids = ChatGPTSignIn.modelSlugs(fromModelsResponse: data)
         guard provider.requiresModelChoice else { return ids }
         let nonChat: Set<Substring> = ["audio", "transcribe", "tts", "realtime", "image", "codex", "search", "pro"]
         return ids.filter { id in
-            id.hasPrefix("gpt-") && !Self.isLegacyModel(id) &&
+            (id.hasPrefix("gpt-") || id.range(of: #"^o[0-9]"#, options: .regularExpression) != nil) &&
                 nonChat.isDisjoint(with: id.split(separator: "-")) && !id.hasSuffix("-deep-research")
         }
     }

@@ -299,22 +299,18 @@ private fun CoachModelCard(vm: CoachViewModel) {
                 )
             }
             if (provider != AiProvider.CUSTOM) {
-                val pick = catalogue.recommended
                 LaunchedEffect(provider) { vm.checkModels() }
                 CatalogueSwitch(stringResource(R.string.coach_check_models), catalogue.daily, vm::setDaily)
-                if (catalogue.daily && pick != null) {
-                    CatalogueSwitch(stringResource(R.string.coach_follow_model, pick), catalogue.follow, vm::setFollow)
-                    Text(stringResource(R.string.coach_model_cost), style = NoopType.footnote, color = Palette.textSecondary)
-                }
+                // Within the model's own line only (owner decision 2026-12-21): a newer Terra replaces Terra, never Astra.
+                CatalogueSwitch(stringResource(R.string.coach_follow_model_line), catalogue.follow, vm::setFollow)
+                Text(stringResource(R.string.coach_follow_model_line_note), style = NoopType.footnote, color = Palette.textSecondary)
                 NewModelNotice(vm)
             }
             ModelPicker(
                 models = catalogue.models,
                 selected = model,
                 onSelect = vm::selectModel,
-                acceptsModel = { id ->
-                    id.isNotBlank() && catalogue.excludedModelPattern?.containsMatchIn(id) != true
-                },
+                acceptsModel = { id -> id.isNotBlank() },
             )
             // "Test connection" (`connectionTestRow`): one tiny request in the coach's own format.
             val settings by vm.coachSettings.collectAsStateWithLifecycle()

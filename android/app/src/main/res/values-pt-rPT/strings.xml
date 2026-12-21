@@ -9274,7 +9274,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Para além da alça</string>
     <string name="coach_openai_key">OpenAI (chave de API)</string>
     <string name="coach_check_models">Procurar novos modelos diariamente</string>
-    <string name="coach_follow_model">Usar o modelo recomendado mais recente (%1$s)</string>
-    <string name="coach_model_cost">As alterações automáticas podem afetar o custo. Se escolher um modelo, este mantém-se selecionado.</string>
+    <string name="coach_follow_model_line">Usar a versão mais recente deste modelo</string>
+    <string name="coach_follow_model_line_note">Uma versão mais recente da mesma linha substitui-o, nunca outra linha. Desativa para manteres exatamente o modelo que escolheste.</string>
     <string name="coach_new_models">Novos modelos: %1$s</string>
 </resources>
