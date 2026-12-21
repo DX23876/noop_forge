@@ -33,6 +33,13 @@ Review of the whole strength path after `4ed2d9482` (planned Studio strength ses
   `startDraft`), so the logger, the running-workout bar and the history no longer say "Full body A" in German.
 - "This week's plan" lists the followed Studio plan's open sessions beside the routines (`StudioWeekSessions`, core
   op `training.weekStudio` for Android). Ladder (walking and running) days are still not listed on that page.
+- Walked 2026-12-21 (iPhone simulator, demo data): quick start and "Proven plans" build, show their week and start;
+  a second Studio plan replaces the first and the normal plan stays beside it. Open for the owner: the quick start
+  takes the recommended way (S45), and the recommendation goes to the shortest week at near-equal coverage. A
+  strength goal's coverage counts only how often each lift comes up a week (`PlanAudit.coverage`), not its sets, so
+  "3 days, 45 minutes, get stronger" gave two 20-minute sessions with one hard set per lift while the reveal line
+  says "fitted to the time you have". Choices: the quick path takes Balanced (uses the time given), or the reveal
+  says why it plans less, or the strength coverage counts sets too (an analysis change, recipe bump).
 - Plan wizard tiles (goal and eating step) are as tall as the tallest of their row, as on Android (`PlanTileGrid`).
   One German line in the wizard's last step reworded.
 - Found in the walk-through, not fixed: the Kraftplan board put 48 hard sets a week on the legs of a four-day
