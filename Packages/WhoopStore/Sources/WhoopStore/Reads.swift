@@ -875,15 +875,22 @@ extension WhoopStore {
 
     public nonisolated func gravitySamples(deviceId: String, from: Int, to: Int, limit: Int) async throws -> [GravitySample] {
         try await asyncRead { db in
-            try Row.fetchAll(db, sql: """
+            // A cursor builds each sample as its row is stepped. `Row.fetchAll(...).map` first copied every row
+            // into an array of `Row`s, then built the samples: a whole night of 1 Hz gravity held twice over.
+            // Same rows, same order, same values.
+            let rows = try Row.fetchCursor(db, sql: """
                 SELECT ts, x, y, z, dynAccel FROM gravitySample
                 WHERE deviceId = ? AND ts >= ? AND ts <= ?
                 ORDER BY ts ASC LIMIT ?
                 """, arguments: [deviceId, from, to, limit])
+            var samples: [GravitySample] = []
+            while let row = try rows.next() {
                 // dynAccel (v31) reads back nil for any pre-v31 row and for any WHOOP 4.0 record. The
                 // sleep stager reads x/y/z only — this column is carried, never scored.
-                .map { GravitySample(ts: $0["ts"], x: $0["x"], y: $0["y"], z: $0["z"],
-                                     dynAccel: $0["dynAccel"]) }
+                samples.append(GravitySample(ts: row["ts"], x: row["x"], y: row["y"], z: row["z"],
+                                             dynAccel: row["dynAccel"]))
+            }
+            return samples
         }
     }
 
