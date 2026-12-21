@@ -71,7 +71,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     data class Planned(val label: String, val effort: Double?)
     data class Loaded(val week: List<CoreTraining.PlannedDay>, val routines: Map<String, String>, val plan: List<CoreCoach.PlanRow>,
-                      val effort: Map<String, Double>)
+                      val effort: Map<String, Double>, val studio: Map<String, List<String>>)
     val rest = stringResource(R.string.forge_wp_rest_day)
     // Opens on the week it held when the page was last shown in this process (`produceCachedState`); the schedule,
     // the coach's plan and the effort series are read side by side behind it.
@@ -88,8 +88,13 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                 }
                 val snap = snapRead.await()
                 val plan = planRead.await()
+                // The followed Studio plan's open sessions beside the schedule's routines (it lives beside the other plans).
+                val studio = runCatching {
+                    CoreTraining.weekStudio(snap?.week?.firstOrNull()?.day ?: today.toString(),
+                                            snap?.week?.lastOrNull()?.day ?: today.plusDays(6).toString())
+                }.getOrDefault(emptyMap())
                 Loaded(snap?.week.orEmpty(), snap?.routines.orEmpty().associate { it.id to it.title },
-                       plan?.let { it.pending + it.agreed + it.recent }.orEmpty(), effortRead.await())
+                       plan?.let { it.pending + it.agreed + it.recent }.orEmpty(), effortRead.await(), studio)
             }
         }
     }
@@ -104,7 +109,8 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
         val coach = l?.plan.orEmpty().filter { it.day == key && it.status in setOf("proposed", "accepted", "completed", "swapped") }
             .map { Planned(if (it.intent == "rest") rest else it.summary, it.targetEffort) }
         val routines = l?.week?.firstOrNull { it.day == key }?.routineIds.orEmpty().mapNotNull { l?.routines?.get(it) }.map { Planned(it, null) }
-        return coach + routines
+        val studio = l?.studio?.get(key).orEmpty().map { Planned(it, null) }
+        return coach + routines + studio
     }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_tr_week_plan), onBack)

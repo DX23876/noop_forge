@@ -26,10 +26,17 @@ Review of the whole strength path after `4ed2d9482` (planned Studio strength ses
 - Checked: `swift test` StrandTraining (`WorkoutSetMenuTests`), NoopCoreJNI (`CoreTrainingSetMenuTests`,
   `CoreStudioBuilderWantedTests`), `i18n_audit --ci` and `doc_comment_lint` pass.
 - Analysis migration required: no.
-- Found in the walk-through, not fixed: the logger header, the running-workout bar and the history title a Studio
-  session "Full body A" in English while the plan shows "Ganzkörper A" (the routine stores the engine's English
-  title, `StudioMaterialize`); the goal tiles of both builders have uneven heights; the Kraftplan board put 48 hard
-  sets a week on the legs of a four-day "get stronger" plan for a beginner (solver balance, not looked into).
+- **Plans side by side (owner 2026-12-21, decisions.md O1 to O3):** a followed Studio plan no longer stands down
+  the strength programme, the walking plan or the running plan, and a new strength, walking or running plan no
+  longer rests the Studio plan (`studio.entry.restActive` removed). The routine of a Studio strength session is
+  handed out under the plan's session name in the wearer's language (phone start, watch pack, Android
+  `startDraft`), so the logger, the running-workout bar and the history no longer say "Full body A" in German.
+- "This week's plan" lists the followed Studio plan's open sessions beside the routines (`StudioWeekSessions`, core
+  op `training.weekStudio` for Android). Ladder (walking and running) days are still not listed on that page.
+- Plan wizard tiles (goal and eating step) are as tall as the tallest of their row, as on Android (`PlanTileGrid`).
+  One German line in the wizard's last step reworded.
+- Found in the walk-through, not fixed: the Kraftplan board put 48 hard sets a week on the legs of a four-day
+  "get stronger" plan for a beginner (solver balance, not looked into).
 - Not checked: the watch on a real device, the Android screens on an emulator, whether the Today cards and widgets
   count Studio routines as planned.
 

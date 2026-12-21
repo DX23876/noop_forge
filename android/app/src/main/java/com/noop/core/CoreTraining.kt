@@ -73,6 +73,13 @@ object CoreTraining {
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
 
+    /** The followed Studio plan's open sessions by day (a local "yyyy-MM-dd" each way), named as the plan names them. */
+    fun weekStudio(from: String, to: String): Map<String, List<String>> =
+        call("training.weekStudio", JSONObject().put("from", from).put("to", to))?.let { raw ->
+            val o = JSONObject(raw)
+            o.keys().asSequence().associateWith { day -> o.getJSONArray(day).let { a -> List(a.length()) { a.getString(it) } } }
+        }.orEmpty()
+
     /** [days] bounds the sessions and history read; the routines and the week come whole either way. */
     fun snapshot(dismissedWorkouts: List<String> = emptyList(), days: Int = 4_000, weekStartsOn: String = "monday"): Snapshot? =
         call("training.snapshot", JSONObject().put("days", days).put("dismissedWorkouts", JSONArray(dismissedWorkouts))

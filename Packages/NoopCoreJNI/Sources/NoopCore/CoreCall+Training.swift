@@ -249,6 +249,9 @@ extension CoreCall {
             return ok(await CoreTrainingWeek.delete(args, store: store))
         case "training.week":
             return CoreRead.json(await CoreTrainingWeek.trainingWeek(args, store: store, reader: reader))
+        case "training.weekStudio":
+            // The followed Studio plan's open sessions by day ("from", "to" local days), for "This week's plan".
+            return CoreRead.json(await StudioWeekSessions.titles(store: store, from: string("from"), to: string("to")))
         case "training.guidance":
             return CoreRead.json(await CoreTrainingGuidance.read(args, store: store, reader: reader))
         case "training.adviceOfDay":
