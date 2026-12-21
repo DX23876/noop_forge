@@ -21,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.noop.core.CoreEnergyPlan
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,7 +92,6 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
     var loaded by remember { mutableStateOf(detail != null) }
     var series by remember { mutableStateOf("burned") }
     var quality by remember { mutableStateOf(false) }
-    var scale by remember { mutableStateOf(ForgeTabCache.get<CoreEnergyPlan.Scale>("energy.scale")) }
     var scaleRevision by remember { mutableStateOf(0) }
     LaunchedEffect(day, comparison, scaleRevision) {
         val opening = day == null && comparison == "sevenDay"
@@ -102,13 +99,6 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
             CoreRead.open(context); CoreEnergyDetail.read(context, day, comparison, dismissedTrainingWorkouts(context))
         }.also { if (opening) ForgeTabCache.put(openingKey, it) }
         loaded = true
-    }
-    LaunchedEffect(scaleRevision) {
-        scale = ForgeTabCache.put("energy.scale", withContext(Dispatchers.IO) { CoreEnergyPlan.scale(context, dismissedTrainingWorkouts(context)) })
-    }
-    val scope = rememberCoroutineScope()
-    fun scaleAction(action: String) {
-        scope.launch { withContext(Dispatchers.IO) { CoreEnergyPlan.scaleAction(context, action) }; scaleRevision++ }
     }
     if (quality) {
         androidx.activity.compose.BackHandler { quality = false }
@@ -132,7 +122,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
         if (s != null && (s.total != null || eaten != null)) {
             Hero(s, d, eaten, isToday)
             Parts(s, d)
-            scale?.let { ScaleCard(it, ::scaleAction) }
+            EnergySettingsShortcut { scaleRevision++ }
             RateCard(d, isToday, comparison) { comparison = it }
         } else {
             EmptyCard(isToday)
@@ -146,7 +136,7 @@ private fun kcalText(v: Double): String = NumberFormat.getIntegerInstance(Locale
 
 /** iOS `ForgeScaleCard`: the scale against the strap, its proposal, the correction in use, or what is still missing. */
 @Composable
-private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
+internal fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
     val colors = Forge.colors
     // The watch is named where the copy says what measured the days, as iOS `ForgeScaleCard` does for the Apple Watch.
     val watch = com.noop.ui.rememberWatchActive()

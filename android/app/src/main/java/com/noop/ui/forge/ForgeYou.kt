@@ -163,7 +163,9 @@ private fun YouContent(viewModel: AppViewModel, tab: ForgeTab?, onClose: () -> U
                 val tint = page.menuTopic.symbol()
                 Box(Modifier.fillMaxWidth().clip(shape).background(forgeCardSurface())
                     .background(tint.copy(alpha = 0.08f)).border(ForgeMetrics.hairline, tint, shape)) {
-                    HealthLinkRow(page.icon, tint, stringResource(page.titleRes), null) { onPage(page) }
+                    Box(Modifier.padding(horizontal = ForgeMetrics.space4)) {
+                        SettingsShortcutRow(stringResource(page.titleRes)) { onPage(page) }
+                    }
                 }
             }
             YouRows(listOf(

@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
  * it means per day, how active an ordinary day is, and the basal formula. The shared core computes every figure.
  */
 @Composable
-internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}) {
+internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}, settings: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<CoreEnergyPlan.Plan?>(null) }
@@ -57,23 +57,34 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}) 
     }
     fun change(block: () -> Unit) { scope.launch { withContext(Dispatchers.IO) { block() }; revision++ } }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_energy_title), onBack)
+        PageTitle(stringResource(if (settings) R.string.energy_settings else R.string.forge_energy_title), onBack)
+        if (settings && loaded) {
+            val scale by androidx.compose.runtime.produceState<CoreEnergyPlan.Scale?>(null, revision) {
+                value = withContext(Dispatchers.IO) { CoreEnergyPlan.scale(context, dismissedTrainingWorkouts(context)) }
+            }
+            scale?.let { ScaleCard(it) { action -> change { CoreEnergyPlan.scaleAction(context, action) } } }
+        }
         val p = plan
         if (p == null || !p.available) {
             Text(stringResource(if (loaded) R.string.forge_goals_no_data_yet else R.string.forge_goals_loading),
                  style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!settings) EnergySettingsShortcut { revision++ }
             return@SettingsColumn
         }
-        ForgeTitledCard(title = null, blurb = null) {
-            ForgeLinkRow(stringResource(R.string.forge_ed_title), stringResource(R.string.forge_ed_so_far)) { onDetail() }
-        }
-        BandCard(p)
-        TodayCard(p, onSave = { kcal, done ->
-            scope.launch {
-                val ok = withContext(Dispatchers.IO) { CoreEnergyPlan.recordIntake(kcal) }
-                done(ok); if (ok) revision++
+        if (!settings) {
+            ForgeTitledCard(title = null, blurb = null) {
+                ForgeLinkRow(stringResource(R.string.forge_ed_title), stringResource(R.string.forge_ed_so_far)) { onDetail() }
             }
-        })
+            BandCard(p)
+            TodayCard(p, onSave = { kcal, done ->
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { CoreEnergyPlan.recordIntake(kcal) }
+                    done(ok); if (ok) revision++
+                }
+            })
+            EnergySettingsShortcut { revision++ }
+            return@SettingsColumn
+        }
         TargetCard(p) { rate -> change { CoreEnergyPlan.setTargetKgPerWeek(context, rate) } }
         ActivityCard(p) { level -> change { CoreEnergyPlan.setActivity(context, level) } }
         var enteringMeasured by remember { mutableStateOf(false) }
@@ -86,6 +97,16 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}) 
                     if (p.currentFormula != "measured") CoreEnergyPlan.switchFormula(context, "measured")
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun EnergySettingsShortcut(onReturn: () -> Unit) {
+    SettingsCard(null, null) {
+        FeatureShortcut(R.string.energy_settings) { close ->
+            ForgeSettings(androidx.lifecycle.viewmodel.compose.viewModel(), initialSub = ForgeSettingsSub.Energy,
+                          onClose = { close(); onReturn() })
         }
     }
 }

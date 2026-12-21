@@ -1,5 +1,9 @@
 package com.noop.ui
 
+import com.noop.ui.forge.Forge
+import com.noop.ui.forge.ForgeCard
+import com.noop.ui.forge.rememberClockFormatter
+
 import com.noop.alarm.SmartAlarmReceiver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.size
@@ -261,6 +265,60 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     }
 }
 
+@Composable
+private fun alarmClockMillis(): Long {
+    val now by produceState(initialValue = System.currentTimeMillis()) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(60_000L - value % 60_000L)
+        }
+    }
+    return now
+}
+
+@Composable
+private fun nextStrapWake(vm: AppViewModel, nowMs: Long): Long? {
+    val enabled by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    val minutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
+    val weekdays by vm.smartAlarmWeekdays.collectAsStateWithLifecycle()
+    val overrides by vm.smartAlarmDayOverrides.collectAsStateWithLifecycle()
+    val follows by vm.smartAlarmFollowsPhone.collectAsStateWithLifecycle()
+    val followedTime by vm.followedPhoneAlarmEpochSec.collectAsStateWithLifecycle()
+    val live by vm.live.collectAsStateWithLifecycle()
+    if (!enabled || vm.watchActive() || (live.whoop5Detected && !PuffinExperiment.from(LocalContext.current).isEnabled)) return null
+    return remember(nowMs, minutes, weekdays, overrides, follows, followedTime) { vm.strapAlarmPlan(nowMs).fireEpochSec }
+}
+
+@Composable
+internal fun NextAlarmWidget(vm: AppViewModel, onOpen: () -> Unit) {
+    val nowMs = alarmClockMillis()
+    val context = LocalContext.current
+    val store = remember(context) { com.noop.alarm.SmartAlarmStore.from(context) }
+    val phoneMs = store.scheduledDeadlineMs.takeIf { store.enabled && it > nowMs && vm.canScheduleExactAlarms() }
+    val strapMs = nextStrapWake(vm, nowMs)?.times(1000L)
+    val nextMs = listOfNotNull(phoneMs, strapMs).minOrNull()
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
+        if (nextMs == null) {
+            Text(stringResource(R.string.sleep_no_next_alarm), style = Forge.type.headline,
+                 color = Forge.colors.text)
+        } else {
+            val zone = java.time.ZoneId.systemDefault()
+            val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+            val next = java.time.Instant.ofEpochMilli(nextMs).atZone(zone)
+            val day = when (next.toLocalDate()) {
+                today -> stringResource(R.string.nav_today)
+                today.plusDays(1) -> stringResource(R.string.forge_nx_tomorrow)
+                else -> next.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.getDefault()))
+            }
+            Text(stringResource(if (nextMs == phoneMs) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
+                 style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            Text("$day · ${next.format(rememberClockFormatter())}", style = Forge.type.title1,
+                 color = Forge.colors.text)
+            Text(alarmTimeRemaining(nextMs - nowMs), style = Forge.type.body, color = Forge.colors.rest)
+        }
+    }
+}
+
 /**
  * The page's answer first (iOS `windowHero` in the Forge look): the next wake in large figures, the countdown to
  * the strap alarm with its date and time when the alarm will arm, and the wind-down time under it. The time and the
@@ -269,26 +327,11 @@ fun SmartAlarmScreen(vm: AppViewModel) {
  */
 @Composable
 private fun NextWakeHero(vm: AppViewModel) {
-    val context = LocalContext.current
-    val smartAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
-    val alarmMinutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
-    val alarmWeekdays by vm.smartAlarmWeekdays.collectAsStateWithLifecycle()
-    val alarmDayOverrides by vm.smartAlarmDayOverrides.collectAsStateWithLifecycle()
     val usualWake by vm.phoneAlarmTargetMinutes.collectAsStateWithLifecycle()
     val windDownOn by vm.windDownEnabled.collectAsStateWithLifecycle()
-    val live = vm.live.collectAsStateWithLifecycle().value
-    // A 5/MG arms the strap alarm only with Experimental probes on (#111); otherwise there is nothing to count to.
-    val willArm = smartAlarm && (!live.whoop5Detected || PuffinExperiment.from(context).isEnabled)
-    val nowMs by produceState(initialValue = System.currentTimeMillis()) {
-        while (true) {
-            value = System.currentTimeMillis()
-            kotlinx.coroutines.delay(60_000L)
-        }
-    }
-    val nextEpochSec = remember(nowMs, willArm, alarmMinutes, alarmWeekdays, alarmDayOverrides) {
-        if (willArm) nextSmartAlarmEpochSec(alarmMinutes, alarmWeekdays, nowMs = nowMs, dayOverrides = alarmDayOverrides)
-        else null
-    }
+    val context = LocalContext.current
+    val nowMs = alarmClockMillis()
+    val nextEpochSec = nextStrapWake(vm, nowMs)
     val next = nextEpochSec?.let { java.util.Calendar.getInstance().apply { timeInMillis = it * 1000L } }
     // Without an armed strap alarm the figure is the usual wake and says so: a time beside no countdown must not
     // read as an alarm that will go off (an unarmed 5/MG alarm, or no alarm at all).
@@ -299,23 +342,13 @@ private fun NextWakeHero(vm: AppViewModel) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(hhmm(wakeMinutes), style = NoopType.number(56f, FontWeight.Bold), color = Palette.textPrimary)
             if (next != null) {
-                val total = ((next.timeInMillis - nowMs) / 60_000L).toInt().coerceAtLeast(0)
-                val days = total / (24 * 60)
-                val hours = (total % (24 * 60)) / 60
-                val minutes = total % 60
-                val parts = buildList {
-                    if (days > 0) add(pluralStringResource(R.plurals.alarm_countdown_days, days, days))
-                    if (hours > 0) add(pluralStringResource(R.plurals.alarm_countdown_hours, hours, hours))
-                    if (minutes > 0) add(pluralStringResource(R.plurals.alarm_countdown_minutes, minutes, minutes))
-                }
                 val locale = java.util.Locale.getDefault()
                 val stamp = java.text.SimpleDateFormat(
                     android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMMHHmm"), locale,
                 ).format(next.time)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        if (parts.isEmpty()) stringResource(R.string.l10n_smart_alarm_screen_alarm_in_less_than_a_minute_9821dce0)
-                        else uiString(R.string.l10n_smart_alarm_screen_alarm_in_1_s_688166e3, parts.joinToString(" ")),
+                        alarmTimeRemaining(next.timeInMillis - nowMs),
                         style = NoopType.number(22f), color = Palette.accent,
                     )
                     Text(stamp, style = NoopType.footnote, color = Palette.textSecondary)
@@ -595,10 +628,15 @@ private fun alarmCountdown(
     // `set` both call `Locale.setDefault`, which is why every other formatter on this screen uses it.
     val stamp = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(next.time)
 
-    val totalMinutes = ((next.timeInMillis - nowMs) / 60_000L).toInt()
+    return alarmTimeRemaining(next.timeInMillis - nowMs) to stamp
+}
+
+@Composable
+private fun alarmTimeRemaining(remainingMs: Long): String {
+    val totalMinutes = (remainingMs / 60_000L).toInt()
     // Under a minute there is no useful number left, and "in 0 minutes" reads like a bug.
     if (totalMinutes < 1) {
-        return stringResource(R.string.l10n_smart_alarm_screen_alarm_in_less_than_a_minute_9821dce0) to stamp
+        return stringResource(R.string.l10n_smart_alarm_screen_alarm_in_less_than_a_minute_9821dce0)
     }
     val days = totalMinutes / (24 * 60)
     val hours = (totalMinutes % (24 * 60)) / 60
@@ -610,11 +648,10 @@ private fun alarmCountdown(
         if (hours > 0) add(pluralStringResource(R.plurals.alarm_countdown_hours, hours, hours))
         if (minutes > 0) add(pluralStringResource(R.plurals.alarm_countdown_minutes, minutes, minutes))
     }
-    if (parts.isEmpty()) return null
     return uiString(
         R.string.l10n_smart_alarm_screen_alarm_in_1_s_688166e3,
         parts.joinToString(" "),
-    ) to stamp
+    )
 }
 
 @Composable

@@ -9282,4 +9282,9 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="strap_access_state_unlocked">Déverrouillé</string>
     <string name="strap_access_held_back_detail">Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Au-delà du bracelet</string>
+    <string name="energy_settings">Réglages de l’énergie</string>
+    <string name="nutrition_settings_detail">Données alimentaires, planification des repas et énergie</string>
+    <string name="sleep_next_strap_alarm">Prochaine alarme du bracelet</string>
+    <string name="sleep_next_phone_alarm">Heure limite du réveil du téléphone</string>
+    <string name="sleep_no_next_alarm">Aucune alarme à venir</string>
 </resources>

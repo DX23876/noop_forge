@@ -61,7 +61,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.Goals, R.string.goal_notifications,
         listOf("goal notifications", "goal reached", "streak notifications", "milestone notifications", "weekly review")),
     SettingsSearchEntry(ForgeSettingsPage.Nutrition, R.string.explore_category_nutrition,
-        listOf("nutrition", "food data", "plan your diet", "morning look back", "evening reminder")),
+        listOf("nutrition", "food data", "plan your diet", "energy settings", "basal formula", "activity level", "morning look back", "evening reminder")),
     SettingsSearchEntry(ForgeSettingsPage.Sleep, R.string.nav_sleep,
         listOf("sleep", "wind down", "wind-down", "bedtime reminder", "smart alarm", "nap detection")),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.notif_stress_check_ins,

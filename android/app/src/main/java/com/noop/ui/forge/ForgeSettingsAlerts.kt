@@ -495,6 +495,11 @@ internal fun WristAlertsShortcut(master: Boolean) {
 }
 
 @Composable
+internal fun SettingsShortcutRow(title: String, detail: String? = null, onClick: () -> Unit) {
+    LinkRow(title, detail, trailingIcon = Icons.Rounded.OpenInNew, onClick = onClick)
+}
+
+@Composable
 internal fun FeatureShortcut(
     label: Int,
     showLink: Boolean = true,
@@ -504,7 +509,7 @@ internal fun FeatureShortcut(
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     // Keep the open page in place when enabling alerts hides its shortcut.
-    if (showLink) LinkRow(title, detail, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    if (showLink) SettingsShortcutRow(title, detail) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {

@@ -160,6 +160,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var planInputs by remember { mutableStateOf<Pair<Double?, Double?>>(null to null) }
     // The energy plan, held rather than asked for twice: it reads a month of day summaries and a balance
     // estimate over half a year, and the goal below needs the same one the burn figures came from.
+    var energyRevision by remember { mutableIntStateOf(0) }
     var energyPlan by remember { mutableStateOf<CoreEnergyPlan.Plan?>(null) }
     var settingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
     var showPlan by remember { mutableStateOf(false) }
@@ -222,15 +223,18 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var invited by remember { mutableStateOf(FoodReminders.invited(context) || FoodReminders.on(context, FoodReminders.MORNING)) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(energyRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            CoreFood.prepare()
-            FoodHealthConnect.importDays(context)
+            if (energyRevision == 0) {
+                CoreFood.prepare()
+                FoodHealthConnect.importDays(context)
+            }
             val plan = CoreEnergyPlan.plan(context, dismissedTrainingWorkouts(context))
             energyPlan = plan
             burnedByDay = ForgeTabCache.put("food.burnedByDay", plan?.burnedByDay) ?: emptyMap()
             planInputs = planInputs(plan)
+            if (energyRevision != 0) return@withContext
             // The plan moves to the strap's current energy model once its history is recomputed (iOS
             // `adoptBurnModel`): Forge's old adjustments start from zero and the page says once what changed.
             CoreDietPlan.load(context)?.let { current ->
@@ -433,6 +437,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     settingsSub?.let { sub ->
         ForgeSettings(viewModel, initialSub = sub, onClose = {
             settingsSub = null
+            if (sub == ForgeSettingsSub.Energy) energyRevision++
             if (sub == ForgeSettingsSub.DietPlanner) {
                 val updated = CoreDietPlan.load(context)
                 if (updated != dietPlan) {
@@ -641,7 +646,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             FoodSectionHeader(stringResource(R.string.food_nutrients)) { showNutrients = true }
                             FoodNutrientCard(dayNutrients, pinned) { showNutrients = true }
                         }
-                        DietPlanLine(dietPlan, planResolved) { if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true }
                         q?.let { FoodBadgesStrip(it) { showBadges = true } }
                         if (!invited && q?.day != null) {
                             FoodReminderInvite(onAccept = {
@@ -657,8 +661,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         planDay?.let { FoodPlanDayLines(it) }
                         if (sentence.isNotEmpty()) FoodSentence(sentence)
                         q?.let { FoodNoteLine(it) { showScore = true } }
-                        // Without a plan its invitation stands in History alone.
-                        if (dietPlan != null) DietPlanLine(dietPlan, planResolved) { showPlan = true }
+                        DietPlanLine(dietPlan, planResolved) {
+                            if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
+                        }
                         dietPlan?.let { p ->
                             DietBurnModelNote(p) {
                                 val next = p.copy(burnModelNoteKcal = null)
@@ -742,8 +747,12 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), listOf(
                                 AllInGroup(stringResource(R.string.f_group_eat_drink), listOfNotNull(
                                     MoreDest.Energy.allIn(MenuTopic.food.hue, onOpen = openDest),
-                                    if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(MenuTopic.water.hue, onOpen = openDest) else null,
-                                    AllInEntry(stringResource(R.string.food_data_title), Icons.Rounded.Settings, MenuTopic.device.hue) { settingsSub = ForgeSettingsSub.FoodData }))))
+                                    if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(MenuTopic.water.hue, onOpen = openDest) else null))))
+                            SettingsCard(null, null) {
+                                SettingsShortcutRow(stringResource(R.string.energy_settings)) { settingsSub = ForgeSettingsSub.Energy }
+                                RowDivider()
+                                SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
+                            }
                         }
                         // Room under the last row for the fixed button: its height, the gap under it and one above it, so
                         // the favourites on a short day scroll clear of it (unslop round 2026-12-18, as iOS's inset).

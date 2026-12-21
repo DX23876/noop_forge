@@ -9207,4 +9207,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_access_state_unlocked">Entsperrt</string>
     <string name="strap_access_held_back_detail">Zwei Abrufe hintereinander brachten keinen Verlauf. Das passiert, wenn die Uhr des Straps nie gestellt wurde oder seine Firmware den Verlauf zurückhält. Der Live-Puls funktioniert weiter, solange dein Handy in der Nähe ist.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Über den Strap hinaus</string>
+    <string name="energy_settings">Energieeinstellungen</string>
+    <string name="nutrition_settings_detail">Lebensmitteldaten, Ernährungsplanung und Energie</string>
+    <string name="sleep_next_strap_alarm">Nächster Armbandalarm</string>
+    <string name="sleep_next_phone_alarm">Späteste Weckzeit am Telefon</string>
+    <string name="sleep_no_next_alarm">Kein bevorstehender Alarm</string>
 </resources>

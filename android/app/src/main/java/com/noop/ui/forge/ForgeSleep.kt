@@ -214,7 +214,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     ForgeJetLagOverlay(jetLag) { jetLag = false }
     if (alarms) {
         ForgeOverlayPage(onDismiss = { alarms = false }) {
-            ForgeSettings(viewModel, onClose = { alarms = false }, initialPage = ForgeSettingsPage.Sleep)
+            ForgeSettings(viewModel, onClose = { alarms = false }, initialSub = ForgeSettingsSub.Alarms)
         }
     }
     if (debtPage) ForgeOverlayPage(onDismiss = { debtPage = false }) {
@@ -240,10 +240,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val i = if (index < 0 || index >= nights.size) nights.lastIndex else index
     val night = nights.getOrNull(i)
     val wakeDay = night?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() }
-    val notificationsCard: @Composable () -> Unit = {
-        SettingsCard(null, null) {
-            LinkRow(stringResource(R.string.nav_sleep), stringResource(R.string.sleep_settings_detail)) { alarms = true }
-        }
+    val nextAlarmCard: @Composable () -> Unit = {
+        com.noop.ui.NextAlarmWidget(viewModel) { alarms = true }
     }
     // The heading sits on the night band; everything below it on one canvas sheet with a rounded top, as on iOS
     // (`restHero` over `sleepNightTopBackground`, then `canvasSheet`).
@@ -327,7 +325,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
-                           changes = changes, notificationsCard = notificationsCard,
+                           changes = changes, nextAlarmCard = nextAlarmCard,
                            latest = i == nights.lastIndex,
                            onAlarms = { alarms = true },
                            onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
@@ -385,7 +383,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             ForgeGoalLines(nightLines)
         }
         ForgeGoalsContextCard("sleep")
-        notificationsCard()
+        nextAlarmCard()
         // The arrangeable cards in the saved order, minus the hidden ones (`SleepLayoutDefaults`).
         sections.forEach { section ->
             when (section) {
@@ -822,7 +820,7 @@ internal suspend fun nightSteadiness(viewModel: com.noop.ui.AppViewModel, night:
 private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night?,
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
-                           changes: SleepChangeHost, notificationsCard: @Composable () -> Unit,
+                           changes: SleepChangeHost, nextAlarmCard: @Composable () -> Unit,
                            latest: Boolean = false,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
@@ -928,7 +926,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         ForgeArrangeHint()
         val key = wakeDay?.toString()
         val shown = arrange.shown.filter { night != null && key != null || it == "tonight" || it == "history" }
-        if (arrange.loaded && "tonight" !in shown) notificationsCard()
+        if (arrange.loaded && "tonight" !in shown) nextAlarmCard()
         shown.forEach { section ->
             Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
@@ -980,7 +978,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                             SleepTomorrowChargeCard(days, need)
                         }
                         SleepDebtLedger(onDebt)
-                        notificationsCard()
+                        nextAlarmCard()
                         ForgeSleepMarkCard(viewModel)
                     }
                     "history" -> {

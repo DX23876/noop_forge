@@ -229,6 +229,7 @@ internal val HUB_GROUPS = listOf(
  */
 enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCard>? = null, val closes: Boolean = false) {
     Alarms(R.string.nav_alarms),
+    Energy(R.string.energy_settings),
     FoodData(R.string.food_data_title),
     FoodSetup(R.string.food_setup_again),
     FoodReminders(R.string.food_reminder_channel),
@@ -610,6 +611,8 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                     LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
                     RowDivider()
                     LinkRow(stringResource(R.string.diet_plan_your_diet), null) { onOpen(ForgeSettingsSub.DietPlanner) }
+                    RowDivider()
+                    LinkRow(stringResource(R.string.energy_settings), null) { onOpen(ForgeSettingsSub.Energy) }
                 }
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
@@ -790,6 +793,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             ForgeFoodDataPage(onBack, onSetup = { onOpen(ForgeSettingsSub.FoodSetup) },
                               showNotifications = sub == ForgeSettingsSub.FoodReminders)
         ForgeSettingsSub.FoodSetup -> ForgeFoodSetupPage { markFoodSetupDone(context); onBack() }
+        ForgeSettingsSub.Energy -> ForgeEnergyPlanPage(onBack, settings = true)
         ForgeSettingsSub.DietPlanner -> DietPlannerSettings(onBack)
         ForgeSettingsSub.StepsCalibration -> Hosted(stringResource(sub.titleRes), onBack) {
             val profile = remember { ProfileStore.from(context) }
