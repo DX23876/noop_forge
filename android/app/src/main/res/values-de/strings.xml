@@ -7744,7 +7744,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="wt_to_go">Noch %1$s</string>
     <string name="wt_all_stops">Alle Etappen erreicht</string>
     <string name="wt_stops_reached">%1$d von %2$d Etappen erreicht</string>
-    <string name="wt_goal_counted_from">Ab %1$s am %2$s, als das Ziel gesetzt wurde.</string>
+    <string name="wt_goal_counted_from">Ab %1$s am %2$s.</string>
     <string name="wt_forecast">Vorhersage</string>
     <string name="wt_rate_current">Aktuell</string>
     <string name="wt_rate_overall">Gesamt</string>
@@ -9209,4 +9209,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="coach_follow_model_line">Immer die neueste Version dieses Modells nutzen</string>
     <string name="coach_follow_model_line_note">Eine neuere Version derselben Reihe ersetzt es, nie eine andere Reihe. Schalte das aus, um genau das gewählte Modell zu behalten.</string>
     <string name="coach_new_models">Neue Modelle: %1$s</string>
+    <string name="goal_start_weight">Startgewicht</string>
+    <string name="goal_start_date">Startdatum verwenden</string>
+    <string name="goal_start_reading">Ausgangsgewicht: %1$s am %2$s</string>
+    <string name="goal_start_missing">Bis zu diesem Datum liegt keine Wägung vor. Wähle ein späteres Datum oder gib ein Startgewicht ein.</string>
 </resources>

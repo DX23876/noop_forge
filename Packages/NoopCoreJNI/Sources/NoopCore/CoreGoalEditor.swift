@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// The one-page goal editor (`CoachGoalEditorView`) for Android: the goal journey's "Extend the date" opens it on a
 /// goal. Android holds the fields and hands them in with every call; the kind's target-date default, the range check,
@@ -8,6 +9,7 @@ import Foundation
 @MainActor
 enum CoreGoalEditor {
     struct Draft: Codable {
+        var weightStartDate: Double?
         var kind: String, title: String, baseline: String, target: String
         var hasTargetDate: Bool, targetDateTouched: Bool, targetDate: Double
         var motivation: String, tags: [String], share: Bool, reason: String
@@ -25,6 +27,7 @@ enum CoreGoalEditor {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             func text(_ k: CodingKeys) throws -> String { try c.decodeIfPresent(String.self, forKey: k) ?? "" }
             func flag(_ k: CodingKeys) throws -> Bool { try c.decodeIfPresent(Bool.self, forKey: k) ?? false }
+            weightStartDate = try c.decodeIfPresent(Double.self, forKey: .weightStartDate)
             kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? CoachGoal.Kind.run.rawValue
             title = try text(.title); baseline = try text(.baseline); target = try text(.target)
             hasTargetDate = try flag(.hasTargetDate); targetDateTouched = try flag(.targetDateTouched)
@@ -34,6 +37,9 @@ enum CoreGoalEditor {
         }
     }
     struct State: Encodable {
+        var historicalKg: Double?
+        var historicalDay: String?
+        var allowsWeightStart: Bool = false
         var found: Bool
         var draft: Draft
         var kinds: [CoreGoalOnboarding.Kind], tags: [CoreGoalOnboarding.Tag]
@@ -52,11 +58,26 @@ enum CoreGoalEditor {
 
     /// `goals.editor.load` reads the goal `id` into a draft; `goals.editor` judges the draft as typed;
     /// `goals.editor.kind` picks a kind (`to`); `goals.editor.save` commits it (with `acknowledging` and `replacing`).
-    static func run(_ op: String, _ args: [String: Any], weightKg: Double) -> State {
+    static func run(_ op: String, _ args: [String: Any], weightKg: Double, reader: StoreReader) async -> State {
+        let date: Double?
+        if let raw = args["draft"] as? [String: Any] {
+            date = raw["weightStartDate"] as? Double
+        } else {
+            date = (args["id"] as? String).flatMap(UUID.init(uuidString:)).flatMap(CoachGoalStore.shared.goal(id:))?.measure?.countFrom?.timeIntervalSince1970
+        }
+        let entry = await WeightTrackerPreparation.startingEntry(on: date.map(Date.init(timeIntervalSince1970:)), reader: reader)
+        return run(op, args, weightKg: weightKg, entry: entry)
+    }
+
+    static func run(_ op: String, _ args: [String: Any], weightKg: Double, entry: WeightEntry? = nil) -> State {
         let store = CoachGoalStore.shared
         let editingId = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         let existing = editingId.flatMap(store.goal(id:))
         var d = (args["draft"] as? [String: Any]).flatMap(draft(from:)) ?? existing.map(draft(of:)) ?? blank()
+        let allowsStart = (args["to"] as? String ?? d.kind) == CoachGoal.Kind.weight.rawValue && existing?.measure?.band == nil
+        if !allowsStart { d.weightStartDate = nil }
+        var judged = d
+        if d.weightStartDate != nil { judged.baseline = entry.map { String($0.value) } ?? "" }
         var saved = false
         switch op {
         case "goals.editor.kind":
@@ -66,8 +87,12 @@ enum CoreGoalEditor {
                 if !d.targetDateTouched { d.hasTargetDate = k.isQuantified }
             }
         case "goals.editor.save":
-            guard existing != nil else { break }
-            let goal = coachGoal(d)
+            guard let existing, d.weightStartDate == nil || entry != nil else { break }
+            var goal = coachGoal(judged)
+            if allowsStart {
+                goal.measure = existing.measure ?? (d.weightStartDate == nil ? nil : GoalMeasureSpec(metric: .weight))
+                goal.measure?.countFrom = d.weightStartDate.map(Date.init(timeIntervalSince1970:))
+            }
             let safety = GoalSafetyGate.assess(goal: goal, bodyWeightKg: weightKg)
             let acknowledging = flag(args["acknowledging"])
             let ack = acknowledging ? CoachGoalRisk.acknowledgement(verdict: safety.verdict.rawValue, reason: d.reason) : nil
@@ -77,7 +102,15 @@ enum CoreGoalEditor {
             saved = true
         default: break
         }
-        return state(d, editingId: editingId, found: existing != nil, weightKg: weightKg, saved: saved)
+        judged.kind = d.kind
+        judged.hasTargetDate = d.hasTargetDate
+        var result = state(judged, editingId: editingId, found: existing != nil, weightKg: weightKg, saved: saved)
+        result.draft = d
+        result.allowsWeightStart = allowsStart
+        result.historicalKg = entry?.value
+        result.historicalDay = entry?.day
+        if d.weightStartDate != nil && entry == nil { result.canSave = false }
+        return result
     }
 
     /// A JSON boolean, whether Foundation hands it over as `Bool` or as `NSNumber`.
@@ -93,12 +126,14 @@ enum CoreGoalEditor {
 
     /// An existing goal's own answers, as the editor's `load` fills its fields.
     static func draft(of g: CoachGoal) -> Draft {
-        Draft(kind: g.kind.rawValue, title: g.title,
+        var draft = Draft(kind: g.kind.rawValue, title: g.title,
               baseline: g.baseline.map { String(format: "%g", $0) } ?? "",
               target: g.target.map { String(format: "%g", $0) } ?? "",
               hasTargetDate: g.targetDate != nil, targetDateTouched: true,
               targetDate: (g.targetDate ?? Date().addingTimeInterval(60 * 24 * 3600)).timeIntervalSince1970,
               motivation: g.motivation, tags: g.motivationTags.map(\.rawValue), share: g.shareMotivation, reason: "")
+        draft.weightStartDate = g.kind == .weight ? g.measure?.countFrom?.timeIntervalSince1970 : nil
+        return draft
     }
 
     static func blank() -> Draft {

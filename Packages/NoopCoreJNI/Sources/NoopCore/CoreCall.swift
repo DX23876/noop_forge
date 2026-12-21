@@ -563,7 +563,7 @@ public enum CoreCall {
                     return CoreRead.json(await CoreGoalOnboarding.run(op, args, weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0))
                 }
                 if op.hasPrefix("goals.editor") {
-                    return CoreRead.json(await CoreGoalEditor.run(op, args, weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0))
+                    return CoreRead.json(await CoreGoalEditor.run(op, args, weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0, reader: reader))
                 }
                 return await CoreCoach.run(op, args: args, reader: reader)
             }

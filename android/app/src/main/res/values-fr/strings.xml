@@ -7783,7 +7783,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="wt_to_go">Encore %1$s</string>
     <string name="wt_all_stops">Toutes les étapes atteintes</string>
     <string name="wt_stops_reached">%1$d étapes sur %2$d atteintes</string>
-    <string name="wt_goal_counted_from">Depuis %1$s le %2$s, quand l’objectif a été fixé.</string>
+    <string name="wt_goal_counted_from">Depuis %1$s le %2$s.</string>
     <string name="wt_forecast">Prévision</string>
     <string name="wt_rate_current">Actuel</string>
     <string name="wt_rate_overall">Global</string>
@@ -9284,4 +9284,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="coach_follow_model_line">Utiliser la version la plus récente de ce modèle</string>
     <string name="coach_follow_model_line_note">Une version plus récente de la même gamme le remplace, jamais une autre gamme. Désactive cette option pour garder exactement le modèle choisi.</string>
     <string name="coach_new_models">Nouveaux modèles : %1$s</string>
+    <string name="goal_start_weight">Poids de départ</string>
+    <string name="goal_start_date">Utiliser une date de début</string>
+    <string name="goal_start_reading">Pesée de départ : %1$s le %2$s</string>
+    <string name="goal_start_missing">Aucune pesée à cette date ni avant. Choisissez une date ultérieure ou saisissez un poids de départ.</string>
 </resources>

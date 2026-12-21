@@ -71,7 +71,7 @@ struct GoalMeasureSpec: Codable, Equatable {
     var metric: LongTermMetric
     /// Sport names a workout must match, as on `PeriodGoal.sportFilter`. Empty = every sport.
     var sportFilter: [String]
-    /// Sum: the first day that counts. May lie before the goal was set ("1,000 km in 2026" set in
+    /// Weight targets: the selected historical start day. Sum: the first day that counts. May lie before the goal was set ("1,000 km in 2026" set in
     /// October counts from January). Nil = the day the goal was set.
     var countFrom: Date?
     /// Maintain: the half-width of the band around the target.

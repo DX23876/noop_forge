@@ -7815,7 +7815,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="wt_to_go">Zostało %1$s</string>
     <string name="wt_all_stops">Wszystkie etapy osiągnięte</string>
     <string name="wt_stops_reached">Osiągnięto %1$d z %2$d etapów</string>
-    <string name="wt_goal_counted_from">Od %1$s w dniu %2$s, gdy wyznaczono cel.</string>
+    <string name="wt_goal_counted_from">Od %1$s w dniu %2$s.</string>
     <string name="wt_forecast">Prognoza</string>
     <string name="wt_rate_current">Obecne</string>
     <string name="wt_rate_overall">Ogólne</string>
@@ -9354,4 +9354,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="coach_follow_model_line">Używaj najnowszej wersji tego modelu</string>
     <string name="coach_follow_model_line_note">Zastępuje go nowsza wersja z tej samej linii, nigdy inna linia. Wyłącz, aby zachować dokładnie wybrany model.</string>
     <string name="coach_new_models">Nowe modele: %1$s</string>
+    <string name="goal_start_weight">Masa początkowa</string>
+    <string name="goal_start_date">Użyj daty początkowej</string>
+    <string name="goal_start_reading">Pomiar początkowy: %1$s z dnia %2$s</string>
+    <string name="goal_start_missing">Brak pomiaru masy ciała z tego dnia lub wcześniejszego. Wybierz późniejszą datę lub wpisz masę początkową.</string>
 </resources>

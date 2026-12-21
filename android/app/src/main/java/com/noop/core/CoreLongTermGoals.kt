@@ -24,7 +24,7 @@ object CoreLongTermGoals {
         val targetDate: Double = 0.0, val openEnded: Boolean = true, val fixedWeeks: Int = 12,
         val weeklyOn: Boolean = true, val weeklyTarget: Double = 3.0, val weeklyChoice: String = "workouts",
         val title: String = "", val motivation: String = "", val threshold: Double = 0.0, val band: Double = 1.0,
-        val habitKey: String? = null, val habitWantsYes: Boolean = true,
+        val habitKey: String? = null, val habitWantsYes: Boolean = true, val weightStartDate: Double? = null,
     )
 
     data class Draft(
@@ -33,7 +33,7 @@ object CoreLongTermGoals {
         val levelStep: Double, val levelLow: Double, val levelHigh: Double,
         val perWeekStep: Double, val perWeekLow: Double, val perWeekHigh: Double,
         val sumStep: Double, val weeklyMetricOfGoal: String?, val risky: Boolean, val requiresReason: Boolean,
-        val rate: String?,
+        val rate: String?, val weightStartKg: Double? = null, val weightStartDay: String? = null,
     )
 
     data class Created(val ok: Boolean, val error: String?, val goalId: String?, val existingId: String?,
@@ -186,7 +186,7 @@ object CoreLongTermGoals {
         .put("targetDate", s.targetDate).put("openEnded", s.openEnded).put("fixedWeeks", s.fixedWeeks)
         .put("weeklyOn", s.weeklyOn).put("weeklyTarget", s.weeklyTarget).put("weeklyChoice", s.weeklyChoice)
         .put("title", s.title).put("motivation", s.motivation).put("threshold", s.threshold).put("band", s.band)
-        .put("habitWantsYes", s.habitWantsYes)
+        .put("habitWantsYes", s.habitWantsYes).put("weightStartDate", s.weightStartDate)
         .apply { if (s.template != null) put("template", s.template); if (s.habitKey != null) put("habitKey", s.habitKey) }
 
     internal fun parseDraft(json: String): Draft? {
@@ -202,10 +202,10 @@ object CoreLongTermGoals {
             weeklyTarget = s.optDouble("weeklyTarget", 3.0), weeklyChoice = s.optString("weeklyChoice", "workouts"),
             title = s.optString("title"), motivation = s.optString("motivation"),
             threshold = s.optDouble("threshold", 0.0), band = s.optDouble("band", 1.0), habitKey = s.str("habitKey"),
-            habitWantsYes = s.optBoolean("habitWantsYes", true),
+            habitWantsYes = s.optBoolean("habitWantsYes", true), weightStartDate = s.dbl("weightStartDate"),
         )
         return Draft(
-            state = state, shape = o.str("shape"), metric = o.str("metric"), weeklyMetric = o.str("weeklyMetric"),
+            weightStartKg = o.dbl("weightStartKg"), weightStartDay = o.str("weightStartDay"), state = state, shape = o.str("shape"), metric = o.str("metric"), weeklyMetric = o.str("weeklyMetric"),
             currentLevel = o.dbl("currentLevel"), collectedSoFar = o.optDouble("collectedSoFar", 0.0),
             hasMeasuredStart = o.optBoolean("hasMeasuredStart"),
             levelStep = o.optDouble("levelStep", 1.0), levelLow = o.optDouble("levelLow", 0.0),

@@ -7752,7 +7752,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="wt_to_go">Mancano %1$s</string>
     <string name="wt_all_stops">Tutte le tappe raggiunte</string>
     <string name="wt_stops_reached">%1$d tappe su %2$d raggiunte</string>
-    <string name="wt_goal_counted_from">Da %1$s il %2$s, quando è stato fissato l’obiettivo.</string>
+    <string name="wt_goal_counted_from">A partire da %1$s il %2$s.</string>
     <string name="wt_forecast">Previsione</string>
     <string name="wt_rate_current">Attuale</string>
     <string name="wt_rate_overall">Complessivo</string>
@@ -9253,4 +9253,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="coach_follow_model_line">Usa la versione più recente di questo modello</string>
     <string name="coach_follow_model_line_note">Una versione più recente della stessa linea lo sostituisce, mai un\'altra linea. Disattiva per mantenere esattamente il modello scelto.</string>
     <string name="coach_new_models">Nuovi modelli: %1$s</string>
+    <string name="goal_start_weight">Peso iniziale</string>
+    <string name="goal_start_date">Usa una data di inizio</string>
+    <string name="goal_start_reading">Peso iniziale registrato: %1$s il %2$s</string>
+    <string name="goal_start_missing">Nessuna pesata in questa data o prima. Scegli una data successiva o inserisci un peso iniziale.</string>
 </resources>
