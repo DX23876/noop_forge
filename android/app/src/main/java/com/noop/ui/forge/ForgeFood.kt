@@ -1710,14 +1710,11 @@ internal fun DietPlannerSettings(onBack: () -> Unit) {
 }
 
 @Composable
-internal fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit, showNotifications: Boolean = false) {
-    val scroll = rememberScrollState()
-    SettingsColumn(scroll) {
+internal fun ForgeFoodDataPage(onBack: () -> Unit) {
+    SettingsColumn {
         PageTitle(stringResource(R.string.food_data_title), onBack)
-        FoodGoalsCard()
         FoodProductDataCards()
-        FoodExtrasCards(scroll, showNotifications)
-        ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
+        FoodEstimateCard()
         ForgeTitledCard(stringResource(R.string.food_sources), stringResource(R.string.food_sources_credits)) {}
     }
 }
@@ -1817,15 +1814,11 @@ internal fun FoodProductDataCards() {
     failure?.let { Text(it, style = Forge.type.body, color = Forge.colors.effort) }
 }
 
-/** Apple Health's twin (Health Connect), filling missing nutrients and the Lab score, as Food data and the setup show them. */
 @Composable
-internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = null, showNotifications: Boolean = false) {
+internal fun FoodEstimateCard() {
     val context = LocalContext.current
     val prefs = remember { FoodDataPrefs(context) }
-    var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
     var estimateMissing by remember { mutableStateOf(prefs.estimateMissing) }
-    val permissions = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { }
     if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
         ForgeTitledCard(stringResource(R.string.food_estimate_title), stringResource(R.string.food_estimate_note)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1837,6 +1830,15 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
             }
         }
     }
+}
+
+@Composable
+internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = null, showNotifications: Boolean = false) {
+    val context = LocalContext.current
+    val prefs = remember { FoodDataPrefs(context) }
+    var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
+    val permissions = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { }
     var mealPictures by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)) }
     ForgeTitledCard(stringResource(R.string.food_meal_pictures), stringResource(R.string.food_meal_pictures_note)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1901,7 +1903,7 @@ private fun downloadPack(context: android.content.Context, pack: OfferedPack): S
 /** The calorie goal (the energy plan's, or a fixed number) and its split, as iOS `FoodGoalsSection`, same keys.
  *  The fixed goal lives in the core (`CalorieGoal`, D2); the preference keeps only its backup echo. */
 @Composable
-private fun FoodGoalsCard() {
+internal fun FoodGoalsCard() {
     val context = LocalContext.current
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
     val scope = rememberCoroutineScope()

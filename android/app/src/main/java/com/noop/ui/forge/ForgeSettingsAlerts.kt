@@ -477,6 +477,7 @@ internal fun TrainingWristCard() {
 enum class NotificationTarget(val page: ForgeSettingsPage) {
     Training(ForgeSettingsPage.Training),
     Goals(ForgeSettingsPage.Goals),
+    Nutrition(ForgeSettingsPage.Nutrition),
     TargetZone(ForgeSettingsPage.Training),
 }
 
@@ -536,8 +537,7 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
     SettingsCard(null, null) {
         NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
         RowDivider()
-        LinkRow(stringResource(R.string.food_reminder_channel), null,
-                trailingIcon = Icons.Rounded.OpenInNew) { onOpen(ForgeSettingsSub.FoodReminders) }
+        NotificationShortcut(NotificationTarget.Nutrition, R.string.food_reminder_channel)
         RowDivider()
         LinkRow(stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f), null,
                 trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Sleep) }

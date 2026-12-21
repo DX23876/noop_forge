@@ -232,7 +232,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     Energy(R.string.energy_settings),
     FoodData(R.string.food_data_title),
     FoodSetup(R.string.food_setup_again),
-    FoodReminders(R.string.food_reminder_channel),
     DietPlanner(R.string.diet_plan_your_diet),
     StepsCalibration(R.string.l10n_settings_screen_steps_estimate_ce7a604d, closes = true),
     StrapConnection(R.string.fsw8_strap_conn_title),
@@ -607,12 +606,18 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                     SleepAlertsCard(viewModel) { onOpen(ForgeSettingsSub.Alarms) }
                     com.noop.ui.NapDetectionCard(viewModel)
                 }
-                ForgeSettingsPage.Nutrition -> SettingsCard(null, null) {
-                    LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
-                    RowDivider()
-                    LinkRow(stringResource(R.string.diet_plan_your_diet), null) { onOpen(ForgeSettingsSub.DietPlanner) }
-                    RowDivider()
-                    LinkRow(stringResource(R.string.energy_settings), null) { onOpen(ForgeSettingsSub.Energy) }
+                ForgeSettingsPage.Nutrition -> {
+                    FoodGoalsCard()
+                    FoodExtrasCards(scroll, showNotifications = notificationTarget == NotificationTarget.Nutrition)
+                    SettingsCard(null, null) {
+                        LinkRow(stringResource(R.string.food_setup_again), null) { onOpen(ForgeSettingsSub.FoodSetup) }
+                        RowDivider()
+                        LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
+                        RowDivider()
+                        LinkRow(stringResource(R.string.diet_plan_your_diet), null) { onOpen(ForgeSettingsSub.DietPlanner) }
+                        RowDivider()
+                        LinkRow(stringResource(R.string.energy_settings), null) { onOpen(ForgeSettingsSub.Energy) }
+                    }
                 }
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
@@ -789,9 +794,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
     val context = LocalContext.current
     when (sub) {
         ForgeSettingsSub.Alarms -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.SmartAlarmScreen(viewModel) }
-        ForgeSettingsSub.FoodData, ForgeSettingsSub.FoodReminders ->
-            ForgeFoodDataPage(onBack, onSetup = { onOpen(ForgeSettingsSub.FoodSetup) },
-                              showNotifications = sub == ForgeSettingsSub.FoodReminders)
+        ForgeSettingsSub.FoodData -> ForgeFoodDataPage(onBack)
         ForgeSettingsSub.FoodSetup -> ForgeFoodSetupPage { markFoodSetupDone(context); onBack() }
         ForgeSettingsSub.Energy -> ForgeEnergyPlanPage(onBack, settings = true)
         ForgeSettingsSub.DietPlanner -> DietPlannerSettings(onBack)
