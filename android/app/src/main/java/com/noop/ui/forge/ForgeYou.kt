@@ -158,6 +158,9 @@ private fun YouContent(viewModel: AppViewModel, tab: ForgeTab?, onClose: () -> U
                 ForgeTab.Coach -> ForgeSettingsPage.Coach
                 ForgeTab.Health, ForgeTab.More, null -> null
             }
+            YouRows(listOf(
+
+                YouRow(Icons.Rounded.Settings, stringResource(R.string.nav_settings), MenuTopic.device.hue, onSettings)))
             tabSettings?.let { page ->
                 val shape = RoundedCornerShape(ForgeMetrics.cardRadius)
                 val tint = page.menuTopic.symbol()
@@ -169,8 +172,6 @@ private fun YouContent(viewModel: AppViewModel, tab: ForgeTab?, onClose: () -> U
                 }
             }
             YouRows(listOf(
-                YouRow(Icons.Rounded.Settings, stringResource(R.string.nav_settings), MenuTopic.device.hue, onSettings),
-                // journal brown is the Journal tile's
                 YouRow(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.f_you_help), MenuHue.mint) { onPage(ForgeSettingsPage.Help) }))
             Spacer(Modifier.size(ForgeMetrics.space4))
         }
