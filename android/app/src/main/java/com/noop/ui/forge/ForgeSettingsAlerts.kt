@@ -539,8 +539,7 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
         RowDivider()
         NotificationShortcut(NotificationTarget.Nutrition, R.string.food_reminder_channel)
         RowDivider()
-        LinkRow(stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f), null,
-                trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Sleep) }
+        SettingsShortcutRow(stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f)) { onOpenPage(ForgeSettingsPage.Sleep) }
         RowDivider()
         FeatureShortcut(R.string.forge_body_title) { close ->
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {

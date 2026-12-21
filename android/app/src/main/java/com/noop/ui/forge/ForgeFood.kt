@@ -444,6 +444,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         })
         return
     }
+    val openDietPlan = {
+        if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
+    }
     val currentPlan = dietPlan
     if (showPlan && currentPlan != null && proteinFoods) {
         advice?.let { a -> ForgeDietProteinPage(a, onBack = { proteinFoods = false }); return }
@@ -656,9 +659,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         planDay?.let { FoodPlanDayLines(it) }
                         if (sentence.isNotEmpty()) FoodSentence(sentence)
                         q?.let { FoodNoteLine(it) { showScore = true } }
-                        if (!asTab) DietPlanLine(dietPlan, planResolved) {
-                            if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
-                        }
+                        if (!asTab) DietPlanLine(dietPlan, planResolved, onClick = openDietPlan)
                         dietPlan?.let { p ->
                             DietBurnModelNote(p) {
                                 val next = p.copy(burnModelNoteKcal = null)
@@ -746,9 +747,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         ) {
                             Column(Modifier.padding(horizontal = ForgeMetrics.space4)) {
                                 RowDivider()
-                                SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
-                                    if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
-                                }
+                                SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet), onClick = openDietPlan)
                                 RowDivider()
                                 SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
                             }

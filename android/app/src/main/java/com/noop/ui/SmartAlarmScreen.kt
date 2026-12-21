@@ -279,13 +279,14 @@ private fun alarmClockMillis(): Long {
 @Composable
 private fun nextStrapWake(vm: AppViewModel, nowMs: Long): Long? {
     val enabled by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    if (!enabled || vm.watchActive()) return null
+    val live by vm.live.collectAsStateWithLifecycle()
+    if (live.whoop5Detected && !PuffinExperiment.from(LocalContext.current).isEnabled) return null
     val minutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
     val weekdays by vm.smartAlarmWeekdays.collectAsStateWithLifecycle()
     val overrides by vm.smartAlarmDayOverrides.collectAsStateWithLifecycle()
     val follows by vm.smartAlarmFollowsPhone.collectAsStateWithLifecycle()
     val followedTime by vm.followedPhoneAlarmEpochSec.collectAsStateWithLifecycle()
-    val live by vm.live.collectAsStateWithLifecycle()
-    if (!enabled || vm.watchActive() || (live.whoop5Detected && !PuffinExperiment.from(LocalContext.current).isEnabled)) return null
     return remember(nowMs, minutes, weekdays, overrides, follows, followedTime) { vm.strapAlarmPlan(nowMs).fireEpochSec }
 }
 
@@ -296,7 +297,7 @@ internal fun NextAlarmWidget(vm: AppViewModel, onOpen: () -> Unit) {
     val store = remember(context) { com.noop.alarm.SmartAlarmStore.from(context) }
     val phoneMs = store.scheduledDeadlineMs.takeIf { store.enabled && it > nowMs && vm.canScheduleExactAlarms() }
     val strapMs = nextStrapWake(vm, nowMs)?.times(1000L)
-    val nextMs = listOfNotNull(phoneMs, strapMs).minOrNull()
+    val nextMs = if (phoneMs != null && strapMs != null) minOf(phoneMs, strapMs) else phoneMs ?: strapMs
     ForgeCard(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
         if (nextMs == null) {
             Text(stringResource(R.string.sleep_no_next_alarm), style = Forge.type.headline,

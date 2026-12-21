@@ -43,7 +43,6 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                                  shortcuts: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val today by viewModel.today.collectAsState()
     val dayKey = com.noop.ui.logicalDayNow().toString()
     val energy by produceCachedState<CoreEnergyDetail.Summary?>("food.energy.$dayKey", null, coreRevision) {
         withContext(Dispatchers.IO) {
@@ -52,11 +51,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                 .getOrNull()
         }
     }
-    val water by produceCachedState<Double?>("food.water.$dayKey", null, coreRevision) {
-        withContext(Dispatchers.IO) { runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) }.getOrNull() }
-    }
     val number = { v: Double -> NumberFormat.getIntegerInstance(Locale.getDefault()).format(Math.round(v)) }
-    val litres = { ml: Double -> String.format(Locale.getDefault(), "%.1f", ml / 1000) }
     val parts = energy?.let { s ->
         if (s.basal == null || s.active == null) null
         else listOfNotNull(
@@ -70,6 +65,11 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                       stringResource(R.string.food_energy), parts, energy?.total?.let(number), "kcal", onEnergy)
         if (onHydration != null) {
             HorizontalDivider(Modifier.padding(start = 56.dp), color = Forge.colors.divider, thickness = 0.5.dp)
+            val today by viewModel.today.collectAsState()
+            val water by produceCachedState<Double?>("food.water.$dayKey", null, coreRevision) {
+                withContext(Dispatchers.IO) { runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) }.getOrNull() }
+            }
+            val litres = { ml: Double -> String.format(Locale.getDefault(), "%.1f", ml / 1000) }
             val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
             val goalLine = water?.takeIf { goalMl > 0 }?.let {
                 stringResource(R.string.forge_w_of_litres, litres(goalMl.toDouble())) + " · " +
