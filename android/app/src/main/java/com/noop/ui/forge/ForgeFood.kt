@@ -1797,16 +1797,16 @@ internal fun FoodProductDataCards() {
             }
         }
         ForgeTitledCard(stringResource(R.string.food_download), stringResource(R.string.food_download_note)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.food_unknown_online), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                Switch(unknownOnline, { unknownOnline = it; prefs.unknownBarcodesOnline = it })
+            }
             if (manifestFailed) Text(stringResource(R.string.food_manifest_failed), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             offered.orEmpty().filter { o -> installed.none { it.country == o.country } }.forEach { pack ->
                 ForgeLinkRow(FoodDataPrefs.countryName(pack.country),
                         stringResource(R.string.food_products, NumberFormat.getIntegerInstance().format(pack.rows)) +
                             " · " + android.text.format.Formatter.formatShortFileSize(context, pack.bytes),
                         busy = downloading == pack.country) { if (downloading == null) download(pack) }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.food_unknown_online), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                Switch(unknownOnline, { unknownOnline = it; prefs.unknownBarcodesOnline = it })
             }
         }
     }
