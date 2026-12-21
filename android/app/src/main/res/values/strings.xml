@@ -9269,4 +9269,15 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_access_state_unlocked">Unlocked</string>
     <string name="strap_access_held_back_detail">Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Beyond the strap</string>
+    <string name="wt_diet_empty">Add a start date to track your weight change.</string>
+    <string name="wt_diet_progress">Diet progress</string>
+    <string name="wt_diet_started">Started %1$s</string>
+    <string name="wt_diet_missing">No weigh-in on or before this date.</string>
+    <string name="wt_diet_lost">%1$s lost</string>
+    <string name="wt_diet_gained">%1$s gained</string>
+    <string name="wt_diet_unchanged">No weight change</string>
+    <string name="wt_diet_baseline">Starting weigh-in: %1$s on %2$s</string>
+    <string name="wt_diet_set">Set start date</string>
+    <string name="wt_diet_change">Change start date</string>
+    <string name="wt_diet_clear">Clear start date</string>
 </resources>

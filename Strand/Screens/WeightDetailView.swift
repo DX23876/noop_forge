@@ -79,6 +79,8 @@ struct WeightDetailView: View {
     @State private var section: WeightSection = .overview
     @State private var editing: WeightLogDraft?
     @State private var editingEvent: WeightEventDraft?
+    @State private var editingDietStart = false
+    @State private var dietDate = Date()
     @State private var showingSettings = false
     @State private var historyRange: HistoryRange = .quarter
     @State private var reportPeriod: WeightTracker.Period = .month
@@ -124,6 +126,27 @@ struct WeightDetailView: View {
                              onSave: { saved in await saveEvent(saved) },
                              onDelete: draft.isExisting ? { await deleteEvent(id: draft.id) } : nil)
         }
+        .sheet(isPresented: $editingDietStart) {
+            VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                DatePicker("Diet start date", selection: $dietDate, in: ...Date(), displayedComponents: .date)
+                if model.stored.settings.dietStartDay != nil {
+                    Button("Clear start date", role: .destructive) {
+                        saveDietDay(nil)
+                        editingDietStart = false
+                    }
+                }
+                HStack {
+                    Button("Cancel") { editingDietStart = false }
+                    Spacer()
+                    Button("Save") {
+                        saveDietDay(WeightTrackerPreparation.dayKey(dietDate))
+                        editingDietStart = false
+                    }
+                }
+            }
+            .padding(NoopMetrics.screenPadding)
+            .presentationDetents([.medium])
+        }
         .sheet(isPresented: $showingSettings) {
             WeightSettingsSheet(stored: model.stored, rates: model.snapshot?.rates, units: units) { next in
                 await model.save(next, repo: repo)
@@ -157,6 +180,7 @@ struct WeightDetailView: View {
             }
         } else if model.loaded {
             NoopCard { emptyState }
+            if shows(.dietProgress) { dietCard(nil) }
             logButton
         } else {
             ProgressView().frame(maxWidth: .infinity)
@@ -203,11 +227,61 @@ struct WeightDetailView: View {
 
     @ViewBuilder private func overview(_ s: WeightTracker.Snapshot) -> some View {
         if shows(.milestones), let m = s.milestones, let goal = s.goal { milestonesCard(m, goal: goal, trend: s.trendKg) }
+        if shows(.dietProgress) { dietCard(s.dietProgress) }
         if shows(.forecast) { forecastCard(s) }
         if shows(.events) { eventsCard(s) }
         if shows(.changes) { changesCard(s) }
         if shows(.week), let w = s.week { weekCard(w) }
         logButton
+    }
+
+    private func saveDietDay(_ day: String?) {
+        var next = model.stored
+        next.settings.dietStartDay = day
+        Task { await model.save(next, repo: repo) }
+    }
+
+    private func dietCard(_ progress: WeightTracker.DietProgress?) -> some View {
+        let start = model.stored.settings.dietStartDay.flatMap { WeightSeries.date(forDay: $0) }
+        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            HStack {
+                sectionTitle("Diet progress")
+                Spacer()
+                Button {
+                    dietDate = start ?? Date()
+                    editingDietStart = true
+                } label: {
+                    if start == nil { Label("Add", systemImage: "plus") }
+                    else { Label("Edit", systemImage: "pencil") }
+                }
+                .font(StrandFont.subhead.weight(.semibold)).tint(Self.weightTint)
+                .accessibilityLabel(start == nil ? Text("Set start date") : Text("Change start date"))
+            }
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    if let date = start {
+                        Text("Started \(goalStart(date))").font(StrandFont.footnote)
+                        if let progress {
+                            let change = progress.lossKg
+                            Group {
+                                if change > 0 { Text("\(mass(change)) lost") }
+                                else if change < 0 { Text("\(mass(-change)) gained") }
+                                else { Text("No weight change") }
+                            }
+                            .font(StrandFont.headline)
+                            Text("Starting weigh-in: \(mass(progress.baseline.kg)) on \(goalStart(progress.baseline.date))")
+                                .font(StrandFont.footnote)
+                        } else {
+                            Text("No weigh-in on or before this date.").font(StrandFont.footnote)
+                        }
+                    } else {
+                        Text("Add a start date to track your weight change.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private func milestonesCard(_ m: WeightTracker.Milestones, goal: WeightTracker.Goal, trend: Double) -> some View {

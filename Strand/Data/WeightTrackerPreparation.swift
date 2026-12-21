@@ -27,10 +27,13 @@ enum WeightTrackerPreparation {
         return WeightSeries.mergeEntries(manual: manual, appleHealth: imported)
     }
 
-    /// The entries as dated readings. An imported day has no instant; it stands at local noon of its day.
-    static func readings(_ entries: [WeightEntry]) -> [WeightTracker.Reading] {
+    /// The entries as dated readings. An import uses local noon, capped at now for a reading already present this morning.
+    static func readings(_ entries: [WeightEntry], now: Date = Date()) -> [WeightTracker.Reading] {
         entries.compactMap { e in
-            guard let date = e.takenAt ?? WeightSeries.date(forDay: e.day)?.addingTimeInterval(12 * 3_600) else { return nil }
+            let date = e.takenAt ?? WeightSeries.date(forDay: e.day).map { noon in
+                Calendar.current.isDate(noon, inSameDayAs: now) ? min(noon, now) : noon
+            }
+            guard let date else { return nil }
             return WeightTracker.Reading(date: date, kg: e.value, note: e.note, id: e.isEditable ? e.id : nil,
                                          source: e.source == .manual ? "noop" : "health", waterMark: e.waterMark?.rawValue)
         }
@@ -120,7 +123,7 @@ enum WeightTrackerPreparation {
 
     static func snapshot(entries: [WeightEntry], goals: CoachGoalStore, prefs: any GoalPreferenceStorage, plan: DietPlan?,
                          now: Date = Date(), calendar: Calendar = .current) -> WeightTracker.Snapshot? {
-        let readings = readings(entries)
+        let readings = readings(entries, now: now)
         let stored = stored(prefs)
         let latest = readings.max(by: { $0.date < $1.date })?.kg ?? 0
         return WeightTracker.snapshot(.init(readings: readings, goal: goal(goals: goals, plan: plan),

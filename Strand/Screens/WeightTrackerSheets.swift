@@ -210,6 +210,7 @@ struct WeightSettingsSheet: View {
     private func cardLabel(_ card: WeightTracker.Card) -> LocalizedStringKey {
         switch card {
         case .milestones: "Stops on the way"
+        case .dietProgress: "Diet progress"
         case .forecast: "Forecast"
         case .events: "Your dates"
         case .changes: "Change on the trend"

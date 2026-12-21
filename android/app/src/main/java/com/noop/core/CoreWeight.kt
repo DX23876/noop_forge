@@ -31,20 +31,22 @@ object CoreWeight {
     data class Report(val period: String, val key: String, val start: Long, val count: Int, val enough: Boolean, val low: Point?,
                       val averageKg: Double?, val trendChangeKg: Double?, val ratePerWeekKg: Double?, val vsPreviousKg: Double?,
                       val readings: List<Point>, val trend: List<Point>)
+    data class DietProgress(val baseline: Point, val lossKg: Double)
     data class Snapshot(
         val latest: Point, val trendKg: Double, val trendSettled: Boolean, val readingCount: Int, val changes: List<Change>,
         val week: Week?, val rates: Rates, val forecast: Forecast, val events: List<EventForecast>, val milestones: Milestones?,
         val goal: Goal?, val log: List<LogRow>, val months: List<Report>, val years: List<Report>,
-        val readings: List<Point>, val trend: List<Point>,
+        val readings: List<Point>, val trend: List<Point>, val dietProgress: DietProgress? = null,
     )
     /** The wearer's choices, field for field as Swift `WeightTracker.Settings`. */
     data class Settings(
         val basis: String = "trend", val rateMode: String = "current", val rateWindowDays: Int = 28,
-        val milestoneStepKg: Double? = null, val manualWishKgPerWeek: Double? = null, val hiddenCards: List<String> = emptyList(),
+        val milestoneStepKg: Double? = null, val manualWishKgPerWeek: Double? = null, val hiddenCards: List<String> = emptyList(), val dietStartDay: String? = null,
     ) {
         fun json(): String = JSONObject().apply {
             put("basis", basis); put("rateMode", rateMode); put("rateWindowDays", rateWindowDays)
             milestoneStepKg?.let { put("milestoneStepKg", it) }; manualWishKgPerWeek?.let { put("manualWishKgPerWeek", it) }
+            dietStartDay?.let { put("dietStartDay", it) }
             put("hiddenCards", JSONArray(hiddenCards))
         }.toString()
         fun shows(card: String) = card !in hiddenCards
@@ -148,11 +150,13 @@ object CoreWeight {
             s.optString("basis", "trend"), s.optString("rateMode", "current"), s.optInt("rateWindowDays", 28),
             s.num("milestoneStepKg"), s.num("manualWishKgPerWeek"),
             s.optJSONArray("hiddenCards")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
+            s.str("dietStartDay"),
         )
         val snap = root.optJSONObject("snapshot")?.let { o ->
             val r = o.getJSONObject("rates")
             val f = o.getJSONObject("forecast")
             Snapshot(
+                dietProgress = o.optJSONObject("dietProgress")?.let { DietProgress(point(it.getJSONObject("baseline")), it.getDouble("lossKg")) },
                 latest = point(o.getJSONObject("latest")), trendKg = o.getDouble("trendKg"), trendSettled = o.getBoolean("trendSettled"),
                 readingCount = o.getInt("readingCount"),
                 changes = o.optJSONArray("changes").list { Change(if (it.isNull("days") || !it.has("days")) null else it.getInt("days"), it.getDouble("kg")) },

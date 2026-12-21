@@ -216,7 +216,8 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
                            steps.indexOf(s.milestoneStepKg).coerceAtLeast(0), Modifier.fillMaxWidth()) { s = s.copy(milestoneStepKg = steps[it]) }
         }
         ForgeTitledCard(stringResource(R.string.wt_cards), null) {
-            listOf("milestones" to R.string.wt_stops, "forecast" to R.string.wt_forecast, "events" to R.string.wt_dates,
+            listOf("milestones" to R.string.wt_stops, "dietProgress" to R.string.wt_diet_progress,
+                   "forecast" to R.string.wt_forecast, "events" to R.string.wt_dates,
                    "changes" to R.string.wt_change, "week" to R.string.wt_this_week, "chart" to R.string.wt_history_chart,
                    "reports" to R.string.wt_reports).forEach { (key, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {

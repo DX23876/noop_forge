@@ -44,13 +44,16 @@ public enum WeightTracker {
         public var manualWishKgPerWeek: Double?
         /// Card keys the wearer switched off on the page (`Card`).
         public var hiddenCards: [String]
+        public var dietStartDay: String?
 
         public static let rateWindows = [14, 28, 56]
         public static let milestoneSteps: [Double] = [2, 5, 10]
         public static let standard = Settings()
 
         public init(basis: TrendBasis = .trend, rateMode: RateMode = .current, rateWindowDays: Int = 28,
-                    milestoneStepKg: Double? = nil, manualWishKgPerWeek: Double? = nil, hiddenCards: [String] = []) {
+                    milestoneStepKg: Double? = nil, manualWishKgPerWeek: Double? = nil, hiddenCards: [String] = [],
+                    dietStartDay: String? = nil) {
+            self.dietStartDay = dietStartDay
             self.basis = basis; self.rateMode = rateMode
             self.rateWindowDays = Settings.rateWindows.contains(rateWindowDays) ? rateWindowDays : 28
             self.milestoneStepKg = milestoneStepKg.flatMap { Settings.milestoneSteps.contains($0) ? $0 : nil }
@@ -65,13 +68,14 @@ public enum WeightTracker {
                       rateWindowDays: (try? c.decodeIfPresent(Int.self, forKey: .rateWindowDays)) ?? 28,
                       milestoneStepKg: (try? c.decodeIfPresent(Double.self, forKey: .milestoneStepKg)) ?? nil,
                       manualWishKgPerWeek: (try? c.decodeIfPresent(Double.self, forKey: .manualWishKgPerWeek)) ?? nil,
-                      hiddenCards: (try? c.decodeIfPresent([String].self, forKey: .hiddenCards)) ?? [])
+                      hiddenCards: (try? c.decodeIfPresent([String].self, forKey: .hiddenCards)) ?? [],
+                      dietStartDay: try? c.decodeIfPresent(String.self, forKey: .dietStartDay))
         }
     }
 
     /// The page's cards the wearer can switch off. The headline and the log are always shown.
     public enum Card: String, CaseIterable, Sendable {
-        case milestones, forecast, events, changes, week, chart, reports
+        case milestones, dietProgress, forecast, events, changes, week, chart, reports
     }
 
     /// A date the wearer wants a forecast for ("Wedding", 18 May). Separate from goals: it asks a question, it
@@ -295,11 +299,18 @@ public enum WeightTracker {
         public var id: String { "\(period.rawValue)-\(key)" }
     }
 
+    public struct DietProgress: Equatable, Sendable, Encodable {
+        public var baseline: Point
+        /// Positive for weight lost, negative for weight gained.
+        public var lossKg: Double
+    }
+
     public struct Snapshot: Equatable, Sendable, Encodable {
         public var latest: Point
         public var trendKg: Double
         /// False while the smoothing is still cold-starting.
         public var trendSettled: Bool
+        public var dietProgress: DietProgress?
         public var readingCount: Int
         public var changes: [Change]
         public var week: Week?
@@ -387,8 +398,14 @@ public enum WeightTracker {
         let months = reports(.month, readings: usable, trend: trend, cal: cal)
         let years = reports(.year, readings: usable, trend: trend, cal: cal)
 
+        let dietProgress = inputs.settings.dietStartDay.flatMap { day -> DietProgress? in
+            guard let start = date(forDay: day, cal),
+                  let nextDay = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: start)),
+                  let baseline = raw.last(where: { $0.date < nextDay }) else { return nil }
+            return DietProgress(baseline: baseline, lossKg: baseline.kg - newest.kg)
+        }
         return Snapshot(latest: Point(date: newest.date, kg: newest.kg), trendKg: trendNow,
-                        trendSettled: centres.count >= GoalMeasure.trendReliableAfter, readingCount: usable.count,
+                        trendSettled: centres.count >= GoalMeasure.trendReliableAfter, dietProgress: dietProgress, readingCount: usable.count,
                         changes: changes, week: week, rates: rates, forecast: forecast, events: events,
                         milestones: milestones, goal: inputs.goal, log: log, months: months, years: years,
                         readings: raw, trend: trend)

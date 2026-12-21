@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircle
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
@@ -170,6 +171,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                     Text(stringResource(R.string.wt_empty_title), style = Forge.type.headline, color = Forge.colors.text)
                     Text(stringResource(R.string.wt_empty_body), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
+                if (p != null && p.settings.shows("dietProgress")) DietProgressCard(p, fmt) { day -> after { CoreWeight.saveSettings(p.settings.copy(dietStartDay = day)) } }
                 LogButton { logging = WeighInDraft(null, null, Instant.now(), null) }
             } else {
                 Text(stringResource(R.string.forge_goals_loading), style = Forge.type.body, color = Forge.colors.textSecondary)
@@ -182,7 +184,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                       // `sectionGap` above and below, as iOS's page stack sets hero, switch and first card apart.
                       Modifier.padding(vertical = ForgeMetrics.sectionGap - ForgeMetrics.gap).fillMaxWidth()) { section = it }
         when (section) {
-            0 -> Overview(p, s, fmt, onRate = { mode -> after { CoreWeight.saveSettings(p.settings.copy(rateMode = mode)) } },
+            0 -> Overview(p, s, fmt, onDiet = { day -> after { CoreWeight.saveSettings(p.settings.copy(dietStartDay = day)) } }, onRate = { mode -> after { CoreWeight.saveSettings(p.settings.copy(rateMode = mode)) } },
                           onEvent = { editingEvent = it }, onLog = { logging = WeighInDraft(null, s.latest.kg, Instant.now(), null) })
             1 -> History(p, s, fmt, hidden = hiddenWeighIns, onLog = { logging = WeighInDraft(null, s.latest.kg, Instant.now(), null) },
                          onEdit = { row -> row.reading.id?.let { logging = WeighInDraft(it, row.reading.kg, Instant.ofEpochSecond(row.reading.at), row.reading.note,
@@ -308,15 +310,61 @@ private fun deltaColor(delta: Double?, goal: CoreWeight.Goal?): Color {
 // MARK: Overview
 
 @Composable
-private fun Overview(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightFormat, onRate: (String) -> Unit,
+private fun Overview(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightFormat, onDiet: (String?) -> Unit, onRate: (String) -> Unit,
                      onEvent: (EventDraft) -> Unit, onLog: () -> Unit) {
     val set = p.settings
     if (set.shows("milestones")) s.milestones?.let { m -> MilestonesCard(m, s.goal, fmt) }
+    if (set.shows("dietProgress")) DietProgressCard(p, fmt, onDiet)
     if (set.shows("forecast")) ForecastCard(s, fmt, onRate)
     if (set.shows("events")) EventsCard(s, fmt, onEvent)
     if (set.shows("changes")) ChangesCard(s, fmt)
     if (set.shows("week")) s.week?.let { WeekCard(it, fmt) }
     LogButton(onLog)
+}
+
+@Composable
+private fun DietProgressCard(page: CoreWeight.Page, fmt: WeightFormat, onDate: (String?) -> Unit) {
+    val context = LocalContext.current
+    val start = page.settings.dietStartDay
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { SectionTitle(stringResource(R.string.wt_diet_progress)) }
+        TextButton(onClick = {
+            val date = start?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+            android.app.DatePickerDialog(context, { _, year, month, day ->
+                onDate(LocalDate.of(year, month + 1, day).toString())
+            }, date.year, date.monthValue - 1, date.dayOfMonth).apply {
+                if (start != null) setButton(android.content.DialogInterface.BUTTON_NEUTRAL,
+                    context.getString(R.string.wt_diet_clear)) { _, _ -> onDate(null) }
+                datePicker.maxDate = System.currentTimeMillis()
+            }.show()
+        }) {
+            Icon(if (start == null) Icons.Rounded.Add else Icons.Rounded.Edit, contentDescription = null,
+                 tint = WEIGHT_TINT.resolve(), modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(ForgeMetrics.space1))
+            Text(stringResource(if (start == null) R.string.wt_add else R.string.forge_th_edit),
+                 color = WEIGHT_TINT.resolve(), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
+        }
+    }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        if (start != null) {
+            Text(stringResource(R.string.wt_diet_started, fmt.dayKey(start)), style = Forge.type.footnote)
+            val progress = page.snapshot?.dietProgress
+            if (progress == null) {
+                Text(stringResource(R.string.wt_diet_missing), style = Forge.type.footnote)
+            } else {
+                val loss = progress.lossKg
+                Text(when {
+                    loss > 0 -> stringResource(R.string.wt_diet_lost, fmt.mass(loss))
+                    loss < 0 -> stringResource(R.string.wt_diet_gained, fmt.mass(-loss))
+                    else -> stringResource(R.string.wt_diet_unchanged)
+                }, style = Forge.type.headline)
+                Text(stringResource(R.string.wt_diet_baseline, fmt.mass(progress.baseline.kg),
+                    fmt.day(progress.baseline.at, fmt.dayMonthYear)), style = Forge.type.footnote)
+            }
+        } else {
+            Text(stringResource(R.string.wt_diet_empty), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+    }
 }
 
 @Composable

@@ -26,6 +26,27 @@ final class WeightTrackerTests: XCTestCase {
                                      events: events, now: now, calendar: cal))!
     }
 
+    func testDietStartUsesLastWeighInOnOrBeforeLocalDay() {
+        let morning = cal.date(byAdding: .day, value: -4, to: now)!
+        let evening = morning.addingTimeInterval(6 * 3600)
+        let weights: [WeightTracker.Reading] = [
+            .init(date: now, kg: 77), .init(date: morning, kg: 82), .init(date: evening, kg: 80)
+        ]
+        for day in ["2026-11-22", "2026-11-23"] {
+            let progress = snap(weights, settings: .init(dietStartDay: day)).dietProgress
+            XCTAssertEqual(progress?.baseline.date, evening)
+            XCTAssertEqual(progress?.lossKg, 3)
+        }
+        XCTAssertNil(snap(weights, settings: .init(dietStartDay: "2026-11-21")).dietProgress)
+        XCTAssertNil(snap(weights).dietProgress)
+        let gained = weights + [.init(date: now.addingTimeInterval(-3600), kg: 75)]
+        XCTAssertEqual(snap(gained, settings: .init(dietStartDay: "2026-11-26")).dietProgress?.lossKg, 0)
+        XCTAssertEqual(snap([.init(date: evening, kg: 75), .init(date: now, kg: 77)],
+                            settings: .init(dietStartDay: "2026-11-22")).dietProgress?.lossKg, -2)
+        let stored = WeightTracker.Stored(settings: .init(dietStartDay: "2026-11-23"))
+        XCTAssertEqual(WeightTracker.Stored.decode(stored.encoded()), stored)
+    }
+
     func testNothingToShowWithoutAPlausibleWeighIn() {
         XCTAssertNil(WeightTracker.snapshot(.init(readings: [], now: now)))
         XCTAssertNil(WeightTracker.snapshot(.init(readings: [.init(date: now, kg: 0)], now: now)))
