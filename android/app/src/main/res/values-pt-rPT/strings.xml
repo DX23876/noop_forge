@@ -5289,6 +5289,7 @@
     <string name="food_score_adds">Soma pontos</string>
     <string name="food_score_costs">Tira pontos</string>
     <string name="food_score_costs_note">Estes começam com todos os pontos e perdem-nos à medida que a quantidade sobe.</string>
+    <string name="diet_view_plan">Ver plano alimentar</string>
     <string name="diet_plan_your_diet">Planeia a tua dieta</string>
     <string name="diet_plan">Plano</string>
     <string name="diet_plan_line_empty">Objetivo, ritmo, forma de comer e previsão</string>

@@ -5302,6 +5302,7 @@
     <string name="food_score_adds">Добавляет баллы</string>
     <string name="food_score_costs">Снимает баллы</string>
     <string name="food_score_costs_note">Эти начинают с полных баллов и теряют их по мере роста количества.</string>
+    <string name="diet_view_plan">Посмотреть план питания</string>
     <string name="diet_plan_your_diet">Спланируй питание</string>
     <string name="diet_plan">План</string>
     <string name="diet_plan_line_empty">Цель, темп, тип питания и прогноз</string>

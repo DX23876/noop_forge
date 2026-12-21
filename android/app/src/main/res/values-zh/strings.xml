@@ -5215,6 +5215,7 @@
     <string name="food_score_adds">加分</string>
     <string name="food_score_costs">扣分</string>
     <string name="food_score_costs_note">这些项起始为满分，随数量增加而扣分。</string>
+    <string name="diet_view_plan">查看饮食计划</string>
     <string name="diet_plan_your_diet">规划你的饮食</string>
     <string name="diet_plan">计划</string>
     <string name="diet_plan_line_empty">目标、速度、饮食方式和预测</string>

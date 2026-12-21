@@ -617,6 +617,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         Text(dayTitle(day), style = Forge.type.overline, color = Forge.sceneInk.secondary)
                     }
                     FoodDayJump(day) { day = it }
+                    if (asTab && dietPlan == null) {
+                        SettingsCard(null, null) {
+                            SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet), onClick = openDietPlan)
+                        }
+                    }
                     ForgeSegmented(listOf(stringResource(R.string.food_view_day), stringResource(R.string.food_view_history)),
                                    if (history) 1 else 0, Modifier.fillMaxWidth()) { history = it == 1 }
                     if (history) {
@@ -750,8 +755,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             }
                             Column(Modifier.padding(horizontal = ForgeMetrics.space4)) {
                                 if (showHydration) RowDivider()
-                                SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet), onClick = openDietPlan)
-                                RowDivider()
+                                if (dietPlan != null) {
+                                    SettingsShortcutRow(stringResource(R.string.diet_view_plan), onClick = openDietPlan)
+                                    RowDivider()
+                                }
                                 SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
                             }
                         }

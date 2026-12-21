@@ -5265,6 +5265,7 @@
     <string name="food_score_adds">Aggiunge punti</string>
     <string name="food_score_costs">Toglie punti</string>
     <string name="food_score_costs_note">Questi partono con tutti i punti e li perdono man mano che la quantità aumenta.</string>
+    <string name="diet_view_plan">Visualizza il piano alimentare</string>
     <string name="diet_plan_your_diet">Pianifica la tua dieta</string>
     <string name="diet_plan">Piano</string>
     <string name="diet_plan_line_empty">Obiettivo, ritmo, modo di mangiare e previsione</string>

@@ -5370,6 +5370,7 @@
     <string name="food_score_costs">Costs points</string>
     <string name="food_score_costs_note">These start at full points and lose them as the amount rises.</string>
     <!-- Diet planner (2026-11-09) -->
+    <string name="diet_view_plan">View diet plan</string>
     <string name="diet_plan_your_diet">Plan your diet</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Goal, pace, way of eating and a forecast</string>

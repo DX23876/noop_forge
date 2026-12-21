@@ -5296,6 +5296,7 @@
     <string name="food_score_adds">Rapporte des points</string>
     <string name="food_score_costs">Coûte des points</string>
     <string name="food_score_costs_note">Ceux-ci partent avec tous les points et les perdent quand la quantité augmente.</string>
+    <string name="diet_view_plan">Voir le plan alimentaire</string>
     <string name="diet_plan_your_diet">Planifie ton alimentation</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Objectif, rythme, façon de manger et prévision</string>

@@ -5277,6 +5277,7 @@
     <string name="food_score_costs">Kostet Punkte</string>
     <string name="food_score_costs_note">Diese Bereiche starten mit vollen Punkten und verlieren sie, je mehr es wird.</string>
     <!-- Diet planner (2026-11-09) -->
+    <string name="diet_view_plan">Ernährungsplan ansehen</string>
     <string name="diet_plan_your_diet">Ernährung planen</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Ziel, Tempo, Ernährungsform und Prognose</string>
