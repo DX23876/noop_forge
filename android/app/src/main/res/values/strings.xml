@@ -8812,6 +8812,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="coach_follow_model">Use latest recommended model (%1$s)</string>
     <string name="coach_model_cost">Automatic changes may affect cost. Choosing a model pins it.</string>
     <string name="coach_new_models">New models: %1$s</string>
+    <string name="coach_choose_model">Choose a model</string>
     <string name="coach_setup_model">Model</string>
     <string name="coach_setup_key">API key</string>
     <string name="coach_setup_server_url">Server URL</string>

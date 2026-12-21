@@ -47,11 +47,7 @@ struct CoachSettingsView: View {
     @State var showCoachInfo = false
     @State var promptExpanded: Bool = false
     @State var promptDraft: String = ""
-    enum ModelSearchTarget: Int, Identifiable {
-        case chat, summary, cardAnalysis, deepAnalysis
-        var id: Int { rawValue }
-    }
-    @State var modelSearchTarget: ModelSearchTarget?
+    @State var modelSearchTarget: CoachModelRole?
     @State var checkInOn: Bool = CoachCheckIn.isEnabled
     @State var checkInTime: Date = CoachCheckIn.timeAsDate
     @State var checkInMode: CoachCheckIn.Mode = CoachCheckIn.mode
@@ -483,21 +479,21 @@ struct CoachSettingsView: View {
                 roleModelField(
                     title: "Chat summaries",
                     caption: "Distils a finished chat so the coach can recall it later.",
-                    model: $coach.memoryModel,
+                    model: coach.model(for: .summary),
                     searchTarget: .summary,
                     accessibility: "Chat-summary model"
                 )
                 roleModelField(
                     title: "Card analyses",
                     caption: "A short read when you ask the coach about one health card.",
-                    model: $coach.cardModel,
+                    model: coach.model(for: .cardAnalysis),
                     searchTarget: .cardAnalysis,
                     accessibility: "Card-analysis model"
                 )
                 roleModelField(
                     title: "Closer look",
                     caption: "An optional heavier model for \"Look at this more closely\" on a reply. Leave unset to hide that option.",
-                    model: $coach.deepModel,
+                    model: coach.deepModel,
                     searchTarget: .deepAnalysis,
                     accessibility: "Closer-look model",
                     emptyLabel: "Off — no closer-look option"
@@ -553,13 +549,13 @@ struct CoachSettingsView: View {
     }
 
     private func roleModelField(title: LocalizedStringKey, caption: LocalizedStringKey,
-                                model: Binding<String>,
-                                searchTarget: ModelSearchTarget, accessibility: String,
-                                emptyLabel: LocalizedStringKey = "Same as coaching model") -> some View {
+                                model: String,
+                                searchTarget: CoachModelRole, accessibility: String,
+                                emptyLabel: LocalizedStringKey = "Choose a model") -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).strandOverline()
 
-            modelButton(searchTarget, value: model.wrappedValue, emptyLabel: emptyLabel)
+            modelButton(searchTarget, value: model, emptyLabel: emptyLabel)
                 .accessibilityLabel(accessibility)
             Text(caption)
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)

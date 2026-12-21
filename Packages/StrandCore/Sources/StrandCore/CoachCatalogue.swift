@@ -43,6 +43,13 @@ public struct CoachCatalogue: Codable, Equatable {
         return true
     }
 
+    public mutating func removeModels(where remove: (String) -> Bool) {
+        models.removeAll(where: remove)
+        additions.removeAll(where: remove)
+        if let pick = recommended, remove(pick) { recommended = nil }
+        if recommended == nil { follow = false }
+    }
+
     public func picker(fallback: [String], selected: String) -> [String] {
         let ids = models.isEmpty ? fallback : models
         let id = selected.trimmingCharacters(in: .whitespacesAndNewlines)

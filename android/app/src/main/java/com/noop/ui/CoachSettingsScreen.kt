@@ -312,6 +312,9 @@ private fun CoachModelCard(vm: CoachViewModel) {
                 models = catalogue.models,
                 selected = model,
                 onSelect = vm::selectModel,
+                acceptsModel = { id ->
+                    id.isNotBlank() && catalogue.excludedModelPattern?.containsMatchIn(id) != true
+                },
             )
             // "Test connection" (`connectionTestRow`): one tiny request in the coach's own format.
             val settings by vm.coachSettings.collectAsStateWithLifecycle()

@@ -8814,6 +8814,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="stress_expl_low_other">La frecuencia cardíaca en reposo y la VFC están en tu línea base o por debajo: estrés fisiológico bajo. Estás en un estado tranquilo y recuperado.</string>
     <string name="stress_expl_stale">Esta es tu última medición, no la de hoy. Lleva la correa esta noche para tener una actual.</string>
     <string name="coach_setup_provider">Proveedor</string>
+    <string name="coach_choose_model">Elige un modelo</string>
     <string name="coach_setup_model">Modelo</string>
     <string name="coach_setup_key">Clave de API</string>
     <string name="coach_setup_server_url">URL del servidor</string>

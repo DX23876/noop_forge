@@ -136,12 +136,11 @@ object AiKeyStore {
     /**
      * Persist the chosen model id for [provider]. Any non-blank id is accepted (curated,
      * live-fetched, or a custom id the user typed) — the model list is no longer a fixed,
-     * shipped set. A blank id is ignored.
+     * shipped set. A blank id clears a retired selection.
      */
     fun saveModel(ctx: Context, provider: AiProvider, model: String) {
         val trimmed = model.trim()
-        if (trimmed.isEmpty()) return
-        prefs(ctx).edit().putString(modelKey(provider), trimmed).apply()
+        prefs(ctx).edit().putString(modelKey(provider), trimmed.ifEmpty { null }).apply()
     }
 
     /**

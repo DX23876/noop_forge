@@ -144,9 +144,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
-            AiProvider.CHATGPT -> throw Exception(CHATGPT_CORE_ONLY)
-            AiProvider.OPENAI ->
-                callOpenAiCompatible(provider, provider.endpoint, model, key, groundedWithSummary, systemPrompt)
+            AiProvider.OPENAI, AiProvider.CHATGPT -> throw Exception(OPENAI_CORE_ONLY)
             AiProvider.ANTHROPIC ->
                 callAnthropic(provider, model, key!!, groundedWithSummary, systemPrompt)
             AiProvider.GEMINI ->
@@ -220,9 +218,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
-            AiProvider.CHATGPT -> throw Exception(CHATGPT_CORE_ONLY)
-            AiProvider.OPENAI ->
-                callOpenAiCompatibleStream(provider, provider.endpoint, model, key, groundedWithSummary, systemPrompt, onDelta)
+            AiProvider.OPENAI, AiProvider.CHATGPT -> throw Exception(OPENAI_CORE_ONLY)
             AiProvider.ANTHROPIC ->
                 callAnthropicStream(provider, model, key!!, groundedWithSummary, systemPrompt, onDelta)
             AiProvider.GEMINI ->
@@ -272,8 +268,8 @@ class AiCoach(
         includeSignals: Boolean = false,
     ): String? {
         if (!consent) return null
-        // The plan is only reachable through the shared core, which `CoreCoach.brief` already tried.
-        if (provider == AiProvider.CHATGPT) return null
+        // OpenAI is only reachable through the shared core, which `CoreCoach.brief` already tried.
+        if (provider.requiresCore) return null
         val key = AiKeyStore.read(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) return null
         if (provider == AiProvider.CUSTOM && (customBaseUrl.isBlank() || model.isBlank())) return null
@@ -581,7 +577,7 @@ class AiCoach(
 
     // ---------------------------------------------------------------------------------------
     // OpenAI-compatible, POST {base}/chat/completions
-    //   Used for OpenAI itself and the Custom (local LLM) provider. [key] may be null/blank for a
+    //   Used for Custom servers. [key] may be null/blank for a
     //   local server that needs no auth, the Authorization header is then omitted.
     // ---------------------------------------------------------------------------------------
 
@@ -845,7 +841,7 @@ class AiCoach(
     // K1: Streaming provider calls (SSE via OkHttp BufferedSource)
     // ---------------------------------------------------------------------------------------
 
-    /** Stream an OpenAI-compatible chat (OpenAI + Custom). Same body as [callOpenAiCompatible]'s
+    /** Stream a Custom chat. Same body as [callOpenAiCompatible]'s
      *  standard-params path, with `stream: true`. SSE parsed via [SseDeltas.openAiDelta]. */
     private fun callOpenAiCompatibleStream(
         provider: AiProvider,
@@ -1099,8 +1095,8 @@ class AiCoach(
     }
 
     companion object {
-        /** The Kotlin coach is the fallback for a process without the core; the ChatGPT plan only runs in the core. */
-        internal const val CHATGPT_CORE_ONLY = "ChatGPT replies run through the shared coach, which is not started yet."
+        /** The Kotlin coach is the fallback for a process without the core; OpenAI requires the core. */
+        private const val OPENAI_CORE_ONLY = "OpenAI replies run through the shared coach, which is not started yet."
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         /**

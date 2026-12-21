@@ -65,9 +65,10 @@ final class AIProviderModelListTests: XCTestCase {
         XCTAssertEqual(OuraURLProtocolStub.requestedURLs.count, pages.count)
     }
 
-    func testOpenAIFiltersWholeTokens() {
+    func testOpenAIFiltersWholeTokens() throws {
         let ids = ["gpt-progress", "gpt-image-1", "gpt-realtime", "gpt-codex", "omni-moderation-latest"]
-        XCTAssertEqual(OpenAIClient().parseModels(["data": ids.map { ["id": $0] }]), ["gpt-progress"])
+        let data = try JSONSerialization.data(withJSONObject: ["data": ids.map { ["id": $0] }])
+        XCTAssertEqual(OpenAIClient().parseModels(data), ["gpt-progress"])
     }
 
     func testAnthropicOffersDeprecatedModelsButRecommendsActiveSonnetByLine() {
@@ -89,16 +90,21 @@ final class AIProviderModelListTests: XCTestCase {
         XCTAssertEqual(GeminiClient().parseModels(gemini), ["gemini-flash"])
     }
 
-    func testOpenAIFiltersToGptAndOFamilies() {
+    func testOpenAIExcludesLegacyFamiliesAndAcceptsFutureVersions() throws {
         let body: [String: Any] = [
             "data": [
                 ["id": "gpt-4o"],
                 ["id": "o3-mini"],
+                ["id": "gpt-5.4-mini"],
+                ["id": "gpt-6.3-astra"],
+                ["id": "gpt-10"],
                 ["id": "text-embedding-3-large"], // not gpt/o — drop
                 ["id": ""]                         // empty — drop
             ]
         ]
-        XCTAssertEqual(OpenAIClient().parseModels(body), ["gpt-4o", "o3-mini"])
+        let data = try JSONSerialization.data(withJSONObject: body)
+        XCTAssertEqual(OpenAIClient().parseModels(data), ["gpt-6.3-astra", "gpt-10"])
+        XCTAssertTrue(OpenAIClient(access: .chatGPT).parseModels(data).contains("gpt-4o"))
     }
 
     func testAnthropicKeepsAllNonEmptyIds() {

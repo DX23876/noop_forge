@@ -3,7 +3,9 @@ import StrandDesign
 
 /// Search the provider's catalogue or type an ID it hasn't listed yet.
 struct ModelSearchSheet: View {
+    let acceptsModel: (String) -> Bool
     let models: [String]
+    let selected: String
     @Binding var selection: String
     var canReset = false
     @Environment(\.dismiss) private var dismiss
@@ -18,7 +20,7 @@ struct ModelSearchSheet: View {
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var offersTypedEntry: Bool {
-        !trimmedQuery.isEmpty && !models.contains(trimmedQuery)
+        acceptsModel(trimmedQuery) && !models.contains(trimmedQuery)
     }
 
     var body: some View {
@@ -51,7 +53,7 @@ struct ModelSearchSheet: View {
                                     .foregroundStyle(StrandPalette.textPrimary)
                                     .lineLimit(1)
                                 Spacer(minLength: 8)
-                                if candidate == selection {
+                                if candidate == selected {
                                     Image(systemName: "checkmark")
                                         .foregroundStyle(StrandPalette.accent)
                                         .accessibilityHidden(true)
@@ -62,7 +64,7 @@ struct ModelSearchSheet: View {
                         // `candidate` branch typed the whole ternary as `String`, which never localizes
                         // even the "selected" suffix — String(localized:) fixes that while leaving the
                         // id itself exactly as typed.
-                        .accessibilityLabel(candidate == selection
+                        .accessibilityLabel(candidate == selected
                                             ? String(localized: "\(candidate), selected") : candidate)
                     }
                 }

@@ -8813,6 +8813,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="stress_expl_low_other">La fréquence cardiaque au repos et la VFC sont à votre ligne de base ou en dessous : stress physiologique faible. Vous êtes dans un état calme et récupéré.</string>
     <string name="stress_expl_stale">C\'est ta dernière mesure, pas celle d\'aujourd\'hui. Porte le bracelet cette nuit pour en avoir une à jour.</string>
     <string name="coach_setup_provider">Fournisseur</string>
+    <string name="coach_choose_model">Choisir un modèle</string>
     <string name="coach_setup_model">Modèle</string>
     <string name="coach_setup_key">Clé API</string>
     <string name="coach_setup_server_url">URL du serveur</string>

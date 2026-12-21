@@ -258,6 +258,22 @@ final class ChatGPTResponsesTests: XCTestCase {
         XCTAssertEqual(tools.first?["type"] as? String, "function")
     }
 
+    func testStatelessToolRoundCarriesEncryptedReasoning() throws {
+        let payload = #"{"type":"response.output_item.done","item":{"type":"reasoning","encrypted_content":"opaque"}}"#
+        guard case .encryptedReasoning(let content) = ChatGPTResponses.event(fromPayload: payload) else {
+            return XCTFail("Missing reasoning item")
+        }
+        let request = body(ChatGPTResponses.requestBody(model: "gpt-6.3-astra", instructions: "", input: [
+            .reasoning(content), .functionCall(callID: "c1", name: "plot", arguments: "{}"),
+            .functionOutput(callID: "c1", output: "ok")
+        ], tools: [], maxOutputTokens: 8192))
+        let input = try XCTUnwrap(request["input"] as? [[String: Any]])
+        XCTAssertEqual(input.compactMap { $0["type"] as? String }, ["reasoning", "function_call", "function_call_output"])
+        XCTAssertEqual(input.first?["encrypted_content"] as? String, "opaque")
+        XCTAssertEqual(request["max_output_tokens"] as? Int, 8192)
+        XCTAssertEqual(request["store"] as? Bool, false)
+    }
+
     func testToolRoundItems() {
         let b = body(ChatGPTResponses.requestBody(model: "m", instructions: "", input: [
             .functionCall(callID: "c1", name: "plot", arguments: "{}"), .functionOutput(callID: "c1", output: "ok"),

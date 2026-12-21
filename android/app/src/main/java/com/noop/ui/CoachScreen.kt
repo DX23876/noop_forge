@@ -1390,10 +1390,12 @@ internal fun ModelPicker(
     models: List<String>,
     selected: String,
     onSelect: (String) -> Unit,
+    acceptsModel: (String) -> Boolean = String::isNotBlank,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
     val triggerInteraction = remember { MutableInteractionSource() }
+    val label = selected.ifBlank { stringResource(R.string.coach_choose_model) }
     Box {
         Row(
             modifier = Modifier
@@ -1404,10 +1406,10 @@ internal fun ModelPicker(
                 .liquidPress(triggerInteraction)
                 .clickable(interactionSource = triggerInteraction, indication = null) { expanded = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp)
-                .semantics { contentDescription = uiString(R.string.l10n_coach_screen_model_selected_tap_to_change_043056c1, selected) },
+                .semantics { contentDescription = uiString(R.string.l10n_coach_screen_model_selected_tap_to_change_043056c1, label) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(selected, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+            Text(label, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
         }
     }
@@ -1456,7 +1458,7 @@ internal fun ModelPicker(
         confirmButton = {
             TextButton(
                 onClick = { choose(text.trim()) },
-                enabled = text.isNotBlank(),
+                enabled = acceptsModel(text.trim()),
             ) {
                 Text(uiString(R.string.l10n_coach_screen_use_model_8d558ce2), style = NoopType.headline, color = Palette.accent)
             }

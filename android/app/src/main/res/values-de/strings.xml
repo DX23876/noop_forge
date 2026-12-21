@@ -8747,6 +8747,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="stress_expl_low_other">Ruhepuls und HRV liegen auf oder unter deinem Normalwert: geringer körperlicher Stress. Du bist in einem ruhigen, erholten Zustand.</string>
     <string name="stress_expl_stale">Das ist deine letzte Messung, nicht die von heute. Trag den Strap heute Nacht, dann gibt es eine aktuelle.</string>
     <string name="coach_setup_provider">Anbieter</string>
+    <string name="coach_choose_model">Modell auswählen</string>
     <string name="coach_setup_model">Modell</string>
     <string name="coach_setup_key">API-Schlüssel</string>
     <string name="coach_setup_server_url">Server-URL</string>

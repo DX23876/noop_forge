@@ -381,7 +381,6 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         AiKeyStore.saveProvider(ctx, p)
         val resolved = AiKeyStore.readModel(ctx, p)
         _model.value = resolved
-        AiKeyStore.saveModel(ctx, p, resolved)
         modelRequests.invalidate()
         _catalogue.value = CoreCoach.Catalogue()
     }
@@ -401,7 +400,9 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 val state = withContext(Dispatchers.IO) { CoreCoach.models(settings, action, value) }
                 if (settings.provider != _provider.value) return@launch
                 if (state != null) _catalogue.value = state
-                val selected = state?.selected ?: selection.takeIf { action == ModelAction.SELECT && it.isNotBlank() }
+                val selected = state?.selected ?: selection.takeIf {
+                    action == ModelAction.SELECT && !settings.provider.requiresCore && it.isNotBlank()
+                }
                 if (selected != null && selected != _model.value) {
                     _model.value = selected
                     AiKeyStore.saveModel(ctx, settings.provider, selected)

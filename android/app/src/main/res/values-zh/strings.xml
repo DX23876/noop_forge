@@ -8642,6 +8642,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="stress_expl_low_other">静息心率和 HRV 处于基线或以下：生理压力较低。你正处于平静、已恢复的状态。</string>
     <string name="stress_expl_stale">这是你最近一次的测量，不是今天的。今晚戴上手环，就会有最新的数据。</string>
     <string name="coach_setup_provider">服务商</string>
+    <string name="coach_choose_model">选择模型</string>
     <string name="coach_setup_model">模型</string>
     <string name="coach_setup_key">API 密钥</string>
     <string name="coach_setup_server_url">服务器 URL</string>

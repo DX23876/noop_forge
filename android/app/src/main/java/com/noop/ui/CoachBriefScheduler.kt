@@ -123,6 +123,7 @@ object CoachBriefScheduler {
         // below only answers when the core is not up in this process (a worker started before the app).
         com.noop.core.CoreCoach.brief(ctx)?.let { return it }
         val provider = AiKeyStore.readProvider(ctx)
+        if (provider.requiresCore) return null
         val model = AiKeyStore.readModel(ctx, provider)
         val consent = AiKeyStore.readConsent(ctx)
         val customUrl = AiKeyStore.readCustomBaseUrl(ctx)

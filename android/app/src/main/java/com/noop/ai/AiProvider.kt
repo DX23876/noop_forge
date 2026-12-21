@@ -17,12 +17,12 @@ enum class AiProvider(
 ) {
     OPENAI(
         displayName = "OpenAI",
-        defaultModel = "gpt-5-mini",
-        endpoint = "https://api.openai.com/v1/chat/completions",
+        defaultModel = "",
+        endpoint = "",
     ),
     /**
      * The wearer's own ChatGPT plan through Sign in with ChatGPT. No key to paste: [ChatGPTLogin] signs in through
-     * the browser and the shared core (`Providers/ChatGPT.swift`) runs every request and keeps the sign-in fresh.
+     * the browser and the shared core (`Providers/OpenAIResponses.swift`) runs every request and keeps the sign-in fresh.
      * The plan decides its models, so the list is loaded after sign-in rather than shipped.
      */
     CHATGPT(
@@ -63,6 +63,8 @@ enum class AiProvider(
         defaultModel = "",
         endpoint = "",
     );
+
+    val requiresCore: Boolean get() = this == OPENAI || this == CHATGPT
 
     companion object {
         /** Resolve a provider by its persisted [name], falling back to [OPENAI]. */

@@ -5,16 +5,8 @@ import FoundationNetworking
 import StrandCore
 import StrandAnalytics
 
-/// The coach on the wearer's own ChatGPT plan (Sign in with ChatGPT), over the Responses API.
-///
-/// The `key` every provider method receives is the stored sign-in, not a bearer token: `resolvedKey` hands the
-/// slot's contents through unchanged. This client asks `ChatGPTTokenBroker` for a fresh access token on every
-/// request instead, so a token that expired between two questions is refreshed without the engine knowing.
-///
-/// Every request streams, as plan usage requires, and the non-streaming `send` collects the stream. Tools run in
-/// the same five-round loop as the other providers, with the Responses shapes: a call arrives as a
-/// `function_call` output item and its answer goes back as a `function_call_output` input item.
-struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
+/// The Responses API always streams. Non-streaming callers collect the same events.
+extension OpenAIClient {
     var readsImages: Bool { true }
     static var maxToolRounds: Int { 5 }   // mirrors AnthropicTools.maxToolRounds
 
@@ -22,7 +14,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
 
     func send(key: String, model: String, systemPrompt: String,
               messages: [(role: ChatMessage.Role, content: String)], session: URLSession) async throws -> String {
-        let round = try await streamRound(model: model, instructions: systemPrompt, input: Self.input(messages),
+        let round = try await streamRound(key: key, model: model, instructions: systemPrompt, input: Self.input(messages),
                                           tools: [], session: session, onDelta: { _ in })
         return round.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -30,7 +22,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
     func stream(key: String, model: String, systemPrompt: String,
                 messages: [(role: ChatMessage.Role, content: String)], session: URLSession,
                 onDelta: (String) -> Void) async throws {
-        _ = try await streamRound(model: model, instructions: systemPrompt, input: Self.input(messages), tools: [],
+        _ = try await streamRound(key: key, model: model, instructions: systemPrompt, input: Self.input(messages), tools: [],
                                   session: session, onDelta: { onDelta($0) })
     }
 
@@ -39,21 +31,9 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         let input: [ChatGPTResponses.InputItem] = [
             .userWithImage(text: text, imageDataURL: "data:\(mimeType);base64,\(imageBase64)"),
         ]
-        let round = try await streamRound(model: model, instructions: systemPrompt, input: input, tools: [],
+        let round = try await streamRound(key: key, model: model, instructions: systemPrompt, input: input, tools: [],
                                           session: session, onDelta: { _ in })
         return round.text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    func fetchModels(key: String, session: URLSession) async throws -> ModelListing {
-        var req = URLRequest(url: ChatGPTSignIn.modelsEndpoint)
-        req.httpMethod = "GET"
-        req.setValue("Bearer \(try await ChatGPTTokenBroker.shared.accessToken(session: session))",
-                     forHTTPHeaderField: "Authorization")
-        let data: Data
-        let response: URLResponse
-        do { (data, response) = try await session.data(for: req) } catch { throw coachTransportError(error) }
-        try Self.check(response, body: data)
-        return .gpt(ChatGPTSignIn.modelSlugs(fromModelsResponse: data))
     }
 
     // MARK: Tools
@@ -62,7 +42,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
                        messages: [(role: ChatMessage.Role, content: String)], tools: [CoachTool],
                        runTool: (String, [String: Any]) async -> String, session: URLSession) async throws
         -> CoachToolReply {
-        try await toolLoop(model: model, systemPrompt: systemPrompt, messages: messages, tools: tools,
+        try await toolLoop(key: key, model: model, systemPrompt: systemPrompt, messages: messages, tools: tools,
                            runTool: runTool, session: session, onDelta: { _ in })
     }
 
@@ -70,11 +50,11 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
                          messages: [(role: ChatMessage.Role, content: String)], tools: [CoachTool],
                          runTool: (String, [String: Any]) async -> String, onDelta: @MainActor (String) -> Void,
                          session: URLSession) async throws -> CoachToolReply {
-        try await toolLoop(model: model, systemPrompt: systemPrompt, messages: messages, tools: tools,
+        try await toolLoop(key: key, model: model, systemPrompt: systemPrompt, messages: messages, tools: tools,
                            runTool: runTool, session: session, onDelta: { await onDelta($0) })
     }
 
-    private func toolLoop(model: String, systemPrompt: String, messages: [(role: ChatMessage.Role, content: String)],
+    private func toolLoop(key: String, model: String, systemPrompt: String, messages: [(role: ChatMessage.Role, content: String)],
                           tools: [CoachTool], runTool: (String, [String: Any]) async -> String,
                           session: URLSession, onDelta: (String) async -> Void) async throws -> CoachToolReply {
         var input = Self.input(messages)
@@ -83,30 +63,35 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         var fullText = ""
         var calledTools: [String] = []
         for _ in 0..<Self.maxToolRounds {
-            let round = try await streamRound(model: model, instructions: systemPrompt, input: input, tools: specs,
+            let round = try await streamRound(key: key, model: model, instructions: systemPrompt, input: input, tools: specs,
                                               session: session) { delta in
                 fullText += delta
                 await onDelta(delta)
             }
-            guard !round.calls.isEmpty else {
+            guard round.hasCalls else {
                 if fullText.isEmpty, round.sawReasoning {
-                    let note = OpenAIClient.reasoningWithoutAnswerNote
+                    let note = CoachOutputBudget.reasoningWithoutAnswerNote
                     fullText += note
                     await onDelta(note)
                 }
                 return CoachToolReply(text: fullText, toolsUsed: calledTools)
             }
-            for call in round.calls {
-                input.append(.functionCall(callID: call.callID, name: call.name, arguments: call.arguments))
-                let args = (try? JSONSerialization.jsonObject(with: Data(call.arguments.utf8))) as? [String: Any] ?? [:]
-                let output = await runTool(call.name, args)
-                calledTools.append(call.name)
-                input.append(.functionOutput(callID: call.callID, output: output))
+            input += round.output
+            for case let .functionCall(callID, name, arguments) in round.output {
+                let output: String
+                if tools.contains(where: { $0.rawValue == name }),
+                   let args = (try? JSONSerialization.jsonObject(with: Data(arguments.utf8))) as? [String: Any] {
+                    output = await runTool(name, args)
+                    calledTools.append(name)
+                } else {
+                    output = "Tool unavailable or invalid arguments. Check the tool definition."
+                }
+                input.append(.functionOutput(callID: callID, output: output))
             }
         }
         // Round cap reached mid-tool-use: one last round without tools, with the gathered results folded into a
-        // closing turn, the same reduction the other providers use (`OpenAIClient.closingWire`).
-        _ = try await streamRound(model: model, instructions: systemPrompt, input: Self.closingInput(input),
+        // closing turn, the same reduction the other providers use (`ChatCompletions.closingWire`).
+        _ = try await streamRound(key: key, model: model, instructions: systemPrompt, input: Self.closingInput(input),
                                   tools: [], session: session) { delta in
             fullText += delta
             await onDelta(delta)
@@ -116,26 +101,34 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
 
     // MARK: One streamed round
 
-    struct Call: Equatable { let callID: String; let name: String; let arguments: String }
-
     struct Round {
         var text = ""
-        var calls: [Call] = []
+        var output: [ChatGPTResponses.InputItem] = []
         var sawReasoning = false
+
+        var hasCalls: Bool {
+            for case .functionCall in output { return true }
+            return false
+        }
     }
 
-    private func streamRound(model: String, instructions: String, input: [ChatGPTResponses.InputItem],
+    func requestBody(model: String, instructions: String, input: [ChatGPTResponses.InputItem],
+                     tools: [ChatGPTResponses.Tool]) -> Data {
+        ChatGPTResponses.requestBody(model: model, instructions: instructions, input: input, tools: tools,
+                                     maxOutputTokens: access == .apiKey ? CoachOutputBudget.maxTokens : nil)
+    }
+
+    private func streamRound(key: String, model: String, instructions: String, input: [ChatGPTResponses.InputItem],
                              tools: [ChatGPTResponses.Tool], session: URLSession,
                              onDelta: (String) async -> Void) async throws -> Round {
         guard !model.trimmingCharacters(in: .whitespaces).isEmpty else { throw AICoachError.noModel }
-        var req = URLRequest(url: ChatGPTSignIn.responsesEndpoint)
+        var req = URLRequest(url: provider.endpoint)
         req.httpMethod = "POST"
-        req.setValue("Bearer \(try await ChatGPTTokenBroker.shared.accessToken(session: session))",
+        req.setValue("Bearer \(try await bearer(key, session: session))",
                      forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-        req.httpBody = ChatGPTResponses.requestBody(model: model, instructions: instructions, input: input,
-                                                    tools: tools)
+        req.httpBody = requestBody(model: model, instructions: instructions, input: input, tools: tools)
 
         let bytes: CoachByteStream
         let response: URLResponse
@@ -143,7 +136,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             var raw = ""
             for try await line in bytes.lines { raw += line }
-            try Self.check(response, body: Data(raw.utf8))
+            try check(response, body: Data(raw.utf8))
         }
 
         var round = Round()
@@ -155,7 +148,10 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
                 round.text += delta
                 await onDelta(delta)
             case .functionCall(let callID, let name, let arguments):
-                round.calls.append(Call(callID: callID, name: name, arguments: arguments))
+                round.output.append(.functionCall(callID: callID, name: name, arguments: arguments))
+            case .encryptedReasoning(let content):
+                round.output.append(.reasoning(content))
+                round.sawReasoning = true
             case .reasoning:
                 round.sawReasoning = true
             case .completed(let usage):
@@ -166,11 +162,12 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
                 }
                 return round
             case .failed(let code, let message):
-                if let code, let refusal = ChatGPTSignIn.PlanRefusal(rawValue: code) {
+                if access == .chatGPT, let code, let refusal = ChatGPTSignIn.PlanRefusal(rawValue: code) {
                     throw AICoachError.chatGPTPlan(refusal)
                 }
                 throw AICoachError.server(500, message.isEmpty ? (code ?? "") : message)
             case .incomplete(let reason):
+                round.output.removeAll()
                 // What streamed so far stays visible; say why it stopped rather than pass it off as complete.
                 let note = "\n\n*" + String(localized: "The reply stopped early") + (reason.map { " (\($0))" } ?? "") + ".*"
                 round.text += note
@@ -204,7 +201,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         for item in input {
             switch item {
             case .functionOutput(_, let output): if !output.isEmpty { gathered.append(output) }
-            case .functionCall: continue
+            case .functionCall, .reasoning: continue
             default: out.append(item)
             }
         }
@@ -214,19 +211,5 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         }
         out.append(.user(closing))
         return out
-    }
-
-    /// Maps a non-2xx answer: plan refusals first (they arrive as 400, 403, 429 or 503), then the usual statuses.
-    static func check(_ response: URLResponse, body: Data) throws {
-        guard let http = response as? HTTPURLResponse else { throw AICoachError.network("no HTTP response") }
-        guard !(200...299).contains(http.statusCode) else { return }
-        if let refusal = ChatGPTSignIn.planRefusal(in: body) { throw AICoachError.chatGPTPlan(refusal) }
-        switch http.statusCode {
-        case 401: throw AICoachError.chatGPTSignInAgain
-        case 429: throw AICoachError.rateLimited(retryAfter: retryAfterSeconds(http))
-        default:
-            let detail = providerErrorMessage(from: body)
-            throw AICoachError.server(http.statusCode, detail.isEmpty ? (String(data: body, encoding: .utf8) ?? "") : detail)
-        }
     }
 }

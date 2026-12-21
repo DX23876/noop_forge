@@ -9,7 +9,7 @@ import StrandAnalytics
 
 enum AIProvider: String, CaseIterable, Identifiable {
     case openAI
-    /// The wearer's own ChatGPT plan through Sign in with ChatGPT (`Providers/ChatGPT.swift`). No key to paste:
+    /// The wearer's own ChatGPT plan through Sign in with ChatGPT (`Providers/OpenAIResponses.swift`). No key to paste:
     /// the slot holds the stored sign-in, which `ChatGPTTokenBroker` keeps fresh.
     case chatGPT
     case anthropic
@@ -30,19 +30,27 @@ enum AIProvider: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The default CHAT (coaching) model — the one that runs the actual conversation. Deliberately a
-    /// STRONG model per provider, not a mini/flash one (#P4 5.6): the coach's whole value is the quality
-    /// of its reasoning over the user's data, so a weak default would make the first experience feel bad
-    /// for no reason the user chose. Cheap models have their own role (`cheapModel`, summary/card work).
+    /// Empty when a provider requires a selection or supplies models after sign-in.
     var defaultModel: String {
         switch self {
-        case .openAI:     return "gpt-4o"
+        case .openAI:     return ""   // Selecting a paid model requires an explicit choice.
         case .chatGPT:    return ""   // Supplied by the signed-in plan.
         case .anthropic:  return "claude-sonnet-4-6"
         case .gemini:     return "gemini-pro-latest"   // stable alias → current Pro, no version churn (#400)
         case .openRouter: return "anthropic/claude-sonnet-4.6"
         case .custom:     return ""   // the user picks the model their server serves
         }
+    }
+
+    var requiresModelChoice: Bool { self == .openAI }
+
+    var excludedModelPattern: String? {
+        requiresModelChoice ? OpenAIClient.legacyModelPattern : nil
+    }
+
+    func restoredModel(_ id: String?) -> String? {
+        guard let id, !id.isEmpty, !requiresModelChoice || !OpenAIClient.isLegacyModel(id) else { return nil }
+        return id
     }
 
     func chatDefault(in catalogue: CoachCatalogue) -> String {
@@ -54,7 +62,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     /// and `.cardAnalysis` roles (see `CoachModelRole`). Empty for Custom (falls back to the user's model).
     var cheapModel: String {
         switch self {
-        case .openAI:     return "gpt-4o-mini"
+        case .openAI:     return "gpt-6-luna"
         case .chatGPT:    return ""   // Supplied by the signed-in plan.
         case .anthropic:  return "claude-haiku-4-5-20251001"
         case .gemini:     return "gemini-flash-lite-latest"
@@ -86,7 +94,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var modelOptions: [String] {
         switch self {
         case .openAI:
-            return [defaultModel, cheapModel, "gpt-5", "gpt-5-mini"]
+            return ["gpt-6.3-astra", "gpt-6.1-terra", cheapModel]
         case .chatGPT: return []
         case .anthropic:
             return [defaultModel, "claude-opus-4-8", cheapModel]
@@ -130,8 +138,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
 
     var endpoint: URL {
         switch self {
-        case .openAI:     return Self.debugOpenAIBase?.appendingPathComponent("chat/completions")
-                                 ?? URL(string: "https://api.openai.com/v1/chat/completions")!
+        case .openAI:     return Self.debugOpenAIBase?.appendingPathComponent("responses") ?? ChatGPTSignIn.responsesEndpoint
         case .chatGPT:    return ChatGPTSignIn.responsesEndpoint
         case .anthropic:  return URL(string: "https://api.anthropic.com/v1/messages")!
         case .gemini:     return URL(string: "https://generativelanguage.googleapis.com/v1beta/models")!
@@ -155,7 +162,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var client: any AIProviderClient {
         switch self {
         case .openAI:     return OpenAIClient()
-        case .chatGPT:    return ChatGPTClient()
+        case .chatGPT:    return OpenAIClient(access: .chatGPT)
         case .anthropic:  return AnthropicClient()
         case .gemini:     return GeminiClient()
         case .openRouter: return OpenRouterClient()
@@ -461,7 +468,7 @@ extension AIProviderClient {
 func coachUsageRound(from response: [String: Any]) -> CoachUsageLog.Round? {
     if let usage = response["usage"] as? [String: Any] {
         if usage["input_tokens"] != nil { return AnthropicClient.parseUsage(usage) }
-        if usage["prompt_tokens"] != nil { return OpenAIClient.parseOpenAIUsage(usage) }
+        if usage["prompt_tokens"] != nil { return ChatCompletions.parseOpenAIUsage(usage) }
     }
     if let metadata = response["usageMetadata"] as? [String: Any] {
         return parseGeminiUsage(metadata)

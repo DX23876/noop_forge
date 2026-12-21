@@ -33,6 +33,7 @@ final class CoachModelRoleTests: CoachModelTestCase {
         XCTAssertEqual(engine.cardModel, "")
         XCTAssertEqual(engine.deepModel, "")
         // Cleared, not translated: the role then resolves to the new provider's own cheap model.
+        engine.setCustomModel("gpt-6.1-terra")
         XCTAssertEqual(engine.model(for: .summary), AIProvider.openAI.cheapModel)
     }
 
@@ -59,11 +60,11 @@ final class CoachModelRoleTests: CoachModelTestCase {
     // MARK: - 5.6: strong default coaching model, not a mini/flash one
 
     func testDefaultCoachingModelsAreStrongNotMini() {
-        XCTAssertEqual(AIProvider.openAI.defaultModel, "gpt-4o", "the coaching default must not be a mini model")
+        XCTAssertTrue(AIProvider.openAI.defaultModel.isEmpty)
         XCTAssertEqual(AIProvider.gemini.defaultModel, "gemini-pro-latest", "the coaching default must not be flash")
         XCTAssertEqual(AIProvider.anthropic.defaultModel, "claude-sonnet-4-6")
         // The cheap models stay cheap — that's the whole point of splitting the roles.
-        XCTAssertEqual(AIProvider.openAI.cheapModel, "gpt-4o-mini")
+        XCTAssertEqual(AIProvider.openAI.cheapModel, "gpt-6-luna")
         XCTAssertNotEqual(AIProvider.openAI.defaultModel, AIProvider.openAI.cheapModel)
     }
 
@@ -72,6 +73,7 @@ final class CoachModelRoleTests: CoachModelTestCase {
         for provider in AIProvider.allCases where provider != .custom {
             // ChatGPT's models come from the plan at sign-in. Before that its list is empty and so is its
             // default, which leaves the picker nothing to open on; once loaded the default is the list's first.
+            if provider == .openAI { continue }
             if provider == .chatGPT && provider.modelOptions.isEmpty {
                 XCTAssertEqual(provider.defaultModel, "", "ChatGPT has a default before its models are loaded")
                 continue
@@ -98,6 +100,7 @@ final class CoachModelRoleTests: CoachModelTestCase {
         engine.provider = .openAI
         engine.memoryModel = ""
         engine.cardModel = ""
+        engine.setCustomModel("gpt-6.1-terra")
         XCTAssertEqual(engine.model(for: .summary), AIProvider.openAI.cheapModel)
         XCTAssertEqual(engine.model(for: .cardAnalysis), AIProvider.openAI.cheapModel)
     }
@@ -119,6 +122,7 @@ final class CoachModelRoleTests: CoachModelTestCase {
         engine.provider = .anthropic
         XCTAssertEqual(engine.model(for: .summary), AIProvider.anthropic.cheapModel)
         engine.provider = .openAI
+        engine.setCustomModel("gpt-6.1-terra")
         XCTAssertEqual(engine.model(for: .summary), AIProvider.openAI.cheapModel,
                        "switching provider must move an unset role to the new provider's cheap model")
     }

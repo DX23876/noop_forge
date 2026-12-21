@@ -8866,6 +8866,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="stress_expl_low_other">Пульс в покое и ВСР находятся на уровне нормы или ниже: физиологический стресс низкий. Вы в спокойном, восстановленном состоянии.</string>
     <string name="stress_expl_stale">Это ваше последнее измерение, а не сегодняшнее. Наденьте браслет на ночь, чтобы получить актуальное.</string>
     <string name="coach_setup_provider">Провайдер</string>
+    <string name="coach_choose_model">Выберите модель</string>
     <string name="coach_setup_model">Модель</string>
     <string name="coach_setup_key">API-ключ</string>
     <string name="coach_setup_server_url">URL сервера</string>

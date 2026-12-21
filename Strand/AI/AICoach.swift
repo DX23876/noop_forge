@@ -540,12 +540,12 @@ final class AICoachEngine: ObservableObject {
             let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue)
             catalogueRequest = nil
             currentCatalogue = CoachCatalogue.load(provider.rawValue)
-            model = remembered.flatMap { $0.isEmpty ? nil : $0 } ?? provider.chatDefault(in: catalogue)
+            model = provider.restoredModel(remembered) ?? provider.chatDefault(in: catalogue)
             // Role overrides belong to their provider, including IDs absent from today's catalogue.
             func role(_ key: String, _ previous: String) -> String {
                 UserDefaults.standard.set(previous, forKey: key + "." + oldValue.rawValue)
-                return UserDefaults.standard.string(forKey: key + "." + provider.rawValue)
-                    ?? (availableModels.contains(previous) ? previous : "")
+                let saved = UserDefaults.standard.string(forKey: key + "." + provider.rawValue)
+                return provider.restoredModel(saved ?? (availableModels.contains(previous) ? previous : "")) ?? ""
             }
             memoryModel = role(Self.memoryModelKey, memoryModel)
             cardModel = role(Self.cardModelKey, cardModel)
@@ -804,7 +804,7 @@ final class AICoachEngine: ObservableObject {
     /// Defaults to `provider.cheapModel`; editable in settings. Empty falls back to the coaching model.
     /// This is the `.summary` role's override (see `CoachModelRole` / `model(for:)`).
     @Published var memoryModel: String {
-        didSet { UserDefaults.standard.set(memoryModel, forKey: Self.memoryModelKey) }
+        didSet { saveBackgroundModel(memoryModel, role: .summary) }
     }
     /// The cheap/fast model used for short one-off CARD analyses (the `.cardAnalysis` role). Empty →
     /// falls back to `provider.cheapModel`, then the coaching model. Configured in settings; consumed by
@@ -823,8 +823,17 @@ final class AICoachEngine: ObservableObject {
     }
 
     @Published var cardModel: String {
-        didSet { UserDefaults.standard.set(cardModel, forKey: Self.cardModelKey) }
+        didSet { saveBackgroundModel(cardModel, role: .cardAnalysis) }
     }
+    private func saveBackgroundModel(_ id: String, role: CoachModelRole) {
+        guard let key = role.overrideDefaultsKey else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(id, forKey: key)
+        if provider.requiresModelChoice, !id.isEmpty, pendingRoles.remove(role) != nil {
+            defaults.set(pendingRoles.map(\.rawValue), forKey: Self.pendingRolesKey)
+        }
+    }
+
     /// Whether the coach auto-summarises a conversation (via the optional cheap model) when the user
     /// moves on from it, feeding cross-conversation memory. Off by default: the durable fact memory and
     /// all normal coach tools work without a background-model request.
@@ -878,6 +887,43 @@ final class AICoachEngine: ObservableObject {
 
     private static let providerKey = "ai.provider"
     private static let modelKey = "ai.model"
+
+    private static let pendingRolesKey = "ai.openAI.rolesNeedingChoice"
+    private var pendingRoles: Set<CoachModelRole>
+
+    /// The saved set doubles as the migration marker. Empty means every role is resolved.
+    private static func restorePendingRoles(active: AIProvider) -> Set<CoachModelRole> {
+        let defaults = UserDefaults.standard
+        if let saved = defaults.stringArray(forKey: pendingRolesKey) {
+            return Set(saved.compactMap(CoachModelRole.init(rawValue:)))
+        }
+
+        let owner = AIProvider.openAI.rawValue
+        func clearLegacy(_ key: String) -> Bool {
+            guard let id = defaults.string(forKey: key), OpenAIClient.isLegacyModel(id) else { return false }
+            defaults.removeObject(forKey: key)
+            return true
+        }
+
+        var cache = CoachCatalogue.load(owner)
+        cache.removeModels(where: OpenAIClient.isLegacyModel)
+        var pending = Set<CoachModelRole>()
+        for role in CoachModelRole.allCases {
+            let key = role.overrideDefaultsKey ?? modelKey
+            let saved = clearLegacy(key + "." + owner)
+            let current = active.requiresModelChoice && clearLegacy(key)
+            guard active.requiresModelChoice ? current : saved else { continue }
+            switch role {
+            case .chat: cache.setFollow(false)
+            case .summary, .cardAnalysis: pending.insert(role)
+            case .deepAnalysis: break
+            }
+        }
+        cache.save(owner)
+        defaults.set(pending.map(\.rawValue), forKey: pendingRolesKey)
+        return pending
+    }
+
     private static let consentKey = "ai.dataConsent"
     private static let customConnectedKey = "ai.customConnected"
     /// True once the user has explicitly tapped Disconnect on a CLOUD provider — kept separate from
@@ -1211,17 +1257,13 @@ final class AICoachEngine: ObservableObject {
         AIKeyStore.migrateLegacyKey(currentProvider: (saved ?? .openAI).rawValue)
         let storedProvider = saved ?? (AIKeyStore.read(owner: AIProvider.openAI.rawValue) == nil ? .chatGPT : .openAI)
         ChatGPTAccount.migrateModels()
+        self.pendingRoles = Self.restorePendingRoles(active: storedProvider)
         self.provider = storedProvider
         let restoredCatalogue = CoachCatalogue.load(storedProvider.rawValue)
         self.currentCatalogue = restoredCatalogue
 
         let storedModel = UserDefaults.standard.string(forKey: Self.modelKey)
-        // A persisted custom id is honoured even if it's not in the built-in list.
-        if let storedModel, !storedModel.isEmpty {
-            self.model = storedModel
-        } else {
-            self.model = storedProvider.chatDefault(in: restoredCatalogue)
-        }
+        self.model = storedProvider.restoredModel(storedModel) ?? storedProvider.chatDefault(in: restoredCatalogue)
 
         // Restore which OpenRouter models are known tool-capable. Direct assignment in `init` doesn't
         // fire `didSet`, so this doesn't write straight back — same as `model`/`provider` above.
@@ -1242,9 +1284,9 @@ final class AICoachEngine: ObservableObject {
         // always matches the current provider (an earlier version baked the cheap model in at init, which
         // went stale across a provider switch). Auto-summarise is deliberately opt-in: facts and local
         // recall remain useful without sending a finished chat to a background model.
-        self.memoryModel = UserDefaults.standard.string(forKey: Self.memoryModelKey) ?? ""
-        self.cardModel = UserDefaults.standard.string(forKey: Self.cardModelKey) ?? ""
-        self.deepModel = UserDefaults.standard.string(forKey: Self.deepModelKey) ?? ""
+        self.memoryModel = storedProvider.restoredModel(UserDefaults.standard.string(forKey: Self.memoryModelKey)) ?? ""
+        self.cardModel = storedProvider.restoredModel(UserDefaults.standard.string(forKey: Self.cardModelKey)) ?? ""
+        self.deepModel = storedProvider.restoredModel(UserDefaults.standard.string(forKey: Self.deepModelKey)) ?? ""
         self.autoSummarize = (UserDefaults.standard.object(forKey: Self.autoSummarizeKey) as? Bool)
             ?? Self.defaultAutoSummarize
         self.proactiveLevel = UserDefaults.standard.string(forKey: ProactiveLevel.storageKey)
@@ -1728,7 +1770,7 @@ final class AICoachEngine: ObservableObject {
     /// A manual choice pins the model, including an ID absent from the live list.
     func setCustomModel(_ id: String) {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard provider.restoredModel(trimmed) != nil else { return }
         followRecommended = false
         model = trimmed
     }
@@ -1846,7 +1888,7 @@ final class AICoachEngine: ObservableObject {
             guard catalogueRequest == request, !silent || (checkDaily && isConfigured) else { return }
             guard catalogue.update(listing.ids, recommended: listing.recommended) else { throw AICoachError.decode }
             let blank = model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            if catalogue.follow, let pick = catalogue.recommended {
+            if catalogue.follow, !(provider.requiresModelChoice && blank), let pick = catalogue.recommended {
                 model = pick
             } else if (reason == .signIn && !catalogue.models.contains(model)) ||
                         (blank && (provider == .custom || provider == .chatGPT)) {
@@ -4961,9 +5003,12 @@ final class AICoachEngine: ObservableObject {
             values.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) ?? ""
         }
         let chat = firstNonEmpty(model, provider.chatDefault(in: catalogue))
+        if provider.requiresModelChoice && chat.isEmpty { return "" }
         switch role {
         case .chat: return chat
         case .summary, .cardAnalysis:
+            // Removing an explicit pin must not silently start billing a different model.
+            if provider.requiresModelChoice && pendingRoles.contains(role) { return "" }
             let cheap = provider == .chatGPT ? ChatGPTSignIn.recommendedCheapModel(in: catalogue.models) ?? "" : provider.cheapModel
             return firstNonEmpty(role == .summary ? memoryModel : cardModel, cheap, chat)
         case .deepAnalysis: return firstNonEmpty(deepModel, chat)

@@ -2,16 +2,16 @@ import XCTest
 import StrandCore
 @testable import Strand
 
-/// Pins the network-free parts of the coach on a ChatGPT plan (`ChatGPTClient`, `ChatGPTLoginController`,
+/// Pins the network-free parts of the coach on a ChatGPT plan (`OpenAIClient`, `ChatGPTLoginController`,
 /// `ChatGPTLoginFlow`): how the transcript becomes Responses input, how the tool-free closing round is folded,
 /// how a refused request is mapped, and how the loopback listener reads its one request line.
 @MainActor
-final class ChatGPTClientTests: XCTestCase {
+final class OpenAIClientTests: XCTestCase {
 
     // MARK: - input
 
     func testInputKeepsTurnsInOrder() {
-        let input = ChatGPTClient.input([(role: .user, content: "Hi"), (role: .assistant, content: "Hello"),
+        let input = OpenAIClient.input([(role: .user, content: "Hi"), (role: .assistant, content: "Hello"),
                                          (role: .user, content: "How did I sleep?")])
         XCTAssertEqual(input, [.user("Hi"), .assistant("Hello"), .user("How did I sleep?")])
     }
@@ -28,7 +28,7 @@ final class ChatGPTClientTests: XCTestCase {
             .functionCall(callID: "c2", name: "get_sleep", arguments: "{}"),
             .functionOutput(callID: "c2", output: ""),
         ]
-        let closing = ChatGPTClient.closingInput(input)
+        let closing = OpenAIClient.closingInput(input)
         XCTAssertEqual(closing.count, 2)
         XCTAssertEqual(closing.first, .user("How was my week?"))
         guard case .user(let text) = closing.last else { return XCTFail("closing turn is not a user turn") }
@@ -37,7 +37,7 @@ final class ChatGPTClientTests: XCTestCase {
     }
 
     func testClosingInputWithoutOutputsStillAsksForAnAnswer() {
-        let closing = ChatGPTClient.closingInput([.user("Hi")])
+        let closing = OpenAIClient.closingInput([.user("Hi")])
         XCTAssertEqual(closing.last, .user("Answer now using the data gathered above. Do not request more tools."))
     }
 
@@ -49,24 +49,24 @@ final class ChatGPTClientTests: XCTestCase {
     }
 
     func testCheckPassesSuccess() throws {
-        XCTAssertNoThrow(try ChatGPTClient.check(response(200), body: Data()))
+        XCTAssertNoThrow(try OpenAIClient(access: .chatGPT).check(response(200), body: Data()))
     }
 
     func testCheckMapsPlanRefusalBeforeStatus() {
         let body = Data(#"{"error":{"code":"subscription_sharing_usage_limit_exceeded","message":"x"}}"#.utf8)
-        XCTAssertThrowsError(try ChatGPTClient.check(response(429), body: body)) { error in
+        XCTAssertThrowsError(try OpenAIClient(access: .chatGPT).check(response(429), body: body)) { error in
             guard case AICoachError.chatGPTPlan(.usageLimit) = error else { return XCTFail("\(error)") }
         }
     }
 
     func testCheckMaps401ToSignInAgain() {
-        XCTAssertThrowsError(try ChatGPTClient.check(response(401), body: Data("{}".utf8))) { error in
+        XCTAssertThrowsError(try OpenAIClient(access: .chatGPT).check(response(401), body: Data("{}".utf8))) { error in
             guard case AICoachError.chatGPTSignInAgain = error else { return XCTFail("\(error)") }
         }
     }
 
     func testCheckMapsPlain429ToRateLimit() {
-        XCTAssertThrowsError(try ChatGPTClient.check(response(429), body: Data("{}".utf8))) { error in
+        XCTAssertThrowsError(try OpenAIClient(access: .chatGPT).check(response(429), body: Data("{}".utf8))) { error in
             guard case AICoachError.rateLimited = error else { return XCTFail("\(error)") }
         }
     }

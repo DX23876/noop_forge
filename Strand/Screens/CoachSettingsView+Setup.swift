@@ -302,19 +302,22 @@ extension CoachSettingsView {
         }
     }
 
-    @ViewBuilder
-    func modelSearchSheet(_ target: ModelSearchTarget) -> some View {
-        let models = coach.availableModels
+    func modelSearchSheet(_ target: CoachModelRole) -> some View {
+        let selection: Binding<String>
         switch target {
-        case .chat:
-            ModelSearchSheet(models: models, selection: Binding(get: { coach.model }, set: { coach.setCustomModel($0) }))
-        case .summary: ModelSearchSheet(models: models, selection: $coach.memoryModel, canReset: true)
-        case .cardAnalysis: ModelSearchSheet(models: models, selection: $coach.cardModel, canReset: true)
-        case .deepAnalysis: ModelSearchSheet(models: models, selection: $coach.deepModel, canReset: true)
+        case .chat: selection = Binding(get: { coach.model }, set: { coach.setCustomModel($0) })
+        case .summary: selection = $coach.memoryModel
+        case .cardAnalysis: selection = $coach.cardModel
+        case .deepAnalysis: selection = $coach.deepModel
         }
+        let selected = target == .deepAnalysis ? coach.deepModel : coach.model(for: target)
+        var models = coach.availableModels
+        if !selected.isEmpty && !models.contains(selected) { models.append(selected) }
+        return ModelSearchSheet(acceptsModel: { coach.provider.restoredModel($0) != nil }, models: models,
+                                selected: selected, selection: selection, canReset: target != .chat)
     }
 
-    func modelButton(_ target: ModelSearchTarget, value: String, emptyLabel: LocalizedStringKey) -> some View {
+    func modelButton(_ target: CoachModelRole, value: String, emptyLabel: LocalizedStringKey) -> some View {
         Button { modelSearchTarget = target } label: {
             HStack {
                 (value.isEmpty ? Text(emptyLabel) : Text(verbatim: value))

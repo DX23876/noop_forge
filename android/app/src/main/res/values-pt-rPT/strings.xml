@@ -8806,6 +8806,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="stress_expl_low_other">A frequência cardíaca em repouso e a VFC estão iguais ou abaixo do valor inicial: baixo stress fisiológico. Está num estado calmo e recuperado.</string>
     <string name="stress_expl_stale">Esta é a tua última medição, não a de hoje. Usa a pulseira esta noite para teres uma atual.</string>
     <string name="coach_setup_provider">Provedor</string>
+    <string name="coach_choose_model">Escolher um modelo</string>
     <string name="coach_setup_model">Modelo</string>
     <string name="coach_setup_key">Chave API</string>
     <string name="coach_setup_server_url">URL do servidor</string>

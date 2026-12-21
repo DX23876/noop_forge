@@ -8872,6 +8872,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="stress_expl_low_other">Tętno spoczynkowe i HRV znajdują się na poziomie wyjściowym lub poniżej: niski stres fizjologiczny. Jesteś w spokojnym, odzyskanym stanie.</string>
     <string name="stress_expl_stale">To Twój ostatni pomiar, nie dzisiejszy. Załóż opaskę na noc, aby mieć aktualny.</string>
     <string name="coach_setup_provider">Dostawca</string>
+    <string name="coach_choose_model">Wybierz model</string>
     <string name="coach_setup_model">Model</string>
     <string name="coach_setup_key">Klucz API</string>
     <string name="coach_setup_server_url">Adres URL serwera</string>

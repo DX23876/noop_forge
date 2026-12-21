@@ -8782,6 +8782,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="stress_expl_low_other">Frequenza cardiaca a riposo e HRV sono alla linea di base o sotto: stress fisiologico basso. Sei in uno stato calmo e recuperato.</string>
     <string name="stress_expl_stale">Questa è la tua ultima misurazione, non quella di oggi. Indossa il cinturino stanotte per averne una aggiornata.</string>
     <string name="coach_setup_provider">Provider</string>
+    <string name="coach_choose_model">Scegli un modello</string>
     <string name="coach_setup_model">Modello</string>
     <string name="coach_setup_key">Chiave API</string>
     <string name="coach_setup_server_url">URL del server</string>
