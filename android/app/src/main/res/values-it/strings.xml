@@ -9252,6 +9252,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_access_held_back_detail">Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Oltre la fascia</string>
     <string name="energy_settings">Impostazioni energia</string>
+    <string name="sleep_settings_detail">Sveglia, promemoria per rilassarti e rilevamento dei sonnellini</string>
     <string name="nutrition_settings_detail">Dati alimentari, piano alimentare ed energia</string>
     <string name="sleep_next_strap_alarm">Prossima sveglia del bracciale</string>
     <string name="sleep_next_phone_alarm">Prossima sveglia</string>

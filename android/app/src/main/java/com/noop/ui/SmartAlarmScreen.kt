@@ -325,8 +325,10 @@ internal fun NextAlarmReadout(vm: AppViewModel) {
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Text(time, style = Forge.type.title1, color = Forge.colors.text)
         val countdown = alarmTimeRemaining(nextMs - nowMs)
-        Text(if (start != null) "${stringResource(R.string.alarm_guaranteed_wake)} · $countdown" else countdown,
-             style = Forge.type.body, color = Forge.colors.rest)
+        val countdownText = if (start != null) {
+            stringResource(R.string.forge_join_dot, stringResource(R.string.alarm_guaranteed_wake), countdown)
+        } else countdown
+        Text(countdownText, style = Forge.type.body, color = Forge.colors.rest)
     }
 }
 

@@ -9354,6 +9354,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="strap_access_held_back_detail">Две загрузки подряд не принесли истории. Так бывает, если часы браслета не были установлены или прошивка удерживает историю. Пульс в реальном времени работает, пока телефон рядом.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Не только браслет</string>
     <string name="energy_settings">Настройки энергии</string>
+    <string name="sleep_settings_detail">Будильник, напоминание о подготовке ко сну и обнаружение дневного сна</string>
     <string name="nutrition_settings_detail">Данные о продуктах, планирование рациона и энергия</string>
     <string name="sleep_next_strap_alarm">Следующий будильник браслета</string>
     <string name="sleep_next_phone_alarm">Следующий будильник</string>

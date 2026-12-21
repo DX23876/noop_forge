@@ -9090,6 +9090,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="strap_access_held_back_detail">连续两次传输都没有历史数据。手环时钟从未设置，或固件扣留了历史数据时会出现这种情况。只要手机在附近，实时心率仍可使用。</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">不止于手环</string>
     <string name="energy_settings">能量设置</string>
+    <string name="sleep_settings_detail">闹钟、睡前放松提醒和小睡检测</string>
     <string name="nutrition_settings_detail">食物数据、饮食计划与能量</string>
     <string name="sleep_next_strap_alarm">下一个手环闹钟</string>
     <string name="sleep_next_phone_alarm">下一个闹钟</string>

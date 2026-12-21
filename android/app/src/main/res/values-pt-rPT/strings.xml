@@ -9276,6 +9276,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="strap_access_held_back_detail">Duas transferências seguidas não trouxeram histórico. Acontece quando o relógio da pulseira nunca foi acertado ou o firmware retém o histórico. O pulso em direto continua a funcionar enquanto o telemóvel está perto.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Para além da alça</string>
     <string name="energy_settings">Definições de energia</string>
+    <string name="sleep_settings_detail">Alarme, lembrete para descontrair e deteção de sestas</string>
     <string name="nutrition_settings_detail">Dados dos alimentos, planeamento da dieta e energia</string>
     <string name="sleep_next_strap_alarm">Próximo alarme da pulseira</string>
     <string name="sleep_next_phone_alarm">Próximo alarme</string>
