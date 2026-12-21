@@ -241,9 +241,8 @@ public enum FoodLog {
     public static func recentEntries(store: WhoopStore, foodIds: Set<String>, days: Int = 14,
                                      now: Date = Date()) async -> [FoodLogEntry] {
         guard !foodIds.isEmpty, days > 0 else { return [] }
-        let today = LogicalDay.date(now)
-        let from = StoreReader.localDayKey(today.addingTimeInterval(-Double(days - 1) * 86_400))
-        let entries = (try? await store.foodLogEntries(from: from, to: StoreReader.localDayKey(today))) ?? []
+        let window = LogicalDay.keys(endingAt: now, count: days)
+        let entries = (try? await store.foodLogEntries(from: window[0], to: window[window.count - 1])) ?? []
         return entries.filter { entry in
             entry.grams != nil && entry.per100g != nil && entry.foodId.map(foodIds.contains) == true
         }

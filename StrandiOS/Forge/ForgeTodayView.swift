@@ -676,8 +676,9 @@ struct ForgeTodayView: View {
 
     private var timeline: some View {
         VStack(alignment: .leading, spacing: 12) {
-            let todayKey = Repository.logicalDayKey(Date())
-            let yesterdayKey = Repository.logicalDayKey(Date().addingTimeInterval(-86_400))
+            // One `now`, calendar-day steps: "now minus 86,400 s" is the wrong logical day around a DST change.
+            let recentKeys = LogicalDay.keys(endingAt: Date(), count: 2, rolloverHour: Repository.logicalDayRolloverHour)
+            let todayKey = recentKeys[1], yesterdayKey = recentKeys[0]
             let hidden = Set(hiddenRaw.split(separator: "\n").map(String.init))
             // Today with nothing to show is never a blank stretch of page: one line says why, in the words of the
             // other empty states here. Not while the calm-day line already speaks for the day.

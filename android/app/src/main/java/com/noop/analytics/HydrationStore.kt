@@ -196,9 +196,10 @@ object HydrationStore {
         nowSec: Long = System.currentTimeMillis() / 1000L,
     ): List<Pair<String, Double>> {
         val n = days.coerceAtLeast(1)
-        val from = nowSec - (n - 1).toLong() * 86_400L
-        val fromKey = dayKey(from)
-        val toKey = dayKey(nowSec)
+        val now = Instant.ofEpochSecond(nowSec).atZone(ZoneId.systemDefault())
+        val dayKeys = com.noop.ui.logicalDayKeysEndingAt(now, n)   // calendar steps: no repeated/missing day at DST
+        val fromKey = dayKeys.first()
+        val toKey = dayKeys.last()
         // Both rows, summed per day via [sumByDay] (#949) — the bars have to agree with the Today card
         // and the ring, and those read the combined [total]. Reading only [KEY] renders an imported day
         // short. Projected onto the full day grid below so empty days read as 0 rather than vanishing.
@@ -206,9 +207,6 @@ object HydrationStore {
             repo.metricSeries(SOURCE_ID, KEY, fromKey, toKey) +
                 repo.metricSeries(SOURCE_ID, KEY_IMPORTED, fromKey, toKey),
         )
-        return (0 until n).map { i ->
-            val key = dayKey(nowSec - (n - 1 - i).toLong() * 86_400L)
-            key to (byDay[key] ?: 0.0)
-        }
+        return dayKeys.map { key -> key to (byDay[key] ?: 0.0) }
     }
 }
