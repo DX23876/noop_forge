@@ -1874,20 +1874,23 @@ private fun FoodHealthConnectCard(prefs: FoodDataPrefs) {
     var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
     var granted by remember { mutableStateOf<Set<String>?>(null) }
     var available by remember { mutableStateOf(false) }
+    var requesting by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     androidx.lifecycle.compose.LifecycleResumeEffect(context) {
         available = androidx.health.connect.client.HealthConnectClient.getSdkStatus(context) ==
             androidx.health.connect.client.HealthConnectClient.SDK_AVAILABLE
         val refresh = scope.launch {
-            granted = withContext(Dispatchers.IO) { FoodHealthConnect.granted(context) }
+            granted = if (available) withContext(Dispatchers.IO) { FoodHealthConnect.granted(context) } else emptySet()
         }
         onPauseOrDispose { refresh.cancel() }
     }
     val permissions = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
     ) { result ->
-        granted = granted.orEmpty() + result
-        writeHealth = granted.orEmpty().containsAll(FoodHealthConnect.WRITE)
+        val updated = granted.orEmpty() + result
+        granted = updated
+        writeHealth = updated.containsAll(FoodHealthConnect.WRITE)
         prefs.writeHealth = writeHealth
+        requesting = false
     }
     ForgeTitledCard(
         stringResource(R.string.food_health_connect),
@@ -1900,10 +1903,11 @@ private fun FoodHealthConnectCard(prefs: FoodDataPrefs) {
             val current = granted.orEmpty()
             Switch(
                 checked = writeHealth && current.containsAll(FoodHealthConnect.WRITE),
-                enabled = available && granted != null,
+                enabled = available && granted != null && !requesting,
                 onCheckedChange = { enabled ->
-                    val missing = (FoodHealthConnect.READ + FoodHealthConnect.WRITE) - current
-                    if (enabled && missing.isNotEmpty()) {
+                    val missing = if (enabled) FoodHealthConnect.NUTRITION_PERMISSIONS - current else emptySet()
+                    if (missing.isNotEmpty()) {
+                        requesting = true
                         permissions.launch(missing)
                     } else {
                         writeHealth = enabled

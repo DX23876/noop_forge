@@ -310,13 +310,14 @@ internal fun NextAlarmReadout(vm: AppViewModel) {
         } else null
         val clock = rememberClockFormatter()
         val nextDay = alarmDayLabel(next.toLocalDate(), today)
-        val time = if (start == null) {
-            "$nextDay · ${next.format(clock)}"
-        } else if (start.toLocalDate() == next.toLocalDate()) {
-            "$nextDay · ${start.format(clock)} → ${next.format(clock)}"
-        } else {
-            val startDay = alarmDayLabel(start.toLocalDate(), today)
-            "$startDay · ${start.format(clock)} → $nextDay · ${next.format(clock)}"
+        val nextTime = next.format(clock)
+        val time = when {
+            start == null -> "$nextDay · $nextTime"
+            start.toLocalDate() == next.toLocalDate() -> "$nextDay · ${start.format(clock)} → $nextTime"
+            else -> {
+                val startDay = alarmDayLabel(start.toLocalDate(), today)
+                "$startDay · ${start.format(clock)} → $nextDay · $nextTime"
+            }
         }
         Text(stringResource(if (nextMs == phoneMs) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
