@@ -39,7 +39,8 @@ import java.util.Locale
  * rows of one card, each leading to its page. The burn row names its resting, everyday and active parts as iOS does.
  */
 @Composable
-internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: () -> Unit, onHydration: (() -> Unit)?) {
+internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: () -> Unit, onHydration: (() -> Unit)?,
+                                 shortcuts: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val today by viewModel.today.collectAsState()
@@ -77,6 +78,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
             FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
                           stringResource(R.string.nav_hydration), goalLine, water?.let(litres), "L", onHydration)
         }
+        shortcuts()
     }
 }
 

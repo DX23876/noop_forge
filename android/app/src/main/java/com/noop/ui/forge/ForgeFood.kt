@@ -736,27 +736,22 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             item(key = "nutrition.footer") {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                     if (asTab) {
-                        val showLiveEnergy = !history && day == logicalDayNow()
-                        val showHydration = MoreDest.Hydration.shown(context)
-                        val hydration = if (!showLiveEnergy && showHydration) listOf(
-                            AllInGroup(stringResource(R.string.f_group_eat_drink), listOf(
-                                MoreDest.Hydration.allIn(MenuTopic.water.hue) { more.push(MoreRoute.Dest(it)) }
-                            ))
-                        ) else emptyList()
-                        ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), hydration)
-                        if (showLiveEnergy) {
-                            FoodEnergyWaterCard(
-                                viewModel,
-                                onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
-                                onHydration = if (showHydration) { { more.push(MoreRoute.Dest(MoreDest.Hydration)) } } else null,
-                            )
-                        }
-                        SettingsCard(null, null) {
-                            SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
-                                if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
+                        ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), emptyList())
+                        FoodEnergyWaterCard(
+                            viewModel,
+                            onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
+                            onHydration = if (MoreDest.Hydration.shown(context)) {
+                                { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
+                            } else null,
+                        ) {
+                            Column(Modifier.padding(horizontal = ForgeMetrics.space4)) {
+                                RowDivider()
+                                SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
+                                    if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
+                                }
+                                RowDivider()
+                                SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
                             }
-                            RowDivider()
-                            SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
                         }
                     }
                     // Room under the last row for the fixed button: its height, the gap under it and one above it, so
