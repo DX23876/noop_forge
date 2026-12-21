@@ -1376,36 +1376,29 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
     var running by remember { mutableStateOf(false) }
     var startHr by remember { mutableStateOf<Int?>(null) }
     var targetBpm by remember { mutableStateOf<Double?>(null) }
-    var elapsed by remember { mutableIntStateOf(0) }
     var outcome by remember { mutableStateOf<String?>(null) }
     var didNotFall by remember { mutableStateOf(false) }
 
     val canBuzz = live.bonded && live.encryptedBond
     val canRun = canBuzz && (bpm?.let { it in 55..120 } ?: false)
 
-    // The metronome coroutine: ask HrDownPacer.next each step, fire a light pulse, schedule the next.
+    // The metronome coroutine: runCalmSession asks HrDownPacer for each step and paces the pulses.
     // Reads the LATEST smoothed HR off the viewModel flow each step (StateFlow.value is always current),
     // so the cue trails the live heart rather than a snapshot — mirrors BiofeedbackController reading
     // model.bpm fresh each tick.
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
-        val config = com.noop.analytics.HrDownPacer.Config.DEFAULT
-        elapsed = 0
-        while (running) {
-            val liveHr = viewModel.bpm.value
-            val step = com.noop.analytics.HrDownPacer.next((liveHr ?: 0).toDouble(), elapsed.toDouble(), config)
-            if (step.stop) {
-                outcome = calmOutcomeLine(step.stopReason, startHr, liveHr, elapsed)
-                didNotFall = calmDidNotFall(step.stopReason, startHr, liveHr)
-                running = false
-                break
-            }
-            targetBpm = step.targetBpm
-            if (canBuzz) viewModel.buzz(loops = 1, gate = HapticPrefs.BREATHING)
-            val interval = step.intervalMs ?: 1000
-            delay(interval.toLong())
-            elapsed += interval / 1000
-        }
+        val end = runCalmSession(
+            nowMs = { android.os.SystemClock.elapsedRealtime() },
+            heartRate = { viewModel.bpm.value },
+            onBeat = { step ->
+                targetBpm = step.targetBpm
+                if (canBuzz) viewModel.buzz(loops = 1, gate = HapticPrefs.BREATHING)
+            },
+        )
+        outcome = calmOutcomeLine(end.reason, startHr, end.heartRate, end.elapsedSeconds)
+        didNotFall = calmDidNotFall(end.reason, startHr, end.heartRate)
+        running = false
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
