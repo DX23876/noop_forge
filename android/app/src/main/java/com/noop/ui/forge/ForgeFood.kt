@@ -737,29 +737,29 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     }
                     if (s.empty.isNotEmpty()) item(key = "day.empty") { FoodEmptyMealsCard(s.empty) { addTo(it) } }
                 }
-                item(key = "day.footer") {
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        if (asTab) {
-                            val hydration = if (MoreDest.Hydration.shown(context)) listOf(
-                                AllInGroup(stringResource(R.string.f_group_eat_drink), listOf(
-                                    MoreDest.Hydration.allIn(MenuTopic.water.hue) { more.push(MoreRoute.Dest(it)) }
-                                ))
-                            ) else emptyList()
-                            ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), hydration)
-                            SettingsCard(null, null) {
-                                SettingsShortcutRow(stringResource(R.string.energy_settings)) { settingsSub = ForgeSettingsSub.Energy }
-                                RowDivider()
-                                SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
-                                    if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
-                                }
-                                RowDivider()
-                                SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
+            }
+            item(key = "nutrition.footer") {
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    if (asTab) {
+                        val hydration = if (MoreDest.Hydration.shown(context)) listOf(
+                            AllInGroup(stringResource(R.string.f_group_eat_drink), listOf(
+                                MoreDest.Hydration.allIn(MenuTopic.water.hue) { more.push(MoreRoute.Dest(it)) }
+                            ))
+                        ) else emptyList()
+                        ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), hydration)
+                        SettingsCard(null, null) {
+                            SettingsShortcutRow(stringResource(R.string.energy_settings)) { settingsSub = ForgeSettingsSub.Energy }
+                            RowDivider()
+                            SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
+                                if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
                             }
+                            RowDivider()
+                            SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }
                         }
-                        // Room under the last row for the fixed button: its height, the gap under it and one above it, so
-                        // the favourites on a short day scroll clear of it (unslop round 2026-12-18, as iOS's inset).
-                        Spacer(Modifier.height(FOOD_ADD_BUTTON_HEIGHT + ForgeMetrics.space2 + ForgeMetrics.space3))
                     }
+                    // Room under the last row for the fixed button: its height, the gap under it and one above it, so
+                    // the favourites on a short day scroll clear of it (unslop round 2026-12-18, as iOS's inset).
+                    if (!history) Spacer(Modifier.height(FOOD_ADD_BUTTON_HEIGHT + ForgeMetrics.space2 + ForgeMetrics.space3))
                 }
             }
         }
