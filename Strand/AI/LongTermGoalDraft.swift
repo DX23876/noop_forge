@@ -14,6 +14,13 @@ struct LongTermGoalDraft {
     var sportIndex = 0
     var target: Double = 0
     var baseline: Double = 0
+    var weightStartDate: Date?
+    var weightStartEntry: WeightEntry?
+    var supportsWeightStart: Bool { template?.id == .weightLose || template?.id == .weightGain }
+    var hasValidWeightStart: Bool {
+        guard supportsWeightStart else { return true }
+        return weightStartDate == nil ? GoalMeasure.isPlausible(baseline, cfg: GoalMeasure.weightTrend) : weightStartEntry != nil
+    }
     var countFromYearStart = true
     var endDate = Date()
     var hasDate = false
@@ -341,6 +348,11 @@ struct LongTermGoalDraft {
         guard let template else { return nil }
         var spec = GoalMeasureSpec(metric: template.id.metric, sportFilter: sportFilter)
         var goalBaseline: Double? = baseline
+        if supportsWeightStart, let weightStartDate {
+            guard let weightStartEntry else { return nil }
+            spec.countFrom = calendar.startOfDay(for: weightStartDate)
+            goalBaseline = weightStartEntry.value
+        }
         var date: Date? = hasDate ? targetDate : nil
         switch template.shape {
         case .sum:
@@ -467,6 +479,7 @@ struct LongTermGoalDraft {
     @MainActor
     func commit(goals: CoachGoalStore, periods: PeriodGoalStore, replacing: UUID?,
                 acknowledgedRisk: CoachGoal.RiskAcknowledgement?) -> UUID? {
+        guard hasValidWeightStart else { return nil }
         let parentId = UUID()
         let today = StoreReader.localDayKey(now)
         var weekly = weeklyDraft(parentId: parentId)

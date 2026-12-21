@@ -266,7 +266,7 @@ enum GoalTrackingEngine {
                   let baseline = goal.baseline, let target = goal.target,
                   let targetDate = goal.targetDate, let currentValue else { return nil }
             return GoalMilestones.course(baseline: baseline, target: target,
-                                          createdAt: goal.createdAt, targetDate: targetDate,
+                                          createdAt: goal.measurementStart, targetDate: targetDate,
                                           current: currentValue, series: courseSeries, now: now)
         }()
 

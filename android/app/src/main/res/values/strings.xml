@@ -7810,7 +7810,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="wt_to_go">%1$s to go</string>
     <string name="wt_all_stops">Every stop reached</string>
     <string name="wt_stops_reached">%1$d of %2$d stops reached</string>
-    <string name="wt_goal_counted_from">From %1$s on %2$s, when the goal was set.</string>
+    <string name="wt_goal_counted_from">From %1$s on %2$s.</string>
     <string name="wt_forecast">Forecast</string>
     <string name="wt_rate_current">Current</string>
     <string name="wt_rate_overall">Overall</string>
@@ -9269,4 +9269,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_access_state_unlocked">Unlocked</string>
     <string name="strap_access_held_back_detail">Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Beyond the strap</string>
+    <string name="goal_start_weight">Starting weight</string>
+    <string name="goal_start_date">Use a start date</string>
+    <string name="goal_start_reading">Starting weigh-in: %1$s on %2$s</string>
+    <string name="goal_start_missing">No weigh-in on or before this date. Choose a later date or enter a starting weight.</string>
 </resources>

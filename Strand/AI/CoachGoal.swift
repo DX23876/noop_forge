@@ -290,6 +290,9 @@ struct CoachGoal: Codable, Identifiable, Equatable {
     var shareMotivation: Bool
     var acknowledgedRisk: RiskAcknowledgement?
     let createdAt: Date
+    var measurementStart: Date {
+        kind == .weight && measure?.metric == .weight ? measure?.countFrom ?? createdAt : createdAt
+    }
     var history: [Event]
     var pauseIntervals: [PauseInterval]
     var closure: Closure?
@@ -732,7 +735,7 @@ final class CoachGoalStore: ObservableObject {
                   let targetDate = goal.targetDate else { continue }
 
             let suggested = GoalMilestones.suggest(baseline: baseline, target: target,
-                                                   createdAt: goal.createdAt, targetDate: targetDate)
+                                                   createdAt: goal.measurementStart, targetDate: targetDate)
             guard !suggested.isEmpty else { continue }
 
             // Match EXISTING waypoints by value and reuse them, identity included.

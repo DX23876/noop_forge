@@ -53,7 +53,9 @@ enum GoalInputLoader {
         }.min()
         let workoutDays = max(365, earliestCount.map { Int(now.timeIntervalSince($0) / 86_400) + 14 } ?? 0)
         let workouts = await reader.goalWorkoutRows(days: workoutDays)
-        let weights = await reader.goalWeightDailyValues(days: 365)
+        let firstWeightStart = goals.filter { $0.kind == .weight }.compactMap { $0.measure?.countFrom }.min()
+        let weightDays = firstWeightStart.map { min(4000, max(365, Int(now.timeIntervalSince($0) / 86_400) + 2)) } ?? 365
+        let weights = await reader.goalWeightDailyValues(days: weightDays)
         let stress = await reader.goalSeries(key: "stress", source: "my-whoop", days: 365)
         let hardSets = await hardSetsPerWeek(reader: reader, now: now)
         let activeKcal = await reader.goalActiveEnergyByDay(days: 400)
