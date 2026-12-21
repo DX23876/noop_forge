@@ -34,12 +34,10 @@ Review of the whole strength path after `4ed2d9482` (planned Studio strength ses
 - "This week's plan" lists the followed Studio plan's open sessions beside the routines (`StudioWeekSessions`, core
   op `training.weekStudio` for Android). Ladder (walking and running) days are still not listed on that page.
 - Walked 2026-12-21 (iPhone simulator, demo data): quick start and "Proven plans" build, show their week and start;
-  a second Studio plan replaces the first and the normal plan stays beside it. Open for the owner: the quick start
-  takes the recommended way (S45), and the recommendation goes to the shortest week at near-equal coverage. A
-  strength goal's coverage counts only how often each lift comes up a week (`PlanAudit.coverage`), not its sets, so
-  "3 days, 45 minutes, get stronger" gave two 20-minute sessions with one hard set per lift while the reveal line
-  says "fitted to the time you have". Choices: the quick path takes Balanced (uses the time given), or the reveal
-  says why it plans less, or the strength coverage counts sets too (an analysis change, recipe bump).
+  a second Studio plan replaces the first and the normal plan stays beside it. Found: "3 days, 45 minutes, get
+  stronger" gave two 20-minute sessions with one hard set per lift, because a strength goal's coverage counted only the
+  weekly frequency of each lift. Fixed (decisions O4): the coverage counts hard sets too, so the recommendation is
+  Balanced there; `StudioEngine.version` 3. Not re-walked in the simulator after the change (package tests only).
 - Walked the same day: the Studio plan page (chart, weeks, plan options, reminders), editing a session and moving it
   to another day (the page and "This week's plan" follow at once). Not seen in the simulator: Today's cards past the
   first screen. Not walked: Android on an emulator, the watch on a device.

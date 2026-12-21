@@ -3742,3 +3742,15 @@ can be followed at once; the wearer answers for any overlap between them.
 
 **Analysis migration required: no** — plan wiring and display; no derived value changes.
 
+- **O4** A strength goal's coverage (`PlanAudit.coverage`) is the mean of two shares: how often each goal lift comes
+  up in the week against `strengthFrequencyPerPattern.lowerBound` (2), and the hard sets it gets against
+  `strengthSetsPerPattern.lowerBound` (4; Ralston 2017). Without named lifts: strength sessions against 2, and all hard
+  sets against four patterns times 4. Before, only the frequency counted, so two sessions of one set each covered the
+  goal fully and the recommendation (near ties go to the shortest week) gave the quick start "3 days, 45 minutes, get
+  stronger" two 20-minute sessions. Now Balanced wins there. Persona goldens: only the coverage lines and the
+  "gives up" lists of hybrid, lifter and littleTime change, no persona's plan. `StudioEngine.version` 2 to 3; stored
+  plans keep their weeks (S27). Coverage is computed when a plan is built or checked and never stored, so
+  **Analysis migration required: no**, no recipe bump (AI-41 has not shipped either way). The Studio's own minimum
+  stays reachable: the "minimal" way still plans one set per lift twice a week (Androulakis-Korakakis 2020), it
+  reads as three quarters covered instead of whole.
+

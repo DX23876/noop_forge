@@ -1,10 +1,10 @@
 # Persona hybrid
-engine 2
+engine 3
 Runs and lifts: endurance running first, then strength, five days.
 
 ## primaryFirst: 200 min a week, 12 weeks
 phases base×6 build×6
-coverage run 0.87, strength 0.50
+coverage run 0.87, strength 0.38
 gives up strength
 week 1: 200 min
   1 running easy 60' key Long run | steady s(3600)
@@ -159,7 +159,7 @@ content bdabfc51705c6c4a
 
 ## minimal: 90 min a week, 12 weeks
 phases base×6 build×6
-coverage run 0.66, strength 0.50
+coverage run 0.66, strength 0.34
 gives up run, strength
 week 1: 90 min
   1 running easy 20' key Long run | steady s(1200)
