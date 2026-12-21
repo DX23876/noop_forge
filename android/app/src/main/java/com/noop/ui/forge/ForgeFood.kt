@@ -634,10 +634,13 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 }
             }
             val s = summary
+            val openEnergy: () -> Unit = { more.push(MoreRoute.Dest(MoreDest.Energy)) }
+            val openHydration: () -> Unit = { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
             if (history) {
                 item(key = "history") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         q?.let { FoodNoteCard(it, isToday = day == logicalDayNow()) { showScore = true } }
+                        if (asTab) ForgeCard(contentPadding = 0.dp) { FoodEnergyRow(openEnergy) }
                         // A day with nothing logged has no nutrients to show (iOS, design review 2026-11-28): no column of zeros.
                         if (s != null && s.meals.isNotEmpty()) {
                             FoodSectionHeader(stringResource(R.string.food_nutrients)) { showNutrients = true }
@@ -658,6 +661,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         planDay?.let { FoodPlanDayLines(it) }
                         if (sentence.isNotEmpty()) FoodSentence(sentence)
                         q?.let { FoodNoteLine(it) { showScore = true } }
+                        if (asTab) ForgeCard(contentPadding = 0.dp) { FoodEnergyRow(openEnergy) }
                         if (!asTab) DietPlanLine(dietPlan, planResolved, onClick = openDietPlan)
                         dietPlan?.let { p ->
                             DietBurnModelNote(p) {
@@ -665,12 +669,14 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                 CoreDietPlan.save(context, next); dietPlan = next
                             }
                         }
-                        // The day's burn and drinking as two rows of one card, as iOS `FoodEnergyWaterCard` (unslop round 2026-12-19).
                         if (!asTab && day == logicalDayNow()) {
-                            FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
-                                                onHydration = if (MoreDest.Hydration.shown(context)) {
-                                                    { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
-                                                } else null)
+                            ForgeCard(contentPadding = 0.dp) {
+                                FoodEnergyRow(openEnergy)
+                                if (MoreDest.Hydration.shown(context)) {
+                                    RowDivider()
+                                    FoodHydrationRow(viewModel, openHydration)
+                                }
+                            }
                         }
                         summary?.otherKcal?.let { kcal -> FoodOtherIntakeNote(kcal, summary?.otherSource ?: "") }
                     }
@@ -737,15 +743,13 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                     if (asTab) {
                         ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), emptyList())
-                        FoodEnergyWaterCard(
-                            viewModel,
-                            onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
-                            onHydration = if (MoreDest.Hydration.shown(context)) {
-                                { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
-                            } else null,
-                        ) {
+                        val showHydration = MoreDest.Hydration.shown(context)
+                        ForgeCard(contentPadding = 0.dp) {
+                            if (showHydration) {
+                                FoodHydrationRow(viewModel, openHydration)
+                            }
                             Column(Modifier.padding(horizontal = ForgeMetrics.space4)) {
-                                RowDivider()
+                                if (showHydration) RowDivider()
                                 SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet), onClick = openDietPlan)
                                 RowDivider()
                                 SettingsShortcutRow(stringResource(R.string.food_data_title)) { settingsSub = ForgeSettingsSub.FoodData }

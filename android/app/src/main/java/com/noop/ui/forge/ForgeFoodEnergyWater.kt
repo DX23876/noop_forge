@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,13 +34,8 @@ import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
-/**
- * iOS's `FoodEnergyWaterCard` (unslop round, 2026-12-19): the day's burn and drinking on the Nutrition page as two
- * rows of one card, each leading to its page. The burn row names its resting, everyday and active parts as iOS does.
- */
 @Composable
-internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: () -> Unit, onHydration: (() -> Unit)?,
-                                 shortcuts: @Composable () -> Unit = {}) {
+internal fun FoodEnergyRow(onEnergy: () -> Unit) {
     val context = LocalContext.current
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val dayKey = com.noop.ui.logicalDayNow().toString()
@@ -63,26 +57,27 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
             stringResource(R.string.forge_en_active) + " " + number(s.active),
         ).joinToString(" · ")
     }
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-        FoodFigureRow(Icons.Rounded.LocalFireDepartment, ForgeTokens.StrandPalette.forgeEnergyActive.resolve(),
-                      stringResource(R.string.food_energy), parts, energy?.total?.let(::number), "kcal", onEnergy)
-        if (onHydration != null) {
-            HorizontalDivider(Modifier.padding(start = 56.dp), color = Forge.colors.divider, thickness = 0.5.dp)
-            val today by viewModel.today.collectAsState()
-            val water by produceCachedState<Double?>("food.water.$dayKey", null, coreRevision) {
-                withContext(Dispatchers.IO) { runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) }.getOrNull() }
-            }
-            val litres = { ml: Double -> String.format(Locale.getDefault(), "%.1f", ml / 1000) }
-            val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
-            val goalLine = water?.takeIf { goalMl > 0 }?.let {
-                stringResource(R.string.forge_w_of_litres, litres(goalMl.toDouble())) + " · " +
-                    NumberFormat.getPercentInstance(Locale.getDefault()).format(it / goalMl.toDouble())
-            }
-            FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
-                          stringResource(R.string.nav_hydration), goalLine, water?.let(litres), "L", onHydration)
-        }
-        shortcuts()
+    FoodFigureRow(Icons.Rounded.LocalFireDepartment, ForgeTokens.StrandPalette.forgeEnergyActive.resolve(),
+                  stringResource(R.string.food_energy), parts, energy?.total?.let(::number), "kcal", onEnergy)
+}
+
+@Composable
+internal fun FoodHydrationRow(viewModel: com.noop.ui.AppViewModel, onHydration: () -> Unit) {
+    val context = LocalContext.current
+    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val dayKey = com.noop.ui.logicalDayNow().toString()
+    val today by viewModel.today.collectAsState()
+    val water by produceCachedState<Double?>("food.water.$dayKey", null, coreRevision) {
+        withContext(Dispatchers.IO) { runCatching { com.noop.analytics.HydrationStore.total(viewModel.repo) }.getOrNull() }
     }
+    val litres = { ml: Double -> String.format(Locale.getDefault(), "%.1f", ml / 1000) }
+    val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
+    val goalLine = water?.takeIf { goalMl > 0 }?.let {
+        stringResource(R.string.forge_w_of_litres, litres(goalMl.toDouble())) + " · " +
+            NumberFormat.getPercentInstance(Locale.getDefault()).format(it / goalMl.toDouble())
+    }
+    FoodFigureRow(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(),
+                  stringResource(R.string.nav_hydration), goalLine, water?.let(litres), "L", onHydration)
 }
 
 /** One row as iOS `ForgeRow` with a plain mark: symbol, title over a quiet line, the figure and its unit, a chevron. */
