@@ -2753,6 +2753,12 @@
     <string name="forge_settings_add">Add</string>
     <string name="forge_settings_steps_detail">How the strap\'s step estimate is calibrated</string>
     <string name="forge_settings_scores">Scores</string>
+    <string name="sleep_settings_detail">Alarm, wind-down nudge and nap detection</string>
+    <string name="energy_settings">Energy settings</string>
+    <string name="sleep_next_strap_alarm">Next strap alarm</string>
+    <string name="sleep_next_phone_alarm">Next alarm</string>
+    <string name="sleep_no_next_alarm">No upcoming alarm</string>
+    <string name="nutrition_settings_detail">Food data, diet planning and energy</string>
     <string name="forge_settings_sleep">Sleep</string>
     <string name="forge_settings_hrv_night">Whole night</string>
     <string name="forge_settings_hrv_deep">Deep sleep</string>
@@ -5364,6 +5370,7 @@
     <string name="food_score_costs">Costs points</string>
     <string name="food_score_costs_note">These start at full points and lose them as the amount rises.</string>
     <!-- Diet planner (2026-11-09) -->
+    <string name="diet_view_plan">View diet plan</string>
     <string name="diet_plan_your_diet">Plan your diet</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Goal, pace, way of eating and a forecast</string>
@@ -5445,7 +5452,7 @@
     <string name="diet_why_fasting52">Two days a week at about a quarter of your usual food, five ordinary days.</string>
     <string name="diet_why_alternate_day">Every other day at about a quarter of your usual food.</string>
     <string name="diet_why_alternate_day_full">Every other day without food. Only with a doctor\'s okay, not for people with diabetes or an eating disorder.</string>
-    <string name="diet_q_addon">Anything you leave out?</string>
+    <string name="diet_q_addon">Any dietary preferences?</string>
     <string name="diet_addon_none">Everything</string>
     <string name="diet_addon_pescatarian">Pescatarian</string>
     <string name="diet_addon_vegetarian">Vegetarian</string>
@@ -5523,7 +5530,6 @@
     <string name="food_off_name" translatable="false">Open Food Facts</string>
     <string name="forge_sl_tonight">Tonight</string>
     <string name="forge_sl_full_recovery">for full recovery</string>
-    <string name="forge_sl_need_alarm">Need %1$s h · alarm %2$s</string>
     <string name="forge_sl_bed_counts">Bedtime counts %1$s h, as set in Alarms.</string>
     <string name="forge_sl_this_night">This night</string>
     <string name="forge_sl_no_stages">No sleep stages for this night.</string>

@@ -5215,6 +5215,7 @@
     <string name="food_score_adds">加分</string>
     <string name="food_score_costs">扣分</string>
     <string name="food_score_costs_note">这些项起始为满分，随数量增加而扣分。</string>
+    <string name="diet_view_plan">查看饮食计划</string>
     <string name="diet_plan_your_diet">规划你的饮食</string>
     <string name="diet_plan">计划</string>
     <string name="diet_plan_line_empty">目标、速度、饮食方式和预测</string>
@@ -5296,7 +5297,7 @@
     <string name="diet_why_fasting52">每周两天只吃平常约四分之一的量，其余五天正常。</string>
     <string name="diet_why_alternate_day">每隔一天只吃平常约四分之一的量。</string>
     <string name="diet_why_alternate_day_full">隔天不进食。仅在医生同意下进行，不适合糖尿病或进食障碍人群。</string>
-    <string name="diet_q_addon">有什么不吃的吗？</string>
+    <string name="diet_q_addon">有什么饮食偏好吗？</string>
     <string name="diet_addon_none">全部</string>
     <string name="diet_addon_pescatarian">鱼素</string>
     <string name="diet_addon_vegetarian">素食</string>
@@ -5373,7 +5374,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s 克 · %3$s 大卡</string>
     <string name="forge_sl_tonight">今晚</string>
     <string name="forge_sl_full_recovery">以完全恢复</string>
-    <string name="forge_sl_need_alarm">需要 %1$s 小时 · 闹钟 %2$s</string>
     <string name="forge_sl_bed_counts">就寝时间按“闹钟”中设置的 %1$s 小时计算。</string>
     <string name="forge_sl_this_night">这一晚</string>
     <string name="forge_sl_no_stages">这一晚没有睡眠阶段。</string>
@@ -9089,4 +9089,10 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="strap_access_state_unlocked">已解锁</string>
     <string name="strap_access_held_back_detail">连续两次传输都没有历史数据。手环时钟从未设置，或固件扣留了历史数据时会出现这种情况。只要手机在附近，实时心率仍可使用。</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">不止于手环</string>
+    <string name="energy_settings">能量设置</string>
+    <string name="sleep_settings_detail">闹钟、睡前放松提醒和小睡检测</string>
+    <string name="nutrition_settings_detail">食物数据、饮食计划与能量</string>
+    <string name="sleep_next_strap_alarm">下一个手环闹钟</string>
+    <string name="sleep_next_phone_alarm">下一个闹钟</string>
+    <string name="sleep_no_next_alarm">没有即将响起的闹钟</string>
 </resources>

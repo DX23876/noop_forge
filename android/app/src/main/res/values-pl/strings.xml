@@ -5308,6 +5308,7 @@
     <string name="food_score_adds">Dodaje punkty</string>
     <string name="food_score_costs">Odejmuje punkty</string>
     <string name="food_score_costs_note">Te zaczynają z pełną liczbą punktów i tracą je wraz ze wzrostem ilości.</string>
+    <string name="diet_view_plan">Zobacz plan żywieniowy</string>
     <string name="diet_plan_your_diet">Zaplanuj dietę</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Cel, tempo, sposób odżywiania i prognoza</string>
@@ -5389,7 +5390,7 @@
     <string name="diet_why_fasting52">Dwa dni w tygodniu około ćwierć zwykłego jedzenia, pięć zwykłych dni.</string>
     <string name="diet_why_alternate_day">Co drugi dzień około ćwierć zwykłego jedzenia.</string>
     <string name="diet_why_alternate_day_full">Co drugi dzień bez jedzenia. Tylko za zgodą lekarza, nie dla osób z cukrzycą lub zaburzeniami odżywiania.</string>
-    <string name="diet_q_addon">Czegoś nie jesz?</string>
+    <string name="diet_q_addon">Masz jakieś preferencje żywieniowe?</string>
     <string name="diet_addon_none">Wszystko</string>
     <string name="diet_addon_pescatarian">Peskatarianizm</string>
     <string name="diet_addon_vegetarian">Wegetariańska</string>
@@ -5466,7 +5467,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Dziś wieczorem</string>
     <string name="forge_sl_full_recovery">do pełnej regeneracji</string>
-    <string name="forge_sl_need_alarm">Potrzeba %1$s h · budzik %2$s</string>
     <string name="forge_sl_bed_counts">Pora snu liczy %1$s h, jak ustawiono w Alarmach.</string>
     <string name="forge_sl_this_night">Ta noc</string>
     <string name="forge_sl_no_stages">Brak faz snu dla tej nocy.</string>
@@ -9352,4 +9352,10 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="strap_access_state_unlocked">Odblokowany</string>
     <string name="strap_access_held_back_detail">Dwa pobrania z rzędu nie przyniosły historii. Dzieje się tak, gdy zegar paska nigdy nie został ustawiony lub jego oprogramowanie zatrzymuje historię. Tętno na żywo działa, dopóki telefon jest w pobliżu.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Nie tylko pasek</string>
+    <string name="energy_settings">Ustawienia energii</string>
+    <string name="sleep_settings_detail">Alarm, przypomnienie o wyciszeniu i wykrywanie drzemek</string>
+    <string name="nutrition_settings_detail">Dane żywności, planowanie diety i energia</string>
+    <string name="sleep_next_strap_alarm">Następny alarm opaski</string>
+    <string name="sleep_next_phone_alarm">Następny alarm</string>
+    <string name="sleep_no_next_alarm">Brak nadchodzących alarmów</string>
 </resources>

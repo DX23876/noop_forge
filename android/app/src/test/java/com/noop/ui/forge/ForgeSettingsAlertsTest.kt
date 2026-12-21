@@ -70,18 +70,10 @@ class ForgeSettingsAlertsTest {
     }
 
     @Test
-    fun windDownShortcutDoesNotTriggerOrConsumeAddSleep() {
-        SleepArrival.requestWindDown()
-        try {
-            assertFalse(SleepArrival.consume())
-            assertTrue(SleepArrival.windDown)
-            SleepArrival.requestAdd()
-            SleepArrival.finishWindDown()
-            assertFalse(SleepArrival.windDown)
-            assertTrue(SleepArrival.consume())
-        } finally {
-            SleepArrival.finishWindDown()
-            SleepArrival.consume()
+    fun sleepAndNutritionSettingsAreSearchable() {
+        for ((query, page) in mapOf("nap detection" to ForgeSettingsPage.Sleep, "smart alarm" to ForgeSettingsPage.Sleep,
+                                    "food data" to ForgeSettingsPage.Nutrition, "plan your diet" to ForgeSettingsPage.Nutrition)) {
+            assertEquals(query, page, matchingSettingsEntries(query) { "" }.single().page)
         }
     }
 

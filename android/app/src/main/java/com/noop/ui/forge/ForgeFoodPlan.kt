@@ -625,21 +625,11 @@ internal fun DietBurnModelNote(plan: CoreDietPlan.Plan, onDismiss: () -> Unit) {
 /** The plan in one line at the top of Nutrition. */
 @Composable
 internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resolved?, onClick: () -> Unit) {
-    val context = LocalContext.current
-    val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.surface).clickable(role = Role.Button, onClick = onClick).padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(plan?.let { dietFormArt(context, it.form) } ?: R.drawable.food_score_hero), null, contentScale = ContentScale.Crop,
-              modifier = Modifier.size(40.dp).clip(CircleShape))
-        Spacer(Modifier.width(ForgeMetrics.space3))
-        Column(Modifier.weight(1f)) {
-            Text(if (plan == null || resolved == null) stringResource(R.string.diet_plan_your_diet)
-                 else if (resolved.goal == "maintain" || plan.hideNumbers) goalName(resolved.goal)
-                 else listOf(goalName(resolved.goal), stringResource(R.string.diet_pace_a_week, pct(resolved.pacePercent))).joinToString(" · "),
-                 style = Forge.type.subhead, color = colors.text)
-            Text(plan?.let { formName(it.form) } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1)
-        }
-        Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary)
+    val title = if (plan == null || resolved == null) stringResource(R.string.diet_plan_your_diet)
+                else if (resolved.goal == "maintain" || plan.hideNumbers) goalName(resolved.goal)
+                else listOf(goalName(resolved.goal), stringResource(R.string.diet_pace_a_week, pct(resolved.pacePercent))).joinToString(" · ")
+    SettingsCard(null, null) {
+        SettingsShortcutRow(title, plan?.let { formName(it.form) }, onClick)
     }
 }
 

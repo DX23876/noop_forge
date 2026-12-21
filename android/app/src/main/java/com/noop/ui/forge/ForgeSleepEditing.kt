@@ -374,11 +374,6 @@ private fun DayRow(label: String, day: String, onPick: () -> Unit) {
  * `FoodArrival` does. The entry used to open the tab and stop there (reported 2026-11-20).
  */
 internal object SleepArrival {
-    var windDown by mutableStateOf(false)
-        private set
-    fun requestWindDown() { windDown = true }
-    fun finishWindDown() { windDown = false }
-
     // Observable, so a request made while the Sleep tab is already open (its "All in" list) opens the dialog too.
     var pendingAdd by mutableStateOf(false)
         private set

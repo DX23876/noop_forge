@@ -5265,6 +5265,7 @@
     <string name="food_score_adds">Aggiunge punti</string>
     <string name="food_score_costs">Toglie punti</string>
     <string name="food_score_costs_note">Questi partono con tutti i punti e li perdono man mano che la quantità aumenta.</string>
+    <string name="diet_view_plan">Visualizza il piano alimentare</string>
     <string name="diet_plan_your_diet">Pianifica la tua dieta</string>
     <string name="diet_plan">Piano</string>
     <string name="diet_plan_line_empty">Obiettivo, ritmo, modo di mangiare e previsione</string>
@@ -5346,7 +5347,7 @@
     <string name="diet_why_fasting52">Due giorni a settimana a circa un quarto del tuo cibo abituale, cinque giorni normali.</string>
     <string name="diet_why_alternate_day">A giorni alterni circa un quarto del tuo cibo abituale.</string>
     <string name="diet_why_alternate_day_full">Un giorno sì e uno no senza cibo. Solo con l\'ok di un medico, non per chi ha il diabete o un disturbo alimentare.</string>
-    <string name="diet_q_addon">C\'è qualcosa che eviti?</string>
+    <string name="diet_q_addon">Hai preferenze alimentari?</string>
     <string name="diet_addon_none">Tutto</string>
     <string name="diet_addon_pescatarian">Pescetariana</string>
     <string name="diet_addon_vegetarian">Vegetariana</string>
@@ -5423,7 +5424,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Stanotte</string>
     <string name="forge_sl_full_recovery">per un recupero completo</string>
-    <string name="forge_sl_need_alarm">Bisogno %1$s h · sveglia %2$s</string>
     <string name="forge_sl_bed_counts">L’ora di andare a letto conta %1$s h, come impostato in Sveglie.</string>
     <string name="forge_sl_this_night">Questa notte</string>
     <string name="forge_sl_no_stages">Nessuna fase del sonno per questa notte.</string>
@@ -9251,4 +9251,10 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_access_state_unlocked">Sbloccato</string>
     <string name="strap_access_held_back_detail">Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Oltre la fascia</string>
+    <string name="energy_settings">Impostazioni energia</string>
+    <string name="sleep_settings_detail">Sveglia, promemoria per rilassarti e rilevamento dei sonnellini</string>
+    <string name="nutrition_settings_detail">Dati alimentari, piano alimentare ed energia</string>
+    <string name="sleep_next_strap_alarm">Prossima sveglia del bracciale</string>
+    <string name="sleep_next_phone_alarm">Prossima sveglia</string>
+    <string name="sleep_no_next_alarm">Nessuna sveglia in programma</string>
 </resources>

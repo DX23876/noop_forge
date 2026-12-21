@@ -69,6 +69,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.TouchApp
@@ -188,6 +189,8 @@ enum class ForgeSettingsPage(val titleRes: Int, val subtitleRes: Int, val icon: 
     BatteryRecording(R.string.forge_settings_battery, R.string.fsp6_sub_battery, Icons.Rounded.Battery5Bar),
     StrapActions(R.string.forge_settings_actions, R.string.fsp6_sub_actions, Icons.Rounded.TouchApp),
     Training(R.string.forge_training, R.string.forge_st_subtitle, Icons.Rounded.FitnessCenter),
+    Sleep(R.string.nav_sleep, R.string.sleep_settings_detail, Icons.Rounded.Bedtime),
+    Nutrition(R.string.explore_category_nutrition, R.string.nutrition_settings_detail, Icons.Rounded.Restaurant),
     TodayTrends(R.string.forge_settings_today_trends, R.string.fsp6_sub_today, Icons.Rounded.Dashboard),
     Coach(R.string.forge_settings_coach, R.string.fsp6_sub_coach, Icons.Rounded.AutoAwesome, hosted = true),
     Notifications(R.string.nav_notifications, R.string.fsp6_alerts_subtitle, Icons.Rounded.NotificationsActive),
@@ -212,7 +215,7 @@ internal val HUB_GROUPS = listOf(
     R.string.forge_settings_group_you to listOf(ForgeSettingsPage.Profile, ForgeSettingsPage.Goals),
     R.string.forge_settings_group_strap to listOf(ForgeSettingsPage.Strap, ForgeSettingsPage.BatteryRecording,
                                                   ForgeSettingsPage.StrapActions),
-    R.string.forge_settings_group_training to listOf(ForgeSettingsPage.Training, ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Coach),
+    R.string.forge_settings_group_training to listOf(ForgeSettingsPage.Training, ForgeSettingsPage.Sleep, ForgeSettingsPage.Nutrition, ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Coach),
     R.string.forge_settings_group_notifications_alerts to listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts,
                                                                  ForgeSettingsPage.QuietHours),
     R.string.forge_settings_group_display to listOf(ForgeSettingsPage.LanguageUnits, ForgeSettingsPage.Appearance),
@@ -225,6 +228,12 @@ internal val HUB_GROUPS = listOf(
  * title; [closes] marks the classic screens that draw their own close button and fill the page.
  */
 enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCard>? = null, val closes: Boolean = false) {
+    Alarms(R.string.nav_alarms),
+    EnergyOverview(R.string.forge_energy_title),
+    Energy(R.string.energy_settings),
+    FoodData(R.string.food_data_title),
+    FoodSetup(R.string.food_setup_again),
+    DietPlanner(R.string.diet_plan_your_diet),
     StepsCalibration(R.string.l10n_settings_screen_steps_estimate_ce7a604d, closes = true),
     StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
@@ -309,10 +318,10 @@ internal val ForgeSettingsPage.menuTopic: MenuTopic
         ForgeSettingsPage.Profile -> MenuTopic.body
         ForgeSettingsPage.Strap, ForgeSettingsPage.StrapActions, ForgeSettingsPage.WristAlerts,
         ForgeSettingsPage.LanguageUnits, ForgeSettingsPage.Appearance -> MenuTopic.device
-        ForgeSettingsPage.BatteryRecording -> MenuTopic.food
+        ForgeSettingsPage.BatteryRecording, ForgeSettingsPage.Nutrition -> MenuTopic.food
         ForgeSettingsPage.Training -> MenuTopic.training
         ForgeSettingsPage.Coach, ForgeSettingsPage.Calculations, ForgeSettingsPage.Lab -> MenuTopic.coach
-        ForgeSettingsPage.QuietHours -> MenuTopic.sleep
+        ForgeSettingsPage.QuietHours, ForgeSettingsPage.Sleep -> MenuTopic.sleep
         ForgeSettingsPage.DataBackup -> MenuTopic.water
         ForgeSettingsPage.Help, ForgeSettingsPage.About -> MenuTopic.journal
         ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Notifications -> MenuTopic.neutral
@@ -475,6 +484,8 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
         }
         group(R.string.forge_hub_plan_coach, listOf(
             page(ForgeSettingsPage.Training),
+            page(ForgeSettingsPage.Sleep),
+            page(ForgeSettingsPage.Nutrition),
             page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
         group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
             // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
@@ -591,7 +602,26 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Strap -> StrapSettingsPage(viewModel, onOpenPage, onOpen)
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen, onOpenPage)
-                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
+                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, onOpenPage)
+                ForgeSettingsPage.Sleep -> {
+                    SleepAlertsCard(viewModel) { onOpen(ForgeSettingsSub.Alarms) }
+                    com.noop.ui.NapDetectionCard(viewModel)
+                }
+                ForgeSettingsPage.Nutrition -> {
+                    FoodGoalsCard {
+                        RowDivider()
+                        LinkRow(stringResource(R.string.diet_plan_your_diet), null) { onOpen(ForgeSettingsSub.DietPlanner) }
+                        RowDivider()
+                        LinkRow(stringResource(R.string.forge_energy_title), null) { onOpen(ForgeSettingsSub.EnergyOverview) }
+                    }
+                    SettingsCard(null, null) {
+                        LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
+                    }
+                    FoodExtrasCards(scroll, showNotifications = notificationTarget == NotificationTarget.Nutrition)
+                    SettingsCard(null, null) {
+                        LinkRow(stringResource(R.string.food_setup_again), null) { onOpen(ForgeSettingsSub.FoodSetup) }
+                    }
+                }
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
                 ForgeSettingsPage.Training -> {
@@ -766,6 +796,12 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
                       onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
     val context = LocalContext.current
     when (sub) {
+        ForgeSettingsSub.Alarms -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.SmartAlarmScreen(viewModel) }
+        ForgeSettingsSub.FoodData -> ForgeFoodDataPage(onBack)
+        ForgeSettingsSub.FoodSetup -> ForgeFoodSetupPage { markFoodSetupDone(context); onBack() }
+        ForgeSettingsSub.EnergyOverview -> ForgeEnergyOverview(onBack)
+        ForgeSettingsSub.Energy -> ForgeEnergyPlanPage(onBack, settings = true)
+        ForgeSettingsSub.DietPlanner -> DietPlannerSettings(onBack)
         ForgeSettingsSub.StepsCalibration -> Hosted(stringResource(sub.titleRes), onBack) {
             val profile = remember { ProfileStore.from(context) }
             var revision by remember { mutableIntStateOf(0) }

@@ -477,6 +477,7 @@ internal fun TrainingWristCard() {
 enum class NotificationTarget(val page: ForgeSettingsPage) {
     Training(ForgeSettingsPage.Training),
     Goals(ForgeSettingsPage.Goals),
+    Nutrition(ForgeSettingsPage.Nutrition),
     TargetZone(ForgeSettingsPage.Training),
 }
 
@@ -495,16 +496,22 @@ internal fun WristAlertsShortcut(master: Boolean) {
 }
 
 @Composable
+internal fun SettingsShortcutRow(title: String, detail: String? = null, onClick: () -> Unit) {
+    LinkRow(title, detail, trailingIcon = Icons.Rounded.OpenInNew, onClick = onClick)
+}
+
+@Composable
 internal fun FeatureShortcut(
     label: Int,
     showLink: Boolean = true,
     title: String = stringResource(label),
     detail: String? = null,
+    trailingIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.OpenInNew,
     content: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     // Keep the open page in place when enabling alerts hides its shortcut.
-    if (showLink) LinkRow(title, detail, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    if (showLink) LinkRow(title, detail, trailingIcon = trailingIcon) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -514,7 +521,7 @@ internal fun FeatureShortcut(
 }
 
 @Composable
-internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit, onOpenPage: (ForgeSettingsPage) -> Unit) {
     // How much the app says on its own leads the page: every voice below asks it first (iOS `CounterpartSettingsEntry.dial`).
     SettingsCard(title = null, blurb = null) {
         // How much the app says on its own: the coach's topic (ForgeMenuHues).
@@ -531,17 +538,9 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
     SettingsCard(null, null) {
         NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
         RowDivider()
-        FeatureShortcut(R.string.food_reminder_channel) { close ->
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                var setup by rememberSaveable { mutableStateOf(false) }
-                androidx.activity.compose.BackHandler(setup) { setup = false }
-                if (setup) ForgeFoodSetupPage { setup = false }
-                else ForgeFoodDataPage(onBack = close, onSetup = { setup = true }, showNotifications = true)
-            }
-        }
+        NotificationShortcut(NotificationTarget.Nutrition, R.string.food_reminder_channel)
         RowDivider()
-        LinkRow(stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f), null,
-                trailingIcon = Icons.Rounded.OpenInNew) { SleepArrival.requestWindDown() }
+        SettingsShortcutRow(stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f)) { onOpenPage(ForgeSettingsPage.Sleep) }
         RowDivider()
         FeatureShortcut(R.string.forge_body_title) { close ->
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {

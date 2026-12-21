@@ -5297,6 +5297,7 @@
     <string name="food_score_adds">Suma puntos</string>
     <string name="food_score_costs">Resta puntos</string>
     <string name="food_score_costs_note">Estos empiezan con todos los puntos y los pierden al subir la cantidad.</string>
+    <string name="diet_view_plan">Ver plan de dieta</string>
     <string name="diet_plan_your_diet">Planifica tu dieta</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Objetivo, ritmo, forma de comer y una previsión</string>
@@ -5378,7 +5379,7 @@
     <string name="diet_why_fasting52">Dos días a la semana con un cuarto de lo que comes normalmente, cinco días normales.</string>
     <string name="diet_why_alternate_day">Un día sí y otro no, más o menos un cuarto de lo que comes normalmente.</string>
     <string name="diet_why_alternate_day_full">Un día sí y otro no sin comer. Solo con el visto bueno de un médico, no para personas con diabetes o un trastorno alimentario.</string>
-    <string name="diet_q_addon">¿Dejas algo fuera?</string>
+    <string name="diet_q_addon">¿Tienes alguna preferencia alimentaria?</string>
     <string name="diet_addon_none">Todo</string>
     <string name="diet_addon_pescatarian">Pescetariana</string>
     <string name="diet_addon_vegetarian">Vegetariana</string>
@@ -5455,7 +5456,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Esta noche</string>
     <string name="forge_sl_full_recovery">para recuperarte del todo</string>
-    <string name="forge_sl_need_alarm">Necesitas %1$s h · alarma %2$s</string>
     <string name="forge_sl_bed_counts">La hora de acostarse cuenta con %1$s h, como en Alarmas.</string>
     <string name="forge_sl_this_night">Esta noche</string>
     <string name="forge_sl_no_stages">No hay fases de sueño para esta noche.</string>
@@ -9283,4 +9283,10 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_access_state_unlocked">Desbloqueada</string>
     <string name="strap_access_held_back_detail">Dos descargas seguidas no trajeron historial. Pasa cuando el reloj de la correa nunca se ajustó o su firmware retiene el historial. El pulso en directo sigue funcionando mientras el móvil está cerca.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Más allá de la pulsera</string>
+    <string name="energy_settings">Ajustes de energía</string>
+    <string name="sleep_settings_detail">Alarma, recordatorio para relajarte y detección de siestas</string>
+    <string name="nutrition_settings_detail">Datos de alimentos, planificación de la dieta y energía</string>
+    <string name="sleep_next_strap_alarm">Próxima alarma de la pulsera</string>
+    <string name="sleep_next_phone_alarm">Próxima alarma</string>
+    <string name="sleep_no_next_alarm">No hay alarmas próximas</string>
 </resources>

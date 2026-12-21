@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Air
@@ -67,7 +68,7 @@ import com.noop.ui.ProfileStore
  * body, what works, momentum, explore) are in their tabs' "All in" lists, so no screen has two homes.
  */
 @Composable
-internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit, onSearch: (() -> Unit)? = null) {
+internal fun ForgeYouPage(viewModel: AppViewModel, tab: ForgeTab?, onClose: () -> Unit, onSearch: (() -> Unit)? = null) {
     val context = LocalContext.current
     // The pages this one opens are siblings of its own overlay, not children of it: the overlay host draws only the
     // top page, so a page opened from inside this one would take this one out of the composition and close itself.
@@ -78,12 +79,12 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit, onSearch
     var battery by rememberSaveable { mutableStateOf(false) }
     // A Settings page or sub-page opened straight from a row here (Your data, What Forge learned, Help).
     var settingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
-    var settingsPage by remember { mutableStateOf<ForgeSettingsPage?>(null) }
+    var settingsPage by rememberSaveable { mutableStateOf<ForgeSettingsPage?>(null) }
     // Read again whenever a page closes, so a photo or name changed in Settings shows at once.
     remember(settings, profile) { ProfileStore.from(context).name }
 
     ForgeOverlayPage(onDismiss = onClose) {
-        YouContent(viewModel, onClose, onProfile = { profile = true }, onSettings = { settings = true },
+        YouContent(viewModel, tab, onClose, onProfile = { profile = true }, onSettings = { settings = true },
                    onBadges = { badges = true }, onBattery = { battery = true }, onOpen = { more.push(MoreRoute.Dest(it)) },
                    onSub = { settingsSub = it }, onPage = { settingsPage = it })
     }
@@ -116,7 +117,7 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit, onSearch
 }
 
 @Composable
-private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: () -> Unit, onSettings: () -> Unit,
+private fun YouContent(viewModel: AppViewModel, tab: ForgeTab?, onClose: () -> Unit, onProfile: () -> Unit, onSettings: () -> Unit,
                        onBadges: () -> Unit, onBattery: () -> Unit, onOpen: (MoreDest) -> Unit,
                        onSub: (ForgeSettingsSub) -> Unit, onPage: (ForgeSettingsPage) -> Unit) {
     val colors = Forge.colors
@@ -149,10 +150,29 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
                 YouRow(Icons.Rounded.Folder, stringResource(R.string.forge_your_data), MenuTopic.water.hue) { onSub(ForgeSettingsSub.YourData) },
                 // goals yellow is the Goals tile's; the trophy's orange
                 YouRow(Icons.Rounded.EmojiEvents, stringResource(R.string.forge_you_achievements), MenuHue.orange, onBadges)))
-            YouRows(listOf(
-                YouRow(Icons.Rounded.Settings, stringResource(R.string.nav_settings), MenuTopic.device.hue, onSettings),
-                // journal brown is the Journal tile's
-                YouRow(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.f_you_help), MenuHue.mint) { onPage(ForgeSettingsPage.Help) }))
+            val tabSettings = when (tab) {
+                ForgeTab.Trends -> ForgeSettingsPage.TodayTrends
+                ForgeTab.Training -> ForgeSettingsPage.Training
+                ForgeTab.Sleep -> ForgeSettingsPage.Sleep
+                ForgeTab.Nutrition -> ForgeSettingsPage.Nutrition
+                ForgeTab.Coach -> ForgeSettingsPage.Coach
+                ForgeTab.Today, ForgeTab.Health, ForgeTab.More, null -> null
+            }
+            YouMenuCard {
+                HealthLinkRow(Icons.Rounded.Settings, MenuTopic.device.symbol(), stringResource(R.string.nav_settings), null, onSettings)
+                tabSettings?.let { page ->
+                    val shape = RoundedCornerShape(ForgeMetrics.cardRadius)
+                    val tint = page.menuTopic.symbol()
+                    Box(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space2).clip(shape)
+                        .background(tint.copy(alpha = 0.08f)).border(ForgeMetrics.hairline, tint, shape)
+                        .padding(horizontal = ForgeMetrics.space2)) {
+                        SettingsShortcutRow(stringResource(page.titleRes)) { onPage(page) }
+                    }
+                }
+                HealthLinkRow(Icons.AutoMirrored.Rounded.Help, MenuHue.mint.symbol(), stringResource(R.string.f_you_help), null) {
+                    onPage(ForgeSettingsPage.Help)
+                }
+            }
             Spacer(Modifier.size(ForgeMetrics.space4))
         }
     }
@@ -220,9 +240,15 @@ private fun YouTitleRow(onClose: () -> Unit) {
 /** A group of rows in one card, as iOS's `ForgeGroup` of `ForgeRow`, each symbol on its menu hue's tile. */
 @Composable
 private fun YouRows(rows: List<YouRow>) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(forgeCardSurface())) {
+    YouMenuCard {
         rows.forEach { HealthLinkRow(it.icon, it.hue.symbol(), it.title, null, it.onClick) }
     }
+}
+
+@Composable
+private fun YouMenuCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(forgeCardSurface()),
+           content = content)
 }
 
 private class YouRow(val icon: ImageVector, val title: String, val hue: MenuHue, val onClick: () -> Unit)

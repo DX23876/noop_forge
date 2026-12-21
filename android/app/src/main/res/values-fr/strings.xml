@@ -5296,6 +5296,7 @@
     <string name="food_score_adds">Rapporte des points</string>
     <string name="food_score_costs">Coûte des points</string>
     <string name="food_score_costs_note">Ceux-ci partent avec tous les points et les perdent quand la quantité augmente.</string>
+    <string name="diet_view_plan">Voir le plan alimentaire</string>
     <string name="diet_plan_your_diet">Planifie ton alimentation</string>
     <string name="diet_plan">Plan</string>
     <string name="diet_plan_line_empty">Objectif, rythme, façon de manger et prévision</string>
@@ -5377,7 +5378,7 @@
     <string name="diet_why_fasting52">Deux jours par semaine à environ un quart de ce que tu manges d\'habitude, cinq jours ordinaires.</string>
     <string name="diet_why_alternate_day">Un jour sur deux, environ un quart de ce que tu manges d\'habitude.</string>
     <string name="diet_why_alternate_day_full">Un jour sur deux sans manger. Seulement avec l\'accord d\'un médecin, pas pour les personnes diabétiques ou ayant un trouble alimentaire.</string>
-    <string name="diet_q_addon">Tu évites quelque chose ?</string>
+    <string name="diet_q_addon">As-tu des préférences alimentaires ?</string>
     <string name="diet_addon_none">Tout</string>
     <string name="diet_addon_pescatarian">Pescétarien</string>
     <string name="diet_addon_vegetarian">Végétarien</string>
@@ -5454,7 +5455,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Ce soir</string>
     <string name="forge_sl_full_recovery">pour une récupération complète</string>
-    <string name="forge_sl_need_alarm">Besoin %1$s h · réveil %2$s</string>
     <string name="forge_sl_bed_counts">L’heure du coucher compte %1$s h, comme réglé dans Alarmes.</string>
     <string name="forge_sl_this_night">Cette nuit</string>
     <string name="forge_sl_no_stages">Aucune phase de sommeil pour cette nuit.</string>
@@ -9282,4 +9282,10 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="strap_access_state_unlocked">Déverrouillé</string>
     <string name="strap_access_held_back_detail">Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Au-delà du bracelet</string>
+    <string name="energy_settings">Réglages de l’énergie</string>
+    <string name="sleep_settings_detail">Réveil, rappel pour décompresser et détection des siestes</string>
+    <string name="nutrition_settings_detail">Données alimentaires, planification des repas et énergie</string>
+    <string name="sleep_next_strap_alarm">Prochaine alarme du bracelet</string>
+    <string name="sleep_next_phone_alarm">Prochaine alarme</string>
+    <string name="sleep_no_next_alarm">Aucune alarme à venir</string>
 </resources>
