@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -76,7 +77,7 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}, 
         if (p == null || !p.available) {
             Text(stringResource(if (loaded) R.string.forge_goals_no_data_yet else R.string.forge_goals_loading),
                  style = Forge.type.body, color = Forge.sceneInk.secondary)
-            if (!settings) EnergySettingsShortcut { revision++ }
+            if (!settings) EnergySettingsRow { revision++ }
             return@SettingsColumn
         }
         if (!settings) {
@@ -90,7 +91,7 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}, 
                     done(ok); if (ok) revision++
                 }
             })
-            EnergySettingsShortcut { revision++ }
+            EnergySettingsRow { revision++ }
             return@SettingsColumn
         }
         TargetCard(p) { rate -> change { CoreEnergyPlan.setTargetKgPerWeek(context, rate) } }
@@ -110,9 +111,9 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}, 
 }
 
 @Composable
-internal fun EnergySettingsShortcut(onReturn: () -> Unit) {
+internal fun EnergySettingsRow(onReturn: () -> Unit) {
     SettingsCard(null, null) {
-        FeatureShortcut(R.string.energy_settings) { close ->
+        FeatureShortcut(R.string.energy_settings, trailingIcon = Icons.Rounded.ChevronRight) { close ->
             ForgeSettings(androidx.lifecycle.viewmodel.compose.viewModel(), initialSub = ForgeSettingsSub.Energy,
                           onClose = { close(); onReturn() })
         }

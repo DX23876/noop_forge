@@ -506,11 +506,12 @@ internal fun FeatureShortcut(
     showLink: Boolean = true,
     title: String = stringResource(label),
     detail: String? = null,
+    trailingIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.OpenInNew,
     content: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     // Keep the open page in place when enabling alerts hides its shortcut.
-    if (showLink) SettingsShortcutRow(title, detail) { open = true }
+    if (showLink) LinkRow(title, detail, trailingIcon = trailingIcon) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {

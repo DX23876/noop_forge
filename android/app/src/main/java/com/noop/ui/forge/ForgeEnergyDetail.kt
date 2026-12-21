@@ -122,7 +122,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
         if (s != null && (s.total != null || eaten != null)) {
             Hero(s, d, eaten, isToday)
             Parts(s, d)
-            EnergySettingsShortcut { scaleRevision++ }
+            EnergySettingsRow { scaleRevision++ }
             RateCard(d, isToday, comparison) { comparison = it }
         } else {
             EmptyCard(isToday)
