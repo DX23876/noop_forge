@@ -257,6 +257,37 @@ struct StudioBuilderState {
         if on { setup.spare.insert(part) } else { setup.spare.remove(part) }
     }
 
+    /// The wearer asks for an exercise by hand (`StudioSetup.wanted`): the solver keeps each one in its picks, so the
+    /// plan is built around it where it fits the week. Taking it back removes it again. Set before the plan is solved.
+    mutating func want(_ exerciseId: String, _ on: Bool) {
+        if on {
+            if !setup.wanted.contains(exerciseId) { setup.wanted.append(exerciseId) }
+        } else {
+            setup.wanted.removeAll { $0 == exerciseId }
+        }
+    }
+
+    /// A session of the first week saved from its sheet on the review card: the whole-plan swaps first, then the liked
+    /// exercises, then this week's edit, and the one validator judges the result like any other change.
+    mutating func saveReviewedSession(_ session: StudioSession, sessionId: String,
+                                      swaps: [(String, StudioSwapChoice)], likes: [String],
+                                      catalogue: [TrainingExercise], now: Int,
+                                      validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
+        guard let plan = checked?.plan else { return }
+        let edited = StudioPlanLogic.edited(plan, session: session, sessionId: sessionId, week: 0, swaps: swaps,
+                                            likes: likes, catalogue: catalogue, now: now)
+        let result = validate(edited)
+        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+    }
+
+    /// A session of the first week taken out, leaving a rest day, judged like any other change.
+    mutating func removeReviewedSession(sessionId: String, now: Int,
+                                        validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
+        guard let plan = checked?.plan else { return }
+        let result = validate(plan.removing(sessionId: sessionId, inWeek: 0, now: now))
+        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+    }
+
     /// What the plan already respects from the safety layer, in one line.
     static func healthText(_ limits: PlanLimits) -> String {
         var parts: [String] = []

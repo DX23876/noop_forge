@@ -91,7 +91,7 @@ struct ForgeTrainingFlagship: View {
                 .padding(.horizontal, 4).padding(.top, 12)
             }
             if let plan = studio.active {
-                StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
+                StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: studio.todayRoutines,
                                  onStartRoutine: onStartRoutine, onStartRoutineFromSheet: onStartRoutineFromSheet,
                                  advice: guidance?.advice)
             }
@@ -142,8 +142,7 @@ struct ForgeTrainingFlagship: View {
         }
         .task(id: "\(repo.refreshSeq)|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
         .sheet(item: $setup) { kind in
-            // A new walking or running plan takes over from a followed Studio plan, which rests (its done days stay).
-            TrainingLadderSetupSheet(kind: kind) { restStudioThenReload() }
+            TrainingLadderSetupSheet(kind: kind) { reload() }
         }
         .sheet(item: $editingLadder) { kind in
             TrainingLadderSetupSheet(kind: kind, existing: kind == .walk ? walk?.plan : run?.plan) { reload() }
@@ -179,7 +178,7 @@ struct ForgeTrainingFlagship: View {
             NavigationStack {
                 TrainingPlanBuilderView(model: hub) { saved in
                     buildingStrength = false
-                    restStudioThenReload()
+                    reload()
                     openProgram = OpenedProgram(id: saved.id)
                 }
                 .environmentObject(repo)
@@ -239,13 +238,6 @@ struct ForgeTrainingFlagship: View {
     }
 
     private func reload() { Task { await load() } }
-
-    private func restStudioThenReload() {
-        Task {
-            if let plan = studio.active { await studio.rest(plan, repo: repo) }
-            await load()
-        }
-    }
 
     /// Where a plan's last read is kept in memory, by day: today's session belongs to today.
     static func ladderKey(_ kind: LadderPlan.Kind) -> String { ForgeLastValues.dayKey("training.ladder." + kind.rawValue) }

@@ -2,6 +2,7 @@ import Foundation
 import StrandCore
 import StrandAnalytics
 import StrandTraining
+import WhoopStore
 
 // The rules behind the Training Studio's session screens, shared by the iPhone and Android (moved out of the iPhone
 // views 2026-12-11 so the Android core runs the same code instead of a second copy): the running guided session around
@@ -10,6 +11,20 @@ import StrandTraining
 // and the screens; nothing here draws.
 //
 // Analysis migration required: no. Nothing derived changes; plans and answers are the wearer's input.
+
+/// The open sessions of the followed Studio plan by day, named as the plan names them, for the pages that list a week
+/// next to the routines and the coach's sessions ("This week's plan"). A Studio plan lives beside the other plans, so
+/// its days belong in every list of the week; the iPhone and Android read them through this one function.
+enum StudioWeekSessions {
+    static func titles(store: WhoopStore, from: String, to: String) async -> [String: [String]] {
+        guard let rows = try? await store.plannedDays(from: from, to: to, source: .studio) else { return [:] }
+        var out: [String: [String]] = [:]
+        for row in rows.sorted(by: { $0.id < $1.id }) where row.status.isOpen {
+            out[row.day, default: []].append(StudioMaterialize.session(of: row).map(StudioSessionText.title) ?? row.title)
+        }
+        return out
+    }
+}
 
 /// A guided session while it runs: the player, the wall-clock window it really ran and the profile bar each step lights.
 /// The screens feed it one-second ticks and the strap's pulse, then show, buzz and speak what it returns.

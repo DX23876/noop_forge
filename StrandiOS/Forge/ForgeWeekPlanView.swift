@@ -26,6 +26,8 @@ struct ForgeWeekPlanView: View {
     @State private var conflicts: [HybridWeek.Conflict] = ForgeWeekPlanView.kept?.conflicts ?? []
     /// The routines' titles by day from the last read, drawn until this visit's plan library is read.
     @State private var routineTitles: [String: [String]] = ForgeWeekPlanView.kept?.routineTitles ?? [:]
+    /// The followed Studio plan's open sessions by day, named as the plan names them: it lives beside the schedule.
+    @State private var studioTitles: [String: [String]] = [:]
 
     private struct Kept {
         let rows: [WorkoutRow]
@@ -68,6 +70,7 @@ struct ForgeWeekPlanView: View {
                         .compactMap { $0 }.joined(separator: " · ")
             }
             if hub.loaded { planned += hub.routines(on: date).map(\.title) } else { planned += routineTitles[key] ?? [] }
+            planned += studioTitles[key] ?? []
             return Day(date: date, done: done, planned: planned,
                        plannedEffort: proposals.compactMap(\.targetEffort).max(),
                        effort: effortByDay[key] ?? nil)
@@ -124,6 +127,11 @@ struct ForgeWeekPlanView: View {
             let read = await repo.workoutRows(days: 8, reconcileHrCap: 0)
             if !Task.isCancelled { rows = read }
             await hubRead
+            if let store = await repo.storeHandle(), let first = days.first, let last = days.last {
+                let read = await StudioWeekSessions.titles(store: store, from: Repository.localDayKey(first),
+                                                           to: Repository.localDayKey(last))
+                if !Task.isCancelled { studioTitles = read }
+            }
             await loadConflicts()
             guard !Task.isCancelled, hub.loaded else { return }
             routineTitles = Dictionary(days.map { (Repository.localDayKey($0), hub.routines(on: $0).map(\.title)) },

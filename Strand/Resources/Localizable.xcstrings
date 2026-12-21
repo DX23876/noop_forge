@@ -7335,6 +7335,70 @@
         }
       }
     },
+    "Tap a session to change its exercises before you start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf eine Einheit, um ihre Übungen vor dem Start zu ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a session to change its exercises before you start."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una sesión para cambiar sus ejercicios antes de empezar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche une séance pour changer ses exercices avant de commencer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca una sessione per cambiarne gli esercizi prima di iniziare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknij treningu, aby zmienić jego ćwiczenia przed startem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca numa sessão para mudar os exercícios antes de começar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажми на тренировку, чтобы изменить её упражнения до старта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始前，点按一节训练即可更改其中的动作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始前，點一下訓練即可更改其中的動作。"
+          }
+        }
+      }
+    },
     "Tell NOOP there is no phone alarm, so the strap stays quiet." : {
       "localizations" : {
         "de" : {
@@ -7459,6 +7523,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "教練的常規長度：足以解釋原因。"
+          }
+        }
+      }
+    },
+    "The plan keeps these in your sessions where they fit your week. The coach picks the rest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan übernimmt diese Übungen in deine Einheiten, wo sie in deine Woche passen. Den Rest wählt der Coach."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plan keeps these in your sessions where they fit your week. The coach picks the rest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El plan incluye estos ejercicios en tus sesiones donde encajen en tu semana. El coach elige el resto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plan garde ces exercices dans tes séances là où ils tiennent dans ta semaine. Le coach choisit le reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il piano inserisce questi esercizi nelle tue sessioni dove stanno nella tua settimana. Il resto lo sceglie il coach."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan uwzględnia te ćwiczenia w twoich treningach tam, gdzie mieszczą się w tygodniu. Resztę wybiera trener."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O plano mantém estes exercícios nas tuas sessões onde cabem na tua semana. O treinador escolhe o resto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План включает эти упражнения в твои тренировки там, где они вписываются в неделю. Остальное выберет тренер."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划会在适合你本周安排的训练中保留这些动作，其余由教练挑选。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計畫會在適合你本週安排的訓練中保留這些動作，其餘由教練挑選。"
           }
         }
       }
@@ -8423,6 +8551,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 ChatGPT 方案中沒有此 App 可用的模型。請改用 API 金鑰。"
+          }
+        }
+      }
+    },
+    "Your exercises" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Übungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your exercises"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus ejercicios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes exercices"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi esercizi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ćwiczenia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus exercícios"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои упражнения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的动作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的動作"
           }
         }
       }
@@ -763855,7 +764047,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daraus werden Kalorien und Eiweiß auf der Ernährungsseite gesetzt. Bis du sicherst, ändert sich nichts."
+            "value" : "Daraus werden Kalorien und Eiweiß auf der Ernährungsseite gesetzt. Erst wenn du sicherst, ändert sich etwas."
           }
         },
         "es" : {

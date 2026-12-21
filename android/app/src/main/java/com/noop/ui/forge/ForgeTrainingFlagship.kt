@@ -371,8 +371,6 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                 withContext(Dispatchers.IO) {
                     CoreTrainingFlagship.start(context, kind, tier, days, start, race?.day, race?.distance, race?.minutes,
                                                existing = existing?.raw)
-                    // A new walking or running plan takes over from a followed Studio plan, which rests (its done days stay).
-                    if (existing == null) com.noop.core.CoreStudio.call(context, "studio.entry.restActive")
                 }
                 changed()
             }

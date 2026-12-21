@@ -1,5 +1,5 @@
 # Persona cyclist
-engine 2
+engine 3
 Rides four days with a long weekend ride, declined strength.
 
 ## primaryFirst: 217 min a week, 12 weeks

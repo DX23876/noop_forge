@@ -282,23 +282,12 @@ enum CoreStudioPlan {
         return out
     }
 
-    /// The strength session's own routine among today's open ones (the iPhone's `hub.openRoutines(on:)`), nil for any
-    /// other day or a routine the logger does not hold: only today's routines start from a sheet.
+    /// The strength session's own routine among today's open ones of the plan (`StudioPlanSync.todayRoutines`, as the
+    /// iPhone), nil for any other day or a routine the logger does not hold: only today's routines start from a sheet.
     private static func todayRoutine(_ session: StudioSession, plan: StudioPlan, week: Int,
                                      host: CoreStudio.Host) async -> UUID? {
-        let store = host.reader.store
-        let date = Date()
-        let today = StoreReader.localDayKey(date)
-        let iso = (Calendar.current.component(.weekday, from: date) + 5) % 7 + 1
-        guard let weekday = TrainingWeekday(rawValue: iso),
-              let training = try? await store.trainingPlan(weekStartsOn: .monday) else { return nil }
-        let planned = training.routines(day: today, weekday: weekday)
-        let nowTs = Int(date.timeIntervalSince1970)
-        let workouts = (try? await store.nativeWorkouts(from: nowTs - 2 * 86_400, to: nowTs + 86_400)) ?? []
-        let open = Set(PlannedToday.openRoutineIds(planned.map(\.id), day: today, workouts: workouts))
-        let skipped = await PlanSkipping.skipped(store: store, day: today)
-        let openRoutines = planned.filter { open.contains($0.id) && !skipped.contains($0.id) }
-        return StudioMaterialize.routine(of: session, planId: plan.id, week: week, among: openRoutines)?.id
+        let open = await StudioPlanSync.todayRoutines(store: host.reader.store, today: StoreReader.localDayKey(Date()))
+        return StudioMaterialize.routine(of: session, planId: plan.id, week: week, among: open)?.id
     }
 
     // MARK: StudioForecastPage, StudioOutlookRow

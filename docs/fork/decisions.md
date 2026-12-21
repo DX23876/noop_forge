@@ -3724,3 +3724,33 @@ temperature one version later. The core side is ready (`CoreHealthPlatform.skinT
 `HealthStreamMapping.skinTemperatureSpans`), so 13.3 adds only the library bump, the permission and the read in
 the Health Connect import. The readings table's per-day sources, the other half of that follow-up, shipped in
 94f92201e. Decided by the owner. Analysis migration required: no.
+
+## 2026-12-21 — Training Studio: a Studio plan lives beside the other plans
+
+The owner, after walking the Studio: a normal plan (strength, walking, running) made on the training page must stay
+visible and followed while a Studio plan runs, and a new normal plan must not rest the Studio plan. Several plans
+can be followed at once; the wearer answers for any overlap between them.
+
+- **O1** Reverses **S1** ("a Studio plan, once followed, stands down every other plan") in both directions.
+  `StudioPlanSync.activate` rests only another Studio plan (there is still one Studio plan at a time). Strength
+  programmes and the walking and running plans keep their coming days; `Activation` no longer carries
+  `stoodDownPrograms` and `ladderSettingKeysToClear`, and `activate` no longer takes the settings reader.
+- **O2** Creating a walking, running or strength plan no longer rests the followed Studio plan
+  (`studio.entry.restActive` is gone, iPhone and Android).
+- **O3** A Studio plan's strength sessions started from the plan, the logger, the watch pack and Android's
+  `startDraft` carry the plan's own session name in the wearer's language, not the engine's English title.
+
+**Analysis migration required: no** — plan wiring and display; no derived value changes.
+
+- **O4** A strength goal's coverage (`PlanAudit.coverage`) is the mean of two shares: how often each goal lift comes
+  up in the week against `strengthFrequencyPerPattern.lowerBound` (2), and the hard sets it gets against
+  `strengthSetsPerPattern.lowerBound` (4; Ralston 2017). Without named lifts: strength sessions against 2, and all hard
+  sets against four patterns times 4. Before, only the frequency counted, so two sessions of one set each covered the
+  goal fully and the recommendation (near ties go to the shortest week) gave the quick start "3 days, 45 minutes, get
+  stronger" two 20-minute sessions. Now Balanced wins there. Persona goldens: only the coverage lines and the
+  "gives up" lists of hybrid, lifter and littleTime change, no persona's plan. `StudioEngine.version` 2 to 3; stored
+  plans keep their weeks (S27). Coverage is computed when a plan is built or checked and never stored, so
+  **Analysis migration required: no**, no recipe bump (AI-41 has not shipped either way). The Studio's own minimum
+  stays reachable: the "minimal" way still plans one set per lift twice a week (Androulakis-Korakakis 2020), it
+  reads as three quarters covered instead of whole.
+

@@ -171,14 +171,28 @@ public enum PlanAudit {
             return (share(minutes, need) + share(Double(keys), Double(keyNeed))) / 2
         case .strength:
             let need = Double(StudioConstants.strengthFrequencyPerPattern.lowerBound)
-            guard !goal.lifts.isEmpty else { return share(Double(strength.count), need) }
+            let setsNeed = Double(StudioConstants.strengthSetsPerPattern.lowerBound)
+            func hardSets(_ s: StudioSession, _ matches: (StudioExercise) -> Bool) -> Int {
+                guard case .strength(let st) = s.content else { return 0 }
+                return st.exercises.filter(matches).reduce(0) { $0 + $1.sets.filter(\.isHard).count }
+            }
+            // Without named lifts: sessions against the frequency, and all hard sets against the four main patterns.
+            guard !goal.lifts.isEmpty else {
+                let sets = strength.reduce(0) { $0 + hardSets($1) { _ in true } }
+                return (share(Double(strength.count), need)
+                        + share(Double(sets), setsNeed * Double(SolverDemands.strengthPatterns))) / 2
+            }
+            // A lift counts how often it comes up in the week and how many hard sets it gets (topic 6): two sessions
+            // of one set each reach the frequency but only half the sets.
             return goal.lifts.map { lift in
                 let key = catalogue.key(lift.exerciseId)
+                func isLift(_ e: StudioExercise) -> Bool { catalogue.key(e.exerciseId) == key }
                 let n = strength.filter { s in
                     guard case .strength(let st) = s.content else { return false }
-                    return st.exercises.contains { catalogue.key($0.exerciseId) == key }
+                    return st.exercises.contains(where: isLift)
                 }.count
-                return share(Double(n), need)
+                let sets = strength.reduce(0) { $0 + hardSets($1, isLift) }
+                return (share(Double(n), need) + share(Double(sets), setsNeed)) / 2
             }.reduce(0, +) / Double(goal.lifts.count)
         case .muscle:
             let regions = goal.regions.isEmpty ? majorRegions : goal.regions

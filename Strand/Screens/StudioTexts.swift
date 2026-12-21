@@ -696,6 +696,19 @@ struct StudioProfileBar: Equatable, Identifiable {
 /// A session's title as the wearer reads it: the engine's names (`StudioSessionTitle`) in the wearer's language,
 /// any other title as written.
 enum StudioSessionText {
+    /// A Studio plan's routines named the way the plan names their sessions. A routine stores the engine's English
+    /// title ("Full body A"); the logger, the running-workout bar, the history and the watch show the routine's
+    /// own title, so the wearer's language is put on it where the routine is handed out to start.
+    static func routines(_ routines: [TrainingRoutine], of plan: StudioPlan?) -> [TrainingRoutine] {
+        guard let plan else { return routines }
+        return routines.map { routine in
+            guard let (_, session) = StudioMaterialize.session(ofRoutine: routine.id, in: plan) else { return routine }
+            var named = routine
+            named.title = title(session)
+            return named
+        }
+    }
+
     static func title(_ session: StudioSession) -> String {
         if let (day, letter) = StudioSessionTitle.strengthDay(session) {
             let name: String

@@ -76,6 +76,10 @@ import com.noop.ui.forge.ForgeSegmented
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.mutableStateListOf
+import com.noop.ui.forge.ForgeExerciseLibrary
+import androidx.compose.foundation.layout.widthIn
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -123,6 +127,10 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     var editingGoal by remember { mutableStateOf<String?>(null) }
     var editingFixed by remember { mutableStateOf(false) }
     var auditOpen by remember { mutableStateOf(false) }
+    // A session of the review's first week opened for editing, and what its sheet collects for the whole plan.
+    var reviewing by remember { mutableStateOf<JSONObject?>(null) }
+    val pendingSwaps = remember { mutableStateListOf<JSONObject>() }
+    var pickingWanted by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
     val id = page?.optString("id")
     val currentId by rememberUpdatedState(id)
@@ -244,12 +252,14 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
                                                      onDay = { key, value -> set(key, value) },
                                                      onCalendar = { set("usesCalendar", it) },
                                                      onAddFixed = { editingFixed = true })
-                            "body" -> BodyCard(p.optJSONObject("body") ?: JSONObject(), set = ::set)
+                            "body" -> BodyCard(p.optJSONObject("body") ?: JSONObject(), set = ::set,
+                                               onAddWanted = { pickingWanted = true })
                             "strategy" -> StrategyCard(p.optJSONObject("strategy") ?: JSONObject(),
                                 onCompare = { set("comparing", it) },
                                 onPick = { call("studio.builder.pick", JSONObject().put("strategy", it)) })
                             "review" -> ReviewCard(p.optJSONObject("review") ?: JSONObject(), quick = p.optBoolean("isQuick"),
-                                                   onAdjust = { call("studio.builder.adjust") }, onAudit = { auditOpen = true })
+                                                   onAdjust = { call("studio.builder.adjust") }, onAudit = { auditOpen = true },
+                                                   onOpen = { reviewing = it })
                         }
                     }
                 }
@@ -267,6 +277,38 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     if (editingFixed) p?.optJSONObject("week")?.let { week ->
         StudioFixedSessionsSheet(week, onAdd = { set("fixedAdd", it) }, onDelete = { set("fixedDelete", JSONArray().put(it)) },
                                  onDone = { editingFixed = false })
+    }
+    // A session of the first week opened from the review: its exercises can be changed, added or taken out before
+    // the plan starts, as on the plan's own page.
+    reviewing?.let { entry ->
+        val close = { reviewing = null; pendingSwaps.clear() }
+        val review = p?.optJSONObject("review")
+        StudioSessionSheet(session = entry.optJSONObject("session") ?: JSONObject(),
+            detailed = review?.optBoolean("detailed") == true,
+            onSave = { edited ->
+                call("studio.builder.sessionSave", JSONObject().put("sessionId", entry.optString("id")).put("session", edited)
+                    .put("swaps", JSONArray(pendingSwaps.toList())).put("likes", JSONArray()))
+            },
+            onRemove = { call("studio.builder.sessionRemove", JSONObject().put("sessionId", entry.optString("id"))) },
+            setup = review?.optJSONObject("setup"),
+            onSwapWholePlan = { exercise, choice ->
+                val parsed = runCatching { JSONObject(choice) }.getOrNull()
+                pendingSwaps += JSONObject().put("entryId", exercise.optString("id"))
+                    .put("exerciseId", parsed?.optString("exerciseId") ?: choice)
+                    .put("neverAgain", parsed?.optBoolean("neverAgain") ?: false)
+            },
+            onDismiss = close)
+    }
+    // The library, to choose an exercise the plan has to include.
+    if (pickingWanted) {
+        Dialog(onDismissRequest = { pickingWanted = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
+                ForgeExerciseLibrary(onClose = { pickingWanted = false }, onPicked = { ids ->
+                    pickingWanted = false
+                    ids.firstOrNull()?.let { set("want", JSONObject().put("exercise", it).put("on", true)) }
+                })
+            }
+        }
     }
     if (auditOpen) p?.optJSONObject("review")?.let { review ->
         val plan = review.optJSONObject("plan")
@@ -361,7 +403,7 @@ private fun QuickTime(quick: JSONObject, set: (String, Any?) -> Unit) {
 // MARK: Place and body
 
 @Composable
-private fun BodyCard(body: JSONObject, set: (String, Any?) -> Unit) {
+private fun BodyCard(body: JSONObject, set: (String, Any?) -> Unit, onAddWanted: () -> Unit = {}) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BuilderSection(StudioText.t("Where you train"))
         PlaceTiles(body.optString("place")) { set("place", it) }
@@ -429,6 +471,10 @@ private fun BodyCard(body: JSONObject, set: (String, Any?) -> Unit) {
     body.optJSONObject("strength")?.let { s ->
         StudioStrengthPrefsCard(prefs = s.optJSONObject("prefs") ?: JSONObject(), onChange = { set("strength", it) },
                                 recommended = s.optJSONObject("recommended") ?: JSONObject(), detailed = s.optBoolean("detailed"))
+        // The exercises the wearer asks for by hand; the plan is built around each one where it fits the week.
+        StudioWantedExercisesCard(wanted = s.optJSONArray("wanted").objects(),
+                                  onRemove = { set("want", JSONObject().put("exercise", it).put("on", false)) },
+                                  onAdd = onAddWanted)
     }
     // What the plan already respects from the rest of the app; read only, changed where it is set.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -541,7 +587,8 @@ private fun StrategyCard(s: JSONObject, onCompare: (Boolean) -> Unit, onPick: (S
 // MARK: Review
 
 @Composable
-private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAudit: () -> Unit) {
+private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAudit: () -> Unit,
+                       onOpen: (JSONObject) -> Unit) {
     val hero = r.optJSONObject("hero") ?: return
     // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
     StudioPlanHero(hero, Modifier.clip(RoundedCornerShape(studioCardRadius)).semantics { heading() },
@@ -561,7 +608,11 @@ private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAu
         }
     }
     BuilderSection(StudioText.t("Your first week"))
-    StudioWeekBoard(r.optJSONArray("days").objects(), canMove = { _, _ -> false }, today = r.str("today"))
+    StudioWeekBoard(r.optJSONArray("days").objects(), canMove = { _, _ -> false }, onOpen = onOpen, today = r.str("today"))
+    if (r.optBoolean("hasStrength")) {
+        Text(StudioText.t("Tap a session to change its exercises before you start."),
+             style = Forge.type.caption, color = Forge.colors.textSecondary)
+    }
     val adjusted = r.optJSONArray("adjusted").let { a -> (0 until (a?.length() ?: 0)).map { a!!.optString(it) } }
     if (adjusted.isNotEmpty()) {
         BuilderCard {
@@ -610,6 +661,37 @@ private fun Footer(card: String, canAdvance: Boolean, saving: Boolean, onBack: (
                     .clickable(enabled = canAdvance, role = Role.Button, onClick = onNext),
                 contentAlignment = Alignment.Center) {
                 Text(StudioText.t("Next"), style = headline, color = if (canAdvance) studioOnAccent() else Forge.colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** The exercises the wearer asks for by hand (iOS `StudioWantedExercisesCard`). The plan is built around each one where
+ *  it fits the week; the coach picks the rest. */
+@Composable
+internal fun StudioWantedExercisesCard(wanted: List<JSONObject>, onRemove: (String) -> Unit, onAdd: () -> Unit) {
+    BuilderCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BuilderSection(StudioText.t("Your exercises"), Modifier.semantics { heading() })
+            Text(StudioText.t("The plan keeps these in your sessions where they fit your week. The coach picks the rest."),
+                 style = Forge.type.caption, color = Forge.colors.textSecondary)
+            for (exercise in wanted) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(exercise.optString("name"), style = Forge.type.body, color = Forge.colors.text,
+                         modifier = Modifier.weight(1f))
+                    Box(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp)
+                            .clickable(role = Role.Button) { onRemove(exercise.optString("id")) }
+                            .semantics { contentDescription = StudioText.t("Remove %@", exercise.optString("name")) },
+                        contentAlignment = Alignment.Center) {
+                        Text("✕", style = Forge.type.headline, color = Forge.colors.textSecondary)
+                    }
+                }
+            }
+            Row(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onAdd),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(studioSymbol("plus.circle.fill"), null, tint = builderAccent(), modifier = Modifier.size(18.dp))
+                Text(StudioText.t("Add exercise"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+                     color = builderAccent())
             }
         }
     }

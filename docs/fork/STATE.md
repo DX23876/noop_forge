@@ -3,28 +3,66 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-20 (13.2 work on `origin/main` `d4eabe290`, all workflows green; release 13.2.0 being prepared)
+Last updated: 2026-12-21 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
 
-## Release readiness for 13.2 (2026-12-20, after `d4eabe290`)
+## Strength gaps round (2026-12-21, branch `feature/strength-gaps-1221`, from `feature/integration-1220`, not pushed)
 
-- On main and green on every workflow (`d4eabe290`): the 2026-12-20 integration below. The owner's iPhone runs
-  its Release build; AI-41 had already run there with an earlier install, so no rebuild showed on that phone.
-- Android follow-ups since v13.1.1-dx: eight of nine were built and only lacked their `Android-closes` line,
-  closed in this commit (intervals.icu page, worker, key and workout action in 5644f6d6a; the intervals
-  classification in b7efc5cec; the Health Connect watch as active device and the readings sources in 94f92201e;
-  a watch live path has no Health Connect counterpart). Open: reading Health Connect's `SkinTemperatureRecord`,
-  which needs a connect-client newer than 1.1.0-alpha07 and the skin-temperature permission; the core side
-  (`CoreHealthPlatform.skinTemperature`) is ready.
-- Version: **13.2.0** (owner, 2026-12-20): new features and the AI-41 rebuild make it a minor release, and the
-  in-app roadmap and the website page /forge/13-2/ already say 13.2.
-- PRs #135, #136, #138 and #144 (magnetarQ): merged with the owner's yes on `feature/merge-prs-135-144` (its own
-  worktree) by the session "Website, README und Firmware-Patching Agent", #144 without its Kotlin copy;
-  `Tools/local-tests.sh` passed there; its push waits for the owner's yes in that session.
-- Pinned Xcode: `app-build.yml` dispatched on `d4eabe290` (run 50628796728), result pending.
-- Skin temperature from Health Connect moves to 13.3 (owner, 2026-12-20; decisions.md), so the parity debt is
-  clear for 13.2.
-- Open before the release: release notes `docs/fork/releases/v13.2.0.md` with the "What's new" items in nine languages, the version bump
-  in `project.yml` and `android/app/build.gradle.kts`, `Tools/check_platform_parity.py --debt --strict`.
+Review of the whole strength path after `4ed2d9482` (planned Studio strength sessions could not be started).
+
+- **Apple Watch:** `WatchTrainingPackBuilder` carried only `plan.routines` and the followed program's routines, so a
+  Studio strength session of today (a routine in the resting carrier program) never reached the watch. It now adds
+  `StudioPlanSync.todayRoutines` to the pack's routines and planned ids. Same root cause as `4ed2d9482`.
+- **Android logger:** the set and exercise menus of the iPhone logger now exist on Android through the core
+  (`training.changeDraft`: `moveExercise`, `skipExercise`, `setKind`, `technique`, `duplicateSet`, `addWarmup`). Their
+  rules moved from `NativeWorkoutSessionModel` into `NativeWorkoutEngine`. Android also shows the progression line
+  and opens the exercise history.
+- **Studio, choosing exercises:** the builder's strength step has a "Your exercises" card writing
+  `StudioSetup.wanted`. Nothing set it before except a like, and the solver only honoured it when the split had a
+  slot of the exercise's movement: an isolation or any "other"-movement exercise (Archer Pull Up, Lateral Raise,
+  Barbell Curl in a three-day split) was dropped without a word. `PlanBuilder.placeUnfilledPins` now puts such a
+  pin into the shortest session, behind the main lifts, so the time trim cuts the ordinary extras first. The first week on the review step opens
+  each session in `StudioSessionSheet` before "Start plan": swap, add, remove, saved through the one validator
+  (`saveReviewedSession`, `studio.builder.sessionSave`/`sessionRemove`). iPhone and Android.
+- Checked: `swift test` StrandTraining (`WorkoutSetMenuTests`), NoopCoreJNI (`CoreTrainingSetMenuTests`,
+  `CoreStudioBuilderWantedTests`), `i18n_audit --ci` and `doc_comment_lint` pass.
+- Analysis migration required: no.
+- **Plans side by side (owner 2026-12-21, decisions.md O1 to O3):** a followed Studio plan no longer stands down
+  the strength programme, the walking plan or the running plan, and a new strength, walking or running plan no
+  longer rests the Studio plan (`studio.entry.restActive` removed). The routine of a Studio strength session is
+  handed out under the plan's session name in the wearer's language (phone start, watch pack, Android
+  `startDraft`), so the logger, the running-workout bar and the history no longer say "Full body A" in German.
+- "This week's plan" lists the followed Studio plan's open sessions beside the routines (`StudioWeekSessions`, core
+  op `training.weekStudio` for Android). Ladder (walking and running) days are still not listed on that page.
+- Walked 2026-12-21 (iPhone simulator, demo data): quick start and "Proven plans" build, show their week and start;
+  a second Studio plan replaces the first and the normal plan stays beside it. Found: "3 days, 45 minutes, get
+  stronger" gave two 20-minute sessions with one hard set per lift, because a strength goal's coverage counted only the
+  weekly frequency of each lift. Fixed (decisions O4): the coverage counts hard sets too, so the recommendation is
+  Balanced there; `StudioEngine.version` 3. Not re-walked in the simulator after the change (package tests only).
+- Walked the same day: the Studio plan page (chart, weeks, plan options, reminders), editing a session and moving it
+  to another day (the page and "This week's plan" follow at once). Not seen in the simulator: Today's cards past the
+  first screen. Not walked: Android on an emulator, the watch on a device.
+- Plan wizard tiles (goal and eating step) are as tall as the tallest of their row, as on Android (`PlanTileGrid`).
+  One German line in the wizard's last step reworded.
+- Found in the walk-through, not fixed: the Kraftplan board put 48 hard sets a week on the legs of a four-day
+  "get stronger" plan for a beginner (solver balance, not looked into).
+- Not checked: the watch on a real device, the Android screens on an emulator, whether the Today cards and widgets
+  count Studio routines as planned.
+
+## Release readiness for 13.2 (2026-12-20, main at `3f2c898b7`)
+
+- On main: the release preparation (`2df7051ae`: notes `docs/fork/releases/v13.2.0.md`, the "What's new" card in
+  nine languages, version 13.2.0 build 337), the skin-temperature decision, the closed Android follow-ups and
+  the four magnetarQ PRs. `Tools/local-tests.sh` passed on trees `d709d44e7` and `790ee591c`; every workflow
+  passed on `b38128fb4`, including `app-build.yml` with the pinned Xcode (run 50628796728, iOS and macOS).
+- PRs #135, #136, #138 and #144 (magnetarQ) show as merged. #144 was revised by its author after the first
+  merge (log line `hrv dacf1` instead of `hrv jitter`, softer notes, same arithmetic); the revised head came in
+  with `3f2c898b7`, again without its Kotlin copy, test and parity fixture.
+- Testing build 13.2.0 on `testing-latest` (run 50646530925, all legs green, APK attached), built from
+  `b38128fb4`: it carries the first #144 head, so its log line still reads `hrv jitter`.
+- Version **13.2.0** (owner, 2026-12-20). Parity debt `--debt --strict` is clear; Health Connect skin
+  temperature moves to 13.3 (decisions.md).
+- Open: the release itself (tag, `fork-release.yml`, owner's yes) after tester feedback; the tester message
+  is drafted in the chat, sent by the owner.
 - Not checked on a device: the AI-41 rebuild on a tester's phone (Android battery), the locked-strap reply on a
   real 5/MG, the Apple Watch paths.
 

@@ -315,6 +315,76 @@ public enum NativeWorkoutEngine {
         touch(&draft)
     }
 
+    /// Moves an exercise up or down by `offset` places. An offset that would leave the list is refused, so the
+    /// first exercise cannot go up and the last cannot go down.
+    public static func moveExercise(_ id: UUID, by offset: Int, in draft: inout WorkoutDraft) throws {
+        guard let from = draft.exercises.firstIndex(where: { $0.id == id }) else {
+            throw WorkoutMutationError.exerciseNotFound
+        }
+        try moveExercise(id, to: from + offset, in: &draft)
+    }
+
+    /// Changes a set's phase (warm-up or working) and its intensifier (none, to failure, AMRAP). Moved out of the
+    /// iPhone's session model so Android's logger answers the same way (`NativeWorkoutSessionModel.setKind`).
+    public static func setKind(_ setId: UUID, ofExercise exerciseId: UUID, phase: TrainingSetPhase,
+                               intensifier: TrainingSetIntensifier, in draft: inout WorkoutDraft) throws {
+        guard let e = draft.exercises.firstIndex(where: { $0.id == exerciseId }) else {
+            throw WorkoutMutationError.exerciseNotFound
+        }
+        guard let i = draft.exercises[e].sets.firstIndex(where: { $0.id == setId }) else {
+            throw WorkoutMutationError.setNotFound
+        }
+        draft.exercises[e].sets[i].phase = phase
+        draft.exercises[e].sets[i].intensifier = intensifier
+        touch(&draft)
+    }
+
+    /// A copy of a set right after it, with its numbers and its effort but not its completion. A drop or
+    /// rest-pause segment is copied as a plain set of its own.
+    public static func duplicateSet(_ setId: UUID, ofExercise exerciseId: UUID, in draft: inout WorkoutDraft) throws {
+        guard let e = draft.exercises.firstIndex(where: { $0.id == exerciseId }) else {
+            throw WorkoutMutationError.exerciseNotFound
+        }
+        guard let i = draft.exercises[e].sets.firstIndex(where: { $0.id == setId }) else {
+            throw WorkoutMutationError.setNotFound
+        }
+        let source = draft.exercises[e].sets[i]
+        let duplicate = NativeWorkoutSet(index: 0, phase: source.phase,
+                                         intensifier: source.isClusterSegment ? .none : source.intensifier,
+                                         weightKg: source.weightKg, reps: source.reps,
+                                         leftReps: source.leftReps, rightReps: source.rightReps,
+                                         targetDurationS: source.targetDurationS,
+                                         durationS: source.durationS, distanceM: source.distanceM,
+                                         effort: source.effort)
+        draft.exercises[e].sets.insert(duplicate, at: i + 1)
+        for index in draft.exercises[e].sets.indices { draft.exercises[e].sets[index].index = index }
+        touch(&draft)
+    }
+
+    /// Puts a warm-up ramp in front of an exercise's first working set, from that set's load
+    /// (`WarmupPlanner`). Nothing happens without a load to ramp from.
+    @discardableResult
+    public static func addWarmup(to exerciseId: UUID, mode: TrainingMeasurementMode, incrementKg: Double = 2.5,
+                                 in draft: inout WorkoutDraft) throws -> Int {
+        guard let e = draft.exercises.firstIndex(where: { $0.id == exerciseId }) else {
+            throw WorkoutMutationError.exerciseNotFound
+        }
+        let exercise = draft.exercises[e]
+        let firstWork = exercise.sets.first(where: { $0.phase == .work })
+        let suggestions = WarmupPlanner.suggestedSets(firstWorkSetKg: firstWork?.weightKg, mode: mode,
+                                                      incrementKg: incrementKg, count: 3)
+        guard !suggestions.isEmpty else { return 0 }
+        let sets = suggestions.map { suggestion in
+            NativeWorkoutSet(index: 0, phase: .warmup, weightKg: suggestion.targetWeightKg,
+                             reps: suggestion.repsMin ?? firstWork?.reps ?? 8)
+        }
+        let insertion = exercise.sets.firstIndex(where: { $0.phase == .work }) ?? exercise.sets.count
+        draft.exercises[e].sets.insert(contentsOf: sets, at: insertion)
+        for index in draft.exercises[e].sets.indices { draft.exercises[e].sets[index].index = index }
+        touch(&draft)
+        return sets.count
+    }
+
     /// Swaps an exercise in a session (Training Load plan Q29, the same on both platforms). An entry with nothing
     /// logged yet takes the replacement in place; once a set was recorded, the entry stays as what happened and the
     /// replacement goes in right after it with one set to fill.
