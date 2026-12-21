@@ -135,13 +135,17 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
         Spacer(Modifier.height(ForgeMetrics.space3))
         Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Text(stringResource(R.string.forge_sl_need_alarm, TodayTimeline.hoursMinutes(need), wake.format(clock)),
+        Text(stringResource(R.string.forge_sl_need, TodayTimeline.hoursMinutes(need)),
              style = Forge.type.subhead, color = colors.textSecondary)
         // The bedtime counts back from the setting in Alarms, so say so when the two needs part.
         if (abs(need - planned) >= 15) {
             Text(stringResource(R.string.forge_sl_bed_counts, TodayTimeline.hoursMinutes(planned)),
                  style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(top = ForgeMetrics.space1))
         }
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        com.noop.ui.NextAlarmReadout(viewModel)
     }
 }
 

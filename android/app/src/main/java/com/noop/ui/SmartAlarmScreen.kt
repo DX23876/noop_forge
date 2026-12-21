@@ -1,7 +1,6 @@
 package com.noop.ui
 
 import com.noop.ui.forge.Forge
-import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.rememberClockFormatter
 
 import com.noop.alarm.SmartAlarmReceiver
@@ -291,32 +290,30 @@ private fun nextStrapWake(vm: AppViewModel, nowMs: Long): Long? {
 }
 
 @Composable
-internal fun NextAlarmWidget(vm: AppViewModel, onOpen: () -> Unit) {
+internal fun NextAlarmReadout(vm: AppViewModel) {
     val nowMs = alarmClockMillis()
     val context = LocalContext.current
     val store = remember(context) { com.noop.alarm.SmartAlarmStore.from(context) }
     val phoneMs = store.scheduledDeadlineMs.takeIf { store.enabled && it > nowMs && vm.canScheduleExactAlarms() }
     val strapMs = nextStrapWake(vm, nowMs)?.times(1000L)
     val nextMs = if (phoneMs != null && strapMs != null) minOf(phoneMs, strapMs) else phoneMs ?: strapMs
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
-        if (nextMs == null) {
-            Text(stringResource(R.string.sleep_no_next_alarm), style = Forge.type.headline,
-                 color = Forge.colors.text)
-        } else {
-            val zone = java.time.ZoneId.systemDefault()
-            val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-            val next = java.time.Instant.ofEpochMilli(nextMs).atZone(zone)
-            val day = when (next.toLocalDate()) {
-                today -> stringResource(R.string.nav_today)
-                today.plusDays(1) -> stringResource(R.string.forge_nx_tomorrow)
-                else -> next.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.getDefault()))
-            }
-            Text(stringResource(if (nextMs == phoneMs) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
-                 style = Forge.type.subhead, color = Forge.colors.textSecondary)
-            Text("$day · ${next.format(rememberClockFormatter())}", style = Forge.type.title1,
-                 color = Forge.colors.text)
-            Text(alarmTimeRemaining(nextMs - nowMs), style = Forge.type.body, color = Forge.colors.rest)
+    if (nextMs == null) {
+        Text(stringResource(R.string.sleep_no_next_alarm), style = Forge.type.headline,
+             color = Forge.colors.text)
+    } else {
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        val next = java.time.Instant.ofEpochMilli(nextMs).atZone(zone)
+        val day = when (next.toLocalDate()) {
+            today -> stringResource(R.string.nav_today)
+            today.plusDays(1) -> stringResource(R.string.forge_nx_tomorrow)
+            else -> next.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.getDefault()))
         }
+        Text(stringResource(if (nextMs == phoneMs) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
+             style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        Text("$day · ${next.format(rememberClockFormatter())}", style = Forge.type.title1,
+             color = Forge.colors.text)
+        Text(alarmTimeRemaining(nextMs - nowMs), style = Forge.type.body, color = Forge.colors.rest)
     }
 }
 
