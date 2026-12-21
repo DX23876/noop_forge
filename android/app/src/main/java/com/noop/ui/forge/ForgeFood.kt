@@ -160,7 +160,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var planInputs by remember { mutableStateOf<Pair<Double?, Double?>>(null to null) }
     // The energy plan, held rather than asked for twice: it reads a month of day summaries and a balance
     // estimate over half a year, and the goal below needs the same one the burn figures came from.
-    var energyRevision by remember { mutableIntStateOf(0) }
     var energyPlan by remember { mutableStateOf<CoreEnergyPlan.Plan?>(null) }
     var settingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
     var showPlan by remember { mutableStateOf(false) }
@@ -223,18 +222,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var invited by remember { mutableStateOf(FoodReminders.invited(context) || FoodReminders.on(context, FoodReminders.MORNING)) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
-    LaunchedEffect(energyRevision) {
+    LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            if (energyRevision == 0) {
-                CoreFood.prepare()
-                FoodHealthConnect.importDays(context)
-            }
+            CoreFood.prepare()
+            FoodHealthConnect.importDays(context)
             val plan = CoreEnergyPlan.plan(context, dismissedTrainingWorkouts(context))
             energyPlan = plan
             burnedByDay = ForgeTabCache.put("food.burnedByDay", plan?.burnedByDay) ?: emptyMap()
             planInputs = planInputs(plan)
-            if (energyRevision != 0) return@withContext
             // The plan moves to the strap's current energy model once its history is recomputed (iOS
             // `adoptBurnModel`): Forge's old adjustments start from zero and the page says once what changed.
             CoreDietPlan.load(context)?.let { current ->
@@ -437,7 +433,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     settingsSub?.let { sub ->
         ForgeSettings(viewModel, initialSub = sub, onClose = {
             settingsSub = null
-            if (sub == ForgeSettingsSub.Energy) energyRevision++
             if (sub == ForgeSettingsSub.DietPlanner) {
                 val updated = CoreDietPlan.load(context)
                 if (updated != dietPlan) {
@@ -671,7 +666,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             }
                         }
                         // The day's burn and drinking as two rows of one card, as iOS `FoodEnergyWaterCard` (unslop round 2026-12-19).
-                        if (day == logicalDayNow()) {
+                        if (!asTab && day == logicalDayNow()) {
                             FoodEnergyWaterCard(viewModel, onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
                                                 onHydration = if (MoreDest.Hydration.shown(context)) {
                                                     { more.push(MoreRoute.Dest(MoreDest.Hydration)) }
@@ -741,15 +736,22 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             item(key = "nutrition.footer") {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                     if (asTab) {
-                        val hydration = if (MoreDest.Hydration.shown(context)) listOf(
+                        val showLiveEnergy = !history && day == logicalDayNow()
+                        val showHydration = MoreDest.Hydration.shown(context)
+                        val hydration = if (!showLiveEnergy && showHydration) listOf(
                             AllInGroup(stringResource(R.string.f_group_eat_drink), listOf(
                                 MoreDest.Hydration.allIn(MenuTopic.water.hue) { more.push(MoreRoute.Dest(it)) }
                             ))
                         ) else emptyList()
                         ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), hydration)
+                        if (showLiveEnergy) {
+                            FoodEnergyWaterCard(
+                                viewModel,
+                                onEnergy = { more.push(MoreRoute.Dest(MoreDest.Energy)) },
+                                onHydration = if (showHydration) { { more.push(MoreRoute.Dest(MoreDest.Hydration)) } } else null,
+                            )
+                        }
                         SettingsCard(null, null) {
-                            SettingsShortcutRow(stringResource(R.string.energy_settings)) { settingsSub = ForgeSettingsSub.Energy }
-                            RowDivider()
                             SettingsShortcutRow(stringResource(R.string.diet_plan_your_diet)) {
                                 if (dietPlan == null) settingsSub = ForgeSettingsSub.DietPlanner else showPlan = true
                             }
