@@ -1513,9 +1513,9 @@ public enum AnalyticsEngine {
                                      // today's exact-timestamp match, byte-identical for every existing
                                      // caller. See `skinTempFunnel`'s doc for why a ring needs this > 0.
                                      wornToleranceSec: Int = 0) -> Double? {
-        skinTempFunnel(sessions, hr: hr, skinTemp: skinTemp, family: family,
-                       anchorRaw: anchorRaw, minSamples: minSamples,
-                       wornToleranceSec: wornToleranceSec).mean
+        skinTempGates(sessions, hr: hr, skinTemp: skinTemp, family: family,
+                      anchorRaw: anchorRaw, minSamples: minSamples,
+                      wornToleranceSec: wornToleranceSec).mean
     }
 
     /// Nightly means of the WHOOP 4.0 raw SpO2 PPG channels (red/IR ADC) over the detected in-bed
@@ -1783,8 +1783,8 @@ public enum AnalyticsEngine {
 
     /// Read-only skin-temp funnel for one night (#752). Re-runs the SAME wear/window/range gates
     /// `wornNightlySkinTempC` uses (and produces the IDENTICAL mean), additionally counting where each
-    /// sample dropped, so an absent skin temp is self-explaining. The public `wornNightlySkinTempC` is a
-    /// thin wrapper over this, so the two can never disagree. Pure + deterministic. (#752)
+    /// sample dropped, so an absent skin temp is self-explaining. It and `wornNightlySkinTempC` share
+    /// `skinTempGates`, so the two can never disagree. Pure + deterministic. (#752)
     public static func skinTempFunnel(_ sessions: [SleepSession],
                                       hr: [HRSample],
                                       skinTemp: [SkinTempSample],
@@ -1814,15 +1814,25 @@ public enum AnalyticsEngine {
         let usedAnchor: Double? = family == .whoop4 ? (anchorRaw ?? Whoop4SkinTemp.anchorRaw) : nil
         let medianMappedC: Double? = (usedAnchor != nil && rawMedian != nil)
             ? skinTempCelsius(raw: rawMedian!, family: family, anchorRaw: usedAnchor!) : nil
-        // No sessions ⇒ every sample is out of window; no samples ⇒ an empty funnel. Either way the mean is
-        // nil, exactly as `wornNightlySkinTempC`'s early return produced before.
+        let g = skinTempGates(sessions, hr: hr, skinTemp: skinTemp, family: family, anchorRaw: anchorRaw,
+                              minSamples: minSamples, wornToleranceSec: wornToleranceSec)
+        return SkinTempFunnelDiagnostic(totalSamples: total, droppedNotWorn: g.notWorn,
+                                        droppedOutOfWindow: g.outOfWindow, droppedOutOfRange: g.outOfRange,
+                                        kept: g.kept, minSamples: minSamples, mean: g.mean,
+                                        rawMin: rawMin, rawMedian: rawMedian, rawMax: rawMax,
+                                        inBandCount: inBandCount, resolvedAnchorRaw: usedAnchor,
+                                        medianMappedC: medianMappedC)
+    }
+
+    /// The wear / window / range gates and the mean behind `skinTempFunnel`, without its raw-ADC statistics
+    /// (a sort of every sample). `wornNightlySkinTempC`, which the scoring pass calls, needs only the mean.
+    private static func skinTempGates(_ sessions: [SleepSession], hr: [HRSample], skinTemp: [SkinTempSample],
+                                      family: DeviceFamily, anchorRaw: Double?, minSamples: Int,
+                                      wornToleranceSec: Int)
+        -> (notWorn: Int, outOfWindow: Int, outOfRange: Int, kept: Int, mean: Double?) {
+        // No sessions ⇒ every sample is out of window; no samples ⇒ an empty funnel. Either way the mean is nil.
         if sessions.isEmpty || skinTemp.isEmpty {
-            return SkinTempFunnelDiagnostic(totalSamples: total, droppedNotWorn: 0,
-                                            droppedOutOfWindow: sessions.isEmpty ? total : 0,
-                                            droppedOutOfRange: 0, kept: 0, minSamples: minSamples, mean: nil,
-                                            rawMin: rawMin, rawMedian: rawMedian, rawMax: rawMax,
-                                            inBandCount: inBandCount, resolvedAnchorRaw: usedAnchor,
-                                            medianMappedC: medianMappedC)
+            return (0, sessions.isEmpty ? skinTemp.count : 0, 0, 0, nil)
         }
         // #1467: tolerance 0 keeps the ORIGINAL O(1) exact-second Set lookup, untouched — every caller
         // before this change, and every WHOOP night today, takes this branch and is byte-identical.
@@ -1876,12 +1886,6 @@ public enum AnalyticsEngine {
             sum += c
             kept += 1
         }
-        let mean = kept >= minSamples ? sum / Double(kept) : nil
-        return SkinTempFunnelDiagnostic(totalSamples: total, droppedNotWorn: notWorn,
-                                        droppedOutOfWindow: outOfWindow, droppedOutOfRange: outOfRange,
-                                        kept: kept, minSamples: minSamples, mean: mean,
-                                        rawMin: rawMin, rawMedian: rawMedian, rawMax: rawMax,
-                                        inBandCount: inBandCount, resolvedAnchorRaw: usedAnchor,
-                                        medianMappedC: medianMappedC)
+        return (notWorn, outOfWindow, outOfRange, kept, kept >= minSamples ? sum / Double(kept) : nil)
     }
 }
