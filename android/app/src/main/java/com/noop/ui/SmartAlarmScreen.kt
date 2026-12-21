@@ -304,17 +304,34 @@ internal fun NextAlarmReadout(vm: AppViewModel) {
         val zone = java.time.ZoneId.systemDefault()
         val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
         val next = java.time.Instant.ofEpochMilli(nextMs).atZone(zone)
-        val day = when (next.toLocalDate()) {
-            today -> stringResource(R.string.nav_today)
-            today.plusDays(1) -> stringResource(R.string.forge_nx_tomorrow)
-            else -> next.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.getDefault()))
+        val start = if (nextMs == phoneMs) {
+            store.scheduledWindowStartMs.takeIf { it in 1L until nextMs }
+                ?.let { java.time.Instant.ofEpochMilli(it).atZone(zone) }
+        } else null
+        val clock = rememberClockFormatter()
+        val nextDay = alarmDayLabel(next.toLocalDate(), today)
+        val time = if (start == null) {
+            "$nextDay · ${next.format(clock)}"
+        } else if (start.toLocalDate() == next.toLocalDate()) {
+            "$nextDay · ${start.format(clock)} → ${next.format(clock)}"
+        } else {
+            val startDay = alarmDayLabel(start.toLocalDate(), today)
+            "$startDay · ${start.format(clock)} → $nextDay · ${next.format(clock)}"
         }
         Text(stringResource(if (nextMs == phoneMs) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
-        Text("$day · ${next.format(rememberClockFormatter())}", style = Forge.type.title1,
-             color = Forge.colors.text)
-        Text(alarmTimeRemaining(nextMs - nowMs), style = Forge.type.body, color = Forge.colors.rest)
+        Text(time, style = Forge.type.title1, color = Forge.colors.text)
+        val countdown = alarmTimeRemaining(nextMs - nowMs)
+        Text(if (start != null) "${stringResource(R.string.alarm_guaranteed_wake)} · $countdown" else countdown,
+             style = Forge.type.body, color = Forge.colors.rest)
     }
+}
+
+@Composable
+private fun alarmDayLabel(day: java.time.LocalDate, today: java.time.LocalDate): String = when (day) {
+    today -> stringResource(R.string.nav_today)
+    today.plusDays(1) -> stringResource(R.string.forge_nx_tomorrow)
+    else -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.getDefault()))
 }
 
 /**
