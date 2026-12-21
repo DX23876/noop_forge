@@ -607,16 +607,16 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                     com.noop.ui.NapDetectionCard(viewModel)
                 }
                 ForgeSettingsPage.Nutrition -> {
-                    FoodGoalsCard()
-                    SettingsCard(null, null) {
-                        LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
-                    }
-                    FoodExtrasCards(scroll, showNotifications = notificationTarget == NotificationTarget.Nutrition)
-                    SettingsCard(null, null) {
+                    FoodGoalsCard {
+                        RowDivider()
                         LinkRow(stringResource(R.string.diet_plan_your_diet), null) { onOpen(ForgeSettingsSub.DietPlanner) }
                         RowDivider()
                         LinkRow(stringResource(R.string.energy_settings), null) { onOpen(ForgeSettingsSub.Energy) }
                     }
+                    SettingsCard(null, null) {
+                        LinkRow(stringResource(R.string.food_data_title), null) { onOpen(ForgeSettingsSub.FoodData) }
+                    }
+                    FoodExtrasCards(scroll, showNotifications = notificationTarget == NotificationTarget.Nutrition)
                     SettingsCard(null, null) {
                         LinkRow(stringResource(R.string.food_setup_again), null) { onOpen(ForgeSettingsSub.FoodSetup) }
                     }

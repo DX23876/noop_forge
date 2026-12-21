@@ -1902,7 +1902,7 @@ private fun downloadPack(context: android.content.Context, pack: OfferedPack): S
 /** The calorie goal (the energy plan's, or a fixed number) and its split, as iOS `FoodGoalsSection`, same keys.
  *  The fixed goal lives in the core (`CalorieGoal`, D2); the preference keeps only its backup echo. */
 @Composable
-internal fun FoodGoalsCard() {
+internal fun FoodGoalsCard(links: @Composable () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
     val scope = rememberCoroutineScope()
@@ -1933,6 +1933,7 @@ internal fun FoodGoalsCard() {
         GoalStepper(stringResource(R.string.food_protein), "${protein.roundToInt()} %", { protein = maxOf(10.0, protein - 5); save() }, { protein = minOf(40.0, protein + 5); save() })
         GoalStepper(stringResource(R.string.food_carbs), "${carbs.roundToInt()} %", { carbs = maxOf(20.0, carbs - 5); save() }, { carbs = minOf(65.0, carbs + 5); save() })
         GoalStepper(stringResource(R.string.food_fat), "${fat.roundToInt()} %", { fat = maxOf(15.0, fat - 5); save() }, { fat = minOf(45.0, fat + 5); save() })
+        links()
     }
 }
 
