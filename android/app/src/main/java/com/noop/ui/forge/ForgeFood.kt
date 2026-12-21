@@ -1845,9 +1845,6 @@ internal fun FoodEstimateCard() {
 internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = null, showNotifications: Boolean = false) {
     val context = LocalContext.current
     val prefs = remember { FoodDataPrefs(context) }
-    var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
-    val permissions = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { }
     var mealPictures by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)) }
     ForgeTitledCard(stringResource(R.string.food_meal_pictures), stringResource(R.string.food_meal_pictures_note)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1855,13 +1852,7 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
             Switch(mealPictures, { mealPictures = it; com.noop.ui.NoopPrefs.of(context).edit().putBoolean(MEAL_PICTURES, it).apply() })
         }
     }
-    ForgeTitledCard(stringResource(R.string.food_health_connect), stringResource(R.string.food_health_connect_note)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.food_write_health), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Switch(writeHealth, { writeHealth = it; prefs.writeHealth = it })
-        }
-        ForgeLinkRow(stringResource(R.string.food_allow_health), null) { permissions.launch(FoodHealthConnect.READ + FoodHealthConnect.WRITE) }
-    }
+    FoodHealthConnectCard(prefs)
     var warnOn by remember { mutableStateOf(foodWarnOn(context)) }
     val reminders: @Composable () -> Unit = {
         ForgeTitledCard(stringResource(if (scroll == null) R.string.food_reminders else R.string.nav_notifications),
@@ -1874,6 +1865,54 @@ internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = 
         }
     }
     if (scroll == null) reminders() else SettingsShortcutTarget(scroll, showNotifications, reminders)
+}
+
+@Composable
+private fun FoodHealthConnectCard(prefs: FoodDataPrefs) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
+    var granted by remember { mutableStateOf<Set<String>?>(null) }
+    var available by remember { mutableStateOf(false) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(context) {
+        available = androidx.health.connect.client.HealthConnectClient.getSdkStatus(context) ==
+            androidx.health.connect.client.HealthConnectClient.SDK_AVAILABLE
+        val refresh = scope.launch {
+            granted = withContext(Dispatchers.IO) { FoodHealthConnect.granted(context) }
+        }
+        onPauseOrDispose { refresh.cancel() }
+    }
+    val permissions = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
+    ) { result ->
+        granted = granted.orEmpty() + result
+        writeHealth = granted.orEmpty().containsAll(FoodHealthConnect.WRITE)
+        prefs.writeHealth = writeHealth
+    }
+    ForgeTitledCard(
+        stringResource(R.string.food_health_connect),
+        stringResource(if (available) R.string.food_health_connect_note
+                       else R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.food_write_health), style = Forge.type.body, color = Forge.colors.text,
+                 modifier = Modifier.weight(1f))
+            val current = granted.orEmpty()
+            Switch(
+                checked = writeHealth && current.containsAll(FoodHealthConnect.WRITE),
+                enabled = available && granted != null,
+                onCheckedChange = { enabled ->
+                    val missing = (FoodHealthConnect.READ + FoodHealthConnect.WRITE) - current
+                    if (enabled && missing.isNotEmpty()) {
+                        permissions.launch(missing)
+                    } else {
+                        writeHealth = enabled
+                        prefs.writeHealth = enabled
+                    }
+                },
+            )
+        }
+    }
 }
 
 private fun fetchManifest(): List<OfferedPack>? = runCatching {
