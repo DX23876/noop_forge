@@ -9357,6 +9357,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="energy_settings">Настройки энергии</string>
     <string name="nutrition_settings_detail">Данные о продуктах, планирование рациона и энергия</string>
     <string name="sleep_next_strap_alarm">Следующий будильник браслета</string>
-    <string name="sleep_next_phone_alarm">Крайнее время будильника телефона</string>
+    <string name="sleep_next_phone_alarm">Следующий будильник</string>
     <string name="sleep_no_next_alarm">Нет предстоящих будильников</string>
 </resources>

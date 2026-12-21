@@ -9255,6 +9255,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="energy_settings">Impostazioni energia</string>
     <string name="nutrition_settings_detail">Dati alimentari, piano alimentare ed energia</string>
     <string name="sleep_next_strap_alarm">Prossima sveglia del bracciale</string>
-    <string name="sleep_next_phone_alarm">Ora limite della sveglia del telefono</string>
+    <string name="sleep_next_phone_alarm">Prossima sveglia</string>
     <string name="sleep_no_next_alarm">Nessuna sveglia in programma</string>
 </resources>

@@ -9286,6 +9286,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="energy_settings">Réglages de l’énergie</string>
     <string name="nutrition_settings_detail">Données alimentaires, planification des repas et énergie</string>
     <string name="sleep_next_strap_alarm">Prochaine alarme du bracelet</string>
-    <string name="sleep_next_phone_alarm">Heure limite du réveil du téléphone</string>
+    <string name="sleep_next_phone_alarm">Prochaine alarme</string>
     <string name="sleep_no_next_alarm">Aucune alarme à venir</string>
 </resources>

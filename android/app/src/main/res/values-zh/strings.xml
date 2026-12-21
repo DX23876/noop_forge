@@ -9093,6 +9093,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="energy_settings">能量设置</string>
     <string name="nutrition_settings_detail">食物数据、饮食计划与能量</string>
     <string name="sleep_next_strap_alarm">下一个手环闹钟</string>
-    <string name="sleep_next_phone_alarm">手机闹钟最晚响铃时间</string>
+    <string name="sleep_next_phone_alarm">下一个闹钟</string>
     <string name="sleep_no_next_alarm">没有即将响起的闹钟</string>
 </resources>

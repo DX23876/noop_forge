@@ -9287,6 +9287,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="energy_settings">Ajustes de energía</string>
     <string name="nutrition_settings_detail">Datos de alimentos, planificación de la dieta y energía</string>
     <string name="sleep_next_strap_alarm">Próxima alarma de la pulsera</string>
-    <string name="sleep_next_phone_alarm">Hora límite de la alarma del teléfono</string>
+    <string name="sleep_next_phone_alarm">Próxima alarma</string>
     <string name="sleep_no_next_alarm">No hay alarmas próximas</string>
 </resources>
