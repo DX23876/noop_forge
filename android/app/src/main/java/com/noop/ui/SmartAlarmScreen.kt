@@ -295,8 +295,13 @@ internal fun NextAlarmReadout(vm: AppViewModel) {
     val context = LocalContext.current
     val store = remember(context) { com.noop.alarm.SmartAlarmStore.from(context) }
     val phoneMs = store.scheduledDeadlineMs.takeIf { store.enabled && it > nowMs && vm.canScheduleExactAlarms() }
+    val phoneStartMs = phoneMs?.let { deadline ->
+        store.scheduledWindowStartMs.takeIf { it in 1L until deadline }
+    }
     val strapMs = nextStrapWake(vm, nowMs)?.times(1000L)
-    val nextMs = if (phoneMs != null && strapMs != null) minOf(phoneMs, strapMs) else phoneMs ?: strapMs
+    val phoneEarliestMs = (phoneStartMs ?: phoneMs)?.coerceAtLeast(nowMs)
+    val showPhone = phoneEarliestMs != null && (strapMs == null || phoneEarliestMs <= strapMs)
+    val nextMs = if (showPhone) phoneMs else strapMs
     if (nextMs == null) {
         Text(stringResource(R.string.sleep_no_next_alarm), style = Forge.type.headline,
              color = Forge.colors.text)
@@ -304,10 +309,7 @@ internal fun NextAlarmReadout(vm: AppViewModel) {
         val zone = java.time.ZoneId.systemDefault()
         val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
         val next = java.time.Instant.ofEpochMilli(nextMs).atZone(zone)
-        val start = if (nextMs == phoneMs) {
-            store.scheduledWindowStartMs.takeIf { it in 1L until nextMs }
-                ?.let { java.time.Instant.ofEpochMilli(it).atZone(zone) }
-        } else null
+        val start = phoneStartMs?.takeIf { showPhone }?.let { java.time.Instant.ofEpochMilli(it).atZone(zone) }
         val clock = rememberClockFormatter()
         val nextDay = alarmDayLabel(next.toLocalDate(), today)
         val nextTime = next.format(clock)
@@ -319,7 +321,7 @@ internal fun NextAlarmReadout(vm: AppViewModel) {
                 "$startDay · ${start.format(clock)} → $nextDay · $nextTime"
             }
         }
-        Text(stringResource(if (nextMs == phoneMs) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
+        Text(stringResource(if (showPhone) R.string.sleep_next_phone_alarm else R.string.sleep_next_strap_alarm),
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Text(time, style = Forge.type.title1, color = Forge.colors.text)
         val countdown = alarmTimeRemaining(nextMs - nowMs)
