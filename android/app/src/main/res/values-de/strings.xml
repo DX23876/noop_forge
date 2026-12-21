@@ -9209,4 +9209,12 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="coach_follow_model_line">Immer die neueste Version dieses Modells nutzen</string>
     <string name="coach_follow_model_line_note">Eine neuere Version derselben Reihe ersetzt es, nie eine andere Reihe. Schalte das aus, um genau das gewählte Modell zu behalten.</string>
     <string name="coach_new_models">Neue Modelle: %1$s</string>
+    <string name="food_goals_from_plan">Deine Kalorien und Makros kommen aus deinem Diätplan. Ändere sie auf der Planseite oben in Ernährung.</string>
+    <string name="forge_energy_pace_from_plan">Dein Diätplan legt dieses Tempo fest. Ändere es auf der Planseite oben in Ernährung.</string>
+    <string name="diet_end_question">Plan beenden?</string>
+    <string name="diet_end_message">Behalte die Kalorien und Makros des Plans als dein eigenes Ziel oder kehre zu den Zielen von vor dem Plan zurück. Dein geloggtes Essen bleibt.</string>
+    <string name="diet_end_keep">Beenden und Ziel des Plans behalten</string>
+    <string name="diet_end_back">Beenden und meine früheren Ziele nutzen</string>
+    <string name="diet_keep_failed">Das Ziel des Plans konnte nicht übernommen werden</string>
+    <string name="diet_keep_failed_note">Dein Plan läuft weiter. Versuch es gleich noch einmal.</string>
 </resources>

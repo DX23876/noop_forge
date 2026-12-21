@@ -9354,4 +9354,12 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="coach_follow_model_line">Używaj najnowszej wersji tego modelu</string>
     <string name="coach_follow_model_line_note">Zastępuje go nowsza wersja z tej samej linii, nigdy inna linia. Wyłącz, aby zachować dokładnie wybrany model.</string>
     <string name="coach_new_models">Nowe modele: %1$s</string>
+    <string name="food_goals_from_plan">Kalorie i makro pochodzą z twojego planu diety. Zmień je na stronie planu na górze Odżywiania.</string>
+    <string name="forge_energy_pace_from_plan">To tempo ustala twój plan diety. Zmień je na stronie planu na górze Odżywiania.</string>
+    <string name="diet_end_question">Zakończyć plan?</string>
+    <string name="diet_end_message">Zachowaj kalorie i makro z planu jako własny cel albo wróć do celów sprzed planu. Zapisane posiłki zostają.</string>
+    <string name="diet_end_keep">Zakończ i zachowaj cel planu</string>
+    <string name="diet_end_back">Zakończ i użyj moich wcześniejszych celów</string>
+    <string name="diet_keep_failed">Nie udało się zachować celu planu</string>
+    <string name="diet_keep_failed_note">Twój plan nadal trwa. Spróbuj ponownie za chwilę.</string>
 </resources>

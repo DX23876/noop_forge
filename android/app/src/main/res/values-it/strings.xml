@@ -9253,4 +9253,12 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="coach_follow_model_line">Usa la versione più recente di questo modello</string>
     <string name="coach_follow_model_line_note">Una versione più recente della stessa linea lo sostituisce, mai un\'altra linea. Disattiva per mantenere esattamente il modello scelto.</string>
     <string name="coach_new_models">Nuovi modelli: %1$s</string>
+    <string name="food_goals_from_plan">Calorie e macro vengono dal tuo piano. Cambiali nella pagina del piano in cima a Nutrizione.</string>
+    <string name="forge_energy_pace_from_plan">Il tuo piano stabilisce questo ritmo. Cambialo nella pagina del piano in cima a Nutrizione.</string>
+    <string name="diet_end_question">Terminare il piano?</string>
+    <string name="diet_end_message">Tieni le calorie e i macro del piano come tuo obiettivo, oppure torna agli obiettivi che avevi prima del piano. Il cibo registrato resta.</string>
+    <string name="diet_end_keep">Termina e tieni l\'obiettivo del piano</string>
+    <string name="diet_end_back">Termina e usa i miei obiettivi precedenti</string>
+    <string name="diet_keep_failed">Non è stato possibile tenere l\'obiettivo del piano</string>
+    <string name="diet_keep_failed_note">Il tuo piano continua. Riprova tra poco.</string>
 </resources>

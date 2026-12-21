@@ -5,6 +5,24 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-21 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
 
+## Diet plan sets the goals (2026-12-21, branch `fix/diet-plan-goals`, from `origin/main` `f21c5b7ba`, not pushed)
+
+Tester report: on Android the fixed calorie goal and the macro split stayed editable under a diet plan, where they
+change nothing. One core rule (`FoodGoalAuthority` in StrandCore) now decides; both platforms ask it.
+
+- Android hides the goal card under a plan and says where the goal comes from, as the iPhone already did.
+- The energy plan's own kg per week is locked under a plan on both platforms and shows the pace the plan resolves
+  (today's weight, the cap, the holds; `food.planPace` for Android). The iPhone's Today card drops its own target
+  row under a plan.
+- Ending a plan asks: keep the plan's average day as the fixed goal and split (`food.planTakeover`), or go back to
+  the goals from before. Hidden settings are never cleared. When keeping fails (plan not resolved, goal write
+  refused) nothing is written, the plan keeps running and an alert says so.
+- Code review on 2026-12-21 found five problems; all five are fixed in this change.
+- Checked: StrandCore food and diet tests, NoopCoreJNI tests, Android `compileFullDebugKotlin`, Tools Python, i18n
+  gate, doc lint; iOS and macOS build under Xcode 27.3 (not the pinned Xcode). Not run: `Tools/local-tests.sh`, no
+  simulator or emulator check of the dialogs.
+- Open: PR #153 (Partixel) moves the Android Sleep and Nutrition settings and touches the same goal card.
+
 ## Strength gaps round (2026-12-21, branch `feature/strength-gaps-1221`, from `feature/integration-1220`, not pushed)
 
 Review of the whole strength path after `4ed2d9482` (planned Studio strength sessions could not be started).

@@ -8390,5 +8390,11 @@
   "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's.": "**NOOP bez paska (beta).** Apple Watch, a na Androidzie zegarek lub pierścień przez Health Connect, może zastąpić pasek: jego tętno, HRV i sen są oceniane jak dane z paska.",
   "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals.": "**intervals.icu.** Wysyłaj tam treningi i poranne dane o samopoczuciu, pobieraj z powrotem jego aktywności i wykonuj zaplanowane treningi jako prowadzone interwały.",
   "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom.": "**Jedzenie w mniej dotknięciach.** Wklej listę tego, co zjadłeś, zapisz garnek raz i jedz go porcjami, a każde usunięcie cofniesz z paska na dole.",
-  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**Szybsze strony.** Sen, Zdrowie i Trening otwierają się bez długich przerw, a strona odświeża się tylko wtedy, gdy zmienią się jej własne dane."
+  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**Szybsze strony.** Sen, Zdrowie i Trening otwierają się bez długich przerw, a strona odświeża się tylko wtedy, gdy zmienią się jej własne dane.",
+  "End and use my earlier goals": "Zakończ i użyj moich wcześniejszych celów",
+  "Your diet plan sets this pace. Change it on the plan page at the top of Nutrition.": "To tempo ustala twój plan diety. Zmień je na stronie planu na górze Odżywiania.",
+  "End and keep the plan's goal": "Zakończ i zachowaj cel planu",
+  "Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.": "Zachowaj kalorie i makro z planu jako własny cel albo wróć do celów sprzed planu. Zapisane posiłki zostają.",
+  "The plan's goal could not be kept": "Nie udało się zachować celu planu",
+  "Your plan is still running. Try again in a moment.": "Twój plan nadal trwa. Spróbuj ponownie za chwilę."
 }

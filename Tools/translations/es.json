@@ -7177,5 +7177,11 @@
   "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's.": "**NOOP sin pulsera (Beta).** Un Apple Watch, o en Android un reloj o un anillo a través de Health Connect, puede sustituir a la pulsera: su frecuencia cardíaca, su VFC y su sueño se puntúan como los de la pulsera.",
   "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals.": "**intervals.icu.** Envía allí tus entrenamientos y tus datos de bienestar de la mañana, trae de vuelta sus actividades y entrena sus sesiones planificadas como intervalos guiados.",
   "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom.": "**Comida con menos toques.** Pega una lista de lo que comiste, registra una olla una vez y cómela por raciones, y deshaz cualquier borrado desde la barra de abajo.",
-  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**Páginas más ágiles.** Sueño, Salud y Entrenamiento se abren sin las pausas largas, y una página solo se recarga cuando cambian sus propios datos."
+  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**Páginas más ágiles.** Sueño, Salud y Entrenamiento se abren sin las pausas largas, y una página solo se recarga cuando cambian sus propios datos.",
+  "End and use my earlier goals": "Terminar y usar mis objetivos anteriores",
+  "Your diet plan sets this pace. Change it on the plan page at the top of Nutrition.": "Tu plan de dieta marca este ritmo. Cámbialo en la página del plan, arriba en Nutrición.",
+  "End and keep the plan's goal": "Terminar y conservar el objetivo del plan",
+  "Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.": "Conserva las calorías y macros del plan como tu propio objetivo o vuelve a los objetivos que tenías antes del plan. Lo que has registrado se queda.",
+  "The plan's goal could not be kept": "No se pudo conservar el objetivo del plan",
+  "Your plan is still running. Try again in a moment.": "Tu plan sigue en marcha. Vuelve a intentarlo en un momento."
 }

@@ -9277,4 +9277,12 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="coach_follow_model_line">Usar a versão mais recente deste modelo</string>
     <string name="coach_follow_model_line_note">Uma versão mais recente da mesma linha substitui-o, nunca outra linha. Desativa para manteres exatamente o modelo que escolheste.</string>
     <string name="coach_new_models">Novos modelos: %1$s</string>
+    <string name="food_goals_from_plan">As tuas calorias e macros vêm do teu plano. Muda-as na página do plano, no topo de Nutrição.</string>
+    <string name="forge_energy_pace_from_plan">O teu plano define este ritmo. Muda-o na página do plano, no topo de Nutrição.</string>
+    <string name="diet_end_question">Terminar o plano?</string>
+    <string name="diet_end_message">Mantém as calorias e macros do plano como o teu objetivo, ou volta aos objetivos que tinhas antes do plano. O que registaste fica.</string>
+    <string name="diet_end_keep">Terminar e manter o objetivo do plano</string>
+    <string name="diet_end_back">Terminar e usar os meus objetivos anteriores</string>
+    <string name="diet_keep_failed">Não foi possível manter o objetivo do plano</string>
+    <string name="diet_keep_failed_note">O teu plano continua. Tenta de novo daqui a pouco.</string>
 </resources>

@@ -9269,4 +9269,12 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_access_state_unlocked">Unlocked</string>
     <string name="strap_access_held_back_detail">Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Beyond the strap</string>
+    <string name="food_goals_from_plan">Your calories and macros come from your diet plan. Change them on the plan page at the top of Nutrition.</string>
+    <string name="forge_energy_pace_from_plan">Your diet plan sets this pace. Change it on the plan page at the top of Nutrition.</string>
+    <string name="diet_end_question">End the plan?</string>
+    <string name="diet_end_message">Keep the plan\'s calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.</string>
+    <string name="diet_end_keep">End and keep the plan\'s goal</string>
+    <string name="diet_end_back">End and use my earlier goals</string>
+    <string name="diet_keep_failed">The plan\'s goal could not be kept</string>
+    <string name="diet_keep_failed_note">Your plan is still running. Try again in a moment.</string>
 </resources>

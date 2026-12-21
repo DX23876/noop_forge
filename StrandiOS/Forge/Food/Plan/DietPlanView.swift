@@ -13,6 +13,8 @@ struct DietPlanView: View {
     @EnvironmentObject private var repo: Repository
     @State private var editing = false
     @State private var confirmEnd = false
+    /// Set when keeping the plan's goal failed; the plan then still runs.
+    @State private var keepFailed = false
     @State private var showProteinFoods = false
 
     var body: some View {
@@ -85,9 +87,20 @@ struct DietPlanView: View {
         }
         .sheet(isPresented: $editing) { DietPlannerView(model: model, start: model.plan).environmentObject(repo) }
         .confirmationDialog("End the plan?", isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button("End plan", role: .destructive) { model.savePlan(nil) }
+            // The plan's goal can stay as the wearer's own; otherwise the goals from before the plan act again.
+            Button("End and keep the plan's goal") {
+                Task { if await !model.endPlan(keepingGoal: true, repo: repo) { keepFailed = true } }
+            }
+            Button("End and use my earlier goals", role: .destructive) {
+                Task { _ = await model.endPlan(keepingGoal: false, repo: repo) }
+            }
         } message: {
-            Text("Your goal goes back to your usual burn. Your logged food stays.")
+            Text("Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.")
+        }
+        .alert("The plan's goal could not be kept", isPresented: $keepFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Your plan is still running. Try again in a moment.")
         }
     }
 

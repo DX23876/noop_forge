@@ -9355,4 +9355,12 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="coach_follow_model_line">Использовать новейшую версию этой модели</string>
     <string name="coach_follow_model_line_note">Его заменяет более новая версия той же линейки, но не другая линейка. Выключите, чтобы оставить именно выбранную модель.</string>
     <string name="coach_new_models">Новые модели: %1$s</string>
+    <string name="food_goals_from_plan">Калории и БЖУ берутся из плана питания. Измени их на странице плана вверху раздела «Питание».</string>
+    <string name="forge_energy_pace_from_plan">Этот темп задаёт план питания. Измени его на странице плана вверху раздела «Питание».</string>
+    <string name="diet_end_question">Завершить план?</string>
+    <string name="diet_end_message">Оставь калории и БЖУ из плана как свою цель или вернись к целям, которые были до плана. Записанная еда останется.</string>
+    <string name="diet_end_keep">Завершить и оставить цель плана</string>
+    <string name="diet_end_back">Завершить и вернуть прежние цели</string>
+    <string name="diet_keep_failed">Не удалось сохранить цель плана</string>
+    <string name="diet_keep_failed_note">План продолжается. Попробуй ещё раз чуть позже.</string>
 </resources>

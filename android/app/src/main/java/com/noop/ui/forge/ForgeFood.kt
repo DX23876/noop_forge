@@ -155,6 +155,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreDietPlan.loadLinked(context) }?.let { dietPlan = it }
     }
     var planResolved by remember { mutableStateOf<CoreDietPlan.Resolved?>(null) }
+    var keepFailed by remember { mutableStateOf(false) }
     var planWeek by remember { mutableStateOf<CoreDietPlan.Outcome?>(null) }
     var planWeekApplied by remember { mutableStateOf(false) }
     var planInputs by remember { mutableStateOf<Pair<Double?, Double?>>(null to null) }
@@ -443,6 +444,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         advice?.let { a -> ForgeDietProteinPage(a, onBack = { proteinFoods = false }); return }
     }
     if (showPlan && currentPlan != null) {
+        // Keeping the plan's goal failed; the plan still runs (as iOS's alert in `DietPlanView`).
+        if (keepFailed) androidx.compose.material3.AlertDialog(onDismissRequest = { keepFailed = false },
+            title = { Text(stringResource(R.string.diet_keep_failed)) },
+            text = { Text(stringResource(R.string.diet_keep_failed_note)) },
+            confirmButton = { TextButton(onClick = { keepFailed = false }) { Text(stringResource(android.R.string.ok)) } })
         val selectTab = LocalForgeTabSelect.current
         val opening = stringResource(R.string.diet_coach_opening)
         ForgeDietPlanPage(currentPlan, planResolved, planWeek, planWeekApplied, planDay = planDay, advice = advice,
@@ -483,7 +489,26 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 advice = r.copy(suggestions = r.suggestions.filter { it.kind != a.kind })
             } },
             onBack = { showPlan = false }, onEdit = { planning = true },
-            onEnd = { CoreDietPlan.save(context, null); dietPlan = null; planResolved = null; showPlan = false },
+            onEnd = { keepGoal ->
+                // Keeping the goal: the plan's average day becomes the fixed goal and split (`FoodGoalAuthority.takeover`).
+                // Nothing is written and the plan keeps running when that fails. Otherwise the goals from before the
+                // plan act again, as they were.
+                val resolved = planResolved
+                scope.launch {
+                    val kept = !keepGoal || withContext(Dispatchers.IO) {
+                        val take = resolved?.let(CoreDietPlan::takeover) ?: return@withContext false
+                        if (!CoreFood.setCalorieGoal(take.kcal)) return@withContext false
+                        com.noop.ui.NoopPrefs.of(context).edit().putFloat("food.goal.kcal", take.kcal.toFloat())
+                            .putFloat("food.goal.proteinPercent", take.proteinPercent.toFloat())
+                            .putFloat("food.goal.carbsPercent", take.carbsPercent.toFloat())
+                            .putFloat("food.goal.fatPercent", take.fatPercent.toFloat()).apply()
+                        true
+                    }
+                    if (!kept) { keepFailed = true; return@launch }
+                    CoreDietPlan.save(context, null); dietPlan = null; planResolved = null; showPlan = false
+                    revision++
+                }
+            },
             onPlanChange = { CoreDietPlan.save(context, it); dietPlan = it },
             onWeekAccept = { planWeek?.let { w ->
                 val next = currentPlan.copy(adjustmentKcal = currentPlan.adjustmentKcal + w.changeKcal, lastAdjustedDay = logicalDayNow().toString())
@@ -1872,6 +1897,13 @@ private fun downloadPack(context: android.content.Context, pack: OfferedPack): S
 @Composable
 private fun FoodGoalsCard() {
     val context = LocalContext.current
+    // While a diet plan sets the calories and macros, these settings change nothing (`FoodGoalAuthority`), so the
+    // card says where the goal comes from instead, as iOS's `FoodDataSettingsView` does.
+    val planRaw = remember { com.noop.ui.NoopPrefs.of(context).getString(CoreDietPlan.KEY, null) }
+    if (CoreDietPlan.Plan.parse(planRaw) != null) {
+        ForgeTitledCard(stringResource(R.string.food_goals), stringResource(R.string.food_goals_from_plan)) {}
+        return
+    }
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
     val scope = rememberCoroutineScope()
     var fixed by remember { mutableStateOf(0.0) }

@@ -7278,5 +7278,11 @@
   "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's.": "**无需手环的 NOOP（测试版）。** Apple Watch，或在 Android 上通过 Health Connect 连接的手表或指环，都可以代替手环：其心率、HRV 和睡眠会像手环一样被评分。",
   "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals.": "**intervals.icu。** 将你的训练和早晨的身心数据发送到那里，取回它的活动，并以引导式间歇完成它的计划训练。",
   "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom.": "**更少点按记录饮食。** 粘贴你吃过的清单，一锅菜只记一次并按份食用，任何删除都可在底部栏撤销。",
-  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**页面更流畅。** 睡眠、健康和训练打开时不再长时间停顿，页面仅在自身数据变化时才重新加载。"
+  "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.": "**页面更流畅。** 睡眠、健康和训练打开时不再长时间停顿，页面仅在自身数据变化时才重新加载。",
+  "End and use my earlier goals": "结束并使用我之前的目标",
+  "Your diet plan sets this pace. Change it on the plan page at the top of Nutrition.": "这个速度由你的饮食计划决定。可在营养页顶部的计划页中更改。",
+  "End and keep the plan's goal": "结束并保留计划的目标",
+  "Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.": "将计划的热量和宏量营养素保留为你自己的目标，或回到计划之前的目标。已记录的饮食会保留。",
+  "The plan's goal could not be kept": "无法保留计划的目标",
+  "Your plan is still running. Try again in a moment.": "你的计划仍在进行。请稍后再试。"
 }

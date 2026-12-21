@@ -401,6 +401,16 @@ enum CoreDietPlan {
                                                       weighIns: weights, bodyFat: bodyFat, waist: waist,
                                                       strengthChangePercent: strength) else { return "null" }
             return CoreRead.json(ProgressWire(progress))
+        case "food.planPace":
+            // The plan's pace in kilograms a week, shown where the energy plan's own rate is locked under a plan.
+            guard let plan = DietPlan.decode(args["plan"] as? String) else { return "null" }
+            return CoreRead.json(["kgPerWeek": FoodGoalAuthority.planKgPerWeek(plan, person: person)])
+        case "food.planTakeover":
+            // The plan's average day kept as the wearer's own when the plan ends (`FoodGoalAuthority.takeover`).
+            guard let kept = FoodGoalAuthority.takeover(kcal: double("kcal") ?? 0, proteinG: double("proteinG"),
+                                                        carbsG: double("carbsG"), fatG: double("fatG"))
+            else { return "null" }
+            return CoreRead.json(kept)
         case "food.planFit":
             // Whether a food (by id or stored group) suits the plan: 1 suits, -1 kept rare, 0 neutral.
             guard let plan = DietPlan.decode(args["plan"] as? String),

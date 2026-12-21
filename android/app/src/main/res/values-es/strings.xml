@@ -9285,4 +9285,12 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="coach_follow_model_line">Usar la versión más reciente de este modelo</string>
     <string name="coach_follow_model_line_note">Una versión más reciente de la misma línea lo sustituye, nunca otra línea. Desactívalo para conservar exactamente el modelo que elegiste.</string>
     <string name="coach_new_models">Nuevos modelos: %1$s</string>
+    <string name="food_goals_from_plan">Tus calorías y macros vienen de tu plan de dieta. Cámbialos en la página del plan, arriba en Nutrición.</string>
+    <string name="forge_energy_pace_from_plan">Tu plan de dieta marca este ritmo. Cámbialo en la página del plan, arriba en Nutrición.</string>
+    <string name="diet_end_question">¿Terminar el plan?</string>
+    <string name="diet_end_message">Conserva las calorías y macros del plan como tu propio objetivo o vuelve a los objetivos que tenías antes del plan. Lo que has registrado se queda.</string>
+    <string name="diet_end_keep">Terminar y conservar el objetivo del plan</string>
+    <string name="diet_end_back">Terminar y usar mis objetivos anteriores</string>
+    <string name="diet_keep_failed">No se pudo conservar el objetivo del plan</string>
+    <string name="diet_keep_failed_note">Tu plan sigue en marcha. Vuelve a intentarlo en un momento.</string>
 </resources>

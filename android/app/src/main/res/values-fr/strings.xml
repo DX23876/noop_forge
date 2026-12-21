@@ -9284,4 +9284,12 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="coach_follow_model_line">Utiliser la version la plus récente de ce modèle</string>
     <string name="coach_follow_model_line_note">Une version plus récente de la même gamme le remplace, jamais une autre gamme. Désactive cette option pour garder exactement le modèle choisi.</string>
     <string name="coach_new_models">Nouveaux modèles : %1$s</string>
+    <string name="food_goals_from_plan">Tes calories et macros viennent de ton plan. Change-les sur la page du plan en haut de Nutrition.</string>
+    <string name="forge_energy_pace_from_plan">Ton plan fixe ce rythme. Change-le sur la page du plan en haut de Nutrition.</string>
+    <string name="diet_end_question">Arrêter le plan ?</string>
+    <string name="diet_end_message">Garde les calories et macros du plan comme ton propre objectif, ou reprends les objectifs que tu avais avant le plan. Tes repas enregistrés restent.</string>
+    <string name="diet_end_keep">Arrêter et garder l\'objectif du plan</string>
+    <string name="diet_end_back">Arrêter et reprendre mes objectifs d\'avant</string>
+    <string name="diet_keep_failed">Impossible de garder l\'objectif du plan</string>
+    <string name="diet_keep_failed_note">Ton plan continue. Réessaie dans un instant.</string>
 </resources>

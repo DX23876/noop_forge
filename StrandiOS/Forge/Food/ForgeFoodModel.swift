@@ -290,6 +290,29 @@ final class ForgeFoodModel {
         resolvePlan()
     }
 
+    /// Ends the diet plan. `keepingGoal` keeps the plan's average day as the wearer's own
+    /// (`FoodGoalAuthority.takeover`): its calories become the fixed goal and its macros the split. Without it the
+    /// settings the wearer had before the plan act again, as they were. False, with the plan still running, when the
+    /// goal could not be kept: the plan is not resolved yet, or the core refused the fixed goal. Nothing is written
+    /// then, so the wearer never ends up with half a takeover.
+    func endPlan(keepingGoal: Bool, repo: Repository) async -> Bool {
+        if keepingGoal {
+            guard let kept = planResult.flatMap(FoodGoalAuthority.takeover),
+                  let store = await repo.storeHandle(),
+                  await CalorieGoal.set(store: store, kcal: kept.kcal) else { return false }
+            let d = UserDefaults.standard
+            // The backup's echo of the fixed goal, and the split, which lives in the preferences.
+            d.set(kept.kcal, forKey: FoodTargets.Keys.calories)
+            d.set(kept.proteinPercent, forKey: FoodTargets.Keys.proteinPercent)
+            d.set(kept.carbsPercent, forKey: FoodTargets.Keys.carbsPercent)
+            d.set(kept.fatPercent, forKey: FoodTargets.Keys.fatPercent)
+            fixedKcal = kept.kcal
+            baseCalories = FoodTargets.calories(fixedKcal: fixedKcal, plan: plannedCalories)
+        }
+        savePlan(nil)
+        return true
+    }
+
     /// Once a week: compares the planned pace with the weight trend. In the simple mode with Forge steering the
     /// change is made at once (with undo); otherwise it waits for the wearer.
     private func weeklyCheck(repo: Repository, store: WhoopStore) async {
