@@ -35,7 +35,7 @@ extension CoachSettingsView {
                         .fixedSize(horizontal: false, vertical: true)
                     NoopButton("Reconnect", systemImage: "link", kind: .primary) { coach.reconnect() }
                 } else {
-                    Text("Coach uses your own API key. Pick a provider, paste a key, and choose a model. Your key is stored securely in the Keychain and never leaves \(Platform.deviceNounPhrase) except as the request you make.")
+                    Text("Sign in with ChatGPT, enter a provider API key, or connect a local server.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -58,8 +58,8 @@ extension CoachSettingsView {
             // fit a 4-way segmented control on iPhone width without truncating. Same style CoachGoalView
             // already uses for its own multi-option picker.
             Picker("Provider", selection: $coach.provider) {
-                ForEach(AIProvider.allCases) { p in
-                    Text(p.displayName).tag(p)
+                ForEach([AIProvider.chatGPT] + AIProvider.allCases.filter { $0 != .chatGPT }) { p in
+                    Text(p == .openAI ? String(localized: "OpenAI (API key)") : p.displayName).tag(p)
                 }
             }
             .pickerStyle(.menu)
@@ -99,7 +99,7 @@ extension CoachSettingsView {
     /// Model, key and the save or connect button: every provider except ChatGPT, which signs in instead.
     @ViewBuilder
     var apiKeyFields: some View {
-        modelSelector
+        if coach.hasKey || coach.provider == .custom { modelSelector }
 
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
@@ -272,11 +272,6 @@ extension CoachSettingsView {
         }
     }
 
-    /// Above this many entries an inline `.menu` Picker stops being usable — today only OpenRouter's
-    /// 300+ catalogue crosses it, but the switch below is a plain count check, not a provider name, so
-    /// any provider whose live list grows past this threshold gets the searchable sheet automatically.
-    static let searchableModelThreshold = 50
-
     var modelSelector: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -293,59 +288,41 @@ extension CoachSettingsView {
                 .foregroundStyle(StrandPalette.accent)
                 // Custom is deliberately keyless for local servers (Ollama, LM Studio) — a base URL is
                 // enough to list models there.
-                .disabled(!coach.hasKey && coach.provider != .custom)
+                .disabled(coach.checkingModels || (!coach.hasKey && coach.provider != .custom))
                 .help("Fetch the available models from \(coach.provider.displayName) using your saved key")
                 .accessibilityLabel("Refresh models from provider")
             }
 
-            if coach.availableModels.count > Self.searchableModelThreshold {
-                searchableModelButton
-            } else {
-                Picker("Model", selection: modelPickerSelection) {
-                    ForEach(coach.availableModels, id: \.self) { m in
-                        Text(m).tag(m)
-                    }
-                    Divider()
-                    Text("Custom…").tag(customModelTag)
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .fixedSize()
-                .accessibilityLabel("Model")
-
-                if isCustomModelSelected {
-                    HStack(spacing: 8) {
-                        TextField("Enter a model id", text: $customModelDraft)
-                            .textFieldStyle(.plain)
-                            .font(SettingsRowFont.title)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
-                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                                .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                            .onSubmit(applyCustomModel)
-                            .accessibilityLabel("Custom model id")
-
-                        Button("Use", action: applyCustomModel)
-                            .buttonStyle(NoopButtonStyle(.secondary))
-                            .disabled(customModelDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                            .accessibilityLabel("Use custom model")
-                    }
-                }
+            if coach.provider.supportsDiscovery && coach.isConfigured {
+                catalogueControls
             }
+            modelButton(.chat, value: coach.model, emptyLabel: "Choose a model")
+                .accessibilityLabel("Coaching model")
+                .accessibilityValue(Text(verbatim: coach.model))
         }
     }
 
-    /// Opens the searchable sheet. Free-text entry lives IN the sheet (typing an unmatched query offers
-    /// it directly), so this path skips the inline picker's separate "Custom…" tag/TextField dance —
-    /// one way to type an id, not two.
-    var searchableModelButton: some View {
-        Button { modelSearchTarget = .chat } label: {
+    func modelSearchSheet(_ target: CoachModelRole) -> some View {
+        let selection: Binding<String>
+        switch target {
+        case .chat: selection = Binding(get: { coach.model }, set: { coach.setCustomModel($0) })
+        case .summary: selection = $coach.memoryModel
+        case .cardAnalysis: selection = $coach.cardModel
+        case .deepAnalysis: selection = $coach.deepModel
+        }
+        let selected = target == .deepAnalysis ? coach.deepModel : coach.model(for: target)
+        var models = coach.availableModels
+        if !selected.isEmpty && !models.contains(selected) { models.append(selected) }
+        return ModelSearchSheet(acceptsModel: { coach.provider.restoredModel($0) != nil }, models: models,
+                                selected: selected, selection: selection, canReset: target != .chat)
+    }
+
+    func modelButton(_ target: CoachModelRole, value: String, emptyLabel: LocalizedStringKey) -> some View {
+        Button { modelSearchTarget = target } label: {
             HStack {
-                Text(coach.model.isEmpty ? "Choose a model" : coach.model)
+                (value.isEmpty ? Text(emptyLabel) : Text(verbatim: value))
                     .font(StrandFont.body)
-                    .foregroundStyle(coach.model.isEmpty ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+                    .foregroundStyle(value.isEmpty ? StrandPalette.textTertiary : StrandPalette.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.up.chevron.down")
@@ -360,35 +337,23 @@ extension CoachSettingsView {
                 .strokeBorder(StrandPalette.hairline, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(coach.model.isEmpty
-                            ? "Model not set. Opens a searchable list of \(coach.availableModels.count) models."
-                            : "Model: \(coach.model). Opens a searchable list of \(coach.availableModels.count) models.")
     }
 
-    /// Whether the model field should read as "Custom…" — either the user explicitly picked that tag,
-    /// or `coach.model` isn't (yet) one of `availableModels`. The latter covers the moment right after
-    /// switching to a provider whose model list starts empty (Custom, and briefly any provider before
-    /// `refreshModels()` returns): the engine resets `model` to `""` and `availableModels` to `[]`
-    /// together, so this always agrees with what the Picker can actually show — no tag ever goes
-    /// unmatched, and the free-text field appears without the user first having to find "Custom…" in a
-    /// menu that had nothing else to show.
-    var isCustomModelSelected: Bool {
-        customModel || !coach.availableModels.contains(coach.model)
-    }
-
-    var modelPickerSelection: Binding<String> {
-        Binding(
-            get: { isCustomModelSelected ? customModelTag : coach.model },
-            set: { newValue in
-                if newValue == customModelTag {
-                    customModel = true
-                    if customModelDraft.isEmpty { customModelDraft = coach.model }
-                } else {
-                    customModel = false
-                    coach.model = newValue
-                }
+    private var catalogueControls: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Toggle("Check for new models daily", isOn: $coach.checkDaily)
+            if coach.checkDaily, let pick = coach.catalogue.recommended {
+                Toggle("Use latest recommended model (\(pick))", isOn: $coach.followRecommended)
+                Text("Automatic changes may affect cost. Choosing a model pins it.")
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
-        )
+            NewModelNotice()
+        }
+        .font(StrandFont.footnote)
+        .task(id: coach.provider) { await coach.checkModelsIfDue() }
+        .onChangeCompat(of: coach.checkDaily) { enabled in
+            if enabled { Task { await coach.checkModelsIfDue() } }
+        }
     }
 
     var privacyFootnote: some View {
@@ -408,13 +373,6 @@ extension CoachSettingsView {
 
     // MARK: - Actions
 
-    func applyCustomModel() {
-        let trimmed = customModelDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        coach.setCustomModel(trimmed)
-        customModel = false
-    }
-
     func saveKey() {
         let trimmed = keyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -429,5 +387,21 @@ extension CoachSettingsView {
             keyDraft = ""
         }
         coach.connectCustom()
+    }
+}
+
+struct NewModelNotice: View {
+    @EnvironmentObject var coach: AICoachEngine
+
+    var body: some View {
+        if !coach.catalogue.additions.isEmpty {
+            HStack {
+                Text("New models: \(coach.catalogue.additions.prefix(3).joined(separator: ", "))")
+                    .foregroundStyle(StrandPalette.accent)
+                Spacer()
+                Button("Dismiss") { coach.dismissNewModels() }
+            }
+            .font(StrandFont.footnote)
+        }
     }
 }

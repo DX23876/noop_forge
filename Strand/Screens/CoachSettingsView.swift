@@ -45,29 +45,9 @@ struct CoachSettingsView: View {
     @State var showForgetAllKeysConfirm = false
     /// Presents the "How Coach works" transparency page (#P6 6.2).
     @State var showCoachInfo = false
-    @State var customModel: Bool = false
-    @State var customModelDraft: String = ""
     @State var promptExpanded: Bool = false
     @State var promptDraft: String = ""
-    /// Which model field's searchable sheet is open — the coaching model, or one of the two background
-    /// roles (#R5). One enum-driven `.sheet(item:)` (same consolidation as R2's goal sheets) rather than
-    /// three independently-toggled `.sheet(isPresented:)` modifiers, since all three fields live in the
-    /// same Connection & model subpage. Only reachable once a provider's list exceeds
-    /// `searchableModelThreshold` (today just OpenRouter).
-    enum ModelSearchTarget: Int, Identifiable {
-        case chat, summary, cardAnalysis, deepAnalysis
-        var id: Int { rawValue }
-    }
-    @State var modelSearchTarget: ModelSearchTarget?
-    /// Custom-id entry state for the two background-role pickers, mirroring `customModel`/
-    /// `customModelDraft` above (#R5) — each role needs its own, since either can independently be
-    /// mid-way through typing a model id the current provider's list doesn't have (yet).
-    @State private var memoryModelCustom: Bool = false
-    @State private var memoryModelCustomDraft: String = ""
-    @State private var cardModelCustom: Bool = false
-    @State private var cardModelCustomDraft: String = ""
-    @State private var deepModelCustom: Bool = false
-    @State private var deepModelCustomDraft: String = ""
+    @State var modelSearchTarget: CoachModelRole?
     @State var checkInOn: Bool = CoachCheckIn.isEnabled
     @State var checkInTime: Date = CoachCheckIn.timeAsDate
     @State var checkInMode: CoachCheckIn.Mode = CoachCheckIn.mode
@@ -154,8 +134,6 @@ struct CoachSettingsView: View {
     /// entries), and a button that silently does nothing reads as a broken button — so it says so.
     @State var summarizeOutcome: AICoachEngine.SummarizeOutcome?
 
-    let customModelTag = "__custom__"
-
     @ViewBuilder
     var body: some View {
         if usesHostNavigation {
@@ -183,15 +161,7 @@ struct CoachSettingsView: View {
                 .background(StrandPalette.surfaceBase.ignoresSafeArea())
             }
         }
-        // Drop an explicit "Custom…" pick made on the OLD provider — otherwise `customModel` stays
-        // true after switching away and forces the free-text field open even though the new
-        // provider's model list is perfectly valid. `isCustomModelSelected` still catches the new
-        // provider's own empty-list moment on its own.
-        //
-        // Single-param closure, not the two-param `{ _, _ in }` form: this view is shared with the
-        // macOS `Strand` target (deploymentTarget 13.0 in project.yml), and that form needs macOS 14
-        // (see ScreenScaffold.swift's `#if os(iOS)` guard around its own two-param onChange).
-        .onChange(of: coach.provider) { _ in customModel = false }
+        .onChangeCompat(of: coach.provider) { _ in keyDraft = "" }
         .onChangeCompat(of: coachFeatureEnabled) { enabled in
             // Existing chats, memory and all health data stay on device. Only future Coach surfaces
             // and automation stop; turning it back on restores the person's saved preferences.
@@ -229,6 +199,7 @@ struct CoachSettingsView: View {
                 editingFactID = nil
             }
         }
+        .sheet(item: $modelSearchTarget, content: modelSearchSheet)
         .sheet(isPresented: $addingFact) { addFactSheet }
     }
 
@@ -470,14 +441,6 @@ struct CoachSettingsView: View {
         }
         .navigationTitle("Provider and model")
         .coachSubpageHead("Provider and model")
-        .sheet(item: $modelSearchTarget) { target in
-            switch target {
-            case .chat:         ModelSearchSheet(models: coach.availableModels, selection: $coach.model)
-            case .summary:      ModelSearchSheet(models: coach.availableModels, selection: $coach.memoryModel)
-            case .cardAnalysis: ModelSearchSheet(models: coach.availableModels, selection: $coach.cardModel)
-            case .deepAnalysis: ModelSearchSheet(models: coach.availableModels, selection: $coach.deepModel)
-            }
-        }
     }
 
     /// The cheaper models the coach uses for BACKGROUND work, gathered in one place next to the coaching
@@ -516,21 +479,21 @@ struct CoachSettingsView: View {
                 roleModelField(
                     title: "Chat summaries",
                     caption: "Distils a finished chat so the coach can recall it later.",
-                    model: $coach.memoryModel, custom: $memoryModelCustom, customDraft: $memoryModelCustomDraft,
+                    model: coach.model(for: .summary),
                     searchTarget: .summary,
                     accessibility: "Chat-summary model"
                 )
                 roleModelField(
                     title: "Card analyses",
                     caption: "A short read when you ask the coach about one health card.",
-                    model: $coach.cardModel, custom: $cardModelCustom, customDraft: $cardModelCustomDraft,
+                    model: coach.model(for: .cardAnalysis),
                     searchTarget: .cardAnalysis,
                     accessibility: "Card-analysis model"
                 )
                 roleModelField(
                     title: "Closer look",
                     caption: "An optional heavier model for \"Look at this more closely\" on a reply. Leave unset to hide that option.",
-                    model: $coach.deepModel, custom: $deepModelCustom, customDraft: $deepModelCustomDraft,
+                    model: coach.deepModel,
                     searchTarget: .deepAnalysis,
                     accessibility: "Closer-look model",
                     emptyLabel: "Off — no closer-look option"
@@ -585,115 +548,19 @@ struct CoachSettingsView: View {
         return String(localized: "Currently: \(name). \(blurb)")
     }
 
-    /// One model field for a background role (#R5) — the SAME picker/searchable-sheet/"Custom…" pattern
-    /// `modelSelector` uses for the coaching model, not a bare `TextField`: every model the provider
-    /// actually offers is selectable, not just typeable-and-hope. Empty ("") is its own real option,
-    /// "Same as coaching model" — the role's default — kept distinct from "Custom…" (typing an id outside
-    /// the fetched list).
-    /// `emptyLabel` names what an unset field MEANS, which differs per role: for the background roles
-    /// empty means it falls back to the coaching model, but for Closer look empty means the feature is off and
-    /// its action stays hidden. Showing "Same as coaching model" there would promise a fallback that
-    /// deliberately doesn't happen.
     private func roleModelField(title: LocalizedStringKey, caption: LocalizedStringKey,
-                                model: Binding<String>, custom: Binding<Bool>, customDraft: Binding<String>,
-                                searchTarget: ModelSearchTarget, accessibility: String,
-                                emptyLabel: LocalizedStringKey = "Same as coaching model") -> some View {
+                                model: String,
+                                searchTarget: CoachModelRole, accessibility: String,
+                                emptyLabel: LocalizedStringKey = "Choose a model") -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).strandOverline()
 
-            if coach.availableModels.count > Self.searchableModelThreshold {
-                Button { modelSearchTarget = searchTarget } label: {
-                    HStack {
-                        Text(model.wrappedValue.isEmpty ? emptyLabel : LocalizedStringKey(model.wrappedValue))
-                            .font(StrandFont.body)
-                            .foregroundStyle(model.wrappedValue.isEmpty
-                                             ? StrandPalette.textTertiary : StrandPalette.textPrimary)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 12).padding(.vertical, 9)
-                    .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                        .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
+            modelButton(searchTarget, value: model, emptyLabel: emptyLabel)
                 .accessibilityLabel(accessibility)
-            } else {
-                Picker(title, selection: roleModelPickerSelection(model: model, custom: custom, draft: customDraft)) {
-                    Text(emptyLabel).tag("")
-                    ForEach(coach.availableModels, id: \.self) { m in
-                        Text(m).tag(m)
-                    }
-                    Divider()
-                    Text("Custom…").tag(customModelTag)
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .accessibilityLabel(accessibility)
-
-                if custom.wrappedValue {
-                    HStack(spacing: 8) {
-                        TextField("Enter a model id", text: customDraft)
-                            .textFieldStyle(.plain)
-                            .font(SettingsRowFont.title)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .disableAutocorrection(true)
-                            #if os(iOS)
-                            .textInputAutocapitalization(.never)
-                            #endif
-                            .padding(.horizontal, 12).padding(.vertical, 9)
-                            .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                                .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-                            .onSubmit { applyCustomRoleModel(model: model, custom: custom, draft: customDraft) }
-                            .accessibilityLabel("Custom model id")
-
-                        Button("Use") { applyCustomRoleModel(model: model, custom: custom, draft: customDraft) }
-                            .buttonStyle(NoopButtonStyle(.secondary))
-                            .disabled(customDraft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                            .accessibilityLabel("Use custom model")
-                    }
-                }
-            }
             Text(caption)
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// Mirrors `modelPickerSelection` for a background role: reads as `customModelTag` when the field is
-    /// mid-custom-entry OR holds a non-empty value the current provider's list doesn't have (e.g. right
-    /// after a provider switch invalidates it) — so the Picker never shows an unmatched tag, and empty
-    /// always reads as the real "Same as coaching model" option rather than falling into Custom.
-    private func roleModelPickerSelection(model: Binding<String>, custom: Binding<Bool>,
-                                          draft: Binding<String>) -> Binding<String> {
-        Binding(
-            get: {
-                if custom.wrappedValue { return customModelTag }
-                if model.wrappedValue.isEmpty { return "" }
-                return coach.availableModels.contains(model.wrappedValue) ? model.wrappedValue : customModelTag
-            },
-            set: { newValue in
-                if newValue == customModelTag {
-                    custom.wrappedValue = true
-                    if draft.wrappedValue.isEmpty { draft.wrappedValue = model.wrappedValue }
-                } else {
-                    custom.wrappedValue = false
-                    model.wrappedValue = newValue
-                }
-            }
-        )
-    }
-
-    private func applyCustomRoleModel(model: Binding<String>, custom: Binding<Bool>, draft: Binding<String>) {
-        let trimmed = draft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        model.wrappedValue = trimmed
-        custom.wrappedValue = false
     }
 
     /// Who the coach is and how it talks: portrait and name, a style to start from with its parts under

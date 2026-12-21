@@ -21,6 +21,10 @@ import Foundation
 /// Kept in its own file, referenced from the per-provider clients, so the reasoning above lives in one
 /// place rather than being re-derived at each call site.
 enum CoachOutputBudget {
+    static var reasoningWithoutAnswerNote: String {
+        "*The model spent its whole reply budget on internal reasoning and never got to an answer. "
+            + "Ask something narrower, or pick a model that reasons less.*"
+    }
 
     /// Ceiling sent as `max_tokens` / `max_completion_tokens` / `maxOutputTokens`. Leaves a reasoning
     /// model room to think and still answer, while capping a runaway at cents rather than dollars.

@@ -48,10 +48,7 @@ object CoreCoach {
         // The cycle gate first, so the coach never reads the phase on a gate older than the wearer's last choice.
         CoreCycle.syncCoachGate(context)
         val args = JSONObject(CoreGoals.settings(context, dismissedWorkouts))
-            .put("provider", providerId(settings.provider)).put("model", settings.model).put("key", settings.key)
-            .put("consent", settings.consent).put("customBaseUrl", settings.customBaseUrl)
-            .put("customAuthHeader", if (settings.customAuthHeader == CustomAiAuthHeader.X_API_KEY) "xAPIKey" else "bearer")
-            .put("customConnected", settings.customConnected)
+            .withCoach(settings)
             .put("enabled", com.noop.ui.NoopPrefs.coachEnabled(context))
             .put("hevyKey", CoreHevyImport.apiKey(context) ?: "")
             // The joint-pain reports, so the coach reads them as on iOS (the core keeps its own copy from here).
@@ -175,12 +172,35 @@ object CoreCoach {
     /** Revokes the sign-in at OpenAI and forgets the core's copy. */
     fun chatGptSignOut() { call("coach.chatgpt.signOut", "{}") }
 
-    /** The plan's models, in OpenAI's order. */
-    fun chatGptModels(): List<String>? {
-        val o = call("coach.chatgpt.models", "{}") ?: return null
-        if (o.has("error")) throw Exception(o.optString("error"))
-        val list = o.optJSONArray("models") ?: return emptyList()
-        return (0 until list.length()).map { list.getString(it) }
+    private fun JSONObject.withCoach(settings: Settings) = this
+        .put("provider", providerId(settings.provider)).put("model", settings.model).put("key", settings.key)
+        .put("consent", settings.consent).put("customBaseUrl", settings.customBaseUrl)
+        .put("customAuthHeader", if (settings.customAuthHeader == CustomAiAuthHeader.X_API_KEY) "xAPIKey" else "bearer")
+        .put("customConnected", settings.customConnected)
+
+    data class Catalogue(
+        val models: List<String> = emptyList(), val selected: String = "",
+        val additions: List<String> = emptyList(), val recommended: String? = null,
+        val daily: Boolean = false, val follow: Boolean = false,
+        val excludedModelPattern: Regex? = null,
+    )
+
+    enum class ModelAction(val wire: String) {
+        CHECK("check"), SIGNED_IN("signedIn"), REFRESH("refresh"), RESET("reset"),
+        DAILY("daily"), FOLLOW("follow"), DISMISS("dismiss"), SELECT("select")
+    }
+
+    fun models(settings: Settings, action: ModelAction, value: Boolean): Catalogue? {
+        val args = JSONObject().withCoach(settings).put("action", action.wire).put("value", value)
+        val o = call("coach.models", args.toString()) ?: return null
+        if (o.has("badKey")) throw com.noop.ai.AiKeyRejectedException(o.getString("badKey"))
+        if (o.has("error")) throw Exception(o.getString("error"))
+        val models = o.optJSONArray("models") ?: return null
+        val additions = o.optJSONArray("additions") ?: return null
+        return Catalogue(List(models.length()) { models.optString(it) }, o.optString("selected"),
+                         List(additions.length()) { additions.optString(it) }, o.optString("recommended").ifBlank { null },
+                         o.optBoolean("daily"), o.optBoolean("follow"),
+                         o.optString("excludedModelPattern").takeIf { it.isNotEmpty() }?.toRegex())
     }
 
     // The chat overhaul (COACH_CHAT_PLAN.md, part B): each op the iOS chat calls on the engine.

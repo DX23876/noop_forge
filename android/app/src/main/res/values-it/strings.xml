@@ -411,12 +411,8 @@
     <string name="l10n_coach_screen_coach_is_thinking_aaf91547">Il Coach sta pensando</string>
     <string name="l10n_coach_screen_connect_a_provider_6967f288">Collega un provider</string>
     <string name="l10n_coach_screen_connect_b65463cb">Collega</string>
-    <string name="l10n_coach_screen_custom_dce04fd3">Personalizzato…</string>
-    <string name="l10n_coach_screen_custom_model_2e3bedea">Modello personalizzato</string>
-    <string name="l10n_coach_screen_custom_model_id_6ffe2740">ID modello personalizzato</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Disconnetti</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Disconnetti fornitore</string>
-    <string name="l10n_coach_screen_e_g_gpt_4o_1da2e4d2">es. gpt-4o</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Inserisci qualsiasi ID modello accettato dal provider.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Recupera i modelli dal provider</string>
     <string name="l10n_coach_screen_key_header_3f2a9b10">Intestazione chiave</string>
@@ -8786,6 +8782,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="stress_expl_low_other">Frequenza cardiaca a riposo e HRV sono alla linea di base o sotto: stress fisiologico basso. Sei in uno stato calmo e recuperato.</string>
     <string name="stress_expl_stale">Questa è la tua ultima misurazione, non quella di oggi. Indossa il cinturino stanotte per averne una aggiornata.</string>
     <string name="coach_setup_provider">Provider</string>
+    <string name="coach_choose_model">Scegli un modello</string>
     <string name="coach_setup_model">Modello</string>
     <string name="coach_setup_key">Chiave API</string>
     <string name="coach_setup_server_url">URL del server</string>
@@ -9251,4 +9248,9 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_access_state_unlocked">Sbloccato</string>
     <string name="strap_access_held_back_detail">Due scaricamenti di fila non hanno portato storico. Succede quando l’orologio dello strap non è mai stato impostato o il suo firmware trattiene lo storico. Il battito in diretta funziona finché il telefono è vicino.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Oltre la fascia</string>
+    <string name="coach_openai_key">OpenAI (chiave API)</string>
+    <string name="coach_check_models">Cerca nuovi modelli ogni giorno</string>
+    <string name="coach_follow_model">Usa il modello consigliato più recente (%1$s)</string>
+    <string name="coach_model_cost">I cambi automatici possono incidere sul costo. Se scegli un modello, rimane selezionato.</string>
+    <string name="coach_new_models">Nuovi modelli: %1$s</string>
 </resources>

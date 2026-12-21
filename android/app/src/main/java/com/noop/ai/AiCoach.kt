@@ -144,9 +144,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
-            AiProvider.CHATGPT -> throw Exception(CHATGPT_CORE_ONLY)
-            AiProvider.OPENAI ->
-                callOpenAiCompatible(provider, provider.endpoint, model, key, groundedWithSummary, systemPrompt)
+            AiProvider.OPENAI, AiProvider.CHATGPT -> throw Exception(OPENAI_CORE_ONLY)
             AiProvider.ANTHROPIC ->
                 callAnthropic(provider, model, key!!, groundedWithSummary, systemPrompt)
             AiProvider.GEMINI ->
@@ -220,9 +218,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
-            AiProvider.CHATGPT -> throw Exception(CHATGPT_CORE_ONLY)
-            AiProvider.OPENAI ->
-                callOpenAiCompatibleStream(provider, provider.endpoint, model, key, groundedWithSummary, systemPrompt, onDelta)
+            AiProvider.OPENAI, AiProvider.CHATGPT -> throw Exception(OPENAI_CORE_ONLY)
             AiProvider.ANTHROPIC ->
                 callAnthropicStream(provider, model, key!!, groundedWithSummary, systemPrompt, onDelta)
             AiProvider.GEMINI ->
@@ -249,68 +245,6 @@ class AiCoach(
         return stressIndexLine(rr)
     }
 
-    /**
-     * Fetch the provider's live list of model ids, using the saved API key.
-     *
-     * Best-effort: GETs the provider's models endpoint and returns the ids it advertises.
-     * On any failure (no key, network, bad key, malformed body) this returns an EMPTY list
-     * rather than throwing, the caller simply keeps its curated/static list. The result is
-     * filtered to the ids that make sense for chat (OpenAI: ids starting with "gpt" or "o";
-     * Anthropic: all returned ids) and de-duplicated.
-     *
-     * Runs on [Dispatchers.IO].
-     */
-    suspend fun fetchModels(
-        ctx: Context,
-        provider: AiProvider,
-        customBaseUrl: String = "",
-        customAuthHeader: CustomAiAuthHeader = CustomAiAuthHeader.BEARER,
-    ): List<String> = withContext(Dispatchers.IO) {
-        // Guarded read: only a key saved for THIS provider (or a legacy cloud key) is used, never one
-        // provider's key against another's models endpoint.
-        val key = AiKeyStore.read(ctx, provider)
-        // Cloud providers need a key to list models; a local Custom server usually doesn't.
-        if (key == null && provider != AiProvider.CUSTOM) return@withContext emptyList()
-        // The plan's list comes from the shared core, which holds and refreshes the sign-in.
-        if (provider == AiProvider.CHATGPT) {
-            return@withContext runCatching { com.noop.core.CoreCoach.chatGptModels() }.getOrNull() ?: emptyList()
-        }
-
-        val url = when (provider) {
-            AiProvider.CUSTOM -> {
-                if (customBaseUrl.isBlank()) return@withContext emptyList()
-                // Best-effort: a bad/public-cleartext URL just yields no model list here (the chat
-                // path surfaces the precise guard error). Never throw out of fetchModels.
-                runCatching { customModelsUrl(customBaseUrl) }.getOrNull() ?: return@withContext emptyList()
-            }
-            else -> provider.modelsEndpoint
-        }
-
-        val builder = Request.Builder().url(url).get()
-        when (provider) {
-            // key is non-null here: the early return above only spares the Custom provider.
-            AiProvider.OPENAI -> builder.addHeader("Authorization", "Bearer ${key!!}")
-            AiProvider.ANTHROPIC -> {
-                builder.addHeader("x-api-key", key!!)
-                builder.addHeader("anthropic-version", "2023-06-01")
-            }
-            AiProvider.GEMINI -> builder.addHeader("x-goog-api-key", key!!)
-            AiProvider.CUSTOM -> applyCustomAuthHeader(builder, key, customAuthHeader)
-            AiProvider.CHATGPT -> return@withContext emptyList()
-        }
-
-        runCatching {
-            val (code, text) = execute(builder.build())
-            if (code !in 200..299) return@runCatching emptyList<String>()
-
-            // Gemini is shaped differently ({"models":[{"name":"models/…"}]}), so it has its own pure
-            // parse; every other provider is OpenAI-shaped ({"data":[{"id":"…"}]}).
-            if (provider == AiProvider.GEMINI) return@runCatching parseGeminiModels(text)
-
-            parseOpenAiCompatibleModels(provider, text)
-        }.getOrDefault(emptyList())
-    }
-
     // ---------------------------------------------------------------------------------------
     // K5: scheduled morning-brief generation (headless, no chat UI involved)
     // ---------------------------------------------------------------------------------------
@@ -334,8 +268,8 @@ class AiCoach(
         includeSignals: Boolean = false,
     ): String? {
         if (!consent) return null
-        // The plan is only reachable through the shared core, which `CoreCoach.brief` already tried.
-        if (provider == AiProvider.CHATGPT) return null
+        // OpenAI is only reachable through the shared core, which `CoreCoach.brief` already tried.
+        if (provider.requiresCore) return null
         val key = AiKeyStore.read(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) return null
         if (provider == AiProvider.CUSTOM && (customBaseUrl.isBlank() || model.isBlank())) return null
@@ -643,7 +577,7 @@ class AiCoach(
 
     // ---------------------------------------------------------------------------------------
     // OpenAI-compatible, POST {base}/chat/completions
-    //   Used for OpenAI itself and the Custom (local LLM) provider. [key] may be null/blank for a
+    //   Used for Custom servers. [key] may be null/blank for a
     //   local server that needs no auth, the Authorization header is then omitted.
     // ---------------------------------------------------------------------------------------
 
@@ -771,12 +705,6 @@ class AiCoach(
         val base = customBase(url)
         guardCustomUrl(base)
         return base + "/chat/completions"
-    }
-
-    private fun customModelsUrl(url: String): String {
-        val base = customBase(url)
-        guardCustomUrl(base)
-        return base + "/models"
     }
 
     /**
@@ -913,7 +841,7 @@ class AiCoach(
     // K1: Streaming provider calls (SSE via OkHttp BufferedSource)
     // ---------------------------------------------------------------------------------------
 
-    /** Stream an OpenAI-compatible chat (OpenAI + Custom). Same body as [callOpenAiCompatible]'s
+    /** Stream a Custom chat. Same body as [callOpenAiCompatible]'s
      *  standard-params path, with `stream: true`. SSE parsed via [SseDeltas.openAiDelta]. */
     private fun callOpenAiCompatibleStream(
         provider: AiProvider,
@@ -1167,8 +1095,8 @@ class AiCoach(
     }
 
     companion object {
-        /** The Kotlin coach is the fallback for a process without the core; the ChatGPT plan only runs in the core. */
-        internal const val CHATGPT_CORE_ONLY = "ChatGPT replies run through the shared coach, which is not started yet."
+        /** The Kotlin coach is the fallback for a process without the core; OpenAI requires the core. */
+        private const val OPENAI_CORE_ONLY = "OpenAI replies run through the shared coach, which is not started yet."
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         /**
@@ -1184,11 +1112,7 @@ class AiCoach(
         internal fun isKeyRejection(code: Int): Boolean = code == 401 || code == 403
 
         /**
-         * Normalise a user-entered Custom base URL: trim, drop a trailing slash, and tolerate a pasted
-         * FULL chat URL by stripping a trailing OpenAI-style chat path. So the derived `/chat/completions`
-         * and `/models` endpoints resolve whether the user pasted the API root (`https://api.deepseek.com`
-         * or `.../v1`) OR the whole chat URL (`.../v1/chat/completions`) — the latter otherwise made the
-         * model scan hit `.../chat/completions/models` and silently return nothing (#1074). Pure → tested.
+         * Accept either an API root or a full chat endpoint without appending the chat path twice.
          */
         internal fun normalizeCustomBaseUrl(url: String): String {
             var base = url.trim().trimEnd('/')
@@ -1219,58 +1143,6 @@ class AiCoach(
                 "The provider returned an empty reply. If you set a custom model by hand, check that " +
                     "the model name is one the provider actually offers."
             }
-        }
-
-        /**
-         * Pure: unwrap Gemini's `{"models":[{"name":"models/…"}]}` into chat-capable ids. Strips the
-         * `models/` prefix, keeps `gemini*` only (drops embedding / AQA models). Byte-for-byte twin of
-         * the Swift `GeminiClient.parseModels`, so both platforms surface the same fetched catalogue.
-         * Pure + `internal` so it is unit-testable without a network or a Context. No network.
-         */
-        internal fun parseGeminiModels(text: String): List<String> {
-            val list = runCatching { JSONObject(text).optJSONArray("models") }.getOrNull() ?: return emptyList()
-            val ids = ArrayList<String>(list.length())
-            for (i in 0 until list.length()) {
-                val name = list.optJSONObject(i)?.optString("name")?.trim().orEmpty()
-                if (name.isEmpty()) continue
-                val id = if (name.startsWith("models/")) name.removePrefix("models/") else name
-                if (id.startsWith("gemini") && !id.contains("embedding") && !id.contains("aqa")) ids.add(id)
-            }
-            return ids.distinct()
-        }
-
-        /**
-         * Pure: unwrap OpenAI-compatible `/models` ids. Custom gateways may return either the normal
-         * `data[].id` envelope or a gateway catalog with `catalog[].models`; keep all Custom ids.
-         */
-        internal fun parseOpenAiCompatibleModels(provider: AiProvider, text: String): List<String> {
-            val json = runCatching { JSONObject(text) }.getOrNull() ?: return emptyList()
-            val data = json.optJSONArray("data")
-            if (data != null) {
-                val ids = ArrayList<String>(data.length())
-                for (i in 0 until data.length()) {
-                    val id = data.optJSONObject(i)?.optString("id")?.trim().orEmpty()
-                    if (id.isEmpty()) continue
-                    val keep = when (provider) {
-                        AiProvider.OPENAI -> id.startsWith("gpt") || id.startsWith("o")
-                        AiProvider.ANTHROPIC, AiProvider.CUSTOM -> true
-                        AiProvider.GEMINI, AiProvider.CHATGPT -> true
-                    }
-                    if (keep) ids.add(id)
-                }
-                return ids.distinct()
-            }
-
-            val catalog = json.optJSONArray("catalog") ?: return emptyList()
-            val ids = ArrayList<String>()
-            for (i in 0 until catalog.length()) {
-                val models = catalog.optJSONObject(i)?.optJSONArray("models") ?: continue
-                for (j in 0 until models.length()) {
-                    val id = models.optString(j).trim()
-                    if (id.isNotEmpty()) ids.add(id)
-                }
-            }
-            return ids.distinct()
         }
 
         /**

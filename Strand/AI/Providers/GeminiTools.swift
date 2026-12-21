@@ -153,7 +153,7 @@ extension GeminiClient: ToolCallingClient, StreamingToolClient {
         var stoppedAtLimit = false
 
         for try await line in bytes.lines {
-            guard let payload = OpenAIClient.ssePayload(line) else { continue }
+            guard let payload = SseDeltas.dataPayload(fromLine: line) else { continue }
             guard let data = payload.data(using: .utf8),
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
             sawAnything = true

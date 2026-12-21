@@ -178,23 +178,26 @@ struct GeminiClient: AIProviderClient {
         if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
-    func fetchModels(key: String, session: URLSession) async throws -> [String] {
+    func fetchModels(key: String, session: URLSession) async throws -> ModelListing {
         var req = URLRequest(url: AIProvider.gemini.modelsEndpoint)
         req.httpMethod = "GET"
         req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
 
-        return parseModels(try await performRequest(req, session: session))
+        let rows = try await ModelPages.gemini.fetch(req, session: session)
+        let ids = parseModels(rows)
+        guard !ids.isEmpty else { return ModelListing(ids: []) }
+        let aliases = AIProvider.gemini.modelOptions
+        return ModelListing(ids: aliases + ids.filter { !aliases.contains($0) }, recommended: AIProvider.gemini.defaultModel)
     }
 
-    /// Pure: unwrap Gemini's `{"models":[{"name":"models/…"}]}` — strip the prefix, keep chat-capable
-    /// gemini-* only (drop embeddings/AQA). No network — unit-tested.
-    func parseModels(_ json: [String: Any]) -> [String] {
-        guard let list = json["models"] as? [[String: Any]] else { return [] }
+    func parseModels(_ list: [[String: Any]]) -> [String] {
         return list.compactMap { row in
             guard let name = row["name"] as? String, !name.isEmpty else { return nil }
+            if let methods = row["supportedGenerationMethods"] as? [String],
+               !methods.contains("generateContent") { return nil }
             let id = name.hasPrefix("models/") ? String(name.dropFirst("models/".count)) : name
             guard id.hasPrefix("gemini"),
-                  !id.contains("embedding"), !id.contains("aqa") else { return nil }
+                  !["embedding", "aqa", "tts", "image", "live", "robotics"].contains(where: id.contains) else { return nil }
             return id
         }
     }

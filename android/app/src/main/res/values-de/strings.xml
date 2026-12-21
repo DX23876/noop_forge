@@ -337,12 +337,8 @@
     <string name="l10n_coach_screen_coach_is_thinking_aaf91547">Coach denkt nach</string>
     <string name="l10n_coach_screen_connect_a_provider_6967f288">Anbieter verbinden</string>
     <string name="l10n_coach_screen_connect_b65463cb">Verbinden</string>
-    <string name="l10n_coach_screen_custom_dce04fd3">Benutzerdefiniert…</string>
-    <string name="l10n_coach_screen_custom_model_2e3bedea">Custom-Modell</string>
-    <string name="l10n_coach_screen_custom_model_id_6ffe2740">Eigene Modell-ID</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Trennen</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Anbieter trennen</string>
-    <string name="l10n_coach_screen_e_g_gpt_4o_1da2e4d2">z. B. gpt-4o</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Gib eine Modell-ID ein, die der Anbieter akzeptiert.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Modelle von Anbietern abrufen</string>
     <string name="l10n_coach_screen_key_header_3f2a9b10">Schlüssel-Header</string>
@@ -8751,6 +8747,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="stress_expl_low_other">Ruhepuls und HRV liegen auf oder unter deinem Normalwert: geringer körperlicher Stress. Du bist in einem ruhigen, erholten Zustand.</string>
     <string name="stress_expl_stale">Das ist deine letzte Messung, nicht die von heute. Trag den Strap heute Nacht, dann gibt es eine aktuelle.</string>
     <string name="coach_setup_provider">Anbieter</string>
+    <string name="coach_choose_model">Modell auswählen</string>
     <string name="coach_setup_model">Modell</string>
     <string name="coach_setup_key">API-Schlüssel</string>
     <string name="coach_setup_server_url">Server-URL</string>
@@ -9207,4 +9204,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_access_state_unlocked">Entsperrt</string>
     <string name="strap_access_held_back_detail">Zwei Abrufe hintereinander brachten keinen Verlauf. Das passiert, wenn die Uhr des Straps nie gestellt wurde oder seine Firmware den Verlauf zurückhält. Der Live-Puls funktioniert weiter, solange dein Handy in der Nähe ist.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Über den Strap hinaus</string>
+    <string name="coach_openai_key">OpenAI (API-Schlüssel)</string>
+    <string name="coach_check_models">Täglich nach neuen Modellen suchen</string>
+    <string name="coach_follow_model">Neuestes empfohlenes Modell verwenden (%1$s)</string>
+    <string name="coach_model_cost">Automatische Wechsel können die Kosten ändern. Wenn du ein Modell wählst, bleibt es fest eingestellt.</string>
+    <string name="coach_new_models">Neue Modelle: %1$s</string>
 </resources>

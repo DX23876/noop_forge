@@ -298,12 +298,8 @@
     <string name="l10n_coach_screen_coach_is_thinking_aaf91547">教练正在思考中...</string>
     <string name="l10n_coach_screen_connect_a_provider_6967f288">连接大模型服务商</string>
     <string name="l10n_coach_screen_connect_b65463cb">连接</string>
-    <string name="l10n_coach_screen_custom_dce04fd3">自定义…</string>
-    <string name="l10n_coach_screen_custom_model_2e3bedea">自定义模型</string>
-    <string name="l10n_coach_screen_custom_model_id_6ffe2740">自定义模型 ID</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">断开连接</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">断开提供商连接</string>
-    <string name="l10n_coach_screen_e_g_gpt_4o_1da2e4d2">例如：gpt-4o</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">输入该服务商支持的任意模型 ID。</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">从服务商获取模型列表</string>
     <string name="l10n_coach_screen_key_header_3f2a9b10">密钥请求头</string>
@@ -8646,6 +8642,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="stress_expl_low_other">静息心率和 HRV 处于基线或以下：生理压力较低。你正处于平静、已恢复的状态。</string>
     <string name="stress_expl_stale">这是你最近一次的测量，不是今天的。今晚戴上手环，就会有最新的数据。</string>
     <string name="coach_setup_provider">服务商</string>
+    <string name="coach_choose_model">选择模型</string>
     <string name="coach_setup_model">模型</string>
     <string name="coach_setup_key">API 密钥</string>
     <string name="coach_setup_server_url">服务器 URL</string>
@@ -9089,4 +9086,9 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="strap_access_state_unlocked">已解锁</string>
     <string name="strap_access_held_back_detail">连续两次传输都没有历史数据。手环时钟从未设置，或固件扣留了历史数据时会出现这种情况。只要手机在附近，实时心率仍可使用。</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">不止于手环</string>
+    <string name="coach_openai_key">OpenAI（API 密钥）</string>
+    <string name="coach_check_models">每天检查新模型</string>
+    <string name="coach_follow_model">使用最新推荐模型（%1$s）</string>
+    <string name="coach_model_cost">自动切换可能影响费用。手动选择后将固定使用该模型。</string>
+    <string name="coach_new_models">新模型：%1$s</string>
 </resources>

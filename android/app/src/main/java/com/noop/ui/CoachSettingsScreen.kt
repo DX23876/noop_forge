@@ -1,6 +1,9 @@
 package com.noop.ui
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Switch
 import com.noop.R
+import com.noop.ai.AiProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -253,27 +256,33 @@ private fun CoachForgetKeyCard(vm: CoachViewModel) {
     )
 }
 
-/**
- * Which model answers, and the control that refreshes the list of them.
- *
- * This lives HERE rather than on the setup card because of where a key exists. The setup card renders
- * only while `isConfigured` is false, which for a cloud provider means no key is stored, and the
- * Refresh control is gated on having one: `enabled = hasKey` inside a screen that only appears when
- * `!hasKey` can never be true. So for OpenAI, Anthropic and Gemini that button was permanently
- * disabled, and the live catalogue those three publish was unreachable. A key exists by definition on
- * this screen, so both the picker and the refresh work.
- *
- * The PROVIDER deliberately stays on the setup card (which the Connection page opens on a tap). A stored key records which provider it belongs to
- * and is never sent anywhere else (AiKeyStore.read(ctx, provider)), so switching provider here would
- * leave a key that cannot be used and a screen that cannot fix it.
- */
+@Composable
+private fun CatalogueSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f), style = NoopType.footnote, color = Palette.textPrimary)
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+internal fun NewModelNotice(vm: CoachViewModel) {
+    val catalogue by vm.catalogue.collectAsStateWithLifecycle()
+    val additions = catalogue.additions
+    if (additions.isEmpty()) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.coach_new_models, additions.take(3).joinToString()),
+             modifier = Modifier.weight(1f), style = NoopType.footnote, color = Palette.accent)
+        TextButton(onClick = vm::dismissNewModels) { Text(stringResource(R.string.forge_hint_dismiss)) }
+    }
+}
+
 @Composable
 private fun CoachModelCard(vm: CoachViewModel) {
     val context = LocalContext.current
     val provider by vm.provider.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
-    val availableModels by vm.availableModels.collectAsStateWithLifecycle()
-    val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle()
+    val catalogue by vm.catalogue.collectAsStateWithLifecycle()
+    val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle(initialValue = false)
 
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -285,14 +294,27 @@ private fun CoachModelCard(vm: CoachViewModel) {
                 )
                 RefreshModelsButton(
                     refreshing = refreshingModels,
-                    enabled = vm.hasKey(context),
-                    onClick = { vm.refreshModels(context) },
+                    enabled = vm.isConfigured(context),
+                    onClick = vm::refreshModels,
                 )
             }
-            ModelDropdown(
-                models = availableModels,
+            if (provider != AiProvider.CUSTOM) {
+                val pick = catalogue.recommended
+                LaunchedEffect(provider) { vm.checkModels() }
+                CatalogueSwitch(stringResource(R.string.coach_check_models), catalogue.daily, vm::setDaily)
+                if (catalogue.daily && pick != null) {
+                    CatalogueSwitch(stringResource(R.string.coach_follow_model, pick), catalogue.follow, vm::setFollow)
+                    Text(stringResource(R.string.coach_model_cost), style = NoopType.footnote, color = Palette.textSecondary)
+                }
+                NewModelNotice(vm)
+            }
+            ModelPicker(
+                models = catalogue.models,
                 selected = model,
-                onSelect = { vm.selectModel(context, it) },
+                onSelect = vm::selectModel,
+                acceptsModel = { id ->
+                    id.isNotBlank() && catalogue.excludedModelPattern?.containsMatchIn(id) != true
+                },
             )
             // "Test connection" (`connectionTestRow`): one tiny request in the coach's own format.
             val settings by vm.coachSettings.collectAsStateWithLifecycle()

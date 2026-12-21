@@ -139,6 +139,7 @@ enum CoreCoach {
         if op.hasPrefix("coach.semantic.") { return await CoreCoachMemory.run(op, args: args, coach: coach) }
         let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         switch op {
+        case "coach.models": return await models(coach, args)
         case "coach.configure":
             configure(coach, args)
             return CoreRead.json(["configured": coach.isConfigured])
@@ -591,7 +592,7 @@ enum CoreCoach {
     ///  - `coach.chatgpt.begin {port}` → `{url}` for the Custom Tab.
     ///  - `coach.chatgpt.isCallback {target}` → whether a loopback request is the callback.
     ///  - `coach.chatgpt.finish {target}` → the outcome, the page to answer the browser with, and the credential.
-    ///  - `coach.chatgpt.cancel`, `coach.chatgpt.signOut`, `coach.chatgpt.account`, `coach.chatgpt.models`.
+    ///  - `coach.chatgpt.cancel`, `coach.chatgpt.signOut`, `coach.chatgpt.account`.
     ///  - `coach.chatgpt.credential` → `{revision, credential}`: Kotlin keeps its encrypted copy in step with this
     ///    process's sign-in, a rotated refresh token or a sign-in OpenAI ended included (`ChatGPTAccount.revision`).
     private static func chatGPT(_ op: String, args: [String: Any]) async -> String {
@@ -634,15 +635,59 @@ enum CoreCoach {
             struct Credential: Encodable { var revision: Int; var credential: String }
             return CoreRead.json(Credential(revision: ChatGPTAccount.revision,
                                             credential: AIKeyStore.read(owner: ChatGPTAccount.owner) ?? ""))
-        case "coach.chatgpt.models":
-            do {
-                return CoreRead.json(["models": try await ChatGPTClient().fetchModels(key: "", session: .shared)])
-            } catch {
-                return CoreRead.json(["error": (error as? AICoachError)?.errorDescription ?? error.localizedDescription])
-            }
         default:
             return #"{"error":"unknownOp"}"#
         }
+    }
+
+    private struct ModelState: Encodable {
+        let models: [String]
+        let selected: String
+        let excludedModelPattern: String?
+        let additions: [String]
+        let recommended: String?
+        let daily: Bool
+        let follow: Bool
+    }
+
+    private enum ModelAction: String {
+        case check, signedIn, refresh, reset, daily, follow, dismiss, select
+    }
+
+    private static func models(_ coach: AICoachEngine, _ args: [String: Any]) async -> String {
+        guard let provider = (args["provider"] as? String).flatMap(AIProvider.init(rawValue:)),
+              let action = (args["action"] as? String).flatMap(ModelAction.init(rawValue:)),
+              action != .signedIn || provider == .chatGPT else {
+            return CoreRead.json(["error": AICoachError.decode.localizedDescription])
+        }
+        let enabled = args["value"] as? Bool == true
+        if [.check, .signedIn, .refresh, .reset, .daily].contains(action) {
+            guard args["key"] is String else { return CoreRead.json(["error": AICoachError.noKey.localizedDescription]) }
+            configure(coach, args)
+        } else if coach.provider != provider {
+            coach.provider = provider
+        }
+        switch action {
+        case .check: await coach.checkModelsIfDue()
+        case .signedIn: await coach.chatGPTSignedIn()
+        case .refresh: await coach.refreshModels()
+        case .reset: coach.resetCatalogue()
+        case .daily:
+            coach.checkDaily = enabled
+            if enabled { await coach.checkModelsIfDue() }
+        case .follow: coach.followRecommended = enabled
+        case .dismiss: coach.dismissNewModels()
+        case .select: coach.setCustomModel(args["model"] as? String ?? "")
+        }
+        guard coach.provider == provider else { return "{}" }
+        if (action == .refresh || action == .signedIn), let error = coach.errorText {
+            return CoreRead.json([coach.lastError == .badKey ? "badKey" : "error": error])
+        }
+        let state = coach.catalogue
+        return CoreRead.json(ModelState(models: coach.availableModels, selected: coach.model,
+                                        excludedModelPattern: provider.excludedModelPattern,
+                                        additions: state.additions, recommended: state.recommended,
+                                        daily: state.daily, follow: state.follow))
     }
 
     /// The Android settings in the engine's terms. The key goes to the in-memory secret vault for this process,
@@ -655,7 +700,13 @@ enum CoreCoach {
         if let raw = args["provider"] as? String, let provider = AIProvider(rawValue: raw), coach.provider != provider {
             coach.provider = provider
         }
-        if let model = args["model"] as? String, !model.isEmpty, coach.model != model { coach.model = model }
+        if let id = args["model"] as? String, !id.isEmpty || coach.provider.requiresModelChoice {
+            let model = coach.provider.restoredModel(id) ?? ""
+            if coach.model != model { coach.model = model }
+            if coach.provider.requiresModelChoice && model.isEmpty && coach.followRecommended {
+                coach.followRecommended = false
+            }
+        }
         if let consent = args["consent"] as? Bool, coach.dataConsent != consent { coach.dataConsent = consent }
         if let url = args["customBaseUrl"] as? String, coach.customBaseURL != url { coach.customBaseURL = url }
         if let raw = args["customAuthHeader"] as? String, let header = CustomAIAuthHeader(rawValue: raw),

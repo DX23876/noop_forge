@@ -204,7 +204,9 @@ struct CoachView: View {
             // separation (plus the soft scroll edge on iOS 26).
             header
             if coach.isConfigured {
+                NewModelNotice()
                 chatBody
+                    .task(id: coach.provider) { await coach.checkModelsIfDue() }
             } else {
                 notConnected
             }
