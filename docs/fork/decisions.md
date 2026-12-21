@@ -3724,3 +3724,21 @@ temperature one version later. The core side is ready (`CoreHealthPlatform.skinT
 `HealthStreamMapping.skinTemperatureSpans`), so 13.3 adds only the library bump, the permission and the read in
 the Health Connect import. The readings table's per-day sources, the other half of that follow-up, shipped in
 94f92201e. Decided by the owner. Analysis migration required: no.
+
+## 2026-12-21 — Training Studio: a Studio plan lives beside the other plans
+
+The owner, after walking the Studio: a normal plan (strength, walking, running) made on the training page must stay
+visible and followed while a Studio plan runs, and a new normal plan must not rest the Studio plan. Several plans
+can be followed at once; the wearer answers for any overlap between them.
+
+- **O1** Reverses **S1** ("a Studio plan, once followed, stands down every other plan") in both directions.
+  `StudioPlanSync.activate` rests only another Studio plan (there is still one Studio plan at a time). Strength
+  programmes and the walking and running plans keep their coming days; `Activation` no longer carries
+  `stoodDownPrograms` and `ladderSettingKeysToClear`, and `activate` no longer takes the settings reader.
+- **O2** Creating a walking, running or strength plan no longer rests the followed Studio plan
+  (`studio.entry.restActive` is gone, iPhone and Android).
+- **O3** A Studio plan's strength sessions started from the plan, the logger, the watch pack and Android's
+  `startDraft` carry the plan's own session name in the wearer's language, not the engine's English title.
+
+**Analysis migration required: no** — plan wiring and display; no derived value changes.
+

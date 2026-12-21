@@ -384,7 +384,9 @@ public enum CoreTraining {
                 known[routine.id] = routine
             }
         }
-        let routines = wanted.compactMap { known[$0] }
+        // A Studio plan's routine stores the engine's English title; the session starts under the plan's own name.
+        let studioPlan = (try? await store.activeStudioPlan())?.plan
+        let routines = StudioSessionText.routines(wanted.compactMap { known[$0] }, of: studioPlan)
         let context = TrainingStartContext(exercises: exercises, plan: plan, workouts: workouts,
                                            performance: TrainingPerformanceHistory(native: workouts, resolved: history,
                                                                                    exercises: exercises))

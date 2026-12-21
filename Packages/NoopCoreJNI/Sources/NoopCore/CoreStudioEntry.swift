@@ -63,10 +63,6 @@ enum CoreStudioEntry {
             guard let plan = studio.active, let behind = studio.weekBehind else { return CoreStudio.error("week") }
             await studio.answer(behind, take: args["take"] as? Bool ?? false, plan: plan, limits: limits, repo: host)
             return CoreStudio.state(studio, host: host)
-        case "studio.entry.restActive":
-            // A new walking, running or strength plan takes over from a followed Studio plan, which rests.
-            if let plan = studio.active { await studio.rest(plan, repo: host) }
-            return CoreStudio.state(studio, host: host)
         default:
             return nil
         }

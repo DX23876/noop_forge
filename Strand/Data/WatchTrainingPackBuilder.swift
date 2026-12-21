@@ -65,8 +65,10 @@ enum WatchTrainingPackBuilder {
         // (`StudioPlanSync.todayRoutines`) and carried next to the followed program's routines.
         var studioToday: [TrainingRoutine] = []
         if let store = await repo.storeHandle() {
-            studioToday = await StudioPlanSync.todayRoutines(store: store, today: Repository.localDayKey(now),
-                                                             now: Int(now.timeIntervalSince1970))
+            studioToday = StudioSessionText.routines(
+                await StudioPlanSync.todayRoutines(store: store, today: Repository.localDayKey(now),
+                                                   now: Int(now.timeIntervalSince1970)),
+                of: (try? await store.activeStudioPlan())?.plan)
         }
         let known = Set(plan.routines.map(\.id))
         let routines = plan.routines + studioToday.filter { !known.contains($0.id) }

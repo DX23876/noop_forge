@@ -83,7 +83,7 @@ final class StudioController: ObservableObject {
             if !todayRoutines.isEmpty { todayRoutines = [] }
             return
         }
-        let open = await StudioPlanSync.todayRoutines(store: store, today: today)
+        let open = StudioSessionText.routines(await StudioPlanSync.todayRoutines(store: store, today: today), of: active)
         if open != todayRoutines { todayRoutines = open }
     }
 
@@ -187,9 +187,7 @@ final class StudioController: ObservableObject {
         guard let store = await repo.studioStore() else { return }
         do {
             _ = try await store.saveStudioPlan(plan)
-            let activation = try await StudioPlanSync.activate(store: store, planId: plan.id, today: today,
-                                                               stored: { UserDefaults.standard.string(forKey: $0) })
-            for key in activation?.ladderSettingKeysToClear ?? [] { UserDefaults.standard.removeObject(forKey: key) }
+            _ = try await StudioPlanSync.activate(store: store, planId: plan.id, today: today)
             await applyEating(of: plan, repo: repo)
             if let kg = plan.goals.goals.first(where: { $0.kind == .weightLoss })?.targetWeightKg {
                 await repo.studioAdoptWeightTarget(kg)

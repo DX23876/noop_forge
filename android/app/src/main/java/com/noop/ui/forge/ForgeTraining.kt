@@ -618,12 +618,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.PlanBuilderFromHub -> ForgePlanBuilder(
                         onBack = close,
                         onSaved = { id ->
-                            // A new strength plan takes over from a followed Studio plan, which rests (iOS
-                            // `restStudioThenReload` after `TrainingPlanBuilderView` saves).
-                            scope.launch {
-                                withContext(Dispatchers.IO) { com.noop.core.CoreStudio.call(context, "studio.entry.restActive") }
-                                flagshipKey++
-                            }
+                            // A new strength plan lives beside a followed Studio plan (owner 2026-12-21).
+                            flagshipKey++
                             page = TrainingPage.PlanDetail(id)
                         })
                     is TrainingPage.PlanAdjust -> ForgePlanBuilder(
