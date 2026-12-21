@@ -40,6 +40,9 @@ Review of the whole strength path after `4ed2d9482` (planned Studio strength ses
   "3 days, 45 minutes, get stronger" gave two 20-minute sessions with one hard set per lift while the reveal line
   says "fitted to the time you have". Choices: the quick path takes Balanced (uses the time given), or the reveal
   says why it plans less, or the strength coverage counts sets too (an analysis change, recipe bump).
+- Walked the same day: the Studio plan page (chart, weeks, plan options, reminders), editing a session and moving it
+  to another day (the page and "This week's plan" follow at once). Not seen in the simulator: Today's cards past the
+  first screen. Not walked: Android on an emulator, the watch on a device.
 - Plan wizard tiles (goal and eating step) are as tall as the tallest of their row, as on Android (`PlanTileGrid`).
   One German line in the wizard's last step reworded.
 - Found in the walk-through, not fixed: the Kraftplan board put 48 hard sets a week on the legs of a four-day
