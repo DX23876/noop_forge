@@ -1729,11 +1729,15 @@ final class AICoachEngine: ObservableObject {
 
     // MARK: Live model list
 
-    /// A manual choice, including an ID absent from the live list. Following stays as it was: with it on, the
-    /// choice names the family whose newer versions the coach moves to; with it off, the coach keeps exactly this.
+    /// A manual choice, including an ID absent from the live list. Picking the newest of a family keeps following on,
+    /// so its newer versions follow later. Picking an older version while a newer one of its family is listed turns
+    /// following off: the wearer chose exactly that version, and the next check must not move it back.
     func setCustomModel(_ id: String) {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard provider.restoredModel(trimmed) != nil else { return }
+        if catalogue.follow, CoachModelFamily.newer(than: trimmed, in: catalogue.models) != nil {
+            catalogue.setFollow(false)
+        }
         model = trimmed
     }
 

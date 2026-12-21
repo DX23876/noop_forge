@@ -33,12 +33,14 @@ final class CoreCoachModelsTests: CoachModelTestCase {
         XCTAssertEqual(coach.model, "gpt-6.1-terra", "checking alone changes nothing")
         _ = await apply("follow", model: "gpt-6.1-terra")
         XCTAssertEqual(coach.model, "gpt-6.2-terra", "the newest Terra, never Astra")
-        _ = await apply("select", model: "gpt-6.1-terra")
-        XCTAssertTrue(coach.followRecommended, "choosing a model names the family to follow")
-        XCTAssertEqual(coach.model, "gpt-6.1-terra")
         _ = await apply("select", model: "gpt-6.3-astra")
+        XCTAssertTrue(coach.followRecommended, "the newest of a family names the family to follow")
         _ = await apply("refresh", model: "gpt-6.3-astra")
         XCTAssertEqual(coach.model, "gpt-6.3-astra", "already the newest Astra")
+        _ = await apply("select", model: "gpt-6.1-terra")
+        XCTAssertFalse(coach.followRecommended, "an older version picked on purpose is kept exactly")
+        _ = await apply("refresh", model: "gpt-6.1-terra")
+        XCTAssertEqual(coach.model, "gpt-6.1-terra", "the next check does not move it back")
     }
 
     func testOlderModelsAndTheirCatalogueSurviveTheUpdate() async throws {
