@@ -75,15 +75,6 @@ fun ForgeRoot(viewModel: AppViewModel) {
             androidx.compose.runtime.LaunchedEffect(openScore, tab) {
                 if (openScore != null && tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
-            // The Wind-down shortcut can be opened over Sleep itself or over another tab.
-            val windDown = SleepArrival.windDown
-            androidx.compose.runtime.LaunchedEffect(windDown) {
-                if (!windDown) return@LaunchedEffect
-                moreOpen = false
-                settingsOpen = false
-                coachOpen = false
-                selectTab(ForgeTab.Sleep)
-            }
             // Notification taps open destinations through Today. Close covering screens first.
             val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
             val openBreathe by com.noop.notif.StressCheckInNotifier.openBreathe.collectAsState()
