@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,7 +52,9 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
                 .getOrNull()
         }
     }
-    val number = { v: Double -> NumberFormat.getIntegerInstance(Locale.getDefault()).format(Math.round(v)) }
+    val locale = Locale.getDefault()
+    val kcalFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) }
+    fun number(value: Double): String = kcalFormat.format(Math.round(value))
     val parts = energy?.let { s ->
         if (s.basal == null || s.active == null) null
         else listOfNotNull(
@@ -62,7 +65,7 @@ internal fun FoodEnergyWaterCard(viewModel: com.noop.ui.AppViewModel, onEnergy: 
     }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         FoodFigureRow(Icons.Rounded.LocalFireDepartment, ForgeTokens.StrandPalette.forgeEnergyActive.resolve(),
-                      stringResource(R.string.food_energy), parts, energy?.total?.let(number), "kcal", onEnergy)
+                      stringResource(R.string.food_energy), parts, energy?.total?.let(::number), "kcal", onEnergy)
         if (onHydration != null) {
             HorizontalDivider(Modifier.padding(start = 56.dp), color = Forge.colors.divider, thickness = 0.5.dp)
             val today by viewModel.today.collectAsState()

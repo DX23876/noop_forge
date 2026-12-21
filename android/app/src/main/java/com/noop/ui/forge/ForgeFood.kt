@@ -190,6 +190,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var addSlot by remember { mutableStateOf<CoreFood.Slot?>(null) }
     // The page always opens on the day; the shown date holds for both views.
     var history by remember { mutableStateOf(false) }
+    val dayScroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    val historyScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     var editing by remember { mutableStateOf<CoreFood.Entry?>(null) }
     var nutrients by remember { mutableStateOf<CoreFood.NutrientReport?>(null) }
     var showNutrients by remember { mutableStateOf(false) }
@@ -563,9 +565,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
 
     // The Food page's picture (iOS `FoodHeroPicture`): a dark still life behind the title, fading out above the plate.
     // It scrolls with the page, as on iOS, instead of staying behind the cards that scroll over it.
-    // Each view keeps its own place.
-    val dayScroll = androidx.compose.foundation.lazy.rememberLazyListState()
-    val historyScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     val pageScroll = if (history) historyScroll else dayScroll
     val addTo: (CoreFood.Slot?) -> Unit = { slot -> addSlot = slot; adding = true }
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
