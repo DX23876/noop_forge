@@ -127,13 +127,13 @@ struct CustomClient: AIProviderClient {
         return content
     }
 
-    func fetchModels(key: String, session: URLSession) async throws -> [String] {
+    func fetchModels(key: String, session: URLSession) async throws -> ModelListing {
         try AIProvider.guardCustomBaseURL()   // #321: reject a public cleartext Custom URL before egress
         var req = URLRequest(url: AIProvider.custom.modelsEndpoint)
         req.httpMethod = "GET"
         AIProvider.applyCustomAuthHeader(key, to: &req)
 
-        return parseModels(try await performRequest(req, session: session))
+        return ModelListing(ids: parseModels(try await performRequest(req, session: session)))
     }
 
     /// Pure: unwrap an OpenAI-compatible `/models` body into ids. Unlike OpenAI we keep *all* ids.

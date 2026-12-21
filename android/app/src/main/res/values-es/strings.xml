@@ -157,12 +157,8 @@
     <string name="l10n_coach_screen_coach_is_thinking_aaf91547">El Entrenador está pensando</string>
     <string name="l10n_coach_screen_connect_a_provider_6967f288">Conectar un proveedor</string>
     <string name="l10n_coach_screen_connect_b65463cb">Conectar</string>
-    <string name="l10n_coach_screen_custom_dce04fd3">Personalizado…</string>
-    <string name="l10n_coach_screen_custom_model_2e3bedea">Modelo personalizado</string>
-    <string name="l10n_coach_screen_custom_model_id_6ffe2740">ID de modelo personalizado</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Desconectar</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Desconectar proveedor</string>
-    <string name="l10n_coach_screen_e_g_gpt_4o_1da2e4d2">gpt-4o</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Introduzca cualquier modelo id que el proveedor acepte.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Modelos de captura del proveedor</string>
     <string name="l10n_coach_screen_key_header_3f2a9b10">Encabezado de clave</string>
@@ -9283,4 +9279,9 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_access_state_unlocked">Desbloqueada</string>
     <string name="strap_access_held_back_detail">Dos descargas seguidas no trajeron historial. Pasa cuando el reloj de la correa nunca se ajustó o su firmware retiene el historial. El pulso en directo sigue funcionando mientras el móvil está cerca.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Más allá de la pulsera</string>
+    <string name="coach_openai_key">OpenAI (clave de API)</string>
+    <string name="coach_check_models">Buscar nuevos modelos a diario</string>
+    <string name="coach_follow_model">Usar el último modelo recomendado (%1$s)</string>
+    <string name="coach_model_cost">Los cambios automáticos pueden afectar al coste. Si eliges un modelo, se mantendrá fijo.</string>
+    <string name="coach_new_models">Nuevos modelos: %1$s</string>
 </resources>

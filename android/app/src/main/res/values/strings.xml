@@ -441,12 +441,8 @@
     <string name="l10n_coach_screen_coach_is_thinking_aaf91547">Coach is thinking</string>
     <string name="l10n_coach_screen_connect_a_provider_6967f288">Connect a provider</string>
     <string name="l10n_coach_screen_connect_b65463cb">Connect</string>
-    <string name="l10n_coach_screen_custom_dce04fd3">Custom…</string>
-    <string name="l10n_coach_screen_custom_model_2e3bedea">Custom model</string>
-    <string name="l10n_coach_screen_custom_model_id_6ffe2740">Custom model id</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Disconnect</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Disconnect provider</string>
-    <string name="l10n_coach_screen_e_g_gpt_4o_1da2e4d2">e.g. gpt-4o</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Enter any model id the provider accepts.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Fetch models from provider</string>
     <string name="l10n_coach_screen_key_header_3f2a9b10">Key header</string>
@@ -8811,6 +8807,11 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="stress_expl_low_other">Resting heart rate and HRV are sitting at or below baseline: low physiological stress. You\'re in a calm, recovered state.</string>
     <string name="stress_expl_stale">This is your last reading, not today\'s. Wear the strap tonight for a current one.</string>
     <string name="coach_setup_provider">Provider</string>
+    <string name="coach_openai_key">OpenAI (API key)</string>
+    <string name="coach_check_models">Check for new models daily</string>
+    <string name="coach_follow_model">Use latest recommended model (%1$s)</string>
+    <string name="coach_model_cost">Automatic changes may affect cost. Choosing a model pins it.</string>
+    <string name="coach_new_models">New models: %1$s</string>
     <string name="coach_setup_model">Model</string>
     <string name="coach_setup_key">API key</string>
     <string name="coach_setup_server_url">Server URL</string>

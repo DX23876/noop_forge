@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import androidx.compose.foundation.lazy.LazyColumn
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -108,13 +109,8 @@ import kotlinx.coroutines.launch
 import com.noop.ai.CustomAiAuthHeader
 
 /**
- * AI Coach, the single opt-in, bring-your-own-key feature.
- *
- * Two states:
- *  - No key saved → a setup card: masked key field, provider choice, model dropdown, Save, and a
- *    one-line privacy note.
- *  - Key saved → the chat: transcript of user/assistant bubbles, suggested-prompt chips, an input
- *    row with Send (disabled while sending), an error line in red, and a reset-key affordance.
+ * Coach setup offers ChatGPT sign-in, a provider key or a custom server. Once connected,
+ * the chat shows the transcript, suggestions, composer and any newly available models.
  *
  * Everything is composed from the locked design system (ScreenScaffold / NoopCard / NoopType /
  * Palette / StatePill / SegmentedPillControl), dark Material3.
@@ -173,6 +169,8 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
         if (!configured) {
             CoachSetup(vm = vm)
         } else {
+            LaunchedEffect(provider) { vm.checkModels() }
+            NewModelNotice(vm)
             CoachChat(vm = vm, onOpenSettings = onOpenSettings, onOpenPlan = onOpenPlan, onOpenHistory = onOpenHistory,
                       onOpenBreathe = onOpenBreathe, onOpenLive = onOpenLive, onOpenGoals = onOpenGoals,
                       onGoalOnboarding = onGoalOnboarding, onReviewDraft = onReviewDraft)
@@ -187,8 +185,8 @@ internal fun CoachSetup(vm: CoachViewModel) {
     val context = LocalContext.current
     val provider by vm.provider.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
-    val availableModels by vm.availableModels.collectAsStateWithLifecycle()
-    val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle()
+    val catalogue by vm.catalogue.collectAsStateWithLifecycle()
+    val refreshingModels by vm.refreshingModels.collectAsStateWithLifecycle(initialValue = false)
     val customBaseUrl by vm.customBaseUrl.collectAsStateWithLifecycle()
     val customAuthHeader by vm.customAuthHeader.collectAsStateWithLifecycle()
     // The setup card had no error line at all, so every way this screen can fail before a key is
@@ -196,8 +194,9 @@ internal fun CoachSetup(vm: CoachViewModel) {
     // auth. The wearer saw a button do nothing. The chat has had one since the beginning; this is the
     // half that was missing.
     val error by vm.error.collectAsStateWithLifecycle()
-    var keyInput by remember { mutableStateOf("") }
+    var keyInput by remember(provider) { mutableStateOf("") }
     val isCustom = provider == AiProvider.CUSTOM
+    val openAIKey = stringResource(R.string.coach_openai_key)
 
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -205,7 +204,7 @@ internal fun CoachSetup(vm: CoachViewModel) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                 Text(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), style = NoopType.headline, color = Palette.textPrimary)
             }
-            Text(
+            if (provider != AiProvider.CHATGPT) Text(
                 stringResource(if (isCustom) R.string.coach_connect_custom
                                else R.string.coach_connect_key),
                 style = NoopType.subhead, color = Palette.textSecondary,
@@ -217,9 +216,9 @@ internal fun CoachSetup(vm: CoachViewModel) {
                 // Five providers do not fit one phone width: the row scrolls, so "Custom" stays reachable.
                 SegmentedPillControl(
                     modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-                    items = AiProvider.entries,
+                    items = listOf(AiProvider.CHATGPT) + AiProvider.entries.filter { it != AiProvider.CHATGPT },
                     selection = provider,
-                    label = { it.displayName },
+                    label = { if (it == AiProvider.OPENAI) openAIKey else it.displayName },
                     onSelect = { vm.selectProvider(context, it) },
                 )
             }
@@ -264,22 +263,21 @@ internal fun CoachSetup(vm: CoachViewModel) {
                 }
             }
 
-            // Model dropdown + live-list refresh.
-            if (provider != AiProvider.CHATGPT) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Only local servers can list models before a key is saved.
+            if (isCustom) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Overline(stringResource(R.string.coach_setup_model))
                     Spacer(Modifier.weight(1f))
                     RefreshModelsButton(
                         refreshing = refreshingModels,
-                        // Cloud providers need a saved key to fetch; a local server just needs a URL.
-                        enabled = if (isCustom) customBaseUrl.isNotBlank() else vm.hasKey(context),
-                        onClick = { vm.refreshModels(context) },
+                        enabled = customBaseUrl.isNotBlank(),
+                        onClick = vm::refreshModels,
                     )
                 }
-                ModelDropdown(
-                    models = availableModels,
+                ModelPicker(
+                    models = catalogue.models,
                     selected = model,
-                    onSelect = { vm.selectModel(context, it) },
+                    onSelect = vm::selectModel,
                 )
             }
 
@@ -1385,16 +1383,15 @@ private fun SuggestedPrompts(prompts: List<String>, onPick: (String) -> Unit) {
     }
 }
 
-// MARK: - Model dropdown
+// MARK: - Model picker
 
 @Composable
-internal fun ModelDropdown(
+internal fun ModelPicker(
     models: List<String>,
     selected: String,
     onSelect: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var showCustom by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
     val triggerInteraction = remember { MutableInteractionSource() }
     Box {
@@ -1413,62 +1410,19 @@ internal fun ModelDropdown(
             Text(selected, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Palette.textSecondary)
         }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Palette.surfaceOverlay),
-        ) {
-            models.forEach { m ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            m,
-                            style = NoopType.body,
-                            color = if (m == selected) Palette.accent else Palette.textPrimary,
-                        )
-                    },
-                    onClick = {
-                        onSelect(m)
-                        expanded = false
-                    },
-                )
-            }
-            // Free-text escape hatch, any model id the provider accepts can be entered.
-            DropdownMenuItem(
-                text = { Text(uiString(R.string.l10n_coach_screen_custom_dce04fd3), style = NoopType.body, color = Palette.textSecondary) },
-                onClick = {
-                    expanded = false
-                    showCustom = true
-                },
-            )
-        }
     }
+    if (!expanded) return
 
-    if (showCustom) {
-        CustomModelDialog(
-            initial = selected,
-            onDismiss = { showCustom = false },
-            onConfirm = { id ->
-                showCustom = false
-                if (id.isNotBlank()) onSelect(id)
-            },
-        )
+    var text by remember { mutableStateOf("") }
+    val matches = models.filter { it.contains(text.trim(), ignoreCase = true) }
+    fun choose(id: String) {
+        onSelect(id)
+        expanded = false
     }
-}
-
-// MARK: - Custom model dialog (free-text id)
-
-@Composable
-private fun CustomModelDialog(
-    initial: String,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-) {
-    var text by remember { mutableStateOf(initial) }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { expanded = false },
         containerColor = Palette.surfaceOverlay,
-        title = { Text(uiString(R.string.l10n_coach_screen_custom_model_2e3bedea), style = NoopType.headline, color = Palette.textPrimary) },
+        title = { Text(stringResource(R.string.coach_setup_model), style = NoopType.headline, color = Palette.textPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -1481,25 +1435,34 @@ private fun CustomModelDialog(
                     onValueChange = { text = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = uiString(R.string.l10n_coach_screen_custom_model_id_6ffe2740) },
-                    placeholder = { Text(uiString(R.string.l10n_coach_screen_e_g_gpt_4o_1da2e4d2), style = NoopType.body, color = Palette.textTertiary) },
+                        .semantics { contentDescription = uiString(R.string.forge_hub_search) },
+                    placeholder = { Text(stringResource(R.string.forge_hub_search), style = NoopType.body, color = Palette.textTertiary) },
                     textStyle = NoopType.mono(13f),
                     singleLine = true,
                     colors = coachFieldColors(),
                     shape = RoundedCornerShape(14.dp),
                 )
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(matches.size) { index ->
+                        val id = matches[index]
+                        Text(
+                            id, color = if (id == selected) Palette.accent else Palette.textPrimary,
+                            modifier = Modifier.fillMaxWidth().clickable { choose(id) }.padding(vertical = 14.dp),
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(text.trim()) },
+                onClick = { choose(text.trim()) },
                 enabled = text.isNotBlank(),
             ) {
                 Text(uiString(R.string.l10n_coach_screen_use_model_8d558ce2), style = NoopType.headline, color = Palette.accent)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = { expanded = false }) {
                 Text(uiString(R.string.l10n_coach_screen_cancel_77dfd213), style = NoopType.subhead, color = Palette.textSecondary)
             }
         },

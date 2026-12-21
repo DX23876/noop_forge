@@ -219,6 +219,9 @@ final class ChatGPTSignInTests: XCTestCase {
     }
 
     func testTheNewestGeneralModelIsRecommendedAndItsMiniForBackgroundWork() {
+        let named = ["gpt-5", "gpt-6-luna", "gpt-6.2-sol", "gpt-6.3-astra", "gpt-6.4-codex"]
+        XCTAssertEqual(ChatGPTSignIn.recommendedChatModel(in: named), "gpt-6.3-astra")
+        XCTAssertEqual(ChatGPTSignIn.recommendedCheapModel(in: named), "gpt-6-luna")
         let plan = ["gpt-5.1-codex", "gpt-5", "gpt-5.2", "gpt-5.2-pro", "gpt-5-mini", "gpt-5.1-mini", "gpt-5.2-codex-mini",
                     "gpt-oss-120b"]
         XCTAssertEqual(ChatGPTSignIn.recommendedChatModel(in: plan), "gpt-5.2")

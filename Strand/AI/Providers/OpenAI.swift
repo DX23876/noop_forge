@@ -86,20 +86,24 @@ struct OpenAIClient: AIProviderClient {
         if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
-    func fetchModels(key: String, session: URLSession) async throws -> [String] {
+    func fetchModels(key: String, session: URLSession) async throws -> ModelListing {
         var req = URLRequest(url: AIProvider.openAI.modelsEndpoint)
         req.httpMethod = "GET"
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
 
-        return parseModels(try await performRequest(req, session: session))
+        return .gpt(parseModels(try await performRequest(req, session: session)))
     }
 
     /// Pure: unwrap the `/models` body into chat-capable ids (gpt*/o*). No network — unit-tested.
     func parseModels(_ json: [String: Any]) -> [String] {
         guard let list = json["data"] as? [[String: Any]] else { return [] }
+        let nonChat: Set<Substring> = ["audio", "transcribe", "tts", "realtime", "image", "codex", "search", "pro"]
         return list.compactMap { row in
             guard let id = row["id"] as? String, !id.isEmpty else { return nil }
-            return (id.hasPrefix("gpt") || id.hasPrefix("o")) ? id : nil
+            let parts = id.split(separator: "-")
+            guard id.hasPrefix("gpt-") || (id.first == "o" && id.dropFirst().first?.isNumber == true),
+                  nonChat.isDisjoint(with: parts), !id.hasSuffix("-deep-research") else { return nil }
+            return id
         }
     }
 

@@ -114,21 +114,24 @@ struct AnthropicClient: AIProviderClient {
         if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
-    func fetchModels(key: String, session: URLSession) async throws -> [String] {
-        var req = URLRequest(url: AIProvider.anthropic.modelsEndpoint)
-        req.httpMethod = "GET"
+    func fetchModels(key: String, session: URLSession) async throws -> ModelListing {
+        let url = AIProvider.anthropic.modelsEndpoint.appending(queryItems: [URLQueryItem(name: "limit", value: "1000")])
+        var req = URLRequest(url: url)
         req.setValue(key, forHTTPHeaderField: "x-api-key")
         req.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
-
-        return parseModels(try await performRequest(req, session: session))
+        return parseListing(try await ModelPages.anthropic.fetch(req, session: session))
     }
 
-    /// Pure: unwrap the `/models` body into ids (Anthropic keeps all non-empty). No network — unit-tested.
-    func parseModels(_ json: [String: Any]) -> [String] {
-        guard let list = json["data"] as? [[String: Any]] else { return [] }
-        return list.compactMap { row in
-            guard let id = row["id"] as? String, !id.isEmpty else { return nil }
+    /// Anthropic lists newest first. Deprecated models remain callable, but never become a recommendation.
+    func parseListing(_ rows: [[String: Any]]) -> ModelListing {
+        var pick: String?
+        let ids = rows.compactMap { row -> String? in
+            guard let id = row["id"] as? String, !id.isEmpty, row["lifecycle"] as? String != "retired" else { return nil }
+            if pick == nil, row["line"] as? String == "sonnet", row["lifecycle"] as? String == "active" {
+                pick = id
+            }
             return id
         }
+        return ModelListing(ids: ids, recommended: pick)
     }
 }

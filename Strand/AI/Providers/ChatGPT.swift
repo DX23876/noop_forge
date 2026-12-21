@@ -44,7 +44,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         return round.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    func fetchModels(key: String, session: URLSession) async throws -> [String] {
+    func fetchModels(key: String, session: URLSession) async throws -> ModelListing {
         var req = URLRequest(url: ChatGPTSignIn.modelsEndpoint)
         req.httpMethod = "GET"
         req.setValue("Bearer \(try await ChatGPTTokenBroker.shared.accessToken(session: session))",
@@ -53,9 +53,7 @@ struct ChatGPTClient: AIProviderClient, ToolCallingClient, StreamingToolClient {
         let response: URLResponse
         do { (data, response) = try await session.data(for: req) } catch { throw coachTransportError(error) }
         try Self.check(response, body: data)
-        let models = ChatGPTSignIn.modelSlugs(fromModelsResponse: data)
-        if !models.isEmpty { ChatGPTAccount.knownModels = models }
-        return models
+        return .gpt(ChatGPTSignIn.modelSlugs(fromModelsResponse: data))
     }
 
     // MARK: Tools

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Test-only URLProtocol that serves canned responses by request order, so the paging loop and
 /// status-code handling are driven deterministically without a live socket.

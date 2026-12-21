@@ -175,12 +175,8 @@
     <string name="l10n_coach_screen_coach_is_thinking_aaf91547">Coach réfléchit</string>
     <string name="l10n_coach_screen_connect_a_provider_6967f288">Connecter un fournisseur</string>
     <string name="l10n_coach_screen_connect_b65463cb">Connecter</string>
-    <string name="l10n_coach_screen_custom_dce04fd3">Personnalisé…</string>
-    <string name="l10n_coach_screen_custom_model_2e3bedea">Modèle personnalisé</string>
-    <string name="l10n_coach_screen_custom_model_id_6ffe2740">ID de modèle personnalisé</string>
     <string name="l10n_coach_screen_disconnect_ed28e068">Déconnecter</string>
     <string name="l10n_coach_screen_disconnect_provider_fa13625c">Déconnecter le fournisseur</string>
-    <string name="l10n_coach_screen_e_g_gpt_4o_1da2e4d2">Par exemple gpt-4o</string>
     <string name="l10n_coach_screen_enter_any_model_id_the_provider_dce4bbcb">Entrez n\'importe quel modèle id que le fournisseur accepte.</string>
     <string name="l10n_coach_screen_fetch_models_from_provider_6654e1a0">Obtenez des modèles du fournisseur</string>
     <string name="l10n_coach_screen_key_header_3f2a9b10">En-tête de clé</string>
@@ -9282,4 +9278,9 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="strap_access_state_unlocked">Déverrouillé</string>
     <string name="strap_access_held_back_detail">Deux transferts de suite n’ont apporté aucun historique. Cela arrive quand l’horloge du bracelet n’a jamais été réglée ou que son firmware retient l’historique. Le pouls en direct fonctionne tant que ton téléphone est proche.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Au-delà du bracelet</string>
+    <string name="coach_openai_key">OpenAI (clé API)</string>
+    <string name="coach_check_models">Rechercher de nouveaux modèles chaque jour</string>
+    <string name="coach_follow_model">Utiliser le dernier modèle recommandé (%1$s)</string>
+    <string name="coach_model_cost">Les changements automatiques peuvent modifier le coût. Si vous choisissez un modèle, il reste sélectionné.</string>
+    <string name="coach_new_models">Nouveaux modèles : %1$s</string>
 </resources>

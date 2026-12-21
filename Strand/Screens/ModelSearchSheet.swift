@@ -1,16 +1,11 @@
 import SwiftUI
 import StrandDesign
 
-/// A searchable model picker for a provider whose catalogue is too long for an inline menu — today only
-/// OpenRouter's 300+ models, but `CoachSettingsView` decides that by a plain count threshold, so this
-/// applies to whichever provider's list grows past it, not to OpenRouter by name.
-///
-/// Typing a query that matches nothing offers it as a free-text choice — the sheet's own equivalent of
-/// the inline picker's "Custom…" escape hatch, so a model id newer than the last refresh is never
-/// unreachable.
+/// Search the provider's catalogue or type an ID it hasn't listed yet.
 struct ModelSearchSheet: View {
     let models: [String]
     @Binding var selection: String
+    var canReset = false
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
@@ -29,6 +24,12 @@ struct ModelSearchSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if canReset && !selection.isEmpty && query.isEmpty {
+                    Button("Reset") {
+                        selection = ""
+                        dismiss()
+                    }
+                }
                 if offersTypedEntry {
                     Section {
                         Button {

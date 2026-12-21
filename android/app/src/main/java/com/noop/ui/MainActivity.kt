@@ -1323,20 +1323,6 @@ object NoopPrefs {
 
 
 
-    /**
-     * When the live /models catalogue was last pulled for a provider, epoch millis, keyed per
-     * provider so switching does not hide a stale list behind another provider's refresh.
-     *
-     * Exists so the model picker can carry what the provider offers TODAY without this app shipping a
-     * new build for every model release. The built-in lists stay as the offline seed.
-     */
-    fun coachModelsRefreshedAt(context: Context, provider: String): Long =
-        of(context).getLong("noop.coachModelsRefreshed.$provider", 0L)
-
-    fun setCoachModelsRefreshedAt(context: Context, provider: String, atMillis: Long) {
-        of(context).edit().putLong("noop.coachModelsRefreshed.$provider", atMillis).apply()
-    }
-
     /** Master switch for the AI Coach, offered in Settings under Bottom bar because the Coach tab is
      *  what a wearer sees it as (#2218 promoted Coach to a top-level tab). A fresh install starts with it
      *  OFF, as the fork's iOS `CoachFeaturePrefs` does; an install that already used the app keeps it ON

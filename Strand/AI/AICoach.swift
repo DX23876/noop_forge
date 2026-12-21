@@ -536,30 +536,20 @@ final class AICoachEngine: ObservableObject {
             // re-pointed underneath it — cancel first, keeping whatever already streamed.
             stop()
             UserDefaults.standard.set(provider.rawValue, forKey: Self.providerKey)
-            // Reset the model list to the new provider's built-in options.
-            availableModels = provider.modelOptions
-            // Remember the model the old provider had, so switching back finds it again; a model typed for a
-            // custom endpoint was lost on the first look at another provider (photo round 2026-12-08).
             UserDefaults.standard.set(model, forKey: Self.modelKey + "." + oldValue.rawValue)
-            let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue) ?? ""
-            // Keep the model valid for the newly-selected provider.
-            if !remembered.isEmpty, provider == .custom || provider == .openRouter || provider.modelOptions.contains(remembered) {
-                model = remembered
-                // Custom and OpenRouter start from an empty or short built-in list; without the remembered
-                // id in it the picker reads "Custom…" with an empty field until the next model refresh.
-                if !availableModels.contains(remembered) { availableModels.insert(remembered, at: 0) }
-            } else if !provider.modelOptions.contains(model) {
-                model = provider.defaultModel
+            let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue)
+            catalogueRequest = nil
+            currentCatalogue = CoachCatalogue.load(provider.rawValue)
+            model = remembered.flatMap { $0.isEmpty ? nil : $0 } ?? provider.chatDefault(in: catalogue)
+            // Role overrides belong to their provider, including IDs absent from today's catalogue.
+            func role(_ key: String, _ previous: String) -> String {
+                UserDefaults.standard.set(previous, forKey: key + "." + oldValue.rawValue)
+                return UserDefaults.standard.string(forKey: key + "." + provider.rawValue)
+                    ?? (availableModels.contains(previous) ? previous : "")
             }
-            // The role models are overrides too, and they were NOT corrected here. An id left over
-            // from the old provider was rejected by every request the background roles make, and
-            // `cheapComplete` returns nil on any failure, so chat summaries, fact distillation, card
-            // reads and the tool routing outside English and German simply stopped, for good, with
-            // nothing anywhere saying so. Cleared rather than translated, which makes `model(for:)`
-            // fall back to this provider's own cheap model.
-            if !memoryModel.isEmpty, !provider.modelOptions.contains(memoryModel) { memoryModel = "" }
-            if !cardModel.isEmpty, !provider.modelOptions.contains(cardModel) { cardModel = "" }
-            if !deepModel.isEmpty, !provider.modelOptions.contains(deepModel) { deepModel = "" }
+            memoryModel = role(Self.memoryModelKey, memoryModel)
+            cardModel = role(Self.cardModelKey, cardModel)
+            deepModel = role(Self.deepModelKey, deepModel)
             // A failure recorded against the old provider's model says nothing about this one.
             lastBackgroundFailure = nil
             resetConnectionTest()   // the previous verdict described a different provider
@@ -588,9 +578,8 @@ final class AICoachEngine: ObservableObject {
             if model != oldValue { resetConnectionTest() }
         }
     }
-    /// The model ids offered in the picker. Seeded from `provider.modelOptions`, reset when the
-    /// provider changes, and optionally extended by `refreshModels()` with the provider's live list.
-    @Published var availableModels: [String] = []
+    /// Last successful catalogue or offline defaults, plus the selected model.
+    var availableModels: [String] { catalogue.picker(fallback: provider.modelOptions, selected: model) }
     /// OpenRouter model ids confirmed to support tool-calling (from `/models`' `supported_parameters`),
     /// populated by `refreshModels()` / `ensureOpenRouterCapabilities()`. `toolCallingActive`
     /// (`CoachTools.swift`) reads this to gate the tool path per model — not every model behind
@@ -1217,28 +1206,22 @@ final class AICoachEngine: ObservableObject {
         self.memory = memory
         self.session = session
 
-        // Restore persisted provider / model (falling back to sane defaults).
-        let storedProvider = UserDefaults.standard.string(forKey: Self.providerKey)
-            .flatMap(AIProvider.init(rawValue:)) ?? .openAI
+        // Never migrate an unmarked legacy API key into the ChatGPT credential slot.
+        let saved = UserDefaults.standard.string(forKey: Self.providerKey).flatMap(AIProvider.init(rawValue:))
+        AIKeyStore.migrateLegacyKey(currentProvider: (saved ?? .openAI).rawValue)
+        let storedProvider = saved ?? (AIKeyStore.read(owner: AIProvider.openAI.rawValue) == nil ? .chatGPT : .openAI)
+        ChatGPTAccount.migrateModels()
         self.provider = storedProvider
-        // One slot per provider arrived after installs already had a key in the shared one. Moving it
-        // here, before anything reads a key, means `hasKey` and `resolvedKey` never see the gap.
-        AIKeyStore.migrateLegacyKey(currentProvider: storedProvider.rawValue)
+        let restoredCatalogue = CoachCatalogue.load(storedProvider.rawValue)
+        self.currentCatalogue = restoredCatalogue
 
         let storedModel = UserDefaults.standard.string(forKey: Self.modelKey)
         // A persisted custom id is honoured even if it's not in the built-in list.
         if let storedModel, !storedModel.isEmpty {
             self.model = storedModel
         } else {
-            self.model = storedProvider.defaultModel
+            self.model = storedProvider.chatDefault(in: restoredCatalogue)
         }
-
-        // Seed the picker with the provider's built-in options; include any persisted custom id.
-        var seeded = storedProvider.modelOptions
-        if let storedModel, !storedModel.isEmpty, !seeded.contains(storedModel) {
-            seeded.insert(storedModel, at: 0)
-        }
-        self.availableModels = seeded
 
         // Restore which OpenRouter models are known tool-capable. Direct assignment in `init` doesn't
         // fire `didSet`, so this doesn't write straight back — same as `model`/`provider` above.
@@ -1661,14 +1644,7 @@ final class AICoachEngine: ObservableObject {
         guard !url.isEmpty else { return }
         clearError()
         customConnected = true
-        // Pull the server's model list; if the user hasn't picked one yet, default to the first.
-        Task {
-            await refreshModels()
-            if model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-               let first = availableModels.first {
-                model = first
-            }
-        }
+        Task { await refreshModels() }
     }
 
     /// Disconnect: stop using the current provider WITHOUT touching the stored key (#P4 4.3 — disconnect
@@ -1711,12 +1687,8 @@ final class AICoachEngine: ObservableObject {
         explicitlyDisconnected = false
         clearError()
         objectWillChange.send() // `hasKey` is computed; nudge SwiftUI to re-read it.
-        // #288: do NOT auto-fetch the provider's model list on key-save. For a cloud provider that GET
-        // egresses to the provider the MOMENT a key is saved (IP + request timing + key-validity) — before
-        // any send, in an app that is zero-network by default. The picker shows the curated models; the
-        // LIVE list is pulled only when the user taps Refresh (an explicit action that is its own
-        // consent), or — for OpenRouter, whose tool support is per-model — on the first send, via
-        // `ensureOpenRouterCapabilities()`. Local Custom servers still refresh on Connect.
+        // #288: key storage is local. Checks require fresh consent for the new credential.
+        resetCatalogue()
     }
 
     /// Whether any provider other than the selected one still has a key stored. Gates the sweeping
@@ -1731,6 +1703,8 @@ final class AICoachEngine: ObservableObject {
     /// than a side effect nobody asked for.
     func clearAllKeys() {
         AIKeyStore.clearAll()
+        for other in AIProvider.allCases where other != provider { CoachCatalogue().save(other.rawValue) }
+        resetCatalogue()
         messages = []
         conversationDay = nil
         objectWillChange.send()
@@ -1740,6 +1714,7 @@ final class AICoachEngine: ObservableObject {
     /// slots; `clearAllKeys()` is the sweeping version, and it has to be asked for.
     func clearKey() {
         AIKeyStore.clear(owner: provider.rawValue)
+        resetCatalogue()
         // Same reasoning as `disconnect`: clearing the key returns the user to the setup screen, and
         // Kotlin empties the transcript when it does. Leaving it meant a "clear my key" on Apple removed
         // the credential and kept the conversation.
@@ -1750,35 +1725,17 @@ final class AICoachEngine: ObservableObject {
 
     // MARK: Live model list
 
-    /// Set a custom model id (any string). Adds it to the picker if it isn't already listed.
+    /// A manual choice pins the model, including an ID absent from the live list.
     func setCustomModel(_ id: String) {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        if !availableModels.contains(trimmed) {
-            availableModels.insert(trimmed, at: 0)
-        }
+        followRecommended = false
         model = trimmed
     }
 
-    /// Test seam (DEBUG only): lets a test stand in for the live `fetchModels` network call so it can
-    /// control timing and which provider's ids come back. Production never sets this, so the real path
-    /// below is byte-identical in release builds.
     #if DEBUG
-    var fetchModelsOverride: ((_ provider: AIProvider, _ key: String) async throws -> [String])?
-    /// Test seam for OpenRouter's richer fetch (id list + per-model tool capability), separate from
-    /// `fetchModelsOverride` above since that one only carries plain ids.
-    var openRouterModelDetailsOverride: ((_ key: String) async throws -> [OpenRouterModel])?
+    var fetchModelsOverride: ((AIProvider, String) async throws -> ModelListing)?
     #endif
-
-    /// OpenRouter-only: `refreshModels()` needs BOTH the id list and per-model tool-support from the
-    /// SAME `/models` response — `toolCallingActive` (`CoachTools.swift`) gates P9's tool path per model,
-    /// not every model behind OpenRouter can take tool definitions.
-    private func fetchOpenRouterModelDetails(key: String) async throws -> [OpenRouterModel] {
-        #if DEBUG
-        if let override = openRouterModelDetailsOverride { return try await override(key) }
-        #endif
-        return try await OpenRouterClient().fetchModelDetails(key: key, session: session)
-    }
 
     /// USD-per-1M prices keyed by model id, from the `/models` rows already fetched for capabilities.
     ///
@@ -1814,7 +1771,7 @@ final class AICoachEngine: ObservableObject {
     private func ensureOpenRouterCapabilities() async {
         guard provider == .openRouter, openRouterToolCapableModels.isEmpty else { return }
         guard let key = resolvedKey, !key.isEmpty else { return }
-        guard let details = try? await fetchOpenRouterModelDetails(key: key) else { return }
+        guard let details = try? await OpenRouterClient().fetchModelDetails(key: key, session: session) else { return }
         // The user can switch providers while this is in flight (#873's concern, same shape): a set
         // fetched for OpenRouter is meaningless if they've moved on, and is only ever consulted for
         // OpenRouter anyway.
@@ -1828,82 +1785,80 @@ final class AICoachEngine: ObservableObject {
         openRouterToolCapableModels = capable
     }
 
-    /// Best-effort: GET the chosen provider's models endpoint with the saved key and merge the
-    /// returned ids into `availableModels`. Never crashes; failures land in `errorText` and leave
-    /// the existing list intact. Requires a saved key.
-    func refreshModels() async {
+    @Published private var currentCatalogue = CoachCatalogue()
+    private(set) var catalogue: CoachCatalogue {
+        get { currentCatalogue }
+        set {
+            currentCatalogue = newValue
+            if provider.supportsDiscovery { newValue.save(provider.rawValue) }
+        }
+    }
+    @Published private var catalogueRequest: UUID?
+    var checkingModels: Bool { catalogueRequest != nil }
+
+    func resetCatalogue() {
+        catalogueRequest = nil
+        catalogue = CoachCatalogue()
+    }
+
+    func dismissNewModels() { catalogue.dismiss() }
+
+    var checkDaily: Bool {
+        get { catalogue.daily }
+        set { catalogue.setDaily(newValue) }
+    }
+
+    var followRecommended: Bool {
+        get { catalogue.follow }
+        set {
+            catalogue.setFollow(newValue)
+            if catalogue.follow, let pick = catalogue.recommended { model = pick }
+        }
+    }
+
+    func checkModelsIfDue() async {
+        guard provider.supportsDiscovery, isConfigured, !checkingModels, catalogue.isDue() else { return }
+        await refreshModels(.daily)
+    }
+
+    private func fetchCatalogue(key: String) async throws -> ModelListing {
+        #if DEBUG
+        if let fetchModelsOverride { return try await fetchModelsOverride(provider, key) }
+        #endif
+        return try await provider.client.fetchModels(key: key, session: session)
+    }
+
+    enum ModelRefresh { case manual, daily, signIn }
+
+    func refreshModels(_ reason: ModelRefresh = .manual) async {
+        let silent = reason == .daily
         guard let key = resolvedKey else {
-            errorText = AICoachError.noKey.errorDescription
+            if !silent { setError(AICoachError.noKey) }
             return
         }
-        clearError()
-
-        // Snapshot the provider BEFORE the await. The Picker isn't disabled during a refresh, so the
-        // user can switch providers mid-flight (#873). We fetch this provider's ids, then re-check on
-        // resume that it's still the live one, and merge against THIS same snapshot, so the guard and
-        // the merge always use one consistent provider, never a stale/mixed list for the wrong one.
-        let capturedProvider = provider
+        if !silent { clearError() }
+        let request = UUID()
+        catalogueRequest = request
+        defer { if catalogueRequest == request { catalogueRequest = nil } }
 
         do {
-            let ids: [String]
-            // Carried past the #873 race guard below alongside `ids`, so a mid-flight provider switch
-            // discards a stale capability set exactly the same way it already discards stale ids.
-            var toolCapable: Set<String>?
-            /// Carried past the same race guard, for the same reason: prices fetched for OpenRouter say
-            /// nothing about a provider the wearer has since switched to.
-            var prices: [String: CoachUsageLog.ModelPrices]?
-            #if DEBUG
-            if let override = fetchModelsOverride {
-                ids = try await override(capturedProvider, key)
-            } else if capturedProvider == .openRouter {
-                let details = try await fetchOpenRouterModelDetails(key: key)
-                ids = details.map { $0.id }
-                toolCapable = Set(details.filter { $0.supportsTools }.map { $0.id })
-                prices = Self.modelPrices(from: details)
-            } else {
-                ids = try await capturedProvider.client.fetchModels(key: key, session: session)
+            let listing = try await fetchCatalogue(key: key)
+            guard catalogueRequest == request, !silent || (checkDaily && isConfigured) else { return }
+            guard catalogue.update(listing.ids, recommended: listing.recommended) else { throw AICoachError.decode }
+            let blank = model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if catalogue.follow, let pick = catalogue.recommended {
+                model = pick
+            } else if (reason == .signIn && !catalogue.models.contains(model)) ||
+                        (blank && (provider == .custom || provider == .chatGPT)) {
+                model = catalogue.models[0]
             }
-            #else
-            if capturedProvider == .openRouter {
-                let details = try await fetchOpenRouterModelDetails(key: key)
-                ids = details.map { $0.id }
-                toolCapable = Set(details.filter { $0.supportsTools }.map { $0.id })
-                prices = Self.modelPrices(from: details)
-            } else {
-                ids = try await capturedProvider.client.fetchModels(key: key, session: session)
+            if let details = listing.details {
+                openRouterToolCapableModels = Set(details.filter(\.supportsTools).map(\.id))
+                let prices = Self.modelPrices(from: details)
+                if !prices.isEmpty { openRouterModelPrices = prices }
             }
-            #endif
-
-            // The user switched providers while we were awaiting, so these ids belong to the old one.
-            // Drop them rather than write a list for a provider that's no longer selected.
-            guard provider == capturedProvider else { return }
-            if let toolCapable { openRouterToolCapableModels = toolCapable }
-            if let prices, !prices.isEmpty { openRouterModelPrices = prices }
-
-            guard !ids.isEmpty else {
-                errorText = AICoachError.decode.errorDescription
-                return
-            }
-
-            // Merge: keep the captured provider's built-in options on top, append any newly-discovered
-            // ids (sorted), and preserve a current custom selection if it isn't otherwise present.
-            //
-            // "Current selection" only counts when there IS one. The Custom provider's defaultModel is
-            // empty by design (the user picks from the server's own list), so `model` is legitimately ""
-            // right up until they choose — and inserting that emptiness would make it a selectable entry
-            // AND the list's first, which `connectCustom()` then adopts as its default. The request
-            // would go out with `"model": ""` and come back a 400 that looks like the user's fault.
-            let builtin = capturedProvider.modelOptions
-            let discovered = Set(ids).subtracting(builtin).sorted()
-            var merged = builtin + discovered
-            let current = model.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !current.isEmpty && !merged.contains(model) { merged.insert(model, at: 0) }
-            availableModels = merged
         } catch {
-            // A switch mid-flight makes any error moot for the old provider, so don't surface it.
-            guard provider == capturedProvider else { return }
-            setError(error)
-            return
+            if !silent, catalogueRequest == request { setError(error) }
         }
     }
 
@@ -2004,7 +1959,7 @@ final class AICoachEngine: ObservableObject {
         // Sign in with ChatGPT takes its models from the plan. When that list did not load at sign-in, load it
         // now rather than asking the wearer to pick from an empty picker.
         if provider == .chatGPT, model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            await adoptChatGPTModel()
+            await refreshModels()
             guard !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 // A failed refresh has said why (sign in again, offline); keep that. Only a list that loaded
                 // empty is left to say so here.
@@ -5005,18 +4960,13 @@ final class AICoachEngine: ObservableObject {
         func firstNonEmpty(_ values: String...) -> String {
             values.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) ?? ""
         }
+        let chat = firstNonEmpty(model, provider.chatDefault(in: catalogue))
         switch role {
-        case .chat:
-            return firstNonEmpty(model, provider.defaultModel)
-        case .summary:
-            return firstNonEmpty(memoryModel, provider.cheapModel, model, provider.defaultModel)
-        case .cardAnalysis:
-            return firstNonEmpty(cardModel, provider.cheapModel, model, provider.defaultModel)
-        case .deepAnalysis:
-            // Falls back to the chat model so a caller can never end up with an empty id, but callers
-            // are expected to check `hasDeepAnalysisModel` first — a "deep" run on the ordinary model
-            // is just the same answer at twice the cost.
-            return firstNonEmpty(deepModel, model, provider.defaultModel)
+        case .chat: return chat
+        case .summary, .cardAnalysis:
+            let cheap = provider == .chatGPT ? ChatGPTSignIn.recommendedCheapModel(in: catalogue.models) ?? "" : provider.cheapModel
+            return firstNonEmpty(role == .summary ? memoryModel : cardModel, cheap, chat)
+        case .deepAnalysis: return firstNonEmpty(deepModel, chat)
         }
     }
 

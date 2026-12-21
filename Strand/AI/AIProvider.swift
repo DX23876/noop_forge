@@ -37,12 +37,16 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var defaultModel: String {
         switch self {
         case .openAI:     return "gpt-4o"
-        case .chatGPT:    return ChatGPTSignIn.recommendedChatModel(in: ChatGPTAccount.knownModels) ?? ""   // from the plan's list
+        case .chatGPT:    return ""   // Supplied by the signed-in plan.
         case .anthropic:  return "claude-sonnet-4-6"
         case .gemini:     return "gemini-pro-latest"   // stable alias → current Pro, no version churn (#400)
         case .openRouter: return "anthropic/claude-sonnet-4.6"
         case .custom:     return ""   // the user picks the model their server serves
         }
+    }
+
+    func chatDefault(in catalogue: CoachCatalogue) -> String {
+        self == .chatGPT ? catalogue.recommended ?? catalogue.models.first ?? "" : defaultModel
     }
 
     /// A cheap, fast model for BACKGROUND work — summarising chats into memory, and short one-off card
@@ -51,7 +55,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var cheapModel: String {
         switch self {
         case .openAI:     return "gpt-4o-mini"
-        case .chatGPT:    return ChatGPTSignIn.recommendedCheapModel(in: ChatGPTAccount.knownModels) ?? ""   // empty → chat model
+        case .chatGPT:    return ""   // Supplied by the signed-in plan.
         case .anthropic:  return "claude-haiku-4-5-20251001"
         case .gemini:     return "gemini-flash-lite-latest"
         case .openRouter: return "openai/gpt-4o-mini"
@@ -75,50 +79,19 @@ enum AIProvider: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Models offered in the picker. A "Custom…" path in the UI lets the user pick any id beyond
-    /// these, and `refreshModels()` can merge the provider's live list.
+    /// Only the connected account can tell us what is available. Bundled IDs are an offline fallback.
+    var supportsDiscovery: Bool { self != .custom && self != .openRouter }
+
+    /// Fallback only. Refreshes replace these IDs with the connected account's catalogue.
     var modelOptions: [String] {
         switch self {
         case .openAI:
-            // Pinned ids, not aliases: OpenAI has no stable per-tier "-latest" alias the way Gemini
-            // does (#400), so this list is bumped by hand. `refreshModels()` merges the live /models
-            // catalogue, which stays the authority for anything released after this.
-            //
-            // The reasoning tiers (o3, o4-mini) and the GPT-5 family reject `temperature` and
-            // `max_tokens`. Nothing special is needed for them here: the request path sends the
-            // classic parameters, and on a 400 naming one of them retries with
-            // `max_completion_tokens` and no temperature (see `Providers/OpenAI.swift`). The cost
-            // is one extra round trip on the first message, not a per-model table to maintain.
-            return [
-                "gpt-5",
-                "gpt-5-mini",
-                "gpt-5-nano",
-                "gpt-4.1",
-                "gpt-4.1-mini",
-                "gpt-4.1-nano",
-                "gpt-4o",
-                "gpt-4o-mini",
-                "o3",
-                "o4-mini"
-            ]
-        case .chatGPT:
-            // The plan decides which models it offers. The list loaded at sign-in (or by Refresh) is kept, so
-            // switching back to this provider finds its models without another request.
-            return ChatGPTAccount.knownModels
+            return [defaultModel, cheapModel, "gpt-5", "gpt-5-mini"]
+        case .chatGPT: return []
         case .anthropic:
-            return [
-                "claude-opus-4-8",
-                "claude-sonnet-4-6",
-                "claude-haiku-4-5-20251001",
-                "claude-3-7-sonnet-latest",
-                "claude-3-5-sonnet-latest",
-                "claude-3-5-haiku-latest",
-                "claude-3-opus-latest"
-            ]
+            return [defaultModel, "claude-opus-4-8", cheapModel]
         case .gemini:
-            // Stable `-latest` ALIASES, not pinned versions (#400): they always resolve to the current
-            // stable model in each tier, so Gemini's rapid releases never need a code bump. `refreshModels()`
-            // still merges the live `/models` catalogue, so a user with a key can pin a concrete version.
+            // Rolling aliases remain available even if the catalogue lists only concrete versions.
             return [
                 "gemini-pro-latest",
                 "gemini-flash-latest",
@@ -366,6 +339,17 @@ enum CustomAIAuthHeader: String, CaseIterable, Identifiable {
 
 // MARK: - Provider protocol
 
+struct ModelListing {
+    let ids: [String]
+    var recommended: String?
+    var details: [OpenRouterModel]?
+
+    static func gpt(_ ids: [String]) -> Self {
+        guard let pick = ChatGPTSignIn.newestChatModel(in: ids) else { return Self(ids: ids) }
+        return Self(ids: [pick] + ids.filter { $0 != pick }, recommended: pick)
+    }
+}
+
 protocol AIProviderClient {
     /// Send a chat turn and return the assistant reply text.
     func send(
@@ -376,8 +360,7 @@ protocol AIProviderClient {
         session: URLSession
     ) async throws -> String
 
-    /// Fetch the provider's live model list and return plain model ids.
-    func fetchModels(key: String, session: URLSession) async throws -> [String]
+    func fetchModels(key: String, session: URLSession) async throws -> ModelListing
 
     /// Stream a chat turn, calling `onDelta` for each text chunk as it arrives. The concatenated
     /// deltas must equal the text that `send` would return for the same inputs (byte-parity with
@@ -501,6 +484,38 @@ func parseGeminiUsage(_ metadata: [String: Any]) -> CoachUsageLog.Round {
         cacheWriteTokens: 0,
         outputTokens: metadata["candidatesTokenCount"] as? Int ?? 0
     )
+}
+
+/// Keep the authenticated endpoint fixed and reject incomplete or cyclic page sequences.
+enum ModelPages {
+    case anthropic, gemini
+
+    func fetch(_ request: URLRequest, session: URLSession) async throws -> [[String: Any]] {
+        guard let url = request.url else { throw AICoachError.decode }
+        var page = request
+        var rows = [[String: Any]]()
+        var seen = Set<String>()
+        while true {
+            let json = try await performRequest(page, session: session)
+            guard let batch = json[self == .anthropic ? "data" : "models"] as? [[String: Any]] else {
+                throw AICoachError.decode
+            }
+            rows += batch
+            let cursor: URLQueryItem
+            switch self {
+            case .anthropic:
+                guard json["has_more"] as? Bool == true else { return rows }
+                cursor = URLQueryItem(name: "after_id", value: json["last_id"] as? String)
+            case .gemini:
+                guard let token = json["nextPageToken"] as? String, !token.isEmpty else { return rows }
+                cursor = URLQueryItem(name: "pageToken", value: token)
+            }
+            guard let token = cursor.value, !token.isEmpty, seen.insert(token).inserted else {
+                throw AICoachError.decode
+            }
+            page.url = url.appending(queryItems: [cursor])
+        }
+    }
 }
 
 func performRequest(_ req: URLRequest, session: URLSession) async throws -> [String: Any] {
