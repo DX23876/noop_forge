@@ -3,6 +3,9 @@ import Foundation
 import GRDB   // re-exports the SQLite C API on every platform (Apple's SQLite3 module, CSQLite elsewhere)
 import WhoopStore
 import ZIPFoundation
+#if canImport(Android)
+import Android   // errno
+#endif
 
 /// The `.noopbak` file format (moved from the app's `DataBackup`, Android plan B3 step 6): a deflate ZIP with the
 /// SQLite store under `noop-backup.sqlite`, an optional `settings.json` and a provenance manifest; the write-time
