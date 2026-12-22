@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreGoalEditor
+import com.noop.core.CorePrefs
 import com.noop.core.CoreRead
 import com.noop.ui.ProfileStore
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +74,7 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
         }
     }
     LaunchedEffect(goalId) {
-        state = withContext(Dispatchers.IO) { CoreRead.open(context); CoreGoalEditor.run(goalId, null, weightKg) }
+        state = withContext(Dispatchers.IO) { CoreRead.open(context); CorePrefs.writeBodyUnit(context); CoreGoalEditor.run(goalId, null, weightKg) }
         read = true
     }
     BackHandler { onClose(false) }
@@ -127,13 +128,11 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field(l["goal"].orEmpty(), d.title, s.placeholder) { edit(d.copy(title = it)) }
                 if (s.allowsWeightStart) {
-                    WeightStartDateControl(d.weightStartDate, s.historicalKg, s.historicalDay) {
-                        edit(d.copy(weightStartDate = it))
-                    }
+                    WeightStartDateControl(d.startDay, s.startReadingKg, s.startReadingDay) { edit(d.copy(startDay = it)) }
                 }
                 if (s.quantified) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (!s.allowsWeightStart || d.weightStartDate == null) Field(l["from"].orEmpty(), d.baseline, l["now"].orEmpty(), numeric = true, modifier = Modifier.weight(1f)) {
+                        if (!s.allowsWeightStart || d.startDay == null) Field(l["from"].orEmpty(), d.baseline, l["now"].orEmpty(), numeric = true, modifier = Modifier.weight(1f)) {
                             edit(d.copy(baseline = it))
                         }
                         Field(l["to"].orEmpty(), d.target, l["targetHint"].orEmpty(), numeric = true, modifier = Modifier.weight(1f)) {
@@ -153,6 +152,7 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
             }
         }
         if (!s.rangeIsUsable) NoticeCard(Icons.Rounded.Warning, colors.effort, l["sameTitle"].orEmpty(), l["sameText"].orEmpty())
+        s.startProblem?.let { NoticeCard(Icons.Rounded.Warning, colors.effort, l["startTitle"].orEmpty(), it) }
         s.warning?.let {
             NoticeCard(if (s.veryAggressive) Icons.Rounded.Warning else Icons.Rounded.Info,
                        if (s.veryAggressive) colors.effort else colors.accent, l["pace"].orEmpty(), it)

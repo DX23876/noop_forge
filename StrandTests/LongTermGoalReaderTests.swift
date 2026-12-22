@@ -33,15 +33,73 @@ final class LongTermGoalReaderTests: XCTestCase {
         for id in [GoalTemplateID.weightLose, .weightGain] {
             var draft = LongTermGoalDraft(template: GoalCatalog.template(id), target: id == .weightLose ? 75 : 92, baseline: 83)
             XCTAssertEqual(draft.buildGoal(weeklyGoalId: nil)?.baseline, 83)
-            draft.weightStartDate = selected
+            draft.startDay = StoreReader.localDayKey(selected)
+            XCTAssertEqual(draft.startProblem, .noReading)
             XCTAssertNil(draft.buildGoal(weeklyGoalId: nil))
-            draft.weightStartEntry = WeightTrackerPreparation.startingEntry(on: selected, history: history)
+            draft.startEntry = WeightGoalStart.entry(onDay: draft.startDay, history: history, now: now)
+            XCTAssertNil(draft.startProblem)
             let goal = try XCTUnwrap(draft.buildGoal(weeklyGoalId: nil))
             XCTAssertEqual(goal.baseline, 85)
+            XCTAssertEqual(goal.measure?.startDay, StoreReader.localDayKey(selected))
             XCTAssertEqual(goal.measurementStart, draft.calendar.startOfDay(for: selected))
-            XCTAssertEqual(WeightTrackerPreparation.startingEntry(on: now, history: history)?.value, 80)
-            XCTAssertNil(WeightTrackerPreparation.startingEntry(on: daysAgo(10), history: history))
         }
+    }
+
+    /// Losing weight, now 90, target 85, from a day at 83: read as it stands that goal counts upwards and is reached
+    /// the moment it is saved.
+    @MainActor
+    func testAStartOnTheWrongSideOfTheTargetCannotBeSaved() throws {
+        let day = StoreReader.localDayKey(daysAgo(60))
+        var draft = LongTermGoalDraft(template: GoalCatalog.template(.weightLose), target: 85, baseline: 90,
+                                      currentWeight: 90)
+        XCTAssertNil(draft.startProblem)
+        draft.startDay = day
+        draft.startEntry = WeightEntry(id: day, day: day, value: 83, source: .manual, takenAt: nil, note: nil)
+        XCTAssertEqual(draft.startProblem, .notAboveTarget)
+        let text = try XCTUnwrap(draft.startProblemText)
+        XCTAssertTrue(text.contains("83") && text.contains("85"), text)
+        let store = CoachGoalStore(defaults: UserDefaults(suiteName: "start-\(UUID().uuidString)")!)
+        let periods = PeriodGoalStore(defaults: UserDefaults(suiteName: "start-\(UUID().uuidString)")!)
+        XCTAssertNil(draft.commit(goals: store, periods: periods, replacing: nil, acknowledgedRisk: nil))
+        XCTAssertTrue(store.goals.isEmpty)
+
+        let gain = LongTermGoalDraft(template: GoalCatalog.template(.weightGain), target: 70, baseline: 72)
+        XCTAssertEqual(gain.startProblem, .notBelowTarget)
+        XCTAssertNil(LongTermGoalDraft(template: GoalCatalog.template(.weightMaintain), target: 80, baseline: 80).startProblem)
+    }
+
+    /// A target passed and lost again before the goal was set is the reason for the goal, not its end.
+    func testATargetPassedBeforeTheGoalWasSetDoesNotEndIt() throws {
+        let goal = CoachGoal(kind: .weight, title: "Down again", baseline: 95, target: 85, createdAt: daysAgo(1),
+                             templateId: GoalTemplateID.weightLose.rawValue,
+                             measure: .init(metric: .weight, startDay: StoreReader.localDayKey(daysAgo(200))))
+        func state(_ readings: [(Double, Double)]) throws -> PeriodGoalState? {
+            var inputs = LongTermReaderInputs()
+            inputs.weight = GoalMeasurement(value: readings.last!.1, date: now)
+            inputs.weightReadings = readings.map { .init(date: daysAgo($0.0), value: $0.1) }
+            return try XCTUnwrap(LongTermGoalReader.reading(goal: goal, course: nil, inputs: inputs, periodSnapshots: [],
+                                                            now: now, calendar: calendar)).state
+        }
+        XCTAssertNotEqual(try state([(190, 95), (100, 84), (0.1, 90)]), .achieved)
+        XCTAssertEqual(try state([(190, 95), (100, 90), (0.1, 84.8)]), .achieved)
+    }
+
+    /// The start day is a day, so it reads the same wherever the wearer has flown since.
+    func testTheStartDayIsStoredAsADayAndOldGoalsStillDecode() throws {
+        let spec = GoalMeasureSpec(metric: .weight, startDay: "2026-08-01")
+        let back = try JSONDecoder().decode(GoalMeasureSpec.self, from: JSONEncoder().encode(spec))
+        XCTAssertEqual(back, spec)
+        XCTAssertTrue(String(decoding: try JSONEncoder().encode(spec), as: UTF8.self).contains("\"2026-08-01\""))
+        let goal = CoachGoal(kind: .weight, title: "Down", baseline: 90, target: 80, createdAt: now, measure: spec)
+        XCTAssertEqual(StoreReader.localDayKey(goal.measurementStart), "2026-08-01")
+
+        let old = CoachGoal(kind: .weight, title: "Old", baseline: 90, target: 80, createdAt: now,
+                            measure: .init(metric: .weight))
+        let oldJSON = try JSONEncoder().encode(old)
+        XCTAssertFalse(String(decoding: oldJSON, as: UTF8.self).contains("startDay"), "a goal without one stays as it was")
+        let decoded = try JSONDecoder().decode(CoachGoal.self, from: oldJSON)
+        XCTAssertNil(decoded.measure?.startDay)
+        XCTAssertEqual(decoded.measurementStart, decoded.createdAt)
     }
 
     private func run(_ daysAgo: Double, km: Double, sport: String = "Running", source: String = "apple_health") -> WorkoutRow {

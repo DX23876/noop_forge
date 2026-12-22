@@ -3,6 +3,7 @@ import Foundation
 import Combine
 #endif
 import StrandAnalytics
+import StrandCore
 
 /// The user's training goal, as a REAL goal rather than a sentence.
 ///
@@ -290,8 +291,12 @@ struct CoachGoal: Codable, Identifiable, Equatable {
     var shareMotivation: Bool
     var acknowledgedRisk: RiskAcknowledgement?
     let createdAt: Date
+    /// Where progress, course and pace count from: the start day chosen for a weight goal, else the day the goal was
+    /// set. Every reader of one goal asks this, so its trend and its course cannot start on different days.
     var measurementStart: Date {
-        kind == .weight && measure?.metric == .weight ? measure?.countFrom ?? createdAt : createdAt
+        guard kind == .weight, let day = measure?.startDay, let date = StoreReader.localDay(fromKey: day)
+        else { return createdAt }
+        return date
     }
     var history: [Event]
     var pauseIntervals: [PauseInterval]

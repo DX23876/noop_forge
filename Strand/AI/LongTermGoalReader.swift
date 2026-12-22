@@ -259,7 +259,11 @@ enum LongTermGoalReader {
             arrival = LongTermGoalMath.projectedDate(current: trend, mark: target, ratePerDay: rate, now: now)
             state = LongTermGoalMath.undatedState(baseline: baseline, target: target, current: trend, ratePerDay: rate)
         }
-        if ascending ? best >= target : best <= target { state = .achieved }
+        // Reached is what happened since the goal was set: a target passed and lost again between an earlier start
+        // day and that day is a reason for the goal, not its end.
+        let set = max(start, calendar.startOfDay(for: goal.createdAt))
+        let sinceSet = inputs.weightReadings.filter { $0.date >= set }.map(\.value) + [current]
+        if sinceSet.contains(where: { ascending ? $0 >= target : $0 <= target }) { state = .achieved }
         // A trend still settling is shown, never judged.
         if measurement.isProvisional, state != .achieved { state = .starting }
         let progress = min(1, max(0, (current - baseline) / (target - baseline)))

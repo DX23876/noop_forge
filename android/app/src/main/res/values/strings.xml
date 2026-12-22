@@ -9396,5 +9396,4 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="goal_start_weight">Starting weight</string>
     <string name="goal_start_date">Use a start date</string>
     <string name="goal_start_reading">Starting weigh-in: %1$s on %2$s</string>
-    <string name="goal_start_missing">No weigh-in on or before this date. Choose a later date or enter a starting weight.</string>
 </resources>

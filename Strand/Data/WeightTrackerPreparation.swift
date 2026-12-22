@@ -27,19 +27,6 @@ enum WeightTrackerPreparation {
         return WeightSeries.mergeEntries(manual: manual, appleHealth: imported)
     }
 
-    /// Weight history is newest first, including the individual weigh-ins on each local day.
-    nonisolated static func startingEntry(on date: Date?, history: [WeightEntry]) -> WeightEntry? {
-        guard let date else { return nil }
-        let day = dayKey(date)
-        return history.first { $0.day <= day && GoalMeasure.isPlausible($0.value, cfg: GoalMeasure.weightTrend) }
-    }
-
-    static func startingEntry(on date: Date?, reader: StoreReader) async -> WeightEntry? {
-        guard let date, date <= Date() else { return nil }
-        let history = await entries(store: reader.store, reader: reader)
-        return startingEntry(on: date, history: history)
-    }
-
     /// The entries as dated readings. An imported day has no instant; it stands at local noon of its day.
     static func readings(_ entries: [WeightEntry]) -> [WeightTracker.Reading] {
         entries.compactMap { e in

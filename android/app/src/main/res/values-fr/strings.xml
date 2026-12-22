@@ -7771,7 +7771,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="wt_to_go">Encore %1$s</string>
     <string name="wt_all_stops">Toutes les étapes atteintes</string>
     <string name="wt_stops_reached">%1$d étapes sur %2$d atteintes</string>
-    <string name="wt_goal_counted_from">Depuis %1$s le %2$s, quand l’objectif a été fixé.</string>
+    <string name="wt_goal_counted_from">Depuis %1$s le %2$s.</string>
     <string name="wt_forecast">Prévision</string>
     <string name="wt_rate_current">Actuel</string>
     <string name="wt_rate_overall">Global</string>
@@ -9412,4 +9412,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="many">%1$d ralentissements</item>
         <item quantity="other">%1$d ralentissements</item>
     </plurals>
+    <string name="goal_start_weight">Poids de départ</string>
+    <string name="goal_start_date">Utiliser une date de départ</string>
+    <string name="goal_start_reading">Pesée de départ : %1$s le %2$s</string>
 </resources>
