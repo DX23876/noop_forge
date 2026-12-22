@@ -49,7 +49,7 @@ public enum ImportedHistoryEnd {
             }
         }
         func days(_ rows: [DailyMetric], _ value: (DailyMetric) -> Double?) -> Set<String> {
-            Set(rows.lazy.filter { value($0) != nil }.map(\.day))
+            Set(rows.filter { value($0) != nil }.map(\.day))
         }
         var out: [Score: String] = [:]
         out[.recovery] = firstCalculatedDay(imported: days(importedDays, \.recovery), calculated: days(calculatedDays, \.recovery))
