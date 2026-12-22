@@ -622,6 +622,9 @@ public enum CoreCall {
         // What sensors measured, learned thresholds and the race radar (training overhaul, stage 3).
         if ["measures.", "thresholds.", "radar."].contains(where: op.hasPrefix),
            let answer = await CoreMeasures.run(op, args, reader: reader) { return answer }
+        if op.hasPrefix("training.round.") {
+            return await CoreStrengthRound.perform(op, args, store: store, reader: reader) ?? "null"
+        }
         if let answer = await performTraining(op, args, store: store, reader: reader) { return answer }
         if let answer = await performMisc(op, args, store: store, reader: reader) { return answer }
         if let answer = await performGoals(op, args, store: store, reader: reader) { return answer }

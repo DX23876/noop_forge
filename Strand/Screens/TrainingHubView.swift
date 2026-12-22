@@ -694,6 +694,8 @@ struct TrainingHubView: View {
         case .off: return String(localized: "Manual")
         case .linear: return String(localized: "Linear")
         case .doubleProgression: return String(localized: "Double progression")
+        case .tripleProgression: return String(localized: "Triple progression")
+        case .trainingMax: return String(localized: "Training max")
         case .greyskullLP: return "Greyskull LP"
         case .time: return String(localized: "Time progression")
         }

@@ -46,6 +46,9 @@ public enum CoreBackup {
             let preferences = try GoalPreferenceImage(serialized: goalImage)
             var values = hostSettings.map(BackupSettings.decode) ?? [:]
             if let goals = GoalBackupBundle.encode(from: preferences) { values[GoalBackupBundle.settingsKey] = goals }
+            for key in CorePrefs.strengthKeys {
+                if let text = UserDefaults.standard.string(forKey: key) { values[key] = text }
+            }
             let settings = values.isEmpty ? nil : BackupSettings.encode(values)
             try BackupArchive.writeVerified(
                 dbURL: snapshot, to: destURL, settingsJSON: settings,
@@ -120,6 +123,11 @@ public enum CoreBackup {
                 // The host's own settings go back to the Android app, which applies them after the restart
                 // prompt (`CoreBackup.kt`); the goal bundle was already applied to the staged store.
                 try? settings.write(to: restoredSettingsURL(scratch: scratch), options: .atomic)
+                // The strength settings live in the core's own UserDefaults, so they go back there.
+                let values = BackupSettings.decode(settings)
+                for key in CorePrefs.strengthKeys {
+                    if let text = values[key] as? String { UserDefaults.standard.set(text, forKey: key) }
+                }
             })
         switch outcome {
         case .imported:

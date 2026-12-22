@@ -19,7 +19,7 @@ public enum NativeWorkoutEngine {
                 let semantics = planned.loadSemantics
                     ?? ExerciseLoadSemantics.defaultValue(for: definition?.mode ?? .weightReps,
                                                           equipmentIds: definition?.equipmentIds ?? [])
-                return NativeWorkoutExercise(
+                var entry = NativeWorkoutExercise(
                     exerciseId: planned.exerciseId,
                     routineId: routine.id,
                     sets: plannedSets(planned.sets),
@@ -31,10 +31,17 @@ public enum NativeWorkoutEngine {
                         equipmentIds: definition?.equipmentIds ?? [], loadSemantics: semantics,
                         barWeightKg: planned.barWeightKg),
                     note: planned.note)
+                entry.warmupSteps = planned.warmupSteps
+                return entry
             }
         }
-        return WorkoutDraft(title: title, startedAt: startTs, plannedDay: day,
-                            routineIds: routines.map(\.id), exercises: entries, tracker: tracker)
+        var draft = WorkoutDraft(title: title, startedAt: startTs, plannedDay: day,
+                                 routineIds: routines.map(\.id), exercises: entries, tracker: tracker)
+        let circuits = routines.flatMap { $0.circuits ?? [] }.filter { plan in
+            entries.contains { $0.supersetId == plan.groupId }
+        }
+        if !circuits.isEmpty { draft.circuits = circuits.map { CircuitRun(plan: $0) } }
+        return draft
     }
 
     /// Converts routine targets into performed-set rows and links drop/rest-pause rows to the nearest
@@ -47,7 +54,7 @@ public enum NativeWorkoutEngine {
             var set = NativeWorkoutSet(index: offset, phase: plan.phase,
                 intensifier: plan.intensifier, weightKg: plan.targetWeightKg, reps: plan.repsMin,
                 targetDurationS: plan.targetDurationS, durationS: plan.targetDurationS,
-                distanceM: plan.targetDistanceM)
+                distanceM: plan.targetDistanceM, holdPerRepS: plan.holdPerRepS)
             if plan.phase == .work && (plan.intensifier == .dropSet || plan.intensifier == .restPause),
                let originIndex {
                 let cluster = result[originIndex].clusterId ?? UUID()
@@ -105,7 +112,7 @@ public enum NativeWorkoutEngine {
             rightReps: measurementSource?.rightReps,
             targetDurationS: measurementSource?.targetDurationS,
             durationS: measurementSource?.durationS,
-            distanceM: measurementSource?.distanceM))
+            distanceM: measurementSource?.distanceM, holdPerRepS: measurementSource?.holdPerRepS))
         touch(&draft)
     }
 
@@ -355,24 +362,29 @@ public enum NativeWorkoutEngine {
                                          leftReps: source.leftReps, rightReps: source.rightReps,
                                          targetDurationS: source.targetDurationS,
                                          durationS: source.durationS, distanceM: source.distanceM,
-                                         effort: source.effort)
+                                         effort: source.effort, holdPerRepS: source.holdPerRepS)
         draft.exercises[e].sets.insert(duplicate, at: i + 1)
         for index in draft.exercises[e].sets.indices { draft.exercises[e].sets[index].index = index }
         touch(&draft)
     }
 
     /// Puts a warm-up ramp in front of an exercise's first working set, from that set's load
-    /// (`WarmupPlanner`). Nothing happens without a load to ramp from.
+    /// (`WarmupPlanner`). Nothing happens without a load to ramp from. The steps the routine gives this exercise win
+    /// over `steps`, which are the wearer's for every exercise.
     @discardableResult
     public static func addWarmup(to exerciseId: UUID, mode: TrainingMeasurementMode, incrementKg: Double = 2.5,
+                                 steps: [WarmupStep]? = nil, loads: [Double]? = nil,
                                  in draft: inout WorkoutDraft) throws -> Int {
         guard let e = draft.exercises.firstIndex(where: { $0.id == exerciseId }) else {
             throw WorkoutMutationError.exerciseNotFound
         }
         let exercise = draft.exercises[e]
         let firstWork = exercise.sets.first(where: { $0.phase == .work })
-        let suggestions = WarmupPlanner.suggestedSets(firstWorkSetKg: firstWork?.weightKg, mode: mode,
-                                                      incrementKg: incrementKg, count: 3)
+        let suggestions = (exercise.warmupSteps ?? steps).map {
+            WarmupPlanner.suggestedSets(firstWorkSetKg: firstWork?.weightKg, mode: mode, incrementKg: incrementKg,
+                                        steps: $0, loads: loads)
+        } ?? WarmupPlanner.suggestedSets(firstWorkSetKg: firstWork?.weightKg, mode: mode,
+                                         incrementKg: incrementKg, count: 3)
         guard !suggestions.isEmpty else { return 0 }
         let sets = suggestions.map { suggestion in
             NativeWorkoutSet(index: 0, phase: .warmup, weightKg: suggestion.targetWeightKg,
@@ -408,6 +420,9 @@ public enum NativeWorkoutEngine {
         }
     }
 
+    /// Joins exercises to one superset, wherever they stand in the session: they move together to where the first of
+    /// them is, in their present order, so the logger never shows a group with a stranger in the middle. A member of
+    /// another superset leaves it, and a group left with one member is dissolved.
     public static func formSuperset(_ ids: [UUID], in draft: inout WorkoutDraft) throws {
         let unique = Array(Set(ids))
         guard unique.count >= 2,
@@ -417,6 +432,16 @@ public enum NativeWorkoutEngine {
         let group = UUID()
         for i in draft.exercises.indices where unique.contains(draft.exercises[i].id) {
             draft.exercises[i].supersetId = group
+        }
+        let members = draft.exercises.filter { $0.supersetId == group }
+        let first = draft.exercises.firstIndex { $0.supersetId == group } ?? 0
+        draft.exercises.removeAll { $0.supersetId == group }
+        draft.exercises.insert(contentsOf: members, at: min(first, draft.exercises.count))
+        for lone in Set(draft.exercises.compactMap(\.supersetId))
+        where draft.exercises.filter({ $0.supersetId == lone }).count < 2 {
+            for i in draft.exercises.indices where draft.exercises[i].supersetId == lone {
+                draft.exercises[i].supersetId = nil
+            }
         }
         touch(&draft)
     }
@@ -437,10 +462,11 @@ public enum NativeWorkoutEngine {
         let exercises = draft.exercises.compactMap { exercise -> NativeWorkoutExercise? in
             var value = exercise
             value.sets = exercise.sets.filter(\.isCompleted)
+            value.warmupSteps = nil
             return value.sets.isEmpty ? nil : value
         }
         let validRPE = sessionRPE.flatMap { (1...10).contains($0) ? $0 : nil }
-        return NativeWorkout(id: draft.id, title: draft.title,
+        var workout = NativeWorkout(id: draft.id, title: draft.title,
                              startedAt: draft.startedAt, endedAt: endTs,
                              plannedDay: draft.plannedDay, routineIds: draft.routineIds,
                              exercises: exercises, tracker: draft.tracker,
@@ -449,6 +475,12 @@ public enum NativeWorkoutEngine {
                                 : (sessionRPEOrigin ?? .workoutCompletion),
                              note: draft.note,
                              pauseIntervals: draft.pauseIntervals)
+        // Only a circuit that was begun and still has a logged station is part of what happened.
+        let circuits = (draft.circuits ?? []).filter { run in
+            run.startedAtTs != nil && exercises.contains { $0.supersetId == run.plan.groupId }
+        }.map { $0.closed(at: endTs) }
+        workout.circuits = circuits.isEmpty ? nil : circuits
+        return workout
     }
 
     public static func completionValidation(for draft: WorkoutDraft) -> WorkoutCompletionValidation {
