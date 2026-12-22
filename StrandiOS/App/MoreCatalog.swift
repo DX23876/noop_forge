@@ -222,7 +222,8 @@ enum MoreCatalog {
     /// Rows matching a raw query, in screen order. An empty query returns everything, so a caller can
     /// pass the field's text straight through.
     static func matching(_ query: String) -> [MoreEntry] {
-        allEntries.filter { $0.isAvailable && SearchMatch.matches(query: query, in: $0.searchTerms) }
+        let words = SearchMatch.query(query)
+        return allEntries.filter { $0.isAvailable && words.matches($0.searchTerms) }
     }
 }
 #endif

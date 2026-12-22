@@ -147,9 +147,11 @@ struct ForgeSearchView: View {
     // MARK: Results
 
     @ViewBuilder private func results(_ q: String) -> some View {
-        let metrics = MetricCatalog.all.filter { Self.matches(q, $0.title, [$0.category]) }.prefix(8)
+        // One matcher for all three lists, in the reader's language (`SearchWords`, shared with Android).
+        let words = SearchMatch.query(q)
+        let metrics = MetricCatalog.all.filter { words.matches([$0.title, $0.category]) }.prefix(8)
         // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
-        let screens = Self.screens(dailyRhythm: dailyRhythmShown).filter { Self.matches(q, $0.title, $0.keywords) }
+        let screens = Self.screens(dailyRhythm: dailyRhythmShown).filter { words.matches([$0.title] + $0.keywords) }
             .filter { !(repo.activeDeviceIsAppleWatch && $0.target == .more(.rhythm)) }
         let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
         if metrics.isEmpty && screens.isEmpty && settings.isEmpty {
@@ -203,13 +205,6 @@ struct ForgeSearchView: View {
         case .forge(let r): NavigationLink(value: r, label: label)
         case .tab(let r): NavigationLink(value: r, label: label)
         case .more(let r): NavigationLink(value: r, label: label)
-        }
-    }
-
-    static func matches(_ q: String, _ title: String, _ keywords: [String]) -> Bool {
-        let needle = q.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: AppLanguage.activeLocale)
-        return ([title] + keywords).contains {
-            $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: AppLanguage.activeLocale).contains(needle)
         }
     }
 
