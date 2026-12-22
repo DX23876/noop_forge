@@ -341,8 +341,10 @@ public enum BackupArchive {
     /// touches settings; legacy backups without one restore exactly as before. The optional preparation
     /// hook receives a disposable database copy and the settings entry before the swap. It must checkpoint
     /// and close its writes before returning; a thrown error leaves both the picked and live files intact.
-    /// `willReplaceDatabase` runs immediately before the first byte of the database at `dbPath` moves, and only
-    /// when the swap is about to happen, so a caller that holds that file open can stop trusting its writes.
+    /// `willReplaceDatabase` runs when all that is left is the swap, which can still fail; nothing has moved yet.
+    /// `didReplaceDatabase` runs as soon as a caller that holds the file at `dbPath` open must stop trusting its
+    /// writes: once the new store is in place, and before anyone can commit to the old one again. A restore that
+    /// fails with the store as it was never calls it.
     /// `adoptRoomStore`, when given, turns an Android Room backup into a store of this platform instead of
     /// refusing it: it receives the Room file and the path to write the converted store to
     /// (`RoomStoreAdoption.convert`). Without it a Room backup stays a foreign backup.
@@ -351,6 +353,7 @@ public enum BackupArchive {
                                adoptRoomStore: ((_ roomFile: URL, _ destination: URL) throws -> Void)? = nil,
                                prepareStagedDatabase: ((URL, Data?) throws -> Void)? = nil,
                                willReplaceDatabase: (() -> Void)? = nil,
+                               didReplaceDatabase: (() -> Void)? = nil,
                                wantedExtraEntries: Set<String> = [],
                                applyExtraEntry: ((String, Data) -> Void)? = nil,
                                applySettings: (Data) -> Void) -> RestoreOutcome {
@@ -517,40 +520,46 @@ public enum BackupArchive {
                 return .failure(.damaged(complaint: complaint))
             }
 
-            // Snapshot the current DB (+ sidecars) to a timestamped side file so the user can roll back.
-            var sidecar = dbURL.deletingLastPathComponent()
-                .appendingPathComponent("whoop-replaced-\(timestamp())-\(attempt).sqlite")
-            if hadStore {
-                // The live store runs in WAL mode, so a plain file copy can leave out committed pages that
-                // still live only in `-wal`, and the rollback copy would be silently stale. SQLite's online
-                // backup reads through the WAL and writes one self-contained file while the pool stays open.
-                try snapshotLiveDatabase(from: dbURL, to: sidecar)
-            } else {
-                // Nothing to preserve (fresh install); report a placeholder so the message reads sensibly.
-                sidecar = dbURL
-            }
-
-            // The swap: one rename, which replaces the live file in a single step, so there is a whole store at
-            // the live path at every moment. The old `-wal` must be gone before it, because SQLite would replay
-            // it into the new file. Its commits are folded into the old store first and nothing can commit until the
-            // swap is over, so an app killed between the two renames keeps them. If that cannot be had, nothing is
-            // replaced. The WAL is set aside rather than deleted, and goes back if the rename fails.
+            // From here until the swap is over nobody can commit to the old store. Its WAL is folded into its file
+            // first, so an app killed at any point below keeps every commit. If that cannot be had, nothing is
+            // replaced.
             var writeLock: OpaquePointer?
             defer { sqlite3_close(writeLock) }
             if hadStore {
                 do { writeLock = try lockWithEmptyWAL(dbPath) } catch {
-                    removeIfPresent(sidecar)   // nothing was replaced, so there is nothing to roll back to
                     return .failure(.copyFailedKept(error.localizedDescription))
                 }
             }
+
+            // The current store goes to a timestamped side file so the user can roll back. Under the lock: a commit
+            // made between the copy and the swap would be in neither the copy nor the restored store. A fresh
+            // install has nothing to keep; the store's own path is reported so the message reads sensibly.
+            var sidecar = dbURL
+            if hadStore {
+                sidecar = dbURL.deletingLastPathComponent()
+                    .appendingPathComponent("whoop-replaced-\(timestamp())-\(attempt).sqlite")
+                // SQLite's online backup copies page by page, which other writers would wait for. With the WAL
+                // folded in the file alone is the whole store, so a file system that can clone it does so at once.
+                if writeLock == nil || !cloneFile(dbPath, to: sidecar.path) {
+                    try snapshotLiveDatabase(from: dbURL, to: sidecar)
+                }
+            }
+
+            // The swap: one rename, which replaces the live file in a single step, so there is a whole store at
+            // the live path at every moment. The old `-wal` must be gone before it, because SQLite would replay
+            // it into the new file. It is set aside rather than deleted, and goes back if the rename fails.
             willReplaceDatabase?()
             let wal = dbPath + "-wal", walAside = dbPath + "-wal.replaced-" + attempt
             let movedWAL = rename(wal, walAside) == 0
             guard movedWAL || errno == ENOENT, rename(incoming.path, dbPath) == 0 else {
                 let why = String(cString: strerror(errno))
-                if movedWAL, rename(walAside, wal) != 0 { return .failure(.importFailed(why)) }
+                if movedWAL, rename(walAside, wal) != 0 {
+                    didReplaceDatabase?()   // open connections would go on writing to the WAL that was set aside
+                    return .failure(.importFailed(why))
+                }
                 return .failure(.copyFailedKept(why))
             }
+            didReplaceDatabase?()
             sqlite3_close(writeLock)
             writeLock = nil
             removeIfPresent(URL(fileURLWithPath: walAside))
@@ -718,6 +727,16 @@ public enum BackupArchive {
         if code == SQLITE_CORRUPT || code == SQLITE_NOTADB { return nil }
         let why = String(cString: sqlite3_errstr(code == SQLITE_OK ? SQLITE_BUSY : code))
         throw NSError(domain: "BackupArchive", code: 5, userInfo: [NSLocalizedDescriptionKey: why])
+    }
+
+    /// Clones a file without copying its bytes; false where the file system or the platform cannot. It never opens the
+    /// file: closing a second handle on an open SQLite database drops this process's locks on it.
+    private static func cloneFile(_ path: String, to destination: String) -> Bool {
+        #if canImport(Darwin)
+        return clonefile(path, destination, 0) == 0
+        #else
+        return false
+        #endif
     }
 
     /// A transactionally consistent, self-contained copy of a live SQLite database through SQLite's online

@@ -400,7 +400,7 @@ enum DataBackup {
         let outcome = BackupArchive.restore(
             from: pickedSource, toDatabaseAt: dbPath, scratchRoot: NoopScratch.directory(),
             allowOversize: allowOversize,
-            willReplaceDatabase: { if LiveStoreReplacement.isLiveStore(dbPath) { LiveStoreReplacement.markReplaced() } },
+            didReplaceDatabase: { if LiveStoreReplacement.isLiveStore(dbPath) { LiveStoreReplacement.markReplaced() } },
             wantedExtraEntries: [CoachBackup.entryName],
             applyExtraEntry: { name, data in
                 if name == CoachBackup.entryName { coachPayload = data }
@@ -513,7 +513,7 @@ enum DataBackup {
 /// reaches the restored store, and the writes do not fail either. An offload in that window would ack, and so let
 /// the strap trim, history that only ever landed in the removed file. reNOOP lost a whole night this way.
 ///
-/// The latch is set immediately before the swap and never cleared: a restored store is only safe to write from a
+/// The latch is set with the swap, before anyone can commit to the old file again, and never cleared: a restored store is only safe to write from a
 /// fresh process. `Backfiller.storeReplaced` reads it to hold every ack, so the strap keeps its history for the
 /// relaunched app. The restore alerts already ask for that relaunch. Adapted from denismanulov/reNOOP (815eb6503).
 enum LiveStoreReplacement {

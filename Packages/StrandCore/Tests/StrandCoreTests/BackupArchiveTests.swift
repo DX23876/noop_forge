@@ -246,7 +246,8 @@ final class BackupArchiveTests: XCTestCase {
             for name in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] where name.contains(".incoming-") {
                 try? fm.removeItem(at: dir.appendingPathComponent(name))
             }
-        }, applySettings: { _ in XCTFail("settings applied") })
+        }, didReplaceDatabase: { XCTFail("nothing was replaced, so nothing may be distrusted") },
+        applySettings: { _ in XCTFail("settings applied") })
         guard case .failure(.copyFailedKept) = result else { return XCTFail("\(result)") }
         let alone = dir.appendingPathComponent("alone.sqlite")
         try fm.copyItem(at: live, to: alone)
@@ -323,23 +324,61 @@ final class BackupArchiveTests: XCTestCase {
         withExtendedLifetime(open) {}
     }
 
-    /// From the fold until the swap is over nobody can commit to the old store, so nothing lands in a WAL that is
-    /// about to go.
+    /// From the fold until the caller has been told of the swap nobody can commit to the old store, so nothing lands in
+    /// a WAL that is about to go or counts as stored after it. Reading goes on.
     func testNothingCanCommitToTheOldStoreDuringTheSwap() async throws {
         let (dir, backup, live) = try await backupAndLiveStore()
         let writer = try DatabaseQueue(path: live.path)
-        var refusals: [ResultCode?] = []
-        let result = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
-                                           willReplaceDatabase: {
+        var refusals: [ResultCode?] = [], reads: [Int?] = []
+        let commit = {
+            reads.append(try? writer.read { try Int.fetchOne($0, sql: "SELECT bpm FROM hrSample") })
             do {
                 try writer.write { try $0.execute(sql: "DELETE FROM hrSample") }
                 refusals.append(nil)
             } catch { refusals.append((error as? DatabaseError)?.resultCode) }
-        }, applySettings: { _ in })
+        }
+        let result = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
+                                           willReplaceDatabase: commit, didReplaceDatabase: commit,
+                                           applySettings: { _ in })
         guard case .imported = result else { return XCTFail("\(result)") }
-        XCTAssertEqual(refusals, [.SQLITE_BUSY])
+        // Once the file is replaced, Apple's SQLite may refuse the old connection altogether.
+        XCTAssertEqual(refusals.count, 2)
+        XCTAssertEqual(refusals.first, .SQLITE_BUSY)
+        XCTAssertFalse(refusals.contains(nil), "a commit went through")
+        XCTAssertEqual(reads.first, 72)
         let new = try await bpms(live)
         XCTAssertEqual(new, [61])
+    }
+
+    /// A commit made while the rollback copy is being written is in that copy or is refused. It used to be stored,
+    /// folded into the old store and then replaced with it: in neither the copy nor the restored store.
+    func testACommitDuringTheRollbackCopyIsNotLost() async throws {
+        let (dir, backup, live) = try await backupAndLiveStore()
+        let writer = try DatabaseQueue(path: live.path)
+        try await writer.write { db in   // enough pages that copying them takes a moment
+            try db.execute(sql: "CREATE TABLE ballast (b BLOB)")
+            for _ in 0..<64 { try db.execute(sql: "INSERT INTO ballast VALUES (randomblob(1000000))") }
+        }
+        let attempt = Task.detached { () -> Bool in
+            let deadline = Date().addingTimeInterval(20)
+            while Date() < deadline {
+                let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+                if names.contains(where: { $0.hasPrefix("whoop-replaced-") }) {
+                    return (try? writer.writeWithoutTransaction {
+                        try $0.execute(sql: "INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('d', 1700000100, 73)")
+                    }) != nil
+                }
+                usleep(200)
+            }
+            XCTFail("no rollback copy appeared")
+            return false
+        }
+        let result = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
+                                           applySettings: { _ in })
+        let stored = await attempt.value
+        guard case .imported(let sidecar) = result else { return XCTFail("\(result)") }
+        let kept = try await bpms(sidecar)
+        XCTAssertEqual(kept, stored ? [72, 73] : [72], "the writer was told its row was \(stored ? "stored" : "refused")")
     }
 
     /// A damaged store is what a restore is for: that its WAL cannot be folded must not stop it.
