@@ -291,7 +291,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ForgeCategoryMark(Icons.Rounded.FitnessCenter, trainingAccent, 40.dp)
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(routine.title, style = Forge.type.headline, color = colors.text, maxLines = 1)
+                    Text(routine.title, style = Forge.type.headline, color = colors.text, maxLines = 2)
                     Text(androidx.compose.ui.res.pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseCount, routine.exerciseCount),
                          style = Forge.type.caption, color = colors.textSecondary)
                 }
@@ -384,7 +384,7 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
                                 Icon(Icons.Rounded.EditNote, contentDescription = null, tint = colors.accent, modifier = Modifier.size(14.dp))
                             }
                             Text(r.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.text,
-                                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                  modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                             Text((if (pct >= 0) "+" else "−") + Math.round(kotlin.math.abs(pct)),
                                  style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text)

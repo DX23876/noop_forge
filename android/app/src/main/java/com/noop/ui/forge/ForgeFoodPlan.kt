@@ -646,7 +646,7 @@ internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resol
                  else if (resolved.goal == "maintain" || plan.hideNumbers) goalName(resolved.goal)
                  else listOf(goalName(resolved.goal), stringResource(R.string.diet_pace_a_week, pct(resolved.pacePercent))).joinToString(" · "),
                  style = Forge.type.subhead, color = colors.text)
-            Text(plan?.let { formName(it.form) } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1)
+            Text(plan?.let { formName(it.form) } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary)
     }

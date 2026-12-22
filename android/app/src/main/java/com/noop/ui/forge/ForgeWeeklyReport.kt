@@ -343,7 +343,7 @@ private fun Highlight(modifier: Modifier, icon: ImageVector, label: String, tint
             Text(value, style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
             unit?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) }
         }
-        detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1) }
+        detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
     }
 }
 

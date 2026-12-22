@@ -318,8 +318,8 @@ private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, o
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(Modifier.weight(1f)) {
                 Text(name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
+                     color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary, maxLines = 2,
                      overflow = TextOverflow.Ellipsis)
             }
             row.strain?.let { e ->

@@ -560,10 +560,10 @@ private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrend
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
+                             maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
                         if (row.readingsLine.isNotEmpty()) {
-                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
+                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 2)
                         }
                     }
                     Spacer(Modifier.width(8.dp))
@@ -664,7 +664,7 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                 val daysLine = joinDot(weekRange(digest.weekStart, digest.weekEnd),
                                        stringResource(R.string.forge_tr_days_of_7, digest.daysWithData))
                 Text(daysLine,
-                     style = Forge.type.subhead, color = Forge.sceneInk.secondary, maxLines = 1)
+                     style = Forge.type.subhead, color = Forge.sceneInk.secondary, maxLines = 2)
             }
             IconButton(onClick = { onStep(minOf(0, offset + 1)) }, enabled = offset < 0) {
                 Icon(Icons.Rounded.ChevronRight, stringResource(R.string.forge_tr_next_week),

@@ -444,7 +444,7 @@ internal fun PeriodRow(goal: CoreGoals.Period, onClick: () -> Unit) {
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(shortName(goal), style = Forge.type.body, color = colors.text, maxLines = 1,
+                Text(shortName(goal), style = Forge.type.body, color = colors.text, maxLines = 2,
                      overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text(progressText(goal), style = Forge.type.bodyNumber, color = colors.text)
             }
@@ -452,7 +452,7 @@ internal fun PeriodRow(goal: CoreGoals.Period, onClick: () -> Unit) {
             Row {
                 Text(stateWord(goal.state), style = Forge.type.caption, color = stateColor(goal.state))
                 Text(" · " + remainingLine(goal), style = Forge.type.caption, color = colors.textSecondary,
-                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(Modifier.width(ForgeMetrics.space2))

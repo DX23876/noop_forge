@@ -348,7 +348,7 @@ private fun Figure(color: Color, title: String, value: Double?, modifier: Modifi
         Text(value?.let(::kcalText) ?: "–", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-            Text(title, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(title, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
     }
 }

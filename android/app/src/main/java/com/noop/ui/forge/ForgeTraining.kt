@@ -1028,9 +1028,9 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (detail != null) {
-                    Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1,
+                    Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 2,
                          overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -1127,7 +1127,7 @@ private fun SessionRow(session: CoreTraining.Session, onOpen: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(session.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.forge_th_session_line, session.exerciseCount, session.workingSets),
                  style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
