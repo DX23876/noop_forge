@@ -95,12 +95,13 @@ struct ForgeRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.system(.callout, weight: compact ? .regular : .semibold))
                     .foregroundStyle(ForgeColor.text)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let subtitle {
                     Text(subtitle).font(.system(compact ? .caption : .footnote)).foregroundStyle(ForgeColor.secondary)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if let value {
                 VStack(alignment: .trailing, spacing: 0) {

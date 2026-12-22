@@ -317,7 +317,7 @@ struct ForgeEnergyView: View {
                 .contentTransition(.numericText())
             HStack(spacing: 4) {
                 Circle().fill(color).frame(width: 8, height: 8)
-                Text(title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2).minimumScaleFactor(0.8)
             }
         }
         .frame(maxWidth: .infinity)

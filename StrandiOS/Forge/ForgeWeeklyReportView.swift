@@ -277,8 +277,8 @@ struct ForgeWeeklyReportView: View {
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             if let detail {
-                Text(detail).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text(detail).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

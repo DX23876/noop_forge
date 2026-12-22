@@ -203,7 +203,7 @@ struct DietPlanView: View {
                     VStack(spacing: 4) {
                         Image(FoodMealPicture.assetName(m)).resizable().scaledToFill()
                             .frame(width: 72, height: 54).clipShape(.rect(cornerRadius: 10))
-                        Text(FoodText.motif(m)).font(.caption2).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                        Text(FoodText.motif(m)).font(.caption2).foregroundStyle(ForgeColor.secondary).lineLimit(1).minimumScaleFactor(0.75)
                     }
                     .frame(width: 76)
                     .accessibilityElement(children: .combine)

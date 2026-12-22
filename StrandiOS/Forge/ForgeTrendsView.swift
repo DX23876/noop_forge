@@ -640,12 +640,12 @@ struct ForgeTrendsView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: row.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Text(verbatim: "\(row.before) → \(row.now)").font(.system(.subheadline).monospacedDigit())
                     .foregroundStyle(ForgeColor.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 // The recent span's readings: the "now" figure above rests on these.
                 Text(verbatim: DataBasisWording.line(DataBasis.count(readings: row.values.count - row.split), key: row.key))
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).lineLimit(1)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).lineLimit(2)
             }
             Spacer(minLength: 8)
             HStack(spacing: 3) {

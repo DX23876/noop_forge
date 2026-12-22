@@ -845,6 +845,7 @@ struct ForgeFitnessProfileCard: View {
     /// False while the strength history is still being read: the card keeps what it shows until it is there.
     var historyReady = true
     @EnvironmentObject private var repo: Repository
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The profile as the last read in this run found it (`ForgeLastValues`), kept while the next read runs.
     @State private var profile: FitnessProfile.Profile? = ForgeLastValues.value(ForgeLastValues.dayKey("training.fitnessProfile"))
 
@@ -861,7 +862,10 @@ struct ForgeFitnessProfileCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     // The areas as compact tiles side by side (design round 2026-12-02, third pass): three short
                     // answers read at a glance, where three full-width rows made a list of them.
-                    HStack(alignment: .top, spacing: 8) {
+                    // Under each other at the accessibility text sizes, where a third of the width breaks the words.
+                    let areas = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                    areas {
                         ForEach(profile.changes, id: \.dimension) { c in dimensionTile(c) }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -1050,7 +1054,7 @@ struct ForgeWhatWorksCard: View {
         // Plain words, the clear stage in the measure's colour (design round 2026-12-02): no capsule, no symbol.
         return Text(WhatWorksText.stage(stage))
             .font(.system(.caption, weight: .semibold))
-            .lineLimit(1)
+            .lineLimit(2).multilineTextAlignment(.trailing)
             .foregroundStyle(clear ? tint : ForgeColor.secondary)
     }
 
@@ -1208,7 +1212,7 @@ struct ForgeEnoughWeekCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 ForgeSymbolTile(symbol: symbol, tint: tint, size: 28)
-                Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: "\(value)").font(.system(.title2, design: .rounded, weight: .semibold))

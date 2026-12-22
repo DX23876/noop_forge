@@ -23,6 +23,10 @@ struct ForgeNutritionWidget: View {
     @State private var reading: ForgeNutritionReading? = ForgeLastValues.value(ForgeLastValues.dayKey("nutrition.reading"))
     /// The day has been read once: until then the tile has its loading look, not a dash "left today".
     @State private var loaded = false
+    /// The columns beside the macro bars, grown with the text: "Kohlenhydrate" needs more than "Carbs".
+    /// Not private: a private stored property would make the memberwise initialiser private too.
+    @ScaledMetric(relativeTo: .caption) var macroNameWidth: CGFloat = 88
+    @ScaledMetric(relativeTo: .caption) var macroFigureWidth: CGFloat = 92
     private var loading: Bool { reading == nil && !loaded }
 
     var body: some View {
@@ -116,7 +120,8 @@ struct ForgeNutritionWidget: View {
         if let value {
             HStack(spacing: 8) {
                 Text(verbatim: label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    .frame(width: 64, alignment: .leading)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: macroNameWidth, alignment: .leading)
                 GeometryReader { geo in
                     let share = (goal.map { $0 > 0 ? min(1, max(0, value / $0)) : 0 }) ?? 0
                     ZStack(alignment: .leading) {
@@ -128,7 +133,8 @@ struct ForgeNutritionWidget: View {
                 Text(verbatim: goal.map { "\(Int(value.rounded())) / \(Int($0.rounded())) g" }
                      ?? "\(Int(value.rounded())) g")
                     .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.text)
-                    .frame(width: 92, alignment: .trailing)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: macroFigureWidth, alignment: .trailing)
             }
         }
     }

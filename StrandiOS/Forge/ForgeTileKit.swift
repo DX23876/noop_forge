@@ -33,7 +33,7 @@ struct ForgeTileHeader: View {
             Text(verbatim: title)
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(ForgeColor.text)
-                .lineLimit(1)
+                .lineLimit(2)
             Spacer(minLength: 8)
             if let trailing {
                 Text(verbatim: trailing)
