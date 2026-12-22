@@ -102,6 +102,7 @@ public struct DataRevisions: Hashable, Sendable {
 final class DataRevisionObserver: TransactionObserver, @unchecked Sendable {
     private let lock = NSLock()
     private var current = DataRevisions()
+    private var commitCount = 0
     private var pending = Set<DataRevisions.Kind>()
     private var kindByTable: [String: DataRevisions.Kind?] = [:]
 
@@ -110,6 +111,13 @@ final class DataRevisionObserver: TransactionObserver, @unchecked Sendable {
     var revisions: DataRevisions {
         lock.lock(); defer { lock.unlock() }
         return current
+    }
+
+    /// Every commit of this store's writer, whatever table it wrote (`SharedReads`). It counts a table no kind covers,
+    /// and one the update hook cannot see, because it does not depend on which rows changed.
+    var commits: Int {
+        lock.lock(); defer { lock.unlock() }
+        return commitCount
     }
 
     /// Called after each commit that moved a counter, on the writer's queue: keep it short and hop elsewhere.
@@ -126,8 +134,9 @@ final class DataRevisionObserver: TransactionObserver, @unchecked Sendable {
     }
 
     func databaseDidCommit(_ db: Database) {
-        guard !pending.isEmpty else { return }
         lock.lock()
+        commitCount &+= 1
+        guard !pending.isEmpty else { lock.unlock(); return }
         for kind in pending { current[kind] &+= 1 }
         let now = current, notify = handler
         lock.unlock()

@@ -128,4 +128,16 @@ extension WhoopStore {
             return byDay
         }
     }
+
+    /// `scoreInputSources` for the days in [from, to]: one walk along the primary key's days instead of one query a day.
+    public nonisolated func scoreInputSources(deviceId: String, key: String, from: String, to: String) async throws
+        -> [String: String] {
+        try await sharedRead("scoreInputSources", [deviceId, key, from, to]) { db in
+            let rows = try Row.decodeAll(db, sql: """
+                SELECT day, sourceId FROM scoreInputProvenance
+                WHERE deviceId = ? AND day >= ? AND day <= ? AND key = ?
+                """, arguments: [deviceId, from, to, key]) { (day: $0["day"] as String, source: $0["sourceId"] as String) }
+            return Dictionary(rows.map { ($0.day, $0.source) }, uniquingKeysWith: { first, _ in first })
+        }
+    }
 }
