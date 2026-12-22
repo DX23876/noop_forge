@@ -38,10 +38,13 @@ enum BloodPressureImport {
         await repo.refresh()
     }
 
-    /// Brings the records up to date with Apple Health, deletions included. A read that failed changes nothing.
+    /// Brings the records up to date with Apple Health, deletions included. A read that failed changes nothing, and
+    /// neither does an empty one: refused access reads as "no readings" too (a restored backup on a new phone, a
+    /// permission taken back), and the readings already here are not dropped on that. The switch takes them out.
     @discardableResult
     static func refresh(repo: Repository) async -> Outcome {
         guard isOn, isAvailable, let whoop = await repo.storeHandle(), let readings = await readings() else { return .failed }
+        guard !readings.isEmpty else { return .read(0) }
         do {
             // The page reloads on `repo.refresh`; it is only called when a reading came, changed or went.
             if try await whoop.replaceHealthBloodPressureSnapshot(readings, source: "apple-health",
