@@ -142,7 +142,10 @@ final class EnduranceRideTests: XCTestCase {
             - 0.06 * min(max(0, d - 35_000), 10_000) }
         let plan = CoursePacing.ride(r, rider: rider, power: cp(260), strategy: .allOut)!
         let parts = plan.sections.map { (Double($0.watts!.lowerBound + $0.watts!.upperBound) / 2, $0.movingS) }
-        XCTAssertEqual(cp(260).spent(parts), 1, accuracy: 0.05)
+        XCTAssertEqual(plan.effort!, 1, accuracy: 0.01)
+        // Recomputed from what the page shows. One percent of a watt value is ten percent here, and the page rounds.
+        XCTAssertEqual(cp(260).spent(parts), 1, accuracy: 0.12)
+        XCTAssertLessThan(CoursePacing.ride(r, rider: rider, power: cp(260), strategy: .safe)!.effort!, 0.5)
         let up = plan.sections.filter { $0.section.kind == .climb }, down = plan.sections.filter { $0.section.kind == .descent }
         XCTAssertFalse(up.isEmpty); XCTAssertFalse(down.isEmpty)
         XCTAssertGreaterThan(up.map { $0.watts!.lowerBound }.min()!, down.map { $0.watts!.upperBound }.max()!)

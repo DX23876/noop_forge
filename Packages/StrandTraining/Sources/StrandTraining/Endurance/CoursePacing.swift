@@ -131,6 +131,8 @@ public struct CoursePlan: Codable, Equatable, Sendable {
     public var meanWatts: Double?
     /// Running: length of a flat course that costs the same.
     public var flatEquivalentM: Double?
+    /// Cycling: how much of the rider the ride uses (`RidePower.spent`), 1 being everything.
+    public var effort: Double?
     public var notes: [Note]
 
     /// Moving seconds from the start at each sample of the course, at the expected pace.
@@ -356,6 +358,7 @@ public enum CoursePacing {
                               moving: own.elapsedS, stops: setting.stops(route))
         plan.sections = sections(route, sport: .cycling, terrain: [], setting: setting, plan: plan,
                                  watts: ridden)
+        plan.effort = power.spent((0..<(n - 1)).map { (watts[$0] * part, own.elapsedS[$0 + 1] - own.elapsedS[$0]) })
         return plan
     }
 
