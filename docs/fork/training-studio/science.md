@@ -1317,7 +1317,7 @@ evidence, and must be labelled so in code comments.
 | `easyShareFloor.under3h` | 0.70 | 0.65 to 0.80 | soft, needs owner decision | Festa 2019; Rosenblat 2025 (NOOP extrapolation) |
 | `easyCeilingFractionOfCS` | 0.80 | 0.78 to 0.84 | soft | Hunter 2024 (82.3 %, CI 81.1 to 83.6) |
 | `maxHardEnduranceSessions` | 1 (≤3 days), 2 (≥4 days) | | hard (exists) | Q37 |
-| `maxHardSessions` | 3 (≤5 days), 4 (≥6 days), heavy leg days included | | hard (engine 4) | NOOP (topic 15) |
+| `maxHardSessions` | 3 (≤5 days), 4 (≥6 days), heavy leg days included | | hard (engine 4) | NOOP (topic 22) |
 | `twoWeekRunCeiling` | 1.30 | | hard for runs (engine 4) | Nielsen 2014 |
 | `singleSessionCap` | 1.10 × longest of 30 days | | hard (exists) | Frandsen 2025 |
 | `weeklyGrowth` / `weeklyCeiling` | 1.10 / 1.20 | | soft, habit (exists) | Buist 2008 (null); Nielsen 2014 (30 % over 2 weeks) |

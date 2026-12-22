@@ -23,7 +23,7 @@ public enum StudioRideKind: String, Codable, CaseIterable, Sendable {
 
     /// What the work of a ride of this kind may be: its share of critical power in percent, the seconds of one block
     /// and the minutes of all blocks together. Nil for a kind without work. The shares follow the studies in science.md
-    /// topic 16 and the app's effort bands; the minutes are NOOP's reading of the same studies' sessions.
+    /// topic 23 and the app's effort bands; the minutes are NOOP's reading of the same studies' sessions.
     public var limits: (share: ClosedRange<Int>, blockSeconds: ClosedRange<Int>, workMinutes: ClosedRange<Double>)? {
         switch self {
         case .endurance: return nil
