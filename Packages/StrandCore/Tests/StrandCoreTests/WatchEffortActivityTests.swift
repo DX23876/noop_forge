@@ -34,7 +34,8 @@ final class WatchEffortActivityTests: XCTestCase {
 /// A Health Connect wearable's steps and energy records become five-minute movement buckets under its own device,
 /// which the hourly stress and Effort's fill read; a wearable with no movement stored gets no hourly stress.
 final class HealthConnectMovementTests: XCTestCase {
-    private let start = 1_795_219_200
+    /// Local midnight: only a wearable with heart rate between 00:00 and 06:00 local is read (`HealthWearableSource`).
+    private let start = Int(Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_795_219_200)).timeIntervalSince1970)
 
     func testARecordSpreadsOverTheBucketsItCoversInProportion() {
         let rows = HealthPlatformIngest.movementBuckets([

@@ -8,7 +8,8 @@ import WhoopStore
 /// and an amount from a photo that stays marked through `food.logCart` and `food.day`.
 @MainActor
 final class CoreUndoDeleteTests: XCTestCase {
-    private let at = Date(timeIntervalSince1970: 1_762_600_000)
+    /// Noon local: a fixed UTC time fell before 04:00 in some zones, where the entry belongs to the day before.
+    private let at = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_762_600_000)).addingTimeInterval(12 * 3_600)
     private let oats = FoodItem(id: "bls:C133000", source: .bls, name: "Haferflocken",
                                 per100g: NutrientAmounts([.energyKcal: 370, .proteinG: 13]))
 
