@@ -309,6 +309,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         // the daily rhythm moved here from the long-term section.
                         ForgeAllInFooter(stringResource(R.string.f_all_in_health), listOf(
                             AllInGroup(stringResource(R.string.f_group_heart), listOfNotNull(
+                                MoreDest.Vitals.allIn(MenuTopic.heart.hue, onOpen = { open(it) }),
                                 MoreDest.Live.allIn(MenuHue.orange, onOpen = { open(it) }),
                                 // More rows than hues: no hue twice in one group; the hues are iOS's, row for row.
                                 AllInEntry(stringResource(R.string.f_heart_rate_day), Icons.Rounded.MonitorHeart, MenuHue.yellow) { fullDayOpen = true },

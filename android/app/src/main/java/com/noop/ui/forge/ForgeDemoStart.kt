@@ -97,7 +97,7 @@ object ForgeDemoStart {
         "weight" to MoreDest.Weight, "body" to MoreDest.Body,
         "food" to MoreDest.Food, "forgefood" to MoreDest.Food,
         "energy" to MoreDest.Energy, "energyplan" to MoreDest.Energy,
-        "health" to MoreDest.Health,
+        "health" to MoreDest.Health, "vitalbands" to MoreDest.Vitals,
         "ageless" to MoreDest.AgeLess, "forgeageless" to MoreDest.AgeLess,
         "rhythmage" to MoreDest.RhythmAge, "rhythm" to MoreDest.BeatRhythm,
         "labbook" to MoreDest.Biomarkers, "stress" to MoreDest.Stress, "ecg" to MoreDest.Ecg,

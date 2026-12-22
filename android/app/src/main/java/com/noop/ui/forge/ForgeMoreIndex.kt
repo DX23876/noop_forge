@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.ui.rememberWatchActive
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MenuBook
@@ -164,6 +165,10 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     // The Health Monitor's old entry (navigation round 2026-12-17): it now opens the Health tab, where the vitals live.
     Health(MoreCategory.HealthBody, R.string.nav_health, Icons.Rounded.Favorite,
            listOf("biometrics", "vitality", "skin temperature", "vitals"), searchOnly = true),
+    // Each vital on its band against the wearer's usual (iOS `ForgeRoute.vitalBands`): from Health's list and the search.
+    Vitals(MoreCategory.HealthBody, R.string.forge_hh_your_vitals, Icons.Rounded.FavoriteBorder,
+           listOf("heart and vitals", "usual range", "hrv", "resting heart rate", "blood oxygen", "skin temperature"),
+           searchOnly = true),
     AgeLess(MoreCategory.HealthBody, R.string.forge_ageless_title, Icons.Rounded.HourglassBottom,
             listOf("healthspan", "biological age", "age", "levers")),
     RhythmAge(MoreCategory.HealthBody, R.string.forge_rhythm_title, Icons.Rounded.WbTwilight,
@@ -498,7 +503,7 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Biomarkers -> MenuHue.blue          // a lab value; heart red is the ECG's
         MoreDest.Stress -> MenuTopic.mind.hue
         MoreDest.BeatRhythm -> MenuHue.cyan          // heart red is the ECG's
-        MoreDest.Ecg, MoreDest.Health, MoreDest.Cardio -> MenuTopic.heart.hue
+        MoreDest.Ecg, MoreDest.Health, MoreDest.Vitals, MoreDest.Cardio -> MenuTopic.heart.hue
         MoreDest.Hydration -> MenuTopic.water.hue
         // Tools and the rest
         MoreDest.Live -> MenuTopic.heart.hue
@@ -594,6 +599,10 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         ForgeRhythmAgePage(onBack)
         return
     }
+    if (dest == MoreDest.Vitals) {
+        ForgeVitalsPage(viewModel, onBack)
+        return
+    }
     if (dest == MoreDest.AgeLess) {
         ForgeAgeLessPage(onBack, onOpenRhythm = { onOpen(MoreDest.RhythmAge) })
         return
@@ -641,7 +650,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Breathe -> BreatheScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
-            MoreDest.Health, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
+            MoreDest.Health, MoreDest.Vitals, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox -> Unit
         }
     }
