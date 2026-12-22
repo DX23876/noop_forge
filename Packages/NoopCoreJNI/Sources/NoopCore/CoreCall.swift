@@ -216,6 +216,8 @@ public enum CoreCall {
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
+        // A sensor under diagnosis in the Test Centre; nothing of it is stored.
+        if op.hasPrefix("sensors."), let answer = CoreMeasures.sensors(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.
         if op.hasPrefix("backup.") {
             if let answer = CoreBackupChecks.run(op, args) { return answer }
@@ -599,6 +601,9 @@ public enum CoreCall {
         if let answer = await performIntervalsICU(op, args, store: store, reader: reader) { return answer }
         // Coaching in the gym (W2-1): the next weight, the lighter day and the ready cue.
         if op.hasPrefix("training.coach.") { return await CoreGymCoach.perform(op, args, store: store, reader: reader) ?? "null" }
+        // What sensors measured, learned thresholds and the race radar (training overhaul, stage 3).
+        if ["measures.", "thresholds.", "radar."].contains(where: op.hasPrefix),
+           let answer = await CoreMeasures.run(op, args, reader: reader) { return answer }
         if let answer = await performTraining(op, args, store: store, reader: reader) { return answer }
         if let answer = await performMisc(op, args, store: store, reader: reader) { return answer }
         if let answer = await performGoals(op, args, store: store, reader: reader) { return answer }

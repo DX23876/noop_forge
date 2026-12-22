@@ -94,7 +94,12 @@ enum CoreIntervals {
                                   sport: o["sport"] as? String ?? "")
             }
             do {
-                if op == "intervals.moveLaps" { try await store.moveWorkoutLaps(from: key("from"), to: key("to")) }
+                if op == "intervals.moveLaps" {
+                    try await store.moveWorkoutLaps(from: key("from"), to: key("to"))
+                    // Android calls this once the edited row is written and before the old one goes, so what sensors
+                    // measured (v130) follows on the same call.
+                    try await store.carrySessionMeasures(from: [key("from")], to: key("to"))
+                }
                 else { try await store.deleteWorkoutLaps(key: key("from")) }
                 return #"{"ok":true}"#
             } catch { return #"{"ok":false}"# }
