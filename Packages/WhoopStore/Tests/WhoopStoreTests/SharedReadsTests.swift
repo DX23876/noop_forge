@@ -192,20 +192,22 @@ final class SharedReadsTests: XCTestCase {
     /// The counter the shared reads trust sees every table, also the ones no `DataRevisions` kind covers.
     func testEveryCommitCountsAlsoARawStreams() async throws {
         let store = try await WhoopStore.inMemory()
-        let start = store.revisionObserver.commits
+        // The observer guards its own count; only the reference lives on the actor.
+        let observer = await store.revisionObserver
+        let start = observer.commits
         _ = try await store.insert(Streams(hr: [HRSample(ts: base, bpm: 60)]), deviceId: "strap")
-        let afterStream = store.revisionObserver.commits
+        let afterStream = observer.commits
         XCTAssertGreaterThan(afterStream, start)
         XCTAssertEqual(store.dataRevisions, DataRevisions(), "a raw stream moves no kind")
         try await store.registryWriter.write { try $0.execute(sql: "CREATE TABLE scratch (a INTEGER PRIMARY KEY) WITHOUT ROWID") }
-        let created = store.revisionObserver.commits
+        let created = observer.commits
         try await store.registryWriter.write { try $0.execute(sql: "INSERT INTO scratch VALUES (1)") }
-        XCTAssertGreaterThan(store.revisionObserver.commits, created)
+        XCTAssertGreaterThan(observer.commits, created)
         try? await store.registryWriter.write { db in
             try db.execute(sql: "INSERT INTO scratch VALUES (2)")
             throw CancellationError()
         }
-        XCTAssertEqual(store.revisionObserver.commits, created + 1, "a rolled-back write changed nothing")
+        XCTAssertEqual(observer.commits, created + 1, "a rolled-back write changed nothing")
     }
 
     /// The one query over all sources gives each source what its own paged query gave.
