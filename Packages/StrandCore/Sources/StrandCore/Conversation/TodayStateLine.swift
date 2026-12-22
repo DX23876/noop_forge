@@ -143,10 +143,14 @@ public enum TodayStateLine {
 
     /// The reading for the strap stored under `deviceId` at `now`: one store read of its last history and contact,
     /// judged by `StrapSyncHealth.warning` on the same moment.
+    ///
+    /// The link remembers the last WHOOP for good, so `facts.hasStrap` stays true after the wearer has moved to a watch
+    /// or a ring. With one of those as the active device there is no strap to miss, and the reading says nothing.
     public static func strapReading(store: WhoopStore, deviceId: String, facts: StrapLinkFacts,
                                     now: Date) async -> StrapReading {
         let nowTs = Int(now.timeIntervalSince1970)
-        guard facts.hasStrap, let times = try? await store.latestStrapTimes(deviceId: deviceId) else {
+        guard facts.hasStrap, !HealthPlatformDevice.isHealthPlatform(deviceId), !deviceId.hasPrefix("oura-"),
+              let times = try? await store.latestStrapTimes(deviceId: deviceId) else {
             return StrapReading(warning: nil, lastContactTs: nil, nowTs: nowTs)
         }
         let warning = StrapSyncHealth.warning(
