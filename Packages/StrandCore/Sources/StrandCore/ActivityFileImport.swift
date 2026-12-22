@@ -80,7 +80,8 @@ public enum ActivityFileImport {
         )
         do {
             try await store.upsertDevice(id: source, mac: nil, name: "Workout files")
-            try await upsertKeepingDaySteps(row, start: activity.start, store: store, calendar: calendar)
+            try await upsertKeepingDaySteps(row, start: activity.start, heartRate: activity.hrSamples, store: store,
+                                            calendar: calendar)
             let key = WorkoutKey(deviceId: source, startTs: row.startTs, sport: row.sport)
             if let ascent = activity.ascentM {
                 try await store.upsertWorkoutElevations([WorkoutElevationRow(
@@ -90,10 +91,6 @@ public enum ActivityFileImport {
             // The route for Android's map (Apple keeps its routes in files and never reads the column).
             if activity.route.count >= 2 {
                 try await store.setWorkoutRoutePolyline(encodePolyline(activity.route), key: key)
-            }
-            if !activity.hrSamples.isEmpty {
-                let hr = activity.hrSamples.map { HRSample(ts: $0.ts, bpm: $0.bpm) }
-                try await store.insert(Streams(hr: hr), deviceId: source)
             }
             // What the file's sensors measured, beside its own row (`SessionMeasures` decides which copy of a ride counts).
             // A corrected file replaces all of it: a channel or length it no longer has goes too.
@@ -108,17 +105,19 @@ public enum ActivityFileImport {
     /// of that day's sessions, so a second file adds to the first; it is written after every import, whatever
     /// the file carried, because a re-import replaces its session's steps: a corrected file without steps takes
     /// its old steps out of the day, and a day left with no steps has its total cleared instead of keeping the old
-    /// one. One transaction (`WhoopStore.upsertWorkoutKeepingDaySteps`), so when this write fails neither changes,
-    /// and only the day's `steps` column is written.
+    /// one. The file's heart rate goes in with it, in place of what an earlier import of the session left. One
+    /// transaction (`WhoopStore.upsertWorkoutKeepingDaySteps`), so when this write fails nothing changes, and only the
+    /// day's `steps` column is written.
     ///
-    /// The transaction ends here. Elevation, route and heart rate are written after it, each on its own: when one of
-    /// those fails, the session and its steps are already stored, and importing the file again adds the rest.
-    public static func upsertKeepingDaySteps(_ row: WorkoutRow, start: Date, store: WhoopStore,
-                                             calendar: Calendar = .current) async throws {
+    /// The transaction ends here. Elevation, route and the measured series are written after it, each on its own: when
+    /// one of those fails, the session is already stored, and importing the file again adds the rest.
+    public static func upsertKeepingDaySteps(_ row: WorkoutRow, start: Date, heartRate: [ActivityHRSample] = [],
+                                             store: WhoopStore, calendar: Calendar = .current) async throws {
         let span = daySpan(containing: start, calendar: calendar)
         try await store.upsertWorkoutKeepingDaySteps(row, deviceId: ActivityFileImporter.sourceId, day: span.key,
                                                      dayFrom: Int(span.start.timeIntervalSince1970),
-                                                     dayTo: Int(span.end.timeIntervalSince1970))
+                                                     dayTo: Int(span.end.timeIntervalSince1970),
+                                                     heartRate: heartRate.map { HRSample(ts: $0.ts, bpm: $0.bpm) })
     }
 
     /// The local day holding `date` in `calendar`'s time zone: its `yyyy-MM-dd` key and its [start, end) span, both
