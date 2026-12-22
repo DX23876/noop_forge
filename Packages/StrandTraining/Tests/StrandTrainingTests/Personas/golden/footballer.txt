@@ -1,5 +1,5 @@
 # Persona footballer
-engine 3
+engine 4
 Plays Tuesday and Saturday, a hard club training on Thursday.
 
 ## primaryFirst: 50 min a week, 12 weeks

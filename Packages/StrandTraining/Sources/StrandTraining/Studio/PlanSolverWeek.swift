@@ -364,11 +364,14 @@ enum SolverWeights {
     /// A session heavier than easy and 30 minutes, or strength, on the day before or after a match (slice 4a, soft).
     static let matchEve = 0.1
     static let matchAfter = 0.1
-    /// A strength day kept without its leg lifts because it comes right before a key session (S28), right after a hard
-    /// one or beyond the week's hard sessions: well under a
+    /// A strength day kept without its leg lifts because it comes right before a key session (S28): well under a
     /// strength placement (2), so the session still comes, and well above the other soft rules, so a week with a
     /// safe day for the legs wins.
     static let legsDropped = 0.5
+    /// The same for a day next to another leg day, right after a hard session or beyond the week's hard sessions:
+    /// cheap, because the upper-body session is worth having. At the price above a lifter with four days stopped at
+    /// two sessions, the third costing more than it gave and the fourth never tried.
+    static let legsRested = 0.1
     /// Cost of a goal the week gives nothing (any strategy).
     static let goalAbsent = 1.0
     /// Balanced strategy: weight of each goal's floor, equal for every goal.
@@ -777,9 +780,11 @@ struct SolverSearch {
             }
         }
         if let assignment = SolverRules.strengthAssignment(placed, ctx: ctx) {
-            p += Double(assignment.filter(\.upperOnly).count) * SolverWeights.legsDropped
             let legsDays = assignment.filter(\.legs).map(\.weekday)
             let keys = SolverRules.keyDays(placed, ctx: ctx)
+            for day in assignment where day.upperOnly {
+                p += SolverRules.legsTooClose(day.weekday, keys: keys) ? SolverWeights.legsDropped : SolverWeights.legsRested
+            }
             let hardDays = placed.filter(\.item.isHard).map(\.weekday) + ctx.fixedKeyDays
             for l in legsDays {
                 if hardDays.contains(where: { SolverRules.forward($0, l) * 24 == StudioConstants.hardRunBeforeHeavyLegsHours }) {
