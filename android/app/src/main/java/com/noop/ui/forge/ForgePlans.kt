@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CorePlans
+import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -618,6 +619,8 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
     var hasBlock by remember { mutableStateOf(plan?.block != null) }
     var weeks by remember { mutableStateOf(plan?.block?.weeks ?: 8) }
     var progression by remember { mutableStateOf(plan?.block?.progression ?: "none") }
+    // The lifter's experience while the sets rise with the answers (iOS `RisingSetsSection`); "" while they do not.
+    var rising by remember { mutableStateOf(plan?.block?.risingSets.orEmpty()) }
     BackHandler { onClose() }
     SettingsColumn {
         PageTitle(if (plan == null) stringResource(R.string.forge_plan_new)
@@ -630,7 +633,8 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                                        sessionsPerWeek = sessions.takeIf { it > 0 },
                                        cardioMinutesPerWeek = cardio.takeIf { it > 0 },
                                        blockWeeks = if (hasBlock) weeks else null,
-                                       blockProgression = progression, clearBlock = !hasBlock)
+                                       blockProgression = progression, clearBlock = !hasBlock,
+                                       risingSets = if (kind == "strength") rising else "")
                     }
                     onClose()
                 }
@@ -684,8 +688,35 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                 listOf("none" to stringResource(R.string.forge_plan_block_earned),
                        "weeklyLoad" to stringResource(R.string.forge_plan_block_weight_step),
                        "weeklyVolume" to stringResource(R.string.forge_plan_block_one_more_set))
-                    .forEach { (value, label) -> ChoiceRow(label, progression == value) { progression = value } }
+                    .forEach { (value, label) -> ChoiceRow(label, progression == value) {
+                        progression = value
+                        // One rule at a time: a fixed set more each week would be added on top of the rising ones.
+                        if (value == "weeklyVolume") rising = ""
+                    } }
             }
+        }
+        if (hasBlock && kind == "strength") RisingSetsCard(rising) {
+            rising = it
+            if (it.isNotEmpty() && progression == "weeklyVolume") progression = "none"
+        }
+    }
+}
+
+/** Sets that rise with the answers after a session: the switch, how long the wearer has lifted, and where it is from. */
+@Composable
+private fun RisingSetsCard(experience: String, onPick: (String) -> Unit) {
+    val levels = listOf("beginner" to "New to this", "intermediate" to "A while", "advanced" to "Years")
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                ToggleRow(StudioText.t("Sets that rise when you cope"), null, experience.isNotEmpty()) { onPick(if (it) "intermediate" else "") }
+            }
+            ExplainerInfoButton(StudioText.t("Where this comes from"), StudioText.t(RISING_SOURCE)) {}
+        }
+        Text(StudioText.t(RISING_LINE), style = Forge.type.caption, color = Forge.colors.textSecondary)
+        if (experience.isNotEmpty()) SettingRow(StudioText.t("How long have you been lifting?")) {
+            MenuPicker(StudioText.t(levels.firstOrNull { it.first == experience }?.second ?: "A while"), levels,
+                       { StudioText.t(it.second) }) { onPick(it.first) }
         }
     }
 }

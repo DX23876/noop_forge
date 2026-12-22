@@ -241,6 +241,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             }
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer,
                                                 onSettings = { setup = p.kind }) }
+            // The day's strength offers under the plans, as iOS: an easier session, a lift that stands still, a set more or less.
+            if (hub) StrengthOffersCard(rememberStrengthRound())
             if (hub) {
                 ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }

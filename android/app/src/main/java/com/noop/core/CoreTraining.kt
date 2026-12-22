@@ -51,7 +51,11 @@ object CoreTraining {
                         /** `none`, `failure`, `amrap`, `drop_set` or `rest_pause` (`TrainingSetIntensifier`). */
                         val intensifier: String = "none",
                         /** The set a drop or rest-pause segment hangs off; null for every other set. */
-                        val parentSetId: String? = null) {
+                        val parentSetId: String? = null,
+                        /** Seconds held at the hard point of each repetition; null without a hold. */
+                        val holdPerRepS: Int? = null,
+                        /** The planned length of a timed set. */
+                        val targetDurationS: Int? = null) {
         /** A drop or rest-pause segment: it takes no set number of its own. */
         val segment get() = parentSetId != null
     }
@@ -65,7 +69,12 @@ object CoreTraining {
                              /** Why today's target is what it is (`ProgressionReason`), null where there is nothing to say. */
                              val progressionReason: String? = null)
     data class Draft(val id: String, val title: String, val startedAt: Long, val exercises: List<DraftExercise>,
-                     val activeExerciseId: String? = null, val note: String? = null, val paused: Boolean = false) {
+                     val activeExerciseId: String? = null, val note: String? = null, val paused: Boolean = false,
+                     /** The supersets that run as a circuit on the clock, each as the core's own plan (`CircuitPlan`). */
+                     val circuits: List<JSONObject> = emptyList(),
+                     /** The set a running timed set belongs to; the rest runs on the page and is not in the draft. */
+                     val timedSetId: String? = null) {
+        fun circuit(group: String?): JSONObject? = group?.let { circuits.firstOrNull { c -> c.optString("groupId") == it } }
         /** The exercise the focus view shows (`NativeWorkoutSessionModel.activeExerciseIndex`): the cursor's, else the first. */
         val activeIndex get() = exercises.indexOfFirst { it.id == activeExerciseId }.coerceAtLeast(0)
     }
@@ -86,7 +95,17 @@ object CoreTraining {
             .put("weekStartsOn", weekStartsOn))
             ?.let(::parseSnapshot)
 
-    fun startDraft(routineIds: List<String>): Draft? =
+    /**
+     * Starts a session. [settings] is what Android keeps for itself and the core needs to size the first set (the weight
+     * step, the plates, the places; `TrainingStepPrefs.roundArgs`), handed over first: without it the core rounded every
+     * suggestion to 2.5 kg whatever the wearer had set.
+     */
+    fun startDraft(routineIds: List<String>, settings: JSONObject): Draft? {
+        CoreStrengthRound.mirrorSettings(settings)
+        return startDraft(routineIds)
+    }
+
+    private fun startDraft(routineIds: List<String>): Draft? =
         call("training.startDraft", JSONObject().put("routineIds", JSONArray(routineIds)))?.let(::parseDraft)
 
     fun setValues(exercise: String, set: DraftSet): Draft? =
@@ -233,9 +252,28 @@ object CoreTraining {
             .put("intensifier", intensifier))
     fun duplicateSet(exercise: String, set: String): Draft? =
         change(JSONObject().put("change", "duplicateSet").put("exercise", exercise).put("set", set))
-    /** A warm-up ramp from the first working set's load; nothing changes without a load to ramp from. */
-    fun addWarmup(exercise: String, incrementKg: Double = 2.5): Draft? =
-        change(JSONObject().put("change", "addWarmup").put("exercise", exercise).put("incrementKg", incrementKg))
+    /** A warm-up ramp from the first working set's load, on the wearer's own steps and weights; nothing without a load. */
+    fun addWarmup(exercise: String): Draft? = change(JSONObject().put("change", "addWarmup").put("exercise", exercise))
+
+    /** Starts the clock of a timed set or of held repetitions; the core refuses a set without a length to count. */
+    fun startTimedSet(exercise: String, set: String): Draft? =
+        change(JSONObject().put("change", "startTimedSet").put("exercise", exercise).put("set", set))
+    /** Stops it, writes the time and ticks the set. */
+    fun finishTimedSet(): Draft? = change(JSONObject().put("change", "finishTimedSet"))
+    /** Seconds held at each repetition for every open working set of the exercise; zero takes the hold away. */
+    fun holdPerRep(exercise: String, seconds: Int): Draft? =
+        change(JSONObject().put("change", "holdPerRep").put("exercise", exercise).put("seconds", seconds))
+    /** Joins any exercises of the session, wherever they stand. */
+    fun formSuperset(exercises: List<String>): Draft? =
+        change(JSONObject().put("change", "formSuperset").put("exercises", JSONArray(exercises)))
+    /** Runs a superset against the clock ([plan] as the core's `CircuitPlan`, its `groupId` the superset). */
+    fun setCircuit(plan: JSONObject): Draft? = change(JSONObject().put("change", "setCircuit").put("circuit", plan))
+    fun removeCircuit(group: String): Draft? = change(JSONObject().put("change", "removeCircuit").put("group", group))
+    fun startCircuit(group: String): Draft? = change(JSONObject().put("change", "startCircuit").put("group", group))
+    fun logRound(group: String): Draft? = change(JSONObject().put("change", "logRound").put("group", group))
+    fun undoRound(group: String): Draft? = change(JSONObject().put("change", "undoRound").put("group", group))
+    fun finishCircuit(group: String, extraReps: Int?): Draft? =
+        change(JSONObject().put("change", "finishCircuit").put("group", group).put("extraReps", extraReps ?: JSONObject.NULL))
     fun removeExercise(exercise: String): Draft? =
         call("training.changeDraft", JSONObject().put("change", "removeExercise").put("exercise", exercise))
             ?.let(::parseDraft)
@@ -383,12 +421,15 @@ object CoreTraining {
                                  s.optIntOrNull("durationS"), s.optDoubleOrNull("distanceM"),
                                  s.optJSONObject("effort")?.optStringOrNull("scale"),
                                  s.optJSONObject("effort")?.optDoubleOrNull("value"),
-                                 s.optString("intensifier", "none"), s.optStringOrNull("parentSetId"))
+                                 s.optString("intensifier", "none"), s.optStringOrNull("parentSetId"),
+                                 s.optIntOrNull("holdPerRepS"), s.optIntOrNull("targetDurationS"))
                     }, e.optInt("warmupRestSeconds", 60), e.optStringOrNull("note"),
                     e.optJSONObject("equipmentSnapshot")?.optStringOrNull("loadSemantics"), e.optStringOrNull("supersetId"),
                     e.optStringOrNull("progressionReason"))
             }, o.optJSONObject("cursor")?.optStringOrNull("exerciseId"), o.optStringOrNull("note"),
-            o.optString("state", "active") != "active")
+            o.optString("state", "active") != "active",
+            o.optJSONArray("circuits").objects().mapNotNull { it.optJSONObject("plan") },
+            o.optJSONObject("timer")?.takeIf { it.optString("kind") == "timed_set" }?.optStringOrNull("setId"))
     }
 
     private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }

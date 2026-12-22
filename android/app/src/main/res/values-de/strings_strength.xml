@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings pages of the strength logger. -->
+<resources>
+    <string name="strength_warmup_steps">Aufwärmstufen</string>
+    <string name="strength_rest_timer">Pausentimer</string>
+    <string name="strength_owned_weights">Meine Gewichte</string>
+</resources>

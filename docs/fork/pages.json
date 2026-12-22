@@ -428,6 +428,33 @@
       "android": {"status": "opens", "launch": "route:sub-equipment"}
     },
     {
+      "id": "sub-warmupsteps",
+      "title": "Warm-up steps",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-warmupsteps"},
+      "android": {"status": "opens", "launch": "route:sub-warmupsteps"}
+    },
+    {
+      "id": "sub-resttimer",
+      "title": "Rest timer",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-resttimer"},
+      "android": {"status": "opens", "launch": "route:sub-resttimer"}
+    },
+    {
+      "id": "sub-ownedweights",
+      "title": "Weights I have",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-ownedweights"},
+      "android": {"status": "opens", "launch": "route:sub-ownedweights"}
+    },
+    {
       "id": "sub-exercisemedia",
       "title": "Exercise media",
       "group": "settings",
@@ -966,6 +993,24 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:muscles"},
       "android": {"status": "missing", "reason": "no start route; the body map sits on Strength"}
+    },
+    {
+      "id": "strengthchanges",
+      "title": "Changes to your plan",
+      "group": "training",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:strengthchanges"},
+      "android": {"status": "opens", "launch": "route:strengthchanges"}
+    },
+    {
+      "id": "endurancestrength",
+      "title": "Strength for endurance",
+      "group": "training",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:endurancestrength"},
+      "android": {"status": "opens", "launch": "route:endurancestrength"}
     },
     {
       "id": "cardio",

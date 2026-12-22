@@ -111,6 +111,7 @@ import com.noop.analytics.WorkoutSport
 import com.noop.core.CoreRead
 import com.noop.core.CorePrefs
 import com.noop.core.CoreGymCoach
+import com.noop.core.CoreStrengthRound
 import com.noop.core.CoreTraining
 import com.noop.core.StudioText
 import androidx.compose.ui.semantics.contentDescription
@@ -247,7 +248,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     }
     fun reload() { revision++ }
     fun start(routineIds: List<String>) = scope.launch {
-        core(context) { CoreTraining.startDraft(routineIds) }
+        core(context) { CoreTraining.startDraft(routineIds, TrainingStepPrefs.roundArgs(context)) }
         page = TrainingPage.Session
     }
     var pendingSport by remember { mutableStateOf<Sport?>(null) }
@@ -1289,6 +1290,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var layout by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(WORKOUT_LAYOUT, "list") ?: "list") }
     var effortRequest by remember { mutableStateOf<Pair<String, CoreTraining.DraftSet>?>(null) }
     LaunchedEffect(Unit) { draft = core(context) { CoreTraining.draft() } }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { RestRules.load(context) } }
     // The page's one line of passing news: why a strap double-tap did nothing
     // (`NativeWorkoutSessionModel.strapDoubleTap`), and that a change was not saved. Tapping it clears it.
     var strapNotice by remember { mutableStateOf<String?>(null) }
@@ -1354,12 +1356,40 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         (context.applicationContext as NoopApplication).ble
             .externalLog("Training: a change did not take — no draft, or the store refused the write")
     }
-    // Ticking a set off starts its rest: the exercise's own, or the warm-up rest after a warm-up.
-    fun startRest(exercise: CoreTraining.DraftExercise, set: CoreTraining.DraftSet, restPause: Boolean = false) {
-        // A rest-pause set rests for the short pause set under Settings › Training, not the exercise's own rest.
-        val seconds = if (restPause) TrainingStepPrefs.restPauseSeconds(context)
-                      else if (set.warmup) exercise.warmupRestSeconds else exercise.restSeconds
-        rest = if (seconds > 0) RunningRest(set.id, System.currentTimeMillis() + seconds * 1000L) else null
+    // Ticking a set off starts its rest. How long is the core's rule on both phones (`NativeWorkoutEngine.restTimer`): the
+    // exercise's own, the warm-up's, the short pause after a rest-pause set, the walk inside a superset, none in a
+    // circuit on the clock. It reads the saved draft, so it is asked once the tick is stored.
+    fun startRest(exercise: String, set: String) = scope.launch {
+        val ticked = System.currentTimeMillis()
+        val pause = TrainingStepPrefs.restPauseSeconds(context)
+        val seconds = core(context) { CoreStrengthRound.restSeconds(exercise, set, pause) }
+        rest = if (seconds > 0) RunningRest(set, ticked + seconds * 1000L, ticked) else null
+    }
+    // The circuits and the timed set of the session, read once a second only while one of them runs.
+    var clock by remember { mutableStateOf<CoreStrengthRound.Clock?>(null) }
+    var strengthSheet by remember { mutableStateOf<LoggerSheet?>(null) }
+    val draftNow = draft
+    LaunchedEffect(draftNow) {
+        if (draftNow == null || (draftNow.circuits.isEmpty() && draftNow.timedSetId == null)) { clock = null; return@LaunchedEffect }
+        var left = clock?.timed?.takeIf { it.setId == draftNow.timedSetId }?.remaining
+        while (true) {
+            val read = core(context) { CoreStrengthRound.clock() }
+            clock = read
+            val now = read?.timed?.remaining
+            // The set's time is up: said once, on the phone and on the wrist, and the set stays until it is finished.
+            if ((left ?: 0) > 0 && now == 0) { timerEnded(context); strap?.confirm?.invoke() }
+            left = now
+            if (draftNow.paused || (read?.timed == null && read?.circuits?.none { it.isRunning } != false)) break
+            delay(1_000)
+        }
+    }
+    /** Finishes the running timed set and starts the rest that follows it, as ticking a set does. */
+    fun finishTimedSet() {
+        val set = draft?.timedSetId ?: return
+        val exercise = draft?.exercises?.firstOrNull { e -> e.sets.any { it.id == set } }?.id ?: return
+        change { CoreTraining.finishTimedSet() }.invokeOnCompletion {
+            if (draft?.timedSetId == null) { startRest(exercise, set); askCoach(exercise, set) }
+        }
     }
 
     // A strap double-tap logs the next prepared set (`NativeWorkoutSessionModel.strapDoubleTap`); the core
@@ -1386,7 +1416,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     e.sets.firstOrNull { set -> set.done && before?.exercises?.firstOrNull { it.id == e.id }
                         ?.sets?.firstOrNull { it.id == set.id }?.done == false }
                         ?.let {
-                            startRest(e, it, restPause = step.segment == "restPause")
+                            startRest(e.id, it.id)
                             lighter = null
                             askCoach(e.id, it.id)
                         }
@@ -1590,9 +1620,21 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             if (exercise.supersetId != null) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.forge_lg_superset_remove)) },
                                 onClick = { menu = false; change { CoreTraining.dissolveSuperset(exercise.id) } })
-                            else if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
-                                text = { Text(stringResource(R.string.forge_lg_superset_next)) },
-                                onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
+                            else {
+                                if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.forge_lg_superset_next)) },
+                                    onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
+                                if ((draft?.exercises?.size ?: 0) > 1) DropdownMenuItem(
+                                    text = { Text(StudioText.t("Superset with others")) },
+                                    onClick = { menu = false; strengthSheet = LoggerSheet.Superset(exercise.id) })
+                            }
+                            val group = exercise.supersetId
+                            if (group != null && clock?.circuits?.firstOrNull { it.group == group }?.isStarted != true) DropdownMenuItem(
+                                text = { Text(StudioText.t("As a circuit on the clock")) },
+                                onClick = { menu = false; strengthSheet = LoggerSheet.Circuit(group) })
+                            if (TrainingSetInput.Reps in columns && exercise.sets.any { !it.warmup && !it.done }) DropdownMenuItem(
+                                text = { Text(StudioText.t("Hold each repetition")) },
+                                onClick = { menu = false; strengthSheet = LoggerSheet.Hold(exercise.id) })
                             // The rest of the iPhone's exercise menu, its words from the shared catalogue.
                             DropdownMenuItem(text = { Text(StudioText.t("Add warm-up set")) },
                                              onClick = { menu = false; change { CoreTraining.addWarmup(exercise.id) } })
@@ -1622,7 +1664,12 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     ForgeLocalExerciseMedia(exercise.exerciseId, definition?.title.orEmpty())
                     exercise.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2) }
                     LoggerChips(stringResource(R.string.forge_lg_rest_chip, restText(exercise.restSeconds)),
-                                onRest = { restRequest = exercise }, onNote = { noteRequest = exercise })
+                                onRest = { restRequest = exercise }, onNote = { noteRequest = exercise },
+                                hold = exercise.sets.firstOrNull { !it.warmup && !it.done }?.let { next ->
+                                    next.holdPerRepS?.let { seconds ->
+                                        seconds to { rest = null; change { CoreTraining.startTimedSet(exercise.id, next.id) }; Unit }
+                                    }
+                                })
                     // Why today's target is what it is (`forgeGuidance` on the iPhone).
                     progressionLine(exercise.progressionReason)?.let {
                         Text(it, style = Forge.type.caption, color = Forge.colors.accent)
@@ -1655,6 +1702,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  onTechnique = { intensifier ->
                                      change { CoreTraining.technique(exercise.id, set.id, intensifier) } },
                                  onDuplicate = { change { CoreTraining.duplicateSet(exercise.id, set.id) } },
+                                 // A set held for time runs on the clock instead of being typed in afterwards.
+                                 onStartTimed = if (set.done || TrainingSetInput.Seconds !in columns
+                                                    || TrainingSetInput.Distance in columns || draft?.timedSetId != null) null
+                                                else { { rest = null; change { CoreTraining.startTimedSet(exercise.id, set.id) } } },
                                  // Offered only where there is a later open set to carry the numbers
                                  // into, so the entry never appears with nothing to do.
                                  onCopyDown = if (exercise.sets.drop(i + 1).any { !it.done && it.warmup == set.warmup }) {
@@ -1662,10 +1713,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  } else null) { updated ->
                         val saving = change { CoreTraining.setValues(exercise.id, updated) }
                         if (!set.done && updated.done) {
-                            startRest(exercise, set)
                             // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
                             lighter = null
-                            saving.invokeOnCompletion { askCoach(exercise.id, set.id) }
+                            saving.invokeOnCompletion { startRest(exercise.id, set.id); askCoach(exercise.id, set.id) }
                         }
                     }
                 }
@@ -1682,10 +1732,32 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         }
     }
 
+    @Composable
+    fun SessionCircuit(circuit: CoreStrengthRound.Circuit, session: CoreTraining.Draft) {
+        val stations = session.exercises.filter { it.supersetId == circuit.group }.map { member ->
+            val definition = definitions[member.exerciseId]
+            (definition?.title ?: member.exerciseId) to stationDetail(member, TrainingSetInput.columns(
+                definition?.mode ?: "weight_reps", definition?.unilateral == true, member.loadSemantics), massUnits)
+        }
+        val group = circuit.group
+        CircuitCard(circuit, stations, CircuitActions(
+            edit = { strengthSheet = LoggerSheet.Circuit(group) }, start = { rest = null; change { CoreTraining.startCircuit(group) } },
+            log = { change { CoreTraining.logRound(group) } }, undo = { change { CoreTraining.undoRound(group) } },
+            finish = { reps -> change { CoreTraining.finishCircuit(group, reps) } }))
+    }
+
+    /** The circuit an exercise opens, above it until that runs: with its first member, or with each in the focus view. */
+    @Composable
+    fun WaitingCircuit(exercise: CoreTraining.DraftExercise, session: CoreTraining.Draft, always: Boolean = false) {
+        val group = exercise.supersetId ?: return
+        val circuit = clock?.circuits?.firstOrNull { it.group == group && !it.isRunning } ?: return
+        if (always || session.exercises.firstOrNull { it.supersetId == group }?.id == exercise.id) SessionCircuit(circuit, session)
+    }
+
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
                    .padding(horizontal = ForgeMetrics.screenPadding).navigationBarsPadding()
-                   .padding(bottom = if (rest != null) 150.dp else ForgeMetrics.space4),
+                   .padding(bottom = if (rest != null || clock?.timed != null) 150.dp else ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(14.dp)) {
             LoggerTopBar(d?.title ?: stringResource(R.string.forge_training), onMinimize = onClose, onFinish = { requestFinish() }) { dismiss ->
                 DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_add_exercise)) },
@@ -1712,9 +1784,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     }
                 }
                 lighter?.let { card ->
-                    GymLighterCard(card, onTake = {
+                    GymLighterCard(card, onTake = { choice ->
                         lighter = null
-                        change { CoreGymCoach.answerLighterDay(true) }
+                        change { CoreGymCoach.answerLighterDay(true, choice) }
                     }, onDismiss = {
                         lighter = null
                         scope.launch { core(context) { CoreGymCoach.answerLighterDay(false) } }
@@ -1726,6 +1798,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         change { CoreGymCoach.acceptWeight(hint) }
                     }, onDismiss = { coachHint = null })
                 }
+                // A running circuit stays on top: its rounds go on after the planned sets are used up.
+                clock?.circuits?.filter { it.isRunning }?.forEach { SessionCircuit(it, d) }
                 when (layout) {
                     "focus" -> d.exercises.getOrNull(d.activeIndex)?.let { exercise ->
                         val index = d.activeIndex
@@ -1741,16 +1815,21 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                 Text(stringResource(R.string.forge_wl_next) + " ›", style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold))
                             }
                         }
+                        WaitingCircuit(exercise, d, always = true)
                         ExerciseCard(exercise, compact = false)
                     }
-                    "compact" -> d.exercises.forEach { ExerciseCard(it, compact = true) }
-                    else -> d.exercises.forEach { ExerciseCard(it, compact = false) }
+                    "compact" -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = true) }
+                    else -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = false) }
                 }
                 LoggerAddExerciseButton { picking = true }
                 LoggerNotesCard(d.note) { text -> change { CoreTraining.workoutNote(text) } }
             }
         }
-        rest?.let { r ->
+        clock?.timed?.let { timed ->
+            TimedSetDock(timed, onFinish = { finishTimedSet() },
+                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+        rest?.takeIf { clock?.timed == null }?.let { r ->
             // The ready cue (iOS `GymRestReadiness`): live readings against the set's peak and the session's level.
             LaunchedEffect(r.startedAtMs, r.pausedLeftMs, coach.mayCoach) {
                 cue = CoreGymCoach.Cue.NONE
@@ -1764,6 +1843,20 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             }
             RestDock(r, onChange = { rest = it }, cue = cue,
                      modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+    }
+    strengthSheet?.let { sheet ->
+        val open = d
+        fun title(id: String) = open?.exercises?.firstOrNull { it.id == id }?.let { definitions[it.exerciseId]?.title ?: it.exerciseId }.orEmpty()
+        if (open != null) when (sheet) {
+            is LoggerSheet.Superset -> SupersetPickerSheet(open.exercises.map { it.id to title(it.id) }, sheet.exercise,
+                onForm = { ids -> change { CoreTraining.formSuperset(ids) } }, onDismiss = { strengthSheet = null })
+            is LoggerSheet.Circuit -> CircuitSetupSheet(sheet.group, open.circuit(sheet.group),
+                onSave = { plan -> change { CoreTraining.setCircuit(plan) } },
+                onRemove = { change { CoreTraining.removeCircuit(sheet.group) } }, onDismiss = { strengthSheet = null })
+            is LoggerSheet.Hold -> HoldPickerSheet(title(sheet.exercise),
+                open.exercises.firstOrNull { it.id == sheet.exercise }?.sets?.firstOrNull { !it.warmup && !it.done }?.holdPerRepS ?: 0,
+                onPick = { seconds -> change { CoreTraining.holdPerRep(sheet.exercise, seconds) } }, onDismiss = { strengthSheet = null })
         }
     }
     restRequest?.let { exercise ->
@@ -1859,6 +1952,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             }
         }
     }
+}
+
+/** What an exercise's menu opens to be set: the members of a superset, its circuit, or the hold. */
+private sealed interface LoggerSheet {
+    data class Superset(val exercise: String) : LoggerSheet
+    data class Circuit(val group: String) : LoggerSheet
+    data class Hold(val exercise: String) : LoggerSheet
 }
 
 /** What the strength session needs from the app for the strap double-tap: claiming the gesture, the confirming

@@ -228,6 +228,8 @@ extension SettingsPageContent {
                 trainingDefaultRestStepper
                 trainingWarmupRestStepper
                 trainingRestPauseStepper
+                SettingsNavRow(icon: (symbol: "timer", id: "training"), hue: .teal, title: "Rest timer", route: .restRules)
+                SettingsNavRow(icon: (symbol: "flame", id: "training"), hue: .yellow, title: "Warm-up steps", route: .warmupSteps)
             }
             SettingsListGroup(title: "When a timer ends",
                               info: Text("While the workout is open, a timer ends with the sound only, without a banner. While it is minimized, the notification shows as usual.")) {
@@ -266,6 +268,9 @@ extension SettingsPageContent {
                 SettingsNavRow(icon: (symbol: "dumbbell", id: "training"),
                                title: "Available equipment",
                                route: .equipment)
+                SettingsNavRow(icon: (symbol: "scalemass.fill", id: "training"), hue: .green,
+                               title: "Weights I have",
+                               route: .ownedWeights)
             }
             Text("Body weight, distance and temperature units are under Language & Units.")
                 .settingsCaption()
@@ -312,6 +317,12 @@ extension SettingsPageContent {
                 trainingWarmupRestStepper
                 rowDivider
                 trainingRestPauseStepper
+                rowDivider
+                SettingsNavRow(title: "Rest timer", route: .restRules)
+                rowDivider
+                SettingsNavRow(title: "Warm-up steps", route: .warmupSteps)
+                rowDivider
+                SettingsNavRow(title: "Weights I have", route: .ownedWeights)
                 rowDivider
                 trainingGroupLabel("When a timer ends")
                 trainingTimerToggles

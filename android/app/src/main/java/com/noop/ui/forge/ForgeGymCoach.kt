@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGymCoach
+import com.noop.core.StudioText
 
 /*
  * Fork (DX23876), wave 2 package W2-1: coaching in the gym, drawn as iOS draws it (`loadOfferCard`,
@@ -51,9 +52,28 @@ internal fun GymHintCard(hint: CoreGymCoach.Hint, onTake: () -> Unit, onDismiss:
 
 /** The lighter day at the start of a session: the question, the reason and what taking it does, the rule-of-thumb line. */
 @Composable
-internal fun GymLighterCard(lighter: CoreGymCoach.Lighter, onTake: () -> Unit, onDismiss: () -> Unit) {
-    GymOfferCard(Icons.Rounded.ArrowCircleDown, lighter.title, lighter.reason + " " + lighter.proposal, lighter.basis,
-                 onTake, onDismiss)
+internal fun GymLighterCard(lighter: CoreGymCoach.Lighter, onTake: (choice: String) -> Unit, onDismiss: () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Rounded.ArrowCircleDown, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(lighter.title, style = Forge.type.subhead, color = Forge.colors.text)
+                    Text(lighter.reason + " " + lighter.proposal, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    Text(lighter.basis, style = Forge.type.caption, color = Forge.colors.textTertiary)
+                }
+                Box(Modifier.size(44.dp).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Close, stringResource(R.string.forge_hint_dismiss), tint = Forge.colors.textSecondary)
+                }
+            }
+            // Fewer sets first, as the suggestion (`StrengthAdjustments.DayChoice`); either of the others is one tap too.
+            StrengthButton(StudioText.t("Fewer sets"), Modifier.fillMaxWidth()) { onTake("fewer_sets") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StrengthButton(StudioText.t("Lighter weights"), Modifier.weight(1f), tinted = false) { onTake("lighter_weight") }
+                StrengthButton(StudioText.t("Both"), Modifier.weight(1f), tinted = false) { onTake("both") }
+            }
+        }
+    }
 }
 
 @Composable
