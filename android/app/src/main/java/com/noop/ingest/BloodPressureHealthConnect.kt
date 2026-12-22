@@ -24,7 +24,7 @@ object BloodPressureHealthConnect {
     val REQUEST: Set<String> = setOf(READ, HealthConnectImporter.HISTORY_PERMISSION)
 
     sealed interface Outcome {
-        data class Read(val count: Int) : Outcome
+        data class Read(val count: Int, val changed: Boolean) : Outcome
         /** Health Connect says it, unlike Apple Health: NOOP may not read blood pressure. */
         data object NoAccess : Outcome
         data object Failed : Outcome
@@ -61,7 +61,7 @@ object BloodPressureHealthConnect {
             android.util.Log.w("BloodPressure", "Health Connect read failed: ${e.javaClass.simpleName}")
             return Outcome.Failed
         }
-        CoreBloodPressure.import(records, from, "9999-12-31") ?: return Outcome.Failed
-        return Outcome.Read(records.size)
+        val changed = CoreBloodPressure.replace(records, from, "9999-12-31") ?: return Outcome.Failed
+        return Outcome.Read(records.size, changed)
     }
 }

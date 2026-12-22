@@ -31,7 +31,7 @@ object CoreBloodPressure {
 
     /** Files what Health Connect holds for the days [from] to [to], deletions included. Only after a read that went
      *  through: an empty list empties the window. Null when it could not be stored, else whether anything changed. */
-    fun import(records: List<Record>, from: String, to: String): Boolean? {
+    fun replace(records: List<Record>, from: String, to: String): Boolean? {
         val list = JSONArray(records.map {
             JSONObject().put("id", it.id).put("takenAt", it.takenAt).put("day", it.day).put("systolic", it.systolic).put("diastolic", it.diastolic)
         })

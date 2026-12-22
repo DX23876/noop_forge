@@ -77,8 +77,9 @@ internal fun BloodPressureCard(deviceId: String, reloadSeq: Int, onChanged: () -
     var course by remember { mutableStateOf<CoreBloodPressure.Course?>(null) }
 
     suspend fun refresh() {
-        outcome = withContext(Dispatchers.IO) { BloodPressureHealthConnect.refresh(context.applicationContext) }
-        onChanged()
+        val answer = withContext(Dispatchers.IO) { BloodPressureHealthConnect.refresh(context.applicationContext) }
+        outcome = answer
+        if (answer is BloodPressureHealthConnect.Outcome.Read && answer.changed) onChanged()
     }
     // The dialog's answer is not asked again: Health Connect itself says what NOOP may read.
     val permission = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
