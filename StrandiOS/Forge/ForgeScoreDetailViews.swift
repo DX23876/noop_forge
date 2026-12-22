@@ -125,7 +125,8 @@ struct ForgeEffortDetailView: View {
                                             ... UnitFormatter.effortValue($0.upperBound, scale: effortScale)
                                     }
                                 },
-                                caption: String(localized: "The shaded band is the target your Charge allowed on each day."))
+                                caption: String(localized: "The shaded band is the target your Charge allowed on each day."),
+                                loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Effort is made",
                                text: "Effort adds up how hard your heart worked through the day against your own resting and maximum heart rate, workouts included. The target comes from this morning's Charge: more Charge, more room. Everything is calculated on this iPhone.") { ExplainerScoreInputs.effort }
@@ -235,7 +236,7 @@ struct ForgeRestDetailView: View {
                                         .flatMap { $0.isFinite ? (d.day, $0) : nil }
                                 }.suffix(14)),
                                 maxValue: 100, tint: ForgeColor.rest, bars: false,
-                                history: TabRoute.metric(HeroRingMetric.rest))
+                                history: TabRoute.metric(HeroRingMetric.rest), loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Rest is made",
                                text: "Rest weighs how long you slept against what you needed, how well you slept, how regular your times were and how much deep and REM sleep you got. Everything is calculated on this iPhone.") { ExplainerScoreInputs.rest }
@@ -317,6 +318,8 @@ struct ForgeDailyChart: View {
     /// The label under the newest mark when the keys are positions (`indexed`): the series has no dates,
     /// so only its newest point can be named.
     var lastLabel: String? = nil
+    /// The store is still being read, so an empty chart waits instead of saying there are too few days.
+    var loading = false
 
     /// Grid values on the score's own scale: halves on 0 to 100, sevens on Effort's 0 to 21.
     static func ticks(_ maxValue: Double) -> [Double] {
@@ -414,7 +417,7 @@ struct ForgeDailyChart: View {
                         Text(caption).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                } else if !repo.loaded {
+                } else if loading {
                     ForgeLinesLoading()
                 } else {
                     Text("Not enough days yet.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
