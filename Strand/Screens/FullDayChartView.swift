@@ -108,14 +108,14 @@ struct FullDayChartView: View {
             zoomHint
         }
         .pagePicture("chart.xyaxis.line", accent: "clock.fill", tint: StrandPalette.metricPurple)
-        .task(id: taskKey) { await reload() }
-        .task(id: annotationKey) { await reloadAnnotations() }
-        .task { await landOnLatestDayIfNeeded() }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).receive(on: RunLoop.main)) { _ in
             dayStart = TimelineDay.moved(dayStart, from: zone, today: Repository.logicalDayStart(Date()))
             zoomDomain = nil
             zone = .current
         }
+        .task(id: taskKey) { await reload() }
+        .task(id: annotationKey) { await reloadAnnotations() }
+        .task { await landOnLatestDayIfNeeded() }
         .task(id: metric) { await resolveMetricUnsupported() }   // #623
         .task(id: repo.deviceId) { sourceName = repo.activeDeviceDisplayName() }
     }
