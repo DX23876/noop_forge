@@ -248,9 +248,24 @@ enum TrainingPreferences {
         RestTimerRules.decode(UserDefaults.standard.string(forKey: RestTimerRules.settingsKey))
     }
 
+    static func setRestRules(_ rules: RestTimerRules) {
+        UserDefaults.standard.set(rules.encode(), forKey: RestTimerRules.settingsKey)
+    }
+
     /// The warm-up steps for every exercise without its own.
     static var warmupSteps: [WarmupStep] {
         WarmupSteps.decode(UserDefaults.standard.string(forKey: WarmupSteps.settingsKey))
+    }
+    static func setWarmupSteps(_ steps: [WarmupStep]) {
+        UserDefaults.standard.set(WarmupSteps.encode(steps), forKey: WarmupSteps.settingsKey)
+    }
+
+    /// The weights the wearer has, by place and kind.
+    static var ownedWeights: OwnedWeights {
+        OwnedWeights.decode(UserDefaults.standard.string(forKey: OwnedWeights.settingsKey))
+    }
+    static func setOwnedWeights(_ weights: OwnedWeights) {
+        UserDefaults.standard.set(weights.encode(), forKey: OwnedWeights.settingsKey)
     }
 
     /// The weights that exist where the wearer trains today, nil when they named none for this kind of equipment.

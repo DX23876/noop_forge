@@ -102,6 +102,8 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// parts around it. Optional, so older goals decode and plan as before.
     public var seasonStart: String?
     public var seasonEnd: String?
+    /// What the wearer said about a race: course, start, eating, equipment. nil until the race setup was opened.
+    public var race: RaceSetup?
 
     public struct Lift: Codable, Equatable, Hashable, Sendable {
         public var exerciseId: String
@@ -112,7 +114,8 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     public init(id: String = UUID().uuidString, kind: Kind, dueDay: String? = nil, tier: EventTier? = nil,
                 family: PlannedDay.Family? = nil, distanceM: Double? = nil, targetTimeS: Int? = nil,
                 targetWeightKg: Double? = nil, lifts: [Lift] = [], regions: [TrainingBodyRegion] = [],
-                sport: Sport? = nil, seasonStart: String? = nil, seasonEnd: String? = nil) {
+                sport: Sport? = nil, seasonStart: String? = nil, seasonEnd: String? = nil,
+                race: RaceSetup? = nil) {
         self.id = id
         self.kind = kind
         self.dueDay = dueDay.flatMap { $0.count == 10 ? $0 : nil }
@@ -126,6 +129,7 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
         self.sport = sport
         self.seasonStart = seasonStart.flatMap { $0.count == 10 ? $0 : nil }
         self.seasonEnd = seasonEnd.flatMap { $0.count == 10 ? $0 : nil }
+        self.race = race
     }
 
     /// The tier a dated goal is planned with: a race without one is an A race, anything else a B event.

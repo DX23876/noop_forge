@@ -568,7 +568,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             // From More a start opens the session on the Training tab, as the Today card's Start does.
             ForgeStrengthHub(onBack, onStart = { id ->
                 scope.launch {
-                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id)) }
+                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context)) }
                     onBack(); select(ForgeTab.Training)
                 }
             }, onOpenPlan = { onBack(); select(ForgeTab.Training) })

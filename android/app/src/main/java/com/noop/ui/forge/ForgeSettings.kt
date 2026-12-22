@@ -268,6 +268,9 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ExerciseMedia(R.string.forge_st_manage_media),
     HrZones(R.string.fsp1_hz_title),
     Equipment(R.string.fsp1_equipment_title),
+    WarmupSteps(R.string.strength_warmup_steps),
+    RestTimer(R.string.strength_rest_timer),
+    OwnedWeights(R.string.strength_owned_weights),
     ProjectRoadmap(R.string.forge_roadmap_title),
     ProjectProblems(R.string.project_card_problems_title),
     ProjectWishes(R.string.project_card_wishes_title),
@@ -603,7 +606,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(viewModel, scroll, notificationTarget, fromStrapActions,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
-                                            onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
+                                            onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) }, onOpenStrength = onOpen,
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
                 }
                 ForgeSettingsPage.LanguageUnits -> LanguageUnitsSection(context, ::change)
@@ -831,6 +834,9 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.ExerciseMedia -> ForgeExerciseMediaSettings(onBack)
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
         ForgeSettingsSub.Equipment -> EquipmentSettingsPage(onBack)
+        ForgeSettingsSub.WarmupSteps -> WarmupStepsSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.RestTimer -> RestRulesSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.OwnedWeights -> OwnedWeightsSettingsPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
         ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.ConversationDial -> ForgeConversationDialPage(onBack)

@@ -477,6 +477,12 @@ struct SettingsPageContent: View, Equatable {
             ExerciseMediaManagementView()
         case .equipment:
             TrainingEquipmentSettingsView()
+        case .warmupSteps:
+            WarmupStepsSettingsView()
+        case .restRules:
+            RestRulesSettingsView()
+        case .ownedWeights:
+            OwnedWeightsSettingsView()
         case .testCentre:
             TestCentreView()
         case .dashboard(let dashboard):

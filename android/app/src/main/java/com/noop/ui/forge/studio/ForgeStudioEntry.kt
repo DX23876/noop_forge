@@ -181,6 +181,8 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
                             }
                         }
                     }
+                    TrainingWeatherLine(refresh)
+                    RaceLineCard(plan, bare = true) { refresh++; onChanged() }
                 }
             }
         }
@@ -205,9 +207,12 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
         val close = { openPlan = false; refresh++; onChanged() }
         ForgeOverlayPage(onDismiss = close) {
             androidx.activity.compose.BackHandler { close() }
-            StudioPlanView(plan = plan, onClose = close, onStartRoutine = onStartRoutineFromSheet?.let { start ->
-                { routine: JSONObject -> close(); start(routine.optString("id")) }
-            }, heartRate = heartRate)
+            // A host of its own, so the plan keeps its place while one of its pages opens over it.
+            com.noop.ui.forge.ForgeOverlayHost {
+                StudioPlanView(plan = plan, onClose = close, onStartRoutine = onStartRoutineFromSheet?.let { start ->
+                    { routine: JSONObject -> close(); start(routine.optString("id")) }
+                }, heartRate = heartRate)
+            }
         }
     }
     guided?.let { script ->

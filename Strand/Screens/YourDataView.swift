@@ -15,6 +15,9 @@ struct YourDataView: View {
     @EnvironmentObject private var health: HealthKitBridge
     #endif
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
+    @EnvironmentObject private var repo: Repository
+    /// The one switch kept in the database, where both phones and a backup find it.
+    @State private var weatherOn = false
 
     var body: some View {
         ScreenScaffold(title: "Your data",
@@ -30,6 +33,12 @@ struct YourDataView: View {
             }
         }
         .pagePicture("hand.raised.fill", accent: "lock.fill", tint: .teal)
+        .onAppear { Task { await readWeather() } }
+    }
+
+    private func readWeather() async {
+        guard let store = await repo.storeHandle() else { return }
+        weatherOn = await RaceWeatherKeeper.consent(store) == true
     }
 
     // MARK: - What is recorded
@@ -78,7 +87,8 @@ struct YourDataView: View {
             hevyConnected: HevyCredentials.isConnected,
             hevyAutoSync: HevySyncState.isEnabled,
             projectSharing: ProjectSharing.standard.isOn,
-            updateCheck: UpdateWatch.isEnabled)
+            updateCheck: UpdateWatch.isEnabled,
+            weather: weatherOn)
         #if os(iOS)
         given.healthWriteBack = health.auth == .authorized
         given.shortcutsExport = UserDefaults.standard.bool(forKey: ShortcutHealthExport.enabledKey)
@@ -114,6 +124,12 @@ struct YourDataView: View {
         case .hevy: link(label) { DataSourcesView() }
         case .projectSharing: link(label) { SettingsPageDestination(page: .roadmap, belowDeclaringScreen: true) }
         case .updateCheck: link(label) { SettingsPageDestination(page: .about, belowDeclaringScreen: true) }
+        case .weather:
+            #if os(iOS)
+            link(label) { WeatherSettingsView() }
+            #else
+            label
+            #endif
         // The readable export of everything; the backup file itself sits on the Backup page.
         case .manualExport: link(label) { ExportEverythingView() }
         }
@@ -154,6 +170,10 @@ struct YourDataView: View {
         case .updateCheck:
             return YourDataExitLabel(symbol: "arrow.down.circle.fill", hue: .mint, title: Text("Update check"),
                                      detail: Text("Once a day NOOP reads the newest version number. Nothing about you is sent."),
+                                     state: state)
+        case .weather:
+            return YourDataExitLabel(symbol: "cloud.sun.fill", hue: .blue, title: Text("Weather"),
+                                     detail: Text("A place rounded to about 10 km and dates go to Open-Meteo. Nothing about you is sent."),
                                      state: state)
         case .manualExport:
             return YourDataExitLabel(symbol: "square.and.arrow.up", hue: .green, title: Text("Export and CSV"),

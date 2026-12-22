@@ -25,10 +25,19 @@ enum TrainingRestNotification {
             let content = UNMutableNotificationContent()
             content.title = String(localized: kind == .timedSet ? "Set complete" : "Rest complete")
             content.body = String(localized: kind == .timedSet ? "Your timed set is ready to finish." : "Your next set is ready.")
-            if sound { content.sound = .default }
+            if sound { content.sound = self.sound(TrainingPreferences.restRules.sound) }
             let seconds = max(1, date.timeIntervalSinceNow)
             try? await center.add(UNNotificationRequest(identifier: id(workoutId), content: content,
                 trigger: UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)))
+        }
+    }
+
+    /// The sound the wearer chose in Settings › Training › Rest timer; the files ship with the app.
+    static func sound(_ sound: RestTimerRules.Sound) -> UNNotificationSound {
+        switch sound {
+        case .standard: return .default
+        case .soft: return UNNotificationSound(named: UNNotificationSoundName("rest_soft.wav"))
+        case .bell: return UNNotificationSound(named: UNNotificationSoundName("rest_bell.wav"))
         }
     }
 

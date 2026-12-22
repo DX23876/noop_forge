@@ -105,6 +105,13 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// minutes of a usual week. Recorded runs always win (`effectiveProfile`).
     public var statedLongestRunMinutes: Int?
     public var statedWeeklyRunMinutes: Int?
+    /// Minutes of a usual week per endurance sport as the wearer put them right in the builder, and the day they did.
+    /// They saw their recorded week there, so their amount counts before it for `statedWeeklyDays`; after that the
+    /// recorded weeks hold what they said and win again. Optional, so older setups decode.
+    public var statedWeeklyMinutes: [PlannedDay.Family: Int]?
+    public var statedWeeklyOn: String?
+    /// As long as the window the recorded amount is read over (four weeks).
+    public static let statedWeeklyDays = 28
     /// The wearer's answer to the one offer of strength work when no goal asks for it (decided 2026-12-10, S23):
     /// nil not asked (the engine keeps the WHO strength days), false a plan without strength sessions, true two short
     /// ones. A strength, muscle or keep-what-I-have goal plans its own strength whatever this says.
@@ -188,11 +195,17 @@ public struct StudioSetup: Codable, Equatable, Sendable {
         addsStrength != false || !Self.offersStrength(stack)
     }
 
-    /// The profile the engine plans and checks with: the measured one, with only its missing running values taken from
-    /// what the wearer stated. The one place a stated value enters: the solver, the validator and the audit read their
+    /// The profile the engine plans and checks with: the measured one, with its missing values taken from what the
+    /// wearer stated, and their weekly minutes while they correct the recorded ones (`statedWeeklyMinutes`). The one place a stated value enters: the solver, the validator and the audit read their
     /// profile through it, so a plan is checked against the same start it was built from.
     public func effectiveProfile(_ measured: AthleteProfile) -> AthleteProfile {
         var p = measured
+        let corrects = statedWeeklyOn.map { p.computedFor < StudioDay.add($0, Self.statedWeeklyDays) } ?? false
+        for (family, weekly) in statedWeeklyMinutes ?? [:]
+        where weekly > 0 && (corrects || measured.weeklyMinutes(family) == nil) {
+            p.recentMinutesPerWeek = (p.recentMinutesPerWeek ?? [:]).merging([family: weekly]) { $1 }
+            if family == .running { p.recentRunMinutesPerWeek = weekly }
+        }
         if p.recentRunMinutesPerWeek == nil, let weekly = statedWeeklyRunMinutes, weekly > 0 {
             p.recentRunMinutesPerWeek = weekly
         }
