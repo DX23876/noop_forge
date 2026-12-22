@@ -906239,6 +906239,24 @@
             "value" : "Dein schnellstes von %lld Malen auf dieser Strecke"
           }
         },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your only time on this route"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your fastest of %lld times on this route"
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907863,6 +907881,24 @@
             "value" : "Aus deinen härtesten Fahrten mit Leistungsmesser der letzten %lld Wochen."
           }
         },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your hardest rides with a power meter in the last week."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your hardest rides with a power meter in the last %lld weeks."
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907977,6 +908013,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus deinen schnellsten Bahnen ohne Pause der letzten %lld Wochen."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your fastest unbroken lengths in the last week."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From your fastest unbroken lengths in the last %lld weeks."
+                }
+              }
+            }
           }
         },
         "es" : {

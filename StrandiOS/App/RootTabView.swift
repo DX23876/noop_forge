@@ -197,6 +197,12 @@ struct RootTabView: View {
                 paths[4].append(DemoCaptureRoute.accuracy)
                 _tabPaths = State(initialValue: paths)
                 _showAllFeatures = State(initialValue: true)
+            case "sub-trainingsensors", "sub-sensortest":
+                var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
+                paths[4].append(DemoCaptureRoute.trainingSensors)
+                if args[i + 1].lowercased() == "sub-sensortest" { paths[4].append(DemoCaptureRoute.sensorTest) }
+                _tabPaths = State(initialValue: paths)
+                _showAllFeatures = State(initialValue: true)
             // The year letter in the coach letter view, built as Trends' "Your year" builds it (`.task` below).
             case "yearletter": _demoOpensYearLetter = State(initialValue: true)
             case let key where key.hasPrefix("sub-"):
@@ -542,6 +548,8 @@ struct RootTabView: View {
                     .navigationDestination(for: DemoCaptureRoute.self) { route in
                         switch route {
                         case .accuracy: AccuracyView()
+                        case .trainingSensors: TrainingSensorsView()
+                        case .sensorTest: SensorTestView()
                         }
                     }
                     .navigationDestination(for: ForgeSettingsRoute.self) { route in
@@ -1925,6 +1933,8 @@ extension View {
 /// only a DEBUG start route ever pushes it. Analysis migration required: no.
 enum DemoCaptureRoute: Hashable {
     case accuracy
+    case trainingSensors
+    case sensorTest
 }
 
 extension RootTabView {
