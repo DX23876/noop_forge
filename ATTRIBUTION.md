@@ -186,6 +186,7 @@ makes to it follow as separate commits.
 | [@rntcruz23](https://github.com/rntcruz23) | A clear message when the strap never answers a connect | [rntcruz23/noop](https://github.com/rntcruz23/noop) |
 | [@bartmuskala](https://github.com/bartmuskala) | One resolver for the maximum heart rate (modelled on theirs) | [bartmuskala/noop](https://github.com/bartmuskala/noop) |
 | bogaczcyprien-svg | Respiratory rate off the 0.25 s resample grid | [bogaczcyprien-svg/noop](https://github.com/bogaczcyprien-svg/noop) |
+| [@zacharyedwardbull](https://github.com/zacharyedwardbull) | Smart trainer control over FTMS: op codes, feature bits and field widths checked against pycycling (MIT, Copyright (c) 2020 Zachary Bull); no code copied | [zacharyedwardbull/pycycling](https://github.com/zacharyedwardbull/pycycling) |
 | aansun | Off-wrist stretches cut out of a kept sleep run | [aansun/PHMNoop](https://github.com/aansun/PHMNoop) |
 | denismanulov | An offload data-loss path | [denismanulov/reNOOP](https://github.com/denismanulov/reNOOP) |
 | meta1971, OpenStrap | Real sub-seconds in the WHOOP 5/MG SET_CLOCK; the full MG ECG reading (OpenStrap, MIT) | [meta1971/noop-mg-ecg](https://github.com/meta1971/noop-mg-ecg), OpenStrap |

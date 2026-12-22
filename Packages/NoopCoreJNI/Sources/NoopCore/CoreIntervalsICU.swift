@@ -100,7 +100,8 @@ extension CoreCall {
             return CoreRead.json(settings.normalized)
 
         case "intervalsICU.settings.write":
-            // One change to the passed settings: `athleteId`, `direction` with `enabled` or `mode`, `field` with `on`.
+            // One change to the passed settings: `athleteId`, `direction` with `enabled` or `mode`, `field` with `on`,
+            // `sendsPlannedSessions`.
             // Answers the normalized settings to store, or an error for a change it does not know.
             var changed = settings
             if let athlete = args["athleteId"] as? String { changed.athleteID = athlete }
@@ -117,6 +118,7 @@ extension CoreCall {
                 else { return #"{"error":"unknownField"}"# }
                 changed.setOn(on, field)
             }
+            if let on = args["sendsPlannedSessions"] as? Bool { changed.sendsPlannedSessions = on }
             return CoreRead.json(changed.normalized)
 
         case "intervalsICU.status.read":

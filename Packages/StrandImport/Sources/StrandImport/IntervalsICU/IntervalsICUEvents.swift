@@ -58,6 +58,8 @@ public enum IntervalsICUEvents {
 
     static func event(from row: [String: Any]) -> IntervalsICUEvent? {
         guard let id = integer(row["id"]), let start = row["start_date_local"] as? String else { return nil }
+        // A session Forge put there itself is already in the wearer's plan.
+        if [row["uid"], row["external_id"]].contains(where: { IntervalsICUPlanUpload.isOwn($0 as? String) }) { return nil }
         let category = row["category"] as? String
         if let category, category != "WORKOUT" { return nil }
         var doc: String?
