@@ -865,7 +865,7 @@ private fun StressDaytimeSection(
                     // reading `day.peak` here would caption the line with a number below its visible
                     // maximum. Everything that COUNTS hours still reads `hours`; a maximum is not a
                     // count, and this one has to describe the picture it sits above.
-                    val peak = day.timeline.filter { it.level != null }.maxByOrNull { it.level ?: Double.NEGATIVE_INFINITY }
+                    val peak = day.timeline.mapNotNull { slot -> slot.level?.let { slot to it } }.maxByOrNull { it.second }?.first
                     val peakLevel = peak?.level
                     if (peak != null && peakLevel != null) {
                         Text(
