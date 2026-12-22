@@ -2,6 +2,7 @@ package com.noop.ui.forge
 
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import com.noop.ingest.WhoopCsvExporter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -195,6 +196,7 @@ internal val ForgeColorProfile.settingsLabelRes: Int
 @Composable
 internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit) {
     val language = AppLanguagePrefs.selected(context)
+    val scope = rememberCoroutineScope()
     val systemDefault = stringResource(R.string.settings_language_system)
     SettingsCard(title = stringResource(R.string.settings_language), blurb = null) {
         SettingRow(stringResource(R.string.settings_language)) {
@@ -203,8 +205,10 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
                        onSelect = { option ->
                            if (option != language) {
                                // Every string switches at once by recreating the activity, as the classic row does.
-                               AppLanguagePrefs.set(context, option)
-                               context.hostingActivity()?.recreate()
+                               scope.launch {
+                                   withContext(NonCancellable) { AppLanguagePrefs.set(context, option) }
+                                   context.hostingActivity()?.recreate()
+                               }
                            }
                        })
         }
@@ -216,8 +220,10 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
             ToggleRow(stringResource(R.string.score_names_in_my_language), stringResource(R.string.score_names_in_my_language_detail),
                       checked = named, onChange = { on ->
                           named = on
-                          com.noop.ui.ScoreNames.set(context, on)
-                          context.hostingActivity()?.recreate()
+                          scope.launch {
+                              withContext(NonCancellable) { com.noop.ui.ScoreNames.set(context, on) }
+                              context.hostingActivity()?.recreate()
+                          }
                       })
         }
         RowDivider()

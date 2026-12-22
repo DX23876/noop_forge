@@ -5,6 +5,8 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.LocaleList
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * App-owned UI language. The entries are GENERATED from `AppLanguageCatalog` in the shared core by
@@ -68,7 +70,8 @@ object AppLanguagePrefs {
         return ScoreNames.wrap(context.createConfigurationContext(configuration))
     }
 
-    fun set(context: Context, language: AppLanguage) {
+    /** Switches the app and then the core's texts; the caller recreates the activity after it. */
+    suspend fun set(context: Context, language: AppLanguage) {
         prefs(context).edit().apply {
             if (language == AppLanguage.SYSTEM) remove(KEY)
             else putString(KEY, language.storageValue)
@@ -83,7 +86,19 @@ object AppLanguagePrefs {
         Locale.setDefault(locales[0])
         @Suppress("DEPRECATION")
         appResources.updateConfiguration(configuration, appResources.displayMetrics)
-        com.noop.core.CoreShadow.applyLanguage(context)
+        applyToCore(context)
+    }
+
+    /**
+     * Gives the core the language (or the scores' names) just chosen, off the main thread, and forgets every text of
+     * the core that a page keeps: some are kept without their language, and one read while the core was still on the
+     * old language would otherwise stay in it.
+     */
+    internal suspend fun applyToCore(context: Context) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreShadow.applyLanguage(context) }
+        com.noop.core.StudioText.reset()
+        com.noop.core.CoreSportName.forget()
+        com.noop.ui.forge.ForgeTabCache.forgetWords()
     }
 
     private fun localesFor(language: AppLanguage): LocaleList {
