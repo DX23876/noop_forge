@@ -30,7 +30,10 @@ struct CoachGoalSetupReviewView: View {
     private var safety: GoalSafetyGate.Assessment? {
         // Plain read — NEVER `ProfileStore()` here: that initialiser writes to UserDefaults, and doing
         // that inside a body evaluation forced a second layout pass that never settled (#goal-journey-freeze).
-        goalDraft.map { GoalSafetyGate.assess(goal: $0.goal, bodyWeightKg: ProfileStore.persistedWeightKg) }
+        goalDraft.map { draft in
+            GoalSafetyGate.assess(goal: draft.goal, bodyWeightKg: ProfileStore.persistedWeightKg, currentWeightKg:
+                draft.goal.kind == .weight ? draft.editingId.flatMap { tracking.snapshot(for: $0)?.measurement?.value } : nil)
+        }
     }
 
     private var volume: GoalVolumeGate.Assessment? {

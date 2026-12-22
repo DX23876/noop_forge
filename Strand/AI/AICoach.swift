@@ -4541,7 +4541,8 @@ final class AICoachEngine: ObservableObject {
         }
 
         // The rate verdict, decided in code before the model ever sees it.
-        let gate = GoalSafetyGate.assess(goal: goal, bodyWeightKg: profile.weightKg)
+        let gate = GoalSafetyGate.assess(goal: goal, bodyWeightKg: profile.weightKg, currentWeightKg:
+            goal.kind == .weight ? coachAppHooks().goalTracking.snapshot(for: goal.id)?.measurement?.value : nil)
         if let warning = gate.warning {
             lines.append("GOAL PACE (\(gate.verdict.rawValue)): \(warning)")
         }

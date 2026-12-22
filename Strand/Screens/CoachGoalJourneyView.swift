@@ -510,7 +510,8 @@ struct CoachGoalJourneyView: View {
         }
         // Plain read — NEVER `ProfileStore()` here: that initialiser writes to UserDefaults, and doing
         // that inside a body evaluation forced this screen's second layout pass (#goal-journey-freeze).
-        let gate = GoalSafetyGate.assess(goal: goal, bodyWeightKg: ProfileStore.persistedWeightKg)
+        let gate = GoalSafetyGate.assess(goal: goal, bodyWeightKg: ProfileStore.persistedWeightKg, currentWeightKg:
+            goal.kind == .weight ? trackingStore.snapshot(for: goal.id)?.measurement?.value : nil)
         if gate.verdict == .aggressive || gate.verdict == .veryAggressive {
             parts.append(goal.acknowledgedRisk != nil ? "brisk pace, acknowledged" : "brisk pace")
         }
