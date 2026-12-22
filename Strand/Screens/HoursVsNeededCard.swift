@@ -60,7 +60,7 @@ struct HoursVsNeededCard: View {
         let diff = latest - typical
         let sign = diff >= 0 ? "+" : "−"
         let mag = abs(diff)
-        let num = decimals == 0 ? "\(Int(mag.rounded()))" : String(format: "%.\(decimals)f", mag)
+        let num = decimals == 0 ? "\(Int(mag.rounded()))" : UnitFormatter.localizedMark(String(format: "%.\(decimals)f", mag))
         return String(localized: "\(sign)\(num)\(suffix) vs typical")
     }
 

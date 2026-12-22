@@ -106,6 +106,9 @@ object SwiftCore {
     /** Demo builds only: writes the demo history into an empty store; the days written. */
     external fun seedDemo(): Int
 
+    /** `ChatGPTAccount.revision`: how often this process changed the ChatGPT sign-in. A counter, read at once. */
+    external fun chatGptRevision(): Int
+
     /** Whether the last probe job ran on Android's main thread. */
     external fun mainActorProbeOnMainThread(): Boolean
 

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import com.noop.ui.forge.SettingsCard
 import com.noop.ui.forge.ToggleRow
@@ -92,7 +93,7 @@ private fun NapReviewRow(nap: NapCandidate, onAccept: () -> Unit, onDismiss: () 
             Text(napDetailLabel(nap), style = NoopType.footnote, color = Palette.textTertiary)
         }
         Spacer(Modifier.width(8.dp))
-        NapActionButton(Icons.Filled.Check, "Keep this nap", Palette.statusPositive, onAccept)
+        NapActionButton(Icons.Filled.Check, StudioText.t("Keep this nap"), Palette.statusPositive, onAccept)
         Spacer(Modifier.width(8.dp))
         NapActionButton(Icons.Filled.Close, "Skip this nap", Palette.textTertiary, onDismiss)
     }
@@ -238,9 +239,9 @@ internal fun toggledSmartAlarmWeekday(dow: Int, days: Set<Int>): Set<Int> {
 
 /** Human-readable summary of the selection. Pure for tests. Mirrors macOS `weekdaySummary`. */
 internal fun smartAlarmWeekdaySummary(days: Set<Int>): String = when {
-    days.isEmpty() || days.size == 7 -> "Every day"
-    days == setOf(2, 3, 4, 5, 6) -> "Weekdays"
-    days == setOf(1, 7) -> "Weekends"
+    days.isEmpty() || days.size == 7 -> StudioText.t("Every day")
+    days == setOf(2, 3, 4, 5, 6) -> StudioText.t("Weekdays")
+    days == setOf(1, 7) -> StudioText.t("Weekends")
     else -> SMART_ALARM_WEEKDAY_ORDER.filter { days.contains(it) }
         .joinToString(", ") { smartAlarmWeekdayName(it) }
 }

@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -329,17 +331,21 @@ private fun CrashRecoveryScreen(crash: String, onContinue: () -> Unit) {
     val shown = remember(crash) { com.noop.ble.redactStrapLogPii(crash) }
     Surface(Modifier.fillMaxSize(), color = Palette.surfaceBase) {
         Column(
-            Modifier.padding(horizontal = 20.dp, vertical = 32.dp).verticalScroll(rememberScrollState()),
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.crash_recovery_title), style = NoopType.title1, color = Palette.textPrimary)
             Text(stringResource(R.string.crash_recovery_body), style = NoopType.body, color = Palette.textSecondary)
-            Button(onClick = { clipboard.setText(AnnotatedString(shown)) }) {
-                Text(stringResource(R.string.crash_recovery_copy))
-            }
-            Button(onClick = onContinue) {
-                Text(stringResource(R.string.crash_recovery_continue))
-            }
+            // Opening the app again is what almost everyone wants here; the report is the second choice.
+            NoopButton(stringResource(R.string.crash_recovery_continue), onClick = onContinue)
+            NoopButton(
+                stringResource(R.string.crash_recovery_copy),
+                kind = NoopButtonKind.Secondary,
+                onClick = { clipboard.setText(AnnotatedString(shown)) },
+            )
             SelectionContainer {
                 Text(shown, style = NoopType.caption, color = Palette.textSecondary)
             }

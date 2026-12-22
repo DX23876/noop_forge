@@ -60,7 +60,18 @@ enum class ReportRange(val days: Int?, val label: String, val longName: String) 
     Days90(90, "90d", "Last 90 days"),
     Days180(180, "6M", "Last 6 months"),
     Days365(365, "1Y", "Last year"),
-    All(null, "All", "All history"),
+    All(null, "All", "All history");
+
+    /** The window's name on screen; the PDF itself is written in English ([longName]). */
+    @get:androidx.annotation.StringRes
+    val titleRes: Int
+        get() = when (this) {
+            Days30 -> R.string.forge_ed_last30
+            Days90 -> R.string.trends_report_last_90_days
+            Days180 -> R.string.trends_report_last_6_months
+            Days365 -> R.string.trends_report_last_year
+            All -> R.string.trends_all_history
+        }
 }
 
 // MARK: - Data builder (pure glue over the engine)
@@ -701,7 +712,7 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
 
     NoopCard(modifier = modifier, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Overline("Export")
+            Overline(uiString(R.string.l10n_test_centre_screen_export_f3e4fadb))
             Text(uiString(R.string.l10n_trends_report_trends_report_pdf_481e8a5f), style = NoopType.title2, color = Palette.textPrimary)
             Text(
                 uiString(R.string.l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889),
@@ -709,14 +720,14 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
                 color = Palette.textSecondary,
             )
 
-            Overline("Range", color = Palette.textTertiary)
+            Overline(uiString(R.string.forge_strip_range), color = Palette.textTertiary)
             SegmentedPillControl(
                 items = ReportRange.entries.toList(),
                 selection = range,
                 label = { it.label },
                 onSelect = { range = it },
             )
-            Text(range.longName, style = NoopType.footnote, color = Palette.textTertiary)
+            Text(uiString(range.titleRes), style = NoopType.footnote, color = Palette.textTertiary)
 
             // Routed through the unified NoopButton (crisp filled accent, no gold) — the same button
             // system every other CTA uses, mirroring the iOS exportReportRow.

@@ -81,7 +81,7 @@ object CoreShadow {
         // An unreadable registry keeps the list the core already has (null) instead of narrowing it.
         val registered = app?.let { a ->
             runCatching {
-                kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { a.deviceRegistry.all() }
+                kotlinx.coroutines.runBlocking { a.deviceRegistry.all() }
             }.onFailure { Log.w(TAG, "registry unreadable; the core keeps its registered straps: ${it.message}") }
                 .getOrNull()
         }?.let(::registeredWhoopIds)

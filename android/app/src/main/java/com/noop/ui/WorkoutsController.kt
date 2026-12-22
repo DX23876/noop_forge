@@ -25,6 +25,8 @@ import com.noop.notif.ScheduledReportPolicy
 import com.noop.ui.AppViewModel.ActiveWorkout
 import com.noop.ui.AppViewModel.FitnessTestRun
 import com.noop.ui.AppViewModel.GuideView
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -167,6 +169,7 @@ internal class WorkoutsController(
     /** Begin a workout for [sport]; start GPS route tracking when [gpsEnabled]. Single buzz confirms. */
     fun startWorkout(sport: Sport = WorkoutSport.default, gpsEnabled: Boolean = false,
                      targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext)) {
+        restoreInterrupted()
         if (_activeWorkout.value != null) return
         _lastWorkout.value = null
         val startMs = System.currentTimeMillis()
@@ -447,7 +450,25 @@ internal class WorkoutsController(
      */
     fun rehydrateActiveNonGpsWorkout() {
         if (_activeWorkout.value != null) return
-        val snap = activeWorkoutStore.load() ?: return
+        // Read off the main thread: this runs while the app opens, and the core answers only once the work queued
+        // before it is done. Waiting for it here froze the opening app until Android called it not responding.
+        val reading = scope.async(Dispatchers.IO) { runCatching { activeWorkoutStore.load() }.getOrNull() }
+        interrupted = reading
+        scope.launch { reading.join(); restoreInterrupted() }
+    }
+
+    /** The interrupted workout being read back, until [restoreInterrupted] took it. Main thread only. */
+    private var interrupted: Deferred<ActiveWorkoutStore.Snapshot?>? = null
+
+    /**
+     * Shows the interrupted workout once. [startWorkout] calls it first and so waits, in that one moment, for a read
+     * still running: a new workout would otherwise overwrite the interrupted one before anyone saw it.
+     */
+    private fun restoreInterrupted() {
+        val reading = interrupted ?: return
+        interrupted = null
+        val snap = kotlinx.coroutines.runBlocking { reading.await() } ?: return
+        if (_activeWorkout.value != null) return
         val sport = WorkoutSport.all.firstOrNull { it.name == snap.sportName } ?: WorkoutSport.default
         _activeWorkout.value = ActiveWorkout(
             startMs = snap.startMs, sport = sport, gpsEnabled = false,
@@ -693,6 +714,10 @@ internal class WorkoutsController(
     /** All workouts for the Workouts screen (newest first), dismissed detected bouts removed. */
     val workouts: StateFlow<List<WorkoutRow>> = _workouts.asStateFlow()
 
+    private val _workoutsRead = MutableStateFlow(false)
+    /** Whether [workouts] was read once: until then its emptiness means "loading", not "no sessions". */
+    val workoutsRead: StateFlow<Boolean> = _workoutsRead.asStateFlow()
+
     /**
      * The rescore after a workout change, without waiting for it: the pass takes seconds, and the closing dialog must
      * not stand behind it. [thenReloadWorkouts] reloads the list once the pass is done.
@@ -710,6 +735,7 @@ internal class WorkoutsController(
             // Room's own assembly, with its strap HR fill, runs only when the switch is off or the core cannot answer.
             val sorted = (if (coreReadsReady()) coreWorkouts() else null) ?: roomWorkouts()
             _workouts.value = sorted
+            _workoutsRead.value = true
             // Post-workout summary (#517) — opt-in, default OFF. The newest session (by start) drives a
             // one-shot Effort + duration + avg-HR notification when it's strictly newer than the last one
             // summarised, so a re-sync of the same backlog never re-fires. Honest timing: a strap-only

@@ -2,6 +2,8 @@ package com.noop.ui.forge
 
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,6 +96,33 @@ private fun LoadSection(title: String, overline: String, content: @Composable ()
     }
 }
 
+/** The two lanes' shapes and the statement under them while the page is computed, spoken once as loading. */
+@Composable
+private fun TrainingLoadLoading() {
+    val loading = stringResource(R.string.forge_a_loading)
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = loading },
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            repeat(2) {
+                ForgeCard(Modifier.weight(1f), contentPadding = 16.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ForgeLoadingBar(64.dp, 12.dp)
+                        ForgeLoadingBar(88.dp, 28.dp)
+                        ForgeLoadingBar(110.dp, 10.dp)
+                    }
+                }
+            }
+        }
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ForgeLoadingBar(180.dp, 18.dp)
+                ForgeLoadingBar(260.dp, 12.dp)
+                ForgeLoadingBar(220.dp, 12.dp)
+            }
+        }
+    }
+}
+
 /** The detail a Training Load summary tile or explainer opens. */
 private enum class LoadDetail { Adaptation, Recovery, History, Session, Maturity, Basis, Method }
 
@@ -133,8 +162,14 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
         // iOS writes the subtitle in the shipped design only (`classicOnlySubtitle`).
         if (!ForgeDesign.preview) Text(stringResource(R.string.forge_tl_subtitle), style = Forge.type.subhead,
                                        color = Forge.sceneInk.secondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
-        if (!loaded) return@SettingsColumn
-        if (o == null) return@SettingsColumn
+        // The page stood empty under its title while the lanes were computed, which takes seconds after a cold start.
+        if (!loaded) { TrainingLoadLoading(); return@SettingsColumn }
+        if (o == null) {
+            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+                Text(com.noop.core.StudioText.t("Nothing recorded yet"), style = Forge.type.body, color = Forge.colors.text)
+            }
+            return@SettingsColumn
+        }
         // Training Load plan, phase 2: today's advice, "enough?", the verdicts against the goal, the Lab markers.
         val guidance = rememberTrainingGuidance(reload)
         val lab = remember(reload) { com.noop.ui.NoopPrefs.of(context).getBoolean(com.noop.core.TrainingGuidancePrefs.LAB_INSTRUMENTS, false) }

@@ -283,7 +283,7 @@ struct BatteryDetailView: View {
                     }
                     if status.link == .connected, status.strapIsActive, let mv = live.batteryMv {
                         NoopCard {
-                            detailRow("Voltage", value: String(format: "%.2f V", Double(mv) / 1000))
+                            detailRow("Voltage", value: UnitFormatter.localizedMark(String(format: "%.2f V", Double(mv) / 1000)))
                         }
                     }
                     NoopButton("Manage devices", systemImage: "badge.plus.radiowaves.right", kind: .secondary) {

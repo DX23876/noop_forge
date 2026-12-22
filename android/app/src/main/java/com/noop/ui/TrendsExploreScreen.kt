@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,13 +76,19 @@ import kotlin.math.roundToInt
 
 // MARK: - Window range (W / M / 3M / 6M / 1Y / ALL)
 
-private enum class ExploreRange(val days: Int?, val label: String, val windowName: String) {
-    Week(7, "W", "week"),
-    Month(30, "M", "month"),
-    Quarter(90, "3M", "quarter"),
-    Half(180, "6M", "6 months"),
-    Year(365, "1Y", "year"),
-    All(null, "ALL", "all time");
+private enum class ExploreRange(val days: Int?, private val labelKey: String, private val windowKey: String,
+                                private val titleKey: String) {
+    Week(7, "W", "week", "Last 7 days"),
+    Month(30, "M", "month", "Last 30 days"),
+    Quarter(90, "3M", "quarter", "Last 90 days"),
+    Half(180, "6M", "6 months", "Last 6 months"),
+    Year(365, "1Y", "year", "Last year"),
+    All(null, "ALL", "all time", "All history");
+
+    /** The picker's label, the window inside a sentence and the window as a line of its own, in the iPhone's words. */
+    val label: String get() = StudioText.t(labelKey)
+    val windowName: String get() = StudioText.t(windowKey)
+    val windowTitle: String get() = StudioText.t(titleKey)
 
     /** This range plus every larger range, ascending , the auto-widen search order. */
     val widening: List<ExploreRange>
@@ -476,9 +483,11 @@ fun TrendsExploreScreen(vm: AppViewModel) {
         // RANGE BAR , overline + title + the one segmented window control, with a caption
         // that flags a sparse auto-widen.
         item {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(modifier = Modifier.weight(1f)) {
-                Overline(selected.category)
+        // The window control stands under the words, not beside them: beside them it left the title and its
+        // explanation a third of the width.
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+            Column {
+                if (selected.category != selected.title) Overline(selected.category)
                 Text(selected.title, style = NoopType.title2, color = Palette.textPrimary)
                 // The plain-English one-liner for the three headline scores (Charge/Effort/Rest);
                 // null for every other metric, so only the scores show a subtitle here.
@@ -503,7 +512,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
         Text(
             text = rangeCaption(series, windowed, range, effectiveRange, fellBack),
             style = NoopType.footnote,
-            color = if (fellBack) Palette.statusWarning else Palette.textTertiary,
+            color = if (fellBack) Palette.statusWarningForeground else Palette.textTertiary,
         )
         }
 
@@ -684,14 +693,10 @@ private fun HeroChartCard(
 ) {
     val heroValue = latest?.let { metric.format(it.value) } ?: ","
     // Nothing stored says what is missing in the measure's own words ("No nights yet"), as iOS.
-    val asOf = latest?.let { "as of ${it.day}" } ?: basis?.emptyLine ?: "no readings yet"
+    val asOf = latest?.let { StudioText.t("as of %@", prettyExploreDate(it.day)) } ?: basis?.emptyLine ?: StudioText.t("no readings yet")
     // The range bar above already prints the authoritative reading-count caption; the hero only
     // names its window so the count isn't doubled in one card height.
-    val subtitle = if (fellBack) {
-        "Trailing ${effectiveRange.windowName}"
-    } else {
-        "Trailing ${range.windowName}"
-    }
+    val subtitle = (if (fellBack) effectiveRange else range).windowTitle
     // Wash the hero card in the metric's domain world (Charge green / Effort amber / Rest indigo).
     NoopCard(tint = domainTint(metric.category)) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -955,7 +960,9 @@ private fun rangeCaption(
 ): String {
     if (series.isEmpty()) return ","
     val n = windowed.size
-    val unit = if (n == 1) "reading" else "readings"
-    return if (fellBack) "$n $unit · sparse , widened to ${effectiveRange.windowName}"
-    else "$n $unit · ${range.windowName}"
+    return when {
+        !fellBack -> uiPlural(R.plurals.forge_hl_n_readings, n, n) + " · " + range.windowName
+        n == 1 -> StudioText.t("1 reading · sparse, widened to %@", effectiveRange.windowName)
+        else -> StudioText.t("%lld readings · sparse, widened to %@", n, effectiveRange.windowName)
+    }
 }

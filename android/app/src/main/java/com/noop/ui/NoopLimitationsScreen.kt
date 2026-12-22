@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -43,26 +44,26 @@ private enum class LimitState { FULL, PARTIAL, NONE }
 private data class LimitRow(val feature: String, val whoop4: LimitState, val whoop5: LimitState)
 
 private val LIMIT_ROWS: List<LimitRow> = listOf(
-    LimitRow("Live heart rate", LimitState.FULL, LimitState.FULL),
+    LimitRow(StudioText.t("Live heart rate"), LimitState.FULL, LimitState.FULL),
     LimitRow("HRV (rMSSD)", LimitState.FULL, LimitState.FULL),
-    LimitRow("Sleep staging", LimitState.FULL, LimitState.FULL),
+    LimitRow(StudioText.t("Sleep staging"), LimitState.FULL, LimitState.FULL),
     LimitRow("Recovery & strain", LimitState.FULL, LimitState.FULL),
     // Worked out on the phone from the R-R stream on every model and shown as a normal vital (#1331 blanks it).
-    LimitRow("Respiratory rate", LimitState.FULL, LimitState.FULL),
+    LimitRow(StudioText.t("Respiratory rate"), LimitState.FULL, LimitState.FULL),
     LimitRow("Stress (on-device)", LimitState.FULL, LimitState.FULL),
-    LimitRow("Workout detection", LimitState.FULL, LimitState.FULL),
-    LimitRow("Skin temperature", LimitState.PARTIAL, LimitState.FULL),
-    LimitRow("Steps", LimitState.PARTIAL, LimitState.FULL),
+    LimitRow(StudioText.t("Workout detection"), LimitState.FULL, LimitState.FULL),
+    LimitRow(StudioText.t("Skin temperature"), LimitState.PARTIAL, LimitState.FULL),
+    LimitRow(StudioText.t("Steps"), LimitState.PARTIAL, LimitState.FULL),
     LimitRow("Blood oxygen (SpO₂ %)", LimitState.NONE, LimitState.FULL),
     LimitRow("ECG", LimitState.NONE, LimitState.PARTIAL),
-    LimitRow("Blood pressure", LimitState.NONE, LimitState.NONE),
+    LimitRow(StudioText.t("Blood pressure"), LimitState.NONE, LimitState.NONE),
 )
 
 @Composable
 fun NoopLimitationsScreen() {
     ScreenScaffold(
         title = stringResource(R.string.nav_noop_limitations),
-        subtitle = "What each strap can read",
+        subtitle = uiString(R.string.l10n_noop_limitations_screen_what_each_strap_can_read),
     ) {
         LimitTableCard()
         LegendCard()
@@ -73,10 +74,10 @@ fun NoopLimitationsScreen() {
 private fun LimitTableCard() {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Overline("What NOOP reads")
+            Overline(uiString(R.string.fsw2_lim_title))
             // Column header.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Feature", style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.weight(1f))
+                Text(uiString(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.weight(1f))
                 Text("4.0", style = NoopType.caption, color = Palette.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(48.dp))
                 Text("5.0/MG", style = NoopType.caption, color = Palette.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(48.dp))
             }
@@ -101,10 +102,10 @@ private fun LimitTableCard() {
 private fun LegendCard() {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Overline("Legend")
-            LegendRow(LimitState.FULL, "Read live off the strap")
-            LegendRow(LimitState.PARTIAL, "On-device estimate, or experimental / firmware-gated")
-            LegendRow(LimitState.NONE, "Not from the strap. SpO₂ can be filled by importing a WHOOP or Health export.")
+            Overline(uiString(R.string.fsw2_lim_legend))
+            LegendRow(LimitState.FULL, StudioText.t("Read live off the strap"))
+            LegendRow(LimitState.PARTIAL, StudioText.t("On-device estimate, or experimental / firmware-gated"))
+            LegendRow(LimitState.NONE, StudioText.t("Not from the strap. SpO₂ can be filled by importing a WHOOP or Health export."))
         }
     }
 }

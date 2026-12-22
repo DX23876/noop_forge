@@ -1927,7 +1927,7 @@ struct StepsCalibrationSheet: View {
                 }
                 .appleInspiredTint("settings.controls")
                 .accessibilityValue(draftManual > 0
-                                    ? "\(String(format: "%.1f", draftManual)) steps per motion unit"
+                                    ? "\(UnitFormatter.localizedMark(String(format: "%.1f", draftManual))) steps per motion unit"
                                     : "Automatic")
 
                 // Live preview: a typical recent day re-estimated at the draft coefficient.

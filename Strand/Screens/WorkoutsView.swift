@@ -1001,7 +1001,7 @@ struct WorkoutsView: View {
                         // interpolates it straight to one decimal — no re-scaling in the format closure.
                         CountUpText(
                             value: displayValue,
-                            format: { String(format: "%.1f", $0) },
+                            format: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
                             font: StrandFont.rounded(46),
                             color: StrandPalette.textPrimary
                         )

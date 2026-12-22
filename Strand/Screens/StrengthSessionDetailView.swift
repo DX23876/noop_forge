@@ -262,7 +262,7 @@ struct StrengthSessionDetailView: View {
                      accent: StrandPalette.accent)
             if let rpe = breakdown.summary.meanRpe {
                 StatTile(label: "Mean RPE",
-                         value: String(format: "%.1f", rpe),
+                         value: UnitFormatter.localizedMark(String(format: "%.1f", rpe)),
                          caption: String(localized: "\(breakdown.summary.rpeSetCount)/\(breakdown.summary.workingSetCount) rated"),
                          accent: StrandPalette.metricRose)
             }
@@ -573,7 +573,7 @@ struct StrengthSessionDetailView: View {
 
             if let rpe = line.rpe {
                 // RPE is a rating, not a warning: the effort colour, not alarm red, in the new design.
-                Text(String(localized: "RPE \(String(format: "%.1f", rpe))"))
+                Text(String(localized: "RPE \(UnitFormatter.localizedMark(String(format: "%.1f", rpe)))"))
                     .font(StrandFont.caption.weight(.semibold))
                     .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.effortColor : StrandPalette.metricRose)
             }

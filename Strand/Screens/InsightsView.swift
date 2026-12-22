@@ -1362,7 +1362,7 @@ struct InsightsView: View {
         let r = rel.corr.r
         let dir = r > 0 ? String(localized: "positive") : (r < 0 ? String(localized: "negative") : String(localized: "flat"))
         let strength = strengthWord(r)
-        return String(localized: "\(strength.capitalizedFirst) \(dir) relationship (r = \(String(format: "%.2f", r)), n = \(rel.corr.n)).")
+        return String(localized: "\(strength.capitalizedFirst) \(dir) relationship (r = \(UnitFormatter.localizedMark(String(format: "%.2f", r))), n = \(rel.corr.n)).")
     }
 }
 
@@ -1403,7 +1403,7 @@ private struct RBar: View {
         .overlay(alignment: .center) {
             if hovering {
                 ChartTooltip(
-                    value: String(format: "r = %+.2f", r),
+                    value: UnitFormatter.localizedMark(String(format: "r = %+.2f", r)),
                     label: label,
                     accent: color
                 )

@@ -872,12 +872,12 @@ struct DevicePillState: Equatable {
 
     static func resolve(isArchived: Bool, isActive: Bool, isReconnecting: Bool,
                          bondRefused: Bool, isLiveConnected: Bool) -> DevicePillState {
-        if isArchived { return DevicePillState(label: "Removed", tone: .neutral, showsDot: false) }
-        guard isActive else { return DevicePillState(label: "Paired", tone: .neutral) }
-        if isReconnecting { return DevicePillState(label: "Reconnecting…", tone: .warning, pulsing: true) }
-        if bondRefused { return DevicePillState(label: "Connected · not paired", tone: .warning) }
-        if isLiveConnected { return DevicePillState(label: "Active · Live", tone: .positive, pulsing: true) }
-        return DevicePillState(label: "Active", tone: .positive)
+        if isArchived { return DevicePillState(label: String(localized: "Removed"), tone: .neutral, showsDot: false) }
+        guard isActive else { return DevicePillState(label: String(localized: "Paired"), tone: .neutral) }
+        if isReconnecting { return DevicePillState(label: String(localized: "Reconnecting…"), tone: .warning, pulsing: true) }
+        if bondRefused { return DevicePillState(label: String(localized: "Connected · not paired"), tone: .warning) }
+        if isLiveConnected { return DevicePillState(label: String(localized: "Active · Live"), tone: .positive, pulsing: true) }
+        return DevicePillState(label: String(localized: "Active"), tone: .positive)
     }
 }
 

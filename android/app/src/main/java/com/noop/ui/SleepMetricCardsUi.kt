@@ -2,6 +2,7 @@
 // tiles); the stages hero is Forge Sleep's own breakdown now.
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -227,9 +228,9 @@ internal fun SleepDebtLedgerHostCard(m: SleepModel) {
                     SleepHairline()
                     SleepChartFooter(
                         listOf(
-                            "Balance" to debtSigned(ledger.balanceMin),
-                            "Per-night need" to durationText(ledger.needMin),
-                            "Nights" to "${ledger.nightCount}",
+                            StudioText.t("Balance") to debtSigned(ledger.balanceMin),
+                            StudioText.t("Per-night need") to durationText(ledger.needMin),
+                            StudioText.t("Nights") to "${ledger.nightCount}",
                         ),
                     )
                 }
@@ -301,11 +302,11 @@ internal fun StagesVsTypicalHostCard(m: SleepModel) {
         SectionHeader(stringResource(R.string.l10n_sleep_screen_stages_vs_typical_28463f24), overline = stringResource(R.string.forge_sl_selected_night), trailing = stringResource(R.string.forge_sl_marker_mean))
         NoopCard(tint = Palette.restColor) {
             Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-                StageRow("Deep", last = s.deep, typical = m.typicalDeepMin, color = Palette.sleepDeep)
+                StageRow(StudioText.t("Deep"), last = s.deep, typical = m.typicalDeepMin, color = Palette.sleepDeep)
                 SleepHairline()
                 StageRow("REM", last = s.rem, typical = m.typicalRemMin, color = Palette.sleepREM)
                 SleepHairline()
-                StageRow("Light", last = s.light, typical = m.typicalLightMin, color = Palette.sleepLight)
+                StageRow(StudioText.t("Light"), last = s.light, typical = m.typicalLightMin, color = Palette.sleepLight)
             }
         }
     }
@@ -338,7 +339,7 @@ private fun StageRow(label: String, last: Double, typical: Double?, color: Color
                 Text(
                     deltaText,
                     style = NoopType.footnote,
-                    color = if (last >= (typical ?: last)) Palette.statusPositive else Palette.statusWarning,
+                    color = if (last >= (typical ?: last)) Palette.statusPositive else Palette.statusWarningForeground,
                     modifier = Modifier.padding(start = Metrics.space8),
                 )
             }
@@ -399,7 +400,7 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
         SectionHeader(stringResource(R.string.l10n_sleep_screen_asleep_duration_3638413f), overline = stringResource(R.string.nav_sleep), trailing = stringResource(R.string.forge_sp_last14))
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
-            subtitle = "Per night, trailing 14 days",
+            subtitle = uiString(R.string.l10n_sleep_metric_cards_ui_per_night_trailing_14_days),
             trailing = avg?.let { stringResource(R.string.forge_sl_hours_avg, it) },
             tint = Palette.restColor,
             footer = {
@@ -408,7 +409,7 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
                         "Avg" to (avg?.let { String.format(Locale.getDefault(), "%.1f h", it) } ?: "—"),
                         "Min" to (hours.minOrNull()?.let { String.format(Locale.getDefault(), "%.1f h", it) } ?: "—"),
                         "Max" to (hours.maxOrNull()?.let { String.format(Locale.getDefault(), "%.1f h", it) } ?: "—"),
-                        "Nights" to "${hours.size}",
+                        StudioText.t("Nights") to "${hours.size}",
                     ),
                 )
             },
@@ -441,7 +442,7 @@ internal fun TrendPlaceholder() {
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
-        InsetChartPlaceholder(message = "Not enough nights yet.")
+        InsetChartPlaceholder(message = uiString(R.string.forge_sl_not_enough))
     }
 }
 
@@ -652,7 +653,7 @@ internal fun HoursVsNeededCard(m: SleepModel) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline("Sleep")
+                    Overline(uiString(R.string.nav_sleep))
                     Text(uiString(R.string.l10n_sleep_screen_hours_vs_needed_500a0aca), style = NoopType.headline, color = Palette.textPrimary)
                 }
                 Text(trendArrow, style = NoopType.title2, color = arrowColor)
@@ -690,16 +691,16 @@ internal fun HoursVsNeededCard(m: SleepModel) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space14)) {
                 SleepLegendDot("Healthy Min", Palette.metricPurple)
-                SleepLegendDot("Strain", Palette.strain066)
-                SleepLegendDot("Debt", Palette.statusCritical)
+                SleepLegendDot(StudioText.t("Strain"), Palette.strain066)
+                SleepLegendDot(StudioText.t("Debt"), Palette.statusCritical)
             }
 
             SleepHairline()
             Row(modifier = Modifier.fillMaxWidth()) {
                 listOf(
                     "Slept" to String.format(Locale.getDefault(), "%.1f h", sleptH),
-                    "Needed" to String.format(Locale.getDefault(), "%.1f h", neededH),
-                    "Debt" to if (debtH > 0.05) durationText(debtH * 60.0) else "None",   // #691: h+m, not "0.6 h"
+                    StudioText.t("Needed") to String.format(Locale.getDefault(), "%.1f h", neededH),
+                    StudioText.t("Debt") to if (debtH > 0.05) durationText(debtH * 60.0) else StudioText.t("None"),   // #691: h+m, not "0.6 h"
                 ).forEach { (lbl, v) ->
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(lbl, color = Palette.textTertiary)
@@ -753,7 +754,7 @@ internal fun ConsistencyHostCard(m: SleepModel) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space14)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline("Sleep")
+                    Overline(uiString(R.string.nav_sleep))
                     Text(uiString(R.string.l10n_sleep_screen_consistency_0ea7b95e), style = NoopType.headline, color = Palette.textPrimary)
                 }
                 Text(trendArrow, style = NoopType.title2, color = arrowColor)

@@ -115,8 +115,9 @@ internal fun TodayWorkoutsForge(viewModel: AppViewModel, compact: TileSize? = nu
     // The session's own page, or the list before there is one, as iOS's `ForgeLastWorkoutWidget`.
     val open: (com.noop.data.WorkoutRow?) -> Unit = { row -> if (row != null) openWorkout(row) else onOpenAll() }
     val workouts by viewModel.workouts.collectAsState()
+    val read by viewModel.workoutsRead.collectAsState()
     if (compact != null) { LatestWorkoutTile(workouts, compact, open); return }
-    if (ForgeDesign.preview) { LatestWorkoutCard(workouts, open); return }
+    if (ForgeDesign.preview) { LatestWorkoutCard(workouts, read, open); return }
     Classic {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             com.noop.ui.TodayWorkoutsSection(workouts) { }
@@ -302,7 +303,7 @@ private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact:
  * line saying where workouts come from.
  */
 @Composable
-private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, onOpen: (com.noop.data.WorkoutRow?) -> Unit) {
+private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, read: Boolean, onOpen: (com.noop.data.WorkoutRow?) -> Unit) {
     val colors = Forge.colors
     val now = System.currentTimeMillis() / 1000
     val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
@@ -310,7 +311,9 @@ private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, onOpen: 
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(row) }) {
         ForgeTileHeader(stringResource(R.string.forge_lw_title), Icons.Rounded.FitnessCenter, ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
         Spacer(Modifier.height(ForgeMetrics.space3))
-        if (row == null) {
+        if (row == null && !read) {
+            ForgeLoadingBar(160.dp, 16.dp)
+        } else if (row == null) {
             ForgeTileEmpty(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_lw_none),
                            ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
         } else {

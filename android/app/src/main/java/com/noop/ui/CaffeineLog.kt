@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -181,7 +182,7 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
-                Overline("Log")
+                Overline(uiString(R.string.l10n_hydration_screen_log_8bf95ea3))
                 Text(uiString(R.string.l10n_caffeine_log_caffeine_22859fa3), style = NoopType.title2, color = Palette.textPrimary)
             }
         }
@@ -346,11 +347,11 @@ private fun caffeineActiveDetail(estimate: CaffeineActiveEstimate): String {
     estimate.hoursSinceMostRecentActive?.let { parts.add("most recent intake about ${caffeineHoursLabel(it)} ago") }
     if (estimate.activeIntakeCount > 1) parts.add("${estimate.activeIntakeCount} intakes still in the estimate")
     val lead = if (parts.isEmpty()) "" else parts.joinToString(" · ") + ". "
-    return lead + "Rough guide only, based on what you logged."
+    return lead + StudioText.t("Rough guide only, based on what you logged.")
 }
 
 private fun caffeineHoursLabel(hrs: Double): String {
-    if (hrs < 1) return "under an hour"
+    if (hrs < 1) return StudioText.t("under an hour")
     val r = hrs.roundToInt()
     return if (r == 1) "1 hour" else "$r hours"
 }

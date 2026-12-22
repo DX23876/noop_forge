@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -104,7 +105,7 @@ private enum class Outcome(
     val format: (Double) -> String,
 ) {
     Recovery(
-        label = uiString(R.string.l10n_insights_screen_charge_d4e1aee4), outcomeName = "Charge", higherIsBetter = true, domain = DomainTheme.Charge,
+        label = uiString(R.string.l10n_insights_screen_charge_d4e1aee4), outcomeName = StudioText.t("Charge"), higherIsBetter = true, domain = DomainTheme.Charge,
         pick = { d, _ -> d.recovery }, format = { "${it.roundToInt()}%" },
     ),
     Hrv(
@@ -112,7 +113,7 @@ private enum class Outcome(
         pick = { d, _ -> d.avgHrv }, format = { "${it.roundToInt()} ms" },
     ),
     Sleep(
-        label = uiString(R.string.l10n_insights_screen_rest_b79e5f48), outcomeName = "Rest", higherIsBetter = true, domain = DomainTheme.Rest,
+        label = uiString(R.string.l10n_insights_screen_rest_b79e5f48), outcomeName = StudioText.t("Rest"), higherIsBetter = true, domain = DomainTheme.Rest,
         pick = { d, traits -> com.noop.analytics.RestScorer.restFromDaily(d, traits) }, format = { "${it.roundToInt()}%" },
     ),
     Rhr(
@@ -239,7 +240,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journal
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(skyCtx) }
     LazyScreenScaffold(
         title = uiString(R.string.l10n_insights_screen_insights_b4510362),
-        subtitle = "Interrogate what affects what.",
+        subtitle = uiString(R.string.l10n_insights_screen_interrogate_what_affects_what),
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
@@ -408,7 +409,7 @@ private fun WhatMovesYouLink(onOpen: () -> Unit) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // WHOOP tappable-card title: UPPERCASE tracked WHITE label + a trailing "›" chevron
                 // glyph (mirrors the iOS "WHAT MOVES YOU ›" overline). The descriptive line sits beneath.
-                Overline("What moves you ›", color = Palette.textPrimary)
+                Overline(uiString(R.string.l10n_insights_screen_what_moves_you), color = Palette.textPrimary)
                 Text(
                     uiString(R.string.l10n_insights_screen_ranked_lag_aware_which_of_your_e0e91b39),
                     style = NoopType.footnote,
@@ -540,7 +541,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
                     modifier = Modifier.weight(1f),
                     label = uiString(R.string.l10n_insights_screen_rest_baseline_b3ac52a5),
                     value = "${cost.baselineMean.roundToInt()}",
-                    caption = "untouched days",
+                    caption = StudioText.t("untouched days"),
                     accent = Palette.textPrimary,
                 )
             }
@@ -549,7 +550,7 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
                     modifier = Modifier.weight(1f),
                     label = uiString(R.string.l10n_insights_screen_bounce_back_be2d66a4),
                     value = cost.daysToBaseline?.let { "${it}d" } ?: "—",
-                    caption = if (cost.daysToBaseline != null) "to baseline" else "not within 7d",
+                    caption = if (cost.daysToBaseline != null) StudioText.t("to baseline") else StudioText.t("not within 7d"),
                     accent = Palette.chargeColor,
                 )
                 StatTile(
@@ -613,7 +614,7 @@ private data class ExperimentSnapshot(
         return i - b
     }
     val deltaCaption: String get() =
-        if (delta == null) "needs baseline + logged days" else "vs behaviour-free baseline"
+        if (delta == null) StudioText.t("needs baseline + logged days") else StudioText.t("vs behaviour-free baseline")
 }
 
 private data class ExperimentConfidence(val label: String, val tone: StrandTone)
@@ -696,7 +697,7 @@ private fun ExperimentSetupCard(
                 color = Palette.textTertiary,
             )
         } else {
-            ExperimentField("Behaviour") {
+            ExperimentField(StudioText.t("Behaviour")) {
                 ExperimentBehaviourPicker(
                     candidates = candidates,
                     selection = resolvedBehaviour ?: candidates.first(),
@@ -704,7 +705,7 @@ private fun ExperimentSetupCard(
                     onSelect = onBehaviour,
                 )
             }
-            ExperimentField("Outcome") {
+            ExperimentField(StudioText.t("Outcome")) {
                 SegmentedPillControl(
                     items = Outcome.entries.toList(),
                     selection = outcome,
@@ -712,7 +713,7 @@ private fun ExperimentSetupCard(
                     onSelect = onOutcome,
                 )
             }
-            ExperimentField("Window") {
+            ExperimentField(StudioText.t("Window")) {
                 SegmentedPillControl(
                     items = ExperimentLength.entries.toList(),
                     selection = length,
@@ -782,14 +783,14 @@ private fun ActiveExperimentCard(
                 modifier = Modifier.weight(1f),
                 label = uiString(R.string.l10n_insights_screen_baseline_e6ab7982),
                 value = snapshot.baselineMean?.let { snapshot.outcome.format(it) } ?: "—",
-                caption = "${snapshot.baselineCount} days without it",
+                caption = StudioText.t("%lld days without it", snapshot.baselineCount),
                 tint = Palette.textSecondary,
             )
             ExperimentMeasure(
                 modifier = Modifier.weight(1f),
                 label = uiString(R.string.l10n_insights_screen_intervention_e9b90c40),
                 value = snapshot.interventionMean?.let { snapshot.outcome.format(it) } ?: "—",
-                caption = "${snapshot.interventionCount} logged days",
+                caption = StudioText.t("%lld logged days", snapshot.interventionCount),
                 tint = Palette.accent,
             )
         }
@@ -805,7 +806,7 @@ private fun ActiveExperimentCard(
                 modifier = Modifier.weight(1f),
                 label = uiString(R.string.l10n_insights_screen_compliance_68f0ae49),
                 value = "${snapshot.compliance.roundToInt()}%",
-                caption = if (snapshot.loggedToday) "logged today" else "not logged today",
+                caption = if (snapshot.loggedToday) StudioText.t("logged today") else StudioText.t("not logged today"),
                 tint = if (snapshot.loggedToday) Palette.statusPositive else Palette.statusWarning,
             )
         }
@@ -1094,15 +1095,15 @@ private fun experimentConfidence(
 
 private fun experimentReading(s: ExperimentSnapshot): String {
     val delta = s.delta
-        ?: return "Collect a few logged intervention days before reading the effect. " +
-            "Baseline and imported metrics stay in place."
+        ?: return StudioText.t("Collect a few logged intervention days before reading the effect. " +
+            "Baseline and imported metrics stay in place.")
     val absStr = formatExperimentDelta(abs(delta), s.outcome, includeSign = false)
     if (abs(delta) < 0.05) {
-        return "${s.outcome.outcomeName} is flat against baseline on logged intervention days."
+        return StudioText.t("%@ is flat against baseline on logged intervention days.", s.outcome.outcomeName)
     }
     val movedGood = if (s.outcome.higherIsBetter) delta > 0 else delta < 0
-    return "${s.outcome.outcomeName} is $absStr ${if (movedGood) "better" else "worse"} " +
-        "than baseline on days you logged this behaviour."
+    return if (movedGood) StudioText.t("%@ is %@ better than baseline on days you logged this behaviour.", s.outcome.outcomeName, absStr)
+    else StudioText.t("%@ is %@ worse than baseline on days you logged this behaviour.", s.outcome.outcomeName, absStr)
 }
 
 private fun experimentDeltaColor(s: ExperimentSnapshot): Color {
@@ -1311,13 +1312,13 @@ private fun buildModel(
 private fun computeRelationships(model: InsightModel): List<Relationship> {
     fun series(o: Outcome) = model.seriesByOutcome[o] ?: emptyList()
     val specs = listOf(
-        Triple("hrv-rec", "HRV ↔ Charge", "Heart-rate variability as the engine behind your charge score.") to
+        Triple("hrv-rec", "HRV ↔ Charge", StudioText.t("Heart-rate variability as the engine behind your charge score.")) to
             com.noop.core.CoreStats.Item.Series(series(Outcome.Hrv), series(Outcome.Recovery)),
-        Triple("sleep-rec", "Rest ↔ Charge", "How closely a good night tracks next-morning charge.") to
+        Triple("sleep-rec", StudioText.t("Rest ↔ Charge"), StudioText.t("How closely a good night tracks next-morning charge.")) to
             com.noop.core.CoreStats.Item.Series(series(Outcome.Sleep), series(Outcome.Recovery)),
-        Triple("rhr-rec", "Resting HR ↔ Charge", "A lower resting heart rate usually means a higher charge.") to
+        Triple("rhr-rec", StudioText.t("Resting HR ↔ Charge"), StudioText.t("A lower resting heart rate usually means a higher charge.")) to
             com.noop.core.CoreStats.Item.Series(series(Outcome.Rhr), series(Outcome.Recovery)),
-        Triple("rec-lag", "Charge → Next-day charge", "How much one day's charge carries into the next.") to
+        Triple("rec-lag", StudioText.t("Charge → Next-day charge"), StudioText.t("How much one day's charge carries into the next.")) to
             com.noop.core.CoreStats.Item.Series(series(Outcome.Recovery), series(Outcome.Recovery), lag = 1),
     )
     val results = com.noop.core.CoreStats.correlate(specs.map { it.second })

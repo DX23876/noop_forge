@@ -919,13 +919,13 @@ struct CardioView: View {
         if line.directionIsUnclear {
             text = String(localized: "no clear direction")
         } else if speedReadout {
-            text = String(format: "%@ %.2f km/h per week",
-                          improving ? String(localized: "faster") : String(localized: "slower"),
-                          abs(line.slopePerWeek))
+            let rate = UnitFormatter.localizedMark(String(format: "%.2f", abs(line.slopePerWeek))) + " km/h"
+            text = (improving ? String(localized: "faster") : String(localized: "slower"))
+                + " " + String(localized: "\(rate) per week")
         } else {
-            text = String(format: "%@ %.0f s/km per week",
-                          improving ? String(localized: "faster") : String(localized: "slower"),
-                          abs(line.slopePerWeek))
+            let rate = String(format: "%.0f s/km", abs(line.slopePerWeek))
+            text = (improving ? String(localized: "faster") : String(localized: "slower"))
+                + " " + String(localized: "\(rate) per week")
         }
         return factColumn(model.selectedModality.readout == .speed
                           ? String(localized: "Speed trend") : String(localized: "Pace trend"),
@@ -940,9 +940,7 @@ struct CardioView: View {
         let improving = line.slopePerWeek < 0
         let text = line.directionIsUnclear
             ? String(localized: "no clear direction")
-            : String(format: "%@ %.0f beats/km per week",
-                     improving ? String(localized: "down") : String(localized: "up"),
-                     abs(line.slopePerWeek))
+            : String(localized: "\((improving ? "−" : "+") + String(format: "%.0f", abs(line.slopePerWeek))) beats/km per week")
         return factColumn(String(localized: "Heart cost"), value: text,
                           tint: line.directionIsUnclear ? StrandPalette.textTertiary
                               : (improving ? StrandPalette.statusPositive : StrandPalette.textSecondary))

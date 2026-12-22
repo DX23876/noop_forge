@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
@@ -218,7 +219,7 @@ fun DevicesScreen(
     val removedDevices = all.filter { it.status == DeviceStatus.archived.name }
     val currentActiveName =
         all.firstOrNull { it.status == DeviceStatus.active.name }?.let { displayName(it) }
-            ?: "Your current strap"
+            ?: StudioText.t("Your current strap")
 
     // PERF (#707): lazy scaffold — each device card is virtualized via `items(...)` (each was a direct
     // child of the eager `spacedBy(20.dp)` column, so the LazyColumn's matching spacing is identical) and
@@ -226,7 +227,7 @@ fun DevicesScreen(
     // Conditional rows use `if (cond) { item/items }` so a hidden section adds no row.
     LazyScreenScaffold(
         title = uiString(R.string.l10n_devices_screen_devices_df485c87),
-        subtitle = "Pair and manage the bands NOOP reads from.",
+        subtitle = uiString(R.string.l10n_devices_screen_pair_and_manage_the_bands_noop_reads_fro),
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // into the flat canvas behind the top of the screen so the frosted device cards float over it. The
         // static sky (LiquidSkyStatic inside the helper) carries no per-frame cost on this scrolling list.
@@ -266,7 +267,7 @@ fun DevicesScreen(
             item {
             DataPendingNote(
                 title = uiString(R.string.l10n_devices_screen_getting_your_devices_ready_bd391949),
-                body = "NOOP is opening your on-device data. Your paired bands will appear here in a moment.",
+                body = uiString(R.string.l10n_devices_screen_noop_is_opening_your_on_device_data_your),
             )
             }
             return@LazyScreenScaffold
@@ -306,7 +307,7 @@ fun DevicesScreen(
                 isLiveConnected = device.status == DeviceStatus.active.name && live.connected,
                 // #221: a WHOOP 5/MG can be BLE-connected yet have its ENCRYPTED bond refused (the WHOOP
                 // app, or a stale pairing, holds the single-app bond) — no HR/biometric data flows even
-                // though the link is up, so "Active · Live" overstates it. pairingHint is raised either by
+                // though the link is up, so StudioText.t("Active · Live") overstates it. pairingHint is raised either by
                 // a refusal detected on this link (#78) or, on connect, by the persisted give-up latch for
                 // a strap already known to be unpaired ([seededPairingHint]) — the latter because the
                 // latch outlives the process and the hint did not, so every launch after the one that gave
@@ -316,7 +317,7 @@ fun DevicesScreen(
                 // The full #78 how-to-fix guidance, surfaced on the card itself when bondRefused so the
                 // fix is self-service instead of buried in the strap log.
                 pairingHint = if (device.status == DeviceStatus.active.name) live.pairingHint else null,
-                // Reboot in flight + link currently down → "Reconnecting…" (#166).
+                // Reboot in flight + link currently down → StudioText.t("Reconnecting…") (#166).
                 isReconnecting = device.status == DeviceStatus.active.name && live.rebootInProgress && !live.connected,
                 // The live battery belongs to whichever device is ACTIVE + connected. A WHOOP, a generic
                 // strap and an FTMS machine all funnel into live.batteryPct, but an Oura ring does NOT: it
@@ -369,10 +370,10 @@ fun DevicesScreen(
                 // Manual connect and disconnect for the WHOOP. A short toast confirms the tap, since the link
                 // state only changes a few seconds later.
                 onConnect = if (device.brand.equals("WHOOP", ignoreCase = true)) {
-                    { Toast.makeText(context, "Reconnecting…", Toast.LENGTH_SHORT).show(); viewModel.connect() }
+                    { Toast.makeText(context, StudioText.t("Reconnecting…"), Toast.LENGTH_SHORT).show(); viewModel.connect() }
                 } else null,
                 onDisconnect = if (device.brand.equals("WHOOP", ignoreCase = true)) {
-                    { Toast.makeText(context, "Disconnecting", Toast.LENGTH_SHORT).show(); viewModel.disconnect() }
+                    { Toast.makeText(context, uiString(R.string.device_disconnecting), Toast.LENGTH_SHORT).show(); viewModel.disconnect() }
                 } else null,
                 onEcgReading = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device) &&
                     com.noop.ble.PuffinExperiment.from(context).ecgEnabled
@@ -438,7 +439,7 @@ fun DevicesScreen(
         strapCompare?.let { c -> item { CompareCard(c) } }
 
         if (removedDevices.isNotEmpty()) {
-            item { Overline("Removed", modifier = Modifier.padding(top = 4.dp)) }
+            item { Overline(uiString(R.string.l10n_devices_screen_removed), modifier = Modifier.padding(top = 4.dp)) }
             items(removedDevices) { device ->
                 DeviceCard(
                     device = device,
@@ -487,7 +488,7 @@ fun DevicesScreen(
             title = uiString(R.string.l10n_devices_screen_make_this_your_active_strap_fea6bebd),
             message = "Make ${displayName(device)} your active strap? From now on it provides your live data. " +
                 "$currentActiveName's history stays exactly as it is. Only new days come from ${displayName(device)}.",
-            confirmLabel = "Make active",
+            confirmLabel = StudioText.t("Make active"),
             onConfirm = {
                 scope.launch { viewModel.setActiveDevice(device.id); reload() }
                 switchTarget = null
@@ -514,7 +515,7 @@ fun DevicesScreen(
             title = uiString(R.string.l10n_devices_screen_remove_this_device_dd9dbda9),
             message = "Remove ${displayName(device)}? NOOP will stop connecting to it. Its recorded data is " +
                 "kept and you can re-add it any time.",
-            confirmLabel = "Remove",
+            confirmLabel = StudioText.t("Remove"),
             destructive = true,
             onConfirm = {
                 val wasActive = device.status == DeviceStatus.active.name
@@ -539,7 +540,7 @@ fun DevicesScreen(
             title = uiString(R.string.l10n_devices_screen_restart_this_strap_50fc481b),
             message = "Restart ${displayName(device)}? It disconnects for about 30 seconds while it " +
                 "reboots, then reconnects on its own. Your recorded data is kept.",
-            confirmLabel = "Restart",
+            confirmLabel = StudioText.t("Restart"),
             destructive = false,
             onConfirm = { viewModel.rebootStrap(); rebootTarget = null },
             onDismiss = { rebootTarget = null },
@@ -631,8 +632,8 @@ fun DevicesScreen(
     deleteDataTarget?.let { device ->
         ConfirmDialog(
             title = uiString(R.string.l10n_devices_screen_delete_all_of_this_device_s_754cde90),
-            message = "This permanently deletes all data recorded from ${displayName(device)}. This can't be undone.",
-            confirmLabel = "Delete data",
+            message = StudioText.t("This permanently deletes all data recorded from %@. This can't be undone.", displayName(device)),
+            confirmLabel = StudioText.t("Delete data"),
             destructive = true,
             onConfirm = {
                 scope.launch { viewModel.deletePairedDeviceData(device.id); reload() }
@@ -733,13 +734,13 @@ private fun strapMetricValues(d: DailyMetric): Map<MetricArbitrationPolicy.Metri
 /** Short metric label. Non-@Composable (hardcoded, audit-blindspot) to match the rhythm-screen copy pattern. */
 private fun strapMetricLabel(m: MetricArbitrationPolicy.MetricKind): String = when (m) {
     MetricArbitrationPolicy.MetricKind.RESTING_HR -> "Resting HR"
-    MetricArbitrationPolicy.MetricKind.HEART_RATE -> "Heart rate"
+    MetricArbitrationPolicy.MetricKind.HEART_RATE -> StudioText.t("Heart rate")
     MetricArbitrationPolicy.MetricKind.HRV -> "HRV"
     MetricArbitrationPolicy.MetricKind.SPO2 -> "SpO₂"
-    MetricArbitrationPolicy.MetricKind.SKIN_TEMP -> "Skin temp"
-    MetricArbitrationPolicy.MetricKind.STEPS -> "Steps"
-    MetricArbitrationPolicy.MetricKind.SLEEP -> "Sleep"
-    MetricArbitrationPolicy.MetricKind.CALORIES -> "Calories"
+    MetricArbitrationPolicy.MetricKind.SKIN_TEMP -> StudioText.t("Skin temp")
+    MetricArbitrationPolicy.MetricKind.STEPS -> StudioText.t("Steps")
+    MetricArbitrationPolicy.MetricKind.SLEEP -> StudioText.t("Sleep")
+    MetricArbitrationPolicy.MetricKind.CALORIES -> StudioText.t("Calories")
     MetricArbitrationPolicy.MetricKind.OTHER -> ""
 }
 
@@ -747,19 +748,19 @@ private fun strapAgreementLabel(a: AgreementState): Pair<String, StrandTone> = w
     AgreementState.AGREE -> "match" to StrandTone.Positive
     AgreementState.MINOR_DELTA -> "close" to StrandTone.Neutral
     AgreementState.CONFLICT -> "differs" to StrandTone.Warning
-    AgreementState.SINGLE -> "one strap" to StrandTone.Neutral
+    AgreementState.SINGLE -> StudioText.t("one strap") to StrandTone.Neutral
 }
 
 private fun strapValue(v: Double?): String = v?.let { "%.0f".format(it) } ?: "—"
 
 private fun strapCompareFootnote(): String =
-    "A read-only look at your last shared day — not a combined score. Different devices read a little differently, so a difference isn't necessarily wrong."
+    StudioText.t("A read-only look at your last shared day — not a combined score. Different devices read a little differently, so a difference isn't necessarily wrong.")
 
 @Composable
 private fun CompareCard(c: StrapCompareData) {
     NoopCard(padding = 18.dp, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Overline("How your straps compare")
+            Overline(uiString(R.string.l10n_devices_screen_how_your_straps_compare))
             Row {
                 Text(c.aName, style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                 Text(c.bName, style = NoopType.caption, color = Palette.textSecondary)
@@ -814,15 +815,15 @@ private fun DeviceCard(
     isActive: Boolean,
     isLiveConnected: Boolean,
     /** #221: the active+connected strap is BLE-linked but its encrypted bond was refused (#78 state) — no
-     *  HR/biometric data flows despite the link being up. Drives the "Connected · not paired" pill (which
-     *  takes priority over "Active · Live") and the honest subtitle. False for every non-WHOOP source and
+     *  HR/biometric data flows despite the link being up. Drives the StudioText.t("Connected · not paired") pill (which
+     *  takes priority over StudioText.t("Active · Live")) and the honest subtitle. False for every non-WHOOP source and
      *  for a normal connect. */
     bondRefused: Boolean = false,
     /** #221: the full #78 pairing-refusal guidance (bonded-elsewhere / pairing-mode / forget-device
      *  steps), shown on the card when [bondRefused] so the fix is self-service. null otherwise. */
     pairingHint: String? = null,
     /** The active strap's link dropped for a user-initiated reboot and NOOP is auto-reconnecting (#166).
-     *  Drives the transient "Reconnecting…" pill; false for every non-reboot state. */
+     *  Drives the transient StudioText.t("Reconnecting…") pill; false for every non-reboot state. */
     isReconnecting: Boolean = false,
     dimmed: Boolean = false,
     /** The active+connected device's live battery percent (0–100) — surfaced the same way for WHOOP, a
@@ -888,7 +889,7 @@ private fun DeviceCard(
         .clickable(
             interactionSource = interaction,
             indication = null,
-            onClickLabel = "Device actions for ${displayName(device)}",
+            onClickLabel = StudioText.t("Device actions for %@", displayName(device)),
         ) { menuOpen = true }
 
     // The ACTIVE device is the hero: the liquid translucent-black frosted card (rgba(13,14,20,.80), radius
@@ -915,7 +916,7 @@ private fun DeviceCard(
                 }
                 // Locally-adopted Oura is Beta: a non-dot Beta chip sits beside the usual state pill.
                 if (device.sourceKind == SourceKind.oura.name) {
-                    StatePill("Beta", tone = StrandTone.Warning, showsDot = false)
+                    StatePill(StudioText.t("Beta"), tone = StrandTone.Warning, showsDot = false)
                     Spacer(Modifier.width(6.dp))
                 }
                 StatePill(device, isActive, isLiveConnected, bondRefused, isReconnecting)
@@ -1067,7 +1068,7 @@ private fun BatteryTube(pct: Int, charging: Boolean) {
  * everything; on the active card, reconnecting > bond-refused > live > plain active; a non-active card is
  * "Paired". Mirrors the Swift `DevicePillState.resolve` in DevicesView.swift exactly (see
  * `DevicePillStateTest` / the Swift `DevicePillStateTests`), so a future edit to either side can't
- * silently reorder "Connected · not paired" vs "Active · Live" without a test catching it.
+ * silently reorder StudioText.t("Connected · not paired") vs StudioText.t("Active · Live") without a test catching it.
  */
 internal data class DevicePillState(
     val label: String,
@@ -1083,16 +1084,16 @@ internal fun devicePillState(
     bondRefused: Boolean,
     isLiveConnected: Boolean,
 ): DevicePillState = when {
-    isArchived -> DevicePillState("Removed", StrandTone.Neutral, showsDot = false)
-    !isActive -> DevicePillState("Paired", StrandTone.Neutral)
+    isArchived -> DevicePillState(StudioText.t("Removed"), StrandTone.Neutral, showsDot = false)
+    !isActive -> DevicePillState(StudioText.t("Paired"), StrandTone.Neutral)
     // Reboot window (#166): the user's Restart dropped the link and NOOP is auto-reconnecting. Show it
-    // as intentional rather than a silent drop to "Active"; clears to "Active · Live" once the link is back.
-    isReconnecting -> DevicePillState("Reconnecting…", StrandTone.Warning, pulsing = true)
+    // as intentional rather than a silent drop to "Active"; clears to StudioText.t("Active · Live") once the link is back.
+    isReconnecting -> DevicePillState(StudioText.t("Reconnecting…"), StrandTone.Warning, pulsing = true)
     // #221: BLE-connected but the encrypted bond was refused — no data flows, so this must not read
-    // as "Active · Live".
-    bondRefused -> DevicePillState("Connected · not paired", StrandTone.Warning)
-    isLiveConnected -> DevicePillState("Active · Live", StrandTone.Positive, pulsing = true)
-    else -> DevicePillState("Active", StrandTone.Positive)
+    // as StudioText.t("Active · Live").
+    bondRefused -> DevicePillState(StudioText.t("Connected · not paired"), StrandTone.Warning)
+    isLiveConnected -> DevicePillState(StudioText.t("Active · Live"), StrandTone.Positive, pulsing = true)
+    else -> DevicePillState(StudioText.t("Active"), StrandTone.Positive)
 }
 
 @Composable
@@ -1436,7 +1437,7 @@ private fun ConfirmDialog(
     title: String,
     message: String,
     confirmLabel: String,
-    cancelLabel: String = "Cancel",
+    cancelLabel: String = StudioText.t("Cancel"),
     destructive: Boolean = false,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -2014,22 +2015,22 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
     // live-workout path. Effort-scored only when the machine actually reports heart rate.
     if (device.sourceKind == SourceKind.ftms.name) {
         return DeviceCapabilityProfile(
-            displayModel = "Gym equipment (FTMS)",
-            captures = "Speed · Cadence · Power · Distance · Energy · Heart rate (if the machine sends it)",
-            powers = "Records a live machine workout, Effort-scored from HR when the machine reports it",
-            footnote = "Live machine data over Bluetooth FTMS. No sleep, recovery, skin temp or SpO₂. " +
-                "Effort needs the machine's heart rate; without it the session logs the machine metrics only.",
+            displayModel = StudioText.t("Gym equipment (FTMS)"),
+            captures = StudioText.t("Speed · Cadence · Power · Distance · Energy · Heart rate (if the machine sends it)"),
+            powers = StudioText.t("Records a live machine workout, Effort-scored from HR when the machine reports it"),
+            footnote = StudioText.t("Live machine data over Bluetooth FTMS. No sleep, recovery, skin temp or SpO₂. " +
+                "Effort needs the machine's heart rate; without it the session logs the machine metrics only."),
         )
     }
     // EXPERIMENTAL Huami device (Amazfit / Zepp / Mi Band): best-effort live HR only, honest about it.
     if (device.sourceKind == SourceKind.huami.name) {
         return DeviceCapabilityProfile(
             displayModel = "${device.brand} (experimental)",
-            captures = "Heart rate (live, best-effort)",
-            powers = "Powers the live console + Effort. No Charge, Rest or Sleep",
-            footnote = "Experimental: live heart rate where the band exposes it. Some bands need a pairing " +
+            captures = StudioText.t("Heart rate (live, best-effort)"),
+            powers = StudioText.t("Powers the live console + Effort. No Charge, Rest or Sleep"),
+            footnote = StudioText.t("Experimental: live heart rate where the band exposes it. Some bands need a pairing " +
                 "we can't do yet. NOOP will say so honestly and never show a made-up number. No sleep, " +
-                "recovery, skin temp, SpO₂ or steps.",
+                "recovery, skin temp, SpO₂ or steps."),
         )
     }
     // EXPERIMENTAL locally-adopted Oura ring (gen 3/4/5). The gen is carried on `model` ("Oura Ring
@@ -2043,30 +2044,30 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
         // gen3/4 are verified-shape; gen5 ("newer") carries the least-proven caveat.
         val newer = gen == com.noop.oura.OuraRingGen.GEN5
         val captures = if (newer)
-            "Heart rate* · HRV* · Sleep* · Resting HR* · Skin temp* · Battery*"
+            StudioText.t("Heart rate* · HRV* · Sleep* · Resting HR* · Skin temp* · Battery*")
         else
-            "Heart rate · HRV* · Sleep · Resting HR · Skin temp* · Battery"
+            StudioText.t("Heart rate · HRV* · Sleep · Resting HR · Skin temp* · Battery")
         val powers = if (newer)
-            "Powers Effort now; Charge and Rest once enough nights and decode are confirmed"
+            StudioText.t("Powers Effort now; Charge and Rest once enough nights and decode are confirmed")
         else
-            "Powers Charge, Effort, Rest and Sleep"
+            StudioText.t("Powers Charge, Effort, Rest and Sleep")
         return DeviceCapabilityProfile(
             displayModel = "${gen.displayName} (Beta)",
             captures = captures,
             powers = powers,
-            footnote = "Beta. * is an on-device estimate. Skin temp is a trend versus your own baseline, " +
+            footnote = StudioText.t("Beta. * is an on-device estimate. Skin temp is a trend versus your own baseline, " +
                 "and HRV needs you to be still. No Oura Readiness or SpO₂ " +
-                "percentage comes off the ring (import an Oura file for those).",
+                "percentage comes off the ring (import an Oura file for those)."),
         )
     }
     // Generic heart-rate strap: live HR + R-R only; drives the live console + Effort, nothing nightly.
     if (!SourceCoordinator.isWhoop(device)) {
         return DeviceCapabilityProfile(
-            displayModel = "Heart-rate strap",
-            captures = "Heart rate · HRV (live)* · Strain",
-            powers = "Powers the live console + Effort. No Charge, Rest or Sleep",
-            footnote = "Live HR + R-R only · no sleep, recovery, skin temp, SpO₂, steps or battery " +
-                "(those are WHOOP-only).",
+            displayModel = StudioText.t("Heart-rate strap"),
+            captures = StudioText.t("Heart rate · HRV (live)* · Strain"),
+            powers = StudioText.t("Powers the live console + Effort. No Charge, Rest or Sleep"),
+            footnote = StudioText.t("Live HR + R-R only · no sleep, recovery, skin temp, SpO₂, steps or battery " +
+                "(those are WHOOP-only)."),
         )
     }
     val whoopPowers = "Powers Charge, Effort, Rest, Sleep + Health Monitor"
@@ -2075,29 +2076,29 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
     if (model.contains("5") || model.contains("mg")) {
         return DeviceCapabilityProfile(
             displayModel = "WHOOP 5.0 / MG",
-            captures = "Heart rate · HRV · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery",
+            captures = StudioText.t("Heart rate · HRV · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery"),
             powers = whoopPowers,
-            footnote = "* on-device estimate: skin temp is a nightly ±°C deviation, steps are a raw " +
-                "motion count (#78). No SpO₂ % off the strap; import a WHOOP CSV for a real %.",
+            footnote = StudioText.t("* on-device estimate: skin temp is a nightly ±°C deviation, steps are a raw " +
+                "motion count (#78). No SpO₂ % off the strap; import a WHOOP CSV for a real %."),
         )
     }
     // WHOOP 4.0 — NOOP's primary band; no steps over BLE.
     if (model.contains("4")) {
         return DeviceCapabilityProfile(
             displayModel = "WHOOP 4.0",
-            captures = "Heart rate · HRV · Skin temp* · Resp rate* · Sleep · Strain · Battery",
+            captures = StudioText.t("Heart rate · HRV · Skin temp* · Resp rate* · Sleep · Strain · Battery"),
             powers = whoopPowers,
-            footnote = "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); " +
-                "no steps over BLE on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %.",
+            footnote = StudioText.t("* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); " +
+                "no steps over BLE on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %."),
         )
     }
     // Legacy / unknown WHOOP (the seeded device, model just "WHOOP") — show only the common-to-all set.
     return DeviceCapabilityProfile(
         displayModel = "WHOOP",
-        captures = "Heart rate · HRV · Skin temp* · Resp rate* · Sleep · Strain · Battery",
+        captures = StudioText.t("Heart rate · HRV · Skin temp* · Resp rate* · Sleep · Strain · Battery"),
         powers = whoopPowers,
-        footnote = "Exact model unknown. Shows what every WHOOP can do. * on-device estimate · " +
-            "no SpO₂ % off the strap (import a WHOOP CSV for that).",
+        footnote = StudioText.t("Exact model unknown. Shows what every WHOOP can do. * on-device estimate · " +
+            "no SpO₂ % off the strap (import a WHOOP CSV for that)."),
     )
 }
 
@@ -2134,12 +2135,12 @@ private fun OuraLocalStateNote() {
 }
 
 private fun lastSeenLine(device: PairedDeviceRow, isLiveConnected: Boolean, bondRefused: Boolean = false): String = when {
-    device.status == DeviceStatus.archived.name -> "Removed · data kept"
+    device.status == DeviceStatus.archived.name -> StudioText.t("Removed · data kept")
     // No "tap ⋯" pointer here (#221 review) — the full how-to-fix guidance is already inline on the card
     // just below, so pointing at the menu would send the user looking for help that's already on screen.
-    bondRefused -> "Connected, but not paired"
-    isLiveConnected -> "Connected now"
-    else -> "Last seen ${relativeAgo(device.lastSeenAt)}"
+    bondRefused -> StudioText.t("Connected, but not paired")
+    isLiveConnected -> StudioText.t("Connected now")
+    else -> StudioText.t("Last seen %@", relativeAgo(device.lastSeenAt))
 }
 
 internal fun historyLayoutLine(version: Int?): String? =
@@ -2149,4 +2150,4 @@ internal fun historyLayoutLine(version: Int?): String? =
  *  Delegates to the pure [com.noop.data.DeviceBrandCatalog] (single source of truth) so the token table
  *  lives once. */
 internal fun brandGuess(name: String): String =
-    com.noop.data.DeviceBrandCatalog.specForAdvertisedName(name)?.brand ?: "Heart-rate strap"
+    com.noop.data.DeviceBrandCatalog.specForAdvertisedName(name)?.brand ?: StudioText.t("Heart-rate strap")

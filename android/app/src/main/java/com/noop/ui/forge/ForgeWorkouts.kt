@@ -87,6 +87,8 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     val onManage = { managing = true }
     val colors = Forge.colors
     val loaded by viewModel.workouts.collectAsState()
+    // An empty list before the first read is loading: the page said "0 this week" over a store full of sessions.
+    val read by viewModel.workoutsRead.collectAsState()
     // The shared undo bar (decision 7, 2026-12-17; iOS `ForgeWorkoutsView.deleteWithUndo`): a deleted session leaves
     // the page at once and is deleted when the bar goes.
     val undo = rememberForgeUndoState()
@@ -128,7 +130,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
         }
         val weekOfFormat = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), DAY_MONTH_ONLY), Locale.getDefault())
         CalendarCard(rows, first, today, ::dayOf)
-        WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) })
+        WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) }, loading = !read)
         // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
         ForgeHeartRecoveryCard()
         rows.groupBy { weekStart(dayOf(it)) }.toSortedMap(compareByDescending { it }).forEach { (start, week) ->
@@ -146,7 +148,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        if (rows.isEmpty()) {
+        if (rows.isEmpty() && read) {
             ForgePagePhoto(R.drawable.empty_workouts)
             Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
@@ -248,24 +250,25 @@ private fun CalendarCard(rows: List<WorkoutRow>, first: LocalDate, today: LocalD
 
 /** This week's count, time and Effort total, as iOS's `weekNumbers`. */
 @Composable
-private fun WeekNumbers(week: List<WorkoutRow>) {
+private fun WeekNumbers(week: List<WorkoutRow>, loading: Boolean) {
     val effortFormat = rememberEffortFormat()
     val minutes = week.sumOf { (it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60 }.let { Math.round(it).toInt() }
     val time = if (minutes < 60) stringResource(R.string.forge_wk_min, minutes)
                else stringResource(R.string.forge_wk_h_min, minutes / 60, "%02d".format(minutes % 60))
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Stat(week.size.toString(), stringResource(R.string.forge_wk_this_week_n), Modifier.weight(1f))
-            Stat(time, stringResource(R.string.forge_wk_time), Modifier.weight(1f))
-            Stat(effortFormat(week.mapNotNull { it.strain }.sum()), stringResource(R.string.forge_wk_effort_total), Modifier.weight(1f))
+            Stat(week.size.toString().takeUnless { loading }, stringResource(R.string.forge_wk_this_week_n), Modifier.weight(1f))
+            Stat(time.takeUnless { loading }, stringResource(R.string.forge_wk_time), Modifier.weight(1f))
+            Stat(effortFormat(week.mapNotNull { it.strain }.sum()).takeUnless { loading }, stringResource(R.string.forge_wk_effort_total), Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier) {
+private fun Stat(value: String?, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
-        Text(value, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text, maxLines = 1)
+        if (value == null) ForgeLoadingBar(44.dp, 22.dp, Modifier.padding(vertical = 3.dp))
+        else Text(value, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text, maxLines = 1)
         Text(label, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }

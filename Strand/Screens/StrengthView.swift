@@ -897,9 +897,8 @@ struct StrengthView: View {
     private func trendChipText(_ line: StrengthTrendLine) -> String {
         guard !line.directionIsUnclear else { return String(localized: "no clear direction") }
         let slope = TrainingPreferences.displayWeight(line.slopePerWeek, unit: trainingWeightUnit)
-        return model.trendIsVolume
-            ? String(format: "%+.0f %@/wk", slope, trainingWeightUnit.symbol)
-            : String(format: "%+.1f %@/wk", slope, trainingWeightUnit.symbol)
+        let rate = UnitFormatter.localizedMark(String(format: model.trendIsVolume ? "%+.0f" : "%+.1f", slope))
+        return String(localized: "\("\(rate) \(trainingWeightUnit.symbol)") per week")
     }
 
     private func trendChipColor(_ line: StrengthTrendLine) -> Color {

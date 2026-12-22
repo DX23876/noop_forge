@@ -155,7 +155,7 @@ fun IntervalStartPicker(gpsOn: Boolean) {
         selected?.let { t ->
             val needsGps = t.optBoolean("requiresGPS") && !gpsOn
             Text(if (needsGps) words.optString("needsGPS") else t.optString("summary"), style = NoopType.caption,
-                 color = if (needsGps) Palette.statusWarning else Palette.textSecondary)
+                 color = if (needsGps) Palette.statusWarningForeground else Palette.textSecondary)
         }
     }
     editing?.let { t ->

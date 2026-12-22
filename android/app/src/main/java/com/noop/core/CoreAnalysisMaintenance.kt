@@ -108,7 +108,7 @@ object CoreAnalysisMaintenance {
                 val store = ProfileStore.from(context)
                 val profile = store.toUserProfile()
                 val experiment = PuffinExperiment.from(context)
-                val extras = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                val extras = kotlinx.coroutines.runBlocking {
                     CoreShadow.extras(
                         context, store,
                         dismissedSleep = repo.dismissedSleeps(deviceId).map { it.startTs to it.endTs },

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -59,7 +60,7 @@ private enum class Support { YES, NO, PARTIAL }
 
 private val CAPABILITIES: List<CapabilityRow> = listOf(
     CapabilityRow(
-        "Live heart rate",
+        StudioText.t("Live heart rate"),
         Support.YES, Support.YES,
         "Both stream live HR to NOOP over Bluetooth.",
     ),
@@ -90,7 +91,7 @@ private val CAPABILITIES: List<CapabilityRow> = listOf(
             "the whoop_live_hr_in_adv_ind_pkt firmware setting, which NOOP reads back.",
     ),
     CapabilityRow(
-        "Steps",
+        StudioText.t("Steps"),
         Support.PARTIAL, Support.YES,
         "A 4.0 sends no step count, so NOOP ESTIMATES steps from motion, calibrated to your phone " +
             "(Settings → Profile → Steps estimate). A 5/MG reports a motion counter NOOP reads directly.",
@@ -155,7 +156,7 @@ private fun IntroCard() {
 private fun CapabilityTableCard() {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Overline("Feature by strap")
+            Overline(uiString(R.string.l10n_whoop_model_comparison_screen_feature_by_strap))
             // Column header.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(uiString(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.weight(1f))
@@ -225,7 +226,7 @@ private fun Header(onClose: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Overline("Your strap", color = Palette.textTertiary)
+            Overline(uiString(R.string.l10n_whoop_model_comparison_screen_your_strap), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02), style = NoopType.display(26f), color = Palette.textPrimary)
             Text(uiString(R.string.l10n_whoop_model_comparison_screen_what_each_can_read_and_why_4348bd67), style = NoopType.caption, color = Palette.textSecondary)
         }

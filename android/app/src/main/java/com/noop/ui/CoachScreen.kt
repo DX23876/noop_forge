@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import androidx.compose.foundation.lazy.LazyColumn
 import com.noop.R
 import androidx.compose.ui.res.stringResource
@@ -1817,7 +1818,7 @@ private fun MicButton(
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val desc = if (isRecording) "Stop voice input" else "Voice input"
+    val desc = if (isRecording) StudioText.t("Stop voice input") else StudioText.t("Voice input")
     val statusSuffix = statusMessage?.let { stringResource(R.string.coach_status_suffix, it) } ?: ""
     Box(
         modifier = Modifier

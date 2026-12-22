@@ -608,7 +608,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                     null -> uiString(R.string.strap_sharing_status_unknown)
                 },
                 style = NoopType.footnote,
-                color = if (strapSharing == true) Palette.statusWarning else Palette.textTertiary,
+                color = if (strapSharing == true) Palette.statusWarningForeground else Palette.textTertiary,
             )
             // Hidden only once the strap itself has said it is not sharing. While that is unknown the
             // button stays, because "we have not asked" is the state a stranded strap sits in and the one

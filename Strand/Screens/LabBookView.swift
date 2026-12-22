@@ -1218,7 +1218,7 @@ enum LabBookSignals {
     }
 
     static func signedR(_ r: Double) -> String {
-        (r >= 0 ? "+" : "−") + String(format: "%.2f", abs(r))
+        (r >= 0 ? "+" : "−") + UnitFormatter.localizedMark(String(format: "%.2f", abs(r)))
     }
 
     static func strengthWord(_ r: Double) -> String {

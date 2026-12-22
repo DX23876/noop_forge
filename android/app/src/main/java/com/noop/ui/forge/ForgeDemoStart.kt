@@ -154,6 +154,7 @@ object ForgeDemoStart {
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
     private var parsed: Parsed? = null
+    private var parsedNames: Pair<String?, String?> = null to null
     private var tabTaken = false
     private var targetTaken = false
     private val warned = HashSet<String>()
@@ -163,12 +164,18 @@ object ForgeDemoStart {
     }
 
     private fun parse(context: Context): Parsed {
-        parsed?.let { return it }
         var c: Context? = context
         while (c is ContextWrapper && c !is Activity) c = c.baseContext
         val intent = (c as? Activity)?.intent
         val tabName = intent?.getStringExtra(EXTRA_TAB)
         val routeName = intent?.getStringExtra(EXTRA_ROUTE)
+        // A later launch into the same process (`am start --activity-clear-task`) that names another page opens it:
+        // a photo round then needs one cold start instead of one per page. The same names are the same request.
+        if (tabName to routeName != parsedNames) {
+            parsedNames = tabName to routeName
+            parsed = null; tabTaken = false; targetTaken = false
+        }
+        parsed?.let { return it }
         val tab = tabName?.let { n -> resolveTab(n).also { if (it == null) warnOnce("tab", n) } }
         val target = routeName?.let { n -> resolveRoute(n).also { if (it == null) warnOnce("route", n) } }
         return Parsed(tab, target).also { parsed = it }
@@ -179,15 +186,19 @@ object ForgeDemoStart {
         BuildConfig.DEBUG && parse(context).let { it.tab != null || it.target != null }
 
     private fun takeTab(context: Context): ForgeTab? {
-        if (!BuildConfig.DEBUG || tabTaken) return null
+        if (!BuildConfig.DEBUG) return null
+        val tab = parse(context).tab
+        if (tabTaken) return null
         tabTaken = true
-        return parse(context).tab
+        return tab
     }
 
     private fun takeTarget(context: Context): Target? {
-        if (!BuildConfig.DEBUG || targetTaken) return null
+        if (!BuildConfig.DEBUG) return null
+        val target = parse(context).target
+        if (targetTaken) return null
         targetTaken = true
-        return parse(context).target
+        return target
     }
 
     /** Selects the requested tab once. Placed inside the shell, where the tab selection is provided. */

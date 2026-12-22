@@ -3836,3 +3836,23 @@ Analysis migration required: no
 - "Logged in NOOP" was translated as "signed in to NOOP" in all nine languages.
 
 Analysis migration required: no
+
+### 2026-12-22 — Android: a hang that outlived every page, and texts that were never connected
+
+- **The data layer has threads of its own (`CoreThreads`).** Screens reach the store through blocking adapters
+  (`CoreUserInputs.ensure`, `goalLastSync`) from `Dispatchers.IO`, and the work inside asked for a thread of the same
+  pool. With all 64 waiting, no page loaded again until the process ended; seen after about thirty openings in one
+  process, which a strap connection keeps alive. Never let work behind `runBlocking` ask for `Dispatchers.IO`;
+  `CoreThreadsTest` fails when it does.
+- **Nothing waits for the core while the app opens.** The interrupted workout is read back in the background, and
+  `startWorkout` alone waits for that read. The ChatGPT change counter is read directly (`SwiftCore.chatGptRevision`)
+  instead of as a queued core operation after every coach call.
+- **"You are recovered enough" needs a measured night** (`MorningAdvice`, both phones). With a session planned and no
+  night, the advice said it over a recovery twenty days old. The plan stands, the reason names the missing night.
+- **Loading is not empty.** Workouts, Today's latest workout and Training Load say nothing about the store before it was
+  read. "Your vitals" names the last reading instead of "No readings yet" when older ones exist.
+- **Legacy Android pages read the iPhone's catalogue** (`StudioText.t`) or `strings.xml`: about 450 English literals.
+  Without the core the English key is shown with its places filled. `StrandTone.color` is read on every use; as an enum
+  value it kept the colours of the appearance the app opened in. Warning text uses `statusWarningForeground`.
+
+Analysis migration required: no

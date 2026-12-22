@@ -1710,6 +1710,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // Workouts screen and detail sheet.
     val workouts: StateFlow<List<WorkoutRow>> get() = workoutsController.workouts
+    val workoutsRead: StateFlow<Boolean> get() = workoutsController.workoutsRead
 
     fun loadWorkouts() = workoutsController.loadWorkouts()
     suspend fun compareWorkoutsWithCore(): List<com.noop.core.CoreWorkoutRows.Deviation>? =
