@@ -70,7 +70,7 @@ final class SessionFileTests: XCTestCase {
             <sportType>bike</sportType>
             <tags/>
             <workout>
-                <Warmup Duration="600" PowerLow="0.56" PowerHigh="0.76"><textevent timeoffset="0" message="Locker &amp; leicht"/></Warmup>
+                <Warmup Duration="600" PowerLow="0.56" PowerHigh="0.75"><textevent timeoffset="0" message="Locker &amp; leicht"/></Warmup>
                 <IntervalsT Repeat="4" OnDuration="240" OffDuration="120" OnPower="1.13" OffPower="0.5"/>
                 <Cooldown Duration="300" PowerLow="0.55" PowerHigh="0.45"/>
             </workout>
@@ -87,7 +87,7 @@ final class SessionFileTests: XCTestCase {
         XCTAssertEqual(text(out).components(separatedBy: "\r\n"), [
             "[COURSE HEADER]", "VERSION = 2", "UNITS = ENGLISH", "DESCRIPTION = 4 × 4 Minuten",
             "FILE NAME = 4-4-Minuten.erg", "FTP = 250", "MINUTES WATTS", "[END COURSE HEADER]", "[COURSE DATA]",
-            "0\t140", "10\t190",
+            "0\t140", "10\t188",
             "10\t282.5", "14\t282.5", "14\t125.5", "16\t125.5", "16\t282.5", "20\t282.5", "20\t125.5", "22\t125.5",
             "22\t282.5", "26\t282.5", "26\t125.5", "28\t125.5", "28\t282.5", "32\t282.5", "32\t125.5", "34\t125.5",
             "34\t138", "39\t113", "[END COURSE DATA]", "",
@@ -100,7 +100,7 @@ final class SessionFileTests: XCTestCase {
         XCTAssertEqual(text(out).components(separatedBy: "\r\n"), [
             "[COURSE HEADER]", "VERSION = 2", "UNITS = ENGLISH", "DESCRIPTION = 4 × 4 Minuten",
             "FILE NAME = 4-4-Minuten.mrc", "MINUTES PERCENT", "[END COURSE HEADER]", "[COURSE DATA]",
-            "0\t56", "10\t76",
+            "0\t56", "10\t75",
             "10\t113", "14\t113", "14\t50", "16\t50", "16\t113", "20\t113", "20\t50", "22\t50",
             "22\t113", "26\t113", "26\t50", "28\t50", "28\t113", "32\t113", "32\t50", "34\t50",
             "34\t55", "39\t45", "[END COURSE DATA]", "",
@@ -112,12 +112,12 @@ final class SessionFileTests: XCTestCase {
         assertHex(out.bytes, """
         0e205c085c0100002e4649542d9240000000000400010001028403048c0404860005ff009564168c80018e454100001a0004
         0401000b010006028408200701020005003420c3972034204d696e7574656e00000000000000000000000000000000000042
-        00001b0009fe028401010002048603010004048605048606048607010000180702000000c0270900040000000074040000a6
+        00001b0009fe028401010002048603010004048605048606048607010000180702000000c0270900040000000074040000a4
         0400000245696e726f6c6c656e0000000000000000000000000000000201000080a903000400000000f10400001405000000
         00000000000000000000000000000000000000000000000002020000c0d40100040000000059040000720400000100000000
         000000000000000000000000000000000000000002030006010000000204000000ffffffffffffffffff0000000000000000
         0000000000000000000000000000000002040005ffffffff0200000000ffffffffffffffff03000000000000000000000000
-        000000000000000000000000ced7
+        000000000000000000000000022c
         """)
         XCTAssertEqual(out.notes, [])
     }
@@ -126,12 +126,12 @@ final class SessionFileTests: XCTestCase {
         let golden = """
         0e205c085c0100002e4649542d9240000000000400010001028403048c0404860005ff009564168c80018e454100001a0004
         0401000b010006028408200701020005003420c3972034204d696e7574656e00000000000000000000000000000000000042
-        00001b0009fe028401010002048603010004048605048606048607010000180702000000c02709000400000000380000004c
+        00001b0009fe028401010002048603010004048605048606048607010000180702000000c02709000400000000380000004b
         0000000245696e726f6c6c656e0000000000000000000000000000000201000080a9030004000000006a0000007800000000
         00000000000000000000000000000000000000000000000002020000c0d4010004000000002d000000370000000100000000
         000000000000000000000000000000000000000002030006010000000204000000ffffffffffffffffff0000000000000000
         0000000000000000000000000000000002040005ffffffff0200000000ffffffffffffffff03000000000000000000000000
-        0000000000000000000000002c73
+        0000000000000000000000009d42
         """
         assertHex(try output(ride, .fit, options(.percent, text: ["w": "Einrollen"])).bytes, golden)
         assertHex(try output(ride, .fit, options(.percent, text: ["w": "Einrollen"]), profile: .some(nil)).bytes, golden)
@@ -204,7 +204,7 @@ final class SessionFileTests: XCTestCase {
         let s = session(.cycling, [StudioStep(role: .steady, length: .seconds(600), target: .zone(2))])
         let mrc = try output(s, .mrc, profile: known)
         XCTAssertEqual(mrc.notes, [.targetAsEffort])
-        XCTAssertTrue(text(mrc).contains("0\t66\r\n10\t66"), text(mrc))
+        XCTAssertTrue(text(mrc).contains("0\t65.5\r\n10\t65.5"), text(mrc))
         // FIT keeps the pulse: 60 to 70 % of 190.
         let fit = try output(s, .fit, options(.percent), profile: known)
         XCTAssertEqual(fit.notes, [])
