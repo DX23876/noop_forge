@@ -163,7 +163,26 @@ extension CoreCall {
             return await stored { try await reader.store.dailyMetrics(deviceId: string("deviceId"), from: string("from"), to: string("to")) }
         case "read.labMarkers":
             // The Lab Book's readings for one category, as Apple's `LabBookView` reads them.
-            return await stored { try await reader.store.labMarkers(deviceId: string("deviceId"), category: string("category")) }
+            return await stored { try await reader.store.labRecords(deviceId: string("deviceId"), category: string("category")) }
+        case "read.bloodPressure":
+            // Both numbers of every reading and the mmHg axis, as Apple's `BloodPressureCard` draws them.
+            let from = string("from")
+            return await stored { try await reader.store.bloodPressureCourse(deviceId: string("deviceId"), from: from.isEmpty ? nil : from) }
+        case "labs.importBloodPressure":
+            // Health Connect's readings of the window that was read whole; one that failed must not come here.
+            struct Wire: Decodable { var readings: [HealthBloodPressure] }
+            guard let data = try? JSONSerialization.data(withJSONObject: ["readings": args["readings"] ?? []]),
+                  let wire = try? JSONDecoder().decode(Wire.self, from: data), !string("from").isEmpty else { return #"{"error":"args"}"# }
+            return await stored {
+                let changed = try await reader.store.replaceHealthBloodPressureSnapshot(
+                    wire.readings, source: "health-connect", from: string("from"), to: string("to"))
+                return ["ok": true, "changed": changed]
+            }
+        case "labs.removeBloodPressure":
+            return await stored {
+                try await reader.store.removeHealthBloodPressure(source: "health-connect")
+                return ["ok": true]
+            }
         case "read.sleepSessions":
             // `StoreReader.unionSleepSessions` and its computed twin: every block of the union with near-identical
             // nights collapsed, naps kept, as `Repository` reads them for the Sleep screens.

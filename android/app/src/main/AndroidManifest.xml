@@ -145,6 +145,9 @@
          written as a NutritionRecord (FoodHealthConnect). Requested from the Food data page only. -->
     <uses-permission android:name="android.permission.health.READ_NUTRITION" />
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <!-- Blood pressure for the health records (BloodPressureHealthConnect). Read-only; asked for from the switch on the
+         Health records page only, never with the general import. MUST be declared or Health Connect drops the request. -->
+    <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE" />
     <!-- Training Studio (decision S7): the device calendar's busy times only (no title, place or name), read when
          the wearer turns on "Use my calendar" in the plan builder; nothing is written, stored or sent. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
