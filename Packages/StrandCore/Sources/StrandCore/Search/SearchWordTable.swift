@@ -38,14 +38,16 @@ public enum SearchWordTable {
         let unspaced = SearchWords.isUnspaced(phrase)
         let startCounts = phrase.count >= (unspaced ? 1 : 3)
         let padded = " " + phrase + " "
-        func complete(_ word: String) -> Bool {
-            word == phrase || (word.count > 3 && padded.contains(" " + word + " "))
+        // An English word that another language borrowed ("Strap" in German) stays an English word: inside a longer
+        // phrase it does not speak for the words beside it.
+        func complete(_ word: String, borrowed: Bool) -> Bool {
+            word == phrase || (word.count > 3 && !borrowed && padded.contains(" " + word + " "))
                 || (unspaced && word.count > 1 && SearchWords.isUnspaced(word) && phrase.contains(word))
         }
         func begins(_ word: String) -> Bool { word.hasPrefix(phrase) || word.contains(" " + phrase) }
         return folded.filter { group in
             group.english.contains(phrase)
-                || group.others.contains { $0.value.contains(where: complete) }
+                || group.others.contains { $0.value.contains { complete($0, borrowed: group.english.contains($0)) } }
                 || (startCounts && group.others[language]?.contains(where: begins) == true)
         }.flatMap { $0.english + ($0.others[language] ?? []) }
     }

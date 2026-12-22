@@ -3,7 +3,21 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-22 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
+Last updated: 2026-12-22 evening (big round on `feature/forge-next`, everything goes into 13.2; `main` untouched, nothing pushed)
+
+## Big round (2026-12-22, branch `feature/forge-next`)
+
+- Merged locally: the outside pull requests 155 to 164 with corrections, the calm iPhone pages, Android's main-thread
+  work, four packages of everyday features, fewer reads in the core, and the core of training stages 1, 2, 3 and 5
+  (planning engine 4, course, weather and fuelling models, strength round two, stored sensor values, trainer control,
+  export). New migrations v129 (strength) and v130 (session measures).
+- In work, each on its own branch: race page (`feature/fn-race-screens`), strength screens
+  (`feature/fn-strength-screens`), sensors, analysis, radar and trainer (`feature/fn-sensor-screens`), swimming and
+  triathlon (`feature/fn-multisport`), and iPhone cards that never loaded (`feature/fn-empty-cards`).
+- Checked: Android compiles (`compileFullDebugKotlin`) on the tree before the planner merge. The full package suites run
+  on the merged tree; results go here. Not checked yet: iPhone build, StrandTests, any screen, any real sensor.
+- A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
+  that way did not load.
 
 ## Forge visual checkpoint (2026-12-22)
 
