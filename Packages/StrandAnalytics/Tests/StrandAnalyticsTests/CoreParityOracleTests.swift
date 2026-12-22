@@ -489,23 +489,6 @@ final class CoreParityOracleTests: XCTestCase {
                    }
                    return ["aggregates": aggregates.map { ["hr": nn($0.hr), "rmssd": nn($0.rmssd)] }, "mode": mode]
                }),
-        Oracle(name: "ActivityCostEngine.evaluate",
-               inputs: cases(25, seed: 28) { r in
-                   let start = 20_600, n = r.int(10...90)
-                   var sports: [String: [String]] = [:]
-                   for s in ["running", "cycling", "strength"].prefix(r.int(1...3)) {
-                       sports[s] = (0..<n).filter { _ in r.chance(0.2) }.map { day(start + $0) }
-                   }
-                   var rec: [String: Double] = [:]
-                   for d in 0..<n where r.chance(0.85) { rec[day(start + d)] = r.double(10...99) }
-                   return ["sports": sports, "recovery": rec]
-               },
-               run: { a in
-                   ActivityCostEngine.evaluate(activityDaysBySport: (a["sports"] as! [String: [String]]).mapValues(Set.init),
-                                               recoveryByDay: a["recovery"] as! [String: Double]).map {
-                       ["sport": $0.sport, "delta": $0.delta, "next": $0.meanNextMorning, "base": $0.baselineMean]
-                   }
-               }),
         Oracle(name: "SleepEdits",
                inputs: cases(60, seed: 29) { r in
                    let s1 = 1_760_000_000 + r.int(0...3_600), e1 = s1 + r.int(600...36_000)

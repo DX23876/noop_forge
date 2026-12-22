@@ -897206,6 +897206,326 @@
           }
         }
       }
+    },
+    "After %@ your Charge is usually about the same the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist wie sonst (%2$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually about the same the next morning (%2$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar como siempre a la mañana siguiente (%2$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général comme d'habitude le lendemain matin (%2$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è come sempre il mattino dopo (%2$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar como sempre na manhã seguinte (%2$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你次日早晨的 Recovery 通常与平时相近（%2$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你次日早晨的 Recovery 通常與平時相近（%2$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld higher the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist um %2$lld höher (%3$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld higher the next morning (%3$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más alta a la mañana siguiente (%3$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus haute de %2$lld le lendemain matin (%3$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più alta di %2$lld il mattino dopo (%3$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle wyższa o %2$lld (liczba sesji: %3$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais alta na manhã seguinte (%3$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно выше на %2$lld (тренировок: %3$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你次日早晨的 Recovery 通常高 %2$lld（%3$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你次日早晨的 Recovery 通常高 %2$lld（%3$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld lower the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist um %2$lld niedriger (%3$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld lower the next morning (%3$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más baja a la mañana siguiente (%3$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus basse de %2$lld le lendemain matin (%3$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più bassa di %2$lld il mattino dopo (%3$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle niższa o %2$lld (liczba sesji: %3$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais baixa na manhã seguinte (%3$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно ниже на %2$lld (тренировок: %3$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你次日早晨的 Recovery 通常低 %2$lld（%3$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你次日早晨的 Recovery 通常低 %2$lld（%3$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld lower and takes more than a week to come back (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery meist um %2$lld niedriger und braucht mehr als eine Woche zurück (%3$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld lower and takes more than a week to come back (%3$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más baja y tarda más de una semana en volver (%3$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus basse de %2$lld et met plus d'une semaine à revenir (%3$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più bassa di %2$lld e impiega più di una settimana a tornare (%3$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery jest zwykle niższa o %2$lld i wraca dopiero po ponad tygodniu (liczba sesji: %3$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais baixa e demora mais de uma semana a voltar (%3$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery обычно ниже на %2$lld и возвращается больше недели (тренировок: %3$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你的 Recovery 通常低 %2$lld，一周以上才恢复（%3$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你的 Recovery 通常低 %2$lld，一週以上才恢復（%3$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld lower, back after %lld days (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery meist um %2$lld niedriger, nach %3$lld Tagen ist sie wieder wie sonst (%4$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld lower, back after %3$lld days (%4$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más baja y vuelve a los %3$lld días (%4$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus basse de %2$lld et revient au bout de %3$lld jours (%4$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più bassa di %2$lld e torna dopo %3$lld giorni (%4$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery jest zwykle niższa o %2$lld i wraca po %3$lld dniach (liczba sesji: %4$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais baixa e volta ao fim de %3$lld dias (%4$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery обычно ниже на %2$lld и возвращается на %3$lld-й день (тренировок: %4$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你的 Recovery 通常低 %2$lld，%3$lld 天后恢复（%4$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你的 Recovery 通常低 %2$lld，%3$lld 天後恢復（%4$lld 次訓練）。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

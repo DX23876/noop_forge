@@ -581,6 +581,7 @@ public enum CoreCall {
         if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {
             return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
         }
+        if op.hasPrefix("activity."), let handled = await CoreActivityCost.run(op, args: args, reader: reader) { return handled }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }

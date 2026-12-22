@@ -222,6 +222,61 @@
       },
       "extractionState" : "manual"
     },
+    "After %@ your Charge is usually %lld higher the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Erholung am nächsten Morgen meist um %2$lld höher (%3$lld Einheiten)."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "After %@ your Charge is usually %lld lower and takes more than a week to come back (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Erholung meist um %2$lld niedriger und braucht mehr als eine Woche zurück (%3$lld Einheiten)."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "After %@ your Charge is usually %lld lower the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Erholung am nächsten Morgen meist um %2$lld niedriger (%3$lld Einheiten)."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "After %@ your Charge is usually %lld lower, back after %lld days (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Erholung meist um %2$lld niedriger, nach %3$lld Tagen ist sie wieder wie sonst (%4$lld Einheiten)."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "After %@ your Charge is usually about the same the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Erholung am nächsten Morgen meist wie sonst (%2$lld Einheiten)."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "An Effort of %@ to %@ fits today." : {
       "localizations" : {
         "de" : {

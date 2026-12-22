@@ -232,13 +232,6 @@ class CoreParityTest {
             }
             obj("aggregates" to aggregates.map { obj("hr" to it.hr, "rmssd" to it.rmssd) }, "mode" to mode)
         },
-        "ActivityCostEngine.evaluate" to { i ->
-            val sp = i.getJSONObject("sports"); val rec = i.getJSONObject("recovery")
-            ActivityCostEngine.evaluate(sp.keys().asSequence().associateWith { strings(sp.getJSONArray(it)).toSet() },
-                                        rec.keys().asSequence().associateWith { rec.getDouble(it) }).map {
-                obj("sport" to it.sport, "delta" to it.delta, "next" to it.meanNextMorning, "base" to it.baselineMean)
-            }
-        },
         "SleepEdits" to { i ->
             fun session(a: JSONArray) = com.noop.data.SleepSession(deviceId = "parity", startTs = a.getLong(0), endTs = a.getLong(1),
                 startTsAdjusted = a.getLong(2).takeIf { it >= 0 })

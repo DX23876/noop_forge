@@ -514,15 +514,15 @@ struct WorkoutsView: View {
 
     /// After a manual save / relabel, look up whether `sport` has a solid/building ActivityCost entry
     /// (n ≥ minSessions) and, if so, show its plain-English sentence as a transient caption that
-    /// auto-clears. Copy is "usually"/"personal pattern" framed (the engine's own wording) — never a
+    /// auto-clears. Copy is "usually"/"personal pattern" framed (`ActivityCostText`) — never a
     /// law. Computes off the freshly reloaded sessions + the merged daily Charge.
     private func showPostLogNote(forSport sport: String) async {
         let costs = InsightsView.computeActivityCosts(workouts: allRows, days: repo.days)
-        guard let match = costs.first(where: { $0.sport == sport }) else {
+        guard let match = ActivityCostRead.cost(of: sport, in: costs) else {
             await MainActor.run { postLogNote = nil }
             return
         }
-        let sentence = match.sentence()
+        let sentence = ActivityCostText.card(match)
         await MainActor.run { withAnimation(.easeOut(duration: 0.2)) { postLogNote = sentence } }
         // Auto-dismiss after a few seconds (transient caption, not a permanent card).
         try? await Task.sleep(nanoseconds: 7_000_000_000)
