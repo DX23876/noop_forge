@@ -182,11 +182,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Pairing outlives the page that started it: the page closes as soon as the strap is picked. */
-    fun registerDeviceInBackground(device: com.noop.data.PairedDeviceRow, makeActive: Boolean) {
-        viewModelScope.launch { registerDevice(device, makeActive) }
-    }
-
     /**
      * One WHOOP entry (fork): pair a WHOOP from the Forge page or the classic wizard. [replaces] true asks
      * the core to let this strap take over the one WHOOP entry; it answers false when there is none to
@@ -1864,18 +1859,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         launchRescoreAfterEdit()
     }
 
-    /** Restore EVERY session the undo strip is holding, then re-score ONCE (#1492).
-     *
-     *  A bed/wake correction can retire several fragments of a bridged night, and the single-session call
-     *  above re-scores on each invocation — looping it would run a full analyzeRecent per restored
-     *  fragment, back to back, on the exact pass #1005/#836 found to be the heaviest thing NOOP does in the
-     *  background. The restores are independent; only the scoring needs to see the finished set. */
-    suspend fun undoDeleteSleepSessions(sessions: List<com.noop.data.SleepSession>) {
-        if (sessions.isEmpty()) return
-        sessions.forEach { runCatching { repository.undoDeleteSleepSession(it) } }
-        launchRescoreAfterEdit()
-    }
-
     /** Re-open one deliberately deleted sleep window (#515): remove its durable tombstone first, then
      *  immediately run the normal detector/scorer over the stored raw data. Unlike optimistic edits, this
      *  returns false when the marker could not be removed — rescoring while it is still present would keep
@@ -2344,29 +2327,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 flight.edit().putBoolean("in_flight", false).commit()
             }
-        }
-    }
-
-    /**
-     * The wearer asked for an import now: pulls a workout another app (a watch's companion) wrote to Health
-     * Connect without waiting for the on-open catch-up interval or going through Data Sources. Unlike the
-     * catch-up it runs whether or not auto-sync is on, since the wearer asked for it. [onResult] gets one
-     * line to show, on the main thread.
-     *
-     * Adopted from #56 by @rome6, whose version called this from a sync button in the Training header. The
-     * button is not here: the same "fetch now" is the pull gesture, which every tab offers and which asks
-     * every connected source rather than this one alone.
-     */
-    fun syncHealthConnectNow(onResult: (String) -> Unit) {
-        if (_hcSyncing.value) return
-        viewModelScope.launch {
-            val message = when (val outcome = runHealthConnectImport(months = 1)) {
-                HcImportOutcome.Unavailable -> appContext.getString(com.noop.R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d)
-                HcImportOutcome.NotGranted -> appContext.getString(com.noop.R.string.cx_hc_not_granted)
-                HcImportOutcome.Busy -> appContext.getString(com.noop.R.string.forge_import_progress_title)
-                is HcImportOutcome.Done -> outcome.message
-            }
-            onResult(message)
         }
     }
 

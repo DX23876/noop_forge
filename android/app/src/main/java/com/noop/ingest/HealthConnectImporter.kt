@@ -213,9 +213,6 @@ object HealthConnectImporter {
     fun requestFor(types: Set<ImportType>): Set<String> =
         if (types.isEmpty()) emptySet() else permissionsFor(types) + HISTORY_PERMISSION
 
-    internal fun recordTypesFor(types: Set<ImportType>): Set<KClass<out Record>> =
-        types.mapTo(linkedSetOf()) { it.recordType }
-
     internal fun readableRecordTypes(
         types: Set<ImportType>,
         grantedPermissions: Set<String>,
@@ -345,22 +342,6 @@ object HealthConnectImporter {
         val inferred = typesFromGrantedPermissions(granted)
         if (inferred.isNotEmpty()) setSelectedTypes(context, inferred)
     }
-
-    /**
-     * Whether the user has been asked about every permission of the selected types (#949/#645).
-     *
-     * The stored value is the union of permissions previously presented, not just the last selected
-     * set. Narrowing a selection therefore never causes another prompt; selecting a new type prompts
-     * once. Declining is remembered: a type the wearer turned down in Health Connect's own screen is not
-     * asked for again on the next tap (owner decision 2026-11-14); they can still allow it there.
-     *
-     * The old implementation stored all permissions as the same comma-separated signature. Parsing
-     * it as an asked set makes this migration backward-compatible without a preference rewrite.
-     */
-    fun hasUnaskedPermissions(
-        context: Context,
-        types: Set<ImportType> = selectedTypes(context),
-    ): Boolean = unaskedPermissions(askedPermissions(context), types).isNotEmpty()
 
     /** Record that the user has now been asked about the selected types' permissions. */
     fun markPermissionsAsked(
@@ -1281,101 +1262,6 @@ object HealthConnectImporter {
             message = if (total == 0) NOTHING_FOUND
             else "Imported $total rows from Health Connect.",
         )
-    }
-
-    /**
-     * Live top-up of TODAY's Health Connect step total (#150 follow-up). [import] is a manual
-     * one-shot, so today's stored steps freeze at import time while the real count keeps climbing —
-     * past days were fine, today wasn't. This does ONE StepsRecord read over [startOfDay, now],
-     * bucketed by record START day exactly like [import], and rewrites only today's "health-connect"
-     * [AppleDaily] row. The existing row is read first and updated via `copy(steps = …)` because
-     * [WhoopRepository.upsertAppleDaily] is a Room `@Upsert` — on a (deviceId, day) conflict it
-     * REPLACES the whole row, so a fresh steps-only row would null every other column.
-     *
-     * Returns the live sum, or the stored count when today read zero, or null when Health Connect
-     * is unavailable / steps aren't granted / there's nothing at all. Never throws.
-     */
-    suspend fun refreshTodaySteps(context: Context, repo: WhoopRepository): Int? {
-        if (sdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) return null
-        if (ImportType.STEPS !in selectedTypes(context)) return null
-        val client = client(context)
-        val granted = try {
-            client.permissionController.getGrantedPermissions()
-        } catch (e: Exception) {
-            return null
-        }
-        if (HealthPermission.getReadPermission(StepsRecord::class) !in granted) return null
-
-        val zone = ZoneId.systemDefault()
-        val today = LocalDate.now(zone)
-        val dayKey = today.toString()
-        // #589: per-SOURCE sums so the live top-up de-overlaps a phone+watch pair exactly like [import]
-        // (sum within a source, MAX across sources), instead of summing them into a ~2x inflated count.
-        val stepsBySource = HashMap<String, Long>()
-        // Today's steps per hour and per source, for the core's gap rule (see the spread below).
-        val stepsByHourBySource = HashMap<Long, HashMap<String, Long>>()
-        val todayStart = today.atStartOfDay(zone).toEpochSecond()
-        val selfPackage = context.packageName // #528: skip our own writes (see readAll / isSelfWritten)
-        // readAll swallows a failed read (the map stays empty), so a flaky provider degrades to the stored
-        // row below rather than clobbering it with zero. Whether it finished matters for the HOURLY rows
-        // too, and for them it is worse: an hour's row is REPLACED, so a read that died on a later page
-        // would write a third of an hour over the complete figure the last full import left.
-        val stepsReadOk = readAll(
-            client, StepsRecord::class,
-            // #1002: reach back an extra day. The FILTER is in the phone's zone but the day key below is
-            // now the record's own, and a record whose offset sits EAST of the phone's zone can belong to
-            // today while having started before the phone's midnight — fetching only from midnight would
-            // miss it, and the write below replaces a stored count with any non-zero sum, so a miss would
-            // overwrite a good figure with a low one. A day of slack covers every real offset (-12..+14).
-            // The `== dayKey` test still decides membership, so the extra records are read and discarded;
-            // step records are coarse interval rows, a handful per day, so this is cheap on a screen refresh.
-            TimeRangeFilter.between(today.minusDays(1).atStartOfDay(zone).toInstant(), Instant.now()),
-            selfPackage,
-        ) { r ->
-            // The filter matches by overlap — drop records that STARTED yesterday so the bucketing
-            // agrees with [import]'s dayOf(r.startTime, r.startZoneOffset). #1002: keyed by the
-            // record's own offset for that agreement; `today` stays the phone's zone, which is what
-            // "today" means for a live top-up of the screen you are looking at.
-            val src = r.metadata.dataOrigin.packageName
-            if (localDayKey(r.startTime, r.startZoneOffset, zone) == dayKey) {
-                stepsBySource[src] = (stepsBySource[src] ?: 0L) + r.count
-            }
-            // Today's hours too, or the core's gap rule has no phone steps for today until the next full
-            // import and simply never fires for the day the wearer is looking at. Spread over the hours a
-            // record touches exactly as [import] does, keeping only the hours of today: a record that
-            // started yesterday contributes the part that falls after midnight, and nothing before it is
-            // rewritten from this partial read.
-            spreadOverHours(r.startTime, r.endTime, r.count, zone) { hour, steps ->
-                if (hour >= todayStart) {
-                    val byHour = stepsByHourBySource.getOrPut(hour) { HashMap() }
-                    byHour[src] = (byHour[src] ?: 0L) + steps
-                }
-            }
-        }
-        val sum = maxSourceLong(stepsBySource) // #589 de-overlap: max source, not cross-source sum
-
-        val existing = try {
-            repo.appleDaily(HC_DEVICE, dayKey, dayKey).firstOrNull()
-        } catch (e: Exception) {
-            null
-        }
-        // Zero is indistinguishable from "no data yet today" — never overwrite a stored count with it.
-        if (sum <= 0L) return existing?.steps
-
-        val updated = existing?.copy(steps = sum.toInt())
-            ?: AppleDaily(deviceId = HC_DEVICE, day = dayKey, steps = sum.toInt())
-        try {
-            if (existing == null) repo.upsertDevice(HC_DEVICE, name = "Health Connect")
-            repo.upsertAppleDaily(listOf(updated))
-            val hourRows = if (!stepsReadOk) emptyList() else stepsByHourBySource.mapNotNull { (hour, bySource) ->
-                val steps = maxSourceLong(bySource)
-                if (steps > 0L) AppleStepHour(deviceId = HC_DEVICE, ts = hour, steps = steps.toInt()) else null
-            }
-            if (hourRows.isNotEmpty()) repo.upsertAppleStepHours(hourRows)
-        } catch (e: Exception) {
-            return existing?.steps
-        }
-        return sum.toInt()
     }
 
     // MARK: - paginated read helper

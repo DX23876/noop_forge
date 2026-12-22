@@ -702,31 +702,6 @@ private fun flagColor(flag: ReadinessEngine.Flag): Color = when (flag) {
     ReadinessEngine.Flag.BAD -> Palette.metricRose
 }
 
-@Composable
-internal fun IllnessBanner(message: String) {
-    // Frosted Bevel warning card (amber tint), matches the Swift HealthAlertBanner.
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Metrics.cardRadius))
-            .frostedCardSurface(tint = Palette.statusWarning, cornerRadius = Metrics.cardRadius)
-            .padding(Metrics.space14),
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Palette.statusWarning.copy(alpha = StrandAlpha.warningFill)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarning)
-        }
-        Text(message, style = NoopType.subhead, color = Palette.textPrimary)
-    }
-}
-
 private fun sleepValue(d: DailyMetric?): String {
     val m = d?.totalSleepMin ?: return NO_DATA
     val total = m.roundToInt()
