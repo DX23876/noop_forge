@@ -445,6 +445,13 @@ enum StrengthRoundText {
         return rounds + " · " + String(localized: "\(extra) more reps")
     }
 
+    /// "Rep 3: hold 4" while repetitions are held.
+    static func hold(_ moment: RepetitionHold.Moment) -> String {
+        if moment.isDone { return String(localized: "All repetitions done") }
+        return moment.isHolding ? String(localized: "Rep \(moment.rep): hold \(moment.remaining)")
+            : String(localized: "Rep \(moment.rep): move")
+    }
+
     static func clock(_ seconds: Int) -> String {
         let s = max(0, seconds)
         return s >= 3_600 ? String(format: "%d:%02d:%02d", s / 3_600, s % 3_600 / 60, s % 60)

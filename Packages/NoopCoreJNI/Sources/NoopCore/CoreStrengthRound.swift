@@ -143,6 +143,14 @@ enum CoreStrengthRound {
             return CoreRead.json(CircuitPlan.Kind.allCases.map {
                 ChoiceWords(kind: $0.rawValue, title: StrengthRoundText.circuit($0), line: StrengthRoundText.circuitLine($0))
             })
+        case "training.round.rest":
+            // The rest a just-ticked set starts, zero when none is due: Android's timer runs on the page.
+            guard let draft = (try? await store.workoutDraft()) ?? nil, let exercise = uuid("exercise"), let set = uuid("set"),
+                  let e = draft.exercises.firstIndex(where: { $0.id == exercise }),
+                  let i = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return CoreRead.json(Rest(seconds: 0)) }
+            let timer = WorkoutStepRules.restTimer(afterSet: i, ofExercise: e, in: draft, restPauseSeconds: int("restPauseSeconds") ?? 20,
+                                                   rules: TrainingPreferences.restRules, now: now)
+            return CoreRead.json(Rest(seconds: timer.map { $0.endsAtTs - $0.startedAtTs } ?? 0))
         case "training.round.clock":
             return CoreRead.json(await clock(store: store, now: int("now") ?? now))
         default:
@@ -227,8 +235,13 @@ enum CoreStrengthRound {
         let timerRemaining: Int?
         let timerOver: Int?
         let hold: RepetitionHold.Moment?
+        let holdText: String?
+        /// The set a running timed set belongs to, nil without one.
+        let timedSetId: String?
         let rules: RestTimerRules
     }
+
+    private struct Rest: Encodable { let seconds: Int }
 
     static func clock(store: WhoopStore, now: Int) async -> Clock? {
         guard let draft = (try? await store.workoutDraft()) ?? nil else { return nil }
@@ -246,7 +259,9 @@ enum CoreStrengthRound {
            let holdS = set.holdPerRepS, let reps = ProgressionReference.reps(of: set) {
             hold = RepetitionHold(reps: reps, holdS: holdS).moment(elapsed: NativeWorkoutEngine.timedSeconds(timer, now: now))
         }
-        return Clock(circuits: circuits, timerRemaining: reading?.remaining, timerOver: reading?.over, hold: hold, rules: rules)
+        return Clock(circuits: circuits, timerRemaining: reading?.remaining, timerOver: reading?.over, hold: hold,
+                     holdText: hold.map(StrengthRoundText.hold),
+                     timedSetId: draft.timer.flatMap { $0.kind == .timedSet ? $0.setId?.uuidString : nil }, rules: rules)
     }
 
     private static func history(_ store: WhoopStore, _ reader: StoreReader, _ args: [String: Any]) async -> ResolvedStrengthHistory {
@@ -282,10 +297,16 @@ extension CoreTraining {
                 guard let place = NativeWorkoutEngine.finishTimedSet(in: &draft, now: now) else { return false }
                 draft.exercises[place.exercise].sets[place.set].isCompleted = true
             case "holdPerRep":
-                guard let exercise = uuid("exercise"), let set = uuid("set"),
-                      let e = draft.exercises.firstIndex(where: { $0.id == exercise }),
-                      let s = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return false }
-                draft.exercises[e].sets[s].holdPerRepS = int("seconds").flatMap { $0 > 0 ? min(60, $0) : nil }
+                // One named set, or every open working set of the exercise, as the iPhone's sheet sets it.
+                guard let exercise = uuid("exercise"), let e = draft.exercises.firstIndex(where: { $0.id == exercise })
+                else { return false }
+                let only = uuid("set"), hold = int("seconds").flatMap { $0 > 0 ? min(60, $0) : nil }
+                let places = draft.exercises[e].sets.indices.filter { at in
+                    let set = draft.exercises[e].sets[at]
+                    return only.map { $0 == set.id } ?? (set.phase == .work && !set.isCompleted)
+                }
+                guard !places.isEmpty else { return false }
+                for at in places { draft.exercises[e].sets[at].holdPerRepS = hold }
             case "formSuperset":
                 let members = (args["exercises"] as? [String] ?? []).compactMap(UUID.init(uuidString:))
                 try NativeWorkoutEngine.formSuperset(members, in: &draft)

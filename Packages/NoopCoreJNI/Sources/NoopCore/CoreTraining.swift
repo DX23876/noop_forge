@@ -499,6 +499,13 @@ public enum CoreTraining {
     public static func strapStep(store: WhoopStore) async -> StrapStep {
         guard var draft = (try? await store.workoutDraft()) ?? nil else { return StrapStep(outcome: "noDraft") }
         guard draft.state == .active else { return StrapStep(outcome: "paused") }
+        // A running timed set is finished, as on the iPhone: the lifter is under the bar or in the plank.
+        if draft.timer?.kind == .timedSet,
+           let place = NativeWorkoutEngine.finishTimedSet(in: &draft, now: Int(Date().timeIntervalSince1970)) {
+            draft.exercises[place.exercise].sets[place.set].isCompleted = true
+            guard (try? await store.saveWorkoutDraft(draft)) != nil else { return StrapStep(outcome: "noDraft") }
+            return StrapStep(outcome: "completed", exerciseId: draft.exercises[place.exercise].exerciseId, draft: draft)
+        }
         guard let next = NativeWorkoutEngine.nextOpenSet(in: draft) else { return StrapStep(outcome: "allDone") }
         let exercise = draft.exercises[next.exercise]
         let set = exercise.sets[next.set]
@@ -606,21 +613,10 @@ public enum CoreTraining {
             }
             if let last = draft.exercises.last, last.sets.isEmpty { try? NativeWorkoutEngine.appendSet(to: last.id, in: &draft) }
         case "togglePause":
-            // Pauses or resumes the workout (`NativeWorkoutSessionModel.toggleWorkoutPause`); Android's rest
-            // runs on the page, so there is no draft timer to hold.
+            // Pauses or resumes the workout (`NativeWorkoutSessionModel.toggleWorkoutPause`), and with it a timed set
+            // that is running. Android's rest runs on the page and is not part of the draft.
             let now = Int(Date().timeIntervalSince1970)
-            if draft.state == .active {
-                draft.state = .paused
-                draft.interruptionReason = .userPaused
-                draft.pauseIntervals = (draft.pauseIntervals ?? []) + [.init(startedAtTs: now)]
-            } else if draft.state == .paused || draft.state == .interrupted {
-                draft.state = .active
-                draft.interruptionReason = nil
-                if var intervals = draft.pauseIntervals, let last = intervals.indices.last, intervals[last].endedAtTs == nil {
-                    intervals[last].endedAtTs = now
-                    draft.pauseIntervals = intervals
-                }
-            }
+            if draft.state == .active { WorkoutStepRules.pauseWorkout(&draft, now: now) } else { WorkoutStepRules.resumeWorkout(&draft, now: now) }
         case "workoutNote":
             let note = (args["note"] as? String) ?? ""
             draft.note = note.isEmpty ? nil : note

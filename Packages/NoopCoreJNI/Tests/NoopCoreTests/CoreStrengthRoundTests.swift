@@ -154,6 +154,43 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertEqual(done?.exercises[0].sets[0].isCompleted, true)
     }
 
+    /// The strap's double-tap and the page's clock know a running timed set, and one hold covers every open set.
+    func testAHeldTimedSetIsCountedAndFinishedFromTheStrap() async throws {
+        let (store, reader, draft) = try await session()
+        let exercise = draft.exercises[0], set = exercise.sets[0]
+        let ids: [String: Any] = ["exercise": exercise.id.uuidString, "set": set.id.uuidString]
+        _ = await CoreTraining.changeDraft(store: store, args: ids.merging(["change": "set", "reps": 5]) { a, _ in a })
+        let held = await CoreTraining.changeDraft(store: store, args: ["change": "holdPerRep", "exercise": exercise.id.uuidString,
+                                                                       "seconds": 4])
+        XCTAssertTrue(held?.exercises[0].sets.allSatisfy { $0.holdPerRepS == 4 } == true)
+        _ = await CoreTraining.changeDraft(store: store, args: ids.merging(["change": "startTimedSet"]) { a, _ in a })
+        let clock = try await call("clock", [:], store, reader) as? [String: Any]
+        XCTAssertEqual(clock?["timedSetId"] as? String, set.id.uuidString)
+        XCTAssertNotNil(clock?["holdText"])
+        let paused = await CoreTraining.changeDraft(store: store, args: ["change": "togglePause"])
+        XCTAssertNotNil(paused?.timer?.pausedRemainingSeconds, "the workout's pause holds the timed set too")
+        _ = await CoreTraining.changeDraft(store: store, args: ["change": "togglePause"])
+        let step = await CoreTraining.strapStep(store: store)
+        XCTAssertEqual(step.outcome, "completed")
+        XCTAssertEqual(step.draft?.exercises[0].sets[0].isCompleted, true)
+        XCTAssertNil(step.draft?.timer)
+    }
+
+    /// Inside a superset the rest waits for the last member of the round.
+    func testTheRestFollowsTheSuperset() async throws {
+        let (store, reader, draft) = try await session()
+        _ = await CoreTraining.changeDraft(store: store, args: ["change": "formSuperset", "exercises": draft.exercises.map(\.id.uuidString)])
+        func tick(_ index: Int) async throws -> Int? {
+            let ids: [String: Any] = ["exercise": draft.exercises[index].id.uuidString, "set": draft.exercises[index].sets[0].id.uuidString]
+            _ = await CoreTraining.changeDraft(store: store, args: ids.merging(["change": "set", "done": true]) { a, _ in a })
+            return (try await call("rest", ids, store, reader) as? [String: Any])?["seconds"] as? Int
+        }
+        let first = try await tick(0)
+        XCTAssertEqual(first, 0)
+        let second = try await tick(1)
+        XCTAssertGreaterThan(second ?? 0, 0)
+    }
+
     func testOwnWarmupStepsReachTheDraft() async throws {
         let (store, _, draft) = try await session()
         let exercise = draft.exercises[0]

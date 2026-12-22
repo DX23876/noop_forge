@@ -582,10 +582,7 @@ struct WorkoutRestDock: View {
 
     /// "Rep 3: hold 4" while repetitions are held.
     private func holdText(now: Int) -> String? {
-        guard let moment = model.holdMoment(now: now) else { return nil }
-        if moment.isDone { return String(localized: "All repetitions done") }
-        return moment.isHolding ? String(localized: "Rep \(moment.rep): hold \(moment.remaining)")
-            : String(localized: "Rep \(moment.rep): move")
+        model.holdMoment(now: now).map(StrengthRoundText.hold)
     }
 
     /// The word under the time: the timer's own, or "Ready" once the gym coach's cue says so.
