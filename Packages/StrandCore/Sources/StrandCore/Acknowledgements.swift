@@ -88,6 +88,7 @@ public enum Acknowledgements {
         Contributor(handle: "@Partixel", work: "Android notifications on the wrist, quiet hours that end at waking, the WHOOP 4.0 buzz count"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@cmiami", work: "Coach model lists from one shared catalogue, OpenAI through the Responses API"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@garvit-pandia", work: "Calm me on Android that ends on time and slows its pace"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@jmwhelan", work: "Weight goals that start at a typed weight or on an earlier day"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@fadkeprasad", work: "Power-saving cadence for automatic syncs"),
         Contributor(handle: "@paradix86", work: "Italian WHOOP exports"),
         Contributor(handle: "@msff", work: "Mac menu-bar redraws"),

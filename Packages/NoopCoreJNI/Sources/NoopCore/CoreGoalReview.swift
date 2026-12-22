@@ -20,6 +20,7 @@ enum CoreGoalReview {
         var replaceCandidate: UUID?
     }
     private static var session: Session?
+    private static var currentWeightKg: Double?
 
     struct Choice: Encodable { var id: String, label: String, on: Bool }
     struct Goal: Encodable {
@@ -50,8 +51,10 @@ enum CoreGoalReview {
         var labels: [String: String]
     }
 
-    static func run(_ op: String, _ args: [String: Any]) -> State {
+    /// `currentWeightKg` is what the wearer weighs now; a weight goal that is changed is judged from it, as in iOS's review.
+    static func run(_ op: String, _ args: [String: Any], currentWeightKg: Double? = nil) -> State {
         let weightKg = (args["weightKg"] as? NSNumber)?.doubleValue ?? 0
+        self.currentWeightKg = currentWeightKg
         var ask: String?, error: String?, applied = false
         func uuid(_ key: String) -> UUID? { (args[key] as? String).flatMap(UUID.init(uuidString:)) }
         switch op {
@@ -146,12 +149,17 @@ enum CoreGoalReview {
 
     // MARK: - Applying (`attemptApply`, `proceedPastLimits`, `applySelection`)
 
+    private static func safety(_ d: CoachGoalSetupProposal.GoalDraft, weightKg: Double) -> GoalSafetyGate.Assessment {
+        GoalSafetyGate.assess(goal: d.goal, bodyWeightKg: weightKg,
+                              currentWeightKg: d.editingId == nil ? nil : currentWeightKg)
+    }
+
     private static func apply(stage: String, reason: String, weightKg: Double) -> (String?, String?, Bool) {
         guard var s = session else { return (nil, "This draft is no longer waiting for review.".localizedCatalogValue, false) }
         let goals = CoachGoalStore.shared
         let limitText = String(format: "You already have %lld active goals. Close or set one aside first.".localizedCatalogValue,
                                CoachGoalStore.maxActiveGoals)
-        let safety = s.goal.map { GoalSafetyGate.assess(goal: $0.goal, bodyWeightKg: weightKg) }
+        let safety = s.goal.map { self.safety($0, weightKg: weightKg) }
         func proceed() -> (String?, String?, Bool) {
             let existingAck = s.goal?.editingId.flatMap { goals.goal(id: $0)?.acknowledgedRisk }
             if s.includeGoal, safety?.requiresReason == true, existingAck == nil { return ("reason", nil, false) }
@@ -257,7 +265,7 @@ enum CoreGoalReview {
                 hasDate: g.targetDate != nil, date: (g.targetDate ?? Date()).timeIntervalSince1970,
                 tags: CoachGoal.MotivationTag.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue,
                                                                     on: g.motivationTags.contains($0)) },
-                safetyWarning: GoalSafetyGate.assess(goal: g, bodyWeightKg: weightKg).warning,
+                safetyWarning: safety(d, weightKg: weightKg).warning,
                 volumeWarning: GoalVolumeGate.assess(draft: g, against: store.activeGoals, excludingId: d.editingId).warning)
         }
         let routines = s.routines.map { r -> Routine in

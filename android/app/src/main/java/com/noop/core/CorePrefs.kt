@@ -29,6 +29,10 @@ object CorePrefs {
     const val STEPS_SOURCE = "steps.source"
     private val MIRRORED = setOf(DEFAULT_REST, WARMUP_REST, WEIGHT_UNIT, EFFORT_SCALE)
 
+    /** Hands the core the body-measurement unit, so it shows and reads weights in kg or lb as this phone does. */
+    fun writeBodyUnit(context: Context) =
+        write(context, "units.system", com.noop.ui.UnitPrefs.system(context).raw)
+
     fun read(context: Context): JSONObject = readOrNull(context) ?: JSONObject()
 
     /** The stored values, or null when the core could not be asked, which is not the same as nothing stored. */
