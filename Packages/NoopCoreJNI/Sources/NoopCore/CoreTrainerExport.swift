@@ -280,6 +280,11 @@ actor CoreTrainer {
             out["lastRefusal"] = ["command": r.opCode.map { "\($0)" } ?? "", "result": r.result.name,
                                   "code": Int(r.result.code)] as [String: Any]
         }
+        // The same in words, as the iPhone shows it.
+        out["words"] = ["phase": SensorWords.phase(c), "blocker": c.startBlocker.flatMap(SensorWords.blocker),
+                        "ended": SensorWords.ended(c), "refusal": SensorWords.refusal(c),
+                        "startRefusal": refusal.flatMap(FTMSTrainerControl.StartRefusal.init(rawValue:)).flatMap(SensorWords.blocker)]
+            .compactMapValues { $0 }
         return CoreTrainerExport.object(out)
     }
 }

@@ -260,6 +260,14 @@ final class StudioController: ObservableObject {
         guard let row = StudioSessionRecord.workout(session, activeSeconds: finish.seconds, startTs: finish.startTs,
                                                     endTs: finish.endTs) else { return }
         await repo.studioSaveManualWorkout(row)
+        if finish.sensors {
+            if let store = await repo.studioStore(),
+               let key = await SessionMeasures.key(startTs: row.startTs, sport: row.sport, store: store) {
+                _ = try? await SensorRecording.shared.finish(for: key, endTs: row.endTs, store: store)
+            }
+            // Whatever happened, the next session starts with an empty recording.
+            SensorRecording.shared.discard()
+        }
         // Effort goes to the one session-RPE store, keyed by the workout's start like any rating of a manual workout.
         if let effort = finish.effort {
             await repo.studioRecordSessionRPE(Double(effort), startTs: row.startTs, sport: row.sport, ratedAtTs: now)

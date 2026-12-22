@@ -182,6 +182,24 @@ final class TrainerExportCoreTests: XCTestCase {
         XCTAssertFalse(CoachWorkouts.isStrava("com.stravaganza.app"), "a name that only begins the same is someone else")
     }
 
+    /// Health Connect: only a known writer other than Strava reaches the coach (G8).
+    func testAHealthConnectWorkoutNeedsAKnownWriter() async throws {
+        let store = try await WhoopStore.inMemory()
+        for (start, writer) in [(1, "com.garmin.android.apps.connectmobile"), (2, "com.strava"), (3, nil)] as [(Int, String?)] {
+            try await WorkoutHeartRateFills.fileHealthConnectMinutes(store: store, startTs: start, sport: "Running",
+                                                                     samples: [], writer: writer)
+        }
+        let rows = (1...4).map { row($0, source: "health-connect") } + [row(5, source: "my-whoop")]
+        let seen = await CoachWorkouts.read(rows, store: store)
+        XCTAssertEqual(seen.rows.map(\.startTs), [1, 5], "Strava's and the unknown ones stay in the app, not with the coach")
+        XCTAssertEqual(seen.withheld, 3)
+        // The next import names the writer, and the workout is there again.
+        try await WorkoutHeartRateFills.fileHealthConnectMinutes(store: store, startTs: 3, sport: "Running", samples: [],
+                                                                 writer: "com.polar.polarflow")
+        let later = await CoachWorkouts.read(rows, store: store)
+        XCTAssertEqual(later.rows.map(\.startTs), [1, 3, 5])
+    }
+
     func testUnreadableWritersHoldAppleHealthBack() {
         let rows = [row(1, source: "my-whoop"), row(2, source: "apple-health")]
         XCTAssertEqual(CoachWorkouts(rows, writers: nil).rows.map(\.startTs), [1])

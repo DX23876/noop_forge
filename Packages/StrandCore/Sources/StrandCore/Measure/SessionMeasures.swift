@@ -104,7 +104,7 @@ public enum SessionMeasures {
         return await measured(group, store: store)
     }
 
-    private static func rows(store: WhoopStore, from: Int, to: Int) async -> [Stored] {
+    static func rows(store: WhoopStore, from: Int, to: Int) async -> [Stored] {
         let devices = (try? await store.registryWriter.read { db in
             try String.fetchAll(db, sql: "SELECT DISTINCT deviceId FROM workout WHERE startTs >= ? AND startTs <= ?",
                                 arguments: [from, to])
@@ -161,6 +161,21 @@ public enum SessionMeasures {
                                     lengths: s.lengths))
         }
         return out
+    }
+
+    /// The endurance sessions starting in `[from, to]` that hold nothing from `source` yet, newest first, each once under
+    /// the row the workout list keeps. Reads no series. For the phone's health store, which is asked session by session.
+    public static func withoutSource(_ source: MeasureSource, store: WhoopStore, from: Int, to: Int) async -> [Stored] {
+        guard from <= to else { return [] }
+        let families: Set<PlannedDay.Family> = [.running, .cycling, .swimming, .rowing, .hiking, .walking]
+        let have = Set(((try? await store.sessionSeriesInfo(from: from - 86_400, to: to)) ?? [])
+            .filter { $0.source == source }.map(\.key))
+        var out: [Stored] = []
+        for group in group(await rows(store: store, from: from - 86_400, to: to))
+        where group[0].row.startTs >= from && families.contains(family(group[0].row)) && !group.contains(where: { have.contains($0.key) }) {
+            out.append(group[0])
+        }
+        return out.reversed()
     }
 
     // MARK: - Writing what was measured

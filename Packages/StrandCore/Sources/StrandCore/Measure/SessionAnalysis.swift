@@ -116,7 +116,29 @@ extension SessionMeasures {
         return RouteComparison(attempt(own, line: line), others: Array(attempts.values))
     }
 
-    static func family(sport: String) -> PlannedDay.Family { AthleteModelPass.family(sport: sport, kind: .other) }
+    /// The same from encoded lines: the store's own (Android, imports) and `files`, the iPhone's route files by
+    /// "start|sport". Looks two years back.
+    public static func sameRoute(_ key: WorkoutKey, files: [String: String] = [:], store: WhoopStore) async -> RouteComparison? {
+        let reach = 730 * 86_400
+        let from = key.startTs - reach, to = key.startTs + reach
+        var lines = (try? await store.workoutRoutePolylines(from: from, to: to)) ?? [:]
+        if !files.isEmpty {
+            for r in await rows(store: store, from: from, to: to) where lines[r.key] == nil {
+                lines[r.key] = files["\(r.key.startTs)|\(r.key.sport)"]
+            }
+        }
+        guard lines[key] != nil else { return nil }
+        return await sameRoute(key, routes: lines.compactMapValues(RouteMatch.decode), store: store)
+    }
+
+    /// The stored workout that began at `startTs`, for a page that knows only the shown row: the one of that sport, else
+    /// an endurance one, else the first.
+    public static func key(startTs: Int, sport: String?, store: WhoopStore) async -> WorkoutKey? {
+        let found = await rows(store: store, from: startTs, to: startTs)
+        return (found.first { $0.key.sport == sport } ?? found.first { family($0.row) != .other } ?? found.first)?.key
+    }
+
+    public static func family(sport: String) -> PlannedDay.Family { AthleteModelPass.family(sport: sport, kind: .other) }
 
     private static func attempt(_ s: MeasuredSession, line: [RouteFix]) -> RouteAttempt {
         let power = (s.series[.power] ?? s.series[.runningPower])?.grid

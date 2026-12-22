@@ -7,7 +7,9 @@ import WhoopStore
 ///
 /// What counts as Strava's: a row filed under a source named after it, and an Apple Health workout Strava's app wrote
 /// (Health names the writer, `workoutSourceMetadata.sourceBundleId`). When the writers cannot be read, no Apple Health
-/// workout passes. A Health Connect workout names no writer in the store, so Strava's cannot be told there yet.
+/// workout passes. A Health Connect workout passes only with a known writer that is not Strava: rows from before
+/// 2026-12-22 name none until the next import, which reads the whole import window again and fills it in. They stay in
+/// the app the whole time; only the coach does not see them.
 ///
 /// Analysis migration required: no. Nothing stored changes.
 public struct CoachWorkouts: Equatable, Sendable {
@@ -19,21 +21,30 @@ public struct CoachWorkouts: Equatable, Sendable {
 
     /// `writers` are the metadata rows of the same span, nil when they could not be read.
     public init(_ all: [WorkoutRow], writers: [WorkoutSourceMetadataRow]?) {
-        var fromStrava: Set<String> = []
-        for w in writers ?? [] where Self.isStrava(w.sourceBundleId) || Self.isStrava(w.source) {
-            fromStrava.insert(Self.key(w.startTs, w.sport))
+        var fromStrava: Set<String> = [], named: Set<String> = []
+        for w in writers ?? [] {
+            if Self.isStrava(w.sourceBundleId) || Self.isStrava(w.source) { fromStrava.insert(Self.key(w.startTs, w.sport)) }
+            if w.source == WorkoutSource.healthConnectSource, w.sourceBundleId?.isEmpty == false {
+                named.insert(Self.key(w.startTs, w.sport))
+            }
         }
         let kept = all.filter { row in
             if Self.isStrava(row.source) { return false }
+            if row.source.lowercased() == WorkoutSource.healthConnectSource {
+                let key = Self.key(row.startTs, row.sport)
+                return named.contains(key) && !fromStrava.contains(key)
+            }
             guard WorkoutSource.classify(row.source) == .apple else { return true }
             return writers != nil && !fromStrava.contains(Self.key(row.startTs, row.sport))
         }
         self.init(rows: kept, withheld: all.count - kept.count)
     }
 
-    /// Reads who wrote the Apple Health workouts among `all`, then filters.
+    /// Reads who wrote the Apple Health and Health Connect workouts among `all`, then filters.
     public static func read(_ all: [WorkoutRow], store: WhoopStore?) async -> CoachWorkouts {
-        let apple = all.filter { WorkoutSource.classify($0.source) == .apple }.map(\.startTs)
+        let apple = all.filter {
+            WorkoutSource.classify($0.source) == .apple || $0.source.lowercased() == WorkoutSource.healthConnectSource
+        }.map(\.startTs)
         guard let first = apple.min(), let last = apple.max() else { return CoachWorkouts(all, writers: []) }
         return CoachWorkouts(all, writers: try? await store?.workoutSourceMetadata(from: first, to: last))
     }
