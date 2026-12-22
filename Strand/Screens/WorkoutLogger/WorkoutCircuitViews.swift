@@ -70,7 +70,7 @@ struct WorkoutCircuitCard: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(moment.isOver ? String(localized: "Time is up")
-                         : moment.isResting ? String(localized: "Rest") : String(localized: "Round \(moment.round)"))
+                         : moment.isResting ? String(localized: "Rest time") : String(localized: "Round \(moment.round)"))
                         .font(StrandFont.subhead.weight(.semibold))
                     Text("\(run.roundsDone) done").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }

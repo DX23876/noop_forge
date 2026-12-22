@@ -136,6 +136,7 @@ internal fun TrainingSettingsSection(
     fromStrapActions: Boolean,
     onOpenMedia: () -> Unit,
     onOpenEquipment: () -> Unit,
+    onOpenStrength: (ForgeSettingsSub) -> Unit,
     onOpenDonation: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -223,6 +224,10 @@ internal fun TrainingSettingsSection(
             Stepper("", onMinus = { val v = (restPause - 5).coerceAtLeast(5); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) },
                     onPlus = { val v = (restPause + 5).coerceAtMost(60); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) })
         }
+        RowDivider()
+        LinkRow(stringResource(R.string.strength_rest_timer), null) { onOpenStrength(ForgeSettingsSub.RestTimer) }
+        RowDivider()
+        LinkRow(stringResource(R.string.strength_warmup_steps), null) { onOpenStrength(ForgeSettingsSub.WarmupSteps) }
     }
     SettingsCard(stringResource(R.string.forge_st_timer_ends), stringResource(R.string.forge_st_timer_note)) {
         ToggleRow(stringResource(R.string.forge_st_show_notification), null, feedback) {
@@ -236,7 +241,7 @@ internal fun TrainingSettingsSection(
             early = it
             prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
         }
-        if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration))
+        if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration, RestRules.sound))
     }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
     SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
@@ -273,6 +278,8 @@ internal fun TrainingSettingsSection(
         LinkRow(stringResource(R.string.forge_st_manage_media), null, onClick = onOpenMedia)
         RowDivider()
         LinkRow(stringResource(R.string.fsp1_equipment_title), null, onClick = onOpenEquipment)
+        RowDivider()
+        LinkRow(stringResource(R.string.strength_owned_weights), null) { onOpenStrength(ForgeSettingsSub.OwnedWeights) }
     }
     SettingsCard(null, stringResource(R.string.forge_st_keep_screen_note)) {
         ToggleRow(stringResource(R.string.forge_st_keep_screen), null, keepOn) {

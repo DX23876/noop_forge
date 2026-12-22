@@ -203,7 +203,7 @@ object CoreStrengthRound {
 
     // MARK: The session's clocks
 
-    /** The rest a just-ticked set starts, in seconds; zero when none is due (`WorkoutStepRules.restTimer`). */
+    /** The rest a just-ticked set starts, in seconds; zero when none is due (`NativeWorkoutEngine.restTimer`). */
     fun restSeconds(exercise: String, set: String, restPauseSeconds: Int): Int =
         obj("rest", JSONObject().put("exercise", exercise).put("set", set).put("restPauseSeconds", restPauseSeconds))
             ?.optInt("seconds") ?: 0

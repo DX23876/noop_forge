@@ -1356,7 +1356,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         (context.applicationContext as NoopApplication).ble
             .externalLog("Training: a change did not take — no draft, or the store refused the write")
     }
-    // Ticking a set off starts its rest. How long is the core's rule on both phones (`WorkoutStepRules.restTimer`): the
+    // Ticking a set off starts its rest. How long is the core's rule on both phones (`NativeWorkoutEngine.restTimer`): the
     // exercise's own, the warm-up's, the short pause after a rest-pause set, the walk inside a superset, none in a
     // circuit on the clock. It reads the saved draft, so it is asked once the tick is stored.
     fun startRest(exercise: String, set: String) = scope.launch {

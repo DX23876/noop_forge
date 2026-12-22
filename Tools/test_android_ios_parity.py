@@ -116,6 +116,7 @@ ROUTE_WITNESS = {
     "strengthSession": "ForgeTrainingSessionDetailPage", "inbox": "UpdatesInboxScreen",
     "workout": "WorkoutDetailSheet", "cycle": "ForgeCyclePage", "food": "ForgeFoodPage", "foodAdd": "ForgeFoodPage",
     "fitnessProgress": "ForgeFitnessProfileCard", "jetLag": "ForgeJetLagOverlay", "scoreDay": "ForgeScoreDayOverlay",
+    "strengthChanges": "ForgeStrengthChangesPage", "enduranceStrength": "ForgeStrengthEndurancePage",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).

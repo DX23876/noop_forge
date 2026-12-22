@@ -70,6 +70,8 @@ object ForgeDemoStart {
         object JetLag : Target
         /** The year letter in the coach letter view, built as Trends' "Your year" builds it (iOS `--demo-route yearletter`). */
         object YearLetter : Target
+        object StrengthChanges : Target
+        object EnduranceStrength : Target
     }
 
     /** Tab names as iOS's `--demo-tab` spells them. */
@@ -117,6 +119,8 @@ object ForgeDemoStart {
         "sub-limitations" to ForgeSettingsSub.Limitations,
         "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
         "sub-equipment" to ForgeSettingsSub.Equipment, "sub-exercisemedia" to ForgeSettingsSub.ExerciseMedia,
+        "sub-warmupsteps" to ForgeSettingsSub.WarmupSteps, "sub-resttimer" to ForgeSettingsSub.RestTimer,
+        "sub-ownedweights" to ForgeSettingsSub.OwnedWeights,
         "howitworks" to ForgeSettingsSub.HowItWorks,
         "learned" to ForgeSettingsSub.Learned, "accuracy" to ForgeSettingsSub.Accuracy,
     )
@@ -142,6 +146,8 @@ object ForgeDemoStart {
             key == "battery" -> Target.Battery
             key == "jetlag" -> Target.JetLag
             key == "yearletter" -> Target.YearLetter
+            key == "strengthchanges" -> Target.StrengthChanges
+            key == "endurancestrength" -> Target.EnduranceStrength
             else -> moreRoutes[key]?.let { Target.More(it) }
         }
     }
@@ -149,7 +155,7 @@ object ForgeDemoStart {
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
         moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery",
-              "jetlag", "yearletter")
+              "jetlag", "yearletter", "strengthchanges", "endurancestrength")
 
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
@@ -260,6 +266,12 @@ object ForgeDemoStart {
             }
             Target.JetLag -> ForgeJetLagOverlay(open = true, onClose = close)
             Target.YearLetter -> DemoYearLetter(onClose = close)
+            Target.StrengthChanges -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeStrengthChangesPage(onClose = close) }
+            }
+            Target.EnduranceStrength -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeStrengthEndurancePage(onClose = close) }
+            }
             else -> Unit
         }
     }

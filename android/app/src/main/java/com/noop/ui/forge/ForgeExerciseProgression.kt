@@ -115,7 +115,7 @@ private fun MethodPicker(policy: String?, usesWeight: Boolean, onPick: (String?)
     val context = LocalContext.current
     val words by produceState(emptyList<CoreStrengthRound.Choice>()) { value = core(context) { CoreStrengthRound.progressionChoices() } }
     val standard = StudioText.t("Use routine default")
-    val options: List<String?> = listOf(null) + words.map { it.kind }.filter { it != "training_max" || usesWeight }
+    val options: List<String?> = listOf<String?>(null) + words.map { it.kind }.filter { it != "training_max" || usesWeight }
     fun title(kind: String?) = if (kind == null) standard else words.firstOrNull { it.kind == kind }?.title.orEmpty()
     SettingRow(StudioText.t("Method")) { MenuPicker(title(policy), options, { title(it) }, onPick) }
     words.firstOrNull { it.kind == policy }?.line?.takeIf { it.isNotEmpty() }?.let { ReportNote(it) }
@@ -245,7 +245,7 @@ internal fun WarmupStepsRows(steps: List<CorePlans.WarmupStep>, onSteps: (List<C
     steps.forEachIndexed { i, step ->
         fun replace(new: CorePlans.WarmupStep) = onSteps(steps.toMutableList().also { it[i] = new })
         // Fives from 20 to 90 %, and the step's own share when it lies between them (57.5 % reads as 58).
-        val shares = ((20..90 step 5) + step.percent).distinct().sorted()
+        val shares = (List(15) { 20 + it * 5 } + step.percent).distinct().sorted()
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             MenuPicker(StudioText.t("%lld %%", step.percent), shares, { StudioText.t("%lld %%", it) }) { replace(step.copy(share = it / 100.0)) }
             Text("×", style = Forge.type.body, color = Forge.colors.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.width(32.dp))

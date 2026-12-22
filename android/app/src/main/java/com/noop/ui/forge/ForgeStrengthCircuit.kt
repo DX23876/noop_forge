@@ -106,7 +106,7 @@ internal fun CircuitCard(circuit: CoreStrengthRound.Circuit, stations: List<Pair
 
 @Composable
 private fun CircuitClockRow(circuit: CoreStrengthRound.Circuit, moment: CoreStrengthRound.CircuitMoment) {
-    val label = StudioText.t(if (moment.countsDown) "Time remaining" else "Time so far")
+    val label = if (moment.countsDown) StudioText.t("Time remaining") else StudioText.t("Time so far")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(workoutClock(moment.shown.toLong()), color = if (moment.isResting) Forge.colors.textSecondary else Forge.colors.text,
              style = Forge.type.title1.copy(fontSize = 48.sp, fontFeatureSettings = "tnum"),
@@ -114,7 +114,7 @@ private fun CircuitClockRow(circuit: CoreStrengthRound.Circuit, moment: CoreStre
         Column(horizontalAlignment = Alignment.End) {
             Text(when {
                 moment.isOver -> StudioText.t("Time is up")
-                moment.isResting -> StudioText.t("Rest")
+                moment.isResting -> StudioText.t("Rest time")
                 else -> StudioText.t("Round %lld", moment.round)
             }, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
             Text(StudioText.t("%lld done", circuit.roundsDone), style = Forge.type.caption, color = Forge.colors.textSecondary)
