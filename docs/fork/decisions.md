@@ -3786,3 +3786,15 @@ that holds 20, in a bar built for 6 to 10.
 
 **Analysis migration required: no** — words and a list of planned days, nothing stored or derived.
 
+### 2026-12-22 — Today's Health Connect steps are read again when the Android app opens
+
+An import is a snapshot, and the catch-up runs every twelve hours by default. The classic Today topped up the day's
+steps on every visit (#150); the call went with that screen on 2026-12-08 (`66a6c6bb3`), so the count stood still
+between two imports or pulls. `AppViewModel.topUpTodaySteps` calls the same importer function on every return to the
+foreground, at most every five minutes, never beside an import, only with the steps permission. It writes nothing when
+the count is unchanged, when the read did not finish, or when the stored row cannot be read. The iPhone reads Apple
+Health on its own and is not changed. Agent decision.
+
+The block report counts sets by region the way the plan board does since O5 (a squat set is one set for the legs).
+
+Analysis migration required: no
