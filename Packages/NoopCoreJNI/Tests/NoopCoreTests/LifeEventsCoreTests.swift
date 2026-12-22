@@ -102,6 +102,27 @@ final class LifeEventsCoreTests: XCTestCase {
         XCTAssertEqual(back, "Welcome back.")
     }
 
+    func testMissingNightSharesTheCarriedScoreStamp() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let facts = StrapLinkFacts(hasStrap: false, connected: false, connectedSince: nil, handshakeOff: false,
+                                   pairingRefused: false)
+        let day = "2026-12-16", anchor = "2026-12-17"
+        let carried = (day: day, anchorDay: anchor)
+        let stamp = TodayStateLineText.words(.carried(day: day, anchorDay: anchor))
+        let missing = TodayStateLine.RingsEmpty.nightsMissing(lastNight: day)
+        let shared = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts,
+                                                  nightPending: nil, carried: carried, ringsEmpty: missing,
+                                                  defaults: defaults())
+        XCTAssertEqual(shared, "Last night is missing\n" + stamp)
+        let separate = await TodayStateLineText.line(reader: reader, deviceId: "my-whoop", facts: facts,
+                                                    nightPending: nil, carried: nil, ringsEmpty: missing,
+                                                    defaults: defaults())
+        XCTAssertEqual(separate, TodayStateLineText.words(.ringsEmpty(missing)))
+        XCTAssertEqual(TrainingGuidanceText.basisLine(nights: 8, lastNight: .carried(day: day, anchorDay: anchor)),
+                       "Based on 8 nights.")
+    }
+
     func testTheOpReadsTheCoreItselfWithoutAStrap() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

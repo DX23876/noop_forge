@@ -95,6 +95,7 @@ internal fun ForgeAgeLessPage(onBack: () -> Unit, onOpenRhythm: () -> Unit = {})
         PageTitle(stringResource(R.string.forge_ageless_title), onBack)
         val weeks = output?.weeks.orEmpty()
         if (weeks.isEmpty()) {
+            ForgePagePhoto(R.drawable.age_less_intro_photo, height = 96.dp)
             AgelessCard {
                 Text(stringResource(R.string.forge_al_health_age), style = Forge.type.headline, color = Forge.colors.text)
                 Text(stringResource(if (loaded) R.string.forge_ageless_b_filling else R.string.forge_goals_loading),

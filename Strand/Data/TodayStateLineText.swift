@@ -62,6 +62,8 @@ enum TodayStateLineText {
         let stamped = stamps(carried: carried, restCarried: restCarried, chargeName: chargeName, restName: restName)
         switch state {
         case .carried, .restCarried: return stamped.joined(separator: "\n")
+        case .ringsEmpty(.nightsMissing(let last?)) where last == carried?.day || last == restCarried:
+            return ([String(localized: "Last night is missing")] + stamped).joined(separator: "\n")
         default: return ([words(state, chargeName: chargeName, restName: restName, now: now)] + stamped)
             .joined(separator: "\n")
         }

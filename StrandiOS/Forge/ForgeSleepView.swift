@@ -89,8 +89,11 @@ struct ForgeSleepView: View {
                         // night found, decided by the shared `SleepFreshness` as on Android and the classic page)
                         // the head says so on its first line and keeps the night it has.
                         if let model, let night {
-                            nightNavigator(night)
-                            ForgeSleepHead(night: night, overline: headOverline(night),
+                            let now = Date()
+                            let isLastNight = Repository.isLastNight(endTs: night.session.endTs, now: now)
+                            nightNavigator(night, isLastNight: isLastNight, now: now)
+                            ForgeSleepHead(night: night,
+                                           overline: isLastNight ? String(localized: "Asleep last night") : String(localized: "Sleep duration"),
                                            rest: restValue(model), gap: ForgeNightNeed.gap(night, repo: repo),
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
                                            typicalNights: summaryFacts(night).typicalAsleepNights,
@@ -131,9 +134,21 @@ struct ForgeSleepView: View {
                         if layoutStore.arranging {
                             ForgeArrangeBoard(store: layoutStore, tint: ForgeColor.rest)
                         } else {
+                            if night != nil {
+                                ViewThatFits(in: .horizontal) {
+                                    HStack(spacing: NoopMetrics.gap) {
+                                        sleepShortcuts(proxy)
+                                    }
+                                    .fixedSize(horizontal: true, vertical: false)
+                                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                                        sleepShortcuts(proxy)
+                                    }
+                                }
+                            }
                             ForgeArrangeHint()
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 sleepSection(section).forgeArrangeHold(layoutStore)
+                                    .id(section)
                             }
                             ForgeArrangeFoot(store: layoutStore)
                         }
@@ -252,7 +267,7 @@ struct ForgeSleepView: View {
 
     // MARK: Night navigation
 
-    private func nightNavigator(_ night: Night) -> some View {
+    private func nightNavigator(_ night: Night, isLastNight: Bool, now: Date) -> some View {
         HStack {
             Button { nightOffset += 1 } label: {
                 Image(systemName: "chevron.left").font(.system(.body, weight: .semibold))
@@ -260,10 +275,22 @@ struct ForgeSleepView: View {
             }
             .accessibilityLabel(Text("Previous night"))
             Spacer()
-            Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                .font(.system(.callout, weight: .semibold))
-                .foregroundStyle(ForgeColor.text)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            VStack(spacing: NoopMetrics.space1) {
+                if isLastNight {
+                    Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
+                        .font(.system(.callout, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                } else {
+                    Text(verbatim: nightDate(night, now: now))
+                        .font(.system(.callout, weight: .semibold))
+                    Text("\(night.onsetText) to \(night.wakeText)")
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondary)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .foregroundStyle(ForgeColor.text)
+            .accessibilityElement(children: .combine)
             Spacer()
             Button { if nightOffset > 0 { nightOffset -= 1 } } label: {
                 Image(systemName: "chevron.right").font(.system(.body, weight: .semibold))
@@ -289,12 +316,12 @@ struct ForgeSleepView: View {
         }
     }
 
-    /// Which night the head's figures belong to, so a night shown while the newest one is still being
-    /// worked out is named rather than passed off as last night.
-    private func headOverline(_ night: Night) -> String {
-        Repository.isLastNight(endTs: night.session.endTs, now: Date())
-            ? String(localized: "Asleep last night")
-            : String(localized: "Asleep, \(nightDays(night))")
+    /// The wake date of a historical night, including the year when browsing across New Year.
+    private func nightDate(_ night: Night, now: Date) -> String {
+        let wake = Date(timeIntervalSince1970: TimeInterval(night.session.endTs))
+        let style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
+            .locale(AppLanguage.activeLocale)
+        return wake.formatted(Calendar.current.isDate(wake, equalTo: now, toGranularity: .year) ? style : style.year())
     }
 
     /// The night's figures through `NightSummaryFacts`, the resolver the old screen's "Stage breakdown" header
@@ -605,6 +632,31 @@ struct ForgeSleepView: View {
     }
 
     // MARK: Sections
+
+    @ViewBuilder private func sleepShortcuts(_ proxy: ScrollViewProxy) -> some View {
+        if layoutStore.layout.visible.contains("tonight") {
+            sleepShortcut("Tonight", symbol: "moon.fill", section: "tonight", proxy: proxy)
+        }
+        if layoutStore.layout.visible.contains("history") {
+            sleepShortcut("History", symbol: "clock.arrow.circlepath", section: "history", proxy: proxy)
+        }
+    }
+
+    private func sleepShortcut(_ title: LocalizedStringKey, symbol: String, section: String,
+                               proxy: ScrollViewProxy) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo(section, anchor: .top) }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(ForgeFont.caption.weight(.semibold))
+                .foregroundStyle(ForgeColor.restInk)
+                .padding(.horizontal, NoopMetrics.space3)
+                .frame(minHeight: NoopButtonMetrics.minHitTarget)
+                .background(Capsule().fill(ForgeColor.fill))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
 
     /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
     @ViewBuilder private func sleepSection(_ section: String) -> some View {

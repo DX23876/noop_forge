@@ -59,6 +59,9 @@ struct ForgeWeeklyReportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header(w.this)
+                GoalHeroImage(name: "weeklyReportPhoto")
+                    .frame(height: NoopMetrics.tileHeight)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
                 summaryCard(w, note: weeklyNote)
                 highlights(w)
                 chargeChart(w)
@@ -121,7 +124,7 @@ struct ForgeWeeklyReportView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let note {
                 let split = ForgeTimeline.splitNote(note.text)
-                Label("Coach · weekly report", systemImage: "waveform.path.ecg")
+                Label("Coach · weekly report", systemImage: "bubble.left.fill")
                     .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
                 Text(split.headline).font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -220,7 +223,7 @@ struct ForgeWeeklyReportView: View {
                 if let row = hardestSession(week), let strain = row.strain {
                     let day = Date(timeIntervalSince1970: TimeInterval(row.startTs))
                     NavigationLink(value: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) {
-                        highlightTile(String(localized: "Hardest session"), "dumbbell.fill", ForgeColor.effortInk,
+                        highlightTile(String(localized: "Hardest session"), "flame.fill", ForgeColor.effortInk,
                                       value: ForgeToday.effortText(strain, scale: effortScale),
                                       unit: DomainTheme.effort.productName,
                                       detail: "\(Repository.sessionName(row, titles: repo.sessionTitles)), \(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.activeLocale)))")

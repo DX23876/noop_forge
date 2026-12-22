@@ -149,7 +149,7 @@ struct DietEffortDots: View {
 
 /// One of the planner's explainer cards: a calm picture, a title, a few sentences, the sources behind the button.
 struct DietExplainCard: View {
-    let image: String
+    let image: String?
     let title: String
     let text: String
     var sources: String = DietText.sources
@@ -170,10 +170,12 @@ struct DietExplainCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Image(image).resizable().scaledToFill()
-                .frame(maxWidth: .infinity).frame(height: 150).clipped()
-                .clipShape(.rect(cornerRadius: ForgeRadius.inner))
-                .accessibilityHidden(true)
+            if let image {
+                Image(image).resizable().scaledToFill()
+                    .frame(maxWidth: .infinity).frame(height: 150).clipped()
+                    .clipShape(.rect(cornerRadius: ForgeRadius.inner))
+                    .accessibilityHidden(true)
+            }
             Text(title).font(.headline).foregroundStyle(ForgeColor.text)
             Text(expanded ? text : lead).font(.subheadline).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)

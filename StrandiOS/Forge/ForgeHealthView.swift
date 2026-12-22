@@ -69,7 +69,7 @@ struct ForgeHealthView: View {
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
                             // One colour for the page's lines (owner, 2026-12-18), not one per vital.
                             trend: r.sparkline, tint: ForgeColor.tabTint(.health),
-                            badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
+                            badge: compact || r.value == nil ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
                             loading: !vitalsCurrent)
         }
         .buttonStyle(LiquidPressStyle())

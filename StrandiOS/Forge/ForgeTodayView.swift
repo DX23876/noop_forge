@@ -318,9 +318,7 @@ struct ForgeTodayView: View {
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .named("forge-today")).minY < 8 } action: { under in
                                 withAnimation(.easeOut(duration: 0.15)) { cardUnderClock = under }
                             }
-                            // Room between the rings and what follows, so the card reads as the page's head.
-                            // The measure is `NoopMetrics.heroGap`, which Android keeps in one piece.
-                            .padding(.bottom, NoopMetrics.heroGapUnderCard)
+                            .padding(.bottom, NoopMetrics.gap)
                             // One card for today (owner 2026-11-28): the advice and why, the week against the
                             // goal, the suggestion waiting for an answer and every hint of the day, open. It
                             // replaces the advice card and the hint card that stood here and said the same day
@@ -343,7 +341,7 @@ struct ForgeTodayView: View {
                         }
                     }
                     .padding(.horizontal, NoopMetrics.todayMargin)
-                    .padding(.top, NoopMetrics.heroGap - NoopMetrics.heroGapUnderCard)
+                    .padding(.top, NoopMetrics.gap)
                     .padding(.bottom, 16)
                     dayList
                     // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
@@ -595,6 +593,7 @@ struct ForgeTodayView: View {
         let decimals: Int
         let model: OrganicScoreVisualModel
         let spokenValue: String
+        let band: String?
         /// Before the first read (`LoadPhase.loading`): the ring draws its quiet track, no dash (wave 3).
         let loading: Bool
     }
@@ -608,6 +607,7 @@ struct ForgeTodayView: View {
         return RingFace(metric: metric, label: label, score: score, tint: tint, decimals: decimals,
                         model: OrganicScoreVisualModel.resolve(metric: metric, value: score, scaleMaximum: maxValue),
                         spokenValue: parts.joined(separator: ", "),
+                        band: score == nil ? nil : band,
                         loading: LoadPhase.of(read: snapshot.ringsReady, hasValue: score != nil) == .loading)
     }
 
@@ -629,6 +629,14 @@ struct ForgeTodayView: View {
                 .foregroundStyle(ForgeColor.secondaryOnPicture)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.top, 8)
+                if let band = face.band {
+                    Text(verbatim: band)
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondaryOnPicture)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, NoopMetrics.space1)
+                }
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
@@ -2665,7 +2673,8 @@ struct ForgeTodayView: View {
                         .foregroundStyle(ForgeColor.secondary)
                         .accessibilityHidden(true)
                     Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
-                        .lineLimit(1).minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, NoopMetrics.space2)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(ForgeColor.tertiary)

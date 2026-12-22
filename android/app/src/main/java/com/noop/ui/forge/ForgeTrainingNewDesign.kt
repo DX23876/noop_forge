@@ -153,6 +153,8 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
                 verticalAlignment = Alignment.CenterVertically) {
                 if (routine != null && routine.muscles.values.any { it > 0 }) {
                     MiniMusclePreview(routine.muscles, height = 52.dp)
+                } else if (plan != null) {
+                    ForgePagePhoto(R.drawable.strength_plan_photo, modifier = Modifier.width(56.dp), height = 44.dp)
                 } else {
                     ForgeCategoryMark(Icons.Rounded.FitnessCenter, colors.effort, 44.dp)
                 }

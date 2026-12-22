@@ -197,6 +197,9 @@ struct ForgeJetLagView: View {
                 if !loaded {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                 } else if let plan, !plan.days.isEmpty {
+                    GoalHeroImage(name: "jetLagPlanPhoto")
+                        .frame(height: NoopMetrics.tileHeight)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
                     headline(plan)
                     basisCard(plan)
                     ForEach(plan.days, id: \.index) { dayCard($0, today: Repository.localDayKey(Date())) }

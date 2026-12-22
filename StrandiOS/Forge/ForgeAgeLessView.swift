@@ -46,6 +46,9 @@ struct ForgeAgeLessView: View {
                     more
                 } else {
                     // No sex in the profile, too few nights, or still loading: the shipped section says which.
+                    GoalHeroImage(name: "ageLessIntroPhoto")
+                        .frame(height: NoopMetrics.tileHeight)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
                     ForgeAgeLessBuilding().frame(maxWidth: .infinity, alignment: .leading).forgeCard(radius: ForgeRadius.card, padding: 16)
                 }
                 // Fitness age, which stood only on the Health Monitor (navigation round 2026-12-17): it is one

@@ -668,6 +668,10 @@ struct ForgeStrengthPlanCard: View {
                         // 2026-12-05): legs day and push day read apart at a glance.
                         if let muscles, !muscles.isEmpty {
                             TrainingMusclePicture(values: muscles, showsBack: true, height: 52)
+                        } else if program != nil {
+                            GoalHeroImage(name: "strengthPlanPhoto")
+                                .frame(width: 56, height: 44)
+                                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner))
                         } else {
                             ForgeSymbolTile(symbol: "dumbbell.fill", tint: TrainingLane.strength.color, size: 44)
                         }

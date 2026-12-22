@@ -16,6 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.MonitorWeight
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +37,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -132,6 +141,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             Text(stringResource(R.string.forge_wr_week, first.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)),
                  style = Forge.type.title1, color = Forge.sceneInk.text)
         }
+        ForgePagePhoto(R.drawable.weekly_report_photo, height = 96.dp)
         // The coach's weekly review on top when there is one this week (iOS `weeklyNote`), else "Your week".
         val review by produceCachedState<com.noop.core.CoreCoach.Note?>("weeklyReport.review.${onAsk != null}", null, coreRevision) {
             if (onAsk == null) null else withContext(Dispatchers.IO) {
@@ -140,7 +150,10 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             review?.let { note ->
-                Text(stringResource(R.string.forge_cn_weekly), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    Icon(Icons.Rounded.ChatBubble, contentDescription = null, tint = colors.accent, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.forge_cn_weekly), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+                }
                 Text(note.headline, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
                 if (note.body.isNotEmpty()) Text(note.body.replace("**", ""), style = Forge.type.body, color = colors.textSecondary)
             } ?: Text(stringResource(R.string.forge_tr_your_week), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
@@ -182,7 +195,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         val tiles = mutableListOf<@Composable (Modifier) -> Unit>()
         thisWeek.bestIndex { it.charge }?.let { i ->
             val v = thisWeek.values[i].charge ?: return@let
-            tiles += { m -> Highlight(m, stringResource(R.string.forge_wr_best_day), colors.charge,
+            tiles += { m -> Highlight(m, Icons.Rounded.WbSunny, stringResource(R.string.forge_wr_best_day), colors.charge,
                 LocalDate.parse(thisWeek.days[i]).dayOfWeek.getDisplayName(TextStyle.SHORT, locale), null,
                 stringResource(R.string.forge_wr_charge_pct, v.roundToInt())) }
         }
@@ -190,13 +203,13 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         workouts.filter { it.strain != null && java.time.Instant.ofEpochSecond(it.startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() in keys }
             .maxByOrNull { it.strain ?: 0.0 }?.let { row ->
                 val day = java.time.Instant.ofEpochSecond(row.startTs).atZone(java.time.ZoneId.systemDefault()).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-                tiles += { m -> Highlight(m, stringResource(R.string.forge_wr_hardest), colors.effort,
+                tiles += { m -> Highlight(m, Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_wr_hardest), colors.effort,
                     if (scale == EffortScale.WHOOP) "%.1f".format(locale, eff(row.strain!!)) else eff(row.strain!!).roundToInt().toString(),
                     stringResource(R.string.forge_effort), stringResource(R.string.forge_wr_pair, rememberSessionName(row), day)) }
             }
         thisWeek.mean { it.asleepMin }?.let { asleep ->
             val detail = lastWeek.mean { it.asleepMin }?.let { (asleep - it).roundToInt() }
-            tiles += { m -> Highlight(m, stringResource(R.string.forge_wr_sleep), colors.rest, TodayTimeline.hoursMinutes(asleep),
+            tiles += { m -> Highlight(m, Icons.Rounded.Bedtime, stringResource(R.string.forge_wr_sleep), colors.rest, TodayTimeline.hoursMinutes(asleep),
                 stringResource(R.string.forge_wr_h_avg), detail?.let { d -> stringResource(R.string.forge_wr_min_vs, if (d >= 0) "+" else "−", abs(d)) }) }
         }
         // The week's change on the weight trend, from the weight page's own snapshot (owner, 2026-11-26).
@@ -206,13 +219,13 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         val weightFmt = rememberWeightFormat(com.noop.ui.UnitPrefs.system(context))
         weightPage?.snapshot?.let { w ->
             w.changes.firstOrNull { it.days == 7 }?.let { change ->
-                tiles += { m -> Highlight(m, stringResource(R.string.wt_title), WEIGHT_TINT.resolve(), weightFmt.mass(w.trendKg), null,
+                tiles += { m -> Highlight(m, Icons.Rounded.MonitorWeight, stringResource(R.string.wt_title), WEIGHT_TINT.resolve(), weightFmt.mass(w.trendKg), null,
                     stringResource(R.string.wt_week_trend_change, weightFmt.signed(change.kg))) }
             }
         }
         thisWeek.mean { it.steps }?.let { steps ->
             val pct = lastWeek.mean { it.steps }?.takeIf { it > 0 }?.let { ((steps - it) / it * 100).roundToInt() }
-            tiles += { m -> Highlight(m, stringResource(R.string.forge_wr_steps), colors.charge, "%,d".format(locale, steps.roundToInt()),
+            tiles += { m -> Highlight(m, Icons.Rounded.DirectionsWalk, stringResource(R.string.forge_wr_steps), colors.charge, "%,d".format(locale, steps.roundToInt()),
                 stringResource(R.string.forge_wr_avg), pct?.let { p -> stringResource(R.string.forge_wr_pct_vs, if (p >= 0) "+" else "−", abs(p)) }) }
         }
         tiles.chunked(2).forEach { pair ->
@@ -309,10 +322,13 @@ private fun WeekMiniRings(charge: Double?, effort: Double?, rest: Double?) {
 }
 
 @Composable
-private fun Highlight(modifier: Modifier, label: String, tint: Color, value: String, unit: String?, detail: String?) {
+private fun Highlight(modifier: Modifier, icon: ImageVector, label: String, tint: Color, value: String, unit: String?, detail: String?) {
     val colors = Forge.colors
     ForgeCard(modifier, contentPadding = 12.dp) {
-        Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+            Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
             unit?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) }

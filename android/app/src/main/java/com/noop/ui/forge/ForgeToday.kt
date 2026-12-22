@@ -591,11 +591,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 scores?.let { d.copy(charge = it.charge, rest = it.rest, effort = it.effort) } ?: d
             }
             androidx.compose.runtime.SideEffect { pinnedScores = listOf(heroDay.charge, heroDay.effort, heroDay.rest) }
-            Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
-                 loading = scores == null && !scoresRead,
-                 // The rings keep more room under them than an ordinary section break, as on iOS, so the
-                 // chamber reads as the page's head rather than as the first of a list.
-                 modifier = Modifier.padding(bottom = ForgeMetrics.heroGap - ForgeMetrics.sectionGap))
             // Under the rings, the one line that says what state today is in, as iOS's `dayAnswer` (plan "lebendig"):
             // ill or injured, last night still being scored, the strap silent, back after days away, or whose night a
             // carried Charge is. Resolved and worded by the core (`today.stateLine`), so both phones say the same line.
@@ -605,7 +600,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // The strap clock the warning card ticks (`StrapClock`): the line reads the strap at the card's moment and
             // is read again on each tick, so "No data from your strap since" never disagrees with the card (item 4).
             val strapTick by StrapClock.nowSec.collectAsState()
-            var stateLine by remember { mutableStateOf<String?>(null) }
+            var stateLine by remember(shown) { mutableStateOf<String?>(null) }
             LaunchedEffect(shown, coreRevision, recalEpochs, stateLive.connected, stateLive.backfilling,
                            scores?.chargeCarriedDay, scores?.restCarriedDay, strapTick) {
                 stateLine = if (shown != today) null else withContext(Dispatchers.IO) {
@@ -614,13 +609,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                                       stateLive.backfilling, chargeName, restName, strapTick)
                 }
             }
-            stateLine?.let { line ->
-                Text(line,
-                     style = Forge.type.caption,
-                     color = if (ForgeBackground.behindCards) Forge.sceneInk.secondary else Forge.colors.textSecondary,
-                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
-            }
+            Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
+                 loading = scores == null && !scoresRead, stateLine = stateLine)
             if (shown == today) ForgeActivityPrompt()
             // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
             // against the goal, the suggestion waiting for an answer and every hint, open.
@@ -840,7 +830,8 @@ private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onPr
 
 @Composable
 private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = null, viewModel: AppViewModel? = null,
-                 modifier: Modifier = Modifier, scores: com.noop.ui.TodayScores.Scores? = null, loading: Boolean = false) {
+                 modifier: Modifier = Modifier, scores: com.noop.ui.TodayScores.Scores? = null, loading: Boolean = false,
+                 stateLine: String? = null) {
     val colors = Forge.colors
     // VoiceOver's words beside each figure (item 6): the band word, and whose night a carried figure is.
     val chargeBand = day?.charge?.let { stringResource(chargeBandWord(it)) }
@@ -859,27 +850,35 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         CoreRead.Metric.entries.firstOrNull { it.key == key }?.let { open = it }
     }
     ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
-        Box(Modifier.fillMaxWidth()) {
-            BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
-                                                               vertical = HeroRingLayout.verticalPadding)) {
-                val diameter = HeroRingLayout.todayDiameter(maxWidth)
-                Row(Modifier.fillMaxWidth()) {
-                    ScoreSlot(R.string.forge_charge, day?.charge, day?.charge?.let { colors.chargeRing(it) } ?: colors.charge,
-                              diameter, OrganicMetric.Charge, Modifier.weight(1f), onHold = onHold,
-                              band = chargeBand, night = scores?.chargeCaption, loading = loading) { open = CoreRead.Metric.Charge }
-                    ScoreSlot(R.string.forge_effort, day?.effort, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f),
-                          format = rememberEffortFormat(), onHold = onHold, band = effortBand, loading = loading) { open = CoreRead.Metric.Effort }
-                    ScoreSlot(R.string.forge_rest, day?.rest, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f), onHold = onHold,
-                              band = restBand, night = scores?.restCaption, loading = loading) { open = CoreRead.Metric.Rest }
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth()) {
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
+                                                                   vertical = HeroRingLayout.verticalPadding)) {
+                    val diameter = HeroRingLayout.todayDiameter(maxWidth)
+                    Row(Modifier.fillMaxWidth()) {
+                        ScoreSlot(R.string.forge_charge, day?.charge, day?.charge?.let { colors.chargeRing(it) } ?: colors.charge,
+                                  diameter, OrganicMetric.Charge, Modifier.weight(1f), onHold = onHold,
+                                  band = chargeBand, night = scores?.chargeCaption, loading = loading) { open = CoreRead.Metric.Charge }
+                        ScoreSlot(R.string.forge_effort, day?.effort, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f),
+                              format = rememberEffortFormat(), onHold = onHold, band = effortBand, loading = loading) { open = CoreRead.Metric.Effort }
+                        ScoreSlot(R.string.forge_rest, day?.rest, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f), onHold = onHold,
+                                  band = restBand, night = scores?.restCaption, loading = loading) { open = CoreRead.Metric.Rest }
+                    }
+                }
+                // The hero's provenance, a quiet caption in its top corner as on iOS: who supplied the inputs, from the
+                // core's resolver (`ScoreProvenance`). Each ring already speaks its value, so screen readers skip it.
+                heroSourceLabel(day?.heroSource.orEmpty())?.let { label ->
+                    Text(label, style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
+                         modifier = Modifier.align(Alignment.TopEnd)
+                             .padding(top = ForgeMetrics.space2, end = ForgeMetrics.space4)
+                             .clearAndSetSemantics {})
                 }
             }
-            // The hero's provenance, a quiet caption in its top corner as on iOS: who supplied the inputs, from the
-            // core's resolver (`ScoreProvenance`). Each ring already speaks its value, so screen readers skip it.
-            heroSourceLabel(day?.heroSource.orEmpty())?.let { label ->
-                Text(label, style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
-                     modifier = Modifier.align(Alignment.TopEnd)
-                         .padding(top = ForgeMetrics.space2, end = ForgeMetrics.space4)
-                         .clearAndSetSemantics {})
+            if (stateLine != null) {
+                Text(stateLine, style = Forge.type.caption, color = colors.textSecondary,
+                     textAlign = TextAlign.Center,
+                     modifier = Modifier.fillMaxWidth().padding(
+                         start = ForgeMetrics.space4, end = ForgeMetrics.space4, bottom = ForgeMetrics.space3))
             }
         }
     }
@@ -957,6 +956,12 @@ private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: andr
         // Over the page's photo: the picture-safe grey, as iOS's `secondaryOnPicture` (Forge round 2026-12-17).
         Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.sceneInk.secondary, maxLines = 1,
              overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        if (score != null && band != null) {
+            Text(band, style = Forge.type.caption, color = Forge.sceneInk.secondary,
+                 textAlign = TextAlign.Center,
+                 modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1)
+                     .clearAndSetSemantics {})
+        }
     }
 }
 

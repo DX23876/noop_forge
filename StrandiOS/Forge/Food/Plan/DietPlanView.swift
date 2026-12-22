@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 import StrandCore
 
 /// The plan page under Nutrition (decision 2026-11-09): what the plan is, where it is heading, this week's look,
@@ -234,7 +235,7 @@ struct DietPlanView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
-            DietExplainCard(image: DietArt.explain("path"), title: DietText.explainStartTitle, text: DietText.explainStart)
+            DietExplainCard(image: "dietPhoto_entry", title: DietText.explainStartTitle, text: DietText.explainStart)
             Button { editing = true } label: {
                 Text("Plan your diet").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(ForgeColor.onAccent).background(ForgeColor.accent, in: .capsule)
@@ -281,6 +282,9 @@ struct DietWeekCard: View {
                 if let hold = week.hold {
                     Text(DietText.hold(hold)).font(.body)
                 } else {
+                    GoalHeroImage(name: "dietPhoto_weekly")
+                        .frame(height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner))
                     Text(message(week)).font(.body)
                     HStack {
                         if model.planWeekApplied {

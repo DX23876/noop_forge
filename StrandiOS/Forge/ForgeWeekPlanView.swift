@@ -52,6 +52,7 @@ struct ForgeWeekPlanView: View {
         let date: Date
         let done: [WorkoutRow]
         let planned: [String]
+        let firstOpenSession: String?
         let plannedEffort: Double?
         let effort: Double?
         var id: Date { date }
@@ -64,14 +65,17 @@ struct ForgeWeekPlanView: View {
             let key = Repository.localDayKey(date)
             let done = rows.filter { cal.isDate(Date(timeIntervalSince1970: TimeInterval($0.startTs)), inSameDayAs: date) }
             let proposals = store.proposals(forDay: key).filter { $0.status.isCommitment || $0.status == .proposed }
-            var planned = proposals.map { p in
+            func label(_ p: PlanProposal) -> String {
                 p.intent == .rest ? String(localized: "Rest day")
                     : [WorkoutSource.localizedDisplaySport(p.sport), p.durationMin.map { String(localized: "\($0) min") }]
                         .compactMap { $0 }.joined(separator: " · ")
             }
-            if hub.loaded { planned += hub.routines(on: date).map(\.title) } else { planned += routineTitles[key] ?? [] }
-            planned += studioTitles[key] ?? []
-            return Day(date: date, done: done, planned: planned,
+            let routines = hub.loaded ? hub.routines(on: date).map(\.title) : routineTitles[key] ?? []
+            let studio = studioTitles[key] ?? []
+            let openCoach = proposals.first { $0.status.isCommitment && $0.status != .completed && $0.intent != .rest }
+            let firstOpen = openCoach.map(label) ?? hub.openRoutines(on: date).first?.title ?? studio.first
+            return Day(date: date, done: done, planned: proposals.map(label) + routines + studio,
+                       firstOpenSession: firstOpen,
                        plannedEffort: proposals.compactMap(\.targetEffort).max(),
                        effort: effortByDay[key] ?? nil)
         }
@@ -79,11 +83,12 @@ struct ForgeWeekPlanView: View {
 
     var body: some View {
         let week = self.week
+        let today = Calendar.current.startOfDay(for: Date())
+        let next = week.first { $0.date >= today && $0.firstOpenSession != nil }?.id
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ForgeDetailHeader(overline: nil, title: String(localized: "This week's plan"),
                                   scrolledPast: $scrolledPast, picture: PagePicture(symbol: "calendar", accent: "checkmark", tint: .blue))
-                effortColumns(week)
                 if !conflicts.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(conflicts.enumerated()), id: \.offset) { _, c in
@@ -99,8 +104,11 @@ struct ForgeWeekPlanView: View {
                 ForgeGroup {
                     ForEach(Array(week.enumerated()), id: \.element.id) { index, day in
                         if index > 0 { ForgeRowDivider() }
-                        dayRow(day)
+                        dayRow(day, isNext: day.id == next)
                     }
+                }
+                if week.contains(where: { ($0.effort ?? 0) > 0 || ($0.plannedEffort ?? 0) > 0 }) {
+                    effortColumns(week)
                 }
                 NavigationLink(value: MoreDestination.training) {
                     ForgeRow(systemImage: "calendar", tint: ForgeColor.trainingAccent, title: String(localized: "Schedule and routines"),
@@ -197,27 +205,36 @@ struct ForgeWeekPlanView: View {
 
     // MARK: Day rows
 
-    private func dayRow(_ day: Day) -> some View {
+    private func dayRow(_ day: Day, isNext: Bool) -> some View {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         let start = cal.startOfDay(for: day.date)
         let isToday = start == today
         let past = start < today
+        var planned = day.planned
+        if isNext, let firstOpen = day.firstOpenSession, let index = planned.firstIndex(of: firstOpen) {
+            planned.remove(at: index)
+            planned.insert(firstOpen, at: 0)
+        }
         let title: String = {
             if let first = day.done.first {
                 let names = day.done.map { WorkoutSource.localizedDisplaySport($0.sport) }
                 return names.count > 1 ? names.joined(separator: ", ") : WorkoutSource.localizedDisplaySport(first.sport)
             }
-            return day.planned.first ?? (past ? String(localized: "No workout") : String(localized: "Nothing planned"))
+            return planned.first ?? (past ? String(localized: "No workout") : String(localized: "Nothing planned"))
         }()
         let detail: String? = {
+            if !day.done.isEmpty, isNext, let firstOpen = day.firstOpenSession {
+                return [String(localized: "Up next"), firstOpen].joined(separator: " · ")
+            }
             if !day.done.isEmpty, let e = day.effort { return String(localized: "done · Effort \(ForgeToday.effortText(e, scale: effortScale))") }
-            if day.planned.count > 1 { return day.planned.dropFirst().joined(separator: " · ") }
+            if planned.count > 1 { return planned.dropFirst().joined(separator: " · ") }
             if let p = day.plannedEffort, !past { return String(localized: "target Effort about \(ForgeToday.effortText(p, scale: effortScale))") }
             return nil
         }()
         let tag: (String, ForgeBadge.Tone)? = !day.done.isEmpty ? (String(localized: "done"), .good)
             : isToday && !day.planned.isEmpty ? (String(localized: "today"), .attention)
+            : isNext ? (String(localized: "Up next"), .attention)
             : nil
         return HStack(spacing: 14) {
             VStack(spacing: 0) {

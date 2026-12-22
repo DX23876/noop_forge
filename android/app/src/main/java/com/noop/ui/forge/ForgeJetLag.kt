@@ -215,6 +215,7 @@ internal fun ForgeJetLagPage(onBack: () -> Unit) {
         val trip = page?.trip
         when {
             plan != null && plan.days.isNotEmpty() -> {
+                ForgePagePhoto(R.drawable.jet_lag_plan_photo, height = 96.dp)
                 JetLagHeadline(plan)
                 JetLagBasisCard(plan)
                 val today = LocalDate.now().toString()

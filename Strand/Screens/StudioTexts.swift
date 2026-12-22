@@ -1208,7 +1208,7 @@ enum StudioSystemText {
         case "linear-full-body": return "goalPhoto_strength"
         case "upper-lower-muscle": return "dietGoal_recomp_m"
         case "strength-blocks": return "dietGoal_gain_m"
-        case "hybrid": return "studioPhoto_quick"
+        case "hybrid": return "studioPhoto_hybrid"
         case "lean-and-healthy": return "trainingPlanWalkFemale"
         default: return "trainingPlanWalk"
         }
@@ -1286,6 +1286,7 @@ enum StudioGoalText {
 
     /// The photo of a picker tile: running and cycling each their own.
     static func photo(_ tile: StudioGoal.Tile) -> String {
+        if tile.kind == .race { return "studioPhoto_race" }
         switch tile.family {
         case .running?: return "trainingPlanRunFemale"
         case .cycling?: return "goalPhoto_ride"

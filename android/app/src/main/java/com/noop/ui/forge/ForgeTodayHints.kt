@@ -30,10 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGoals
@@ -115,8 +115,8 @@ internal fun ForgeTodayGoalsLine(onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Flag, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
-        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, maxLines = 1,
-             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary,
+             modifier = Modifier.weight(1f).padding(vertical = ForgeMetrics.space2).clearAndSetSemantics {})
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
     }
 }

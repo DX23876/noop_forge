@@ -3,7 +3,34 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-21 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
+Last updated: 2026-12-22 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
+
+## Forge visual checkpoint (2026-12-22)
+
+- Today shows each score's existing interpretation below its ring and keeps the daily guidance closer.
+- The Today goal line uses the shared snapshot to compare the measured value with the target for period, cumulative,
+  average and measured target goals. Long-term titles have their own line so the comparison can wrap independently.
+- The iPhone simulator confirmed Today with demo scores in both appearances, and the two-line goal comparison in
+  German. It also showed the new photo in the weekly report and the diet-plan preview.
+- The weekly plan shows the schedule before the strain chart on both phones. An open session from an agreed
+  coach plan, strength schedule or Studio plan marks the next training day. An empty chart is omitted.
+  Demo captures on iPhone and Android confirmed the new order and today's session. Android omitted the empty
+  chart. The Android Today capture also confirmed the score interpretation and measured weight-goal comparison.
+- A missing night and a carried score share one date stamp on Today. The advice retains its baseline night count.
+  Android puts the state line in the rings card, as on iPhone. The shared `LifeEventsCoreTests` passed (7 tests).
+  The German Android demo capture confirmed that the ring card shows the carried date once.
+- Sleep has links from the night summary to Tonight and History on both phones. They follow the wearer's
+  section visibility and do not appear in arrange mode. The iPhone and Android demos confirmed both links in the
+  new layout. The iOS app and Android demo APK built successfully.
+- Sleep identifies an older night by its actual wake date and separates the clock range below it. The Android demo
+  showed the December 1 recording beneath the December 22 tab heading, which explains the waiting notice.
+  The duration label is explicit. Both app builds passed. The Android emulator confirmed the historical date and
+  duration label; the iPhone screenshot checked the current-night layout.
+- The iOS Health tab and vital detail, and the Android Health tab, count only personally evaluated vitals in the
+  usual-range headline. The iPhone demo showed four personal verdicts out of four and kept the population comparison
+  visible on the oxygen tile. A fresh Android demo showed three of four personal readings in range and labeled the
+  oxygen comparison as typical. Android Health shows the date of a carried vital. Both app builds passed.
+- Analysis migration required: no.
 
 ## Strength gaps round (2026-12-21, branch `feature/strength-gaps-1221`, from `feature/integration-1220`, not pushed)
 

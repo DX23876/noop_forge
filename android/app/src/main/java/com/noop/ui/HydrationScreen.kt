@@ -2,6 +2,7 @@ package com.noop.ui
 
 import com.noop.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -286,7 +287,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
                 ) { log(HydrationGoal.localCupMl()) }
                 LiquidLogTile(
                     label = uiString(R.string.l10n_hydration_screen_bottle_3b8ac6c7),
-                    icon = Icons.Filled.LocalDrink,
+                    icon = ImageVector.vectorResource(R.drawable.ic_water_bottle),
                     accent = accent,
                     modifier = Modifier.weight(1f),
                 ) { log(HydrationGoal.BOTTLE_ML) }
