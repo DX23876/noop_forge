@@ -88,9 +88,9 @@ public enum StudioRuns {
         switch kind {
         case .threshold:
             guard room >= 10 else { return nil }
-            // As many blocks as the dose needs, the easy minutes between them taken from the same room.
+            // As many blocks as the dose needs, two easy minutes after each taken from the same room.
             let n = max(1, Int((most / longestThresholdBlock).rounded(.up)))
-            let block = (min(most, room - Double(n - 1) * 2) / Double(n)).rounded(.down)
+            let block = (min(most, room - Double(n) * 2) / Double(n)).rounded(.down)
             if n == 1 || block < 6 {
                 let one = min(most, room, 20).rounded(.down)
                 main = [step("w", .work, one, .threshold)]; used = one

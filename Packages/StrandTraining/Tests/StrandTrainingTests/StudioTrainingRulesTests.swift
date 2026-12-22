@@ -165,6 +165,8 @@ final class StudioTrainingRulesTests: XCTestCase {
     }
 
     func testTheRulesHoldOverManyGoalsSportsAndDays() {
+        // What the plans hold altogether, so rules kept by empty plans would not pass.
+        var hard = 0, legDays = 0, races = Set<String>(), titles = Set<String>()
         for name in Self.stacks {
             for days in Self.weekdays {
                 for (level, minutes) in [(TrainingExperience.beginner, 45), (.advanced, 120)] {
@@ -175,7 +177,16 @@ final class StudioTrainingRulesTests: XCTestCase {
                     let r = PlanSolverTests.request(Self.goals(name), availability: PlanSolverTests.days(days, minutes: minutes),
                                                     experience: level, profile: p)
                     let label = "\(name), \(days.count) days, \(level)"
-                    for c in PlanSolver.solve(r, catalog: PlanSolverTests.library) {
+                    let candidates = PlanSolver.solve(r, catalog: PlanSolverTests.library)
+                    XCTAssertEqual(candidates.count, 3, label)
+                    for c in candidates {
+                        for week in PlanSolverTests.allWeeks(c.plan) {
+                            if !week.contains(where: \.isRace) { XCTAssertGreaterThanOrEqual(week.count, min(2, days.count), label) }
+                            hard += week.filter(\.isHardEndurance).count
+                            legDays += week.filter { StudioLegLoad.isHeavy($0, catalogue: Self.catalogue) }.count
+                            races.formUnion(week.filter(\.isRace).flatMap(\.serves))
+                            titles.formUnion(week.map(\.title))
+                        }
                         XCTAssertEqual(c.plan.engineVersion, StudioEngine.version)
                         let broken = Self.broken(c.plan, profile: p)
                             + PlanSolverTests.capViolations(c.plan, profile: p)
@@ -191,6 +202,12 @@ final class StudioTrainingRulesTests: XCTestCase {
                     }
                 }
             }
+        }
+        XCTAssertGreaterThan(hard, 1_000)
+        XCTAssertGreaterThan(legDays, 1_000)
+        XCTAssertEqual(races, ["m", "r", "a", "b", "c"])
+        for title in ["Threshold ride", "Intervals", "Threshold run", "Easy ride with fast legs", "Hill run"] {
+            XCTAssertTrue(titles.contains(title), "\(title) never planned: \(titles.sorted())")
         }
     }
 
@@ -208,8 +225,8 @@ final class StudioTrainingRulesTests: XCTestCase {
         XCTAssertTrue(StudioLegLoad.isHeavy(legs, catalogue: Self.catalogue))
         func checked(engine: Int) -> (StudioPlan, [StudioFinding]) {
             var plan = StudioPlan(id: "p", title: "p", goals: StudioGoalStack([StudioGoal(id: "s", kind: .strength)]),
-                                  setup: StudioSetup(), availability: PlanSolverTests.days(
-                                      [.tuesday, .wednesday, .friday], minutes: 90),
+                                  availability: PlanSolverTests.days([.tuesday, .wednesday, .friday], minutes: 90),
+                                  setup: StudioSetup(),
                                   startDay: Self.start,
                                   phases: [StudioPhase(id: "a", kind: .build, weeks: 1,
                                                        template: [endurance(.running, 40, .threshold, .tuesday, id: "run"), legs])], createdAt: 0)
