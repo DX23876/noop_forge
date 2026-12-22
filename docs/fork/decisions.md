@@ -3963,7 +3963,12 @@ Analysis migration required: no
   them; older ones stay in the wearer's own lists and get their writer when they are imported again.
 - **The words are shared** (`SensorCards.swift`, `SensorWords.swift`): both phones draw the same card values.
 - **Trainer control** is described in [`TRAINER_CONTROL.md`](TRAINER_CONTROL.md).
+- **The plan goes to intervals.icu only after its preview** (G33): the switch opens what would be sent, Send turns it on.
+  Later runs change and remove only what Forge sent. The sending is the core's on Android too
+  (`intervals-icu/PLAN.md`, direction 5).
+- **A planned session as a file says what it lost** on the way (`SessionFileOffers.swift`), or why there is none.
 
-Unverified: no sensor, trainer or treadmill was connected; neither app was built for this entry.
+Unverified: no sensor, trainer or treadmill was connected, no file was opened on a device, nothing was sent to the live
+service; neither app was built for this entry.
 
 Analysis migration required: no
