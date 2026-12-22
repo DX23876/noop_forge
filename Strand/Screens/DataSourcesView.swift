@@ -722,9 +722,12 @@ struct DataSourcesView: View {
                     distanceM: activity.distanceM,
                     zonesJSON: nil,
                     notes: activity.importNote(),
-                    steps: activity.steps                 // #1058: per-session steps, summed into the day below
+                    steps: activity.steps                 // #1058: per-session steps, summed into the day
                 )
-                try await store.upsertWorkouts([row], deviceId: ActivityFileImporter.sourceId)
+                // #1058: the row and the day's activity-file step total (the sum over all that day's sessions)
+                // land in one transaction (`ActivityFileImport.upsertKeepingDaySteps`, shared with Android): a
+                // corrected file without steps takes its old steps out of the day instead of leaving them there.
+                try await ActivityFileImport.upsertKeepingDaySteps(row, start: activity.start, store: store)
                 // v78: the file's climb sits beside the row, where every reader of elevation looks for it.
                 if let ascent = activity.ascentM {
                     try await store.upsertWorkoutElevations([WorkoutElevationRow(
@@ -735,44 +738,12 @@ struct DataSourcesView: View {
 
                 // #137 (A): persist the ride's real per-sample HR under the activity-file source. The
                 // insert is keyed on (deviceId, ts), so re-importing the same file is idempotent (an
-                // identical ts overwrites, never duplicates). Skipped when the file carried no
-                // timestamped HR (a pure GPS track) — nothing to store, so day Effort stays honestly dark.
+                // identical ts keeps the reading already stored, never duplicates). Skipped when the file
+                // carried no timestamped HR (a pure GPS track) — nothing to store, so day Effort stays
+                // honestly dark.
                 if !activity.hrSamples.isEmpty {
                     let hr = activity.hrSamples.map { HRSample(ts: $0.ts, bpm: $0.bpm) }
                     _ = try? await store.insert(Streams(hr: hr), deviceId: ActivityFileImporter.sourceId)
-                }
-                // #1058: recompute the day's activity-file step total as the SUM over ALL that day's
-                // sessions (now that each carries its own steps), so a second file for the same day ADDS
-                // to the first instead of clobbering it. Idempotent on re-import: the file's workout row
-                // (keyed on startTs+sport) is replaced, not duplicated, so the re-summed total is unchanged.
-                // Only recompute when THIS file contributed steps (a foot sport); a cycling import leaves
-                // the day's step total untouched.
-                if (activity.steps ?? 0) > 0 {
-                    let dayStart = Calendar.current.startOfDay(for: activity.start)
-                    let dayEnd = Calendar.current.date(byAdding: .day, value: 1, to: dayStart)
-                        ?? dayStart.addingTimeInterval(86_400)
-                    let daySteps = (try? await store.sumWorkoutSteps(
-                        deviceId: ActivityFileImporter.sourceId,
-                        from: Int(dayStart.timeIntervalSince1970),
-                        to: Int(dayEnd.timeIntervalSince1970))) ?? 0
-                    if daySteps > 0 {
-                        let metric = DailyMetric(
-                            day: Repository.localDayKey(activity.start),
-                            totalSleepMin: nil,
-                            efficiency: nil,
-                            deepMin: nil,
-                            remMin: nil,
-                            lightMin: nil,
-                            disturbances: nil,
-                            restingHr: nil,
-                            avgHrv: nil,
-                            recovery: nil,
-                            strain: nil,
-                            exerciseCount: nil,
-                            steps: daySteps
-                        )
-                        _ = try? await store.upsertDailyMetrics([metric], deviceId: ActivityFileImporter.sourceId)
-                    }
                 }
 
                 // #137 (B1): register `activity-file` as an `.activityFile` device so the per-day owner
