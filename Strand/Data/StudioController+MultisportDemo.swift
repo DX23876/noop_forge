@@ -10,6 +10,7 @@ import StrandTraining
 
 extension StudioController {
     func seedDemoTriathlon(repo: any StudioRepository) async {
+        if !loaded { await load(repo: repo) }
         guard active?.goals.goals.contains(where: { $0.multisport != nil }) != true else { return }
         let goal = StudioGoal(id: "demo-triathlon", kind: .race, dueDay: StudioDay.add(today, 77),
                               multisport: StudioMultisport(format: .triOlympic, weakLeg: .swimming), openWater: true)

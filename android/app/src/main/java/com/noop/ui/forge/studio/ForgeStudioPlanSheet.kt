@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +56,7 @@ import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.forgeSwitchColors
 import com.noop.ui.forge.resolve
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -86,6 +89,7 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
     /** The sheet's view model for the session as edited, with an optional day, length or drill edit applied. */
     fun reload(edit: JSONObject? = null) {
         val args = JSONObject().put("session", current)
+        if (setup != null) args.put("setup", setup)
         if (edit != null) args.put("edit", edit)
         scope.launch {
             val out = withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.plan.sheet", args) } ?: return@launch
@@ -164,6 +168,7 @@ private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean,
             .background(Forge.colors.surface, RoundedCornerShape(studioCardRadius))
             .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DayAndLength(m, isEndurance, reload)
+            Variants(m, reload)
             m.str("tip")?.let {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(studioSymbol("lightbulb.fill"), null, tint = accent(), modifier = Modifier.size(16.dp))
@@ -176,6 +181,43 @@ private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean,
                     Text(nutrition, style = Forge.type.caption, color = Forge.colors.textSecondary)
                 }
             }
+        }
+    }
+}
+
+/** The same session another way: another ride of its kind, or the run on a treadmill (iOS `variants`). */
+@Composable
+private fun Variants(m: JSONObject, reload: (JSONObject?) -> Unit) {
+    val rides = m.optJSONArray("rides")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty()
+    if (rides.isNotEmpty()) {
+        var choosing by remember { mutableStateOf(false) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(StudioText.t("Another ride"), style = Forge.type.body, color = Forge.colors.text)
+            Spacer(Modifier.weight(1f))
+            Box {
+                Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.DropdownList) { choosing = true },
+                    contentAlignment = Alignment.Center) {
+                    Text(StudioText.t("Choose"), style = Forge.type.body, color = accent())
+                }
+                DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
+                    rides.forEachIndexed { index, label ->
+                        DropdownMenuItem(text = { Text(label) }, onClick = {
+                            choosing = false
+                            reload(JSONObject().put("ride", index))
+                        })
+                    }
+                }
+            }
+        }
+    }
+    if (m.has("treadmill")) {
+        val on = m.optBoolean("treadmill")
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(value = on, role = Role.Switch) { reload(JSONObject().put("treadmill", it)) },
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(StudioText.t("On a treadmill"), style = Forge.type.body, color = Forge.colors.text)
+            Spacer(Modifier.weight(1f))
+            Switch(checked = on, onCheckedChange = null, colors = forgeSwitchColors())
         }
     }
 }

@@ -74,9 +74,10 @@ enum CoreStudioPlan {
             guard var session = CoreStudio.decode(StudioSession.self, args["session"]) else {
                 return CoreStudio.error("session")
             }
-            if let edit = args["edit"] as? [String: Any] { session = edited(session, edit) }
+            let profile = CoreStudio.decode(StudioSetup.self, args["setup"])?.effectiveProfile(studio.profile)
+            if let edit = args["edit"] as? [String: Any] { session = edited(session, edit, profile: profile) }
             let original = CoreStudio.decode(StudioSession.self, args["original"]) ?? session
-            return CoreStudio.object(await sheet(session, original: original, plan: CoreStudio.plan(args),
+            return CoreStudio.object(await sheet(session, original: original, profile: profile, plan: CoreStudio.plan(args),
                                                  week: int(args["week"]),
                                                  wantsRoutine: (args["wantsRoutine"] as? Bool) ?? false,
                                                  studio: studio, host: host))
@@ -230,9 +231,14 @@ enum CoreStudioPlan {
 
     // MARK: StudioSessionSheet
 
-    /// The sheet's day and length edits, as its picker and stepper make them.
-    private static func edited(_ session: StudioSession, _ edit: [String: Any]) -> StudioSession {
+    /// The sheet's edits, as its picker, stepper, ride menu and treadmill switch make them.
+    private static func edited(_ session: StudioSession, _ edit: [String: Any], profile: AthleteProfile?) -> StudioSession {
         var s = session
+        if let index = int(edit["ride"]), let profile {
+            let rides = StudioSessionSheetLogic.rides(for: s, profile: profile)
+            if rides.indices.contains(index) { s = rides[index].session }
+        }
+        if let on = edit["treadmill"] as? Bool { s = StudioSessionSheetLogic.setTreadmill(s, on) }
         if let raw = int(edit["weekday"]), let day = TrainingWeekday(rawValue: raw) { s.weekday = day }
         if let step = int(edit["minutesStep"]) { s.minutes = min(max(s.minutes + 5 * step, 10), 240) }
         if let index = int(edit["removeDrill"]), case .mobility(var drills) = s.content, drills.indices.contains(index) {
@@ -242,7 +248,7 @@ enum CoreStudioPlan {
         return s
     }
 
-    static func sheet(_ session: StudioSession, original: StudioSession, plan: StudioPlan?, week: Int?,
+    static func sheet(_ session: StudioSession, original: StudioSession, profile: AthleteProfile?, plan: StudioPlan?, week: Int?,
                       wantsRoutine: Bool, studio: StudioController, host: CoreStudio.Host) async -> [String: Any] {
         let kind: String
         var drills: [[String: Any]] = []
@@ -270,6 +276,8 @@ enum CoreStudioPlan {
         ]
         out["session"] = CoreStudio.encode(session)
         out["tip"] = StudioSessionText.tip(session)
+        out["rides"] = profile.map { StudioSessionSheetLogic.rides(for: session, profile: $0).map(\.label) } ?? []
+        out["treadmill"] = StudioSessionSheetLogic.treadmill(session)
         if let plan, let week {
             await host.loadGuidance()
             let lowEnergy = host.studioLowEnergy && week == studio.currentWeekIndex(of: plan)
