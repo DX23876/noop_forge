@@ -1,0 +1,46 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+
+/// Where each page of a tab with a page picker was scrolled to. A plain object: it is written while scrolling and must
+/// not draw the page again.
+@MainActor
+final class ForgePagerScroll {
+    /// When a swipe last turned a page and which one is open, for the gesture that switches tabs from anywhere
+    /// (`RootTabView`): one swipe turns the page or the tab, never both.
+    private(set) static var turnedAt = Date.distantPast
+    static func turned() { turnedAt = Date() }
+    static var trainingPage = 0
+
+    /// How far down each page stood, as a share of its own scrollable length.
+    private var shares: [Int: Double] = [:]
+    private var rest: CGFloat?
+    private(set) var current = 0.0
+
+    func moved(top: CGFloat, height: CGFloat, visible: CGFloat) {
+        let rest = self.rest ?? top
+        self.rest = rest
+        current = height > visible ? min(max(Double((rest - top) / (height - visible)), 0), 1) : 0
+    }
+
+    func leave(_ page: Int) { shares[page] = current }
+    /// Nil for a page not opened yet: it starts at the top.
+    func share(of page: Int) -> Double { shares[page] ?? 0 }
+}
+
+/// Follows how far the content is scrolled, without drawing anything again.
+struct ForgePagerScrollReader: ViewModifier {
+    let scroll: ForgePagerScroll
+
+    private struct Reading: Equatable { var top: CGFloat, height: CGFloat, visible: CGFloat }
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: Reading.self) { geometry in
+            Reading(top: geometry.frame(in: .scrollView).minY, height: geometry.size.height,
+                    visible: geometry.bounds(of: .scrollView)?.height ?? geometry.size.height)
+        } action: { reading in
+            scroll.moved(top: reading.top, height: reading.height, visible: reading.visible)
+        }
+    }
+}
+#endif
