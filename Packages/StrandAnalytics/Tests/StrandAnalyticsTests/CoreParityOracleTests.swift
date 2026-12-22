@@ -353,16 +353,6 @@ final class CoreParityOracleTests: XCTestCase {
                        StepSample(ts: $0["ts"] as! Int, counter: $0["counter"] as! Int, activityClass: $0["cls"] as? Int)
                    }))
                }),
-        Oracle(name: "HRVReadiness.evaluate",
-               inputs: cases(50, seed: 18) { r in
-                   let base = r.double(20...120)
-                   return ["hrv": (0..<r.int(0...40)).map { _ in r.chance(0.15) ? NSNull() as Any : base + r.double(-30...30) as Any }]
-               },
-               run: { a in
-                   guard let res = HRVReadiness.evaluate(avgHrv: (a["hrv"] as! [Any]).map { $0 as? Double }) else { return NSNull() }
-                   return ["tier": String(describing: res.tier), "baseline": res.baseline7Ms, "low": res.normalLowMs,
-                           "high": res.normalHighMs]
-               }),
         Oracle(name: "StepsEstimateEngine.estimate",
                inputs: cases(50, seed: 19) { r in
                    ["motion": r.double(-10...20_000), "coefficient": r.double(-1...3)]

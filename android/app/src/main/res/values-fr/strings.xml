@@ -744,7 +744,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">%1$s ms de base de 7 nuits, %2$s normal à %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Écrivez également le journal du bracelet dans le journal système (logcat) pour le développement sur adb. Arrêt par défaut.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android exécute cela via WorkManager (Doze peut le retarder).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Étalonnage (%1$s/%2$s nuits)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Annuler</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Auto-exportation quotidienne</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Enregistrement des débogages</string>
@@ -759,8 +758,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Ceci supprime tous les fichiers de journal du bracelet et de capture brute programmés que NOOP a enregistrés. Cette action est irréversible.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">En haut : ce mode de test est désactivé, donc le rapport n\'a pas de capture pour lui. Pour useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Interpolation du sous-logement HR-from-PPG (v26)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">Préparation à la VFC (expérimental)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">Préparation à la VFC (expérimental): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">Préparation à la VFC (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Recalibrer</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Recalibrer la ligne de base de la Recovery</string>

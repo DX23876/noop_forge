@@ -185,6 +185,8 @@ public enum CoreCall {
         // The search (`SearchWords`) and the strap alarm that follows the phone alarm (`PhoneAlarmFollow`) need no
         // store either.
         if op == "search.hits", let answer = CoreSearch.hits(args) { return answer }
+        // The week's HRV against the usual (`HRVWeek`) reads the nights the page hands over.
+        if op == "hrv.week", let answer = CoreHRVWeek.read(args) { return answer }
         if op.hasPrefix("alarm."), let answer = CoreAlarm.run(op, args) { return answer }
         // The undo bar's rule (`UndoDelete`) needs no store either.
         if op.hasPrefix("undo."), let answer = CoreUndoDelete.run(op, args) { return answer }

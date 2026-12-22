@@ -905,7 +905,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">Normalwert aus 7 Nächten %1$s ms, normal %2$s bis %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Schreibe auch das Strap-Protokoll in das Systemprotokoll (Logcat) für die Entwicklung über adb. Standardmäßig ausgeschaltet.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android läuft dies über WorkManager (Doze kann es verzögern).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Kalibrierung (%1$s/%2$s Nächte)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Abbrechen</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Täglicher Autoexport</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Debug-Protokoll</string>
@@ -920,8 +919,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Dies löscht jede geplante Strap-Protokoll- und Rohdaten-Erfassungsdatei, die NOOP gespeichert hat. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Achtung: Dieser Testmodus ist aus, der Bericht enthält dafür also keine Aufzeichnung. Für einen brauchbaren Bericht schalte den Modus ein, führe das Problem mit angelegtem Strap herbei und melde es noch einmal.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Puls aus PPG: feinere Interpolation (v26-Lücken füllen)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">HRV-Bereitschaft (experimentell)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV-Reife (experimentell): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV-Bereitschaft (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Neu kalibrieren</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Normalwert der Recovery neu kalibrieren</string>
