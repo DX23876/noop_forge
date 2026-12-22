@@ -63,8 +63,11 @@ enum SolverDemands {
     /// Endurance minutes a race or endurance goal asks for at the least in week one: three sessions of thirty
     /// minutes. NOOP solver weight.
     static let minimumEnduranceMinutes = 90
-    /// Minutes per endurance session when counting how many sessions a weekly volume wants. NOOP solver weight.
-    static let minutesPerEnduranceSession = 40
+    /// Minutes per endurance session when counting how many sessions a weekly volume wants: rides and hikes run
+    /// longer than runs. NOOP solver weight.
+    static func minutesPerEnduranceSession(_ family: PlannedDay.Family) -> Int {
+        family == .cycling || family == .hiking ? 75 : 40
+    }
 
     /// The endurance sport a goal's endurance minutes count in.
     static func family(of goal: StudioGoal, stack: StudioGoalStack,
@@ -87,13 +90,15 @@ enum SolverDemands {
         [.running, .cycling, .walking, .hiking, .swimming, .rowing, .hiit].contains(f)
     }
 
-    /// Weekly endurance minutes a race or endurance goal could use in week one: the running minutes the wearer
-    /// sustains grown by one `weeklyGrowth` step, at least `minimumEnduranceMinutes`, at most the peak goal.
-    static func enduranceMinutes(_ goal: StudioGoal, family: PlannedDay.Family, profile: AthleteProfile) -> Int {
-        let recent = family == .running ? Double(profile.recentRunMinutesPerWeek ?? 0) : 0
-        let peak = goal.kind == .race ? Periodization.peakWeekGoalMinutes(distanceM: goal.distanceM)
+    /// Weekly endurance minutes a race or endurance goal could use in week one: the minutes the wearer sustains in
+    /// that sport grown by one `weeklyGrowth` step (`step`), at least `minimumEnduranceMinutes`, at most the peak goal.
+    /// Someone who already trains more than the peak goal keeps what they do.
+    static func enduranceMinutes(_ goal: StudioGoal, family: PlannedDay.Family, profile: AthleteProfile,
+                                 step: Double = StudioConstants.weeklyGrowth) -> Int {
+        let recent = profile.weeklyMinutes(family) ?? 0
+        let peak = goal.kind == .race ? Periodization.peakWeekGoalMinutes(goal, profile: profile)
                                       : StudioConstants.whoModerateMinutes.upperBound
-        return min(peak, max(minimumEnduranceMinutes, Int(recent * StudioConstants.weeklyGrowth)))
+        return min(max(peak, recent), max(minimumEnduranceMinutes, Int(Double(recent) * step)))
     }
 
     static func all(_ request: StudioRequest, strategy: StudioStrategy.Kind) -> [SolverDemand] {
@@ -120,15 +125,13 @@ enum SolverDemands {
             case .race, .endurance:
                 let m = enduranceMinutes(goal, family: family, profile: request.profile)
                 full.enduranceMinutes = m
-                full.enduranceSessions = min(6, max(3, m / minutesPerEnduranceSession))
+                full.enduranceSessions = min(6, max(3, m / minutesPerEnduranceSession(family)))
                 full.long = true
                 full.quality = 2
                 // Ample: the week may reach `weeklyCeiling` over what the wearer sustains, one session more.
                 var more = full
-                let recent = family == .running ? Double(request.profile.recentRunMinutesPerWeek ?? 0) : 0
-                more.enduranceMinutes = max(m, min(goal.kind == .race
-                    ? Periodization.peakWeekGoalMinutes(distanceM: goal.distanceM)
-                    : StudioConstants.whoModerateMinutes.upperBound, Int(recent * StudioConstants.weeklyCeiling)))
+                more.enduranceMinutes = max(m, enduranceMinutes(goal, family: family, profile: request.profile,
+                                                                step: StudioConstants.weeklyCeiling))
                 more.enduranceSessions = min(6, full.enduranceSessions + 1)
                 ample = more
                 // Spiering 2021: two sessions at the usual intensity hold it; length may fall by up to two thirds.
@@ -512,7 +515,7 @@ struct SolverSearch {
             // The long run of a race grows toward the distance's long session over the season.
             let longGoal = ctx.request.goals.goals
                 .filter { $0.kind == .race && SolverDemands.family(of: $0, stack: ctx.request.goals) == f }
-                .compactMap { Periodization.longSessionGoalMinutes(distanceM: $0.distanceM) }.max()
+                .compactMap { Periodization.longSessionGoalMinutes($0, profile: ctx.request.profile) }.max()
             // A long run no longer than the easy runs is not a long run: while the single-session cap holds both at
             // the same length (a new runner's first weeks), the week has easy runs only and the long run comes once
             // the cap lets it grow past them.

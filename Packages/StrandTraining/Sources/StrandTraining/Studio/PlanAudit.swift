@@ -29,7 +29,7 @@ public enum PlanAudit {
 
     public static func audit(_ plan: StudioPlan, context: ValidationContext) -> StudioAudit {
         var context = context
-        context.profile = context.profile.map(plan.setup.effectiveProfile)
+        context.profile = context.profile.map(plan.setup.effectiveProfile)?.read(forEngine: plan.engineVersion)
         let catalogue = StudioCatalogue(context.catalogue)
         let profile = context.profile
         let experience = profile?.experience ?? plan.setup.experience
@@ -146,8 +146,8 @@ public enum PlanAudit {
 
     /// The share (0...1) of one week's demand for a goal that the sessions serving it supply.
     ///
-    /// - race, endurance: endurance minutes against the WHO floor or the wearer's recent running week, whichever is
-    ///   more, and key sessions against the hard sessions the week's training days allow (topics 2, 3, 11).
+    /// - race, endurance: endurance minutes against the WHO floor or the wearer's recent week in that sport, whichever
+    ///   is more, and key sessions against the hard sessions the week's training days allow (topics 2, 3, 11).
     /// - strength: sessions a week holding each goal lift against `strengthFrequencyPerPattern` (topic 6); without
     ///   named lifts, strength sessions against the same.
     /// - muscle: hard sets per region against the low end of the hypertrophy range (topic 6).
@@ -163,7 +163,7 @@ public enum PlanAudit {
         func share(_ have: Double, _ need: Double) -> Double { need > 0 ? min(1, have / need) : 1 }
         switch goal.kind {
         case .race, .endurance:
-            let recent = (goal.family ?? .running) == .running ? context.profile?.recentRunMinutesPerWeek ?? 0 : 0
+            let recent = context.profile?.weeklyMinutes(goal.family ?? .running) ?? 0
             let need = Double(max(StudioConstants.whoModerateMinutes.lowerBound, recent))
             let minutes = endurance.map { StudioDuration.minutes($0, profile: context.profile) }.reduce(0, +)
             let keys = endurance.filter(\.isHardEndurance).count

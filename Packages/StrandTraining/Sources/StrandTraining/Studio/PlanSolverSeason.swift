@@ -227,7 +227,9 @@ struct SolverSeason {
                 let room = Double(growing.reduce(0) { $0 + (caps[$1] ?? 0) })
                 var limit = pow(max(1, room / max(1, start)), 1 / Double(grown)) - 1
                 if let race = raceGoal {
-                    let peak = Double(Periodization.peakWeekGoalMinutes(distanceM: race.distanceM))
+                    let family = SolverDemands.family(of: race, stack: goals)
+                    let peak = Double(max(Periodization.peakWeekGoalMinutes(race, profile: request.profile),
+                                          request.profile.weeklyMinutes(family) ?? 0))
                     let heldMinutes = Double(held.reduce(0) { $0 + minutes[$1]! })
                     limit = min(limit, pow(max(1, (peak - heldMinutes) / max(1, start)), 1 / Double(grown)) - 1)
                 }

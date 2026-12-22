@@ -350,7 +350,7 @@ public enum PlanAdaptation {
                 && (e.day >= today ? e.day < StudioDay.add(end, 3) : doneIds.contains(e.session.id))
         }
         let context = PlanScheduler.Context(availability: availability ?? plan.availability, busy: busy, rules: rules,
-                                            library: library)
+                                            library: library, goals: plan.goals)
         var day = today
         while day < end {
             var because: [Because] = [.missedSession]
@@ -686,7 +686,8 @@ public enum PlanAdaptation {
                          library: [String: TrainingExercise]) -> [String: [StudioSession]]? {
         let dated = plan.datedWeek(weekIndex)
         let moving = Set((outgoing + incoming).map(\.id))
-        let context = PlanScheduler.Context(availability: plan.availability, busy: busy, library: library)
+        let context = PlanScheduler.Context(availability: plan.availability, busy: busy, library: library,
+                                            goals: plan.goals)
         let reference = plan.weekStart(weekIndex)
         var occupied = slots(dated.filter { !moving.contains($0.session.id) }, reference: reference, context: context)
         var toOther: [StudioSession] = []

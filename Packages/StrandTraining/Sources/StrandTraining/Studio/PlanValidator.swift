@@ -53,7 +53,7 @@ public enum PlanValidator {
             return (plan, [StudioFinding(code: .unsafeForLimits, severity: .blocking, values: ["limit": "stop"])])
         }
         var context = context
-        context.profile = context.profile.map(plan.setup.effectiveProfile)
+        context.profile = context.profile.map(plan.setup.effectiveProfile)?.read(forEngine: plan.engineVersion)
         var run = PlanRepair(plan: plan, context: context)
         run.repairExercises()
         run.holdBackMaxStrength()
@@ -842,8 +842,8 @@ struct PlanRepair {
 // MARK: - Endurance growth limits, one reader
 
 /// The two endurance growth limits of a week, read by the validator's repair and by the solver's growth check, so
-/// the two cannot drift: a family's week may reach `weeklyCeiling` times the most of the four weeks before (for runs,
-/// the wearer's recent running week while the week starts within 28 days), and one session `singleSessionCap` times
+/// the two cannot drift: a family's week may reach `weeklyCeiling` times the most of the four weeks before (or
+/// the wearer's recent week in that sport while the week starts within 28 days), and one session `singleSessionCap` times
 /// the longest of about the last 30 days (the four weeks before, or the profile's longest while the week starts within
 /// 30 days). Minutes are `StudioDuration`'s; the race is not growth (`PlanRepair.grows`).
 enum StudioGrowthCaps {
@@ -854,7 +854,7 @@ enum StudioGrowthCaps {
         let grown = previous.suffix(4).map { $0.filter { PlanRepair.grows($0) && $0.family == f } }
         let minutes = { (s: StudioSession) in StudioDuration.minutes(s, profile: profile) }
         var weekRef = grown.map { $0.map(minutes).reduce(0, +) }.max() ?? 0
-        if f == .running, let recent = profile?.recentRunMinutesPerWeek, daysAhead < 28 {
+        if let recent = profile?.weeklyMinutes(f), daysAhead < 28 {
             weekRef = max(weekRef, Double(recent))
         }
         var sessionRef = grown.flatMap { $0 }.map(minutes).max() ?? 0

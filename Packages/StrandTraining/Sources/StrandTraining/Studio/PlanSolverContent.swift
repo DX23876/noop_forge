@@ -385,8 +385,9 @@ enum SolverContent {
         return out
     }
 
-    /// The race itself. Its effort word follows the distance (NOOP: up to 10 km hard, up to the half marathon at
-    /// threshold, longer races tempo); minutes from the target time when there is one.
+    /// The race itself. Its effort word follows the distance for runs (NOOP: up to 10 km hard, up to the half marathon
+    /// at threshold, longer races tempo) and the same split in minutes for other sports (up to 70 minutes hard, up to
+    /// 150 threshold); minutes from the target time when there is one.
     /// NOOP: the pace used only to block calendar time for a race with neither a target time nor a critical speed,
     /// a conservative 7 minutes per kilometre. It is never shown as a prediction.
     static let calendarMinutesPerKm = 7.0
@@ -396,7 +397,13 @@ enum SolverContent {
     static func raceMinutes(goal: StudioGoal, profile: AthleteProfile) -> Int {
         if let t = goal.targetTimeS { return t / 60 }
         guard let d = goal.distanceM, d > 0 else { return 0 }
-        if goal.family ?? .running == .running, let cs = profile.criticalSpeed?.value, cs > 0 {
+        let family = goal.family ?? .running
+        if family != .running {
+            // The Studio's round planning pace of the sport: a ride is not timed at a runner's pace.
+            return Int((d / 1000 * (StudioDuration.defaultPaceSPerKm[family] ?? calendarMinutesPerKm * 60) / 60)
+                .rounded(.up))
+        }
+        if let cs = profile.criticalSpeed?.value, cs > 0 {
             return Int((d / (cs * PlanSolver.marathonShareOfCS.mean) / 60).rounded(.up))
         }
         return Int((d / 1000 * calendarMinutesPerKm).rounded(.up))
@@ -405,12 +412,15 @@ enum SolverContent {
     static func race(id: String, goal: StudioGoal, weekday: TrainingWeekday, profile: AthleteProfile,
                      isPrimary: Bool) -> StudioSession {
         let d = goal.distanceM ?? 0
-        let effort: StudioEffort = d <= 10_000 ? .hard : (d <= 21_100 ? .threshold : .tempo)
+        let time = raceMinutes(goal: goal, profile: profile)
+        let effort: StudioEffort = goal.family ?? .running == .running
+            ? (d <= 10_000 ? .hard : (d <= 21_100 ? .threshold : .tempo))
+            : (time <= 70 ? .hard : (time <= 150 ? .threshold : .tempo))
         let work = StudioStep(id: "\(id)-race", role: .work, length: d > 0 ? .meters(d) : .open,
                               target: .effort(effort), cue: "race")
         let steps = [StudioStep(id: "\(id)-warm", role: .warmup, length: .seconds(600), target: .effort(.easy)), work,
                      StudioStep(id: "\(id)-cool", role: .cooldown, length: .open, target: .effort(.recovery))]
-        let minutes = 10 + raceMinutes(goal: goal, profile: profile)
+        let minutes = 10 + time
         return StudioSession(id: id, family: goal.family ?? .running, effort: effort, title: StudioSessionTitle.race.english(goal.family ?? .running), weekday: weekday,
                              minutes: minutes, isKey: true, serves: [goal.id],
                              content: .endurance(StudioEndurance(steps: steps)),

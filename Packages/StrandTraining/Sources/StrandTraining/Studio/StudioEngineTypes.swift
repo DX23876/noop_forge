@@ -94,6 +94,9 @@ public struct AthleteProfile: Codable, Equatable, Sendable {
     public var aerobicDecoupling: StudioEstimate?
     /// Easy running minutes a week the wearer has sustained over the last four weeks.
     public var recentRunMinutesPerWeek: Int?
+    /// Minutes a week per endurance sport the wearer has sustained over the last four weeks; nil in every stored
+    /// profile from before planning engine 4, which knew running only. Read `weeklyMinutes(_:)`.
+    public var recentMinutesPerWeek: [PlannedDay.Family: Int]?
     /// Longest session per family over the last four weeks, minutes.
     public var longestRecentMinutes: [PlannedDay.Family: Int]
 
@@ -123,7 +126,8 @@ public struct AthleteProfile: Codable, Equatable, Sendable {
                 adherenceByWeekday: [TrainingWeekday: StudioEstimate] = [:],
                 usualStartByWeekday: [TrainingWeekday: Int] = [:], durationKept: StudioEstimate? = nil,
                 computedFor: String, sex: StudioSex = .unspecified, criticalPower: StudioEstimate? = nil,
-                criticalSwimSpeed: StudioEstimate? = nil) {
+                criticalSwimSpeed: StudioEstimate? = nil,
+                recentMinutesPerWeek: [PlannedDay.Family: Int]? = nil) {
         self.oneRepMax = oneRepMax; self.strengthGainPerWeek = strengthGainPerWeek
         self.volumeTolerance = volumeTolerance; self.experience = experience
         self.criticalSpeed = criticalSpeed; self.dPrime = dPrime; self.maxHeartRate = maxHeartRate
@@ -132,7 +136,29 @@ public struct AthleteProfile: Codable, Equatable, Sendable {
         self.recoveryHours = recoveryHours; self.adherenceByWeekday = adherenceByWeekday
         self.usualStartByWeekday = usualStartByWeekday; self.durationKept = durationKept
         self.computedFor = computedFor; self.sex = sex; self.criticalPower = criticalPower
-        self.criticalSwimSpeed = criticalSwimSpeed
+        self.criticalSwimSpeed = criticalSwimSpeed; self.recentMinutesPerWeek = recentMinutesPerWeek
+    }
+
+    /// The minutes a week the wearer sustains in one sport, nil without a session of it. Runs read their own value
+    /// first, the one a stated amount fills (`StudioSetup.effectiveProfile`).
+    public func weeklyMinutes(_ family: PlannedDay.Family) -> Int? {
+        family == .running ? recentRunMinutesPerWeek ?? recentMinutesPerWeek?[.running] : recentMinutesPerWeek?[family]
+    }
+
+    /// Minutes a week across the endurance sports trained for performance; walks and hikes stay out, since they do not
+    /// make an athlete's week a high-volume one. Nil when nothing is known.
+    public var weeklyEnduranceMinutes: Int? {
+        let known = [PlannedDay.Family.running, .cycling, .swimming, .rowing].compactMap(weeklyMinutes)
+        return known.isEmpty ? nil : known.reduce(0, +)
+    }
+
+    /// The profile a plan of an older engine is checked with: without the weekly minutes that engine did not know, so
+    /// a plan already running is never cut by a limit it was not built with.
+    func read(forEngine version: Int) -> AthleteProfile {
+        guard version < 4 else { return self }
+        var p = self
+        p.recentMinutesPerWeek = nil
+        return p
     }
 }
 

@@ -13,12 +13,14 @@ public enum StudioConstants {
 
     // MARK: Strength and endurance in one week (science.md topic 1, 10)
 
-    /// Hours between a strength session and an endurance session on one day when strength ranks higher and the goal is
-    /// power or the lifter is advanced (hard). Schumann 2022; Petré 2021.
+    /// Hours between a strength session and an endurance session on one day, the least the scheduler ever leaves
+    /// (hard). Schumann 2022 and Petré 2021 found the cost of sharing a session for power and for trained lifters;
+    /// NOOP keeps the same three hours for everyone who has both on one day. Read by `PlanScheduler`.
     public static let concurrentMinGapHours = 3
-    /// Preferred hours between them otherwise (soft). Robineau 2016.
+    /// Preferred hours between them, taken when the day has the room (soft). Robineau 2016.
     public static let concurrentPreferredGapHours = 6
-    /// Strength first on a shared day when a strength goal ranks above the endurance goal. Murlasits 2018; Eddens 2018.
+    /// Strength first on a shared day when a strength goal ranks above the endurance goal; with the endurance goal
+    /// ranked higher its session comes first. Murlasits 2018; Eddens 2018. Read by `PlanScheduler.strengthFirst`.
     public static let strengthFirstWhenStrengthRanksHigher = true
     /// No heavy lower-body session in the hours before a key endurance session (hard; Q73, `HybridWeek`). Thomas 2018.
     public static let heavyLegsBeforeKeyRunHours = 48
@@ -55,7 +57,8 @@ public enum StudioConstants {
     public static let feedbackVolumeStep = 0.10
     /// Hard sessions of endurance need this many hours between them (hard). Stanley 2013; Wiewelhove 2015.
     public static let hoursBetweenHardEndurance = 48
-    /// A threshold session wants at least this long before the next hard one (soft). Stanley 2013.
+    /// A threshold session wants at least this long before the next hard one. Stanley 2013. The planner reads it for
+    /// the day after a hard session, which holds easy work only (`SolverRules.dayAfterHard`).
     public static let hoursAfterThreshold = 24
     /// Easy days after a race (soft). Bernat-Adell 2021, rounded by NOOP.
     public static let easyDaysAfterRace = 7
@@ -66,13 +69,17 @@ public enum StudioConstants {
     public static let taperVolumeCut: ClosedRange<Double> = 0.41...0.60
     /// Intensity is kept through a taper (hard). Bosquet 2007.
     public static let taperKeepsIntensity = true
-    /// Taper length in days by race distance (owner, 2026-12-10: by distance instead of two weeks for every race).
-    /// Bosquet 2007; Smyth 2021; Travis 2020 (strength about 7).
-    public static func taperDays(distanceM: Double?) -> ClosedRange<Int> {
-        guard let d = distanceM else { return 7...7 }
-        switch d {
-        case ..<15_000: return 7...10
-        case ..<30_000: return 10...14
+    /// Taper length in days by how long the race takes (owner, 2026-12-19: by duration, so a ride of a hundred
+    /// kilometres is not tapered like an ultra run). Runs keep the bands the distances had (about 10 km, half
+    /// marathon, marathon): Bosquet 2007; Smyth 2021; Travis 2020 (strength about 7). Other sports: at most about two
+    /// weeks, the length Bosquet 2007 found best across swimming, cycling and running; where the short band ends is a
+    /// NOOP assumption. An unknown length reads as a week.
+    public static func taperDays(raceMinutes: Int?, family: PlannedDay.Family = .running) -> ClosedRange<Int> {
+        guard let m = raceMinutes, m > 0 else { return 7...7 }
+        guard family == .running else { return m < 150 ? 7...10 : 10...14 }
+        switch m {
+        case ..<80: return 7...10
+        case ..<150: return 10...14
         default: return 14...21
         }
     }
