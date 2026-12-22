@@ -383,6 +383,19 @@ internal object TrainingStepPrefs {
             prefs.getString(PLATES_LB, null)?.let { put("platesLbKg", it) }
         }
     }
+
+    /**
+     * The same for the core to keep (`training.round.settings`), with the training places. Every key is named, so one the
+     * wearer cleared here is cleared there; an older copy in the core cannot outlive it.
+     */
+    fun roundArgs(context: Context): org.json.JSONObject = coreArgs(context).apply {
+        listOf("unit", "stepKg", "stepLbKg", "platesKg", "platesLbKg").forEach { if (!has(it)) put(it, org.json.JSONObject.NULL) }
+        put("profiles", NoopPrefs.of(context).getString(EQUIPMENT_PROFILES, null) ?: org.json.JSONObject.NULL)
+    }
+
+    /** Where "Available equipment" keeps the places and today's one. */
+    const val EQUIPMENT_PROFILES = "training.equipmentProfiles"
+
     /** The plate calculator's plates per unit (`ForgePlateCalculator`, iOS `platePairsKey`), in kilograms. */
     private const val PLATES_KG = "training.plateCalculator.available"
     private const val PLATES_LB = "training.plateCalculator.availableLbKg"

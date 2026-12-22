@@ -248,8 +248,11 @@ internal fun LoggerExerciseHeader(title: String, muscle: String?, trailing: @Com
 }
 
 @Composable
-internal fun LoggerChips(restLabel: String, onRest: () -> Unit, onNote: () -> Unit) {
+internal fun LoggerChips(restLabel: String, onRest: () -> Unit, onNote: () -> Unit,
+                         /** The seconds held at each repetition of the next set and what starts it; null without a hold. */
+                         hold: Pair<Int, () -> Unit>? = null) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        hold?.let { (seconds, start) -> LoggerChip(StudioText.t("Hold %lld s", seconds), Icons.Rounded.PlayArrow, start) }
         LoggerChip(restLabel, Icons.Rounded.Timer, onRest)
         LoggerChip(stringResource(R.string.forge_lg_note), Icons.Rounded.EditNote, onNote)
     }
@@ -311,6 +314,8 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                           /** A drop-set (`drop_set`) or rest-pause (`rest_pause`) segment after this set. */
                           onTechnique: ((intensifier: String) -> Unit)? = null,
                           onDuplicate: (() -> Unit)? = null,
+                          /** Runs a set held for time on the clock (iOS "Start timed set"); null where there is none to run. */
+                          onStartTimed: (() -> Unit)? = null,
                           onChange: (CoreTraining.DraftSet) -> Unit) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -429,6 +434,13 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                     TrainingSetInput.Right -> right = n; TrainingSetInput.Seconds -> duration = n; TrainingSetInput.Distance -> distance = n
                 }
             }, onDone = { commit() })
+        }
+        onStartTimed?.let { start ->
+            val label = StudioText.t("Start timed set")
+            Box(Modifier.size(40.dp).clickable { focusManager.clearFocus(); start() }.semantics { contentDescription = label },
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(22.dp))
+            }
         }
         if (effortScale != "off") {
             val rated = set.effortValue?.takeIf { set.effortScale != null }

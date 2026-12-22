@@ -66,7 +66,9 @@ internal object NoopWristChannels {
         RestNotification.channelId(sound = false, haptics = true),
         RestNotification.channelId(sound = true, haptics = false),
         RestNotification.channelId(sound = true, haptics = true),
-    )
+    ) + RestNotification.TONES.flatMap { tone ->
+        listOf(true, false).map { haptics -> RestNotification.channelId(sound = true, haptics = haptics, tone = tone) }
+    }
 
     // Filter after merging the catalogue, Android channels and remembered posts. A disabled
     // source can still have entries in all three, and its saved wrist pattern should survive.
