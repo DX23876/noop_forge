@@ -425,20 +425,26 @@ private fun BodyCard(body: JSONObject, set: (String, Any?) -> Unit, onAddWanted:
             BuilderCaption(StudioText.t("This system is made for more experience. The plan starts where you are and grows from there."))
         }
     }
-    body.optJSONObject("running")?.let { r ->
-        // A running goal with no recorded runs: where the wearer stands, so the plan does not start at the floor.
+    body.optJSONObject("usualWeek")?.let { w ->
+        // A usual week of each endurance sport in the goals, filled in from the recorded weeks; a running goal without
+        // recorded runs asks for the longest run too, so the plan does not start at the floor.
         BuilderCard {
-            BuilderSection(StudioText.t("Your running now"))
-            BuilderCaption(StudioText.t("There are no runs of yours here yet. Say where you stand and the plan starts there; recorded runs take over as soon as there are some."),
-                           Modifier.padding(top = 4.dp, bottom = 8.dp))
-            BuilderMenuRow(StudioText.t("Longest recent run"),
-                           listOf<Pair<Int?, String>>(null to StudioText.t("Not sure")) + ints(r.optJSONArray("longestOptions")).map { it to StudioText.t("%lld min", it) },
-                           r.optionalInt("longest"), { set("longestRun", it) })
-            BuilderDivider()
-            BuilderMenuRow(StudioText.t("Running in a usual week"),
-                           listOf<Pair<Int?, String>>(null to StudioText.t("None yet")) +
-                               r.optJSONArray("weeklyOptions").objects().map { it.optInt("minutes") to it.optString("label") },
-                           r.optionalInt("weekly"), { set("weeklyRun", it) })
+            BuilderSection(StudioText.t("Your training in a usual week"))
+            BuilderCaption(w.optString("caption"), Modifier.padding(top = 4.dp, bottom = 8.dp))
+            w.optJSONArray("sports").objects().forEachIndexed { i, sport ->
+                if (i > 0) BuilderDivider()
+                val none = if (sport.optBoolean("recorded")) emptyList() else listOf<Pair<Int?, String>>(null to StudioText.t("None yet"))
+                BuilderMenuRow(sport.optString("name"),
+                               none + sport.optJSONArray("options").objects().map { it.optInt("minutes") to it.optString("label") },
+                               sport.optionalInt("minutes"),
+                               { set("weeklyMinutes", JSONObject().put("family", sport.optString("family")).put("minutes", it ?: JSONObject.NULL)) })
+            }
+            body.optJSONObject("running")?.let { r ->
+                BuilderDivider()
+                BuilderMenuRow(StudioText.t("Longest recent run"),
+                               listOf<Pair<Int?, String>>(null to StudioText.t("Not sure")) + ints(r.optJSONArray("longestOptions")).map { it to StudioText.t("%lld min", it) },
+                               r.optionalInt("longest"), { set("longestRun", it) })
+            }
         }
     }
     body.optJSONObject("cycling")?.let { c ->

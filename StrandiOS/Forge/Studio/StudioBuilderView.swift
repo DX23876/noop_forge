@@ -186,47 +186,59 @@ struct StudioBuilderView: View {
 
     // MARK: Place and body
 
-    /// A running goal with no recorded runs to start from: the plan asks where the wearer stands instead of starting
-    /// every runner at the twenty-minute floor. Recorded runs always win (`StudioSetup.effectiveProfile`).
-    private var needsRunningStart: Bool { b.needsRunningStart(profile: studio.profile) }
-
-    private var runningStart: some View {
+    /// A usual week of each endurance sport in the goals, filled in from the recorded weeks. A running goal without
+    /// recorded runs asks for the longest run too, so the plan does not start every runner at the twenty-minute floor.
+    private var usualWeek: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(String(localized: "Your running now")).font(ForgeFont.section)
-            Text(String(localized: "There are no runs of yours here yet. Say where you stand and the plan starts there; recorded runs take over as soon as there are some."))
+            Text(String(localized: "Your training in a usual week")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(b.weeklyCaption(profile: studio.profile))
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4).padding(.bottom, 8)
-            HStack {
-                Text(String(localized: "Longest recent run"))
-                Spacer()
-                Picker(String(localized: "Longest recent run"), selection: $b.setup.statedLongestRunMinutes) {
-                    Text(String(localized: "Not sure")).tag(Int?.none)
-                    ForEach(StudioBuilderState.longestRunOptions, id: \.self) { m in
-                        Text(String(localized: "\(m) min")).tag(Int?.some(m))
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(ForgeColor.trainingAccent)
+            ForEach(b.weeklySports, id: \.self) { family in
+                if family != b.weeklySports.first { Divider() }
+                weeklyRow(family)
             }
-            .padding(.vertical, 4)
-            Divider()
-            HStack {
-                Text(String(localized: "Running in a usual week"))
-                Spacer()
-                Picker(String(localized: "Running in a usual week"), selection: $b.setup.statedWeeklyRunMinutes) {
-                    Text(String(localized: "None yet")).tag(Int?.none)
-                    ForEach(StudioBuilderState.weeklyRunOptions, id: \.self) { m in
-                        Text(StudioWeekCardLogic.hoursAndMinutes(m))
-                            .tag(Int?.some(m))
+            if b.needsRunningStart(profile: studio.profile) {
+                Divider()
+                HStack {
+                    Text(String(localized: "Longest recent run"))
+                    Spacer()
+                    Picker(String(localized: "Longest recent run"), selection: $b.setup.statedLongestRunMinutes) {
+                        Text(String(localized: "Not sure")).tag(Int?.none)
+                        ForEach(StudioBuilderState.longestRunOptions, id: \.self) { m in
+                            Text(String(localized: "\(m) min")).tag(Int?.some(m))
+                        }
                     }
+                    .pickerStyle(.menu)
+                    .tint(ForgeColor.trainingAccent)
                 }
-                .pickerStyle(.menu)
-                .tint(ForgeColor.trainingAccent)
+                .padding(.vertical, 4)
             }
-            .padding(.vertical, 4)
         }
         .forgeCard()
+    }
+
+    private func weeklyRow(_ family: PlannedDay.Family) -> some View {
+        let profile = studio.profile
+        return HStack {
+            Text(StudioKind.name(family))
+            Spacer()
+            Picker(StudioKind.name(family), selection: Binding(
+                get: { b.weeklyAmount(family, profile: profile) },
+                set: { b.stateWeekly(family, $0, profile: profile, today: studio.today) })) {
+                if StudioBuilderState.recordedWeek(family, profile: profile) == nil {
+                    Text(String(localized: "None yet")).tag(Int?.none)
+                }
+                ForEach(b.weeklyOptions(family, profile: profile), id: \.self) { m in
+                    Text(StudioWeekCardLogic.hoursAndMinutes(m)).tag(Int?.some(m))
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(ForgeColor.trainingAccent)
+        }
+        .padding(.vertical, 4)
     }
 
     /// A cycling goal: the wearer may state a critical power or FTP, so rides carry watts (round-2 plan E slice 1).
@@ -325,7 +337,7 @@ struct StudioBuilderView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if needsRunningStart { runningStart }
+            if !b.weeklySports.isEmpty { usualWeek }
             if ridesInPlan { cyclingPower }
             if swimsInPlan { swimTest }
             VStack(alignment: .leading, spacing: 0) {

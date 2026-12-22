@@ -56,4 +56,35 @@ final class StudioSportVolumeTests: XCTestCase {
         XCTAssertNil(old.recentMinutesPerWeek)
         XCTAssertNil(old.weeklyMinutes(.cycling))
     }
+
+    func testAStatedWeekFillsAMissingSport() {
+        var setup = StudioSetup()
+        setup.statedWeeklyMinutes = [.cycling: 240]
+        let p = setup.effectiveProfile(profile([.swimming: 60]))
+        XCTAssertEqual(p.weeklyMinutes(.cycling), 240)
+        XCTAssertEqual(p.weeklyMinutes(.swimming), 60)
+        XCTAssertNil(p.weeklyMinutes(.running))
+        XCTAssertEqual(SolverDemands.enduranceMinutes(ride(), family: .cycling, profile: p), 264)
+    }
+
+    /// The wearer saw the recorded week and corrected it: their amount counts until the recorded weeks hold it.
+    func testACorrectedWeekWinsForFourWeeks() {
+        var setup = StudioSetup()
+        setup.statedWeeklyMinutes = [.cycling: 300, .running: 90]
+        setup.statedWeeklyOn = PlanSolverTests.start
+        var measured = profile([.cycling: 120, .running: 30]); measured.recentRunMinutesPerWeek = 30
+        XCTAssertEqual(setup.effectiveProfile(measured).weeklyMinutes(.cycling), 300)
+        XCTAssertEqual(setup.effectiveProfile(measured).weeklyMinutes(.running), 90)
+        measured.computedFor = StudioDay.add(PlanSolverTests.start, 27)
+        XCTAssertEqual(setup.effectiveProfile(measured).weeklyMinutes(.cycling), 300)
+        measured.computedFor = StudioDay.add(PlanSolverTests.start, 28)
+        XCTAssertEqual(setup.effectiveProfile(measured).weeklyMinutes(.cycling), 120)
+        XCTAssertEqual(setup.effectiveProfile(measured).weeklyMinutes(.running), 30)
+    }
+
+    func testTheStatedWeekIsStoredWithTheSetup() throws {
+        var setup = StudioSetup()
+        setup.statedWeeklyMinutes = [.cycling: 300]; setup.statedWeeklyOn = PlanSolverTests.start
+        XCTAssertEqual(try JSONDecoder().decode(StudioSetup.self, from: JSONEncoder().encode(setup)), setup)
+    }
 }

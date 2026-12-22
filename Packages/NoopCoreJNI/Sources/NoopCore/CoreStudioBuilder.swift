@@ -225,7 +225,10 @@ enum CoreStudioBuilder {
             case "experience":
                 if let e = TrainingExperience(rawValue: value as? String ?? "") { b.setup.experience = e }
             case "longestRun": b.setup.statedLongestRunMinutes = int(value)
-            case "weeklyRun": b.setup.statedWeeklyRunMinutes = int(value)
+            case "weeklyMinutes":
+                // A usual week of one sport: `{family, minutes}`, minutes null for none.
+                guard let d = value as? [String: Any], let f = PlannedDay.Family(rawValue: d["family"] as? String ?? "") else { continue }
+                b.stateWeekly(f, int(d["minutes"]), profile: studio.profile, today: studio.today)
             case "criticalPower": b.setup.statedCriticalPowerW = int(value)
             case "poolLength": b.setup.poolLengthM = int(value)
             case "swim400": b.setup.statedSwim400S = int(value)
@@ -351,14 +354,22 @@ enum CoreStudioBuilder {
             "food": b.foodLine as Any,
             "detailed": s.detailed,
         ]
-        if b.needsRunningStart(profile: studio.profile) {
-            out["running"] = [
-                "longest": s.statedLongestRunMinutes as Any, "weekly": s.statedWeeklyRunMinutes as Any,
-                "longestOptions": StudioBuilderState.longestRunOptions,
-                "weeklyOptions": StudioBuilderState.weeklyRunOptions.map {
-                    ["minutes": $0, "label": StudioWeekCardLogic.hoursAndMinutes($0)] as [String: Any]
+        if !b.weeklySports.isEmpty {
+            out["usualWeek"] = [
+                "caption": b.weeklyCaption(profile: studio.profile),
+                "sports": b.weeklySports.map { f -> [String: Any] in
+                    ["family": f.rawValue, "name": StudioKind.name(f),
+                     "minutes": b.weeklyAmount(f, profile: studio.profile) as Any,
+                     "recorded": StudioBuilderState.recordedWeek(f, profile: studio.profile) != nil,
+                     "options": b.weeklyOptions(f, profile: studio.profile).map {
+                         ["minutes": $0, "label": StudioWeekCardLogic.hoursAndMinutes($0)] as [String: Any]
+                     }]
                 },
             ]
+        }
+        if b.needsRunningStart(profile: studio.profile) {
+            out["running"] = ["longest": s.statedLongestRunMinutes as Any,
+                              "longestOptions": StudioBuilderState.longestRunOptions]
         }
         if b.ridesInPlan {
             out["cycling"] = ["power": s.statedCriticalPowerW as Any, "options": StudioBuilderState.powerOptions]

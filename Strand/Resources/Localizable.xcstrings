@@ -792566,122 +792566,6 @@
         }
       }
     },
-    "Your running now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Laufen gerade"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu carrera ahora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta course en ce moment"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua corsa ora"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje bieganie teraz"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A tua corrida agora"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Твой бег сейчас"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你目前的跑步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你目前的跑步"
-          }
-        }
-      }
-    },
-    "There are no runs of yours here yet. Say where you stand and the plan starts there; recorded runs take over as soon as there are some." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier sind noch keine Läufe von dir. Sag, wo du stehst, dann startet der Plan dort. Sobald Läufe aufgezeichnet sind, zählen sie."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay carreras tuyas aquí. Di dónde estás y el plan empieza ahí; las carreras registradas toman el relevo en cuanto haya alguna."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune de tes courses n’est encore là. Dis où tu en es et le plan part de là ; les courses enregistrées prennent le relais dès qu’il y en a."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui non ci sono ancora tue corse. Di’ a che punto sei e il piano parte da lì; le corse registrate prendono il posto appena ce ne sono."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie ma tu jeszcze twoich biegów. Powiedz, na jakim jesteś poziomie, a plan zacznie od tego; zapisane biegi przejmą, gdy tylko się pojawią."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não há corridas tuas aqui. Diz onde estás e o plano começa aí; as corridas registadas passam a contar assim que existirem."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Здесь пока нет твоих пробежек. Скажи, на каком ты уровне, и план начнётся с него; записанные пробежки заменят это, как только появятся."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这里还没有你的跑步记录。告诉我们你目前的水平，计划就从那里开始；一旦有了记录的跑步，就以记录为准。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這裡還沒有你的跑步紀錄。告訴我們你目前的程度，計畫就從那裡開始；一旦有了紀錄的跑步，就以紀錄為準。"
-          }
-        }
-      }
-    },
     "Longest recent run" : {
       "localizations" : {
         "de" : {
@@ -792794,64 +792678,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不確定"
-          }
-        }
-      }
-    },
-    "Running in a usual week" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laufen in einer normalen Woche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carrera en una semana normal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Course dans une semaine normale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corsa in una settimana normale"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bieganie w zwykłym tygodniu"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrida numa semana normal"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бег в обычную неделю"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平常一周的跑步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平常一週的跑步"
           }
         }
       }
@@ -921097,6 +920923,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法產生卡片。"
+          }
+        }
+      }
+    },
+    "Your training in a usual week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Training in einer normalen Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento en una semana normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton entraînement dans une semaine normale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo allenamento in una settimana normale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój trening w zwykłym tygodniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu treino numa semana normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои тренировки в обычную неделю"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常一周的训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常一週的訓練"
+          }
+        }
+      }
+    },
+    "Filled in from your last four weeks. Change an amount if sessions are missing here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinen letzten vier Wochen übernommen. Ändere eine Angabe, wenn hier Einheiten fehlen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomado de tus últimas cuatro semanas. Cambia una cantidad si faltan sesiones aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repris de tes quatre dernières semaines. Change une valeur s’il manque des séances ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preso dalle tue ultime quattro settimane. Cambia un valore se qui mancano sessioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wzięte z twoich ostatnich czterech tygodni. Zmień wartość, jeśli brakuje tu treningów."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado das tuas últimas quatro semanas. Muda um valor se faltarem sessões aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взято из твоих последних четырёх недель. Измени значение, если здесь не хватает тренировок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你最近四周填写。如果这里缺少训练，可以修改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你最近四週填寫。如果這裡缺少訓練，可以修改。"
+          }
+        }
+      }
+    },
+    "There are no sessions of yours here yet. Say where you stand and the plan starts there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier sind noch keine Einheiten von dir. Sag, wo du stehst, dann startet der Plan dort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay sesiones tuyas aquí. Di dónde estás y el plan empieza ahí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune de tes séances n’est encore là. Dis où tu en es et le plan part de là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui non ci sono ancora tue sessioni. Di’ a che punto sei e il piano parte da lì."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma tu jeszcze twoich treningów. Powiedz, na jakim jesteś poziomie, a plan zacznie od tego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há sessões tuas aqui. Diz onde estás e o plano começa aí."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь пока нет твоих тренировок. Скажи, на каком ты уровне, и план начнётся с него."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里还没有你的训练记录。告诉我们你目前的水平，计划就从那里开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡還沒有你的訓練紀錄。告訴我們你目前的程度，計畫就從那裡開始。"
           }
         }
       }

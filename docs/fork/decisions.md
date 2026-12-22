@@ -3966,6 +3966,9 @@ Analysis migration required: no
   database, so both phones and a backup find it. Before the forecast reaches the day, the page shows what the day was
   like in earlier years and says so. Privacy text: `PRIVACY_SECURITY.md` §1.1j.
 - **No event library** (G5): a race is the wearer's own GPX file or a flat distance.
+- **A usual week is asked per sport.** The builder shows the recorded minutes a week of each endurance sport in the
+  goals and lets the wearer put them right. A corrected amount counts before the recorded one for four weeks, the window
+  the recorded amount is read over; after that recorded weeks win again (`StudioSetup.effectiveProfile`).
 
 Unverified: neither app was built with it, and no request was made from a phone.
 
