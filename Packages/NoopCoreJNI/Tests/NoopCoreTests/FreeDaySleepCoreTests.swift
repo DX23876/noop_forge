@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 @testable import NoopCore
-import StrandAnalytics
+@testable import StrandAnalytics
 import StrandCore
 import WhoopStore
 

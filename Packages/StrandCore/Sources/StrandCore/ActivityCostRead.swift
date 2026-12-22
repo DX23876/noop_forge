@@ -29,7 +29,8 @@ public enum ActivityCostRead {
     /// The figure for one workout's sport that its page may state as "usually", or nil. Only what the engine itself
     /// calls `.solid`; and never for an activity without a name, whose sessions may be anything.
     public static func usual(sport: String, in costs: [ActivityCost]) -> ActivityCost? {
-        guard WorkoutSource.sportKey(sport) != WorkoutSource.sportKey("detected") else { return nil }
+        let key = WorkoutSource.sportKey(sport)
+        guard key != WorkoutSource.sportKey("detected"), key != WorkoutSource.sportKey("Other") else { return nil }
         return cost(of: sport, in: costs).flatMap { $0.confidence == .solid ? $0 : nil }
     }
 

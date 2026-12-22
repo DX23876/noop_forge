@@ -48,8 +48,18 @@ enum ActivityCostText {
     /// is, and so does one the wearer typed.
     static func sportInSentence(_ sport: String, locale: Locale = AppLanguage.activeLocale) -> String {
         let name = WorkoutSource.localizedDisplaySport(sport)
-        guard !locale.identifier.hasPrefix("de"), WorkoutSource.traceSportKey(sport) != "custom" else { return name }
-        let ownCapital = name.split(whereSeparator: { !$0.isLetter }).contains { $0.dropFirst().contains(where: \.isUppercase) }
+        let isListed = WorkoutSource.traceSportKey(sport) != "custom" || importedSports.contains(WorkoutSource.sportKey(sport))
+        guard !locale.identifier.hasPrefix("de"), isListed else { return name }
+        let words = name.split(whereSeparator: { !$0.isLetter })
+        let ownCapital = words.contains { $0.dropFirst().contains(where: \.isUppercase) }
+            || (locale.identifier.hasPrefix("en") && words.first.map { properNames.contains(String($0)) } == true)
         return ownCapital ? name : name.lowercased(with: locale)
     }
+
+    /// Sports that imports name and the picker's own list does not, as `WorkoutSource.sportKey` writes them.
+    private static let importedSports: Set<String> = [
+        "football", "swimming", "strengthtraining", "functionalstrengthtraining", "traditionalstrengthtraining",
+    ]
+    /// The first words of listed sports that English writes with a capital everywhere.
+    private static let properNames: Set<String> = ["American", "Australian", "Gaelic", "Muay", "Nordic"]
 }

@@ -6,7 +6,7 @@ import WhoopStore
 final class ActivityCostReadTests: XCTestCase {
     private let berlin = TimeZone(identifier: "Europe/Berlin")!
 
-    private func day(_ offset: Int) -> String { CorrelationEngine.shiftDay("2026-06-01", by: offset)! }
+    private func day(_ offset: Int) -> String { HealthspanWindow.dayKey("2026-06-01", plus: offset) }
 
     private func row(_ day: String, hour: Int, minute: Int = 0, sport: String) -> WorkoutRow {
         var cal = Calendar(identifier: .gregorian)
@@ -15,7 +15,8 @@ final class ActivityCostReadTests: XCTestCase {
         let ts = Int(cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: hour, minute: minute))!
             .timeIntervalSince1970)
         return WorkoutRow(startTs: ts, endTs: ts + 3_600, sport: sport, source: "manual", durationS: 3_600,
-                          energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil)
+                          energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil,
+                          steps: nil)
     }
 
     private func metric(_ day: String, _ charge: Double) -> DailyMetric {
@@ -60,19 +61,22 @@ final class ActivityCostReadTests: XCTestCase {
         XCTAssertEqual(costs.map(\.confidence), [.solid])
         XCTAssertNil(ActivityCostRead.usual(sport: "detected", in: costs))
         XCTAssertNil(ActivityCostRead.usual(sport: "Activity", in: costs))
+        let other = history(sessions: 9, sport: "Other")
+        XCTAssertNil(ActivityCostRead.usual(sport: "Other", in: ActivityCostRead.costs(
+            workouts: other.workouts, days: other.days, timeZone: berlin)))
     }
 
     /// 23:40 in winter and in summer both belong to the evening's own day, whatever the clock says today.
     func testALateSessionStaysOnItsOwnDayAcrossAClockChange() {
         for base in ["2026-01-10", "2026-07-10"] {
-            let next = CorrelationEngine.shiftDay(base, by: 1)!
-            var days = (20..<40).map { metric(CorrelationEngine.shiftDay(base, by: $0)!, 70) }
+            let next = HealthspanWindow.dayKey(base, plus: 1)
+            var days = (20..<40).map { metric(HealthspanWindow.dayKey(base, plus: $0), 70) }
             days.append(metric(next, 40))
             var workouts = [row(base, hour: 23, minute: 40, sport: "Running")]
             for k in 1..<4 {
-                let d = CorrelationEngine.shiftDay(base, by: k * 100)!
+                let d = HealthspanWindow.dayKey(base, plus: k * 100)
                 workouts.append(row(d, hour: 23, minute: 40, sport: "Running"))
-                days.append(metric(CorrelationEngine.shiftDay(d, by: 1)!, 40))
+                days.append(metric(HealthspanWindow.dayKey(d, plus: 1), 40))
             }
             let costs = ActivityCostRead.costs(workouts: workouts, days: days, timeZone: berlin)
             XCTAssertEqual(costs.first?.n, 4, base)

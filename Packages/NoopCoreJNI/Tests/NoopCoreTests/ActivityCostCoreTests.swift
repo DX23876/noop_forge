@@ -27,8 +27,9 @@ final class ActivityCostCoreTests: XCTestCase {
 
     func testASportInsideASentenceKeepsOnlyTheCapitalsItOwns() {
         let en = Locale(identifier: "en_GB"), de = Locale(identifier: "de_DE")
-        XCTAssertEqual(ActivityCostText.sportInSentence("Strength Training", locale: en).lowercased(),
-                       ActivityCostText.sportInSentence("Strength Training", locale: en))
+        XCTAssertEqual(ActivityCostText.sportInSentence("Strength Training", locale: en), "strength training")
+        XCTAssertEqual(ActivityCostText.sportInSentence("Table tennis", locale: en), "table tennis")
+        XCTAssertEqual(ActivityCostText.sportInSentence("American football", locale: en), "American football")
         XCTAssertEqual(ActivityCostText.sportInSentence("HIIT", locale: en), "HIIT")
         XCTAssertEqual(ActivityCostText.sportInSentence("Football", locale: de), "Football", "a noun keeps its capital")
         XCTAssertEqual(ActivityCostText.sportInSentence("Sunday Ride with Sam", locale: en), "Sunday Ride with Sam",
@@ -47,7 +48,7 @@ final class ActivityCostCoreTests: XCTestCase {
             let start = Int(now.addingTimeInterval(-Double(ago) * 86_400).timeIntervalSince1970)
             workouts.append(WorkoutRow(startTs: start, endTs: start + 1_800, sport: "Football", source: "manual",
                                        durationS: 1_800, energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
-                                       distanceM: nil, zonesJSON: nil, notes: nil))
+                                       distanceM: nil, zonesJSON: nil, notes: nil, steps: nil))
             charge[key(ago - 1)] = 61
         }
         try await store.upsertDailyMetrics(charge.map {
@@ -57,13 +58,16 @@ final class ActivityCostCoreTests: XCTestCase {
         try await store.upsertWorkouts(workouts, deviceId: "my-whoop")
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
 
-        let list = try XCTUnwrap(await CoreActivityCost.run("activity.costs", args: [:], reader: reader, now: now))
+        let listAnswer = await CoreActivityCost.run("activity.costs", args: [:], reader: reader, now: now)
+        let list = try XCTUnwrap(listAnswer)
         let rows = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(list.utf8)) as? [[String: Any]])
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows.first?["solid"] as? Bool, true)
-        let usual = try XCTUnwrap(await CoreActivityCost.run("activity.usual", args: ["sport": "Football"], reader: reader, now: now))
+        let usualAnswer = await CoreActivityCost.run("activity.usual", args: ["sport": "Football"], reader: reader, now: now)
+        let usual = try XCTUnwrap(usualAnswer)
         XCTAssertTrue(usual.contains("9 lower"), usual)
-        let other = try XCTUnwrap(await CoreActivityCost.run("activity.usual", args: ["sport": "Yoga"], reader: reader, now: now))
+        let otherAnswer = await CoreActivityCost.run("activity.usual", args: ["sport": "Yoga"], reader: reader, now: now)
+        let other = try XCTUnwrap(otherAnswer)
         XCTAssertFalse(other.contains("Yoga"), other)
         let none = await CoreActivityCost.run("activity.list", args: [:], reader: reader, now: now)
         XCTAssertNil(none, "the hint operations are not this file's")

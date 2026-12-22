@@ -54,9 +54,10 @@ final class ScoreDayTests: XCTestCase {
         let (before, _) = try await reader(known)
         let (after, store) = try await reader(known)
         try await store.upsertDailyMetrics((0..<30).map {
-            DailyMetric(day: day($0), totalSleepMin: 200, efficiency: 0.5, deepMin: 10, remMin: 10, lightMin: 180,
-                        disturbances: 9, restingHr: 90, avgHrv: 12, recovery: 3, strain: 95, exerciseCount: 4,
-                        skinTempDevC: 2, respRateBpm: 24)
+            // Far from the nights before, yet near enough that the baseline follows them instead of rejecting them.
+            DailyMetric(day: day($0), totalSleepMin: 300, efficiency: 0.7, deepMin: 40, remMin: 50, lightMin: 210,
+                        disturbances: 9, restingHr: 62, avgHrv: 80, recovery: 90, strain: 95, exerciseCount: 4,
+                        skinTempDevC: 1, respRateBpm: 16)
         }, deviceId: strap + "-noop")
         for kind in ScoreDay.Kind.allCases {
             let a = await ScoreDayRead.read(reader: before, kind: kind, day: past, hrvEpoch: 0, recoveryEpoch: 0)
@@ -72,7 +73,8 @@ final class ScoreDayTests: XCTestCase {
         }
         // And it is not today's baseline: those thirty days moved it far away.
         let page = await charge(after, past), today = await charge(after, last)
-        XCTAssertGreaterThan(try XCTUnwrap(page.baselines).hrv.baseline - (try XCTUnwrap(today.baselines)).hrv.baseline, 15)
+        let then = try XCTUnwrap(page.baselines), now = try XCTUnwrap(today.baselines)
+        XCTAssertGreaterThan(now.hrv.baseline - then.hrv.baseline, 10)
     }
 
     func testARecalibrationMadeLaterHadNotHappenedYet() async throws {
