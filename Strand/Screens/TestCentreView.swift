@@ -907,52 +907,24 @@ struct TestCentreView: View {
         }
     }
 
-    /// The inline, opt-in HRV-readiness reading rendered under the "HRV readiness (Plews/Altini)" toggle when
-    /// the flag is on, so the toggle's own effect is visible in place. Reads the SAME repo-merged nightly
-    /// `DailyMetric.avgHrv` series (oldest-first) the recovery UI has and runs it through the pure
-    /// `HRVReadiness` engine; it never touches the default Charge ring or analyzeDay. Below
-    /// `HRVReadiness.minNights` valid nights it shows the honest calibrating count, never a fabricated tier.
-    /// Twin of the Android `HrvReadinessReadoutTC`.
+    /// The reading under the "HRV readiness (Plews/Altini)" toggle: the one the HRV page states (`HRVWeek`), with the
+    /// engine's extra note on a falling spread. It never touches the Charge ring or `analyzeDay`. Twin of the Android
+    /// `HrvReadinessReadoutTC`.
     @ViewBuilder private var hrvReadinessReadout: some View {
-        let result = HRVReadiness.evaluate(avgHrv: repo.days.map { $0.avgHrv })
+        let nights = repo.days.compactMap { day in day.avgHrv.map { (day: day.day, ms: $0) } }
+        let outcome = HRVWeek.read(nights, today: Repository.logicalDayKey(Date()))
         VStack(alignment: .leading, spacing: 2) {
-            if let r = result {
-                let label = hrvTierLabel(r.tier)
-                Text("HRV readiness (experimental): \(label.word)")
-                    .font(StrandFont.subhead).foregroundStyle(label.color)
-                let base = Int(r.baseline7Ms.rounded())
-                let lo = Int(r.normalLowMs.rounded())
-                let hi = Int(r.normalHighMs.rounded())
-                let watch = r.overreachingWatch ? ", overreaching watch" : ""
+            Text(HRVWeekText.line(outcome))
+                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+            if case .reading(let r) = outcome {
+                let base = Int(r.weekMs.rounded())
+                let lo = Int(r.lowMs.rounded())
+                let hi = Int(r.highMs.rounded())
+                let watch = HRVReadiness.evaluate(avgHrv: nights.map(\.ms))?.overreachingWatch == true ? ", overreaching watch" : ""
                 Text("7-night baseline \(base) ms, normal \(lo) to \(hi) ms\(watch)")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("HRV readiness (experimental)")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary)
-                Text("Calibrating (\(hrvValidNightCount)/\(HRVReadiness.minNights) nights)")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
-        }
-    }
-
-    /// Tier -> (label word, colour). A plain function (NOT a result-builder switch) so the readiness switch
-    /// never lands inside the `@ViewBuilder` body above. Twin of the Android `when (result.tier)` mapping.
-    private func hrvTierLabel(_ tier: ReadinessTier) -> (word: String, color: Color) {
-        switch tier {
-        case .primed:     return ("primed", StrandPalette.statusPositive)
-        case .normal:     return ("normal", StrandPalette.textPrimary)
-        case .suppressed: return ("suppressed", StrandPalette.statusWarning)
-        }
-    }
-
-    /// Valid-night count for the calibrating readout, counted the same way the engine's gate does (the shared
-    /// `Baselines.hrvCfg` bounds) so the "N/minNights" it shows matches when a reading will first appear.
-    private var hrvValidNightCount: Int {
-        let cfg = Baselines.hrvCfg
-        return repo.days.reduce(0) { acc, d in
-            if let v = d.avgHrv, cfg.minVal <= v && v <= cfg.maxVal { return acc + 1 }
-            return acc
         }
     }
 

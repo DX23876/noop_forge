@@ -94,6 +94,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.Dp
 import com.noop.R
 import com.noop.core.CoreForgeDisplay
+import com.noop.core.CoreImportedHistoryEnd
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrendWindow
 import com.noop.core.CoreTrendsChange
@@ -181,6 +182,10 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                 .associateWith { CoreRead.series(it, "2000-01-01", today.toString()) }
         })
     }
+    // The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`).
+    val importEnds by produceState<Map<String, String>>(emptyMap(), revision) {
+        value = withContext(Dispatchers.IO) { CoreRead.open(context); CoreImportedHistoryEnd.read() }
+    }
     val today = LocalDate.now()
     val colors = Forge.colors
     val effortFormat = rememberEffortFormat()
@@ -249,7 +254,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         // iOS `scoreCard`: Charge, Effort and Rest in one card, chosen with the capsules on top.
         var scoreName by rememberSaveable { mutableStateOf(TrendScore.Charge.name) }
         ScoreCard(TrendScore.valueOf(scoreName), { scoreName = it.name }, all, range, today, summary, summaryDays,
-                  basis, tall, effortFormat, onMore = { detail = it })
+                  basis, importEnds, tall, effortFormat, onMore = { detail = it })
         // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
         // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line. A tap opens
         // the measure.
@@ -393,7 +398,7 @@ private fun moveBadge(row: CoreTrendsChange.Row): String {
 @Composable
 private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map<CoreRead.Metric, List<CoreRead.Point>>,
                       range: TrendRange, today: LocalDate, summary: CoreTrendsChange.Summary?, summaryDays: Int,
-                      basis: CoreDataBasis.Lines?, tall: Boolean, effortFormat: (Double) -> String,
+                      basis: CoreDataBasis.Lines?, importEnds: Map<String, String>, tall: Boolean, effortFormat: (Double) -> String,
                       onMore: (CoreRead.Metric) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
@@ -407,6 +412,8 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
         value = withContext(Dispatchers.IO) { CoreTrendWindow.line(pts, shownRange.days, today.toString(), firstWeekday) }
     }
     val shown = line.points
+    // Where the imported WHOOP scores end, when both sides show in this range (`ImportedHistoryEnd.line`).
+    val importEnd = importEnds[score.seriesKey]?.takeIf { shown.size >= 2 && it > shown.first().day && it <= shown.last().day }
     val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
     val spokenFactor = if (score == TrendScore.Effort) effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current)) else 1.0
     // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
@@ -488,7 +495,7 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
                     Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                     Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 }
-                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize(),
+                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize(), boundaryDay = importEnd,
                           title = stringResource(score.labelRes), figure = ChartFigure.Number(if (spokenFactor < 1) 1 else 0),
                           spoken = { it * spokenFactor })
             }
@@ -498,6 +505,7 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
                 Spacer(Modifier.weight(1f))
                 Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
             }
+            if (importEnd != null) ForgeImportedHistoryEndNote(LocalDate.parse(importEnd))
         } else {
             Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).background(colors.heroFill, RoundedCornerShape(ForgeMetrics.space3)),
                 contentAlignment = Alignment.Center) {
@@ -1132,7 +1140,7 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
 @Composable
 internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: Double, average: Double?, tint: Color,
                       modifier: Modifier, title: String? = null, figure: ChartFigure = ChartFigure.Number(),
-                      spoken: (Double) -> Double = { it }) {
+                      spoken: (Double) -> Double = { it }, boundaryDay: String? = null) {
     val colors = Forge.colors
     val first = LocalDate.now().minusDays(days - 1L)
     // Without a title the card around it already says the figures (a Today tile), and the line stays quiet.
@@ -1152,6 +1160,12 @@ internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: 
         average?.let {
             drawLine(tint.copy(alpha = 0.6f), Offset(0f, y(it)), Offset(size.width, y(it)), strokeWidth = 2f,
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+        }
+        // The day the series changes its origin at; the caller labels it below the chart.
+        if (boundaryDay != null && days > 1) {
+            val bx = (LocalDate.parse(boundaryDay).toEpochDay() - first.toEpochDay()).toFloat() / (days - 1) * size.width
+            drawLine(colors.textSecondary, Offset(bx, 0f), Offset(bx, size.height), strokeWidth = 1.dp.toPx(),
+                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
         }
         val line = Path()
         points.forEachIndexed { i, p -> if (i == 0) line.moveTo(x(p), y(p.value)) else line.lineTo(x(p), y(p.value)) }

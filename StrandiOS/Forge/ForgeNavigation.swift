@@ -198,7 +198,7 @@ enum ForgeAllIn {
 
     static func sleep(addSleep: @escaping () -> Void) -> [ForgeAllInGroup] {
         [ForgeAllInGroup(title: nil, entries: [
-            ForgeAllInEntry(title: String(localized: "Smart alarm"), subtitle: String(localized: "Wake window and wind-down"),
+            ForgeAllInEntry(title: String(localized: "Alarms"), subtitle: String(localized: "Wake alarm and wind-down"),
                             symbol: "alarm", target: .more(.alarms), topic: .sleep),
             ForgeAllInEntry(title: String(localized: "Add a sleep"), subtitle: String(localized: "A night or a nap the strap missed"),
                             symbol: "plus", target: .action(addSleep), topic: .sleep, hue: .purple),

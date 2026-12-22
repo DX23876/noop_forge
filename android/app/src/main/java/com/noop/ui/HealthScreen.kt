@@ -2395,6 +2395,9 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
             }
         }
 
+        // Where the week's average sits against the wearer's usual, as iOS's HRV page says it under its chart.
+        if (key == "hrv") com.noop.ui.forge.ForgeHrvWeekCard(remember(detail.readings) { detail.readings.map { it.day to it.value } }, detail.color)
+
         // Per-reading breakdown so the provenance behind the trend is visible — whether each reading came
         // from the WHOOP strap, a Health Connect / Apple Health import, or the on-device pipeline — not
         // just the "N readings" count. Rows derive from the SAME [filteredReadings] the header counts,

@@ -341,13 +341,12 @@ struct ForgeSleepView: View {
     // MARK: Tonight
 
     /// The night ahead is planned from the LOGICAL day (rolling at 04:00), as Today's tile reads it: at 01:00 the
-    /// alarm that rings next is this morning's (review 2026-12-17). `ForgeToday.plannedBedtime` and `plannedWake`
-    /// apply the rollover themselves, so the card hands them the plain time; shifting it here as well moved the
-    /// night a day back between 04:00 and 08:00 (review 2026-12-18).
+    /// alarm that rings next is this morning's (review 2026-12-17). `ForgeToday.plannedBedtime` applies the rollover
+    /// itself, so the card hands it the plain time; shifting it here as well moved the night a day back between 04:00
+    /// and 08:00 (review 2026-12-18). The alarm is the one that will ring (`NextStrapAlarm`), not the planned wake.
     private var tonightCard: some View {
         let now = Date()
         let bed = ForgeToday.plannedBedtime(now: now)
-        let alarm = Self.wakeText(now: now)
         return NavigationLink(value: MoreDestination.alarms) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 12) {
@@ -368,22 +367,14 @@ struct ForgeSleepView: View {
                     }
                 }
                 Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
-                Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · alarm \(alarm)")
-                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                NextAlarmStatement { alarm in
+                    Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · \(alarm)")
+                        .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
         .buttonStyle(LiquidPressStyle())
-    }
-
-    /// The alarm the smart-alarm row names, the same one the Tonight card names.
-    private var wakeText: String { Self.wakeText(now: Date()) }
-
-    /// Tomorrow's wake time from the same planner the bedtime comes from, on the same logical-day anchor.
-    private static func wakeText(now: Date) -> String {
-        guard let wake = ForgeToday.plannedWake(now: now) else { return "" }
-        // In the reader's clock, as the bedtime above it: "7:00 AM" beside "11:00 PM", not "07:00".
-        return wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
     }
 
     /// "Sat to Sun": the two weekdays the night spans.
@@ -800,8 +791,11 @@ struct ForgeSleepView: View {
             }
             ForgeGroup {
                 NavigationLink(value: MoreDestination.alarms) {
-                    ForgeRow(systemImage: "alarm.fill", tint: ForgeColor.rest, title: String(localized: "Smart alarm"),
-                             subtitle: String(localized: "Wakes you in a light phase, alarm \(wakeText)"), plainMark: true)
+                    // The strap buzzes at the set time and looks for no light phase, so the row promises none.
+                    NextAlarmStatement { alarm in
+                        ForgeRow(systemImage: "alarm.fill", tint: ForgeColor.rest, title: String(localized: "Alarms"),
+                                 subtitle: alarm, plainMark: true)
+                    }
                 }
                 ForgeRowDivider(inset: 56)
                 NavigationLink(value: MoreDestination.alarms) {

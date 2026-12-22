@@ -973,7 +973,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">Linea di base su 7 notti %1$s ms, normale da %2$s a %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Scrivi il log della fascia anche nel log di sistema (logcat) per lo sviluppo tramite adb. Disattivato per impostazione predefinita.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android lo esegue tramite WorkManager (Doze può ritardarlo).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Calibrazione (%1$s/%2$s notti)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Annulla</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Esportazione automatica giornaliera</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Log di debug</string>
@@ -988,8 +987,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Questo elimina ogni file pianificato di log della fascia e di cattura grezza salvato da NOOP. Questa azione non può essere annullata.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Attenzione: questa modalità di test è disattivata, quindi il report non contiene alcuna cattura per essa. Per un useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Interpolazione sub-lag della FC da PPG (riempimento lacune v26)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">Prontezza HRV (sperimentale)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">Prontezza HRV (sperimentale): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">Prontezza HRV (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Ricalibra</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Ricalibra la linea di base della carica</string>
@@ -4898,7 +4895,6 @@
     <string name="forge_tn_full">Ora di andare a letto per una notte completa</string>
     <string name="forge_tn_in_min">Tra %1$d min</string>
     <string name="forge_tn_in_h">Tra %1$s h</string>
-    <string name="forge_tn_alarm">Sveglia %1$s</string>
     <string name="forge_w_week_plan">Piano di questa settimana</string>
     <string name="forge_w_week_plan_sub">Largo · giorni fatti e pianificati</string>
     <string name="forge_wp_days">Allenamenti in %1$d giorni su 7</string>
@@ -5407,7 +5403,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Stanotte</string>
     <string name="forge_sl_full_recovery">per un recupero completo</string>
-    <string name="forge_sl_need_alarm">Bisogno %1$s h · sveglia %2$s</string>
     <string name="forge_sl_bed_counts">L’ora di andare a letto conta %1$s h, come impostato in Sveglie.</string>
     <string name="forge_sl_this_night">Questa notte</string>
     <string name="forge_sl_no_stages">Nessuna fase del sonno per questa notte.</string>
@@ -5432,7 +5427,6 @@
     <string name="forge_sl_year">Anno</string>
     <string name="forge_sl_need">Bisogno %1$s h</string>
     <string name="forge_sl_smart_alarm">Sveglia smart</string>
-    <string name="forge_sl_smart_alarm_sub">Ti sveglia in una fase leggera, sveglia %1$s</string>
     <string name="forge_sl_bedtime">Ora di andare a letto</string>
     <string name="forge_sl_wind_down">Rilassati</string>
     <string name="forge_sl_hours">%1$s h</string>

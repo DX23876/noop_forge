@@ -870,7 +870,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">Linha de base de 7 noites %1$s ms, normal %2$s a %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Gravar também o registo da bracelete no log do sistema (logcat) para desenvolvimento no adb. Desativado por defeito.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">O Android executa isto via WorkManager (o Doze pode atrasar).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Calibração (%1$s/%2$s noites)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Exportação automática diária</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Registo de depuração</string>
@@ -885,8 +884,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Isto elimina todos os ficheiros de registo da pulseira e de captura em bruto agendados que a NOOP guardou. Esta ação não pode ser anulada.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Atenção: este modo de teste está desativado, pelo que o relatório não tem captura para o mesmo. Por um useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Interpolação de sublag HR-from-PPG (gap fill v26)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">Prontidão HRV (experimental)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">Prontidão HRV (experimental): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">Prontidão HRV (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Recalibrar</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Recalibrar linha de base de Recovery</string>
@@ -4922,7 +4919,6 @@
     <string name="forge_tn_full">Hora de deitar para uma noite completa</string>
     <string name="forge_tn_in_min">Daqui a %1$d min</string>
     <string name="forge_tn_in_h">Daqui a %1$s h</string>
-    <string name="forge_tn_alarm">Alarme %1$s</string>
     <string name="forge_w_week_plan">Plano desta semana</string>
     <string name="forge_w_week_plan_sub">Largo · dias feitos e planeados</string>
     <string name="forge_wp_days">Treinos em %1$d de 7 dias</string>
@@ -5431,7 +5427,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Esta noite</string>
     <string name="forge_sl_full_recovery">para recuperação completa</string>
-    <string name="forge_sl_need_alarm">Necessidade %1$s h · alarme %2$s</string>
     <string name="forge_sl_bed_counts">A hora de deitar conta %1$s h, como definido em Alarmes.</string>
     <string name="forge_sl_this_night">Esta noite</string>
     <string name="forge_sl_no_stages">Sem fases de sono para esta noite.</string>
@@ -5456,7 +5451,6 @@
     <string name="forge_sl_year">Ano</string>
     <string name="forge_sl_need">Necessidade %1$s h</string>
     <string name="forge_sl_smart_alarm">Alarme inteligente</string>
-    <string name="forge_sl_smart_alarm_sub">Acorda-te numa fase leve, alarme %1$s</string>
     <string name="forge_sl_bedtime">Hora de dormir</string>
     <string name="forge_sl_wind_down">Relaxe</string>
     <string name="forge_sl_hours">%1$s h</string>

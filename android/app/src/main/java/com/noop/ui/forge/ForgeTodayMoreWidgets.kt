@@ -77,7 +77,7 @@ internal fun WidgetHead(title: String, icon: androidx.compose.ui.graphics.vector
  * Fork (DX23876), Forge parity 2026-11: Today's "Tonight" card, as iOS's `ForgeTonightWidget`. Tonight's bedtime is
  * tomorrow's wake time minus the sleep need, the same inputs the wind-down nudge counts back from (the phone alarm's
  * wake time, its per-day override and the wind-down sleep need), so the card and the reminder name one bedtime.
- * A band runs from the moon to the sun, and under it how long until bed and the alarm time. Opens the alarms.
+ * A band runs from the moon to the sun, and under it how long until bed and the next alarm. Opens the alarms.
  */
 @Composable
 internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, compact: TileSize? = null) {
@@ -95,13 +95,13 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
     val wake: ZonedDateTime = tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
     val bed = wake.minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
+    // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.
+    val alarm = rememberAlarmStatement(viewModel)
     if (compact != null) {
-        // Over two columns: the bedtime, and the alarm it counts back from (owner's table, 2026-11-19).
-        // Both come off the one wake time the card itself uses, so the two forms cannot name different
-        // nights.
+        // Over two columns: the bedtime, and the next alarm (owner's table, 2026-11-19).
         ForgeCardTile(Icons.Rounded.Bedtime, stringResource(R.string.forge_w_tonight),
                       bed.format(clock), "",
-                      if (compact == TileSize.Medium) stringResource(R.string.forge_tn_alarm, wake.format(clock)) else null,
+                      if (compact == TileSize.Medium) alarm?.line else null,
                       colors.rest, onOpen)
         return
     }
@@ -136,8 +136,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
             }
             Text(left, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.rest,
                  modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_tn_alarm, wake.format(clock)), style = Forge.type.caption,
-                 color = colors.textSecondary)
+            Text(alarm?.line.orEmpty(), style = Forge.type.caption, color = colors.textSecondary)
         }
     }
 }

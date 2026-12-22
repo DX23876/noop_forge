@@ -46,12 +46,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.BuildConfig
 import com.noop.analytics.Baselines
 import com.noop.analytics.BatteryEstimator
-import com.noop.analytics.HRVReadiness
-import com.noop.analytics.ReadinessTier
 import com.noop.ble.LiveState
 import com.noop.ble.PuffinExperiment
 import com.noop.ble.WhoopBleClient
 import com.noop.ble.WhoopModel
+import com.noop.core.CoreHrvWeek
 import com.noop.data.DailyMetric
 import com.noop.data.GravitySample
 import com.noop.data.HrSample
@@ -67,10 +66,12 @@ import com.noop.testcentre.TestDomain
 import com.noop.testcentre.TestMode
 import com.noop.testcentre.TestModeRegistry
 import com.noop.testcentre.TestReportFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -1153,7 +1154,7 @@ private fun ExperimentalAlgorithmsCard(vm: AppViewModel) {
     var ppgHrSubLag by remember { mutableStateOf(puffin.ppgHrSubLagInterp) }
     var hrvReadiness by remember { mutableStateOf(puffin.hrvReadiness) }
     // The SAME nightly HRV series the recovery UI reads (repo-merged DailyMetric.avgHrv, oldest-first), fed
-    // into the pure HRVReadiness engine ONLY to render the toggle's own reading inline below — the default
+    // into the core's weekly reading ONLY to render the toggle's own reading inline below — the default
     // Charge ring / analyzeDay path is never touched, and this feeds no downstream gate.
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
     SettingsSectionTC(
@@ -1188,43 +1189,26 @@ private fun ExperimentalAlgorithmsCard(vm: AppViewModel) {
 }
 
 /**
- * Inline, opt-in HRV-readiness readout. Renders directly under the "HRV readiness (Plews/Altini)" toggle when
- * the flag is on, so the toggle's own effect is visible in place. Reads the SAME repo-merged nightly
- * [DailyMetric.avgHrv] series (oldest-first) the recovery UI has and runs it through the pure [HRVReadiness]
- * engine — it never touches the default Charge ring or analyzeDay. Below [HRVReadiness.MIN_NIGHTS] valid
- * nights it shows the honest calibrating count instead of a fabricated tier. Twin of the Swift
- * `hrvReadinessReadout`.
+ * The reading under the "HRV readiness (Plews/Altini)" toggle: the one the HRV page states ([CoreHrvWeek]), with the
+ * engine's extra note on a falling spread. It never touches the Charge ring. Twin of the Swift `hrvReadinessReadout`.
  */
 @Composable
 private fun HrvReadinessReadoutTC(days: List<DailyMetric>) {
-    // Memoize the pure evaluate + valid-night count against the day-list identity so it only recomputes when
-    // the series actually changes (not on every recomposition).
-    val (result, validCount) = remember(days) {
-        val cfg = Baselines.hrvCfg
-        val series = days.map { it.avgHrv }
-        val valid = series.count { v -> v != null && v >= cfg.minVal && v <= cfg.maxVal }
-        HRVReadiness.evaluate(series) to valid
+    val reading by produceState<CoreHrvWeek.Reading?>(null, days) {
+        value = withContext(Dispatchers.Default) {
+            CoreHrvWeek.read(days.mapNotNull { d -> d.avgHrv?.let { d.day to it } }, logicalDayNow().toString())
+        }
     }
+    val r = reading ?: return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (result != null) {
-            val (word, color) = when (result.tier) {
-                ReadinessTier.PRIMED -> "primed" to Palette.statusPositive
-                ReadinessTier.NORMAL -> "normal" to Palette.textPrimary
-                ReadinessTier.SUPPRESSED -> "suppressed" to Palette.statusWarning
-            }
-            Text(uiString(R.string.l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e, word), style = NoopType.subhead, color = color)
-            val base = result.baseline7Ms.roundToInt()
-            val lo = result.normalLowMs.roundToInt()
-            val hi = result.normalHighMs.roundToInt()
-            val watch = if (result.overreachingWatch) ", overreaching watch" else ""
+        Text(r.line, style = NoopType.subhead, color = Palette.textPrimary)
+        val week = r.weekMs
+        val low = r.lowMs
+        val high = r.highMs
+        if (week != null && low != null && high != null) {
+            val watch = if (r.overreachingWatch) ", overreaching watch" else ""
             Text(
-                uiString(R.string.l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6, base, lo, hi, watch),
-                style = NoopType.footnote, color = Palette.textTertiary,
-            )
-        } else {
-            Text(uiString(R.string.l10n_test_centre_screen_hrv_readiness_experimental_924f61bc), style = NoopType.subhead, color = Palette.textTertiary)
-            Text(
-                uiString(R.string.l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706, validCount, HRVReadiness.MIN_NIGHTS),
+                uiString(R.string.l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6, week.roundToInt(), low.roundToInt(), high.roundToInt(), watch),
                 style = NoopType.footnote, color = Palette.textTertiary,
             )
         }

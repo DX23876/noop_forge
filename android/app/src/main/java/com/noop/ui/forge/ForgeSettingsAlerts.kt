@@ -605,7 +605,7 @@ internal fun SleepAlertsCard(viewModel: AppViewModel, onAlarms: () -> Unit) {
         stringResource(R.string.forge_sl_reminder_at, reminder.format(clock))
     } else null
     SettingsCard(stringResource(R.string.nav_notifications), detail, active = windDown) {
-        SmartAlarmRow(stringResource(R.string.forge_sl_smart_alarm_sub, wake.format(clock)), onAlarms)
+        SmartAlarmRow(rememberAlarmStatement(viewModel)?.row.orEmpty(), onAlarms)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),

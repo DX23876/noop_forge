@@ -144,7 +144,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Goals(null, R.string.forge_goals_more_title, Icons.Rounded.TrackChanges,
           listOf("goals", "weekly goal", "monthly goal", "journey", "plan", "progress", "coach")),
     Journal(MoreCategory.Analysis, R.string.forge_more_journal, Icons.Rounded.MenuBook,
-            listOf("log", "behaviour", "experiments", "caffeine", "alcohol")),
+            listOf("log", "behaviour", "experiments", "caffeine", "alcohol", "supplement", "medication", "mood", "habit")),
     Explore(MoreCategory.Analysis, R.string.nav_explore, Icons.Rounded.GridView,
             listOf("metrics", "trends", "history", "every signal")),
     Compare(MoreCategory.Analysis, R.string.nav_compare, Icons.Rounded.CompareArrows,
@@ -192,7 +192,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Workouts(MoreCategory.HealthBody, R.string.forge_more_workouts, Icons.Rounded.DirectionsRun,
              listOf("training", "sessions", "exercise", "activities"), searchOnly = true),
     Strength(MoreCategory.HealthBody, R.string.forge_more_strength, Icons.Rounded.FitnessCenter,
-             listOf("lifting", "hevy", "sets", "reps", "volume", "1rm", "gym"), searchOnly = true),
+             listOf("lifting", "hevy", "sets", "reps", "volume", "1rm", "gym", "muscles", "soreness"), searchOnly = true),
     Cardio(MoreCategory.HealthBody, R.string.forge_more_cardio, Icons.Rounded.DirectionsRun,
            listOf("running", "cycling", "swimming", "pace", "distance", "endurance", "km", "speed", "rowing"),
            searchOnly = true),
@@ -298,15 +298,16 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
     SearchField(query, Modifier.focusRequester(searchFocus)) { query = it }
     if (query.isNotBlank()) {
         val q = query.trim()
-        val hits = MoreDest.entries.filter { it.shown(context) }.filter { d ->
-            (listOf(context.getString(d.titleRes)) + d.keywords).any { it.contains(q, ignoreCase = true) }
-        }
-        // Metrics first, then screens, then settings pages, as iOS's one search lists them.
-        val metrics = com.noop.ui.exploreMetricHits(q)
+        // Metrics first, then screens, then settings pages, as iOS's one search lists them; the core matches them in the
+        // reader's language.
+        val found = rememberSearchResults(q, watchActive)
+        val hits = found.screens
+        val metrics = found.metrics
         // iOS lists up to six Settings sections, each by its own name with "Settings" under it; here the page it
         // lives on is the caption, since a tap opens that page.
-        val pages = matchingSettingsEntries(q, watchActive) { context.getString(it) }.take(6)
-        if (hits.isEmpty() && pages.isEmpty() && metrics.isEmpty()) {
+        val pages = found.settings
+        if (found.isEmpty) {
+            if (!found.settled) return
             Text(stringResource(R.string.forge_more_no_results), style = Forge.type.subhead,
                  color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
             return

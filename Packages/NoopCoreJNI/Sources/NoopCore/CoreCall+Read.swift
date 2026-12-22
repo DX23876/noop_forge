@@ -18,6 +18,11 @@ extension CoreCall {
         case "trends.wearCalendar":
             // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
             return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))
+        case "trends.importEnd":
+            // The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`),
+            // by the series' name; `{}` when there is no line to draw.
+            let ends = await ImportedHistoryEnd.read(reader: reader, to: StoreReader.localDayKey(Date()))
+            return CoreRead.json(Dictionary(uniqueKeysWithValues: ends.map { ($0.key.rawValue, $0.value) }))
         case "trends.changeSummary":
             // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
             // the headline the iPhone shows, from the store, for a span in days.
@@ -242,6 +247,9 @@ extension CoreCall {
                                                              frontierUnix: (args["frontier"] as? NSNumber)?.intValue))
             }
             return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading))
+        case "today.whatIsComing":
+            // The list behind the first-week line (`WhatIsComing`): what still needs nights and how many.
+            return CoreRead.json(await CoreWhatIsComing.read(reader: reader, sex: string("sex")))
         case "today.firstWeekStart":
             // Setup finished: the first week starts today, whatever older data an import brings later.
             FirstWeekLine.markStart(todayKey: LogicalDay.key(Date())); return ok(true)

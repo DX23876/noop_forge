@@ -1357,6 +1357,14 @@ struct MetricDetailView: View {
         }
     }
 
+    /// The nights the week's reading compares: the strap's. Apple Health's HRV is another measure of the same nights
+    /// (SDNN at moments of the day, not RMSSD over the night), so the two are never averaged; a wearer without a strap is
+    /// compared within Apple Health's.
+    private var hrvWeekNights: [(day: String, value: Double)] {
+        let own = series.filter { !appleFilledDays.contains($0.day) }
+        return own.isEmpty ? series : own
+    }
+
     /// The personal baseline to annotate the chart with, or nil when there is not one worth drawing.
     ///
     /// HRV and resting HR only: both are levels whose absolute number means little without the reader's
@@ -1512,6 +1520,9 @@ struct MetricDetailView: View {
                     // with the range pill. Then the frosted chart / stat tiles / correlations.
                     heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    if metric.key == "hrv", metric.source == Repository.whoopSource {
+                        HRVWeekCard(nights: hrvWeekNights, today: Repository.logicalDayKey(Date()), tint: metricDomain(metric).color)
+                    }
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and
                     // for a skin-temp screen that needs no explanation). Sits between the chart and the
                     // stats so it reads as context for the series just plotted, not as a generic banner.
