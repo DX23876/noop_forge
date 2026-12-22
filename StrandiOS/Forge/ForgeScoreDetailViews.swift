@@ -109,7 +109,7 @@ struct ForgeEffortDetailView: View {
                             ForEach(Array((todayWorkouts ?? []).enumerated()), id: \.offset) { index, row in
                                 if index > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
                                 NavigationLink(value: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) {
-                                    workoutRow(row)
+                                    ForgeDayWorkoutRow(row: row, scale: effortScale)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -148,32 +148,6 @@ struct ForgeEffortDetailView: View {
     }
 
     private var lastDays: [DailyMetric] { Array(repo.days.suffix(14).filter { $0.strain != nil }) }
-
-    /// One session of today: sport, start time and length, and the session's own Effort. Effort is not a
-    /// sum of its sessions, so the rows list what happened without splitting the day's figure into shares.
-    private func workoutRow(_ row: WorkoutRow) -> some View {
-        let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
-        let minutes = Int((row.durationS ?? Double(row.endTs - row.startTs)) / 60)
-        return HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                    .font(.system(.callout)).foregroundStyle(ForgeColor.text)
-                Text("\(start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))) · \(minutes) min")
-                    .font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
-            }
-            Spacer(minLength: 8)
-            if let strain = row.strain {
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(ForgeToday.effortText(strain, scale: effortScale))
-                        .font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
-                    Text(DomainTheme.effort.productName).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
-                }
-            }
-        }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// The redesign's Rest page: the ring, how last night measured against the wearer's usual, the nights
@@ -472,6 +446,8 @@ struct ForgeDetailHeader: View {
     @Binding var scrolledPast: Bool
     /// The page's picture beside the title; nil on the score pages, whose ring is their picture.
     var picture: PagePicture? = nil
+    /// Set on a score page that can be turned to another day (`ForgeScoreDayHost`).
+    @Environment(\.forgeScoreDay) private var scoreDay
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -480,9 +456,10 @@ struct ForgeDetailHeader: View {
                     .accessibilityAddTraits(.isHeader)
                 // Which day the page is about, in sentence case under the title: tracked capitals above
                 // it read as a label from another app.
-                if let overline {
+                if let overline, overline != scoreDay?.title {
                     Text(overline).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 }
+                if let scoreDay { ForgeScoreDayBar(control: scoreDay).padding(.top, 4) }
             }
             .legibleOnPhoto()
             Spacer(minLength: 0)

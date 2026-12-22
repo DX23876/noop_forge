@@ -304,6 +304,7 @@ struct ForgeWeeklyReportView: View {
             .chartYScale(domain: 0...100)
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(w.this) }
+            .forgeOpensScoreDay(.charge, days: w.this.days)
             .frame(height: 150)
             legend([(String(localized: "This week"), ForgeColor.charge, false), (String(localized: "Last week"), ForgeColor.tertiary, true)])
         }
@@ -330,6 +331,7 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
+            .forgeOpensScoreDay(.rest, days: week.days)
             .frame(height: 140)
             legend([(String(localized: "Asleep"), ForgeColor.rest, false),
                     (String(localized: "Need \(ForgeTodayView.hoursMinutes(need * 60)) h"), ForgeColor.secondary, true)])
@@ -350,7 +352,9 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
+            .forgeOpensScoreDay(.effort, days: week.days)
             .frame(height: 140)
+            ForgeScoreDayHint()
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }

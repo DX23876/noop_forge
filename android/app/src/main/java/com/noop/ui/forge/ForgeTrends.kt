@@ -18,6 +18,8 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -153,6 +155,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     var history by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var exploreOpen by remember { mutableStateOf(false) }
+    // A past day's score page, from the day card or the Charge calendar.
+    var scoreDay by remember { mutableStateOf<ForgeScoreDayTarget?>(null) }
     // The measure whose own page is open over Trends (a score's "More about", a heart tile, a row below).
     var detail by remember { mutableStateOf<CoreRead.Metric?>(null) }
     // The change summary's rows (`CoreTrendsChange`): the card under the range bar and the heart tiles read the same
@@ -291,9 +295,11 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                    onJump = { day ->
                        jumpDay = day
                        if (day == null) weekOffset = 0
-                   }, onJumpOffset = { weekOffset = it })
+                   }, onJumpOffset = { weekOffset = it }, onOpen = { scoreDay = it })
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
-        YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today)
+        YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today) { day ->
+            scoreDay = ForgeScoreDayTarget(com.noop.core.CoreScoreDay.Kind.Charge, day)
+        }
         // iOS `moreSection`: the long training history and the one-page report, as two rows.
         SectionHeader(StudioText.t("More"))
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
@@ -320,6 +326,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeTrainingHistoryPage(onClose = { history = false }) }
         }
     }
+    ForgeScoreDayOverlay(scoreDay, viewModel) { scoreDay = null }
     if (reportOpen) {
         ForgeOverlayPage(onDismiss = { reportOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
@@ -625,7 +632,8 @@ private fun inRange(points: List<CoreRead.Point>, range: TrendRange, today: Loca
 /** The week in review (`TrendsView.weeklyDigestNav`): the stepper, the rings, the digest's sentences. */
 @Composable
 private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int, onStep: (Int) -> Unit,
-                       jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit) {
+                       jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit,
+                       onOpen: (ForgeScoreDayTarget) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
@@ -667,7 +675,7 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                 onJumpOffset(CoreTrendWindow.jump(day, today.toString(), earliest.toString(), firstWeekday).offset)
             }
         })
-        jumpDay?.let { DayCard(all, it) }
+        jumpDay?.let { day -> DayCard(all, day) { onOpen(ForgeScoreDayTarget(it, day)) } }
         if (digest.isEmpty) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_tr_no_readings), style = Forge.type.headline, color = colors.text)
@@ -775,7 +783,8 @@ private fun JumpRow(earliest: LocalDate, today: LocalDate, jumpDay: String?, onJ
 
 /** The picked day as it was stored (iOS `dayCard`): its three scores, the night and the two heart signals. */
 @Composable
-private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String) {
+private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String,
+                    onOpen: (com.noop.core.CoreScoreDay.Kind) -> Unit) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     val effortFormat = rememberEffortFormat()
@@ -798,11 +807,20 @@ private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String
             Text(stringResource(R.string.forge_lv_nothing_recorded), style = Forge.type.body, color = colors.textSecondary)
             return@ForgeCard
         }
-        figures.chunked(3).forEach { row ->
+        // The scores and the night open their page on that day.
+        val pages = listOf(com.noop.core.CoreScoreDay.Kind.Charge, com.noop.core.CoreScoreDay.Kind.Effort,
+                           com.noop.core.CoreScoreDay.Kind.Rest, com.noop.core.CoreScoreDay.Kind.Rest, null, null)
+        figures.zip(pages).chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3)) {
-                row.forEach { (label, v) ->
-                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                        Text(v ?: "–", style = Forge.type.headline, color = colors.text, maxLines = 1)
+                row.forEach { (figure, page) ->
+                    val (label, v) = figure
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}
+                               .then(if (page == null) Modifier else Modifier.clickable(role = Role.Button) { onOpen(page) })) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(v ?: "–", style = Forge.type.headline, color = colors.text, maxLines = 1)
+                            if (page != null) Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary,
+                                                   modifier = Modifier.size(16.dp))
+                        }
                         Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
                     }
                 }
@@ -1301,7 +1319,7 @@ internal object CoreWearCalendar {
  * all history on ALL, scrolled to the newest week. The legend runs from depleted to peaked.
  */
 @Composable
-private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, today: LocalDate) {
+private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, today: LocalDate, onOpen: (String) -> Unit) {
     val colors = Forge.colors
     val byDay = remember(charge) { charge.associate { it.day to it.value } }
     val first = charge.minOfOrNull { it.day }?.let(LocalDate::parse)
@@ -1322,6 +1340,8 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     }
     val wc = wear
     val title = if (worn && wc != null) wc.title else chargeTitle
+    // The day tapped in the Charge view, named under the legend with the way to its page.
+    var tapped by remember { mutableStateOf<String?>(null) }
     ForgeCard(Modifier.fillMaxWidth()) {
         // The caption under the title, as on the iPhone: beside it, a long worn caption squeezed the title into a
         // break in the middle of the word.
@@ -1353,7 +1373,16 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
             }
         }
         Box(Modifier.weight(1f).horizontalScroll(scroll)) {
-            Canvas(Modifier.width((cell + gap) * weeks).height(label + (cell + gap) * 7)) {
+            Canvas(Modifier.width((cell + gap) * weeks).height(label + (cell + gap) * 7)
+                       .pointerInput(worn, start, today) {
+                           if (worn) return@pointerInput
+                           detectTapGestures { at ->
+                               val stride = (cell + gap).toPx()
+                               val row = ((at.y - label.toPx()) / stride).let { if (it < 0) -1 else it.toInt() }
+                               val day = monday.plusWeeks((at.x / stride).toLong()).plusDays(row.toLong())
+                               if (row in 0..6 && !day.isBefore(start) && !day.isAfter(today)) tapped = day.toString()
+                           }
+                       }) {
                 val c = cell.toPx(); val g = gap.toPx(); val top = label.toPx()
                 val paint = android.graphics.Paint().apply { color = text.toArgb(); textSize = textPx; isAntiAlias = true }
                 for (w in 0 until weeks) {
@@ -1406,6 +1435,8 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_tr_peaked), style = Forge.type.footnote, color = colors.textTertiary)
         }
+        tapped?.let { day -> ForgeCalendarDayRow(day, byDay[day]) { onOpen(day) } }
+            ?: ForgeScoreDayHint()
     }
 }
 

@@ -71,6 +71,8 @@ struct ForgeTrendsView: View {
     private var history: [DailyMetric] { olderDays.isEmpty ? repo.days : olderDays + repo.days }
     /// The day picked with "Jump to date" (a day key), shown as its own card in "Week by week"; nil for none.
     @State private var jumpDay: String?
+    /// The day tapped in the Charge calendar, named under it with the way to its page.
+    @State private var calendarDay: String?
     /// The year letter opened on demand (`YearLetterDelivery.onDemand`), and the note when the year has too few days.
     @State private var yearLetter: AppMessage?
     @State private var yearLetterMissing = false
@@ -747,6 +749,8 @@ struct ForgeTrendsView: View {
     private func dayCard(_ key: String) -> some View {
         let day = history.first { $0.day == key }
         let date = StoreReader.localDay(fromKey: key) ?? Date()
+        // The scores and the night open their page on that day.
+        let pages: [ScoreDay.Kind?] = [.charge, .effort, .rest, .rest, nil, nil]
         let figures: [(String, String)] = [
             (Score.charge.title, day?.recovery.map { "\(Int($0.rounded()))" } ?? "–"),
             (Score.effort.title, day?.strain.map(format(.effort)) ?? "–"),
@@ -763,13 +767,14 @@ struct ForgeTrendsView: View {
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: 3),
                           alignment: .leading, spacing: 12) {
-                    ForEach(figures, id: \.0) { label, value in
-                        VStack(alignment: .leading, spacing: 2) {
+                    // By position: in English the Rest score and the time asleep are both called "Sleep".
+                    ForEach(Array(figures.enumerated()), id: \.offset) { index, figure in
+                        let (label, value) = figure
+                        ForgeScoreDayLink(kind: pages[index], day: key) {
                             Text(verbatim: value).font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.text)
                                 .lineLimit(1).minimumScaleFactor(0.6)
                             Text(verbatim: label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
                         }
-                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -839,7 +844,8 @@ struct ForgeTrendsView: View {
                 }
                 if calendarMode == .charge {
                     ScrollView(.horizontal) {
-                        YearHeatStrip(days: chargeCalendarDays).padding(.vertical, 2).padding(.trailing, 16)
+                        YearHeatStrip(days: chargeCalendarDays, onSelect: { calendarDay = Self.dayParser.string(from: $0) })
+                            .padding(.vertical, 2).padding(.trailing, 16)
                     }
                     .scrollIndicators(.hidden)
                     .defaultScrollAnchor(.trailing)
@@ -851,6 +857,11 @@ struct ForgeTrendsView: View {
                         Text("Peaked").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize()
                     }
                     .accessibilityElement(children: .combine)
+                    if let day = calendarDay {
+                        ForgeCalendarDayRow(day: day, charge: history.last { $0.day == day }?.recovery)
+                    } else {
+                        ForgeScoreDayHint()
+                    }
                 } else {
                     ScrollView(.horizontal) {
                         ForgeWearStrip(days: wearDays).padding(.vertical, 2).padding(.trailing, 16)

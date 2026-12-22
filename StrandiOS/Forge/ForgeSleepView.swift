@@ -30,6 +30,7 @@ struct ForgeSleepView: View {
     private var model: SleepModel? { presentation?.model }
     /// 0 = the latest night; 1 the one before, and so on (the arrows above the tiles).
     @State private var nightOffset = 0
+    @State private var pickingNight = false
     /// The night offset whose editor should open once that night is on screen (an add refused for lying on
     /// top of it).
     @State private var pendingEdit: Int?
@@ -267,6 +268,13 @@ struct ForgeSleepView: View {
 
     // MARK: Night navigation
 
+    /// The wake day of every night the arrows page through, newest first, in the order `nightOffset` counts them.
+    private var nightWakeDays: [String] {
+        (presentation?.groups ?? []).map { group in
+            Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(group.map(\.endTs).max() ?? 0)))
+        }
+    }
+
     private func nightNavigator(_ night: Night, isLastNight: Bool, now: Date) -> some View {
         HStack {
             Button { nightOffset += 1 } label: {
@@ -290,7 +298,11 @@ struct ForgeSleepView: View {
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(ForgeColor.text)
+            .contentShape(Rectangle())
+            .onTapGesture { pickingNight = true }
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text(verbatim: ScoreDayText.pick))
             Spacer()
             Button { if nightOffset > 0 { nightOffset -= 1 } } label: {
                 Image(systemName: "chevron.right").font(.system(.body, weight: .semibold))
@@ -300,6 +312,13 @@ struct ForgeSleepView: View {
             .accessibilityLabel(Text("Next night"))
         }
         .foregroundStyle(ForgeColor.text)
+        .sheet(isPresented: $pickingNight) {
+            ForgeDayPickerSheet(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))),
+                                firstDay: nightWakeDays.last, onPick: { day in
+                // The night of that morning, else the last one before it, else the first.
+                if let index = nightWakeDays.firstIndex(where: { $0 <= day }) ?? nightWakeDays.indices.last { nightOffset = index }
+            })
+        }
     }
 
     // MARK: Head

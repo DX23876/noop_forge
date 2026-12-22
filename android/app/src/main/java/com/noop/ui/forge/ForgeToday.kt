@@ -96,6 +96,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import com.noop.core.CoreGoals
 import com.noop.core.CoreRead
+import com.noop.core.CoreScoreDay
 import com.noop.ui.AppViewModel
 import com.noop.ui.TodayLayoutPrefs
 import com.noop.ui.TodaySection
@@ -891,21 +892,27 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         CoreRead.Metric.Charge -> if (ForgeDesign.preview) ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeChargePage(viewModel, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Charge })
+                ForgeScoreDayHost(CoreScoreDay.Kind.Charge, viewModel, onBack = { open = null }) {
+                    ForgeChargePage(viewModel, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Charge })
+                }
             }
         } else ChargeBreakdownHost(viewModel, onDismiss = { open = null })
         CoreRead.Metric.Effort -> ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeEffortPage(viewModel, day?.effort, ownCharge, onBack = { open = null },
-                                onHistory = { history = CoreRead.Metric.Effort })
+                ForgeScoreDayHost(CoreScoreDay.Kind.Effort, viewModel, onBack = { open = null }) {
+                    ForgeEffortPage(viewModel, day?.effort, ownCharge, onBack = { open = null },
+                                    onHistory = { history = CoreRead.Metric.Effort })
+                }
             }
         }
         CoreRead.Metric.Rest -> ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeRestPage(viewModel, day?.rest, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Rest },
-                              carriedCaption = scores?.restCaption)
+                ForgeScoreDayHost(CoreScoreDay.Kind.Rest, viewModel, onBack = { open = null }) {
+                    ForgeRestPage(viewModel, day?.rest, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Rest },
+                                  carriedCaption = scores?.restCaption)
+                }
             }
         }
         else -> Unit

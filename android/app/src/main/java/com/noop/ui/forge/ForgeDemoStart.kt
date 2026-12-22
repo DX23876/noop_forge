@@ -237,14 +237,18 @@ object ForgeDemoStart {
             }
             Target.Trends -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                    ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), ForgeWidth.Compact, viewModel, onBack = close)
+                    ForgeOverlayHost {
+                        ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), ForgeWidth.Compact, viewModel, onBack = close)
+                    }
                 }
             }
             Target.Cycle -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeCyclePage(viewModel, onBack = close) }
             }
             Target.WeeklyReport -> ForgeOverlayPage(onDismiss = close) {
-                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeeklyReportPage(viewModel, onBack = close, onAsk = null) }
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    ForgeOverlayHost { ForgeWeeklyReportPage(viewModel, onBack = close, onAsk = null) }
+                }
             }
             Target.WeekPlan -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeekPlanPage(viewModel, onBack = close, onSchedule = {}, onAsk = null) }

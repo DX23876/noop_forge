@@ -1410,6 +1410,39 @@
       },
       "extractionState" : "manual"
     },
+    "Effort was %@, above that day's target of %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Belastung lag bei %1$@, über dem Ziel dieses Tages von %2$@ bis %3$@."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Effort was %@, below that day's target of %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Belastung lag bei %1$@, unter dem Ziel dieses Tages von %2$@ bis %3$@."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Effort was %@, inside that day's target of %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Belastung lag bei %1$@, im Ziel dieses Tages von %2$@ bis %3$@."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Effort, recalibrated" : {
       "localizations" : {
         "de" : {
@@ -1982,6 +2015,17 @@
       },
       "extractionState" : "manual"
     },
+    "No Effort was recorded on this day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Tag wurde keine Belastung aufgezeichnet."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "No Effort yet" : {
       "localizations" : {
         "de" : {
@@ -2032,6 +2076,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine brauchbare Herzfrequenzaufzeichnung in diesem Zeitraum, daher beruht dies auf der gespeicherten Belastung"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "No workout on this day. Effort also counts everyday movement and heart rate through the day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Training an diesem Tag. Belastung zählt auch Alltagsbewegung und den Puls über den Tag."
           }
         }
       },
@@ -2763,6 +2818,28 @@
       },
       "extractionState" : "manual"
     },
+    "The night before was not fully measured, so this day has no Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nacht davor wurde nicht vollständig gemessen, deshalb hat dieser Tag keine Erholung."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "The night was measured but never got a Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nacht wurde gemessen, aber es wurde keine Erholung berechnet."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "The shaded band is the target your Charge allowed on each day." : {
       "localizations" : {
         "de" : {
@@ -3220,6 +3297,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Puls am Tag liegt oft deutlich über dem in der Nacht, und manche Medikamente heben oder senken ihn. Wenn du eines nimmst, zählt Belastung nach dem Gefühl und deinen Schritten. Die Antwort bleibt auf diesem Telefon."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your usual values were still being learned, so this day has no Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine üblichen Werte wurden noch gelernt, deshalb hat dieser Tag keine Erholung."
           }
         }
       },
