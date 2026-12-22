@@ -31,6 +31,8 @@ public enum IntervalsICUPlanOut {
         public var skipped: [String: Skip] = [:]
         /// Sessions that go without their steps, because no file could be written, with the reason.
         public var withoutSteps: [String: SessionFile.Refusal] = [:]
+
+        public init() {}
     }
 
     public struct Removal: Equatable, Sendable {
