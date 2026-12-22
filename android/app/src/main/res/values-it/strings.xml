@@ -187,7 +187,6 @@
     <string name="trends_avg">Media</string>
     <string name="trends_peak">Picco</string>
     <string name="trends_low">Bassa</string>
-    <string name="trends_days">Giorni</string>
     <string name="trends_mean">Media</string>
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
@@ -867,7 +866,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Addormentato</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Durata del sonno</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">addormentato la scorsa notte</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Ora di andare a letto e di sveglia</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Costanza</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Elimina questo sonnellino</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Addormentato alle %1$s, sveglio alle %2$s</string>
@@ -890,14 +888,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Cronologia insufficiente in questo intervallo. Prova 3M, 6M o ALL.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Cronologia ancora insufficiente</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Bilancio del sonno per notte: %1$s notti, netto %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Grafico della costanza del sonno con orari notturni di letto e sveglia</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Debito di sonno</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Registro del debito di sonno</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">Grafico dell\'andamento del debito di sonno</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">Grafico dell\'andamento delle ore di sonno</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">Grafico della frequenza cardiaca nel sonno</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Marcatori del sonno</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Finestra di sonno nelle ultime notti</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -2280,14 +2276,6 @@
     <string name="scoring_guide_solid">Stabile</string>
     <string name="scoring_guide_building">Creazione in corso</string>
     <string name="scoring_guide_confidence_body">Ogni punteggio mostra la sua affidabilità. Calibrazione significa che NOOP sta apprendendo la tua linea di base o ha bisogno di più dati. Creazione in corso significa che ci sono dati sufficienti per un punteggio, ma ancora limitati. Stabile significa che tutti gli input sono presenti. Se NOOP non può calcolare un punteggio in modo affidabile, non mostra alcun punteggio invece di tirare a indovinare.</string>
-    <string name="trends_training_load">Carico di allenamento</string>
-    <string name="trends_tl_legend_ctl">CTL · Forma fisica</string>
-    <string name="trends_tl_legend_atl">ATL · Fatica</string>
-    <string name="trends_tl_established">Forma fisica a 42 giorni vs fatica a 7 giorni</string>
-    <string name="trends_tl_building">In creazione — %1$d di %2$d giorni</string>
-    <string name="trends_tl_unavailable">Carico cronico vs acuto</string>
-    <string name="trends_tl_needs">Servono almeno %1$d giorni consecutivi di Strain per iniziare. Finora %2$d.</string>
-    <string name="trends_tl_form">Forma</string>
     <string name="sleep_delete_user_edited_body">Rimuove questo sonno e ricalcola la giornata senza di esso. Puoi annullare per qualche secondo dopo.</string>
     <string name="sleep_delete_recorded_body">Rimuove questo sonno registrato e ricalcola la giornata senza di esso. NOOP non rileverà più il sonno in questa finestra. Puoi annullare per qualche secondo dopo.</string>
     <string name="settings_waist_footnote_unset">Facoltativo · Il VO₂max si costruisce da ~4 notti di frequenza cardiaca; la circonferenza vita lo rende più preciso. L\'Età fitness in sé non ne ha bisogno. Misura intorno alla vita, all\'altezza dell\'ombelico.</string>

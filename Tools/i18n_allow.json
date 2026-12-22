@@ -1726,7 +1726,6 @@
     {"catalog": "android/app/src/main/res", "key": "trends_min", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "android/app/src/main/res", "key": "trends_min", "lang": ["it"], "kind": "unit", "reason": "same in Italian"},
     {"catalog": "android/app/src/main/res", "key": "trends_min", "lang": ["pl"], "kind": "cognate", "reason": "same in Polish"},
-    {"catalog": "android/app/src/main/res", "key": "trends_tl_legend_atl", "lang": ["fr"], "kind": "unit", "reason": "unit/format/code-like label"},
     {"catalog": "android/app/src/main/res", "key": "units_miles", "lang": ["fr"], "kind": "unit", "reason": "unit/format/code-like label"},
     {"catalog": "android/app/src/main/res", "key": "workout_action_pause", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "android/app/src/main/res", "key": "workout_action_pause", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},

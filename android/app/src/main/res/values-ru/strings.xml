@@ -181,7 +181,6 @@
     <string name="trends_avg">Сред.</string>
     <string name="trends_peak">Пик</string>
     <string name="trends_low">Низкий</string>
-    <string name="trends_days">Дни</string>
     <string name="trends_mean">Среднее</string>
     <string name="trends_min">Мин.</string>
     <string name="trends_max">Макс.</string>
@@ -824,7 +823,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Сон</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Длительность сна</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">во сне прошлой ночью</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Время отхода ко сну и подъёма</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Регулярность</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Удалить этот дневной сон</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Уснули в %1$s, проснулись в %2$s</string>
@@ -847,14 +845,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Недостаточно истории в этом диапазоне. Попробуйте 3М, 6М или ВСЁ.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Пока недостаточно истории</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Баланс сна по ночам: %1$s ночей, итог %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">График постоянства сна: время отхода ко сну и подъёма по ночам</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Недосып</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Учёт недосыпа</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">График тренда недосыпа</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">График тренда часов сна</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">График пульса во сне</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Отметки сна</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Окно сна за последние ночи</string>
     <string name="l10n_sleep_screen_spec_title_trend_chart_3085ac6e">График тренда: %1$s</string>
     <string name="l10n_sleep_screen_stage_durationtext_minutes_percent_percent_of_477dbf14">%1$s: %2$s, %3$s процентов ночи</string>
     <string name="l10n_sleep_screen_stages_c1d33ad5">Стадии</string>
@@ -2183,14 +2179,6 @@
     <string name="scoring_guide_solid">Стабильный</string>
     <string name="scoring_guide_building">Накопление данных</string>
     <string name="scoring_guide_confidence_body">У каждой оценки показана её надёжность. «Калибровка» означает, что NOOP изучает вашу норму или ему нужно больше данных. «Формируется» означает, что данных хватает для оценки, но она пока ограничена. «Надёжно» означает, что все входные данные на месте. Если NOOP не может надёжно вычислить оценку, он не показывает её вместо того, чтобы гадать.</string>
-    <string name="trends_training_load">Тренировочная нагрузка</string>
-    <string name="trends_tl_legend_ctl">CTL · Форма</string>
-    <string name="trends_tl_legend_atl">ATL · Усталость</string>
-    <string name="trends_tl_established">42-дневная форма против 7-дневной усталости</string>
-    <string name="trends_tl_building">Формируется — %1$d из %2$d дней</string>
-    <string name="trends_tl_unavailable">Хроническая против острой нагрузки</string>
-    <string name="trends_tl_needs">Нужно %1$d+ подряд дней с Strain, чтобы начать. Пока %2$d.</string>
-    <string name="trends_tl_form">Форма</string>
     <string name="sleep_delete_user_edited_body">Удаляет этот сон и пересчитывает день без него. Несколько секунд после можно отменить.</string>
     <string name="sleep_delete_recorded_body">Удаляет этот записанный сон и пересчитывает день без него. NOOP не будет заново определять сон в этом окне. Несколько секунд после можно отменить.</string>
     <string name="settings_waist_footnote_unset">Необязательно · VO₂max строится примерно по 4 ночам пульса; обхват талии делает его точнее. Самому фитнес-возрасту он не нужен. Измеряйте вокруг талии, на уровне пупка.</string>

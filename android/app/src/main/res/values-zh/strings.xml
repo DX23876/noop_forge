@@ -92,7 +92,6 @@
     <string name="trends_avg">平均</string>
     <string name="trends_peak">峰值</string>
     <string name="trends_low">最低</string>
-    <string name="trends_days">天</string>
     <string name="trends_mean">平均</string>
     <string name="trends_min">最小</string>
     <string name="trends_max">最大</string>
@@ -741,7 +740,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">入睡时间</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">睡眠时长</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">昨晚的睡眠情况</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">就寝与起床时间</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">规律性</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">删除这条小睡记录</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">%1$s 入睡，%2$s 醒来</string>
@@ -764,14 +762,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">该时间范围内历史数据不足。请尝试切换到 3个月、6个月 或 全部 视图。</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">历史数据不足</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">每晚睡眠结余账本：%1$s 晚，净值 %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">睡眠规律性（就寝与起床时间分布）</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">睡眠负债</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">睡眠负债账本</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">睡眠负债趋势图</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">睡眠时长趋势图</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">睡眠心率图表</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">睡眠标记打卡</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">近期睡眠时间窗口</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -2430,14 +2426,6 @@
     <string name="l10n_workouts_screen_hrr_last_7_days_516">最近 7 天</string>
     <string name="l10n_workouts_screen_hrr_last_30_days_516">最近 30 天</string>
     <string name="l10n_workouts_screen_hrr_last_90_days_516">最近 90 天</string>
-    <string name="trends_training_load">训练负荷</string>
-    <string name="trends_tl_legend_ctl">CTL · 体能</string>
-    <string name="trends_tl_legend_atl">ATL · 疲劳</string>
-    <string name="trends_tl_established">42 天体能与 7 天疲劳对比</string>
-    <string name="trends_tl_building">正在建立：%1$d / %2$d 天</string>
-    <string name="trends_tl_unavailable">长期负荷与急性负荷对比</string>
-    <string name="trends_tl_needs">需要连续 %1$d 天以上的 Strain 记录才能开始。目前 %2$d 天。</string>
-    <string name="trends_tl_form">竞技状态</string>
     <plurals name="intelligence_days_count">
         <item quantity="other">%1$d 天</item>
     </plurals>

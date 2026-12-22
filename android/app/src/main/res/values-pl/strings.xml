@@ -95,7 +95,6 @@
     <string name="trends_avg">Śr</string>
     <string name="trends_peak">Szczyt</string>
     <string name="trends_low">Niski</string>
-    <string name="trends_days">Dni</string>
     <string name="trends_mean">Mieć na myśli</string>
     <string name="trends_min">Min</string>
     <string name="trends_max">Maks</string>
@@ -754,7 +753,6 @@
     <string name="l10n_sleep_screen_as_of_latest_first_726f20bb">od %1$s</string>
     <string name="l10n_sleep_screen_asleep_b9692bbe">We śnie</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">spałem ostatniej nocy</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Pora snu i pobudka</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Usuń tę drzemkę</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Zasnąłem o %1$s, obudziłem się o %2$s</string>
     <string name="l10n_sleep_screen_going_to_sleep_9c6c63fd">Idę spać</string>
@@ -775,13 +773,11 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Za mało historii w tym zakresie. Wypróbuj 3M, 6M lub WSZYSTKIE.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Jeszcze za mało historii</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Bilans snu na noc: %1$s nocy, netto %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Wykres konsystencji snu w nocy i po pobudce</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Dług snu</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">Wykres trendu zadłużenia snu</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">Wykres trendu godzin snu</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">Wykres tętna podczas snu</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Znaki snu</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Okno snu w ciągu ostatnich nocy</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -2206,14 +2202,6 @@
     <string name="scoring_guide_solid">Pewny</string>
     <string name="scoring_guide_building">W trakcie</string>
     <string name="scoring_guide_confidence_body">Każdy wynik pokazuje wiarygodność. „Kalibracja” oznacza naukę linii bazowej lub brak danych. „W trakcie” oznacza, że danych wystarcza, ale nadal jest ich niewiele. „Pewny” oznacza komplet danych. Gdy obliczenie nie jest wiarygodne, NOOP nie pokazuje wyniku zamiast zgadywać.</string>
-    <string name="trends_training_load">Obciążenie treningowe</string>
-    <string name="trends_tl_legend_ctl">CTL · Kondycja</string>
-    <string name="trends_tl_legend_atl">ATL · Zmęczenie</string>
-    <string name="trends_tl_established">Kondycja 42-dniowa vs zmęczenie 7-dniowe</string>
-    <string name="trends_tl_building">Budowanie — %1$d z %2$d dni</string>
-    <string name="trends_tl_unavailable">Obciążenie przewlekłe vs ostre</string>
-    <string name="trends_tl_needs">Wymaga %1$d+ kolejnych dni Strain, aby zacząć. Na razie %2$d.</string>
-    <string name="trends_tl_form">Forma</string>
     <string name="sleep_delete_user_edited_body">Usuwa ten sen i przelicza dzień bez niego. Możesz cofnąć przez kilka sekund.</string>
     <string name="sleep_delete_recorded_body">Usuwa ten zarejestrowany sen i przelicza dzień bez niego. NOOP nie wykryje ponownie snu w tym oknie. Możesz cofnąć przez kilka sekund.</string>
     <string name="settings_waist_footnote_unset">Opcjonalnie · VO₂max powstaje z ~4 nocy pomiaru tętna; obwód talii zwiększa dokładność. Wiek sprawnościowy go nie potrzebuje. Zmierz w pasie, na wysokości pępka.</string>

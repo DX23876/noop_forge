@@ -210,7 +210,6 @@
     <string name="trends_avg">Avg</string>
     <string name="trends_peak">Peak</string>
     <string name="trends_low">Low</string>
-    <string name="trends_days">Days</string>
     <string name="trends_mean">Mean</string>
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
@@ -908,9 +907,7 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Asleep</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Asleep duration</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">asleep last night</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Bedtime &amp; wake time</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Consistency</string>
-    <string name="l10n_sleep_screen_consistencypct_roundtoint_b23a9d40" translatable="false">%1$s%%</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Delete this nap</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Fell asleep at %1$s, woke at %2$s</string>
     <string name="l10n_sleep_screen_going_to_sleep_9c6c63fd">Going to sleep</string>
@@ -934,14 +931,12 @@
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Per-night sleep balance: %1$s nights, net %2$s</string>
     <string name="l10n_sleep_screen_percent_2281d326" translatable="false">%1$s%%</string>
     <string name="l10n_sleep_screen_score_roundtoint_a2d1cc99" translatable="false">%1$s%%</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Sleep consistency nightly bed and wake chart</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Sleep Debt</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Sleep-debt ledger</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">Sleep debt trend chart</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">Sleep hours trend chart</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">Sleep heart rate chart</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Sleep marks</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Sleep window over recent nights</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -2351,14 +2346,6 @@
     <string name="scoring_guide_solid">Solid</string>
     <string name="scoring_guide_building">Building</string>
     <string name="scoring_guide_confidence_body">Each score shows its reliability. Calibrating means NOOP is learning your baseline or needs more data. Building means enough data exists for a score, but it is still limited. Solid means all inputs are present. If NOOP cannot calculate a score reliably, it shows no score instead of guessing.</string>
-    <string name="trends_training_load">Training Load</string>
-    <string name="trends_tl_legend_ctl">CTL · Fitness</string>
-    <string name="trends_tl_legend_atl">ATL · Fatigue</string>
-    <string name="trends_tl_established">42-day fitness vs 7-day fatigue</string>
-    <string name="trends_tl_building">Building — %1$d of %2$d days</string>
-    <string name="trends_tl_unavailable">Chronic vs acute load</string>
-    <string name="trends_tl_needs">Needs %1$d+ consecutive days of Strain to begin. %2$d so far.</string>
-    <string name="trends_tl_form">Form</string>
     <string name="sleep_delete_user_edited_body">Removes this sleep and recomputes the day without it. You can undo for a few seconds after.</string>
     <string name="sleep_delete_recorded_body">Removes this recorded sleep and recomputes the day without it. NOOP won\'t re-detect sleep in this window. You can undo for a few seconds after.</string>
     <string name="settings_waist_footnote_unset">Optional · VO₂max builds from ~4 nights of heart rate; a waist makes it more accurate. The Fitness Age itself doesn’t need it. Measure around your middle, at the navel.</string>

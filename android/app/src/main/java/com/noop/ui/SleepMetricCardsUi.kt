@@ -597,7 +597,7 @@ private fun SparkTile(
             val tail = spark.takeLast(30)
             if (tail.size >= 2) {
                 // Full-width bottom spark. Outer height(sparkHeight) deliberately overrides Sparkline's
-                // internal 28dp default down to the 22dp tile spark (same override SparkTailBox does).
+                // internal 28dp default down to the 22dp tile spark.
                 Sparkline(
                     values = tail,
                     color = sparkColor,
@@ -723,9 +723,8 @@ private fun SleepLegendDot(label: String, color: Color) {
 
 /**
  * A SIMPLE standalone "Consistency" score card for the Today host — mirrors the [HoursVsNeededCard]
- * presentation (a NoopCard header with a trend arrow + big % + a sparkline), NOT the rich scatter
- * [SleepConsistencyCard] (which needs raw sessions). Renders `m.consistency` (latest / typical / series) —
- * the SAME shared SleepModel metric the Sleep tab's Night-detail tile reads (bedtime-onset spread, honouring
+ * presentation (a NoopCard header with a trend arrow + big % + a sparkline). Renders `m.consistency`
+ * (latest / typical / series) — the SAME shared SleepModel metric the Sleep tab's Night-detail tile reads (bedtime-onset spread, honouring
  * the imported-consistency preference, byte-identical to iOS `SleepModel.consistency`), so the number and the
  * sparkline can never diverge between the two surfaces.
  */
@@ -772,8 +771,3 @@ internal fun ConsistencyHostCard(m: SleepModel) {
         }
     }
 }
-
-// MARK: - Sleep Consistency card
-
-/** One night's bed/wake fold for [SleepConsistencyCard], memoized off `sleeps` (#perf). */
-private data class SleepNightTiming(val label: String, val bedHour: Float, val wakeHour: Float)

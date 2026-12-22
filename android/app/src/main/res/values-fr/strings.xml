@@ -637,7 +637,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Endormi</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Durée de sommeil</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">endormi la nuit dernière</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Heure de coucher &amp; réveil</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Régularité</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Supprimer cette sieste</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Je me suis endormi à %1$s, réveillé à %2$s</string>
@@ -660,14 +659,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Pas assez d\'histoire dans ce domaine. Essayez 3M, 6M ou tout.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Pas encore assez d\'histoire</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Solde de sommeil par nuit: %1$s nuits, net %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Cohérence du sommeil lit et sillage</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Dette de sommeil</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Registre de la dette de sommeil</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">Graphique des tendances de la dette du sommeil</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">Tableau de tendance des heures de sommeil</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">Graphique de fréquence cardiaque du sommeil</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Repères de sommeil</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Fenêtre de sommeil sur les dernières nuits</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -1544,7 +1541,6 @@
     <string name="trends_avg">Moy.</string>
     <string name="trends_peak">Pic</string>
     <string name="trends_low">Faible</string>
-    <string name="trends_days">Jours</string>
     <string name="trends_mean">Moyenne</string>
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
@@ -2214,14 +2210,6 @@
     <string name="scoring_guide_solid">Fiable</string>
     <string name="scoring_guide_building">En cours</string>
     <string name="scoring_guide_confidence_body">Chaque score indique sa fiabilité. « Calibration en cours » signifie que NOOP apprend votre référence ou manque de données. « En cours » signifie que les données suffisent mais restent limitées. « Fiable » signifie que toutes les entrées sont présentes. Si le calcul n’est pas fiable, NOOP n’affiche rien plutôt que d’inventer.</string>
-    <string name="trends_training_load">Charge d’entraînement</string>
-    <string name="trends_tl_legend_ctl">CTL · Forme</string>
-    <string name="trends_tl_legend_atl">ATL · Fatigue</string>
-    <string name="trends_tl_established">Forme sur 42 jours vs fatigue sur 7 jours</string>
-    <string name="trends_tl_building">En cours — %1$d sur %2$d jours</string>
-    <string name="trends_tl_unavailable">Charge chronique vs aiguë</string>
-    <string name="trends_tl_needs">Nécessite %1$d+ jours consécutifs de Strain pour démarrer. %2$d jusqu’ici.</string>
-    <string name="trends_tl_form">Forme</string>
     <string name="sleep_delete_user_edited_body">Supprime ce sommeil et recalcule la journée sans lui. Vous pouvez annuler pendant quelques secondes.</string>
     <string name="sleep_delete_recorded_body">Supprime ce sommeil enregistré et recalcule la journée sans lui. NOOP ne redétectera pas de sommeil dans cette fenêtre. Vous pouvez annuler pendant quelques secondes.</string>
     <string name="settings_waist_footnote_unset">Facultatif · La VO₂max se construit à partir d’environ 4 nuits de fréquence cardiaque ; le tour de taille la rend plus précise. L’Âge de forme n’en a pas besoin. Mesurez autour de votre taille, au niveau du nombril.</string>

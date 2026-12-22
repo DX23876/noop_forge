@@ -107,7 +107,6 @@
     <string name="trends_avg">Ø</string>
     <string name="trends_peak">Spitze</string>
     <string name="trends_low">Niedrig</string>
-    <string name="trends_days">Tage</string>
     <string name="trends_mean">Mittelwert</string>
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
@@ -799,7 +798,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Schlafend</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Schlafdauer</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">letzte Nacht geschlafen</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Schlafenszeit und Wachzeit</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Konsistenz</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Lösche dieses Nickerchen</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Schlafen bei %1$s, wachen bei %2$s</string>
@@ -822,14 +820,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Nicht genug Geschichte in diesem Bereich. Versuche 3M, 6M oder ALL.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Noch nicht genug Geschichte</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Schlafbalance pro Nacht: %1$s Nächte, netto %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Schlafkonsistenz: Diagramm zu Schlafens- und Aufwachzeiten</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Schlafdefizit</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Schlafdefizit-Bilanz</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">Schlaf Schulden Trend Chart</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">Sleep Stunden Trend Chart</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">Schlaf-Herzfrequenz-Diagramm</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Schlafmarken</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Schlaffenster in den letzten Nächten</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -2212,14 +2208,6 @@
     <string name="scoring_guide_solid">Stabil</string>
     <string name="scoring_guide_building">Im Aufbau</string>
     <string name="scoring_guide_confidence_body">Jeder Wert zeigt seine Verlässlichkeit. „Kalibrierung“ bedeutet, dass NOOP deinen Normalwert noch lernt oder mehr Daten braucht. „Im Aufbau“ bedeutet, dass genug, aber noch wenige Daten vorliegen. „Stabil“ bedeutet, dass alle Eingaben vorhanden sind. Ist keine verlässliche Berechnung möglich, zeigt NOOP lieber keinen Wert als eine Schätzung.</string>
-    <string name="trends_training_load">Trainingslast</string>
-    <string name="trends_tl_legend_ctl">CTL · Kondition</string>
-    <string name="trends_tl_legend_atl">ATL · Ermüdung</string>
-    <string name="trends_tl_established">42-Tage-Fitness vs. 7-Tage-Ermüdung</string>
-    <string name="trends_tl_building">Wird aufgebaut — %1$d von %2$d Tagen</string>
-    <string name="trends_tl_unavailable">Chronische vs. akute Last</string>
-    <string name="trends_tl_needs">Benötigt %1$d+ aufeinanderfolgende Tage mit Strain, um zu starten. Bisher %2$d.</string>
-    <string name="trends_tl_form">Tagesform</string>
     <string name="sleep_delete_user_edited_body">Entfernt diesen Schlaf und berechnet den Tag ohne ihn neu. Du kannst dies für ein paar Sekunden rückgängig machen.</string>
     <string name="sleep_delete_recorded_body">Entfernt diesen aufgezeichneten Schlaf und berechnet den Tag ohne ihn neu. NOOP erkennt in diesem Zeitfenster keinen Schlaf mehr. Du kannst dies für ein paar Sekunden rückgängig machen.</string>
     <string name="settings_waist_footnote_unset">Optional · VO₂max entsteht aus ~4 Nächten Herzfrequenz; ein Taillenumfang macht ihn genauer. Das Fitness-Alter selbst braucht ihn nicht. Miss um deine Körpermitte, auf Höhe des Bauchnabels.</string>
