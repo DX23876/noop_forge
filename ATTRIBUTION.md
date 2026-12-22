@@ -189,6 +189,30 @@ makes to it follow as separate commits.
 | denismanulov | An offload data-loss path | [denismanulov/reNOOP](https://github.com/denismanulov/reNOOP) |
 | meta1971, OpenStrap | Real sub-seconds in the WHOOP 5/MG SET_CLOCK; the full MG ECG reading (OpenStrap, MIT) | [meta1971/noop-mg-ecg](https://github.com/meta1971/noop-mg-ecg), OpenStrap |
 
+### Formulas for race planning
+
+The endurance models in `Packages/StrandTraining/Sources/StrandTraining/Endurance/` rewrite parts of three MIT-licensed
+projects in Swift. Their own test values are the expected values of the tests here.
+
+| Project | What NOOP Forge took | Source |
+|---|---|---|
+| virtual-cyclist, Copyright (c) 2025 glandais | The forces on a rider, air density by height, corner speed and the backward braking pass (`RideModel`) | [glandais/virtual-cyclist](https://github.com/glandais/virtual-cyclist) at `de4b126` |
+| ai-running-coach, Copyright (c) 2026 ai-running-coach contributors | The coefficients and continuation of Kay's pace on slopes (`GradientPace`), comparing hills at equal pulse, the size of night and ground surcharges, the time-limit margin | [mmornati/ai-running-coach](https://github.com/mmornati/ai-running-coach) at `ad6eb93` |
+| navigo, Copyright (c) 2026 Thomas | When a rise counts as a climb (`CourseSections.qualifiesForCycling`) | [totorototo/navigo](https://github.com/totorototo/navigo) at `aa2f9d7` |
+
+MIT License, for each of the three: "Permission is hereby granted, free of charge, to any person obtaining a copy of this
+software and associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above
+copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE
+SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+
+Weather for a race day comes from [Open-Meteo](https://open-meteo.com) (data CC BY 4.0). Every screen that shows it says
+"Weather: Open-Meteo".
+
 Bundled third-party content is credited separately: the body geometry (MuscleMap,
 react-native-body-highlighter) and the ExerciseDB exercise data in
 [docs/fork/THIRD_PARTY_NOTICES.md](docs/fork/THIRD_PARTY_NOTICES.md) and the app's Acknowledgements screen,
