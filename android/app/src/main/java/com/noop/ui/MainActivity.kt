@@ -1815,6 +1815,7 @@ fun NoopRoot() {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 appViewModel.ble.onForeground()
+                appViewModel.topUpTodaySteps()
                 // A reported problem that moved, at most every six hours, and only this device's own.
                 // With nothing reported it never calls the service at all.
                 appViewModel.viewModelScope.launch {

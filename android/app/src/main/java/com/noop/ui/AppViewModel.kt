@@ -186,7 +186,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * One WHOOP entry (fork): pair a WHOOP from the Forge page or the classic wizard. [replaces] true asks
      * the core to let this strap take over the one WHOOP entry; it answers false when there is none to
      * take over (a forgotten entry), and then the strap gets its own row, as a second person's strap
-     * always does. Outlives the page, like [registerDeviceInBackground].
+     * always does. Pairing outlives the page: the page closes as soon as the strap is picked.
      */
     fun registerWhoopInBackground(device: com.noop.data.PairedDeviceRow, replaces: Boolean,
                                   makeActive: Boolean) {
@@ -2216,7 +2216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _hcLastSync = MutableStateFlow(NoopPrefs.hcLastSync(appContext))
     val hcLastSync: StateFlow<Long> = _hcLastSync.asStateFlow()
 
-    /** Whether a Health Connect import started by [syncHealthConnectIfStale] or [syncHealthConnectNow] is running. */
+    /** Whether a Health Connect import is running ([syncHealthConnectIfStale], the pull gesture, a wearable pick). */
     private val _hcSyncing = MutableStateFlow(false)
     val hcSyncing: StateFlow<Boolean> = _hcSyncing.asStateFlow()
     private val _hcWriteback = MutableStateFlow(NoopPrefs.hcWriteback(appContext))
@@ -2327,6 +2327,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 flight.edit().putBoolean("in_flight", false).commit()
             }
+        }
+    }
+
+    /** When today's steps were last topped up ([topUpTodaySteps]); in memory, so a cold start always asks. */
+    private var stepsToppedUpAt: Long? = null
+
+    /**
+     * Today's Health Connect steps when the app comes to the foreground. An import is a snapshot and the catch-up
+     * runs every twelve hours by default, so without this the day's count stands still between two imports. The
+     * classic Today did it on every visit; the call went with that screen on 2026-12-08. One small read, at most
+     * every five minutes, never beside an import, and only where the steps permission is granted.
+     */
+    fun topUpTodaySteps() {
+        if (_hcSyncing.value) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (stepsToppedUpAt?.let { now - it < 5 * 60_000L } == true) return
+        stepsToppedUpAt = now
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { HealthConnectImporter.refreshTodaySteps(appContext, repository) }
         }
     }
 
