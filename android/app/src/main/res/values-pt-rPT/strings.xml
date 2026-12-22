@@ -4922,7 +4922,6 @@
     <string name="forge_tn_full">Hora de deitar para uma noite completa</string>
     <string name="forge_tn_in_min">Daqui a %1$d min</string>
     <string name="forge_tn_in_h">Daqui a %1$s h</string>
-    <string name="forge_tn_alarm">Alarme %1$s</string>
     <string name="forge_w_week_plan">Plano desta semana</string>
     <string name="forge_w_week_plan_sub">Largo · dias feitos e planeados</string>
     <string name="forge_wp_days">Treinos em %1$d de 7 dias</string>
@@ -5431,7 +5430,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Esta noite</string>
     <string name="forge_sl_full_recovery">para recuperação completa</string>
-    <string name="forge_sl_need_alarm">Necessidade %1$s h · alarme %2$s</string>
     <string name="forge_sl_bed_counts">A hora de deitar conta %1$s h, como definido em Alarmes.</string>
     <string name="forge_sl_this_night">Esta noite</string>
     <string name="forge_sl_no_stages">Sem fases de sono para esta noite.</string>
@@ -5456,7 +5454,6 @@
     <string name="forge_sl_year">Ano</string>
     <string name="forge_sl_need">Necessidade %1$s h</string>
     <string name="forge_sl_smart_alarm">Alarme inteligente</string>
-    <string name="forge_sl_smart_alarm_sub">Acorda-te numa fase leve, alarme %1$s</string>
     <string name="forge_sl_bedtime">Hora de dormir</string>
     <string name="forge_sl_wind_down">Relaxe</string>
     <string name="forge_sl_hours">%1$s h</string>

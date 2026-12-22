@@ -60,7 +60,7 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
     }
 }
 
-/// Tonight: bedtime for the full night and tomorrow's alarm, drawn as the night they span. Opens Alarms.
+/// Tonight: bedtime for the full night and the next alarm, drawn as the night they span. Opens Alarms.
 struct ForgeTonightWidget: View {
     /// Small: the bedtime. Over two columns: the alarm beside it.
     var compact: TileSize? = nil
@@ -70,19 +70,20 @@ struct ForgeTonightWidget: View {
         let now = Date()
         let bed = ForgeToday.plannedBedtime(now: now)
         let wake = ForgeToday.plannedWake(now: now) ?? now
-        let wakeText = wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
         if let compact {
-            return AnyView(ForgeCardTile(
-                symbol: "moon.stars.fill", label: String(localized: "Tonight"),
-                value: bed.map { $0.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
-                                                  .locale(AppLanguage.activeLocale)) },
-                caption: compact == .medium ? String(localized: "Alarm \(wakeText)") : nil,
-                tint: ForgeColor.rest, route: Optional<ForgeRoute>.none))
+            return AnyView(NextAlarmStatement { alarm in
+                ForgeCardTile(
+                    symbol: "moon.stars.fill", label: String(localized: "Tonight"),
+                    value: bed.map { $0.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
+                                                      .locale(AppLanguage.activeLocale)) },
+                    caption: compact == .medium ? alarm : nil,
+                    tint: ForgeColor.rest, route: Optional<ForgeRoute>.none)
+            })
         }
-        return AnyView(fullBody(bed: bed, wake: wake, wakeText: wakeText))
+        return AnyView(fullBody(bed: bed, wake: wake))
     }
 
-    @ViewBuilder private func fullBody(bed: Date?, wake: Date, wakeText: String) -> some View {
+    @ViewBuilder private func fullBody(bed: Date?, wake: Date) -> some View {
         ForgeWidgetCard(title: String(localized: "Tonight"), symbol: "moon.stars.fill", tint: ForgeColor.rest,
                         route: MoreDestination.alarms) {
             if let bed {
@@ -111,8 +112,10 @@ struct ForgeTonightWidget: View {
                     Text(verbatim: Self.countdown(to: bed)).font(ForgeFont.caption.weight(.semibold))
                         .foregroundStyle(ForgeColor.restInk)
                     Spacer(minLength: 8)
-                    Text("Alarm \(wakeText)")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    // The alarm that will ring, or that none is set: never the planned wake time.
+                    NextAlarmStatement { alarm in
+                        Text(verbatim: alarm).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
             } else {
                 ForgeTileEmpty(symbol: "alarm", text: String(localized: "Set a wake time to plan the night."), tint: ForgeColor.rest)

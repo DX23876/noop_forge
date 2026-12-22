@@ -4929,7 +4929,6 @@
     <string name="forge_tn_full">Heure du coucher pour une nuit complète</string>
     <string name="forge_tn_in_min">Dans %1$d min</string>
     <string name="forge_tn_in_h">Dans %1$s h</string>
-    <string name="forge_tn_alarm">Réveil %1$s</string>
     <string name="forge_w_week_plan">Plan de la semaine</string>
     <string name="forge_w_week_plan_sub">Large · jours faits et prévus</string>
     <string name="forge_wp_days">Séances sur %1$d jours sur 7</string>
@@ -5438,7 +5437,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Ce soir</string>
     <string name="forge_sl_full_recovery">pour une récupération complète</string>
-    <string name="forge_sl_need_alarm">Besoin %1$s h · réveil %2$s</string>
     <string name="forge_sl_bed_counts">L’heure du coucher compte %1$s h, comme réglé dans Alarmes.</string>
     <string name="forge_sl_this_night">Cette nuit</string>
     <string name="forge_sl_no_stages">Aucune phase de sommeil pour cette nuit.</string>
@@ -5463,7 +5461,6 @@
     <string name="forge_sl_year">Année</string>
     <string name="forge_sl_need">Besoin %1$s h</string>
     <string name="forge_sl_smart_alarm">Alarme intelligente</string>
-    <string name="forge_sl_smart_alarm_sub">Te réveille en phase légère, réveil %1$s</string>
     <string name="forge_sl_bedtime">Heure du coucher</string>
     <string name="forge_sl_wind_down">Détente</string>
     <string name="forge_sl_hours">%1$s h</string>

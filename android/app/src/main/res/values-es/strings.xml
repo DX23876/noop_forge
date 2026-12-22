@@ -4930,7 +4930,6 @@
     <string name="forge_tn_full">Hora de dormir para una noche completa</string>
     <string name="forge_tn_in_min">En %1$d min</string>
     <string name="forge_tn_in_h">En %1$s h</string>
-    <string name="forge_tn_alarm">Alarma %1$s</string>
     <string name="forge_w_week_plan">Plan de esta semana</string>
     <string name="forge_w_week_plan_sub">Ancho · días hechos y planificados</string>
     <string name="forge_wp_days">Entrenamientos en %1$d de 7 días</string>
@@ -5439,7 +5438,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Esta noche</string>
     <string name="forge_sl_full_recovery">para recuperarte del todo</string>
-    <string name="forge_sl_need_alarm">Necesitas %1$s h · alarma %2$s</string>
     <string name="forge_sl_bed_counts">La hora de acostarse cuenta con %1$s h, como en Alarmas.</string>
     <string name="forge_sl_this_night">Esta noche</string>
     <string name="forge_sl_no_stages">No hay fases de sueño para esta noche.</string>
@@ -5464,7 +5462,6 @@
     <string name="forge_sl_year">Año</string>
     <string name="forge_sl_need">Necesidad %1$s h</string>
     <string name="forge_sl_smart_alarm">Alarma inteligente</string>
-    <string name="forge_sl_smart_alarm_sub">Te despierta en una fase ligera, alarma %1$s</string>
     <string name="forge_sl_bedtime">Hora de acostarse</string>
     <string name="forge_sl_wind_down">Relajación</string>
     <string name="forge_sl_hours">%1$s h</string>

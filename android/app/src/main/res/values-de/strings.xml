@@ -4908,7 +4908,6 @@
     <string name="forge_tn_full">Schlafenszeit für eine volle Nacht</string>
     <string name="forge_tn_in_min">In %1$d min</string>
     <string name="forge_tn_in_h">In %1$s h</string>
-    <string name="forge_tn_alarm">Wecker %1$s</string>
     <string name="forge_w_week_plan">Plan dieser Woche</string>
     <string name="forge_w_week_plan_sub">Breit · erledigte und geplante Tage</string>
     <string name="forge_wp_days">Training an %1$d von 7 Tagen</string>
@@ -5419,7 +5418,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Heute Nacht</string>
     <string name="forge_sl_full_recovery">für volle Erholung</string>
-    <string name="forge_sl_need_alarm">Bedarf %1$s h · Wecker %2$s</string>
     <string name="forge_sl_bed_counts">Die Bettzeit rechnet mit %1$s h, wie unter Wecker eingestellt.</string>
     <string name="forge_sl_this_night">Diese Nacht</string>
     <string name="forge_sl_no_stages">Für diese Nacht gibt es keine Schlafphasen.</string>
@@ -5444,7 +5442,6 @@
     <string name="forge_sl_year">Jahr</string>
     <string name="forge_sl_need">Bedarf %1$s h</string>
     <string name="forge_sl_smart_alarm">Smart-Wecker</string>
-    <string name="forge_sl_smart_alarm_sub">Weckt dich in einer leichten Phase, Wecker %1$s</string>
     <string name="forge_sl_bedtime">Schlafenszeit</string>
     <string name="forge_sl_wind_down">Runterkommen</string>
     <string name="forge_sl_hours">%1$s h</string>

@@ -58,6 +58,24 @@ enum NextStrapAlarm {
                 followsPhone: followsPhone, phoneAlarmEpoch: phoneAlarmEpoch, from: now).fire
     }
 
+    /// The next fire from the stored settings, for the screens that only state it (Today's header and Tonight card, the
+    /// Sleep page). The caller's clock goes in, so lines drawn from one tick name one moment.
+    @MainActor static func next(_ behavior: BehaviorStore, whoop5Detected: Bool, from now: Date) -> Date? {
+        date(enabled: behavior.smartAlarmEnabled, willArm: willArm(whoop5Detected: whoop5Detected),
+             minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
+             overrides: WindDownNudge.perDayWakeOverrides, followsPhone: behavior.smartAlarmFollowsPhone,
+             phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: now)
+    }
+
+    /// What a bedtime card says about the alarm: "Alarm 7:00", with the weekday when it rings more than a day from now,
+    /// or that none is set. The planned wake time the bedtime counts back from is not an alarm and is never named here.
+    static func statement(for fire: Date?, now: Date, calendar: Calendar = .current, style: Style = .app) -> String {
+        guard let fire else { return String(localized: "No alarm set") }
+        let soon = fire.timeIntervalSince(now) <= 24 * 3600
+        let time = style.format(fire, skeleton: soon ? "" : "EEE", calendar: calendar)
+        return String(localized: "Alarm \(time)")
+    }
+
     /// How a time of day reads under the Clock setting.
     struct Style {
         var locale: Locale

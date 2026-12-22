@@ -4898,7 +4898,6 @@
     <string name="forge_tn_full">Ora di andare a letto per una notte completa</string>
     <string name="forge_tn_in_min">Tra %1$d min</string>
     <string name="forge_tn_in_h">Tra %1$s h</string>
-    <string name="forge_tn_alarm">Sveglia %1$s</string>
     <string name="forge_w_week_plan">Piano di questa settimana</string>
     <string name="forge_w_week_plan_sub">Largo · giorni fatti e pianificati</string>
     <string name="forge_wp_days">Allenamenti in %1$d giorni su 7</string>
@@ -5407,7 +5406,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Stanotte</string>
     <string name="forge_sl_full_recovery">per un recupero completo</string>
-    <string name="forge_sl_need_alarm">Bisogno %1$s h · sveglia %2$s</string>
     <string name="forge_sl_bed_counts">L’ora di andare a letto conta %1$s h, come impostato in Sveglie.</string>
     <string name="forge_sl_this_night">Questa notte</string>
     <string name="forge_sl_no_stages">Nessuna fase del sonno per questa notte.</string>
@@ -5432,7 +5430,6 @@
     <string name="forge_sl_year">Anno</string>
     <string name="forge_sl_need">Bisogno %1$s h</string>
     <string name="forge_sl_smart_alarm">Sveglia smart</string>
-    <string name="forge_sl_smart_alarm_sub">Ti sveglia in una fase leggera, sveglia %1$s</string>
     <string name="forge_sl_bedtime">Ora di andare a letto</string>
     <string name="forge_sl_wind_down">Rilassati</string>
     <string name="forge_sl_hours">%1$s h</string>

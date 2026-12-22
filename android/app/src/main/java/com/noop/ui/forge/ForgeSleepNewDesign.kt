@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.alarm.WindDownStore
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import java.time.Instant
@@ -94,7 +95,8 @@ internal fun SleepSectionTitle(text: String) {
 }
 
 /**
- * Tomorrow's wake time from the phone alarm, with its per-day override (`Calendar.DAY_OF_WEEK`, Sunday 1). Tomorrow is
+ * Tomorrow's planned wake time, set in Alarms whether or not an alarm is on (what rings is [rememberAlarmStatement]),
+ * with its per-day override (`Calendar.DAY_OF_WEEK`, Sunday 1). Tomorrow is
  * counted from the LOGICAL day (04:00 roll), as iOS's `tonightAnchor` and Today: at 01:00 the alarm that rings next is
  * this morning's, not the one a day later.
  */
@@ -118,6 +120,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
     val wake = rememberTomorrowWake(viewModel)
     val bed = wake.minusMinutes(planned.toLong())
     val clock = rememberClockFormatter()
+    val alarm = rememberAlarmStatement(viewModel)
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).background(colors.rest.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
@@ -135,7 +138,9 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
         Spacer(Modifier.height(ForgeMetrics.space3))
         Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Text(stringResource(R.string.forge_sl_need_alarm, TodayTimeline.hoursMinutes(need), wake.format(clock)),
+        // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.
+        // One catalogue text with iOS, whose stars set the figure bold there.
+        Text(alarm?.let { StudioText.t("Need **%@ h** · %@", TodayTimeline.hoursMinutes(need), it.line).replace("**", "") } ?: " ",
              style = Forge.type.subhead, color = colors.textSecondary)
         // The bedtime counts back from the setting in Alarms, so say so when the two needs part.
         if (abs(need - planned) >= 15) {
