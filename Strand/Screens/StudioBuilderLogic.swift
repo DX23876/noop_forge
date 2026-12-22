@@ -493,7 +493,8 @@ enum StudioGoalDetailLogic {
                           distanceM: g.distanceM, targetTimeS: g.targetTimeS, targetWeightKg: g.targetWeightKg,
                           lifts: g.lifts, regions: g.regions, sport: g.sport,
                           seasonStart: g.kind == .sport ? g.seasonStart : nil,
-                          seasonEnd: g.kind == .sport ? g.seasonEnd : nil)
+                          seasonEnd: g.kind == .sport ? g.seasonEnd : nil,
+                          race: g.kind == .race ? g.race : nil)
     }
 
     static func setLift(_ goal: inout StudioGoal, _ id: String, _ on: Bool) {

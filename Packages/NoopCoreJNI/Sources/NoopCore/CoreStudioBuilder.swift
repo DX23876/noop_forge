@@ -154,6 +154,7 @@ enum CoreStudioBuilder {
                                     ?? UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey))
         await studio.solve(request)
         guard var now = builders[id] else { return }
+        await studio.loadRaceTimes(goals: now.goals.goals, setup: now.setup, repo: host)
         if let plan = now.solved(studio.candidates) { studio.simulate(plan) }
         builders[id] = now
     }
@@ -267,6 +268,7 @@ enum CoreStudioBuilder {
         if b.availability.usesCalendar {
             out["calendar"] = ["from": b.startDay(today: studio.today), "days": StudioBuilderState.calendarDays]
         }
+        out["preview"] = StudioBuilderPreview.make(b, today: studio.today, raceTimes: studio.raceTimes).flatMap { CoreStudio.encode($0) }
         switch b.card {
         case .goals: out["goals"] = goalsCard(b, studio: studio)
         case .why: out["why"] = whyCard(b)

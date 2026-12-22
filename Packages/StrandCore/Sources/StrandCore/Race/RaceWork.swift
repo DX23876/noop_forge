@@ -169,7 +169,8 @@ public enum RaceWork {
 
     // MARK: Reading
 
-    /// The stored half of `RaceSources`: course, weather, sweat test, shoes and the wearer's own hills.
+    /// The stored half of `RaceSources`: course, weather, sweat test and shoes.
+    /// The hills are read by the caller (`ownGradient`), who keeps them for the day.
     public static func load(_ s: RaceSources, store: WhoopStore, runs: [ShoeRun], now: Int) async -> RaceSources {
         var s = s
         s.course = await RaceLibrary.course(s.goal.race?.courseId, store: store)
@@ -178,7 +179,6 @@ public enum RaceWork {
         s.sweat = await RaceLibrary.sweatTests(store).first.flatMap { try? $0.test.result() }
         s.shoes = await RaceLibrary.shoes(store)
         s.shoeMetres = RaceLibrary.mileage(s.shoes, uses: await RaceLibrary.shoeUses(store), runs: runs)
-        if (s.goal.family ?? .running) == .running { s.gradient = await ownGradient(store, now: now) }
         return s
     }
 
@@ -193,7 +193,7 @@ public enum RaceWork {
     static let gradientRuns = 25
 
     /// How the wearer's pace changes on hills, from recorded runs with speed and height of the last half year.
-    static func ownGradient(_ store: WhoopStore, now: Int) async -> PersonalGradient {
+    public static func ownGradient(_ store: WhoopStore, now: Int) async -> PersonalGradient {
         let info = (try? await store.sessionSeriesInfo(from: now - 182 * 86_400, to: now)) ?? []
         let high = Set(info.filter { $0.kind == .altitude && $0.measuredSeconds >= 900 }.map(\.key))
         let both = Set(info.filter { $0.kind == .speed && high.contains($0.key) }.map(\.key))
