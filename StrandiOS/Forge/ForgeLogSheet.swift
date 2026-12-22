@@ -21,7 +21,8 @@ enum ForgeLogChoice: Hashable {
     case status
 }
 
-/// The redesign's "Log" sheet: the last entry again on top, a water counter when water is tracked, logging
+/// The redesign's "Log" sheet: the last entry again on top, a water counter when water is tracked, mood and
+/// medication with one tap (`ForgeQuickLogCard`), logging
 /// through the coach (when it is on), then the direct forms as round symbols.
 struct ForgeLogSheet: View {
     let onPick: (ForgeLogChoice) -> Void
@@ -84,6 +85,7 @@ struct ForgeLogSheet: View {
                     againRow(last)
                 }
                 if hydrationEnabled { waterCounter }
+                ForgeQuickLogCard()
                 if coachFeatureEnabled {
                     Text("Log with the coach").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                     HStack(spacing: 0) {

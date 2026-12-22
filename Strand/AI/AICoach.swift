@@ -2661,7 +2661,7 @@ final class AICoachEngine: ObservableObject {
             guard let store = await repo.storeHandle() else { return "Couldn't open the local store." }
             var lines: [String] = []
             for category in LabMarkerCategory.allCases {
-                let rows = (try? await store.labMarkers(deviceId: repo.deviceId, category: category.rawValue)) ?? []
+                let rows = (try? await store.labRecords(deviceId: repo.deviceId, category: category.rawValue)) ?? []
                 for (key, kRows) in Dictionary(grouping: rows, by: { $0.markerKey }) {
                     guard let latest = kRows.sorted(by: { $0.takenAt < $1.takenAt }).last else { continue }
                     let name = MarkerCatalog.definition(for: key)?.displayName ?? key
@@ -5287,7 +5287,7 @@ final class AICoachEngine: ObservableObject {
         if includeLabBook, let store = await repo.storeHandle() {
             var markerSummaries: [String] = []
             for category in LabMarkerCategory.allCases {
-                let rows = (try? await store.labMarkers(deviceId: repo.deviceId, category: category.rawValue)) ?? []
+                let rows = (try? await store.labRecords(deviceId: repo.deviceId, category: category.rawValue)) ?? []
                 let byKey = Dictionary(grouping: rows, by: { $0.markerKey })
                 for (key, kRows) in byKey {
                     guard let latest = kRows.sorted(by: { $0.takenAt < $1.takenAt }).last else { continue }

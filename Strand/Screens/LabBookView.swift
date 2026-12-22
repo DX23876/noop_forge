@@ -79,6 +79,7 @@ struct LabBookView: View {
                     headerCard
                     importCard
                 }
+                BloodPressureCard()
                 if !loaded {
                     ComingSoon.loading("Reading your logbook…", title: "Reading your logbook", symbol: "books.vertical")
                 } else if markers.isEmpty {
@@ -779,7 +780,7 @@ struct LabBookView: View {
         // Read by category so we cover them all; markers are stored under the strap device id.
         var all: [LabMarkerRow] = []
         for category in LabMarkerCategory.allCases {
-            let rows = (try? await store.labMarkers(deviceId: repo.deviceId, category: category.rawValue)) ?? []
+            let rows = (try? await store.labRecords(deviceId: repo.deviceId, category: category.rawValue)) ?? []
             all.append(contentsOf: rows)
         }
         markers = all.sorted { $0.takenAt < $1.takenAt }
@@ -1105,6 +1106,12 @@ private struct MarkerDetailView: View {
         }
     }
 
+    /// The health store a reading came from; nil for one entered in NOOP.
+    private static func importedFrom(_ row: LabMarkerRow) -> LocalizedStringKey? {
+        guard WhoopStore.healthMarkerSources.contains(row.source) else { return nil }
+        return row.source == "health-connect" ? "From Health Connect" : "From Apple Health"
+    }
+
     private func historyRow(_ row: LabMarkerRow) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -1122,15 +1129,22 @@ private struct MarkerDetailView: View {
                 }
             }
             Spacer(minLength: 8)
-            Button(role: .destructive) {
-                Task { await onDelete(row.id) }
-            } label: {
-                Image(systemName: "trash")
-                    .font(.system(size: 13))
-                    .foregroundStyle(StrandPalette.statusCritical)
+            // A reading from the phone's health store is changed there; deleting it here would bring it back.
+            if let origin = Self.importedFrom(row) {
+                Text(origin)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            } else {
+                Button(role: .destructive) {
+                    Task { await onDelete(row.id) }
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 13))
+                        .foregroundStyle(StrandPalette.statusCritical)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Delete this reading")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Delete this reading")
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .combine)

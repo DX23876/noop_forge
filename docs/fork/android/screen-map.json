@@ -119,8 +119,20 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeBody*.kt"]
     },
     "log-sheet": {
-      "ios": ["StrandiOS/Forge/ForgeLogSheet.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLogSheet.kt"]
+      "ios": ["StrandiOS/Forge/ForgeLogSheet.swift", "StrandiOS/Forge/ForgeQuickLogCard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLogSheet.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeQuickLogCard.kt"]
+    },
+    "health-records": {
+      "ios": ["Strand/Screens/LabBookView.swift", "Strand/Screens/BloodPressureCard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/LabBookScreen.kt", "android/app/src/main/java/com/noop/ui/BloodPressureCard.kt"]
+    },
+    "range-report": {
+      "ios": ["Strand/Screens/TrendsReportView.swift", "Strand/Screens/AppointmentReportSections.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/TrendsReport.kt", "android/app/src/main/java/com/noop/ui/AppointmentReport.kt"]
+    },
+    "log-widget": {
+      "ios": ["StrandiOSWidgets/NOOPLogWidget.swift"],
+      "android": ["android/app/src/main/java/com/noop/widget/QuickLogWidget*.kt"]
     },
     "momentum": {
       "ios": ["Strand/Screens/Momentum*.swift"],

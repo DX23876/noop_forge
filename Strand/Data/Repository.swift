@@ -611,6 +611,13 @@ final class Repository: ObservableObject {
         return StoreReader(store: store, activeDeviceId: deviceId, registeredWhoopIds: registeredWhoopIds)
     }
 
+    /// The wearer's own records for the shareable report; nil without a store or a choice.
+    func appointmentReport(parts: Set<AppointmentReport.Part>, from: String, to: String) async -> AppointmentReport.Content? {
+        guard !parts.isEmpty, let store = await storeHandle() else { return nil }
+        return await AppointmentReport.read(reader: reader(store), parts: parts, from: from, to: to,
+                                            languageTag: Self.journalLanguageTag)
+    }
+
     /// Every namespace the Workouts list reads a row out of, in read order (`StoreReader`).
     nonisolated static func workoutNamespaces(rawIds: [String]) -> [String] {
         StoreReader.workoutNamespaces(rawIds: rawIds)
@@ -3399,8 +3406,11 @@ final class Repository: ObservableObject {
     private var journalIndexTask: Task<Void, Never>?
 
     /// A journal page wrote something: tonight's reminder and the coach's journal index catch up.
-    func journalWritten(day: String) {
-        JournalReminder.noteLogged(day: day)
+    ///
+    /// `answersDay` is false for a single thing logged in passing (a medication on the widget): that is no filled-in
+    /// journal, so the evening reminder still comes.
+    func journalWritten(day: String, answersDay: Bool = true) {
+        if answersDay { JournalReminder.noteLogged(day: day) }
         scheduleJournalIndexRefresh()
     }
 

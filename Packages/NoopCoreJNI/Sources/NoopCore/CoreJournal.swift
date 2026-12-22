@@ -268,6 +268,8 @@ enum CoreJournal {
                 try await JournalSources.storeHealth(reader: reader, samples: wire.samples,
                                                      source: JournalEvent.Source.healthConnect, from: from, to: to)
             }
+        case "journal.quickBoard", "journal.quickLog", "journal.undo":
+            return await CoreQuickLog.run(op, args: args, json: json, reader: reader)
         case "journal.adopt":
             guard let wire = try? JSONDecoder().decode(AdoptWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
             let catalog = wire.catalog.map {
