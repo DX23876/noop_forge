@@ -45,7 +45,27 @@ enum GoalInputLoader {
     /// Everything `GoalTrackingModel.refresh` reads, for the goals and daily actions given.
     static func source(reader: GoalInputReading, now: Date, goals: [CoachGoal], actions: [GoalAction],
                        periodGoals: [PeriodGoal]) async -> GoalTrackingModel.Source {
+        await WhoopStore.sharingReads {
+            await sharedSource(reader: reader, now: now, goals: goals, actions: actions, periodGoals: periodGoals)
+        }
+    }
+
+    /// The windows below differ (a year, 400 days, the whole history, the weeks of the set measure), and each reads
+    /// the native sessions with every set. The widest one is read first here, so the others are cut from it. Only
+    /// the store's rows are read ahead: which sessions are fused, and in what order, stays as it is. Two days past
+    /// `now`, because a host may take its own clock a moment later; 2000 sessions keep the statement inside
+    /// SQLite's variable limit, and a longer history is read window by window as before.
+    private static func readAhead(reader: GoalInputReading, now: Date, wholeHistory: Bool) async {
+        guard let store = await reader.goalStore() else { return }
+        let end = Int(now.timeIntervalSince1970)
+        _ = try? await store.nativeWorkouts(from: end - (wholeHistory ? 4000 : 401) * 86_400, to: end + 2 * 86_400,
+                                            limit: 2000)
+    }
+
+    private static func sharedSource(reader: GoalInputReading, now: Date, goals: [CoachGoal], actions: [GoalAction],
+                                     periodGoals: [PeriodGoal]) async -> GoalTrackingModel.Source {
         let host = reader.goalHostState()
+        await readAhead(reader: reader, now: now, wholeHistory: host.motivationEnabled)
         let days = await reader.goalDays()
         let earliestCount = goals.compactMap { goal -> Date? in
             guard goal.measure?.shape == .sum else { return nil }
