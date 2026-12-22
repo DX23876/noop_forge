@@ -319,7 +319,7 @@ internal fun RaceShoesPage(onClose: () -> Unit) {
     var open by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<String?>(null) }
     fun show(out: JSONObject?) { form = out?.optJSONObject("form"); open = out?.str("open") }
-    fun send(field: String, value: String) {
+    fun answer(field: String, value: String) {
         scope.launch { turn.withLock {
             show(CoreRace.call(context, "shoesSet", JSONObject().put("field", field).put("value", value).put("open", open ?: JSONObject.NULL)))
         } }
@@ -329,14 +329,14 @@ internal fun RaceShoesPage(onClose: () -> Unit) {
     // A name still being typed is sent before the page goes.
     RacePlainPage({ focus.clearFocus(); scope.launch { turn.withLock { }; onClose() } }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(16.dp)) {
-            form?.let { f -> RaceForm(f) { field, value -> if (field.startsWith("delete.")) deleting = field else send(field, value) } }
+            form?.let { f -> RaceForm(f) { field, value -> if (field.startsWith("delete.")) deleting = field else answer(field, value) } }
                 ?: ForgeLinesLoading(lines = 4)
         }
     }
     deleting?.let { field ->
         AlertDialog(onDismissRequest = { deleting = null }, title = { Text(StudioText.t("Delete these shoes?")) },
             text = { Text(StudioText.t("Their distance goes with them. Your runs stay.")) },
-            confirmButton = { TextButton({ deleting = null; send(field, "") }) { Text(StudioText.t("Delete"), color = ForgeTokens.Color.systemRed.resolve()) } },
+            confirmButton = { TextButton({ deleting = null; answer(field, "") }) { Text(StudioText.t("Delete"), color = ForgeTokens.Color.systemRed.resolve()) } },
             dismissButton = { TextButton({ deleting = null }) { Text(StudioText.t("Cancel")) } })
     }
 }
