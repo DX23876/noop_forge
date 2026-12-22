@@ -29,6 +29,8 @@ struct FullDayChartView: View {
     /// after-midnight open still lands on the night the user is living, not an empty new calendar day (#144).
     /// Mutable so the user can step back through previous days (#597 — was today-only with no way back).
     @State private var dayStart: Date
+    /// The time zone `dayStart` is a midnight in.
+    @State private var zone = TimeZone.current
     /// True once we've done the one-shot "open on the most recent day with data" jump (or the caller pinned
     /// an explicit day, in which case we never override it). Stops the jump from fighting manual navigation.
     @State private var didLandOnLatest: Bool
@@ -109,6 +111,11 @@ struct FullDayChartView: View {
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
         .task { await landOnLatestDayIfNeeded() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).receive(on: RunLoop.main)) { _ in
+            dayStart = TimelineDay.moved(dayStart, from: zone, today: Repository.logicalDayStart(Date()))
+            zoomDomain = nil
+            zone = .current
+        }
         .task(id: metric) { await resolveMetricUnsupported() }   // #623
         .task(id: repo.deviceId) { sourceName = repo.activeDeviceDisplayName() }
     }

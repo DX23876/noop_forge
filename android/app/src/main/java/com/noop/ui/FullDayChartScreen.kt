@@ -153,17 +153,20 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
 
     // Midnight or a new time zone can pass while the screen is open. Every minute, and on each return to it, today
     // is read again; a new zone keeps the shown DATE and moves its edges, so the labels and the stepper still agree.
+    // Never past today: after a flight west the shown date can still be tomorrow there.
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 val current = ZoneId.systemDefault()
-                if (current != zone) {
-                    dayStartSec = timelineDayInZone(dayStartSec, from = zone, to = current)
+                val today = timelineDayStart(System.currentTimeMillis() / 1000, 0, current)
+                val shown = timelineDayInZone(dayStartSec, from = zone, to = current, todayStart = today)
+                if (shown != dayStartSec) {
+                    dayStartSec = shown
                     window = null
-                    zone = current
                 }
-                todayStart = timelineDayStart(System.currentTimeMillis() / 1000, 0, current)
+                zone = current
+                todayStart = today
                 delay(60_000)
             }
         }

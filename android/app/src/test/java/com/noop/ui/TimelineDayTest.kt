@@ -40,10 +40,21 @@ class TimelineDayTest {
     @Test fun aNewTimeZoneKeepsTheShownDate() {
         val doha = ZoneId.of("Asia/Qatar")
         val newYork = ZoneId.of("America/New_York")
-        val day = LocalDate.parse("2026-12-22")
-        val shown = timelineDayInZone(day.atStartOfDay(doha).toEpochSecond(), from = doha, to = newYork)
+        val day = LocalDate.parse("2026-12-20")
+        val today = LocalDate.parse("2026-12-22").atStartOfDay(newYork).toEpochSecond()
+        val shown = timelineDayInZone(day.atStartOfDay(doha).toEpochSecond(), from = doha, to = newYork, todayStart = today)
         assertEquals(day.atStartOfDay(newYork).toEpochSecond(), shown)
         assertEquals(day.plusDays(1).atStartOfDay(newYork).toEpochSecond(), timelineDayStart(shown, 1, newYork))
-        assertEquals(shown, timelineDayInZone(shown, from = newYork, to = newYork))
+        assertEquals(shown, timelineDayInZone(shown, from = newYork, to = newYork, todayStart = today))
+    }
+
+    /** At 05:00 on the 23rd in Doha it is 21:00 on the 22nd in New York: the 23rd is not there yet. */
+    @Test fun aFlightWestNeverShowsTomorrow() {
+        val doha = ZoneId.of("Asia/Qatar")
+        val newYork = ZoneId.of("America/New_York")
+        val now = LocalDate.parse("2026-12-23").atTime(5, 0).atZone(doha).toEpochSecond()
+        val today = timelineDayStart(now, 0, newYork)
+        assertEquals(LocalDate.parse("2026-12-22").atStartOfDay(newYork).toEpochSecond(), today)
+        assertEquals(today, timelineDayInZone(timelineDayStart(now, 0, doha), from = doha, to = newYork, todayStart = today))
     }
 }
