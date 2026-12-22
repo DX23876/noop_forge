@@ -20,6 +20,7 @@ import com.noop.core.CoreRead
 import com.noop.core.CoreTrainingHistory
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
+import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -127,7 +128,8 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
             HistoryAdaptations(o, o.lifts.mapIndexed { index, lift ->
                 HistoryCurve(lift.title, lift.values, listOf(TrainingLane.Strength.color,
                     TrainingLane.Strength.bright, TrainingLane.Strength.deep)[index % 3])
-            }, stringResource(R.string.forge_report_best_e1rm), ChartFigure.Mass(mass == UnitSystem.IMPERIAL))
+            }, stringResource(R.string.forge_report_best_e1rm), ChartFigure.Mass(mass == UnitSystem.IMPERIAL),
+                { UnitFormatter.massFromKilograms(it, mass) })
             TextButton(onClick = { choosingLifts = true }) {
                 Text(stringResource(if (lifts.isEmpty()) R.string.forge_history_lifts_auto else R.string.forge_history_lifts_choice))
             }
@@ -135,7 +137,7 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
         if (focus == "all" || focus == "cardio") HistoryLane(o, "cardio", o.cardio, TrainingLane.Cardio.color) {
             HistoryAdaptations(o, listOf(HistoryCurve("NOOP", o.vo2, TrainingLane.Cardio.color),
                 HistoryCurve("Apple Watch", o.vo2Apple, Forge.colors.textSecondary, dotsOnly = true)),
-                stringResource(R.string.forge_history_vo2), ChartFigure.Number(1))
+                stringResource(R.string.forge_history_vo2), ChartFigure.Number(1), { historyNumber(it, 1) })
         }
         if (focus == "all" || focus == "session") HistoryLane(o, "session", o.session, Forge.colors.textSecondary) {}
         ForgeCard(Modifier.fillMaxWidth()) {
@@ -244,7 +246,8 @@ private fun HistoryBars(o: CoreTrainingHistory.Output, periods: List<CoreTrainin
 private data class HistoryCurve(val title: String, val values: List<CoreTrainingHistory.Value>, val color: Color, val dotsOnly: Boolean = false)
 
 @Composable
-private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<HistoryCurve>, label: String, figure: ChartFigure) {
+private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<HistoryCurve>, label: String, figure: ChartFigure,
+                               format: (Double) -> String) {
     ReportNote(label)
     val valid = curves.flatMap { it.values }.mapNotNull { it.value }
     if (valid.isEmpty()) { ReportNote(stringResource(R.string.forge_no_data)); return }

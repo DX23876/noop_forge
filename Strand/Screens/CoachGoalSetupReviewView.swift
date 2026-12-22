@@ -105,12 +105,24 @@ struct CoachGoalSetupReviewView: View {
     private var catalogTemplate: GoalTemplate? { goalDraft.flatMap { GoalCatalog.template(for: $0.goal) } }
 
     /// A field with its name beside it: a filled field shows only its value, and "2" alone says nothing.
-    private func labeledField(_ label: LocalizedStringKey, text: Binding<String>) -> some View {
+    private func labeledField(_ label: LocalizedStringKey, text: Binding<String>, unit: String = "") -> some View {
         HStack {
             Text(label)
             Spacer(minLength: 12)
             TextField(label, text: text).multilineTextAlignment(.trailing)
                 .foregroundStyle(StrandPalette.textSecondary)
+            if !unit.isEmpty { Text(verbatim: unit).foregroundStyle(StrandPalette.textTertiary) }
+        }
+    }
+
+    /// The unit behind the numbers of a weight goal, kg or lb; nothing for other goals, as before.
+    private var weightUnit: String { goalDraft?.goal.kind == .weight ? CoachGoal.Kind.weight.shownUnit : "" }
+
+    @ViewBuilder
+    private var evidenceLine: some View {
+        if let draft = goalDraft, let evidence = draft.baselineEvidence {
+            Text("Local baseline: \(CoachGoalRange.shownText(evidence.value, kind: draft.goal.kind)) · \(evidence.source)")
+                .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
         }
     }
 
@@ -143,20 +155,15 @@ struct CoachGoalSetupReviewView: View {
             labeledField("Goal title", text: goalTitleBinding)
             if let template = catalogTemplate {
                 if template.shape == .target {
-                    labeledField("Starting value", text: goalNumberBinding(\.baseline))
+                    labeledField("Starting value", text: goalNumberBinding(\.baseline), unit: weightUnit)
                 }
-                labeledField(template.shape == .consistency ? "Per week" : "Target", text: goalNumberBinding(\.target))
-                if let evidence = goalDraft?.baselineEvidence {
-                    Text("Local baseline: \(evidence.value.formatted()) · \(evidence.source)")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                }
+                labeledField(template.shape == .consistency ? "Per week" : "Target", text: goalNumberBinding(\.target),
+                             unit: weightUnit)
+                evidenceLine
             } else if goalDraft?.goal.kind.isQuantified == true {
-                TextField("Starting value", text: goalNumberBinding(\.baseline))
-                TextField("Target", text: goalNumberBinding(\.target))
-                if let evidence = goalDraft?.baselineEvidence {
-                    Text("Local baseline: \(evidence.value.formatted()) · \(evidence.source)")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                }
+                labeledField("Starting value", text: goalNumberBinding(\.baseline), unit: weightUnit)
+                labeledField("Target", text: goalNumberBinding(\.target), unit: weightUnit)
+                evidenceLine
             }
             // Averages, bands and weekly rhythms run without a date; their date field would do nothing.
             if catalogTemplate.map({ [GoalShape.average, .maintain, .consistency].contains($0.shape) }) != true {
@@ -416,8 +423,11 @@ struct CoachGoalSetupReviewView: View {
         Binding(get: { goalDraft?.goal.title ?? "" }, set: { goalDraft?.goal.title = $0 })
     }
     private func goalNumberBinding(_ keyPath: WritableKeyPath<CoachGoal, Double?>) -> Binding<String> {
-        Binding(get: { goalDraft?.goal[keyPath: keyPath].map { String(format: "%g", $0) } ?? "" },
-                set: { goalDraft?.goal[keyPath: keyPath] = Double($0.replacingOccurrences(of: ",", with: ".")) })
+        Binding(get: { goalDraft.map { CoachGoalRange.text($0.goal[keyPath: keyPath], kind: $0.goal.kind) } ?? "" },
+                set: { text in
+                    guard let goal = goalDraft?.goal else { return }
+                    goalDraft?.goal[keyPath: keyPath] = CoachGoalRange.stored(text, kind: goal.kind, keeping: goal[keyPath: keyPath])
+                })
     }
     private var hasTargetDateBinding: Binding<Bool> {
         Binding(get: { goalDraft?.goal.targetDate != nil }, set: { value in

@@ -305,6 +305,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
     LaunchedEffect(proposalId) {
         review = withContext(Dispatchers.IO) {
             CoreRead.open(context)
+            com.noop.core.CorePrefs.writeBodyUnit(context)
             CoreCoachDrafts.review("open", JSONObject().put("id", proposalId).put("weightKg", weightKg))
         }
         read = true

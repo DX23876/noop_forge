@@ -153,6 +153,11 @@ enum CoachGoalRange {
         return String(format: "%g", kind == .weight ? (kind.shown(stored) * 10).rounded() / 10 : stored)
     }
 
+    /// `text` with the unit behind a weight, for a line of its own.
+    static func shownText(_ stored: Double, kind: CoachGoal.Kind) -> String {
+        text(stored, kind: kind) + (kind == .weight ? " " + kind.shownUnit : "")
+    }
+
     /// A field's text back in the stored unit. A field that still reads as it was loaded keeps `old` exactly:
     /// 85 kg shown as 187.4 lb would come back as 85.003, and the goal's reached waypoints are kept by value.
     static func stored(_ text: String, kind: CoachGoal.Kind, keeping old: Double? = nil) -> Double? {

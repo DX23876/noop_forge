@@ -165,6 +165,25 @@ final class CoreGoalEditorTests: XCTestCase {
         XCTAssertNil(none.startReadingKg)
     }
 
+    /// The review of a goal the coach drafted follows the unit too; a field left alone keeps its exact kilograms.
+    func testAReviewedWeightDraftIsShownAndTypedInPounds() throws {
+        try imperial {
+            let goal = CoachGoal(kind: .weight, title: "Lighter", baseline: 95, target: 85)
+            let proposal = CoachGoalSetupProposal(goal: .init(operation: .create, goal: goal), routines: [], rationale: "")
+            CoachGoalSetupProposalStore.shared.propose(proposal)
+            let opened = try XCTUnwrap(CoreGoalReview.run("coach.drafts.goal.open", ["id": proposal.id.uuidString]).goal)
+            XCTAssertEqual(opened.baseline, "209.4")
+            XCTAssertEqual(opened.target, "187.4")
+            XCTAssertTrue(opened.targetLabel.hasSuffix("(lb)"))
+            _ = CoreGoalReview.run("coach.drafts.goal.set", ["target": "187.4"])
+            _ = CoreGoalReview.run("coach.drafts.goal.set", ["baseline": "220"])
+            _ = CoreGoalReview.run("coach.drafts.goal.apply", ["stage": "start"])
+            let saved = try XCTUnwrap(CoachGoalStore.shared.goals.first { $0.title == "Lighter" })
+            XCTAssertEqual(saved.target, 85)
+            XCTAssertEqual(try XCTUnwrap(saved.baseline), 99.79, accuracy: 0.01)
+        }
+    }
+
     func testPoundsAreShownTypedAndStoredAsKilograms() throws {
         try imperial {
             let goal = weightGoal()
