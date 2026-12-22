@@ -91,6 +91,7 @@ private fun ScoreHero(value: Double?, tint: Color, metric: OrganicMetric, verdic
 @Composable
 internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Double, tint: Color, bars: Boolean,
                              bands: List<ClosedFloatingPointRange<Double>?> = emptyList(), caption: String? = null,
+                             loading: Boolean = false,
                              onHistory: (() -> Unit)? = null) {
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -101,6 +102,10 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                                         modifier = Modifier.clickable(role = Role.Button, onClick = onHistory).padding(4.dp))
         }
         ForgeCard(Modifier.fillMaxWidth()) {
+            if (loading && points.size < 2) {
+                ForgeLinesLoading()
+                return@ForgeCard
+            }
             if (points.size < 2) {
                 Text(stringResource(R.string.forge_sp_not_enough), style = Forge.type.body, color = colors.textSecondary)
                 return@ForgeCard
@@ -231,10 +236,12 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     val today = LocalDate.now(ZoneId.systemDefault())
     val todays = workouts.filter { java.time.Instant.ofEpochSecond(it.startTs).atZone(ZoneId.systemDefault()).toLocalDate() == today }
         .sortedByDescending { it.startTs }
+    val workoutsRead by viewModel.workoutsRead.collectAsState()
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     // The score pages open on what they read last (`ForgeTabCache`) and read again behind it, as iOS draws them
     // from the daily rows in memory, so the chart does not pop in.
-    val days by produceCachedState("score.effort.days.${viewModel.activeStrapId}.$today", emptyList<Triple<String, Double, Double?>>(), coreRevision) {
+    val daysKey = "score.effort.days.${viewModel.activeStrapId}.$today"
+    val days by produceCachedState(daysKey, emptyList<Triple<String, Double, Double?>>(), coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val from = today.minusDays(30).toString(); val to = today.toString()
@@ -260,7 +267,9 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
                  style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
-            if (todays.isEmpty()) {
+            if (todays.isEmpty() && !workoutsRead) {
+                ForgeLinesLoading(lines = 1, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            } else if (todays.isEmpty()) {
                 Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary,
                      modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
             } else ForgeCard(Modifier.fillMaxWidth()) {
@@ -290,7 +299,7 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         }
         ScoreDailyChart(days.map { it.first to shown(it.second) }, max, colors.effort, bars = true,
                         bands = days.map { d -> effortTargetStored(d.third)?.let { shown(it.start)..shown(it.endInclusive) } },
-                        caption = stringResource(R.string.forge_sp_band), onHistory = onHistory)
+                        caption = stringResource(R.string.forge_sp_band), loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         ScoreExplainer(stringResource(R.string.forge_sp_effort_how), stringResource(R.string.forge_sp_effort_how_text), ExplainedScore.Effort)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
@@ -317,7 +326,8 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
     val model by produceCachedState<com.noop.ui.SleepModel?>("score.rest.model.$strap", null, coreRevision, recentDays) {
         withContext(Dispatchers.IO) { runCatching { nightDetailModel(viewModel, recentDays) }.getOrNull() }
     }
-    val days by produceCachedState("score.rest.days.$strap.${LocalDate.now()}", emptyList<Pair<String, Double>>(), coreRevision) {
+    val daysKey = "score.rest.days.$strap.${LocalDate.now()}"
+    val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {
         withContext(Dispatchers.IO) {
             val today = LocalDate.now()
             CoreRead.series(CoreRead.Metric.Rest, today.minusDays(30).toString(), today.toString()).takeLast(14).map { it.day to it.value }
@@ -365,7 +375,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                 }
             }
         }
-        ScoreDailyChart(days, 100.0, colors.rest, bars = false, onHistory = onHistory)
+        ScoreDailyChart(days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         ScoreExplainer(stringResource(R.string.forge_sp_rest_how), stringResource(R.string.forge_sp_rest_how_text), ExplainedScore.Rest)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
@@ -418,7 +428,8 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         }
     }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val days by produceCachedState("score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}", emptyList<Pair<String, Double>>(), coreRevision) {
+    val daysKey = "score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}"
+    val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = LocalDate.now()
@@ -503,7 +514,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                          com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
                      }.padding(horizontal = 14.dp, vertical = 10.dp))
         }
-        ScoreDailyChart(days, 100.0, colors.charge, bars = false, onHistory = onHistory)
+        ScoreDailyChart(days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         ScoreExplainer(stringResource(R.string.forge_ch_how), stringResource(R.string.forge_ch_how_text), ExplainedScore.Charge)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }

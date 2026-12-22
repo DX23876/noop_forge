@@ -486,8 +486,10 @@ fun DevicesScreen(
     switchTarget?.let { device ->
         ConfirmDialog(
             title = uiString(R.string.l10n_devices_screen_make_this_your_active_strap_fea6bebd),
-            message = "Make ${displayName(device)} your active strap? From now on it provides your live data. " +
-                "$currentActiveName's history stays exactly as it is. Only new days come from ${displayName(device)}.",
+            message = StudioText.t(
+                "Make %@ your active strap? From now on it provides your live data. %@'s history stays exactly as it is. Only new days come from %@.",
+                displayName(device), currentActiveName, displayName(device),
+            ),
             confirmLabel = StudioText.t("Make active"),
             onConfirm = {
                 scope.launch { viewModel.setActiveDevice(device.id); reload() }
@@ -513,8 +515,10 @@ fun DevicesScreen(
     removeTarget?.let { device ->
         ConfirmDialog(
             title = uiString(R.string.l10n_devices_screen_remove_this_device_dd9dbda9),
-            message = "Remove ${displayName(device)}? NOOP will stop connecting to it. Its recorded data is " +
-                "kept and you can re-add it any time.",
+            message = StudioText.t(
+                "Remove %@? NOOP will stop connecting to it. Its recorded data is kept and you can re-add it any time.",
+                displayName(device),
+            ),
             confirmLabel = StudioText.t("Remove"),
             destructive = true,
             onConfirm = {
@@ -538,8 +542,10 @@ fun DevicesScreen(
     rebootTarget?.let { device ->
         ConfirmDialog(
             title = uiString(R.string.l10n_devices_screen_restart_this_strap_50fc481b),
-            message = "Restart ${displayName(device)}? It disconnects for about 30 seconds while it " +
-                "reboots, then reconnects on its own. Your recorded data is kept.",
+            message = StudioText.t(
+                "Restart %@? It disconnects for about 30 seconds while it reboots, then reconnects on its own. Your recorded data is kept.",
+                displayName(device),
+            ),
             confirmLabel = StudioText.t("Restart"),
             destructive = false,
             onConfirm = { viewModel.rebootStrap(); rebootTarget = null },
@@ -733,7 +739,7 @@ private fun strapMetricValues(d: DailyMetric): Map<MetricArbitrationPolicy.Metri
 
 /** Short metric label. Non-@Composable (hardcoded, audit-blindspot) to match the rhythm-screen copy pattern. */
 private fun strapMetricLabel(m: MetricArbitrationPolicy.MetricKind): String = when (m) {
-    MetricArbitrationPolicy.MetricKind.RESTING_HR -> "Resting HR"
+    MetricArbitrationPolicy.MetricKind.RESTING_HR -> StudioText.t("Resting HR")
     MetricArbitrationPolicy.MetricKind.HEART_RATE -> StudioText.t("Heart rate")
     MetricArbitrationPolicy.MetricKind.HRV -> "HRV"
     MetricArbitrationPolicy.MetricKind.SPO2 -> "SpO₂"
@@ -2025,7 +2031,7 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
     // EXPERIMENTAL Huami device (Amazfit / Zepp / Mi Band): best-effort live HR only, honest about it.
     if (device.sourceKind == SourceKind.huami.name) {
         return DeviceCapabilityProfile(
-            displayModel = "${device.brand} (experimental)",
+            displayModel = StudioText.t("%@ (experimental)", device.brand),
             captures = StudioText.t("Heart rate (live, best-effort)"),
             powers = StudioText.t("Powers the live console + Effort. No Charge, Rest or Sleep"),
             footnote = StudioText.t("Experimental: live heart rate where the band exposes it. Some bands need a pairing " +
@@ -2070,7 +2076,7 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
                 "(those are WHOOP-only)."),
         )
     }
-    val whoopPowers = "Powers Charge, Effort, Rest, Sleep + Health Monitor"
+    val whoopPowers = StudioText.t("Powers Charge, Effort, Rest, Sleep + Health Monitor")
     val model = device.model.lowercase()
     // WHOOP 5.0 / MG — adds a (raw) step count the 4.0 can't read over BLE.
     if (model.contains("5") || model.contains("mg")) {

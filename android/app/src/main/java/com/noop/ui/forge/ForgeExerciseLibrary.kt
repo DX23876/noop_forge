@@ -228,7 +228,8 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) }, colors = forgeFieldColors(Forge.colors.surface),
                 shape = RoundedCornerShape(ForgeMetrics.groupedRadius))
         }
-        if (!loaded || importing) section { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (!loaded && c == null) section { ForgePageLoading(cards = 3) }
+        else if (!loaded || importing) section { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         if (loaded && c == null) section { ForgeCard(Modifier.fillMaxWidth()) {
             ReportNote(stringResource(R.string.forge_library_unavailable))
             TextButton(onClick = { revision++ }) { Text(stringResource(R.string.forge_report_retry)) }
@@ -543,7 +544,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
     BackHandler { if (!adding) onClose() }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_report_exercise), onClose)
-        if (!loaded) { LinearProgressIndicator(Modifier.fillMaxWidth()); return@SettingsColumn }
+        if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
         val d = detail ?: run {
             ForgeCard(Modifier.fillMaxWidth()) {
                 ReportNote(stringResource(R.string.forge_library_unavailable))

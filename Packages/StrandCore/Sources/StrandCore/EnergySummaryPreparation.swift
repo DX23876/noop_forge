@@ -5,7 +5,7 @@ import WhoopStore
 /// The common daily-energy read model. Inputs retain their recording sources; source selection,
 /// historical body mass, coverage and logged-workout pricing follow one path on every platform.
 public enum EnergySummaryPreparation {
-    public struct Inputs {
+    public struct Inputs: Sendable {
         public var appleByDay: [String: AppleDaily]
         public var strapByDay: [String: DailyMetric]
         public var derivedByDay: [String: WhoopDailyEnergyRow]

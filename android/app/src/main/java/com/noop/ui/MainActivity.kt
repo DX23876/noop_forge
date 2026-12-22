@@ -1826,7 +1826,8 @@ fun NoopRoot() {
                 // With nothing reported it never calls the service at all.
                 appViewModel.viewModelScope.launch {
                     val changes = com.noop.notif.ReportAnswerNotifier.checkIfDue(context)
-                    com.noop.notif.ReportAnswerNotifier.announce(context, changes)
+                    // Asks the core whether it may speak, so not on this scope's main thread.
+                    withContext(Dispatchers.IO) { com.noop.notif.ReportAnswerNotifier.announce(context, changes) }
                 }
             }
         }

@@ -129,7 +129,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
         }
         val d = detail
         if (d == null) {
-            if (!loaded) Text(stringResource(R.string.forge_goals_loading), style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!loaded) ForgePageLoading(3)
             return@SettingsColumn
         }
         val isToday = d.day == d.today

@@ -5,7 +5,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.updateAll
 import com.noop.ui.TodayScores
@@ -109,13 +109,23 @@ object WidgetSnapshotStore {
      *  running Glance session does not call `provideGlance` again. */
     private val revision = MutableStateFlow(0L)
 
-    /** The stored snapshot, read again after every write. Call inside `provideContent`. */
+    /** The stored snapshot a widget starts with: read before `provideContent`, for [current]. */
+    suspend fun first(context: Context): WidgetSnapshot = withContext(Dispatchers.IO) {
+        // A corrupt pref must degrade to the empty-state widget, not throw.
+        runCatching { load(context) }.getOrDefault(WidgetSnapshot())
+    }
+
+    /**
+     * The stored snapshot, read again after every write. Call inside `provideContent` with [first]'s answer. Glance
+     * composes on the main thread and [load] asks the core how old the scores are, so the read runs beside the
+     * composition and the widget keeps what it shows until then.
+     */
     @Composable
-    fun current(): WidgetSnapshot {
+    fun current(atStart: WidgetSnapshot): WidgetSnapshot {
         val context = LocalContext.current
         val rev by revision.collectAsState()
-        // A corrupt pref must degrade to the empty-state widget, not throw mid-compose.
-        return remember(rev) { runCatching { load(context) }.getOrDefault(WidgetSnapshot()) }
+        val shown by produceState(atStart, rev) { value = first(context) }
+        return shown
     }
 
     /**

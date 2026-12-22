@@ -195,7 +195,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                  else range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
-        val all = series ?: return@Column
+        // The series are kept from the first read on, so none yet means they are being read.
+        val all = series ?: run { ForgePageLoading(cards = 3); return@Column }
         if (all.values.all { it.isEmpty() }) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
@@ -953,7 +954,7 @@ private fun rangeShort(r: TrendRange): String = when (r) {
 private fun RangeCard(title: String, subtitle: String, unit: String, points: List<CoreRead.Point>, range: TrendRange,
                       today: LocalDate, tint: Color, higherIsBetter: Boolean?, tall: Boolean,
                       format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null,
-                      basis: CoreDataBasis.Line? = null) {
+                      basis: CoreDataBasis.Line? = null, loading: Boolean = false) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     // `TrendsView.periodChange` through the core (`TrendWindow.halves`): the later half of the shown readings against
@@ -975,6 +976,10 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                     Text(stringResource(R.string.forge_hr_avg), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
+        }
+        if (loading) {
+            ForgeLinesLoading(modifier = Modifier.padding(top = ForgeMetrics.space2))
+            return@ForgeCard
         }
         if (points.size < 2) {
             Spacer(Modifier.height(ForgeMetrics.space2))
@@ -1057,7 +1062,7 @@ private fun signed(change: Int) = if (change > 0) "+$change%" else "$change%"
 
 @Composable
 private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>, average: Double?, change: Int?, days: Int,
-                      tint: Color, higherIsBetter: Boolean, tall: Boolean, hours: Boolean = false) {
+                      tint: Color, higherIsBetter: Boolean, tall: Boolean, hours: Boolean = false, loading: Boolean = false) {
     // A duration in minutes reads as hours and minutes ("6:53 h"), as its Today tile shows it.
     val hoursUnit = stringResource(R.string.forge_goals_u_h)
     val axis: (Double) -> String = { v -> if (hours) TodayTimeline.hoursMinutes(v) else v.roundToInt().toString() }
@@ -1068,6 +1073,10 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
              maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space1))
         val avg = average
+        if (loading) {
+            ForgeLinesLoading(modifier = Modifier.padding(vertical = ForgeMetrics.space2))
+            return@ForgeCard
+        }
         if (avg == null || current.size < 2) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = colors.textTertiary)
             return@ForgeCard
@@ -1176,7 +1185,8 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     SettingsColumn {
         PageTitle(stringResource(titleRes), onBack)
         WindowPicker(days) { days = it }
-        TrendCard(titleRes, unit, current, average, change, days, tint, higherIsBetter, tall = true, hours = hours)
+        TrendCard(titleRes, unit, current, average, change, days, tint, higherIsBetter, tall = true, hours = hours,
+                  loading = points == null)
         // The verdict in a word, as iOS's metric detail says it: where the latest value sits against the person's own
         // spread over the shown window (needs a week of readings).
         verdict?.let { v ->
@@ -1209,7 +1219,7 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
 @Composable
 internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
     val context = LocalContext.current
-    var points by remember { mutableStateOf<List<CoreRead.Point>>(emptyList()) }
+    var points by remember(metric) { mutableStateOf<List<CoreRead.Point>?>(null) }
     LaunchedEffect(metric) {
         points = withContext(Dispatchers.IO) {
             CoreRead.open(context)
@@ -1222,8 +1232,8 @@ internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
         CoreRead.Metric.RestingHr -> listOf(stringResource(R.string.forge_tr_rhr), stringResource(R.string.forge_unit_bpm), colors.heart, false)
         else -> listOf(stringResource(R.string.forge_effort), "", colors.effort, null)
     }
-    RangeCard(title as String, stringResource(R.string.forge_tr_trailing_days, 30), unit as String, points, TrendRange.Month,
-              LocalDate.now(), tint as Color, better as Boolean?, tall = false)
+    RangeCard(title as String, stringResource(R.string.forge_tr_trailing_days, 30), unit as String, points.orEmpty(), TrendRange.Month,
+              LocalDate.now(), tint as Color, better as Boolean?, tall = false, loading = points == null)
 }
 
 /** How much stored data stands behind a measure (`basis.lines`, the iPhone's `DataBasisWording`). */

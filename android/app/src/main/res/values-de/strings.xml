@@ -7359,7 +7359,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsw2_lim_no">nein</string>
     <string name="fsw2_lim_a11y_mg">%1$s: WHOOP 4.0 %2$s, 5.0 %3$s, MG %4$s</string>
     <string name="fsw2_lim_col_mg">MG</string>
-    <string name="fsp1_profile_blurb">Diese steuern deine Herzfrequenzzonen, Kalorienschätzungen und Recovery-Normalwerte. Halte sie genau.</string>
+    <string name="fsp1_profile_blurb">Diese steuern deine Herzfrequenzzonen, Kalorienschätzungen und Dein Recovery-Normalwerte. Halte sie genau.</string>
     <string name="fsp1_sex_nonbinary">Nichtbinär</string>
     <string name="fsp1_body_formula">Körperzusammensetzungs-Formel</string>
     <string name="fsp1_formula_male">Männliche Gleichung</string>
@@ -9270,4 +9270,68 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="live_encrypted_stream">Verschlüsselte Verbindung. Steuerung und Verlaufsabgleich sind verfügbar.</string>
     <string name="live_stream_no_bond">Live-Verbindung ohne WHOOP-Kopplung</string>
     <string name="live_history_syncing">Verlauf wird vom Strap geladen</string>
+    <string name="add_device_oura_power_users_title">Für Profis.</string>
+    <string name="add_device_oura_adopt_failed_help">Meist wurde der Ring in der Oura-App nicht vollständig zurückgesetzt, oder die Oura-App läuft noch. Setze den Ring noch einmal zurück, beende Oura zwangsweise und versuche es dann erneut. Klappt es weiterhin nicht, gehört dein Ring vielleicht zu einer Generation, die NOOP noch nicht übernehmen kann. Der Dateiimport funktioniert trotzdem.</string>
+    <string name="automations_skip_this_nap">Nickerchen überspringen</string>
+    <string name="automations_nap_quiet_mean_hr">Ruhig und entspannt, mittlere Herzfrequenz ca. %1$d bpm.</string>
+    <string name="automations_nap_quiet">Ruhig und entspannt.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Schlafenszeit für den Koffein-Stopp</string>
+    <string name="caffeine_logged_toast">Koffein eingetragen.</string>
+    <string name="caffeine_most_recent_intake_ago">letzte Aufnahme vor etwa %1$s</string>
+    <string name="insights_rel_none_flat">Kein Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">Kein positiver Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">Kein negativer Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">Ein schwacher positiver Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">Ein schwacher negativer Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">Ein mäßiger positiver Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">Ein mäßiger negativer Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">Ein starker positiver Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">Ein starker negativer Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">Ein sehr starker positiver Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">Ein sehr starker negativer Zusammenhang (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Signal verloren, Coaching pausiert</string>
+    <string name="live_session_state_above_band">Über dem Bereich von heute</string>
+    <string name="live_session_state_below_band">Unter dem Bereich von heute</string>
+    <string name="live_session_state_in_band">Im Bereich von heute</string>
+    <string name="live_session_recovery_none">Heute gibt es noch keine Recovery. Der Bereich liegt deshalb in der Mitte.</string>
+    <string name="live_session_recovery_low">Die Obergrenze für heute ist niedriger. Recovery liegt bei %1$d %%.</string>
+    <string name="live_session_recovery_mid">Ein durchschnittlicher Tag. Recovery liegt bei %1$d %%, der Bereich liegt also in der Mitte.</string>
+    <string name="live_session_recovery_high">Viel Reserve. Recovery liegt bei %1$d %%, die Obergrenze für heute ist also höher.</string>
+    <string name="live_session_no_buzzes">Keine Vibrationen gesendet.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Zeigt die nächtliche SpO₂-Schätzung deines Straps in der Kachel Blutsauerstoff, wenn kein kalibrierter Prozentwert vorliegt: das Kandidaten-Byte @82 eines WHOOP 5.0/MG oder der eigene Wert eines Oura-Rings, wobei jeder Messwert zuerst auf 100 % begrenzt wird (der Rohwert des Rings liegt sonst zu hoch). Das ist ein UNGEPRÜFTER, vom Strap berechneter Wert. Der WHOOP-Kandidat stimmte in den meisten Nächten gut mit einem Referenzgerät überein, ging in manchen aber in die Gegenrichtung; der Oura-Wert wurde bisher nur an wenigen Nächten geprüft. Wird als „Schätzwert“ angezeigt und fließt nie in Recovery oder die Krankheitsbewertung ein. Standardmäßig aus.</string>
+    <string name="settings_stress_personal_blurb">Bewertet den stündlichen Stressverlauf von heute anhand DEINER eigenen Basislinie über mehrere Tage (wie deine Tage normalerweise verlaufen, wie bei Oura) statt anhand der ruhigen Stunden des Tages selbst. Die Schwelle wurde bisher nur an einer einzelnen Person abgestimmt, daher ist das eine alternative Sichtweise und nicht der Standard. Nur Herzfrequenz; fließt nie in Recovery oder die Krankheitsbewertung ein. Standardmäßig aus.</string>
+    <string name="settings_wellness_blurb">Optionale Wellness-Signale auf dem Gerät. Jedes ist standardmäßig aus, wird nur auf diesem Telefon aus Daten berechnet, die du schon hast, und ist nie eine medizinische Diagnose.</string>
+    <string name="settings_illness_detail">Beobachtet deine Ruheherzfrequenz, HRV und Hauttemperatur auf das Muster, das oft auftritt, bevor du dich unwohl fühlst, und gibt einen sanften Hinweis. Eine Beobachtung deiner eigenen Werte, keine Diagnose.</string>
+    <string name="settings_cycle_detail">Liest aus der nächtlichen Verschiebung deiner Hauttemperatur eine grobe Zyklusphase ab, nur auf diesem Gerät. Nur zur Orientierung: keine Verhütung, keine Fruchtbarkeitsvorhersage, keine medizinische Leistung.</string>
+    <string name="settings_hydration_detail">Fügt ein einfaches Trinkprotokoll mit einem Tagesziel hinzu, das sich an deinen Strain anpasst. Tippe, um einen Schluck, eine Tasse oder eine Flasche einzutragen, und sieh zu, wie sich ein Fortschrittsring füllt. Nur auf diesem Telefon. Nichts wird synchronisiert.</string>
+    <string name="settings_autodetect_detail">Nach einer Synchronisierung sucht NOOP in deiner aktuellen Herzfrequenz nach einer anhaltend erhöhten Phase, die nach Sport aussieht, und bietet an, sie zu speichern. Es schlägt immer nur vor. Nichts wird gespeichert, bis du auf Speichern tippst, und du kannst jeden Vorschlag verwerfen. Wenn du das ausschaltest, kommen keine neuen Vorschläge mehr; Workouts in deinem Verlauf bleiben erhalten. Bewusst vorsichtig, daher kann ab und zu ein Workout übersehen werden. Nur auf diesem Telefon.</string>
+    <string name="settings_keep_screen_detail">Hält den Bildschirm wach, während du ein Workout aufzeichnest, damit deine Live-Herzfrequenz sichtbar bleibt und das Telefon nicht dunkel wird. Gilt nur während einer Aufzeichnung. Sonst schaltet sich der Bildschirm ganz normal aus. Es verbraucht etwas mehr Akku, und dein entsperrter Bildschirm bleibt das ganze Workout über sichtbar. Schalte es aus, wenn dich das stört.</string>
+    <string name="settings_rhythm_detail">Ein experimentelles Bild deines Herzschlag-Timings von Schlag zu Schlag: ein Poincaré-Diagramm und einfache Regelmäßigkeitswerte aus ruhigen Ruhephasen. Kein EKG und keine Diagnose; vor dem Einschalten liest du einen kurzen Hinweis und stimmst zu.</string>
+    <string name="settings_coach_signals_detail">Wenn der optionale Coach mit deinem eigenen Schlüssel eingerichtet ist, wird zusätzlich eine kurze Zusammenfassung deiner stärksten Muster auf dem Gerät und deiner Laborbuch-Marker in seinen Kontext aufgenommen. Nur die Zusammenfassung; keine Rohdaten verlassen dein Telefon. Setzt zuerst die eigene Datenzustimmung des Coachs voraus.</string>
+    <string name="settings_recovery_blurb">Recovery ist der tägliche Bereitschaftswert von NOOP und wird mit der Zeit aus deiner eigenen HRV, deiner Ruheherzfrequenz und mehr gelernt. Dein Verlauf bleibt erhalten.</string>
+    <string name="settings_recovery_baseline_reset_toast">Dein Recovery-Normalwert wurde zurückgesetzt. NOOP lernt ihn ab heute Nacht neu. Dein Verlauf bleibt erhalten, und es dauert ein paar Nächte, bis er sich einpendelt.</string>
+    <string name="wmc_live_hr_note">Beide senden die Live-Herzfrequenz per Bluetooth an NOOP.</string>
+    <string name="wmc_history_feature">Sleep-, Recovery- und Strain-Verlauf</string>
+    <string name="wmc_history_note">Der Verlauf der 4.0 ist vollständig entschlüsselt. Bei einer 5/MG ist die Verlaufsentschlüsselung experimentell: Die Live-Herzfrequenz funktioniert, tieferer Verlauf wird noch erfasst.</string>
+    <string name="wmc_rebroadcast_feature">NOOP sendet deine Herzfrequenz weiter (Fitnessstudio / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Datenquellen → „Puls von diesem Telefon senden“ macht dein TELEFON zu einem normalen BLE-Herzfrequenzsensor mit der Herzfrequenz, die NOOP gerade liest, das funktioniert also auch mit einer 4.0. Es ist lokales Bluetooth; nichts verlässt dein Telefon.</string>
+    <string name="wmc_own_broadcast_feature">Strap sendet seine eigene Herzfrequenz</string>
+    <string name="wmc_own_broadcast_note">Eine 4.0 wird über ihren eigenen Broadcast-Befehl gefragt und antwortet, aber nichts kann zurücklesen, ob sie wirklich sendet, und es wurde nur an einem Strap mit einer Firmware bestätigt. Eine 5/MG nutzt die Firmware-Einstellung whoop_live_hr_in_adv_ind_pkt, die NOOP zurückliest.</string>
+    <string name="wmc_steps_note">Eine 4.0 sendet keine Schrittzahl, daher SCHÄTZT NOOP die Schritte aus der Bewegung, kalibriert an dein Telefon (Einstellungen → Profil → Schritte-Schätzung). Eine 5/MG meldet einen Bewegungszähler, den NOOP direkt liest.</string>
+    <string name="wmc_rename_feature">Bluetooth-Namen des Straps ändern</string>
+    <string name="wmc_rename_note">Das Umbenennen funktioniert über den Firmware-Befehl der 4.0; bei der 5/MG wird es nicht unterstützt.</string>
+    <string name="wmc_buzz_feature">Strap vibrieren lassen (Alarme, Haptik, Zeit)</string>
+    <string name="wmc_partly">Teilweise</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d Aufnahme noch in der Schätzung</item>
+        <item quantity="other">%1$d Aufnahmen noch in der Schätzung</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d Hinweis zum Zulegen</item>
+        <item quantity="other">%1$d Hinweise zum Zulegen</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d Hinweis zum Bremsen</item>
+        <item quantity="other">%1$d Hinweise zum Bremsen</item>
+    </plurals>
 </resources>

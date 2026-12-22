@@ -70,7 +70,7 @@ enum TrainingGuidanceReader {
         let endTs: Int
     }
 
-    struct Snapshot: Sendable {
+    struct Snapshot: Sendable, Equatable {
         let today: String
         let advice: MorningAdviceReading
         let offers: [TrainingOffer]

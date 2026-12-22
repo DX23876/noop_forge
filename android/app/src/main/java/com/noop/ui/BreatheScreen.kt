@@ -587,7 +587,7 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                     }
                     when {
                         bpmSelected > 0 -> Text(
-                            String.format(Locale.US, "%.1f br/min", bpmSelected),
+                            StudioText.t("%@ br/min", String.format(Locale.getDefault(), "%.1f", bpmSelected)),
                             style = NoopType.captionNumber, color = Palette.textSecondary,
                         )
                         guided -> Text(
@@ -776,11 +776,11 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                 modifier = Modifier.weight(1f),
                 label = uiString(R.string.l10n_breathe_screen_pace_7a9a6226),
                 value = when {
-                    bpmSelected > 0 -> String.format(Locale.US, "%.1f", bpmSelected)
+                    bpmSelected > 0 -> String.format(Locale.getDefault(), "%.1f", bpmSelected)
                     guided -> "—"
                     else -> "—"
                 },
-                unit = "br/min",
+                unit = StudioText.t("br/min"),
                 accent = Palette.restBright,
                 caption = when {
                     guided -> uiString(R.string.l10n_breathe_screen_guided_timer_g7h8i9j0)
@@ -1155,7 +1155,7 @@ private fun ResonanceMode(
         val paces = if (quick) ResonanceEngine.QUICK_SWEEP_PACES else ResonanceEngine.FULL_SWEEP_PACES
         val samples = ArrayList<ResonanceEngine.PaceSample>()
         for ((index, bpm) in paces.withIndex()) {
-            sweepLabel = String.format(Locale.US, "Testing %.1f br/min…", bpm)
+            sweepLabel = StudioText.t("Testing %@ br/min…", String.format(Locale.getDefault(), "%.1f", bpm))
             val startTs = (System.currentTimeMillis() / 1000).toInt()
             val bucket = ArrayList<ResonanceEngine.RrBeat>()
             // Collect this pace's R-R while we pace it; fire the cue list (1 inhale / 2 exhale) on tempo.
@@ -1280,10 +1280,10 @@ private fun ResonanceResultCard(result: ResonanceEngine.SweepResult, context: an
                     tone = if (result.didLock) StrandTone.Positive else StrandTone.Neutral)
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(String.format(Locale.US, "%.1f", result.lockedBpm),
+                Text(String.format(Locale.getDefault(), "%.1f", result.lockedBpm),
                     style = NoopType.number(40f), color = Palette.restBright)
                 Spacer(Modifier.width(6.dp))
-                Text("br/min", style = NoopType.subhead, color = Palette.textTertiary,
+                Text(StudioText.t("br/min"), style = NoopType.subhead, color = Palette.textTertiary,
                     modifier = Modifier.padding(bottom = 6.dp))
             }
             if (!result.didLock) {
@@ -1314,7 +1314,7 @@ private fun LockedPaceCard(bpm: Double, context: android.content.Context) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(String.format(Locale.US, "%.1f", bpm), style = NoopType.number(34f), color = Palette.restBright)
                 Spacer(Modifier.width(6.dp))
-                Text("br/min", style = NoopType.subhead, color = Palette.textTertiary,
+                Text(StudioText.t("br/min"), style = NoopType.subhead, color = Palette.textTertiary,
                     modifier = Modifier.padding(bottom = 4.dp))
             }
             val dateMs = BiofeedbackPrefs.lockedPaceDateMs(context)

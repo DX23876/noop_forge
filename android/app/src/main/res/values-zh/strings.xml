@@ -9152,4 +9152,65 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="live_encrypted_stream">加密连接。可使用手环控制和历史同步。</string>
     <string name="live_stream_no_bond">实时数据，未与 WHOOP 配对</string>
     <string name="live_history_syncing">正在从手环加载历史</string>
+    <string name="add_device_oura_power_users_title">面向高级用户。</string>
+    <string name="add_device_oura_adopt_failed_help">最常见的原因是戒指没有在 Oura App 中完全重置，或者 Oura App 仍在运行。请再次重置戒指，强制退出 Oura，然后重试。如果仍然失败，你的戒指可能属于 NOOP 暂时无法接管的世代。你仍然可以使用文件导入。</string>
+    <string name="automations_skip_this_nap">跳过这次小睡</string>
+    <string name="automations_nap_quiet_mean_hr">安静平稳，平均心率约 %1$d 次/分。</string>
+    <string name="automations_nap_quiet">安静平稳。</string>
+    <string name="caffeine_bedtime_cutoff_a11y">咖啡因截止所依据的就寝时间</string>
+    <string name="caffeine_logged_toast">已记录咖啡因。</string>
+    <string name="caffeine_most_recent_intake_ago">最近一次摄入约在 %1$s前</string>
+    <string name="insights_rel_none_flat">无相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_none_positive">无正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_none_negative">无负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_weak_positive">弱正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_weak_negative">弱负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_moderate_positive">中等正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_moderate_negative">中等负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_strong_positive">强正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_strong_negative">强负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_very_strong_positive">很强正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_very_strong_negative">很强负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="live_session_state_signal_lost">信号丢失，指导已暂停</string>
+    <string name="live_session_state_above_band">高于今天的范围</string>
+    <string name="live_session_state_below_band">低于今天的范围</string>
+    <string name="live_session_state_in_band">在今天的范围内</string>
+    <string name="live_session_recovery_none">今天还没有 Recovery。按中间范围进行监护。</string>
+    <string name="live_session_recovery_low">今天的上限较低。Recovery 为 %1$d%%。</string>
+    <string name="live_session_recovery_mid">普通的一天。Recovery 为 %1$d%%，所以范围居中。</string>
+    <string name="live_session_recovery_high">精力充沛。Recovery 为 %1$d%%，所以今天的上限更高。</string>
+    <string name="live_session_no_buzzes">没有发送震动提示。</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">当没有校准过的百分比时，在“血氧饱和度”卡片中显示手环的夜间 SpO₂ 估算值：来自 WHOOP 5.0/MG 的 @82 候选字节，或 Oura 戒指自身的读数（每个样本先限制在 100 % 以内，否则戒指的原始读数偏高）。这是未经验证、由手环计算的数值。WHOOP 候选值在多数夜晚与参考设备十分接近，但有些夜晚走势相反；Oura 的数值目前只对照过少数几个夜晚。显示为“估算值”，不会用于 Recovery 或疾病评分。默认关闭。</string>
+    <string name="settings_stress_personal_blurb">把今天按小时的压力曲线与你自己多日的基线（你的日子通常怎么过，Oura 式）对比评分，而不是与当天自己的平静时段对比。阈值目前只按一名受试者校准，所以这是一种备选视角，不是默认方式。仅用心率；不会用于 Recovery 或疾病评分。默认关闭。</string>
+    <string name="settings_wellness_blurb">可选的设备端健康信号。每项默认关闭，仅在这部手机上用你已有的数据计算，绝不构成医疗诊断。</string>
+    <string name="settings_illness_detail">监测你的静息心率、HRV 和皮肤温度，寻找身体不适前常出现的规律，并给出温和的提醒。这是对你自己数据的观察，不是诊断。</string>
+    <string name="settings_cycle_detail">根据夜间皮肤温度的变化推断大致的月经周期阶段，仅在此设备上进行。仅供了解：不是避孕手段，不是生育力预测，也不是医疗服务。</string>
+    <string name="settings_hydration_detail">添加一个简单的饮水记录，每日目标会根据你的 Strain 调整。点按即可添加一口、一杯或一瓶，并看着进度环逐渐填满。仅在这部手机上。不会同步任何内容。</string>
+    <string name="settings_autodetect_detail">同步后，NOOP 会检查你最近的心率，找出持续偏高、像是运动的时段，并提议保存。它只会提出建议。在你点按“保存”之前不会保存任何内容，你也可以忽略任何建议。关闭后将不再出现新的建议；历史中已有的锻炼会保留。刻意保守，所以偶尔可能漏掉某次锻炼。仅在这部手机上。</string>
+    <string name="settings_keep_screen_detail">录制锻炼时保持屏幕常亮，让实时心率始终可见，手机不会变暗。仅在录制期间生效，其余时间屏幕照常休眠。开启会多耗一点电，并且解锁的屏幕会在整个锻炼期间保持可见，如果你介意，请关闭。</string>
+    <string name="settings_rhythm_detail">对逐次心跳节律的实验性呈现：庞加莱散点图，以及来自安静静息时段的简单规律性统计。不是心电图，也不是诊断；开启前你需要阅读一段简短的免责声明并表示同意。</string>
+    <string name="settings_coach_signals_detail">当可选的 AI教练 使用你自己的密钥设置后，会在其上下文中额外加入一份简短摘要，包含你在设备上最明显的规律和实验室标记。仅为摘要；不会有原始数据离开你的手机。需要先取得教练自身的数据同意。</string>
+    <string name="settings_recovery_blurb">Recovery 是 NOOP 的每日准备度评分，会随时间根据你自己的 HRV、静息心率等数据学习得出。你的历史会保留。</string>
+    <string name="settings_recovery_baseline_reset_toast">Recovery 基线已重置。NOOP 将从今晚起重新学习。你的历史会保留，需要几个晚上才能稳定下来。</string>
+    <string name="wmc_live_hr_note">两者都通过蓝牙把实时心率传给 NOOP。</string>
+    <string name="wmc_history_feature">Sleep、Recovery 和 Strain 历史</string>
+    <string name="wmc_history_note">4.0 的历史已完全解码。5/MG 的历史解码还处于实验阶段：实时心率可用，更深层的历史仍在梳理中。</string>
+    <string name="wmc_rebroadcast_feature">NOOP 转发你的心率（健身房 / Zwift / Garmin）</string>
+    <string name="wmc_rebroadcast_note">数据源 → “从此手机广播心率” 会把手机变成标准的 BLE 心率传感器，使用 NOOP 正在读取的心率，因此 4.0 也适用。这是本地蓝牙，任何数据都不会离开手机。</string>
+    <string name="wmc_own_broadcast_feature">手环自行广播心率</string>
+    <string name="wmc_own_broadcast_note">4.0 通过自己的广播命令被询问并作出应答，但无法回读它是否真的在广播，而且只在一只手环、一个固件版本上确认过。5/MG 使用固件设置 whoop_live_hr_in_adv_ind_pkt，NOOP 可以回读该设置。</string>
+    <string name="wmc_steps_note">4.0 不发送步数，所以 NOOP 根据运动估算步数，并按你的手机校准（设置 → 个人资料 → 步数估算）。5/MG 会报告一个运动计数器，NOOP 直接读取。</string>
+    <string name="wmc_rename_feature">重命名手环的蓝牙名称</string>
+    <string name="wmc_rename_note">重命名通过 4.0 的固件命令实现；5/MG 的方式不受支持。</string>
+    <string name="wmc_buzz_feature">让手环震动（闹钟、触感、时间）</string>
+    <string name="wmc_partly">部分</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="other">估算中仍有 %1$d 次摄入</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="other">%1$d 次加油提示</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="other">%1$d 次放缓提示</item>
+    </plurals>
 </resources>

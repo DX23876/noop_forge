@@ -132,7 +132,7 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
             Text(stringResource(R.string.learned_intro), style = Forge.type.subhead, color = colors.textSecondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
             when {
-                shown == null -> Unit
+                shown == null -> ForgePageLoading()
                 shown.isEmpty() -> {
                     ForgePagePhoto(R.drawable.empty_learned)
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {

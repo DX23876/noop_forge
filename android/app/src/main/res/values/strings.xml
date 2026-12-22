@@ -9329,4 +9329,68 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="live_encrypted_stream">Encrypted stream. Strap controls and history sync are available.</string>
     <string name="live_stream_no_bond">Live stream, no WHOOP pairing</string>
     <string name="live_history_syncing">Loading history from the strap</string>
+    <string name="add_device_oura_power_users_title">For power users.</string>
+    <string name="add_device_oura_adopt_failed_help">The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation NOOP cannot adopt yet. You can still use file import.</string>
+    <string name="automations_skip_this_nap">Skip this nap</string>
+    <string name="automations_nap_quiet_mean_hr">Quiet and settled, mean HR ~%1$d bpm.</string>
+    <string name="automations_nap_quiet">Quiet and settled.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Bedtime for the caffeine cutoff</string>
+    <string name="caffeine_logged_toast">Caffeine logged.</string>
+    <string name="caffeine_most_recent_intake_ago">most recent intake about %1$s ago</string>
+    <string name="insights_rel_none_flat">No relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">No positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">No negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">A weak positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">A weak negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">A moderate positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">A moderate negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">A strong positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">A strong negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">A very strong positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">A very strong negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Signal lost, coaching paused</string>
+    <string name="live_session_state_above_band">Above today\'s band</string>
+    <string name="live_session_state_below_band">Below today\'s band</string>
+    <string name="live_session_state_in_band">In today\'s band</string>
+    <string name="live_session_recovery_none">No Recovery yet today. Guarding a middle-of-the-road band.</string>
+    <string name="live_session_recovery_low">Today\'s ceiling is lower. Recovery is %1$d%%.</string>
+    <string name="live_session_recovery_mid">A middling day. Recovery is %1$d%%, so the band sits mid-range.</string>
+    <string name="live_session_recovery_high">Plenty in the tank. Recovery is %1$d%%, so today\'s ceiling is higher.</string>
+    <string name="live_session_no_buzzes">No buzzes sent.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Surfaces your strap\'s nightly SpO₂ estimate in the Blood Oxygen tile when no calibrated percentage is available: a WHOOP 5.0/MG\'s @82 candidate byte, or an Oura ring\'s own reading with each sample capped at 100% first (the ring\'s raw reading runs high otherwise). This is an UNVERIFIED strap-computed value. The WHOOP candidate matched a reference device closely on most nights but moved opposite on some; the Oura one has only been checked against a few nights so far. Shown as an \'estimate\' and never fed into Recovery or illness scoring. Off by default.</string>
+    <string name="settings_stress_personal_blurb">Scores today\'s hour-by-hour stress timeline against YOUR own cross-day baseline (how your days usually run, Oura-style) instead of the day\'s own calm hours. The cutoff is tuned from a single-subject reference so far, so it\'s an alternative lens, not the default. HR-only; never fed into Recovery or illness scoring. Off by default.</string>
+    <string name="settings_wellness_blurb">Optional, on-device wellness signals. Each is off by default, computed only on this phone from data you already have, and never a medical diagnosis.</string>
+    <string name="settings_illness_detail">Watches your resting heart rate, HRV and skin temperature for the pattern that often shows up before you feel unwell, and surfaces a gentle heads-up. An observation about your own numbers, not a diagnosis.</string>
+    <string name="settings_cycle_detail">Reads a coarse menstrual-cycle phase from your nightly skin-temperature shift, on this device only. Awareness only: not contraception, not a fertility predictor, not a medical service.</string>
+    <string name="settings_hydration_detail">Adds a simple fluid log with a daily goal that adjusts to your Strain. Tap to add a sip, cup or bottle and watch a progress ring fill. On this phone only. Nothing is synced.</string>
+    <string name="settings_autodetect_detail">After a sync, NOOP looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.</string>
+    <string name="settings_keep_screen_detail">Holds the screen awake while you\'re recording a workout, so your live heart rate stays visible without the phone dimming. Only applies during a recording. The screen sleeps normally the rest of the time. Leaving it on does use a bit more battery, and means your unlocked screen stays visible for the whole workout, so flip it off if that\'s a concern.</string>
+    <string name="settings_rhythm_detail">An experimental picture of your beat-to-beat timing: a Poincaré scatter and plain regularity stats from quiet resting windows. Not an ECG and not a diagnosis; you\'ll read a short disclaimer and accept before it turns on.</string>
+    <string name="settings_coach_signals_detail">When the opt-in Coach is set up with your own key, also include a short summary of your strongest on-device patterns and Lab Book markers in its context. Summary only; no raw data leaves your phone. Requires the Coach\'s own data consent first.</string>
+    <string name="settings_recovery_blurb">Recovery is NOOP\'s daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.</string>
+    <string name="settings_recovery_baseline_reset_toast">Recovery baseline reset. NOOP will re-learn it from tonight. Your history stays, and it takes a few nights to settle.</string>
+    <string name="wmc_live_hr_note">Both stream live HR to NOOP over Bluetooth.</string>
+    <string name="wmc_history_feature">Sleep, Recovery and Strain history</string>
+    <string name="wmc_history_note">The 4.0\'s history is fully decoded. On a 5/MG, history decoding is experimental: live HR works, deeper history is still being mapped.</string>
+    <string name="wmc_rebroadcast_feature">NOOP re-broadcasts your HR (gym / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Data Sources → “Broadcast HR from this phone” turns your PHONE into a standard BLE HR sensor using whatever HR NOOP is reading, so this works on a 4.0 too. It\'s local Bluetooth; nothing leaves your phone.</string>
+    <string name="wmc_own_broadcast_feature">Strap broadcasts its own HR</string>
+    <string name="wmc_own_broadcast_note">A 4.0 is asked over its own broadcast command and answers, but nothing can read back whether it really advertises, and it has been confirmed on one strap on one firmware. A 5/MG uses the whoop_live_hr_in_adv_ind_pkt firmware setting, which NOOP reads back.</string>
+    <string name="wmc_steps_note">A 4.0 sends no step count, so NOOP ESTIMATES steps from motion, calibrated to your phone (Settings → Profile → Steps estimate). A 5/MG reports a motion counter NOOP reads directly.</string>
+    <string name="wmc_rename_feature">Rename the strap\'s Bluetooth name</string>
+    <string name="wmc_rename_note">Renaming works over the 4.0\'s firmware command; the 5/MG path isn\'t supported.</string>
+    <string name="wmc_buzz_feature">Buzz the strap (alarms, haptics, time)</string>
+    <string name="wmc_partly">Partly</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d intake still in the estimate</item>
+        <item quantity="other">%1$d intakes still in the estimate</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d push nudge</item>
+        <item quantity="other">%1$d push nudges</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d ease-off</item>
+        <item quantity="other">%1$d ease-offs</item>
+    </plurals>
 </resources>

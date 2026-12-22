@@ -9415,4 +9415,74 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="live_encrypted_stream">Połączenie szyfrowane. Sterowanie i historia są dostępne.</string>
     <string name="live_stream_no_bond">Na żywo, bez parowania z WHOOP</string>
     <string name="live_history_syncing">Wczytywanie historii z paska</string>
+    <string name="add_device_oura_power_users_title">Dla zaawansowanych.</string>
+    <string name="add_device_oura_adopt_failed_help">Najczęstszą przyczyną jest to, że pierścień nie został w pełni zresetowany w aplikacji Oura albo aplikacja Oura nadal działa. Zresetuj pierścień jeszcze raz, wymuś zamknięcie Oura i spróbuj ponownie. Jeśli nadal się nie udaje, twój pierścień może być generacją, której NOOP jeszcze nie potrafi przejąć. Nadal możesz użyć importu z pliku.</string>
+    <string name="automations_skip_this_nap">Pomiń tę drzemkę</string>
+    <string name="automations_nap_quiet_mean_hr">Spokojnie i bez ruchu, średnie tętno ~%1$d uderzeń/min.</string>
+    <string name="automations_nap_quiet">Spokojnie i bez ruchu.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Pora snu dla limitu kofeiny</string>
+    <string name="caffeine_logged_toast">Kofeina zapisana.</string>
+    <string name="caffeine_most_recent_intake_ago">ostatnia dawka około %1$s temu</string>
+    <string name="insights_rel_none_flat">Brak zależności (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">Brak dodatniej zależności (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">Brak ujemnej zależności (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">Słaba dodatnia zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">Słaba ujemna zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">Umiarkowana dodatnia zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">Umiarkowana ujemna zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">Silna dodatnia zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">Silna ujemna zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">Bardzo silna dodatnia zależność (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">Bardzo silna ujemna zależność (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Utracono sygnał, coaching wstrzymany</string>
+    <string name="live_session_state_above_band">Powyżej dzisiejszego zakresu</string>
+    <string name="live_session_state_below_band">Poniżej dzisiejszego zakresu</string>
+    <string name="live_session_state_in_band">W dzisiejszym zakresie</string>
+    <string name="live_session_recovery_none">Dziś jeszcze brak Recovery. Pilnowany jest środkowy zakres.</string>
+    <string name="live_session_recovery_low">Dzisiejszy pułap jest niższy. Recovery wynosi %1$d%%.</string>
+    <string name="live_session_recovery_mid">Przeciętny dzień. Recovery wynosi %1$d%%, więc zakres leży pośrodku.</string>
+    <string name="live_session_recovery_high">Sporo zapasu sił. Recovery wynosi %1$d%%, więc dzisiejszy pułap jest wyższy.</string>
+    <string name="live_session_no_buzzes">Nie wysłano wibracji.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Pokazuje nocne szacunkowe SpO₂ z twojego paska na kafelku Tlen we krwi, gdy nie ma skalibrowanej wartości procentowej: bajt kandydat @82 z WHOOP 5.0/MG albo własny odczyt pierścienia Oura, z każdą próbką najpierw ograniczoną do 100 % (surowy odczyt pierścienia jest inaczej zawyżony). To NIEZWERYFIKOWANA wartość obliczona przez pasek. Kandydat WHOOP dobrze zgadzał się z urządzeniem referencyjnym w większości nocy, ale w niektórych szedł w przeciwną stronę; odczyt Oura sprawdzono dotąd tylko w kilku nocach. Pokazywane jako „szacunek” i nigdy nie trafia do Recovery ani do oceny choroby. Domyślnie wyłączone.</string>
+    <string name="settings_stress_personal_blurb">Ocenia dzisiejszy godzinowy przebieg stresu względem TWOJEJ własnej wartości bazowej z wielu dni (jak zwykle przebiegają twoje dni, w stylu Oura) zamiast względem spokojnych godzin danego dnia. Próg dostrojono dotąd na jednej osobie, więc to alternatywne spojrzenie, a nie ustawienie domyślne. Tylko tętno; nigdy nie trafia do Recovery ani do oceny choroby. Domyślnie wyłączone.</string>
+    <string name="settings_wellness_blurb">Opcjonalne sygnały dotyczące samopoczucia, liczone na urządzeniu. Każdy jest domyślnie wyłączony, liczony tylko na tym telefonie z danych, które już masz, i nigdy nie jest diagnozą medyczną.</string>
+    <string name="settings_illness_detail">Obserwuje twoje tętno spoczynkowe, HRV i temperaturę skóry pod kątem wzorca, który często pojawia się, zanim poczujesz się źle, i pokazuje delikatną wskazówkę. To obserwacja twoich własnych liczb, nie diagnoza.</string>
+    <string name="settings_cycle_detail">Odczytuje przybliżoną fazę cyklu miesiączkowego z nocnej zmiany temperatury skóry, tylko na tym urządzeniu. Wyłącznie dla świadomości: to nie antykoncepcja, nie wyznacznik płodności i nie usługa medyczna.</string>
+    <string name="settings_hydration_detail">Dodaje prosty dziennik płynów z dziennym celem, który dopasowuje się do twojego Strain. Dotknij, aby dodać łyk, kubek lub butelkę, i patrz, jak wypełnia się pierścień postępu. Tylko na tym telefonie. Nic nie jest synchronizowane.</string>
+    <string name="settings_autodetect_detail">Po synchronizacji NOOP przegląda twoje niedawne tętno w poszukiwaniu długiego, podwyższonego odcinka, który wygląda na ćwiczenia, i proponuje jego zapisanie. Tylko sugeruje. Nic nie jest zapisywane, dopóki nie dotkniesz Zapisz, a każdą sugestię możesz odrzucić. Wyłączenie zatrzymuje przyszłe sugestie; treningi już zapisane w historii zostają. Celowo ostrożne, więc pojedynczy trening może zostać pominięty. Tylko na tym telefonie.</string>
+    <string name="settings_keep_screen_detail">Utrzymuje ekran włączony podczas nagrywania treningu, aby twoje tętno na żywo pozostawało widoczne bez przyciemniania telefonu. Działa tylko podczas nagrywania. Poza tym ekran wygasa normalnie. Pozostawienie tego włączonego zużywa nieco więcej baterii, a odblokowany ekran pozostaje widoczny przez cały trening, więc wyłącz to, jeśli ci to przeszkadza.</string>
+    <string name="settings_rhythm_detail">Eksperymentalny obraz rytmu uderzenie po uderzeniu: wykres Poincarégo i proste statystyki regularności z cichych okien spoczynku. To nie EKG i nie diagnoza; przed włączeniem przeczytasz krótkie zastrzeżenie i je zaakceptujesz.</string>
+    <string name="settings_coach_signals_detail">Gdy opcjonalny Coach jest skonfigurowany z twoim własnym kluczem, do jego kontekstu trafia też krótkie podsumowanie twoich najsilniejszych wzorców na urządzeniu i znaczników z Książki Laboratorium. Tylko podsumowanie; żadne surowe dane nie opuszczają telefonu. Wymaga najpierw własnej zgody Coacha na dane.</string>
+    <string name="settings_recovery_blurb">Recovery to dzienny wynik gotowości w NOOP, uczony z czasem na podstawie twojej HRV, tętna spoczynkowego i innych danych. Twoja historia zostaje.</string>
+    <string name="settings_recovery_baseline_reset_toast">Linia bazowa Recovery zresetowana. NOOP nauczy się jej od nowa od dzisiejszej nocy. Twoja historia zostaje, a ustabilizowanie zajmie kilka nocy.</string>
+    <string name="wmc_live_hr_note">Oba przesyłają tętno na żywo do NOOP przez Bluetooth.</string>
+    <string name="wmc_history_feature">Historia Sleep, Recovery i Strain</string>
+    <string name="wmc_history_note">Historia modelu 4.0 jest w pełni zdekodowana. W 5/MG dekodowanie historii jest eksperymentalne: tętno na żywo działa, głębsza historia jest wciąż mapowana.</string>
+    <string name="wmc_rebroadcast_feature">NOOP retransmituje twoje tętno (siłownia / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Źródła danych → „Transmituj HR z tego telefonu” zamienia TELEFON w standardowy czujnik tętna BLE, używając tętna, które NOOP aktualnie odczytuje, więc działa to także z modelem 4.0. To lokalny Bluetooth; nic nie opuszcza telefonu.</string>
+    <string name="wmc_own_broadcast_feature">Pasek nadaje własne tętno</string>
+    <string name="wmc_own_broadcast_note">Model 4.0 dostaje prośbę przez własne polecenie nadawania i odpowiada, ale nic nie pozwala odczytać, czy naprawdę nadaje, a potwierdzono to tylko na jednym pasku z jednym firmware. Model 5/MG używa ustawienia firmware whoop_live_hr_in_adv_ind_pkt, które NOOP odczytuje z powrotem.</string>
+    <string name="wmc_steps_note">Model 4.0 nie wysyła liczby kroków, więc NOOP SZACUJE kroki na podstawie ruchu, skalibrowanego do twojego telefonu (Ustawienia → Profil → Szacunkowe kroki). Model 5/MG zgłasza licznik ruchu, który NOOP odczytuje bezpośrednio.</string>
+    <string name="wmc_rename_feature">Zmiana nazwy Bluetooth paska</string>
+    <string name="wmc_rename_note">Zmiana nazwy działa przez polecenie firmware modelu 4.0; ścieżka dla 5/MG nie jest obsługiwana.</string>
+    <string name="wmc_buzz_feature">Wibracje paska (alarmy, haptyka, czas)</string>
+    <string name="wmc_partly">Częściowo</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d dawka nadal w szacunku</item>
+        <item quantity="few">%1$d dawki nadal w szacunku</item>
+        <item quantity="many">%1$d dawek nadal w szacunku</item>
+        <item quantity="other">%1$d dawki nadal w szacunku</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d impuls zachęcający</item>
+        <item quantity="few">%1$d impulsy zachęcające</item>
+        <item quantity="many">%1$d impulsów zachęcających</item>
+        <item quantity="other">%1$d impulsu zachęcającego</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d zwolnienie</item>
+        <item quantity="few">%1$d zwolnienia</item>
+        <item quantity="many">%1$d zwolnień</item>
+        <item quantity="other">%1$d zwolnienia</item>
+    </plurals>
 </resources>

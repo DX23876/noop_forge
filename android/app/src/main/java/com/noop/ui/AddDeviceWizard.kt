@@ -686,10 +686,10 @@ fun AddDeviceWizard(
 }
 
 private fun headerTitle(step: WizardStep, type: DeviceType?): String = when (step) {
-    WizardStep.Type -> "Add a device"
-    WizardStep.Prep -> type?.title ?: "Add a device"
+    WizardStep.Type -> StudioText.t("Add a device")
+    WizardStep.Prep -> type?.title ?: StudioText.t("Add a device")
     WizardStep.Pick -> StudioText.t("Pick your device")
-    WizardStep.Confirm -> "Name & confirm"
+    WizardStep.Confirm -> StudioText.t("Name & confirm")
 }
 
 private fun headerSubtitle(step: WizardStep): String? = when (step) {
@@ -951,7 +951,7 @@ private fun prepInstructions(type: DeviceType): List<String> = when (type) {
         StudioText.t("NOOP will look for it nearby."),
     )
     DeviceType.Whoop5MG -> listOf(
-        "WHOOP 5.0 / MG bonds to one device at a time, so unpair it from the official WHOOP app first.",
+        StudioText.t("WHOOP 5.0 / MG bonds to one device at a time. Unpair it from the official WHOOP app first."),
         StudioText.t("Put the band into pairing mode, on your wrist and awake."),
         StudioText.t("NOOP will look for it nearby."),
     )
@@ -1231,11 +1231,11 @@ private fun OuraAdvancedKeyStep(
     val showError = keyDraft.isNotBlank() && parsed == null
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OuraAmberPanel(
-            "For power users.",
-            "If you extracted your ring's 16-byte key from a previous Oura setup, NOOP can talk to the " +
-                "ring with that key WITHOUT resetting it, so the Oura app keeps working too. NOOP does not " +
+            uiString(R.string.add_device_oura_power_users_title),
+            StudioText.t("If you extracted your ring's 16-byte key from a previous Oura setup, NOOP can talk to the " +
+                "ring with that key without resetting it, so the Oura app keeps working too. NOOP does not " +
                 "extract keys for you and cannot help you find one. If you do not know what this means, go " +
-                "back and use the standard setup or file import.",
+                "back and use the standard setup or file import."),
         )
         Overline(uiString(R.string.l10n_add_device_wizard_ring_key_32_hex_characters))
         OutlinedTextField(
@@ -1499,9 +1499,7 @@ private fun OuraFailedStep(reason: String?, onTryAgain: () -> Unit, onUseFileImp
         // Surface the live adopt-failure reason when the source reported one; otherwise the static help.
         // Mirrors the Swift wizard's `model.ouraNeedsPairing ?? <static fallback>`.
         Text(
-            reason ?: "The most common cause is the ring was not fully reset in the Oura app, or the Oura " +
-                "app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps " +
-                "failing, your ring may be a generation NOOP cannot adopt yet. You can still use file import.",
+            reason ?: uiString(R.string.add_device_oura_adopt_failed_help),
             style = NoopType.subhead,
             color = Palette.textSecondary,
         )
@@ -1585,9 +1583,9 @@ private fun ouraCapabilityRows(gen: OuraRingGen): List<Pair<String, String>> {
         firm to StudioText.t("Resting heart rate"),
         firm to StudioText.t("Sleep staging"),
         "*" to StudioText.t("Skin-temperature trend"),
-        "*" to "Steps / motion",
+        "*" to StudioText.t("Steps / motion"),
         firm to StudioText.t("Battery"),
-        "-" to "Blood oxygen (SpO2 %)",
+        "-" to StudioText.t("Blood oxygen (SpO₂ %)"),
         "-" to StudioText.t("Oura Readiness / Sleep score"),
     )
 }

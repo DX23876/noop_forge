@@ -281,7 +281,7 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
         val habits = journalHabits()
         // "Keep a journal habit" says nothing on the list: the name follows the habit picked until the wearer types one.
         fun named(key: String?, yes: Boolean): String = key?.let { k ->
-            val item = habits.firstOrNull { it.id == k }
+            val item = habits?.firstOrNull { it.id == k }
             context.getString(if (yes) R.string.forge_goals_habit_do_title else R.string.forge_goals_habit_avoid_title,
                               item?.name ?: com.noop.core.CoreJournal.names[k] ?: k)
         } ?: ""
@@ -538,7 +538,7 @@ private fun AreaTile(area: String) {
 
 /** A long-term goal: its state and progress, what to do next, the weekly goals that serve it and its lifecycle. */
 @Composable
-internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, periods: List<CoreGoals.Period>, onBack: () -> Unit,
+internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods: List<CoreGoals.Period>, onBack: () -> Unit,
                               onOpenPeriod: (String) -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -570,7 +570,9 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, periods: List<CoreGoals
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_goals_long_term), onBack)
         if (goal == null) {
-            Text(stringResource(R.string.forge_goals_gone), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+            // Not found is only said once the goals were read: a restored page asked before that.
+            if (!read) ForgePageLoading()
+            else Text(stringResource(R.string.forge_goals_gone), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
         val colors = Forge.colors
@@ -773,8 +775,10 @@ private fun LongTermJourneyPage(id: String, onBack: () -> Unit, onChanged: () ->
         }
         return
     }
+    var read by remember { mutableStateOf(false) }
     LaunchedEffect(id, revision) {
         journey = withContext(Dispatchers.IO) { CoreLongTermGoals.journey(context, dismissedTrainingWorkouts(context), id) }
+        read = true
     }
     fun change(action: String, reason: String? = null) = scope.launch {
         withContext(Dispatchers.IO) { CoreLongTermGoals.change(id, action, reason) }
@@ -784,7 +788,7 @@ private fun LongTermJourneyPage(id: String, onBack: () -> Unit, onChanged: () ->
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_lj_title), onBack)
-        val j = journey ?: return@SettingsColumn
+        val j = journey ?: run { if (!read) ForgePageLoading(); return@SettingsColumn }
         when {
             j.status == "achieved" -> JourneyCard(stringResource(R.string.forge_lj_made_it),
                                                   stringResource(R.string.forge_lj_made_it_text))

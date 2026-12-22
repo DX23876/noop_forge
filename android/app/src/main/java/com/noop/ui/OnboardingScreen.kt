@@ -181,23 +181,32 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     }
     LaunchedEffect(pageIndex) { OnboardingAmbience.follow(pageIndex.toFloat() / (pages.size - 1).coerceAtLeast(1)) }
 
+    var finishing by remember { mutableStateOf(false) }
     fun complete() {
+        // The core is asked below, so a second tap can come before the screen closes.
+        if (finishing) return
+        finishing = true
         OnboardingAmbience.finish()
         // The watch chosen in setup is the device from now on, not only after the first Health Connect import
         // (as on iOS). The view model outlives this screen, so the switch finishes after it closes.
         if (device == OnboardingDevice.Watch) viewModel.chooseWatchFromSetup()
         // Onboarding deferred the foreground promotion; do it now if a strap is live.
         viewModel.promoteBackgroundConnectionIfActive()
-        // The tour on Today starts as the onboarding ends (round 7), as on iOS.
-        com.noop.core.CoreHelpTour.start()
-        // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
-        com.noop.core.CoreHelp.markFirstWeekStart()
-        // Someone who chose no look gets Daylight, as on iOS.
-        if (!context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
-                .contains(com.noop.ui.forge.ForgeColorProfile.KEY)) {
-            com.noop.core.CoreLooks.list().firstOrNull { it.id == "daylight" }?.let { com.noop.core.CoreLooks.apply(context, it) }
+        scope.launch {
+            // Off the main thread, but before the app opens: Today asks for the tour as it appears.
+            val daylight = withContext(Dispatchers.IO) {
+                // The tour on Today starts as the onboarding ends (round 7), as on iOS.
+                com.noop.core.CoreHelpTour.start()
+                // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
+                com.noop.core.CoreHelp.markFirstWeekStart()
+                // Someone who chose no look gets Daylight, as on iOS.
+                if (context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
+                        .contains(com.noop.ui.forge.ForgeColorProfile.KEY)) null
+                else com.noop.core.CoreLooks.list().firstOrNull { it.id == "daylight" }
+            }
+            daylight?.let { com.noop.core.CoreLooks.apply(context, it) }
+            onFinished()
         }
-        onFinished()
     }
 
     // Each permission is requested as the user LEAVES the step that explains it — never on top of

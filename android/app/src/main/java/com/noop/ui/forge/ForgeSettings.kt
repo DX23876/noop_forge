@@ -515,6 +515,8 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     // The one strap battery status the battery page and the strap settings show (iOS `ForgeStrapRow` over
     // `StrapBatteryStatusReader`): a level from an earlier link carries its stamp and a quieter ring.
     val status = rememberStrapBatteryStatus(viewModel)
+    // "Not connected" is an answer, not the first picture: with the core loaded, no status yet is still being read.
+    val loading = status == null && com.noop.core.SwiftCore.available
     val state = status?.summary ?: stringResource(R.string.forge_strap_disconnected)
     val fraction = status?.takeIf { it.active }?.percent?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() }
     val ringAlpha = if (status?.isLive == true) 1f else 0.4f
@@ -537,7 +539,8 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb),
                  style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
-            Text(state, style = Forge.type.subhead, color = colors.textSecondary)
+            if (loading) ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = ForgeMetrics.space1))
+            else Text(state, style = Forge.type.subhead, color = colors.textSecondary)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }

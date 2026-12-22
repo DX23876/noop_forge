@@ -116,8 +116,7 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
                 if (jump != null) TextButton(onClick = { jump = null }) { Text(stringResource(R.string.nav_today)) }
             }
         }
-        if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (!loaded) return@SettingsColumn
+        if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
         if (o == null) {
             ReportNote(stringResource(R.string.forge_history_unavailable))
             TextButton(onClick = { retry++ }) { Text(stringResource(R.string.forge_report_retry)) }

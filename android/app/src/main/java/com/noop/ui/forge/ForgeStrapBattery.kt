@@ -33,8 +33,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -125,16 +127,20 @@ internal fun rememberStrapBatteryStatus(viewModel: AppViewModel, hoursLeft: Doub
                                         tickSeconds: Long = 60): CoreStrapBattery.Status? {
     val live by viewModel.live.collectAsState()
     val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
+    var storedRead by remember { mutableStateOf(false) }
     val stored by produceState<Pair<Long, Double>?>(null, live.connected, activeIsWhoop, live.batteryPct?.let { Math.round(it) }) {
         value = withContext(Dispatchers.IO) {
             runCatching { viewModel.repo.latestBattery(viewModel.activeStrapId)?.let { b -> b.soc?.let { b.ts to it } } }.getOrNull()
         }
+        storedRead = true
     }
     val tick by produceState(0L) {
         while (true) { kotlinx.coroutines.delay(tickSeconds * 1000); value += 1 }
     }
     val status by produceState<CoreStrapBattery.Status?>(null, live.connected, live.scanning, live.batteryPct, live.charging,
-                                                          live.wristThisLink, activeIsWhoop, stored, hoursLeft, tick) {
+                                                          live.wristThisLink, activeIsWhoop, stored, storedRead, hoursLeft, tick) {
+        // Without the stored reading the core can only say that no level is known, which is not yet a fact.
+        if (!storedRead && live.batteryPct == null) return@produceState
         value = withContext(Dispatchers.Default) {
             runCatching {
                 CoreStrapBattery.read(activeIsWhoop, live.connected, live.scanning && !live.connected, live.batteryPct,
@@ -169,7 +175,11 @@ internal fun ForgeStrapBatteryPage(viewModel: AppViewModel, onBack: () -> Unit, 
         PageTitle(status?.title ?: stringResource(R.string.forge_bat_title), onBack)
         Text(status?.subtitle ?: stringResource(R.string.forge_bat_subtitle), style = Forge.type.subhead,
              color = Forge.sceneInk.secondary)
-        val st = status ?: return@SettingsColumn
+        // With the core loaded, no status yet means it is still being read.
+        val st = status ?: run {
+            if (com.noop.core.SwiftCore.available) ForgePageLoading(cards = 1)
+            return@SettingsColumn
+        }
         ForgeCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = st.accessibility }) {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                    verticalArrangement = Arrangement.spacedBy(16.dp)) {

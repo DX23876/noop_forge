@@ -86,10 +86,20 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
         scope.launch { withContext(Dispatchers.IO) { CoreGoalOnboarding.run(CoreGoalOnboarding.Draft(), weightKg, "asked") } }
         onClose(false)
     }
+    var read by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         state = withContext(Dispatchers.IO) { CoreRead.open(context); CoreGoalOnboarding.run(CoreGoalOnboarding.Draft(), weightKg) }
+        read = true
     }
-    val s = state ?: return
+    val s = state ?: run {
+        // The words come with the answer; until then the way back and the cards' shapes, not a blank screen.
+        BackHandler { onClose(false) }
+        SettingsColumn {
+            PageTitle(null, { onClose(false) })
+            if (!read) ForgePageLoading(cards = 3)
+        }
+        return
+    }
     val d = s.draft
     val l = s.labels
     // Edits that need no rule only change the draft here; the next call carries them.

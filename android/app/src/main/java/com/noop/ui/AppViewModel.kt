@@ -53,7 +53,9 @@ import com.noop.notif.scorePctOrNull
 import com.noop.protocol.CommandNumber
 import com.noop.widget.WidgetSnapshot
 import com.noop.widget.WidgetSnapshotStore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -749,6 +751,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // schedule above. Declared above init for the same #84 reason: the bond collector reconciles on its first emission.
     private val _smartAlarmFollowsPhone = MutableStateFlow(NoopPrefs.smartAlarmFollowsPhone(appContext))
     val smartAlarmFollowsPhone: StateFlow<Boolean> = _smartAlarmFollowsPhone.asStateFlow()
+    /** Outlives [viewModelScope]: a dropped alarm write is reconciled through the process's Bluetooth client after the
+     *  screens are gone, and a change made just before closing the app still reaches the strap. Declared above the init
+     *  block, whose bond collector uses it at once. */
+    private val strapAlarmScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** Numbers the requests of [reconcileStrapAlarm]. Main thread only. */
+    private var strapAlarmRequests = 0
     /** The phone alarm the strap follows (epoch seconds), as `SystemAlarmFollower` last kept it; null when none. */
     private val _followedPhoneAlarmEpochSec = MutableStateFlow(NoopPrefs.followedPhoneAlarmEpochSec(appContext))
     val followedPhoneAlarmEpochSec: StateFlow<Long?> = _followedPhoneAlarmEpochSec.asStateFlow()
@@ -1263,8 +1271,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // Rest is recomputed from the night's totals via RestScorer (the same single source of
                 // truth Trends/Insights use). The notifier's persisted day gate makes this safe to call
                 // on every republish. Honest: a night with only one of the two scores omits the other.
+                // Both nudges ask the core whether they may speak, so they run off this collector's main thread.
                 _today.value?.let { todayRow ->
-                    if (todayRow.totalSleepMin != null) {
+                    if (todayRow.totalSleepMin != null) withContext(Dispatchers.IO) {
                         ScheduledReportNotifier.onMorning(
                             context = appContext,
                             // Key the once-per-recap gate on the banked NIGHT's day, not the calendar day —
@@ -1279,15 +1288,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // gate against the LOW end of today's recovery-derived optimal band (#43). The notifier's
                     // persisted day gate makes this safe to fire on every republish; null recovery (calibrating)
                     // yields a null band → no target → no notification.
-                    StrainTargetNotifier.onStrainTarget(
-                        context = appContext,
-                        day = todayRow.day,
-                        dayStrain21 = todayRow.strain?.let { UnitFormatter.effortValue(it, EffortScale.WHOOP) },
-                        // Today's band as the morning advice capped it (Training Load plan, Q14).
-                        target21 = (kotlinx.coroutines.withContext(Dispatchers.IO) {
-                            com.noop.core.CoreTrainingGuidance.adviceOfDay()?.band21Low
-                        } ?: optimalStrainRange(todayRow.recovery)?.low),
-                    )
+                    withContext(Dispatchers.IO) {
+                        StrainTargetNotifier.onStrainTarget(
+                            context = appContext,
+                            day = todayRow.day,
+                            dayStrain21 = todayRow.strain?.let { UnitFormatter.effortValue(it, EffortScale.WHOOP) },
+                            // Today's band as the morning advice capped it (Training Load plan, Q14).
+                            target21 = com.noop.core.CoreTrainingGuidance.adviceOfDay()?.band21Low
+                                ?: optimalStrainRange(todayRow.recovery)?.low,
+                        )
+                    }
                 }
                 // Parity plan 2.3: the goal notifications iOS sends after each goals refresh (a goal reached, a
                 // streak in danger, a badge, a milestone), decided by the shared core. Nothing while every kind is off.
@@ -2638,7 +2648,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * The strap alarm's next buzz and where its time came from: the ONE resolver the arming below and the Alarms screen
      * read, so the screen cannot name another moment than the strap is given. The decision (which time wins, nothing
-     * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`.
+     * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`. Waits for the core: call it
+     * off the main thread.
      */
     fun strapAlarmPlan(nowMs: Long = System.currentTimeMillis()): CoreAlarm.Plan {
         val enabled = _smartAlarmEnabled.value
@@ -3044,12 +3055,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  of the two, or disarms when neither wants it.
      *
      *  Needs the strap connected (if it isn't, send() logs "ignored, not connected" and the reconcile
-     *  takes effect next time you connect + change a setting; the bond-edge re-arm also calls this). */
+     *  takes effect next time you connect + change a setting; the bond-edge re-arm also calls this).
+     *
+     *  The plan is the core's and is asked for off the main thread: the app opening on a bonded strap reconciles while
+     *  this ViewModel is still being built, and waiting there froze the app until the core was up. Only the latest
+     *  request reaches the strap, still from the main thread. */
     private fun reconcileStrapAlarm() {
+        strapAlarmScope.launch {
+            val request = ++strapAlarmRequests
+            val plan = withContext(Dispatchers.IO) { strapAlarmPlan() }
+            if (request == strapAlarmRequests) armStrapAlarm(plan)
+        }
+    }
+
+    private fun armStrapAlarm(plan: CoreAlarm.Plan) {
         // Smart wake-alarm's requested time (honours weekdays + per-day overrides), or null when off /
         // no valid firing day.
         // With "use the phone's alarm" on, the phone alarm's time instead (`strapAlarmPlan`, the core's decision).
-        val smartEpoch = strapAlarmPlan().fireEpochSec
+        val smartEpoch = plan.fireEpochSec
         // Buzz-WHOOP-4 companion's requested time: the phone alarm's EARLIEST wake time, next occurrence
         // ON A DAY THAT ALARM ACTUALLY FIRES. This routes through the same weekday-aware resolver the
         // smart alarm uses rather than an unconditionally daily schedule: leaving it daily

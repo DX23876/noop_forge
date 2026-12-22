@@ -395,14 +395,16 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                 RowDividerLocal()
                 if (followsPhone) {
                     // The next buzz from the one resolver the strap is armed from (`strapAlarmPlan`), and where its
-                    // time came from, said once.
-                    val plan = androidx.compose.runtime.remember(smartAlarm, followsPhone, followedEpoch) {
-                        vm.strapAlarmPlan()
+                    // time came from, said once. The core answers off the main thread; the line stays empty until then,
+                    // since "no alarm" would be a claim nobody checked yet.
+                    val plan by produceState<com.noop.core.CoreAlarm.Plan?>(null, smartAlarm, followsPhone, followedEpoch) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.strapAlarmPlan() }
                     }
-                    val fire = plan.fireEpochSec
-                    val fireLabel = fire?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
+                    val fireLabel = plan?.fireEpochSec?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
                     Text(
-                        if (fireLabel != null) {
+                        if (plan == null) {
+                            ""
+                        } else if (fireLabel != null) {
                             stringResource(R.string.phone_alarm_follow_next, fireLabel)
                         } else {
                             stringResource(R.string.phone_alarm_follow_none)

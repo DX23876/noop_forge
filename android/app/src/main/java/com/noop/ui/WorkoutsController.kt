@@ -176,16 +176,19 @@ internal class WorkoutsController(
         _activeWorkout.value = ActiveWorkout(startMs = startMs, sport = sport, gpsEnabled = gpsEnabled,
                                              targetZone = targetZone?.takeIf { it in 1..5 })
         runCatching { activeWorkoutStore.saveTargetZone(targetZone) }
-        // Raw-motion donation, if the wearer ticked THIS sport. The core answers null otherwise.
-        runCatching { RawDonationRecorder.begin(sport.name) }
+        // Raw-motion donation, if the wearer ticked THIS sport. The core answers null otherwise. The recorder looks for
+        // its plan every second, so the start does not wait for the answer.
+        scope.launch(Dispatchers.IO) { runCatching { RawDonationRecorder.begin(sport.name) } }
         buzz(1, HapticPrefs.WORKOUT)
         startWorkoutVoice()
         // The guided plan, when the wearer picked intervals for an endurance or HIIT workout: its first phase is
         // announced from the core. A pick serves one workout; the next start offers "No intervals" again.
-        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.takeIf { IntervalCore.offered(sport.name) }?.let { plan ->
-            GuidedPlanPrefs.setEnabled(appContext, false)
+        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.let { plan ->
             scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                _activeWorkout.value?.let { runCatching { guideTick(it, skip = false, start = plan) } }
+                if (!IntervalCore.offered(sport.name)) return@launch
+                GuidedPlanPrefs.setEnabled(appContext, false)
+                _activeWorkout.value?.takeIf { it.startMs == startMs }
+                    ?.let { runCatching { guideTick(it, skip = false, start = plan) } }
             }
         }
         // Workouts & GPS test mode (Test Centre): one session-start line tagged .workouts. Zero-cost when off.
@@ -525,7 +528,10 @@ internal class WorkoutsController(
         val w = _activeWorkout.value ?: return
         // The target zone ends with the workout, as iOS's `endZoneTraining`.
         cancelZoneHaptics(stopCurrent = true)
-        if (com.noop.core.SwiftCore.available) runCatching { com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", """{"reset":true}""") }
+        // Off the main thread, as the spoken recap below: both ask the core, and the save does not depend on them.
+        if (com.noop.core.SwiftCore.available) scope.launch(Dispatchers.Default) {
+            runCatching { com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", """{"reset":true}""") }
+        }
         _activeWorkout.value = null
         voiceJob?.cancel(); voiceJob = null
         workoutVoice.clearWarning()
@@ -533,7 +539,9 @@ internal class WorkoutsController(
             // The spoken recap, as iOS's `WorkoutVoiceCoach.ended`: active time, the route and the average heart rate.
             val activeMs = System.currentTimeMillis() - w.startMs - w.pausedDurationMs
             val dist = if (w.gpsEnabled) RouteMath.totalMeters(w.track) else null
-            workoutVoice.ended((activeMs / 1000).toInt(), dist, w.sport.name, w.avgHr.takeIf { it > 0 })
+            scope.launch(Dispatchers.Default) {
+                workoutVoice.ended((activeMs / 1000).toInt(), dist, w.sport.name, w.avgHr.takeIf { it > 0 })
+            }
         }
         gpsJob?.cancel(); gpsJob = null
         // Drop the durable non-GPS snapshot the instant the session ends — whether it saves below or is

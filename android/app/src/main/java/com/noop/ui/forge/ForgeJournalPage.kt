@@ -93,8 +93,10 @@ internal fun ForgeJournalPage(
     val context = LocalContext.current
     // Opens on the lines it last read in this process (`ForgeTabCache`) and reads again behind them.
     var whatWorks by remember { mutableStateOf(ForgeTabCache.get<List<CoreLearned.WhatWorksLine>>("journal.whatWorks") ?: emptyList()) }
+    var whatWorksRead by remember { mutableStateOf(whatWorks.isNotEmpty()) }
     LaunchedEffect(journal.effects, journal.progress, journal.page) {
         whatWorks = ForgeTabCache.put("journal.whatWorks", withContext(Dispatchers.IO) { CoreLearned.whatWorks(context) }) ?: emptyList()
+        whatWorksRead = true
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -114,7 +116,7 @@ internal fun ForgeJournalPage(
             if (unwritten) ForgePagePhoto(R.drawable.empty_journal)
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
             JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) {
-                WhatWentTogether(journal, whatWorks)
+                WhatWentTogether(journal, whatWorks, whatWorksRead)
                 WhatWorksLines(whatWorks)
             }
             SettingsShortcutTarget(scroll, showNotifications) { JournalNotificationsCard() }
@@ -133,7 +135,7 @@ internal fun ForgeJournalPage(
 
 /** The way to What works: a small drawn picture and one line on what the stored effects already say. */
 @Composable
-private fun WhatWentTogether(journal: JournalBookState, whatWorks: List<CoreLearned.WhatWorksLine>) {
+private fun WhatWentTogether(journal: JournalBookState, whatWorks: List<CoreLearned.WhatWorksLine>, read: Boolean) {
     val context = LocalContext.current
     val shown = journal.effects.filter { it.shown }.map { it.behaviourId }.toSet().size
     val next = journal.progress.firstOrNull()
@@ -143,6 +145,8 @@ private fun WhatWentTogether(journal: JournalBookState, whatWorks: List<CoreLear
         shown > 0 -> context.resources.getQuantityString(R.plurals.jb_entries_went_together, shown, shown)
         next != null -> listOf(journalName(journal, next.behaviourId),
             context.resources.getQuantityString(R.plurals.jb_more_days_first_look, next.daysNeeded, next.daysNeeded)).joinToString(": ")
+        // "Fills in after a few days" is for a journal that was read and holds too little.
+        !read -> null
         else -> context.getString(R.string.jb_fills_in)
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -154,7 +158,8 @@ private fun WhatWentTogether(journal: JournalBookState, whatWorks: List<CoreLear
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(if (whatWorks.isEmpty()) R.string.jb_what_went_together else R.string.forge_health_what_works),
                 style = NoopType.body, fontWeight = FontWeight.SemiBold, color = Palette.textPrimary)
-            Text(line, style = NoopType.footnote, color = Palette.textSecondary)
+            if (line == null) ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = 4.dp))
+            else Text(line, style = NoopType.footnote, color = Palette.textSecondary)
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(18.dp))
     }

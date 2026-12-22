@@ -107,6 +107,15 @@ private fun ErrorCard(text: String) {
     }
 }
 
+/** A review page before its answer: the words come with it, so until then the way back and the cards' shapes. */
+@Composable
+private fun DraftPageWaiting(read: Boolean, onClose: () -> Unit) {
+    SettingsColumn {
+        PageTitle(null, onClose)
+        if (!read) ForgePageLoading()
+    }
+}
+
 // MARK: - Hevy routine (`HevyRoutineReviewView`)
 
 @Composable
@@ -115,15 +124,17 @@ internal fun RoutineReviewPage(onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var drafts by remember { mutableStateOf<CoreCoachDrafts.Drafts?>(null) }
     var routine by remember { mutableStateOf<CoreCoachDrafts.Routine?>(null) }
+    var read by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var sent by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         drafts = withContext(Dispatchers.IO) { CoreRead.open(context); CoreCoachDrafts.drafts(context) }
         routine = drafts?.routine
+        read = true
     }
     BackHandler(onBack = onClose)
-    val l = drafts?.labels ?: return
+    val l = drafts?.labels ?: run { DraftPageWaiting(read, onClose); return }
     SettingsColumn {
         PageTitle(l["routineTitle"], onClose) { TextButton(onClick = onClose) { Text(l["later"].orEmpty(), color = Forge.colors.accent) } }
         val r = routine
@@ -223,9 +234,13 @@ internal fun WorkoutReviewPage(onClose: () -> Unit) {
     var drafts by remember { mutableStateOf<CoreCoachDrafts.Drafts?>(null) }
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { drafts = withContext(Dispatchers.IO) { CoreRead.open(context); CoreCoachDrafts.drafts(context) } }
+    var read by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        drafts = withContext(Dispatchers.IO) { CoreRead.open(context); CoreCoachDrafts.drafts(context) }
+        read = true
+    }
     BackHandler(onBack = onClose)
-    val d = drafts ?: return
+    val d = drafts ?: run { DraftPageWaiting(read, onClose); return }
     val l = d.labels
     SettingsColumn {
         PageTitle(l["workoutTitle"], onClose) { TextButton(onClick = onClose) { Text(l["close"].orEmpty(), color = Forge.colors.accent) } }
@@ -285,14 +300,16 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
         }
     }
     fun set(key: String, value: Any) = step("set", JSONObject().put(key, value))
+    var read by remember { mutableStateOf(false) }
     LaunchedEffect(proposalId) {
         review = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             CoreCoachDrafts.review("open", JSONObject().put("id", proposalId).put("weightKg", weightKg))
         }
+        read = true
     }
     BackHandler(onBack = onClose)
-    val r = review ?: return
+    val r = review ?: run { DraftPageWaiting(read, onClose); return }
     val l = r.labels
     SettingsColumn {
         PageTitle(r.title.ifEmpty { null }, onClose) {

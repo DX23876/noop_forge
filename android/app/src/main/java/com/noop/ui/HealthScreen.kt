@@ -1919,7 +1919,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     var refreshing by remember { mutableStateOf(false) }
     if (isSeriesBacked) {
         LaunchedEffect(key, refreshTick) {
-            seriesDetail = buildSeriesVitalDetail(vm, key)
+            // Several of these series are the core's own tile reads, which wait for it.
+            seriesDetail = withContext(Dispatchers.IO) { buildSeriesVitalDetail(vm, key) }
             seriesLoaded = true
         }
     }

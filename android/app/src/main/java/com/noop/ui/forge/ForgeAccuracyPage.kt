@@ -17,7 +17,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -45,15 +48,17 @@ import kotlinx.coroutines.withContext
 internal fun ForgeAccuracyPage(onBack: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
+    var read by remember { mutableStateOf(false) }
     val page by produceState<CoreAccuracy.Page?>(null) {
         value = withContext(Dispatchers.IO) { CoreAccuracy.page() }
+        read = true
     }
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     SettingsColumn {
         PageTitle(page?.title ?: stringResource(R.string.w2_accuracy_title), onBack)
         // The page's picture under its title. Decorative only.
         ForgePagePhoto(R.drawable.accuracy_hero)
-        val p = page ?: return@SettingsColumn
+        val p = page ?: run { if (!read) ForgePageLoading(); return@SettingsColumn }
         Text(p.intro, style = Forge.type.subhead, color = colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         p.sections.forEach { section ->

@@ -106,8 +106,10 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
     val liveBpm = bpm?.takeIf { it > 0 }
     val strapId = viewModel.activeStrapId
 
+    var read by remember { mutableStateOf(false) }
     val data by produceState<DayHeartData?>(null, coreRevision, dayStart, scaleResting, strapId) {
         value = withContext(Dispatchers.IO) { runCatching { loadDayHeart(context, viewModel, strapId, dayStart, scaleResting, zone) }.getOrNull() }
+        read = true
     }
 
     var open by remember { mutableStateOf(false) }
@@ -164,6 +166,8 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
                         DayHeartFigure(stringResource(R.string.forge_day_peak), summary?.peakBpm,
                                        summary?.peakTs?.let { clockText(context, it) } ?: "", Modifier.weight(1f))
                     }
+                } else if (d == null && !read) {
+                    ForgeLinesLoading()
                 } else {
                     // When the curve comes, in one line under the title, as iOS (design critique 2026-11-28).
                     ForgeTileEmpty(Icons.Rounded.MonitorHeart, stringResource(R.string.forge_day_heart_empty), colors.heart)

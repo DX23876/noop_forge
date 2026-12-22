@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.core.StudioText
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -288,10 +289,10 @@ private fun GuardianRing(
     val breathing = !stale && settled && position == LiveSessionEngine.Position.IN_BAND && !renderStill
 
     val stateLabel = when {
-        stale -> "Signal lost, coaching paused"
-        position == LiveSessionEngine.Position.ABOVE -> "Above today's band"
-        position == LiveSessionEngine.Position.BELOW -> "Below today's band"
-        else -> "In today's band"
+        stale -> uiString(R.string.live_session_state_signal_lost)
+        position == LiveSessionEngine.Position.ABOVE -> uiString(R.string.live_session_state_above_band)
+        position == LiveSessionEngine.Position.BELOW -> uiString(R.string.live_session_state_below_band)
+        else -> uiString(R.string.live_session_state_in_band)
     }
     Box(
         modifier = Modifier
@@ -467,8 +468,8 @@ private fun LiveSessionSummary(
 
         // The streak line — only once the rows have loaded (no placeholder number, ever).
         guardedCount?.let { n ->
-            val sessions = "$n session${if (n == 1) "" else "s"} guarded"
-            val run = if (streakDays >= 2) " · $streakDays days in a row" else ""
+            val sessions = StudioText.t("%lld sessions guarded", n)
+            val run = if (streakDays >= 2) " · " + StudioText.t("%lld days in a row", streakDays) else ""
             Text(sessions + run, style = NoopType.subhead, color = teal)
         }
 
@@ -488,24 +489,24 @@ private fun LiveSessionSummary(
 // MARK: - Pure copy helpers (Context-free, JVM-testable — same style as the runner's verdict/streak)
 
 /**
- * The one Charge sentence the session screen shows before settling to silence, flavoured per the
- * session's opening Charge (the same value that gated the band). Null Charge says so honestly — the
+ * The one Recovery sentence the session screen shows before settling to silence, flavoured per the
+ * session's opening Recovery (the same value that gated the band). Null Charge says so honestly — the
  * engine coaches to its middle-of-the-road default band, and we never invent a percentage.
  */
 internal fun liveSessionChargeSentence(charge: Double?): String {
-    if (charge == null) return "No Charge yet today — guarding a middle-of-the-road band."
+    if (charge == null) return uiString(R.string.live_session_recovery_none)
     val pct = charge.roundToInt()
     return when {
-        pct < 34 -> "Today's ceiling is lower — Charge is $pct%."
-        pct < 67 -> "A middling day — Charge is $pct%, so the band sits mid-range."
-        else -> "Plenty in the tank — Charge is $pct%, so today's ceiling is higher."
+        pct < 34 -> uiString(R.string.live_session_recovery_low, pct)
+        pct < 67 -> uiString(R.string.live_session_recovery_mid, pct)
+        else -> uiString(R.string.live_session_recovery_high, pct)
     }
 }
 
 /** The summary's cue-count line. Zero cues is the headline case (silence IS the coaching). */
 internal fun liveSessionCueLine(pushCount: Int, easeCount: Int): String {
-    if (pushCount == 0 && easeCount == 0) return "No buzzes sent."
-    val push = "$pushCount push nudge${if (pushCount == 1) "" else "s"}"
-    val ease = "$easeCount ease-off${if (easeCount == 1) "" else "s"}"
+    if (pushCount == 0 && easeCount == 0) return uiString(R.string.live_session_no_buzzes)
+    val push = uiPlural(R.plurals.live_session_push_nudges, pushCount, pushCount)
+    val ease = uiPlural(R.plurals.live_session_ease_offs, easeCount, easeCount)
     return "$push · $ease"
 }

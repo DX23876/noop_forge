@@ -9416,4 +9416,74 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="live_encrypted_stream">Зашифрованное соединение. Доступны управление и история.</string>
     <string name="live_stream_no_bond">Прямой поток без сопряжения WHOOP</string>
     <string name="live_history_syncing">Загрузка истории с браслета</string>
+    <string name="add_device_oura_power_users_title">Для опытных пользователей.</string>
+    <string name="add_device_oura_adopt_failed_help">Чаще всего кольцо не было полностью сброшено в приложении Oura или приложение Oura все еще работает. Сбросьте кольцо еще раз, принудительно закройте Oura и повторите попытку. Если не получается, возможно, ваше кольцо относится к поколению, которое NOOP пока не может принять. Импорт из файла по-прежнему доступен.</string>
+    <string name="automations_skip_this_nap">Пропустить этот дневной сон</string>
+    <string name="automations_nap_quiet_mean_hr">Спокойно и без движения, средний пульс ~%1$d уд/мин.</string>
+    <string name="automations_nap_quiet">Спокойно и без движения.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Время отхода ко сну для ограничения кофеина</string>
+    <string name="caffeine_logged_toast">Кофеин записан.</string>
+    <string name="caffeine_most_recent_intake_ago">последний прием около %1$s назад</string>
+    <string name="insights_rel_none_flat">Связи нет (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">Нет положительной связи (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">Нет отрицательной связи (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">Слабая положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">Слабая отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">Умеренная положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">Умеренная отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">Сильная положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">Сильная отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">Очень сильная положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">Очень сильная отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Сигнал потерян, коучинг приостановлен</string>
+    <string name="live_session_state_above_band">Выше сегодняшнего диапазона</string>
+    <string name="live_session_state_below_band">Ниже сегодняшнего диапазона</string>
+    <string name="live_session_state_in_band">В сегодняшнем диапазоне</string>
+    <string name="live_session_recovery_none">Сегодня Recovery пока нет. Отслеживается средний диапазон.</string>
+    <string name="live_session_recovery_low">Сегодняшний потолок ниже. Recovery: %1$d%%.</string>
+    <string name="live_session_recovery_mid">Обычный день. Recovery: %1$d%%, поэтому диапазон в середине.</string>
+    <string name="live_session_recovery_high">Запас сил большой. Recovery: %1$d%%, поэтому сегодняшний потолок выше.</string>
+    <string name="live_session_no_buzzes">Вибраций не отправлено.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Показывает ночную оценку SpO₂ вашего браслета на плитке «Кислород в крови», если нет откалиброванного значения в процентах: байт-кандидат @82 у WHOOP 5.0/MG или собственные показания кольца Oura, где каждое измерение сначала ограничивается 100 % (иначе сырые показания кольца завышены). Это НЕПРОВЕРЕННОЕ значение, рассчитанное браслетом. Кандидат WHOOP в большинстве ночей хорошо совпадал с эталонным устройством, но в некоторых расходился в обратную сторону; значение Oura пока проверено лишь на нескольких ночах. Показывается как «оценка» и никогда не используется в Recovery и оценке недомогания. По умолчанию выключено.</string>
+    <string name="settings_stress_personal_blurb">Оценивает почасовую динамику стресса за сегодня относительно ВАШЕЙ собственной многодневной базы (как обычно проходят ваши дни, в стиле Oura), а не относительно спокойных часов самого дня. Порог пока подобран по одному человеку, поэтому это альтернативный взгляд, а не вариант по умолчанию. Только пульс; никогда не используется в Recovery и оценке недомогания. По умолчанию выключено.</string>
+    <string name="settings_wellness_blurb">Необязательные сигналы самочувствия на устройстве. Каждый по умолчанию выключен, считается только на этом телефоне по уже имеющимся у вас данным и никогда не является медицинским диагнозом.</string>
+    <string name="settings_illness_detail">Следит за пульсом покоя, HRV и температурой кожи в поисках закономерности, которая часто появляется до того, как вы почувствуете недомогание, и мягко предупреждает. Это наблюдение за вашими собственными показателями, а не диагноз.</string>
+    <string name="settings_cycle_detail">Определяет приблизительную фазу менструального цикла по ночному сдвигу температуры кожи, только на этом устройстве. Только для общего представления: это не контрацепция, не прогноз фертильности и не медицинская услуга.</string>
+    <string name="settings_hydration_detail">Добавляет простой журнал жидкости с дневной целью, которая подстраивается под ваш Strain. Нажмите, чтобы добавить глоток, чашку или бутылку, и следите, как заполняется кольцо прогресса. Только на этом телефоне. Ничего не синхронизируется.</string>
+    <string name="settings_autodetect_detail">После синхронизации NOOP просматривает ваш недавний пульс в поисках продолжительного повышенного участка, похожего на тренировку, и предлагает сохранить его. Он только предлагает. Ничего не сохраняется, пока вы не нажмете «Сохранить», и любое предложение можно отклонить. Если выключить, новых предложений не будет; тренировки, уже попавшие в историю, останутся. Намеренно осторожно, поэтому отдельную тренировку можно пропустить. Только на этом телефоне.</string>
+    <string name="settings_keep_screen_detail">Не дает экрану гаснуть, пока вы записываете тренировку, чтобы пульс в реальном времени оставался виден и телефон не затемнялся. Действует только во время записи. Остальное время экран отключается как обычно. Если оставить включенным, батарея расходуется чуть больше, а разблокированный экран остается видимым всю тренировку, поэтому выключите, если это важно.</string>
+    <string name="settings_rhythm_detail">Экспериментальная картина ритма от удара к удару: диаграмма Пуанкаре и простые показатели регулярности по спокойным окнам покоя. Это не ЭКГ и не диагноз; перед включением вы прочитаете краткое предупреждение и примете его.</string>
+    <string name="settings_coach_signals_detail">Если необязательный ИИ-тренер настроен с вашим собственным ключом, в его контекст также попадает краткая сводка ваших самых сильных закономерностей на устройстве и отметок Лабораторного журнала. Только сводка; необработанные данные не покидают телефон. Сначала нужно согласие на данные в самом тренере.</string>
+    <string name="settings_recovery_blurb">Ежедневная оценка готовности в NOOP называется Recovery. Она со временем выучивается по вашему HRV, пульсу покоя и другим данным. Ваша история сохраняется.</string>
+    <string name="settings_recovery_baseline_reset_toast">База Recovery сброшена. NOOP заново изучит ее с этой ночи. Ваша история сохраняется, а на стабилизацию уйдет несколько ночей.</string>
+    <string name="wmc_live_hr_note">Оба передают пульс в реальном времени в NOOP по Bluetooth.</string>
+    <string name="wmc_history_feature">История Sleep, Recovery и Strain</string>
+    <string name="wmc_history_note">История 4.0 полностью расшифрована. На 5/MG расшифровка истории экспериментальная: пульс в реальном времени работает, более глубокая история еще изучается.</string>
+    <string name="wmc_rebroadcast_feature">NOOP ретранслирует ваш пульс (зал / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Источники данных → «Транслировать пульс с этого телефона» превращает ТЕЛЕФОН в стандартный BLE-датчик пульса с тем пульсом, который читает NOOP, поэтому это работает и с 4.0. Это локальный Bluetooth; ничего не покидает телефон.</string>
+    <string name="wmc_own_broadcast_feature">Браслет передает собственный пульс</string>
+    <string name="wmc_own_broadcast_note">4.0 получает запрос через собственную команду трансляции и отвечает, но прочитать обратно, действительно ли она вещает, нельзя, и это подтверждено на одном браслете с одной прошивкой. 5/MG использует настройку прошивки whoop_live_hr_in_adv_ind_pkt, которую NOOP считывает обратно.</string>
+    <string name="wmc_steps_note">4.0 не передает число шагов, поэтому NOOP ОЦЕНИВАЕТ шаги по движению, калибруя по вашему телефону (Настройки → Профиль → Оценка шагов). 5/MG сообщает счетчик движения, который NOOP читает напрямую.</string>
+    <string name="wmc_rename_feature">Переименование Bluetooth-имени браслета</string>
+    <string name="wmc_rename_note">Переименование работает через команду прошивки 4.0; для 5/MG этот путь не поддерживается.</string>
+    <string name="wmc_buzz_feature">Вибрация браслета (будильники, тактильные сигналы, время)</string>
+    <string name="wmc_partly">Частично</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d прием еще в оценке</item>
+        <item quantity="few">%1$d приема еще в оценке</item>
+        <item quantity="many">%1$d приемов еще в оценке</item>
+        <item quantity="other">%1$d приема еще в оценке</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d подталкивание</item>
+        <item quantity="few">%1$d подталкивания</item>
+        <item quantity="many">%1$d подталкиваний</item>
+        <item quantity="other">%1$d подталкивания</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d замедление</item>
+        <item quantity="few">%1$d замедления</item>
+        <item quantity="many">%1$d замедлений</item>
+        <item quantity="other">%1$d замедления</item>
+    </plurals>
 </resources>

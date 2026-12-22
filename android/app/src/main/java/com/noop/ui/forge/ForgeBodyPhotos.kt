@@ -131,7 +131,11 @@ internal fun ForgeBodyPhotosPage(onBack: () -> Unit) {
     var deleting by remember { mutableStateOf<BodyPhotoStore.Photo?>(null) }
     var left by remember { mutableIntStateOf(0) }
     var right by remember { mutableIntStateOf(0) }
-    LaunchedEffect(revision) { photos = withContext(Dispatchers.IO) { BodyPhotoStore.all(context) } }
+    var read by remember { mutableStateOf(false) }
+    LaunchedEffect(revision) {
+        photos = withContext(Dispatchers.IO) { BodyPhotoStore.all(context) }
+        read = true
+    }
     val series = photos.filter { it.pose == pose }
     // Oldest against newest, the comparison people want (`resetSelection`).
     LaunchedEffect(pose, series.size) { left = 0; right = (series.size - 1).coerceAtLeast(0) }
@@ -146,7 +150,9 @@ internal fun ForgeBodyPhotosPage(onBack: () -> Unit) {
                 FilterChip(selected = pose == p, onClick = { pose = p }, label = { Text(poseLabel(p)) })
             }
         }
-        if (series.isEmpty()) {
+        if (!read) {
+            ForgePageLoading(cards = 1)
+        } else if (series.isEmpty()) {
             ForgeTitledCard(title = stringResource(R.string.forge_bp_none, poseLabel.lowercase(Locale.getDefault())), blurb = null) {}
         } else {
             ForgeTitledCard(title = stringResource(R.string.forge_bp_then_now), blurb = null) {

@@ -1,14 +1,6 @@
 {
   "android": [
     [
-      "android/app/src/main/java/com/noop/ui/AddDeviceWizard.kt",
-      "The most common cause is the ring was not fully reset in the Oura app, or the Oura "
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/BreatheScreen.kt",
-      "%.1f br/min"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/Charts.kt",
       "Breakdown, ${segments.size} segments"
     ],
@@ -79,14 +71,6 @@
     [
       "android/app/src/main/java/com/noop/ui/PipBar.kt",
       "$label: $valueText $unit"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/SettingsScreen.kt",
-      "Scores today's hour-by-hour stress timeline against YOUR own cross-day baseline "
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/SettingsScreen.kt",
-      "Surfaces your strap's nightly SpO₂ estimate in the Blood Oxygen tile when no "
     ],
     [
       "android/app/src/main/java/com/noop/ui/StepsCalibrationScreen.kt",

@@ -95,7 +95,7 @@ private fun NapReviewRow(nap: NapCandidate, onAccept: () -> Unit, onDismiss: () 
         Spacer(Modifier.width(8.dp))
         NapActionButton(Icons.Filled.Check, StudioText.t("Keep this nap"), Palette.statusPositive, onAccept)
         Spacer(Modifier.width(8.dp))
-        NapActionButton(Icons.Filled.Close, "Skip this nap", Palette.textTertiary, onDismiss)
+        NapActionButton(Icons.Filled.Close, uiString(R.string.automations_skip_this_nap), Palette.textTertiary, onDismiss)
     }
 }
 
@@ -126,7 +126,7 @@ private fun napWindowLabel(nap: NapCandidate, ctx: android.content.Context): Str
 }
 
 private fun napDetailLabel(nap: NapCandidate): String =
-    if (nap.meanHr != null) "Quiet and settled, mean HR ~${nap.meanHr} bpm." else "Quiet and settled."
+    if (nap.meanHr != null) uiString(R.string.automations_nap_quiet_mean_hr, nap.meanHr) else uiString(R.string.automations_nap_quiet)
 
 // MARK: - Per-weekday wake-time overrides (PR #554 reimpl under NoopApp)
 
@@ -168,7 +168,7 @@ internal fun AlarmDayOverridePicker(
                 }
                 TimeChip(
                     minutes = effective,
-                    accessibilityLabel = "${smartAlarmWeekdayName(dow)} wake time",
+                    accessibilityLabel = StudioText.t("%@ wake time", smartAlarmWeekdayName(dow)),
                     onPicked = { onSetOverride(dow, it) },
                 )
             }
@@ -246,10 +246,12 @@ internal fun smartAlarmWeekdaySummary(days: Set<Int>): String = when {
         .joinToString(", ") { smartAlarmWeekdayName(it) }
 }
 
-private fun smartAlarmWeekdayInitial(dow: Int): String = when (dow) {
-    1 -> "S"; 2 -> "M"; 3 -> "T"; 4 -> "W"; 5 -> "T"; 6 -> "F"; 7 -> "S"; else -> "?"
-}
+// Narrow day letter in the phone's language (1 = Sunday ... 7 = Saturday, as the alarm stores it).
+private fun smartAlarmWeekdayInitial(dow: Int): String =
+    if (dow !in 1..7) "?" else java.time.DayOfWeek.of(if (dow == 1) 7 else dow - 1)
+        .getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault())
 
 private fun smartAlarmWeekdayName(dow: Int): String = when (dow) {
-    1 -> "Sun"; 2 -> "Mon"; 3 -> "Tue"; 4 -> "Wed"; 5 -> "Thu"; 6 -> "Fri"; 7 -> "Sat"; else -> "?"
+    1 -> StudioText.t("Sun"); 2 -> StudioText.t("Mon"); 3 -> StudioText.t("Tue"); 4 -> StudioText.t("Wed")
+    5 -> StudioText.t("Thu"); 6 -> StudioText.t("Fri"); 7 -> StudioText.t("Sat"); else -> "?"
 }

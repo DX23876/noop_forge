@@ -431,22 +431,26 @@ class WhoopConnectionService : Service() {
                 if (batteryKey != lastBatteryAlertKey) {
                     // Battery alerts — low (≤15%) and charge-complete (100%). The once-per-crossing
                     // dedupe is persisted in NoopPrefs (BatteryAlertPolicy), so no in-memory pct tracking.
-                    BatteryAlertNotifier.onBatteryUpdate(
-                        this@WhoopConnectionService,
-                        currPct = state.batteryPct?.roundToInt(),
-                        charging = state.charging,
-                    )
-                    // ESCALATION 1 — critical SoC (iOS/macOS twin: BatteryNotifier.onCriticalBattery). A
-                    // SECOND, lower crossing (12%) with its own persisted gate, because the 15% alert above
-                    // latches until the cell recovers to 25%: measured, a user got that one warning and then
-                    // total silence across the final ~3 h down to the ~10% hardware cutoff, and lost the
-                    // night. Sits beside onBatteryUpdate rather than in the estimator block below because it
-                    // is the same kind of pure SoC policy — no Room read, no slope fit.
-                    BatteryAlertNotifier.onCriticalBattery(
-                        this@WhoopConnectionService,
-                        currPct = state.batteryPct?.roundToInt(),
-                        charging = state.charging,
-                    )
+                    // A crossing goes through the messages list and the core's budget, blocking calls: not on this
+                    // scope's main thread, which the opening app shares.
+                    withContext(Dispatchers.IO) {
+                        BatteryAlertNotifier.onBatteryUpdate(
+                            this@WhoopConnectionService,
+                            currPct = state.batteryPct?.roundToInt(),
+                            charging = state.charging,
+                        )
+                        // ESCALATION 1 — critical SoC (iOS/macOS twin: BatteryNotifier.onCriticalBattery). A
+                        // SECOND, lower crossing (12%) with its own persisted gate, because the 15% alert above
+                        // latches until the cell recovers to 25%: measured, a user got that one warning and then
+                        // total silence across the final ~3 h down to the ~10% hardware cutoff, and lost the
+                        // night. Sits beside onBatteryUpdate rather than in the estimator block below because it
+                        // is the same kind of pure SoC policy — no Room read, no slope fit.
+                        BatteryAlertNotifier.onCriticalBattery(
+                            this@WhoopConnectionService,
+                            currPct = state.batteryPct?.roundToInt(),
+                            charging = state.charging,
+                        )
+                    }
                 }
 
                 // Predictive runtime alert (iOS/macOS twin: BatteryNotifier.onRuntimeEstimate):
@@ -467,11 +471,14 @@ class WhoopConnectionService : Service() {
                         val rated = if (state.whoop5Detected) BatteryEstimator.ratedLifeHoursWhoop5
                                     else BatteryEstimator.ratedLifeHoursWhoop4
                         val estimate = BatteryEstimator.estimate(samples, rated)
-                        BatteryAlertNotifier.onRuntimeEstimate(
-                            this@WhoopConnectionService,
-                            remainingHours = estimate?.hoursRemaining,
-                            charging = state.charging,
-                        )
+                        // Off the main thread, as the two alerts above: a crossing asks the core.
+                        withContext(Dispatchers.IO) {
+                            BatteryAlertNotifier.onRuntimeEstimate(
+                                this@WhoopConnectionService,
+                                remainingHours = estimate?.hoursRemaining,
+                                charging = state.charging,
+                            )
+                        }
                         // ESCALATION 2 — bedtime night-guard (iOS/macOS twin:
                         // BatteryNotifier.onBedtimeRunway). Near the LEARNED habitual bedtime, does the
                         // strap actually clear TONIGHT? Uses the cutoff-aware runtime, because the raw
@@ -482,16 +489,18 @@ class WhoopConnectionService : Service() {
                         // midsleep learner exists to serve. Rides the same SoC-change gate as the
                         // runtime alert, so it never adds work to the live-HR path.
                         refreshHabitualMidsleep()
-                        BatteryAlertNotifier.onBedtimeRunway(
-                            this@WhoopConnectionService,
-                            nowSecOfDay = localSecOfDayNow(),
-                            habitualMidsleepSec = habitualMidsleepCache,
-                            typicalSleepHours = BatteryEstimator.typicalSleepHours(
-                                dayState.days.mapNotNull { d -> d.totalSleepMin?.let { it / 60.0 } },
-                            ),
-                            usableRemainingHours = estimate?.let { BatteryEstimator.usableRemainingHours(it) },
-                            charging = state.charging,
-                        )
+                        withContext(Dispatchers.IO) {
+                            BatteryAlertNotifier.onBedtimeRunway(
+                                this@WhoopConnectionService,
+                                nowSecOfDay = localSecOfDayNow(),
+                                habitualMidsleepSec = habitualMidsleepCache,
+                                typicalSleepHours = BatteryEstimator.typicalSleepHours(
+                                    dayState.days.mapNotNull { d -> d.totalSleepMin?.let { it / 60.0 } },
+                                ),
+                                usableRemainingHours = estimate?.let { BatteryEstimator.usableRemainingHours(it) },
+                                charging = state.charging,
+                            )
+                        }
                     }
                 }
                 // Feed the home-screen widget from the same stream — this service is its heartbeat

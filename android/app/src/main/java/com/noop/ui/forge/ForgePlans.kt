@@ -84,13 +84,20 @@ internal fun ForgePlanLibrary(onBack: () -> Unit, onOpen: (String) -> Unit, onBu
                               onTemplates: () -> Unit, onNewPlan: () -> Unit) {
     val context = LocalContext.current
     var snapshot by remember { mutableStateOf<CorePlans.Snapshot?>(null) }
-    LaunchedEffect(Unit) { snapshot = core(context) { CorePlans.snapshot() } }
+    var read by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshot = core(context) { CorePlans.snapshot() }
+        read = true
+    }
     BackHandler { onBack() }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_plan_plans), onBack)
         val plans = snapshot?.plans.orEmpty()
             .sortedWith(compareByDescending<CorePlans.Plan> { it.isActive }.thenBy { it.title.lowercase() })
-        if (plans.isEmpty()) {
+        // "No plan yet" is only said once the plans were read.
+        if (!read) {
+            ForgePageLoading(cards = 1)
+        } else if (plans.isEmpty()) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_plan_none_title), style = Forge.type.headline,
                      color = Forge.colors.text)
@@ -160,6 +167,7 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
     var plan by remember { mutableStateOf<CorePlans.Plan?>(null) }
     var review by remember { mutableStateOf<CorePlans.Review?>(null) }
     var runs by remember { mutableStateOf<List<CorePlans.BlockRun>>(emptyList()) }
+    var read by remember { mutableStateOf(false) }
     var replaced by remember { mutableStateOf<String?>(null) }
     var confirmingDelete by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
@@ -172,6 +180,7 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
         checks = core(context) { PlanChecks.load(context) }
         val snapshot = core(context) { CorePlans.snapshot() }
         plan = snapshot?.plans?.firstOrNull { it.id == planId }
+        read = true
         replaced = snapshot?.plans?.firstOrNull {
             it.isActive && it.id != planId && it.kind == plan?.kind
         }?.title
@@ -188,7 +197,10 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
     SettingsColumn {
         PageTitle(current?.title?.ifEmpty { stringResource(R.string.forge_plan_unnamed) }
                       ?: stringResource(R.string.forge_plan_plans), onBack)
-        if (current == null) return@SettingsColumn
+        if (current == null) {
+            if (!read) ForgePageLoading()
+            return@SettingsColumn
+        }
 
         // Being followed, or not, and the one button that changes it.
         ForgeCard(Modifier.fillMaxWidth()) {

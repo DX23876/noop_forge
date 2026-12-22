@@ -135,6 +135,10 @@ private val CycleTopic.icon: ImageVector get() = when (this) {
 internal class CycleLoaded(val starts: List<String>, val todayLog: CoreCycle.LogDay, val snap: CycleSnapshot?,
                            val pattern: CoreCycle.Pattern?)
 
+/** What [rememberCycle] keeps its answer under, so a page can ask whether that read has come back. */
+private fun cycleKey(enabled: Boolean, learning: Boolean, showFertile: Boolean): String =
+    "cycle.loaded.$enabled.$learning.$showFertile.${com.noop.ui.logicalDayNow()}"
+
 /** Reads the cycle from the shared core off the main thread and re-arms the fertile reminder. */
 @Composable
 internal fun rememberCycle(viewModel: AppViewModel, reload: Int, learning: Boolean = false, showFertile: Boolean): CycleLoaded? {
@@ -144,8 +148,7 @@ internal fun rememberCycle(viewModel: AppViewModel, reload: Int, learning: Boole
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     // Opens on what it held when the cycle was last shown in this process (`produceCachedState`) and reads again
     // behind it; switched off, it holds nothing.
-    val loaded by produceCachedState<CycleLoaded?>("cycle.loaded.$enabled.$learning.$showFertile.${com.noop.ui.logicalDayNow()}", null,
-                                                   starts, coreRevision, reload) {
+    val loaded by produceCachedState<CycleLoaded?>(cycleKey(enabled, learning, showFertile), null, starts, coreRevision, reload) {
         if (!enabled) null else withContext(Dispatchers.IO) {
             val out = runCatching { CoreCycle.read(context, showFertile, learning, dismissedTrainingWorkouts(context)) }.getOrNull()
                 ?: return@withContext null
@@ -200,7 +203,8 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
         }
         val snap = loaded?.snap
         if (snap == null) {
-            Spacer(Modifier.height(ForgeMetrics.space8))
+            if (!ForgeTabCache.isRead(cycleKey(enabled, learning, showFertile))) ForgePageLoading(cards = 3)
+            else Spacer(Modifier.height(ForgeMetrics.space8))
             return@SettingsColumn
         }
         ForgeCard(Modifier.fillMaxWidth()) {

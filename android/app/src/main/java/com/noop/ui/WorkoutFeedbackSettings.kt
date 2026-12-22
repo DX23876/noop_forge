@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.analytics.Sport
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Fork (DX23876), Android parity 2026-11-12: the workout's voice and warning choices, as iOS's
@@ -37,9 +40,11 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
     val c = LocalContext.current
     val imperial = UnitPrefs.distanceSystem(c) == UnitSystem.IMPERIAL
     // Speed or pace, and whether auto-pause applies, are the core's call for this sport.
-    val sportInfo = remember(sport) {
-        com.noop.core.SwiftCore.call("workout.voice.sport", org.json.JSONObject().put("sport", sport.name).toString())
-            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+    val sportInfo by produceState<org.json.JSONObject?>(null, sport) {
+        value = withContext(Dispatchers.IO) {
+            com.noop.core.SwiftCore.call("workout.voice.sport", org.json.JSONObject().put("sport", sport.name).toString())
+                ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+        }
     }
     val usesSpeed = sportInfo?.optBoolean("usesSpeed") ?: false
     var voice by remember { mutableStateOf(WorkoutVoicePrefs.enabled(c)) }

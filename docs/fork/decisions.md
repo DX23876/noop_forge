@@ -3856,3 +3856,20 @@ Analysis migration required: no
   value it kept the colours of the appearance the app opened in. Warning text uses `statusWarningForeground`.
 
 Analysis migration required: no
+
+### 2026-12-22 — Android: the main thread asks nobody, identical reads are asked once, loading is not empty
+
+- **No core call on the main thread while the app opens.** The inbox (`UpdateStore`) is read on its own thread and the
+  bell uses the last known count until then; the strap alarm's plan is read in the background and only the latest
+  request arms, still from the main thread; widgets, battery alerts and the morning nudges ask off it. A notification,
+  a call or a Quick Settings tile no longer builds the Bluetooth client in a cold process (`bleIfBuilt`). Left as it
+  is: `CoreShadow.ensureStarted` on every connect (`WhoopBleClient`), which needs a real strap to change.
+- **`CoreSharedReads`.** The same read asked by several cards at once goes to the core once. Every operation not known
+  to only read counts as a change and separates the reads before it from those after it, so a new operation costs
+  sharing, never a stale answer. Nothing is cached once the answer is out.
+- **Loading placeholders** on about forty Forge pages (`ForgePageLoading`, `ForgeLinesLoading`).
+- **Ember is a light look only**, so the status bar follows the page (`forgeDark`), not the phone's dark mode.
+- iPhone: energy summaries, workout de-duplication and activity suggestions work off the main actor, the daily rows are
+  read once per refresh, and an unchanged training guidance is not published again.
+
+Analysis migration required: no

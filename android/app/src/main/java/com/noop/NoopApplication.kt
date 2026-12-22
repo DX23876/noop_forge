@@ -223,15 +223,28 @@ class NoopApplication : Application() {
         return if (SourceIdentity.isWhoop(row)) id else WhoopBleClient.DEFAULT_DEVICE_ID
     }
 
+    /**
+     * [ble] only if something built it already. Building it reads the registry, which waits for the core to open its
+     * store, so a notification, a phone call or a Quick Settings tile that wakes the process asks this one from the
+     * main thread. Null means the same as a client with no link: no strap is connected in this process.
+     */
+    val bleIfBuilt: WhoopBleClient? get() = if (lazyBle.isInitialized()) lazyBle.value else null
+
     /** Process-wide BLE client. Owns the GATT connection and outlives any single Activity/ViewModel. */
-    val ble: WhoopBleClient by lazy {
+    val ble: WhoopBleClient get() = lazyBle.value
+
+    private val lazyBle: Lazy<WhoopBleClient> = lazy {
         val startupId = whoopStartupDeviceId()
         WhoopBleClient(
             applicationContext,
             repository = repository,
             deviceId = startupId,
+            // On a thread of its own: with push set up, the core checks the stored address first, and an offload ends
+            // on the main thread.
             successfulOffloadSink = {
-                SelfHostedPushScheduler.enqueueAfterSuccessfulOffload(applicationContext)
+                kotlin.concurrent.thread(name = "push-enqueue", isDaemon = true) {
+                    runCatching { SelfHostedPushScheduler.enqueueAfterSuccessfulOffload(applicationContext) }
+                }
             },
         ).apply {
             // #1881: the same fact seeds the connect gate, closing the launch race where the radio can

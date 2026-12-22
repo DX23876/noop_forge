@@ -76,7 +76,12 @@ object SwiftCore {
      * limit, and nothing in the report said what had filled it. The frame a heap death lands on is the next
      * allocation, not the cause, so the report has to carry what the bridge moved BEFORE it.
      */
-    fun call(op: String, args: String): String? {
+    fun call(op: String, args: String): String? = sharedReads.call(op, args) { callNow(op, args) }
+
+    /** The same read asked by several cards at once goes to the core once ([CoreSharedReads]). */
+    private val sharedReads = CoreSharedReads { CoreShadow.dataRevision.value.toLong() }
+
+    private fun callNow(op: String, args: String): String? {
         val started = System.nanoTime()
         val ticket = CoreCallTrail.begin(op, args.length)
         var answer: String? = null

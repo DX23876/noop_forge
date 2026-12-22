@@ -9346,4 +9346,71 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="live_encrypted_stream">Conexión cifrada. Controles e historial disponibles.</string>
     <string name="live_stream_no_bond">En directo, sin emparejar con WHOOP</string>
     <string name="live_history_syncing">Cargando el historial de la banda</string>
+    <string name="add_device_oura_power_users_title">Para usuarios avanzados.</string>
+    <string name="add_device_oura_adopt_failed_help">La causa más común es que el anillo no se restableció por completo en la app de Oura, o que la app de Oura sigue abierta. Restablece el anillo de nuevo, fuerza el cierre de Oura e inténtalo otra vez. Si sigue fallando, puede que tu anillo sea de una generación que NOOP aún no puede adoptar. Aun así puedes usar la importación de archivos.</string>
+    <string name="automations_skip_this_nap">Omitir esta siesta</string>
+    <string name="automations_nap_quiet_mean_hr">Tranquilo y relajado, FC media ~%1$d lpm.</string>
+    <string name="automations_nap_quiet">Tranquilo y relajado.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Hora de dormir para el límite de cafeína</string>
+    <string name="caffeine_logged_toast">Cafeína registrada.</string>
+    <string name="caffeine_most_recent_intake_ago">última toma hace unos %1$s</string>
+    <string name="insights_rel_none_flat">Sin relación (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">Sin relación positiva (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">Sin relación negativa (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">Una relación positiva débil (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">Una relación negativa débil (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">Una relación positiva moderada (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">Una relación negativa moderada (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">Una relación positiva fuerte (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">Una relación negativa fuerte (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">Una relación positiva muy fuerte (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">Una relación negativa muy fuerte (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Señal perdida, coaching en pausa</string>
+    <string name="live_session_state_above_band">Por encima de la banda de hoy</string>
+    <string name="live_session_state_below_band">Por debajo de la banda de hoy</string>
+    <string name="live_session_state_in_band">Dentro de la banda de hoy</string>
+    <string name="live_session_recovery_none">Aún no hay Recovery hoy. Se vigila una banda intermedia.</string>
+    <string name="live_session_recovery_low">El techo de hoy es más bajo. Recovery es %1$d%%.</string>
+    <string name="live_session_recovery_mid">Un día intermedio. Recovery es %1$d%%, así que la banda queda en el centro.</string>
+    <string name="live_session_recovery_high">Mucha energía de reserva. Recovery es %1$d%%, así que el techo de hoy es más alto.</string>
+    <string name="live_session_no_buzzes">No se envió ningún aviso.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Muestra la estimación nocturna de SpO₂ de tu pulsera en la tarjeta Oxígeno en sangre cuando no hay un porcentaje calibrado: el byte candidato @82 de una WHOOP 5.0/MG, o la propia lectura de un anillo Oura con cada muestra limitada primero al 100 % (si no, la lectura bruta del anillo sale alta). Es un valor calculado por la pulsera SIN VERIFICAR. El candidato de WHOOP coincidió bastante con un dispositivo de referencia la mayoría de las noches, pero se movió en sentido contrario en algunas; el de Oura solo se ha comprobado en unas pocas noches. Se muestra como «estimación» y nunca se usa en Recovery ni en la puntuación de enfermedad. Desactivado por defecto.</string>
+    <string name="settings_stress_personal_blurb">Puntúa la línea de tiempo de estrés de hoy, hora a hora, frente a TU propia base de varios días (cómo suelen ser tus días, al estilo Oura) en lugar de las horas tranquilas del propio día. El umbral se ha ajustado hasta ahora con una sola persona de referencia, así que es una visión alternativa, no la predeterminada. Solo FC; nunca se usa en Recovery ni en la puntuación de enfermedad. Desactivado por defecto.</string>
+    <string name="settings_wellness_blurb">Señales de bienestar opcionales y en el dispositivo. Cada una está desactivada por defecto, se calcula solo en este teléfono con datos que ya tienes y nunca es un diagnóstico médico.</string>
+    <string name="settings_illness_detail">Vigila tu frecuencia cardíaca en reposo, HRV y temperatura de la piel en busca del patrón que suele aparecer antes de encontrarte mal y muestra un aviso suave. Es una observación de tus propias cifras, no un diagnóstico.</string>
+    <string name="settings_cycle_detail">Lee una fase aproximada del ciclo menstrual a partir del cambio nocturno de la temperatura de tu piel, solo en este dispositivo. Solo para tener conciencia: no es anticoncepción, ni un predictor de fertilidad, ni un servicio médico.</string>
+    <string name="settings_hydration_detail">Añade un registro sencillo de líquidos con un objetivo diario que se ajusta a tu Strain. Toca para añadir un sorbo, una taza o una botella y mira cómo se llena un anillo de progreso. Solo en este teléfono. No se sincroniza nada.</string>
+    <string name="settings_autodetect_detail">Tras una sincronización, NOOP revisa tu frecuencia cardíaca reciente en busca de un tramo elevado y sostenido que parezca ejercicio y te ofrece guardarlo. Solo sugiere. No se guarda nada hasta que toques Guardar, y puedes descartar cualquier sugerencia. Si lo desactivas, dejan de aparecer sugerencias; los entrenamientos que ya están en tu historial se conservan. Es conservador a propósito, así que algún entrenamiento puede pasar desapercibido. Solo en este teléfono.</string>
+    <string name="settings_keep_screen_detail">Mantiene la pantalla encendida mientras grabas un entrenamiento, para que tu frecuencia cardíaca en directo siga visible sin que el teléfono atenúe la pantalla. Solo se aplica durante una grabación. El resto del tiempo la pantalla se apaga con normalidad. Dejarlo activado gasta algo más de batería y hace que tu pantalla desbloqueada siga visible durante todo el entrenamiento, así que desactívalo si eso te preocupa.</string>
+    <string name="settings_rhythm_detail">Una imagen experimental del ritmo latido a latido: un diagrama de Poincaré y estadísticas sencillas de regularidad de ventanas tranquilas en reposo. No es un ECG ni un diagnóstico; antes de activarlo leerás un breve aviso y lo aceptarás.</string>
+    <string name="settings_coach_signals_detail">Cuando el Coach opcional está configurado con tu propia clave, incluye además en su contexto un breve resumen de tus patrones más claros en el dispositivo y de los marcadores del Cuaderno de laboratorio. Solo el resumen; ningún dato en bruto sale de tu teléfono. Requiere antes el consentimiento de datos propio del Coach.</string>
+    <string name="settings_recovery_blurb">Recovery es la puntuación diaria de preparación de NOOP, que aprende con el tiempo de tu propia HRV, tu frecuencia cardíaca en reposo y más. Tu historial se conserva.</string>
+    <string name="settings_recovery_baseline_reset_toast">Base de Recovery restablecida. NOOP la volverá a aprender desde esta noche. Tu historial se conserva y tarda unas noches en estabilizarse.</string>
+    <string name="wmc_live_hr_note">Ambas envían la FC en directo a NOOP por Bluetooth.</string>
+    <string name="wmc_history_feature">Historial de Sleep, Recovery y Strain</string>
+    <string name="wmc_history_note">El historial de la 4.0 está totalmente decodificado. En una 5/MG la decodificación del historial es experimental: la FC en directo funciona, pero el historial más profundo aún se está mapeando.</string>
+    <string name="wmc_rebroadcast_feature">NOOP retransmite tu FC (gimnasio / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Fuentes de datos → «Broadcast HR desde este teléfono» convierte tu TELÉFONO en un sensor de FC BLE estándar con la FC que NOOP esté leyendo, así que también funciona con una 4.0. Es Bluetooth local; nada sale de tu teléfono.</string>
+    <string name="wmc_own_broadcast_feature">La pulsera emite su propia FC</string>
+    <string name="wmc_own_broadcast_note">A una 4.0 se le pide por su propio comando de emisión y responde, pero nada puede leer de vuelta si realmente emite, y solo se ha confirmado en una pulsera con un firmware. Una 5/MG usa el ajuste de firmware whoop_live_hr_in_adv_ind_pkt, que NOOP lee de vuelta.</string>
+    <string name="wmc_steps_note">Una 4.0 no envía recuento de pasos, así que NOOP ESTIMA los pasos a partir del movimiento, calibrado con tu teléfono (Ajustes → Perfil → Estimación de pasos). Una 5/MG informa de un contador de movimiento que NOOP lee directamente.</string>
+    <string name="wmc_rename_feature">Cambiar el nombre Bluetooth de la pulsera</string>
+    <string name="wmc_rename_note">El cambio de nombre funciona con el comando de firmware de la 4.0; la ruta de la 5/MG no es compatible.</string>
+    <string name="wmc_buzz_feature">Hacer vibrar la pulsera (alarmas, háptica, hora)</string>
+    <string name="wmc_partly">Parcialmente</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d toma aún en la estimación</item>
+        <item quantity="many">%1$d tomas aún en la estimación</item>
+        <item quantity="other">%1$d tomas aún en la estimación</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d aviso de empuje</item>
+        <item quantity="many">%1$d avisos de empuje</item>
+        <item quantity="other">%1$d avisos de empuje</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d aviso de bajada</item>
+        <item quantity="many">%1$d avisos de bajada</item>
+        <item quantity="other">%1$d avisos de bajada</item>
+    </plurals>
 </resources>

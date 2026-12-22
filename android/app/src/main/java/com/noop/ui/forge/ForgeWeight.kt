@@ -172,7 +172,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                 }
                 LogButton { logging = WeighInDraft(null, null, Instant.now(), null) }
             } else {
-                Text(stringResource(R.string.forge_goals_loading), style = Forge.type.body, color = Forge.colors.textSecondary)
+                ForgePageLoading(3)
             }
             return@SettingsColumn
         }

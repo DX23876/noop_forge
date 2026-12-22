@@ -142,7 +142,7 @@ private data class MetricSpec(
     val displayUnit: String get() = if (whoopEffort) "/21" else unit
 
     fun format(v: Double): String {
-        if (!v.isFinite()) return ","
+        if (!v.isFinite()) return "—"
         // Effort (#268): the stored value is 0–100; convert to 0–21 for display when that scale is picked.
         val shown = if (whoopEffort) UnitFormatter.effortValue(v, EffortScale.WHOOP) else v
         val n = if (decimals == 0) "${shown.roundToInt()}" else String.format(Locale.US, "%.${decimals}f", shown)
@@ -429,6 +429,11 @@ fun TrendsExploreScreen(vm: AppViewModel) {
         }
     }
 
+    // Until the measure was read its emptiness means nothing: the page asked for an import and said "no readings yet"
+    // for the first seconds over a full history.
+    val daysRead by vm.recentDaysRead.collectAsStateWithLifecycle()
+    val read = seriesKeyLoaded == selected.key && (daysRead || loadedSeries.isNotEmpty())
+
     // Resolve the active window with the macOS sparse-widen rule.
     val series = if (seriesKeyLoaded == selected.key) loadedSeries else emptyList()
     // How much data stands behind the measure over the last 13 weeks (iOS `MetricExplorerView.basisLine`).
@@ -462,7 +467,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
 
         // Nothing to explore until history is imported , lead with the verbatim note so
         // the empty picker/chart below is explained.
-        if (series.isEmpty()) {
+        if (series.isEmpty() && read && recentDays.isEmpty()) {
             item {
             DataPendingNote(
                 title = stringResource(R.string.explore_import_title),
@@ -514,6 +519,11 @@ fun TrendsExploreScreen(vm: AppViewModel) {
             style = NoopType.footnote,
             color = if (fellBack) Palette.statusWarningForeground else Palette.textTertiary,
         )
+        }
+
+        if (!read) {
+            item { com.noop.ui.forge.ForgePageLoading() }
+            return@LazyScreenScaffold
         }
 
         // HERO CHART , line over the window + latest "as of" read-out in the card.
@@ -691,7 +701,7 @@ private fun HeroChartCard(
     fellBack: Boolean,
     basis: com.noop.ui.forge.CoreDataBasis.Line? = null,
 ) {
-    val heroValue = latest?.let { metric.format(it.value) } ?: ","
+    val heroValue = latest?.let { metric.format(it.value) } ?: "—"
     // Nothing stored says what is missing in the measure's own words ("No nights yet"), as iOS.
     val asOf = latest?.let { StudioText.t("as of %@", prettyExploreDate(it.day)) } ?: basis?.emptyLine ?: StudioText.t("no readings yet")
     // The range bar above already prints the authoritative reading-count caption; the hero only
@@ -868,7 +878,7 @@ private fun StatRow(
     val prevStat = statOf(prev.map { it.value })
     val hasDelta = s.n > 0 && prevStat.n > 0
     val delta = if (hasDelta) s.mean - prevStat.mean else Double.NaN
-    val deltaText = if (hasDelta) signed(metric, delta) else ","
+    val deltaText = if (hasDelta) signed(metric, delta) else "—"
     val pctChange = if (hasDelta && prevStat.mean != 0.0) {
         ((s.mean - prevStat.mean) / abs(prevStat.mean)) * 100.0
     } else null
@@ -890,7 +900,7 @@ private fun StatRow(
         StatTile(
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(R.string.explore_average),
-            value = if (s.n > 0) metric.format(s.mean) else ",",
+            value = if (s.n > 0) metric.format(s.mean) else "—",
             caption = pluralStringResource(R.plurals.explore_n_days, s.n, s.n),
             accent = metric.accent,
         )
@@ -898,13 +908,13 @@ private fun StatRow(
             StatTile(
                 modifier = Modifier.weight(1f),
                 label = stringResource(R.string.explore_min),
-                value = if (s.n > 0) metric.format(s.min) else ",",
+                value = if (s.n > 0) metric.format(s.min) else "—",
                 accent = Palette.textPrimary,
             )
             StatTile(
                 modifier = Modifier.weight(1f),
                 label = stringResource(R.string.explore_max),
-                value = if (s.n > 0) metric.format(s.max) else ",",
+                value = if (s.n > 0) metric.format(s.max) else "—",
                 accent = Palette.textPrimary,
             )
         }
@@ -922,7 +932,7 @@ private fun StatRow(
             StatTile(
                 modifier = Modifier.weight(1f),
                 label = stringResource(R.string.explore_latest),
-                value = latest?.let { metric.format(it.value) } ?: ",",
+                value = latest?.let { metric.format(it.value) } ?: "—",
                 caption = latest?.day,
                 accent = metric.accent,
             )
@@ -958,7 +968,7 @@ private fun rangeCaption(
     effectiveRange: ExploreRange,
     fellBack: Boolean,
 ): String {
-    if (series.isEmpty()) return ","
+    if (series.isEmpty()) return ""
     val n = windowed.size
     return when {
         !fellBack -> uiPlural(R.plurals.forge_hl_n_readings, n, n) + " · " + range.windowName

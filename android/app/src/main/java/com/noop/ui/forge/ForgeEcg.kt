@@ -82,7 +82,11 @@ internal fun ForgeEcgPage(viewModel: AppViewModel, onBack: () -> Unit) {
     // A reading still running (the page was left by a rotation or a tab) is shown again at once.
     var capture by remember { mutableStateOf(viewModel.ble.ecgReading.active) }
     val enabled = remember { PuffinExperiment.from(context).ecgEnabled }
-    LaunchedEffect(reload) { withContext(Dispatchers.IO) { CoreRead.open(context); CoreEcg.readings() }?.let { readings = it } }
+    var read by remember { mutableStateOf(false) }
+    LaunchedEffect(reload) {
+        withContext(Dispatchers.IO) { CoreRead.open(context); CoreEcg.readings() }?.let { readings = it }
+        read = true
+    }
     androidx.activity.compose.BackHandler(enabled = open != null) { open = null }
     val infoButton: @Composable () -> Unit = {
         IconButton(onClick = { info = true }) {
@@ -107,7 +111,7 @@ internal fun ForgeEcgPage(viewModel: AppViewModel, onBack: () -> Unit) {
                     }
                 }
             }
-            val list = readings ?: return@SettingsColumn
+            val list = readings ?: run { if (!read) ForgePageLoading(cards = 1); return@SettingsColumn }
             EcgSection(stringResource(R.string.forge_ecg_whoop_mg)) {
                 if (list.isEmpty()) {
                     EcgCard {
@@ -307,10 +311,14 @@ private fun EcgDetail(reading: CoreEcg.Reading, all: List<CoreEcg.Reading>, onBa
 @Composable
 private fun EcgComparisonPage(reading: CoreEcg.Reading, other: CoreEcg.Reading, onBack: () -> Unit, infoButton: @Composable () -> Unit) {
     var result by remember(reading.id, other.id) { mutableStateOf<CoreEcg.Comparison?>(null) }
-    LaunchedEffect(reading.id, other.id) { result = withContext(Dispatchers.IO) { CoreEcg.compare(reading.id, other.id) } }
+    var read by remember(reading.id, other.id) { mutableStateOf(false) }
+    LaunchedEffect(reading.id, other.id) {
+        result = withContext(Dispatchers.IO) { CoreEcg.compare(reading.id, other.id) }
+        read = true
+    }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_ecg_compare_title), onBack, infoButton)
-        val r = result ?: return@SettingsColumn
+        val r = result ?: run { if (!read) ForgePageLoading(); return@SettingsColumn }
         val second = ForgeTokens.Color.systemOrange.resolve()
         Column {
             Text(stringResource(R.string.forge_ecg_this, dateTime(reading.startTs)), style = Forge.type.footnote, color = Forge.colors.accent)

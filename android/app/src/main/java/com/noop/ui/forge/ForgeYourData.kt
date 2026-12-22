@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -143,14 +144,16 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
     // "Delete everything on this phone" (iOS `DeleteEverythingView`): what goes and what stays first, then a
     // confirmation that it cannot be undone.
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
+    var read by remember { mutableStateOf(false) }
     val page by produceState<CoreYourData.Page?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
+        read = true
     }
     val onPhone = stringResource(R.string.forge_your_data_on_phone)
     val ecg = stringResource(R.string.forge_your_data_ecg)
     SettingsColumn {
         PageTitle(page?.title ?: stringResource(R.string.forge_your_data), onBack)
-        val p = page ?: return@SettingsColumn
+        val p = page ?: run { if (!read) ForgePageLoading(cards = 3); return@SettingsColumn }
         Text(p.subtitle, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         p.groups.forEach { g ->
             SettingsCard(title = g.title, blurb = g.note) {

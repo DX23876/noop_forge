@@ -42,7 +42,8 @@ enum FitnessWidgetPublisher {
         let stepsByDay = GoalMotivationBuilder.stepsByDay(days: repo.days, apple: await repo.appleDailyRows(days: 20))
         let sleep = await lastNight(rows: rows, keys: keys, repo: repo)
         let weight = await weightReadings(repo: repo, now: now, calendar: calendar)
-        let workoutRows = await repo.workoutRows(days: 90)
+        // Only times, sport and length are read, so no heart rate is reconciled for the ninety days.
+        let workoutRows = await repo.workoutRows(days: 90, reconcileHrCap: 0)
         let workouts = workoutWeek(workoutRows, now: now, calendar: calendar)
 
         // Active days: a workout logged that day, from any source. Strap-detected movement alone does not

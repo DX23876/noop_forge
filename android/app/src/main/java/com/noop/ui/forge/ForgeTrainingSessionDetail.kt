@@ -81,8 +81,7 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     BackHandler { if (editing) editing = false else onClose() }
     SettingsColumn {
         PageTitle(output?.title ?: stringResource(R.string.forge_session_title), onClose)
-        if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (!loaded) return@SettingsColumn
+        if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
         val s = output ?: run {
             ReportNote(stringResource(R.string.forge_report_session_unavailable))
             TextButton(onClick = { revision++ }) { Text(stringResource(R.string.forge_report_retry)) }

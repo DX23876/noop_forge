@@ -61,8 +61,8 @@ internal fun ForgeRhythmAgePage(onBack: () -> Unit) {
         PageTitle(stringResource(R.string.forge_rhythm_title), onBack)
         val o = output
         if (o == null) {
-            Text(stringResource(if (loaded) R.string.forge_rhythm_empty else R.string.forge_goals_loading),
-                 style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!loaded) ForgePageLoading(3)
+            else Text(stringResource(R.string.forge_rhythm_empty), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
         when (o.state) {

@@ -56,6 +56,7 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     val weightKg = remember { ProfileStore.from(context).toUserProfile().weightKg }
     var state by remember { mutableStateOf<CoreGoalEditor.State?>(null) }
+    var read by remember { mutableStateOf(false) }
     var showReason by remember { mutableStateOf(false) }
     var showReplace by remember { mutableStateOf(false) }
     var showLimit by remember { mutableStateOf(false) }
@@ -73,9 +74,17 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
     }
     LaunchedEffect(goalId) {
         state = withContext(Dispatchers.IO) { CoreRead.open(context); CoreGoalEditor.run(goalId, null, weightKg) }
+        read = true
     }
     BackHandler { onClose(false) }
-    val s = state ?: return
+    val s = state ?: run {
+        // The words come with the answer; until then the way back and the cards' shapes, not a blank screen.
+        SettingsColumn {
+            PageTitle(null, { onClose(false) })
+            if (!read) ForgePageLoading(cards = 3)
+        }
+        return
+    }
     if (!s.found) {
         LaunchedEffect(Unit) { onClose(false) }
         return

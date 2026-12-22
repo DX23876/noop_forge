@@ -217,6 +217,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val scope = rememberCoroutineScope()
     // Opens on what Training showed last (`ForgeTabCache`) and reads again behind it.
     var snapshot by remember { mutableStateOf(ForgeTabCache.get<CoreTraining.Snapshot>("training.snapshot")) }
+    var snapshotRead by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     // The open strength session survives a rotation, dark mode or a language change (its draft is in the core);
     // other pages hold objects that are not saved and close as before.
@@ -236,6 +237,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     LaunchedEffect(revision, coreRevision) {
         val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
         snapshot = ForgeTabCache.put("training.snapshot", core(context) { CoreTraining.snapshot(dismissed) })
+        snapshotRead = true
         withContext(Dispatchers.IO) { com.noop.notif.SessionRatingReminderWorker.synchronize(context) }
     }
     fun reload() { revision++ }
@@ -286,7 +288,10 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             Text(stringResource(R.string.forge_training), style = Forge.type.title1, color = Forge.sceneInk.text)
             }
         }
-        if (s == null) return@Column
+        if (s == null) {
+            if (!snapshotRead) ForgePageLoading(cards = 3)
+            return@Column
+        }
         // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
         var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
         if (ForgeDesign.preview) {

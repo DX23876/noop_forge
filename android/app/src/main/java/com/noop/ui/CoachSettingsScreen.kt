@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeMetrics
+import com.noop.ui.forge.ForgePageLoading
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.HubDivider
 import com.noop.ui.forge.HubRow
@@ -128,7 +129,7 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     // The six pages of the iOS hub as one grouped card of Settings rows (icon tile, title, subtitle,
                     // chevron). Goal & Journey and the Today entry live elsewhere now, as on iOS.
                     val open = onOpenSection
-                    val words = rememberCoachPageWords()
+                    val words = coachPageWords()
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                         var first = true
                         @Composable fun hubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onOpen: () -> Unit) {
@@ -584,6 +585,7 @@ private fun CoachRemindersCard() {
     var checkIn by remember { mutableStateOf(CoachReminders.checkIn(context)) }
     var planOn by remember { mutableStateOf(CoachReminders.planRemindersEnabled(context)) }
     var info by remember { mutableStateOf<com.noop.core.CoreCoach.CheckIn?>(null) }
+    var read by remember { mutableStateOf(false) }
     val permission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
     fun askPermission() {
@@ -597,7 +599,10 @@ private fun CoachRemindersCard() {
         info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             com.noop.core.CoreRead.open(context); com.noop.core.CoreCoach.checkIn(checkIn.timeMinutes)
         }
+        read = true
     }
+    // Every card of "When the coach gets in touch" waits for the coach to start: this last one says so for the page.
+    if (info == null && !read) ForgePageLoading()
     val l = info?.labels ?: return
     fun save(next: CoachReminders.CheckIn) {
         val learned = next.copy(wakeMinutes = info?.wakeMinutes ?: next.wakeMinutes)

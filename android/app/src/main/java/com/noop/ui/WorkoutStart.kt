@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,7 +53,9 @@ import com.noop.analytics.Sport
 import com.noop.ui.forge.NotificationShortcut
 import com.noop.ui.forge.NotificationTarget
 import com.noop.analytics.WorkoutSport
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** Strength on top of the start page, as iOS's `StrengthStartSection`: today's plan or a freestyle session. */
 data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit,
@@ -200,7 +203,9 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                     Switch(checked = gpsOn, onCheckedChange = { gpsOn = it })
                 }
                 // Intervals for endurance sports and HIIT, picked for this one workout (owner 2026-12-12), as iOS.
-                val offersIntervals = remember(selected) { IntervalCore.offered(selected.name) }
+                val offersIntervals by produceState(false, selected) {
+                    value = withContext(Dispatchers.IO) { IntervalCore.offered(selected.name) }
+                }
                 if (offersIntervals) IntervalStartPicker(gpsOn)
                 NotificationShortcut(NotificationTarget.TargetZone, R.string.target_zone_wrist_alerts)
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {

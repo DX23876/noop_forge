@@ -60,8 +60,8 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}) 
         PageTitle(stringResource(R.string.f_energy_plan), onBack)
         val p = plan
         if (p == null || !p.available) {
-            Text(stringResource(if (loaded) R.string.forge_goals_no_data_yet else R.string.forge_goals_loading),
-                 style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!loaded) ForgePageLoading(3)
+            else Text(stringResource(R.string.forge_goals_no_data_yet), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
         ForgeTitledCard(title = null, blurb = null) {

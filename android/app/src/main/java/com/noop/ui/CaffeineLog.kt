@@ -232,7 +232,7 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                         Spacer(Modifier.weight(1f))
                         TimeChip(
                             minutes = bedtimeMinutes,
-                            accessibilityLabel = "Bedtime for the caffeine cutoff",
+                            accessibilityLabel = uiString(R.string.caffeine_bedtime_cutoff_a11y),
                             onPicked = {
                                 bedtimeMinutes = it
                                 NoopPrefs.setCaffeineBedtimeMinutes(context, it)
@@ -272,11 +272,11 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                     Text(uiString(R.string.l10n_caffeine_log_had_it_8576ac66), style = NoopType.footnote, color = Palette.textSecondary)
                     Spacer(Modifier.weight(1f))
                     for (h in intArrayOf(0, 1, 2, 3)) {
-                        CaffeineChip(if (h == 0) "Now" else "${h}h ago") {
+                        CaffeineChip(if (h == 0) StudioText.t("Now") else StudioText.t("%lldh ago", h)) {
                             val at = (System.currentTimeMillis() / 1000L) - h * 3600L
                             intakes = addCaffeineIntake(context, at, mgDraft)
                             mgDraft = ""
-                            Toast.makeText(context, "Caffeine logged.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, uiString(R.string.caffeine_logged_toast), Toast.LENGTH_SHORT).show()
                         }
                         Spacer(Modifier.width(6.dp))
                     }
@@ -344,8 +344,8 @@ private fun CaffeineActiveHint(estimate: CaffeineActiveEstimate, hasAnyLog: Bool
 
 private fun caffeineActiveDetail(estimate: CaffeineActiveEstimate): String {
     val parts = ArrayList<String>()
-    estimate.hoursSinceMostRecentActive?.let { parts.add("most recent intake about ${caffeineHoursLabel(it)} ago") }
-    if (estimate.activeIntakeCount > 1) parts.add("${estimate.activeIntakeCount} intakes still in the estimate")
+    estimate.hoursSinceMostRecentActive?.let { parts.add(uiString(R.string.caffeine_most_recent_intake_ago, caffeineHoursLabel(it))) }
+    if (estimate.activeIntakeCount > 1) parts.add(uiPlural(R.plurals.caffeine_intakes_in_estimate, estimate.activeIntakeCount, estimate.activeIntakeCount))
     val lead = if (parts.isEmpty()) "" else parts.joinToString(" · ") + ". "
     return lead + StudioText.t("Rough guide only, based on what you logged.")
 }
@@ -353,7 +353,7 @@ private fun caffeineActiveDetail(estimate: CaffeineActiveEstimate): String {
 private fun caffeineHoursLabel(hrs: Double): String {
     if (hrs < 1) return StudioText.t("under an hour")
     val r = hrs.roundToInt()
-    return if (r == 1) "1 hour" else "$r hours"
+    return if (r == 1) StudioText.t("1 hour") else StudioText.t("%lld hours", r)
 }
 
 private fun caffeineIntakeLabel(intake: CaffeineIntake, context: Context): String {
@@ -361,7 +361,7 @@ private fun caffeineIntakeLabel(intake: CaffeineIntake, context: Context): Strin
     val time = java.text.SimpleDateFormat(
         ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)), java.util.Locale.getDefault(),
     ).format(java.util.Date(intake.atEpochSec * 1000L))
-    return if (intake.mg != null) "$time · ${intake.mg.roundToInt()} mg" else "$time · amount not logged"
+    return if (intake.mg != null) StudioText.t("%@ · %lld mg", time, intake.mg.roundToInt()) else StudioText.t("%@ · amount not logged", time)
 }
 
 /** A minutes-since-midnight value as a wall-clock label (e.g. "2:30 PM" / "14:30"), respecting the

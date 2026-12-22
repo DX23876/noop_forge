@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,18 +68,20 @@ internal fun ForgeStrengthHub(onClose: () -> Unit, onStart: (String) -> Unit, on
     var sub by rememberSaveable { mutableStateOf<String?>(null) }
     val revision by CoreShadow.dataRevision.collectAsState()
     val sunday = WeekStartPrefs.sundayFirst(context)
+    var read by remember { mutableStateOf(false) }
     val snapshot by produceState<CoreTraining.Snapshot?>(null, revision, sunday) {
         value = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             CoreTraining.snapshot(dismissedTrainingWorkouts(context), weekStartsOn = if (sunday) "sunday" else "monday")
         }
+        read = true
     }
     when (sub) {
         SUB_DETAILS -> { BackHandler { sub = null }; ForgeStrengthPage(onClose = { sub = null }); return }
         SUB_MUSCLES -> snapshot?.let { BackHandler { sub = null }; MuscleAnalyticsPage(it.muscles, onClose = { sub = null }); return }
     }
     BackHandler(onBack = onClose)
-    ForgeStrengthOverview(snapshot, onClose, onStart, onOpenPlan, onOpenMuscles = { sub = SUB_MUSCLES },
+    ForgeStrengthOverview(snapshot, read, onClose, onStart, onOpenPlan, onOpenMuscles = { sub = SUB_MUSCLES },
                           onOpenDetails = { sub = SUB_DETAILS })
 }
 
@@ -86,12 +89,12 @@ private const val SUB_DETAILS = "details"
 private const val SUB_MUSCLES = "muscles"
 
 @Composable
-private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, onClose: () -> Unit, onStart: (String) -> Unit,
-                                  onOpenPlan: () -> Unit, onOpenMuscles: () -> Unit, onOpenDetails: () -> Unit) {
+private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolean, onClose: () -> Unit,
+                                  onStart: (String) -> Unit, onOpenPlan: () -> Unit, onOpenMuscles: () -> Unit, onOpenDetails: () -> Unit) {
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_so_strength), onClose)
-        val s = snapshot ?: return@SettingsColumn
+        val s = snapshot ?: run { if (!read) ForgePageLoading(cards = 3); return@SettingsColumn }
         NextUp(s, onStart, onOpenPlan)
         Volume(s.weeklyTonnes, s.fourWeekChange)
         val recent = s.sessions.sortedByDescending { it.startTs }.take(3)

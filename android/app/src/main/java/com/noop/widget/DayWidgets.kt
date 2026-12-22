@@ -139,7 +139,8 @@ class RingsGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetSnapshotStore.refreshScores(context)
         val dark = WidgetTheme.isDark(context)
-        provideContent { RingsContent(WidgetSnapshotStore.current(), dark, forge = false, brief = null) }
+        val first = WidgetSnapshotStore.first(context)
+        provideContent { RingsContent(WidgetSnapshotStore.current(first), dark, forge = false, brief = null) }
     }
 }
 
@@ -148,7 +149,8 @@ class ForgeTodayGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetSnapshotStore.refreshScores(context)
         val dark = WidgetTheme.isDark(context)
-        provideContent { RingsContent(WidgetSnapshotStore.current(), dark, forge = true, brief = DayWidgets.briefLine(context)) }
+        val first = WidgetSnapshotStore.first(context)
+        provideContent { RingsContent(WidgetSnapshotStore.current(first), dark, forge = true, brief = DayWidgets.briefLine(context)) }
     }
 }
 

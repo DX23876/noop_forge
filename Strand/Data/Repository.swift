@@ -1496,8 +1496,14 @@ final class Repository: ObservableObject {
         // UNION the active strap (live raw, #814) with the canonical "my-whoop" import so a re-added strap's
         // live data AND the canonical history both surface, deduped per day (active strap wins). Collapses to
         // a single id on a single-device install (byte-identical to before).
-        let imported = await unionDailyMetrics(store: store, from: fromDay, to: toDay)
-        let computed = await unionComputedDailyMetrics(store: store, from: fromDay, to: toDay)
+        //
+        // Read once, back to the start of the Charge baselines' window (AI-34: each day's baseline reads the
+        // `ChargeBaselines.windowDays` before it); the display window is the later part of the same rows.
+        let chargeFromDay = HealthspanWindow.dayKey(fromDay, plus: -ChargeBaselines.windowDays)
+        let chargeImported = await unionDailyMetrics(store: store, from: chargeFromDay, to: toDay)
+        let chargeComputed = await unionComputedDailyMetrics(store: store, from: chargeFromDay, to: toDay)
+        let imported = chargeImported.filter { $0.day >= fromDay }
+        let computed = chargeComputed.filter { $0.day >= fromDay }
         let apple = (try? await store.dailyMetrics(deviceId: Self.appleHealthSource, from: fromDay, to: toDay)) ?? []
         let activityFile = (try? await store.dailyMetrics(deviceId: Self.activityFileSource, from: fromDay, to: toDay)) ?? []
         let impSleep = await unionSleepSessions(store: store, from: lo, to: hi)
@@ -1505,18 +1511,15 @@ final class Repository: ObservableObject {
 
         // #2525: the Charge baselines' inputs, read on the main actor before detaching: today's local day
         // (the same local-calendar key the engine scores today's Charge under) and the two recalibration
-        // epochs the engine reads from the same UserDefaults keys. AI-34: each day's baseline reads the
-        // `ChargeBaselines.windowDays` before it, so the rows reach back that far before the window.
+        // epochs the engine reads from the same UserDefaults keys.
         let chargeTodayKey = AnalyticsEngine.dayString(nowTs, offsetSec: TimeZone.current.secondsFromGMT(for: now))
         let hrvEpoch = Baselines.hrvBaselineEpoch()
         let recoveryEpoch = Baselines.recoveryBaselineEpoch()
-        let chargeFromDay = HealthspanWindow.dayKey(fromDay, plus: -ChargeBaselines.windowDays)
         let restTraits = await reader(store).restTraits(from: fromDay, to: toDay)
         // The resting heart rate today's Effort is scored against, for a workout saved today (`EffortRestingHR`).
         effortRestingHRToday = await reader(store).effortRestingHR(day: Self.logicalDayKey(now))
         let chargeInputs = ChargeBaselineInputs(
-            imported: await unionDailyMetrics(store: store, from: chargeFromDay, to: toDay),
-            computed: await unionComputedDailyMetrics(store: store, from: chargeFromDay, to: toDay),
+            imported: chargeImported, computed: chargeComputed,
             todayKey: chargeTodayKey, hrvEpoch: hrvEpoch, recoveryEpoch: recoveryEpoch)
 
         // Export-verbatim sleep figures (long-format metricSeries rows from WhoopImporter).
@@ -3492,22 +3495,7 @@ final class Repository: ObservableObject {
     /// values in memory), so skipping it costs only the displayed-vs-stored HR distinction it exists for.
     func workoutRows(days: Int = 4000, reconcileHrCap: Int? = nil) async -> [WorkoutRow] {
         guard let store = await ensureStore() else { return [] }
-        let filtered = await rawWorkoutRows(days: days)
-        // #687: collapse the SAME activity tracked live under the strap AND imported from Health Connect /
-        // Apple Health into one richer entry , they sit under different sources so without this they show
-        // as two sessions. Dedup runs on the dismissed-filtered set, before the final newest-first sort.
-        let deduped: [WorkoutRow]
-        if TestCentre.active(.workouts), workoutsLog != nil {
-            let (kept, trace) = WorkoutSource.dedupCrossSourceTrace(filtered)
-            for line in trace { emitWorkouts(line) }
-            deduped = kept
-        } else {
-            deduped = WorkoutSource.dedupCrossSource(filtered)
-        }
-        // The heart rate NOOP filled into Apple Health rows goes on AFTER the twins are resolved (a filled
-        // value must not make an imported row the richer twin) and BEFORE the display reconcile, which then
-        // only reaches rows neither source nor fill could describe.
-        let visible = await overlayWorkoutFills(deduped.sorted { $0.startTs > $1.startTs }, store: store)
+        let visible = await visibleWorkoutRows(days: days, store: store)
         let out: [WorkoutRow]
         if let reconcileHrCap {
             out = await reconcileWorkoutHrWithTrace(visible, store: store, cap: reconcileHrCap)
@@ -3515,6 +3503,39 @@ final class Repository: ObservableObject {
             out = await reconcileWorkoutHrWithTrace(visible, store: store)
         }
         return out
+    }
+
+    /// The suggestions the wearer confirmed, with the heart rate `workoutRows(days:)` gives them. The activity
+    /// hints learn from these alone (`ActivityLikeBefore.examples`) and re-read them on every data refresh, so
+    /// the other workouts are not reconciled for them, which costs one heart-rate query each.
+    func confirmedSuggestionRows(days: Int) async -> [WorkoutRow] {
+        guard let store = await ensureStore() else { return [] }
+        let visible = await visibleWorkoutRows(days: days, store: store)
+        return await reconcileWorkoutHrWithTrace(visible, store: store, only: .confirmed)
+            .filter { WorkoutSource.classify($0.source) == .confirmed }
+    }
+
+    /// The list `workoutRows` shows, newest first, before its display-only heart-rate reconcile.
+    private func visibleWorkoutRows(days: Int, store: WhoopStore) async -> [WorkoutRow] {
+        let filtered = await rawWorkoutRows(days: days)
+        // #687: collapse the SAME activity tracked live under the strap AND imported from Health Connect /
+        // Apple Health into one richer entry , they sit under different sources so without this they show
+        // as two sessions. Dedup runs on the dismissed-filtered set, before the final newest-first sort.
+        // Off the main actor: several readers ask for this list on every data refresh.
+        let ordered: [WorkoutRow]
+        if TestCentre.active(.workouts), workoutsLog != nil {
+            let (kept, trace) = WorkoutSource.dedupCrossSourceTrace(filtered)
+            for line in trace { emitWorkouts(line) }
+            ordered = kept.sorted { $0.startTs > $1.startTs }
+        } else {
+            ordered = await Task.detached(priority: .utility) {
+                WorkoutSource.dedupCrossSource(filtered).sorted { $0.startTs > $1.startTs }
+            }.value
+        }
+        // The heart rate NOOP filled into Apple Health rows goes on AFTER the twins are resolved (a filled
+        // value must not make an imported row the richer twin) and BEFORE the display reconcile, which then
+        // only reaches rows neither source nor fill could describe.
+        return await overlayWorkoutFills(ordered, store: store)
     }
 
     /// Source-preserving workout rows for the training-session fusion layer. Natural-key duplicates and
@@ -3637,7 +3658,8 @@ final class Repository: ObservableObject {
     /// trace (the workout PK upsert would wipe it anyway), recomputed on every load so display == graph
     /// == zones == effort by construction. Kotlin twin: `WhoopRepository.fillWorkoutHrFromStrap`.
     private func reconcileWorkoutHrWithTrace(_ rows: [WorkoutRow], store: WhoopStore,
-                                             minSamples: Int = 60, cap: Int = 300) async -> [WorkoutRow] {
+                                             minSamples: Int = 60, cap: Int = 300,
+                                             only wanted: WorkoutSource? = nil) async -> [WorkoutRow] {
         // `cap == 0` means "this caller never displays Avg/Max HR" — return the stored rows untouched and
         // issue no queries at all. Used by the launch-path callers that only need duration / sport / keys
         // (see `workoutRows(days:reconcileHrCap:)`); it is the difference between 578 HR-window queries at
@@ -3672,7 +3694,9 @@ final class Repository: ObservableObject {
             guard row.endTs > row.startTs, budget > 0,
                   strapNative || row.avgHr == nil || needsStrainFill else { continue }
             budget -= 1
-            eligibleIndices.append(i)
+            // A row the caller will not read still spends the budget, so the ones it reads are exactly those
+            // the full pass would have reconciled.
+            if wanted == nil || cls == wanted { eligibleIndices.append(i) }
         }
         // Phase 2 , read each eligible window with BOUNDED concurrency (chunks of `readChunk`) and reduce it
         // OFF the main actor, then return only PLAIN Ints (index, avg, peak) from the child tasks. Keeping the

@@ -62,7 +62,8 @@ class StressGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val dark = WidgetTheme.isDark(context)
-        provideContent { StressWidgetContent(WidgetSnapshotStore.current(), dark) }
+        val first = WidgetSnapshotStore.first(context)
+        provideContent { StressWidgetContent(WidgetSnapshotStore.current(first), dark) }
     }
 
     /** Same defence as its siblings: swap Glance's built-in error layout for ours. The widget heals on

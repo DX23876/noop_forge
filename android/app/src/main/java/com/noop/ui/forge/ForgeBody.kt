@@ -101,8 +101,8 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, sh
         PageTitle(stringResource(R.string.forge_body_title), onBack)
         val b = body
         if (b == null) {
-            Text(stringResource(if (loaded) R.string.forge_body_nothing else R.string.forge_goals_loading),
-                 style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!loaded) ForgePageLoading(3)
+            else Text(stringResource(R.string.forge_body_nothing), style = Forge.type.body, color = Forge.sceneInk.secondary)
             if (loaded) BodyRemindersCard()
             return@SettingsColumn
         }

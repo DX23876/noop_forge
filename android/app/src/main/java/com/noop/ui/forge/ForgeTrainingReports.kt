@@ -137,8 +137,9 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_th_strength), onClose)
         ReportRange(days) { days = it; weekOffset = null; exerciseId = null }
+        // The line runs over a report that stands; before the first one the page shows its cards' shapes.
+        if (!loaded && report == null) { ForgePageLoading(cards = 3); return@SettingsColumn }
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (!loaded && report == null) return@SettingsColumn
         val r = report ?: run { ReportUnavailable { revision++ }; return@SettingsColumn }
         ReportWeek(r.selection) { weekOffset = it }
         val lane = r.lane
@@ -314,8 +315,9 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_tl_cardio), onClose)
         ReportRange(days) { days = it; weekOffset = null; sport = null }
+        // The line runs over a report that stands; before the first one the page shows its cards' shapes.
+        if (!loaded && report == null) { ForgePageLoading(cards = 3); return@SettingsColumn }
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (!loaded && report == null) return@SettingsColumn
         val r = report ?: run { ReportUnavailable { retry++ }; return@SettingsColumn }
         ReportWeek(r.selection) { weekOffset = it }
         r.lane?.let { lane ->

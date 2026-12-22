@@ -1329,21 +1329,19 @@ private fun computeRelationships(model: InsightModel): List<Relationship> {
 
 // MARK: - Text + colour helpers
 
-private fun strengthWord(r: Double): String {
-    val m = abs(r)
-    return when {
-        m < 0.1 -> "No"
-        m < 0.3 -> "A weak"
-        m < 0.5 -> "A moderate"
-        m < 0.7 -> "A strong"
-        else -> "A very strong"
-    }
-}
-
 private fun relationshipSentence(rel: Relationship): String {
-    val dir = if (rel.r > 0) "positive" else if (rel.r < 0) "negative" else "flat"
-    return "${strengthWord(rel.r)} $dir relationship " +
-        "(r = ${String.format(Locale.US, "%.2f", rel.r)}, n = ${rel.n})."
+    val m = abs(rel.r)
+    val r = String.format(Locale.getDefault(), "%.2f", rel.r)
+    // One whole sentence per strength and direction: a translated adjective cannot be glued to a noun in every language.
+    val id = when {
+        rel.r == 0.0 -> R.string.insights_rel_none_flat
+        m < 0.1 -> if (rel.r > 0) R.string.insights_rel_none_positive else R.string.insights_rel_none_negative
+        m < 0.3 -> if (rel.r > 0) R.string.insights_rel_weak_positive else R.string.insights_rel_weak_negative
+        m < 0.5 -> if (rel.r > 0) R.string.insights_rel_moderate_positive else R.string.insights_rel_moderate_negative
+        m < 0.7 -> if (rel.r > 0) R.string.insights_rel_strong_positive else R.string.insights_rel_strong_negative
+        else -> if (rel.r > 0) R.string.insights_rel_very_strong_positive else R.string.insights_rel_very_strong_negative
+    }
+    return uiString(id, r, rel.n)
 }
 
 /** Tint a correlation by strength, keyed on the recovery gradient so strong positive
