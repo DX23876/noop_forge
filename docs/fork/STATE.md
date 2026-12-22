@@ -43,8 +43,11 @@ Review of the whole strength path after `4ed2d9482` (planned Studio strength ses
   first screen. Not walked: Android on an emulator, the watch on a device.
 - Plan wizard tiles (goal and eating step) are as tall as the tallest of their row, as on Android (`PlanTileGrid`).
   One German line in the wizard's last step reworded.
-- Found in the walk-through, not fixed: the Kraftplan board put 48 hard sets a week on the legs of a four-day
-  "get stronger" plan for a beginner (solver balance, not looked into).
+- Found in the walk-through, fixed 2026-12-22 (decisions O5, O6): the Kraftplan board put 42 to 48 "sets" a week on
+  the legs of a beginner's four-day plan that holds 20. The region figure added up per-muscle credits; it now counts
+  each set once per region it trains and the bar has a band per region (legs 18 to 30). The last wizard card's
+  suggestion and note sat under the buttons; its tiles are one line now. The plan itself is unchanged; its chest gets
+  3 sets a week (one bench day, the other upper day presses overhead), which the bar now shows as under its 6 to 10.
 - Not checked: the watch on a real device, the Android screens on an emulator, whether the Today cards and widgets
   count Studio routines as planned.
 

@@ -29213,66 +29213,66 @@
         }
       }
     },
-    "The green band is %lld to %lld hard sets a week, the usual range for your experience." : {
+    "The green band is the usual range for your experience: %lld to %lld hard sets a week for each muscle group, so legs, back, shoulders and arms get a wider one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das grüne Band sind %1$lld bis %2$lld harte Sätze pro Woche, der übliche Bereich für deine Erfahrung."
+            "value" : "Das grüne Band ist der übliche Bereich für deine Erfahrung: %1$lld bis %2$lld harte Sätze pro Woche für jede Muskelgruppe, darum haben Beine, Rücken, Schultern und Arme ein breiteres."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The green band is %lld to %lld hard sets a week, the usual range for your experience."
+            "value" : "The green band is the usual range for your experience: %lld to %lld hard sets a week for each muscle group, so legs, back, shoulders and arms get a wider one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La franja verde son de %1$lld a %2$lld series duras por semana, el rango habitual para tu experiencia."
+            "value" : "La franja verde es el rango habitual para tu experiencia: de %1$lld a %2$lld series duras por semana para cada grupo muscular, por eso piernas, espalda, hombros y brazos tienen una más ancha."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La bande verte va de %1$lld à %2$lld séries difficiles par semaine, la fourchette habituelle pour ton expérience."
+            "value" : "La bande verte est la fourchette habituelle pour ton expérience : de %1$lld à %2$lld séries difficiles par semaine pour chaque groupe musculaire, donc les jambes, le dos, les épaules et les bras en ont une plus large."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fascia verde va da %1$lld a %2$lld serie dure a settimana, l'intervallo abituale per la tua esperienza."
+            "value" : "La fascia verde è l'intervallo abituale per la tua esperienza: da %1$lld a %2$lld serie dure a settimana per ogni gruppo muscolare, quindi gambe, schiena, spalle e braccia ne hanno una più ampia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zielony pas to od %1$lld do %2$lld ciężkich serii tygodniowo, zwykły zakres dla twojego doświadczenia."
+            "value" : "Zielony pas to zwykły zakres dla twojego doświadczenia: od %1$lld do %2$lld ciężkich serii tygodniowo na każdą grupę mięśni, dlatego nogi, plecy, barki i ramiona mają szerszy."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A faixa verde vai de %1$lld a %2$lld séries duras por semana, o intervalo habitual para a tua experiência."
+            "value" : "A faixa verde é o intervalo habitual para a tua experiência: de %1$lld a %2$lld séries duras por semana para cada grupo muscular, por isso pernas, costas, ombros e braços têm uma mais larga."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зелёная полоса: от %1$lld до %2$lld тяжёлых подходов в неделю, обычный диапазон для твоего опыта."
+            "value" : "Зелёная полоса — обычный диапазон для твоего опыта: от %1$lld до %2$lld тяжёлых подходов в неделю на каждую группу мышц, поэтому у ног, спины, плеч и рук она шире."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "绿色区间为每周 %1$lld 到 %2$lld 组高强度组，是你这个经验水平的常见范围。"
+            "value" : "绿色区间是你这个经验水平的常见范围：每个肌群每周 %1$lld 到 %2$lld 组高强度组，所以腿、背、肩和手臂的区间更宽。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "綠色區間為每週 %1$lld 到 %2$lld 組高強度組，是你這個經驗水平的常見範圍。"
+            "value" : "綠色區間是你這個經驗水平的常見範圍：每個肌群每週 %1$lld 到 %2$lld 組高強度組，所以腿、背、肩和手臂的區間更寬。"
           }
         }
       }

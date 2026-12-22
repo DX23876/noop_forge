@@ -152,6 +152,8 @@ public enum CorePlans {
         /// The weekly hard-set range for the plan's experience (`VolumeTargets`, Q21, Q22) and the sentence
         /// naming it, when the builder knows the experience.
         public var volumeRange: [Int]? = nil
+        /// The same band for each body region (`VolumeTargets.range(_:region:)`), by the region's raw value.
+        public var regionRanges: [String: [Int]]? = nil
         public var volumeNote: String? = nil
         /// The safety layer's lines above the plan (`PlanNote` raw values); "stopped" comes with no routines.
         public var notes: [String] = []
@@ -863,12 +865,16 @@ public enum CorePlans {
                             askedMinutes: request.minutesPerSession, store: store, draft: built)
         let range = VolumeTargets.range(request.experience)
         shown.volumeRange = [range.lowerBound, range.upperBound]
+        shown.regionRanges = Dictionary(uniqueKeysWithValues: TrainingBodyRegion.allCases.map { region in
+            let r = VolumeTargets.range(request.experience, region: region)
+            return (region.rawValue, [r.lowerBound, r.upperBound])
+        })
         shown.notes = built.notes.map(\.rawValue)
         shown.savedId = savedId
         if existing.map({ PlanBoardMemory.rebuilds($0.program) }) ?? true, templateId == nil {
             shown.sessionWeekdays = PlanBuilder.weekShape(request).map(\.weekday.rawValue)
         }
-        shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
+        shown.volumeNote = String(localized: "The green band is the usual range for your experience: \(range.lowerBound) to \(range.upperBound) hard sets a week for each muscle group, so legs, back, shoulders and arms get a wider one.")
         return shown
     }
 

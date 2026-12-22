@@ -3754,3 +3754,23 @@ can be followed at once; the wearer answers for any overlap between them.
   stays reachable: the "minimal" way still plans one set per lift twice a week (Androulakis-Korakakis 2020), it
   reads as three quarters covered instead of whole.
 
+
+## 2026-12-22 — Strength planner: the week by body region counts sets, and the last wizard card fits its screen
+
+Found in the Studio walk-through: the Kraftplan board showed 42 to 48 "sets" on the legs of a beginner's four-day plan
+that holds 20, in a bar built for 6 to 10.
+
+- **O5** `PlanReview.weeklySetsByRegion` and `PlanHistory` count a set once for every body region it trains: in
+  full where a primary muscle of the exercise lies, by half where only a secondary one does
+  (`TrainingMuscleProjection.routineRegions` and `workoutRegions`). Before, the per-muscle credits were added up per
+  region, so one squat set counted for the quadriceps, the glutes and the hamstrings and the legs read 2.1 times
+  their sets. The band is one group's range (`VolumeTargets.range`, 6 to 10 for a beginner) times the groups the
+  region holds (`VolumeTargets.groups(in:)`: legs 3; back, shoulders, arms 2; chest, core 1), so legs read
+  18 to 30. The band note names the per-group range and says that legs, back, shoulders and arms get a wider one
+  (one catalogue string replaced). Android gets the bands in `regionRanges` of the preview. The plan itself is
+  unchanged: the same exercises and sets are built. `BlockReport`, the leg-heavy day checks and the hybrid week still
+  add muscle credits (their thresholds are written against that figure); they are not changed here.
+- **O6** The eating card, step 6 of the wizard, uses one-line tiles (equal height per row), so its suggestion and
+  its note stand above the buttons instead of under them. iPhone and Android.
+
+**Analysis migration required: no** — a figure shown while a plan is built or reviewed, nothing stored.

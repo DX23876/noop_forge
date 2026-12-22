@@ -791,13 +791,13 @@ struct PlanReviewCard: View {
                                     .font(StrandFont.subhead.monospacedDigit())
                                     .foregroundStyle(StrandPalette.textSecondary)
                             }
-                            if let experience { VolumeBar(sets: sets, range: VolumeTargets.range(experience)) }
+                            if let experience { VolumeBar(sets: sets, range: VolumeTargets.range(experience, region: region)) }
                         }
                         .accessibilityElement(children: .combine)
                     }
                     if let experience {
                         let r = VolumeTargets.range(experience)
-                        Text("The green band is \(r.lowerBound) to \(r.upperBound) hard sets a week, the usual range for your experience.")
+                        Text("The green band is the usual range for your experience: \(r.lowerBound) to \(r.upperBound) hard sets a week for each muscle group, so legs, back, shoulders and arms get a wider one.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

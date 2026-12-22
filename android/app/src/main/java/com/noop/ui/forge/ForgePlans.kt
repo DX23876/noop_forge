@@ -458,7 +458,8 @@ private fun BlockStrengthSection(s: CorePlans.BlockStrength) {
  */
 @Composable
 internal fun PlanReviewCard(review: CorePlans.Review, routineTitles: Map<String, String>,
-                            volumeRange: IntRange? = null, volumeNote: String? = null) {
+                            volumeRange: IntRange? = null, volumeNote: String? = null,
+                            regionRanges: Map<String, IntRange> = emptyMap()) {
     Section(stringResource(R.string.forge_plan_a_week), null) {
         ForgeCard(Modifier.fillMaxWidth()) {
             review.setsByRegion.entries.filter { it.value > 0 }.sortedByDescending { it.value }
@@ -470,7 +471,7 @@ internal fun PlanReviewCard(review: CorePlans.Review, routineTitles: Map<String,
                              style = Forge.type.subhead, color = Forge.colors.textSecondary)
                     }
                     // As iOS's `VolumeBar`: the usual range as a green band, the week's sets as a bar.
-                    volumeRange?.let { r -> VolumeBar(sets, r) }
+                    (regionRanges[region] ?: volumeRange)?.let { r -> VolumeBar(sets, r) }
                 }
             volumeNote?.let {
                 Spacer(Modifier.height(ForgeMetrics.space2))

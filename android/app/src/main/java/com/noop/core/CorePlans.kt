@@ -147,7 +147,9 @@ object CorePlans {
                        /** The plan's id once saving wrote it. */
                        val savedId: String? = null,
                        /** Every session's day in the split's order (Monday 1), empty sessions included (`weekdays`). */
-                       val sessionWeekdays: List<Int> = emptyList())
+                       val sessionWeekdays: List<Int> = emptyList(),
+                       /** The same band for each body region (`VolumeTargets.range(_:region:)`), by region name. */
+                       val regionRanges: Map<String, IntRange> = emptyMap())
 
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
@@ -292,7 +294,12 @@ object CorePlans {
                         o.optJSONArray("volumeRange")?.takeIf { it.length() == 2 }?.let { it.getInt(0)..it.getInt(1) },
                         o.optString("volumeNote").takeIf { o.has("volumeNote") && !o.isNull("volumeNote") },
                         o.optJSONArray("notes").strings(), o.optStringOrNull("savedId"),
-                        o.optJSONArray("sessionWeekdays")?.ints().orEmpty())
+                        o.optJSONArray("sessionWeekdays")?.ints().orEmpty(),
+                        o.optJSONObject("regionRanges")?.let { ranges ->
+                            ranges.keys().asSequence().mapNotNull { key ->
+                                ranges.optJSONArray(key)?.takeIf { it.length() == 2 }?.let { key to (it.getInt(0)..it.getInt(1)) }
+                            }.toMap()
+                        }.orEmpty())
             }.getOrNull()
         }
     }
