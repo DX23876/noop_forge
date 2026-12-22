@@ -312,7 +312,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                     .put("week", item.week).put("profile", page?.optJSONObject("profile") ?: JSONObject())
             },
             onStartStrength = item.routineId?.let { id -> onStartRoutine?.let { start -> { start(JSONObject().put("id", id)) } } },
-            setup = page?.optJSONObject("setup"),
+            setup = page?.optJSONObject("setup"), profile = page?.optJSONObject("profile"),
             onSwapWholePlan = { entry, choice ->
                 val parsed = runCatching { JSONObject(choice) }.getOrNull()
                 pendingSwaps += JSONObject().put("entryId", entry.optString("id"))

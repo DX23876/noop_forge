@@ -24,6 +24,8 @@ object CoreIntervalsICU {
     private const val SETTINGS = "settings"
     private const val STATUS = "status"
     private const val ATHLETE_NAME = "athleteName"
+    /** How sending the plan last went, beside the four directions' status. */
+    private const val PLAN_OUT_STATUS = "planOutStatus"
     /** The day the three-day failure line last went to the inbox, and that line's id. */
     private const val INBOX_DAY = "inboxDay"
     private const val INBOX_ITEM = "inboxItem"
@@ -43,12 +45,13 @@ object CoreIntervalsICU {
                         "readiness", "kcalConsumed")
 
     data class Settings(val athleteId: String, val enabled: Map<String, Boolean>, val modes: Map<String, String>,
-                        val fields: Map<String, Boolean>) {
+                        val fields: Map<String, Boolean>, val sendsPlannedSessions: Boolean = false) {
         fun isEnabled(direction: String): Boolean = enabled[direction] ?: true
         fun isAutomatic(direction: String): Boolean = modes[direction] == "automatic"
         fun isOn(field: String): Boolean = fields[field] ?: (field != "readiness" && field != "kcalConsumed")
         /** Whether anything should run on its own, which decides whether the worker is scheduled at all. */
-        val anyAutomatic: Boolean get() = DIRECTIONS.any { isEnabled(it) && isAutomatic(it) }
+        val anyAutomatic: Boolean
+            get() = sendsPlannedSessions || DIRECTIONS.any { isEnabled(it) && isAutomatic(it) }
 
         companion object {
             val EMPTY = Settings("", emptyMap(), emptyMap(), emptyMap())
@@ -186,7 +189,8 @@ object CoreIntervalsICU {
             m.keys().asSequence().associateWith { m.optBoolean(it) }
         } ?: emptyMap()
         val modes = o.optJSONObject("modes")?.let { m -> m.keys().asSequence().associateWith { m.optString(it) } } ?: emptyMap()
-        return Settings(o.optString("athleteID"), bools("enabled"), modes, bools("wellnessFields"))
+        return Settings(o.optString("athleteID"), bools("enabled"), modes, bools("wellnessFields"),
+                        o.optBoolean("sendsPlannedSessions"))
     }
 
     private fun parseDirection(o: JSONObject?): DirectionStatus {
@@ -323,9 +327,10 @@ object CoreIntervalsICU {
      */
     suspend fun automaticRun(context: Context): Int = withContext(Dispatchers.IO) {
         val args = base(context) ?: return@withContext 0
-        zoneArgs(context, args)
+        calendarArgs(context, zoneArgs(context, args))
         val reply = call("intervalsICU.automaticRun", args)
         keepStatus(context, reply)
+        reply.optJSONObject("calendar")?.let { keepPlanOutStatus(context, it) }
         runCatching { noteLongFailures(context) }
         reply.optJSONObject("counts")?.optInt(DOWNLOAD) ?: 0
     }
@@ -363,6 +368,68 @@ object CoreIntervalsICU {
         UPLOAD -> R.string.icu_inbox_upload
         DOWNLOAD -> R.string.icu_inbox_download
         else -> R.string.icu_inbox_plan
+    }
+
+    // MARK: planned sessions on the calendar
+
+    /** One session a send would put on the calendar; [stepsMissing] when no device can guide it. */
+    data class PlannedRow(val day: String, val name: String, val minutes: Int, val stepsMissing: Boolean)
+
+    /** What a send changes: [rows] go, [removing] come off; [left] sessions of Forge's are there from today on. */
+    data class CalendarPreview(val rows: List<PlannedRow>, val removing: Int, val empty: Boolean, val left: Int,
+                               val error: String?)
+
+    data class CalendarResult(val sent: Int, val removed: Int, val error: String?)
+
+    private fun calendarArgs(context: Context, args: JSONObject): JSONObject {
+        runCatching { com.noop.ui.ProfileStore.from(context).hrMax }.getOrNull()?.takeIf { it > 0 }
+            ?.let { args.put("populationMaxHR", it) }
+        return args.put("planOutStatus", planOutJson(context))
+    }
+
+    private fun planOutJson(context: Context): JSONObject =
+        prefs(context).getString(PLAN_OUT_STATUS, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+
+    private fun keepPlanOutStatus(context: Context, reply: JSONObject) {
+        val status = reply.optJSONObject("planOutStatus") ?: return
+        prefs(context).edit().putString(PLAN_OUT_STATUS, status.toString()).apply()
+    }
+
+    suspend fun planOutStatus(context: Context): DirectionStatus = withContext(Dispatchers.IO) {
+        parseDirection(planOutJson(context))
+    }
+
+    /** What pressing Send would do, read as if the switch were on; nothing is sent. */
+    suspend fun calendarPreview(context: Context): CalendarPreview = withContext(Dispatchers.IO) {
+        val args = base(context) ?: return@withContext CalendarPreview(emptyList(), 0, true, 0, "notConnected")
+        val reply = call("intervalsICU.calendar.preview", calendarArgs(context, args))
+        val rows = reply.optJSONArray("rows")
+        CalendarPreview((0 until (rows?.length() ?: 0)).mapNotNull { i ->
+            rows?.optJSONObject(i)?.let {
+                PlannedRow(it.optString("day"), it.optString("name"), it.optInt("minutes"), it.optBoolean("stepsMissing"))
+            }
+        }, reply.optInt("removing"), reply.optBoolean("empty"), reply.optInt("left"), reply.error())
+    }
+
+    /** The wearer pressed Send under the preview: the switch goes on and the plan goes out. */
+    suspend fun sendPlan(context: Context): CalendarResult = withContext(Dispatchers.IO) {
+        if (writeSettings(context, JSONObject().put("sendsPlannedSessions", true)) == null) {
+            return@withContext CalendarResult(0, 0, "coreUnavailable")
+        }
+        calendarCall(context, "intervalsICU.calendar.send")
+    }
+
+    /** Stops the sending; with [takeOff] what Forge put there from today on comes off the calendar too. */
+    suspend fun stopSendingPlan(context: Context, takeOff: Boolean): CalendarResult = withContext(Dispatchers.IO) {
+        writeSettings(context, JSONObject().put("sendsPlannedSessions", false))
+        if (takeOff) calendarCall(context, "intervalsICU.calendar.clear") else CalendarResult(0, 0, null)
+    }
+
+    private suspend fun calendarCall(context: Context, op: String): CalendarResult {
+        val args = base(context) ?: return CalendarResult(0, 0, "notConnected")
+        val reply = call(op, calendarArgs(context, args))
+        keepPlanOutStatus(context, reply)
+        return CalendarResult(reply.optInt("sent"), reply.optInt("removed"), reply.error())
     }
 
     // MARK: one workout

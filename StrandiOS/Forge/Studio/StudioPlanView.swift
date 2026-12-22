@@ -159,7 +159,8 @@ struct StudioPlanView: View {
                                    if likes { pendingLikes.append(id) }
                                    Task { await studio.rate(exercise: id, likes: likes, plan: plan, repo: repo) }
                                },
-                               nutrition: nutritionLine(item.session, week: item.week))
+                               nutrition: nutritionLine(item.session, week: item.week),
+                               profile: plan.setup.effectiveProfile(studio.profile))
         }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: plan.setup.effectiveProfile(studio.profile), heartRate: { appModel.bpm },

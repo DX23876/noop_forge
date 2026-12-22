@@ -159,6 +159,60 @@ final class TrainerExportCoreTests: XCTestCase {
         XCTAssertEqual(left, ["b"])
     }
 
+    // MARK: The send itself
+
+    private func sync(_ store: WhoopStore, _ transport: IntervalsICUFacadeTests.ScriptedTransport, on: Bool = true,
+                      key: String = "k") -> IntervalsICUSync {
+        IntervalsICUSync(transport: transport, credentials: .init(athleteID: "i1", apiKey: key),
+                         reader: StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: []),
+                         settings: IntervalsICUSettings(athleteID: "i1", sendsPlannedSessions: on),
+                         clock: { StoreReader.localDay(fromKey: "2026-12-21")!.addingTimeInterval(12 * 3_600) })
+    }
+
+    func testThePlanGoesOnlyWithTheSwitchIsRememberedAndComesOffAgain() async throws {
+        let store = try await WhoopStore.inMemory()
+        let saved = try await store.saveStudioPlan(plan([ride()]), status: .active)
+        XCTAssertTrue(saved)
+        let bulk = "POST /api/v1/athlete/i1/events/bulk", delete = "PUT /api/v1/athlete/i1/events/bulk-delete"
+        let input = IntervalsICUPlanOutInput(profile: athlete()) { _ in "Ride" }
+        let wire = IntervalsICUFacadeTests.ScriptedTransport(
+            [bulk: .init(status: 200, body: Data(#"[{"id":7,"uid":"forge-plan-p-0-s1"},{"id":8,"uid":"forge-plan-p-1-s1"}]"#.utf8))])
+
+        let preview = try await sync(store, wire, on: false).previewPlanOut(input)
+        XCTAssertEqual(preview.rows.map(\.day), ["2026-12-21", "2026-12-28"])
+        XCTAssertEqual(preview.rows.map(\.minutes), [45, 45])
+        XCTAssertEqual(preview.rows.map(\.stepsMissing), [false, false])
+        let off = try await sync(store, wire, on: false).sendPlan(input)
+        XCTAssertNil(off)
+        XCTAssertEqual(wire.keys, [], "a preview and a send without the switch touch nothing")
+
+        let first = try await sync(store, wire).sendPlan(input)
+        XCTAssertEqual(first, .init(sent: 2, removed: 0))
+        let again = try await sync(store, wire).sendPlan(input)
+        XCTAssertEqual(again, .init(sent: 0, removed: 0))
+        XCTAssertEqual(wire.keys, [bulk], "an unchanged plan is not sent twice")
+
+        wire.answer(delete, .init(status: 401, body: Data()))
+        do { _ = try await sync(store, wire).clearPlan(); XCTFail("a refused removal throws") }
+        catch { XCTAssertEqual(error as? IntervalsICUError, .unauthorized) }
+        let kept = try await sync(store, wire).planOutRemovals()
+        XCTAssertEqual(kept.count, 2, "what is still there is still remembered")
+        wire.answer(delete, .init(status: 200, body: Data()))
+        let removed = try await sync(store, wire, on: false).clearPlan()
+        XCTAssertEqual(removed, 2, "taking off works after the switch went off")
+        let left = try await sync(store, wire).planOutRemovals()
+        XCTAssertEqual(left, [])
+    }
+
+    func testTheSendKeepsItsOwnStatus() {
+        let failing = IntervalsICUDirectionStatus().failed(.network, now: 10).failed(.network, now: 20)
+        XCTAssertEqual([failing.failingSince, failing.lastAttemptAt], [10, 20])
+        let good = failing.succeeded(count: 2, now: 30)
+        XCTAssertNil(good.lastError)
+        XCTAssertEqual([good.lastSentAt, good.lastCount], [30, 2])
+        XCTAssertEqual(good.succeeded(count: 0, now: 40).lastSentAt, 30)
+    }
+
     // MARK: Strava never reaches the coach
 
     private func row(_ start: Int, source: String, sport: String = "Running") -> WorkoutRow {

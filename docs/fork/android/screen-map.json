@@ -156,7 +156,7 @@
     },
     "intervals-icu": {
       "ios": ["StrandiOS/IntervalsICU/*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeIntervalsICU.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeIntervalsICU*.kt"]
     },
     "training-sensors": {
       "ios": ["Strand/Screens/TrainingSensorsView.swift", "Strand/Screens/SensorTestView.swift", "StrandiOS/Health/HealthMeasuresSetting.swift"],

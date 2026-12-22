@@ -6,21 +6,20 @@ import WhoopProtocol
 import WhoopStore
 
 /// The training overhaul's stage 5 on Android: a smart trainer (`trainer.*`), planned sessions as files
-/// (`sessionFile.*`), live pacing (`pacing.*`) and planned sessions on the intervals.icu calendar
-/// (`intervalsICU.planOut.*`). The rules are the shared ones (`FTMSTrainerControl`, `SessionFile`, `LivePacing`,
-/// `IntervalsICUPlanOut`); Kotlin carries bytes and requests and words the codes.
+/// (`sessionFile.*`) and live pacing (`pacing.*`). The rules are the shared ones (`FTMSTrainerControl`, `SessionFile`,
+/// `LivePacing`); Kotlin carries bytes and words the codes. Planned sessions on the intervals.icu calendar are with
+/// the rest of that lane (`CoreIntervalsICU`, `intervalsICU.calendar.*`).
 ///
 /// Times (`now`, `pressedAt`) are seconds of one steadily rising clock (`SystemClock.elapsedRealtime() / 1000.0`).
 /// Bluetooth bytes travel as hex. The calls of one token must arrive in the order things happened.
 ///
 /// Analysis migration required: no.
 enum CoreTrainerExport {
-    /// Nil when `op` belongs to none of the four groups.
+    /// Nil when `op` belongs to none of the three groups.
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String? {
         if op.hasPrefix("trainer.") { return await CoreTrainer.shared.run(op, args) }
         if op.hasPrefix("pacing.") { return await CorePacing.shared.run(op, args) }
         if op.hasPrefix("sessionFile.") { return sessionFile(op, args) }
-        if op.hasPrefix("intervalsICU.planOut.") { return await planOut(op, args, store: store) }
         return nil
     }
 
@@ -85,6 +84,16 @@ enum CoreTrainerExport {
             return CoreTrainerExport.object(["formats": SessionFile.formats(for: session).map {
                 ["format": $0.rawValue, "mimeType": $0.mimeType, "values": $0.values.map(\.rawValue)] as [String: Any]
             }])
+        case "sessionFile.offers":
+            // Every file the session can be, written into `directory`, with the iPhone's words: `[{id, title, line?,
+            // mimeType, filename?, path?}]`; without a `path` the line says why. `profile`, `poolLengthM`,
+            // `populationMaxHR`.
+            guard let path = args["directory"] as? String, !path.isEmpty else { return CoreTrainerExport.error("directory") }
+            let offers = SessionFileOffer.write(
+                session, profile: CoreTrainerExport.decode(AthleteProfile.self, args["profile"]),
+                poolLengthM: int(args, "poolLengthM") ?? 25, maxHeartRate: double(args, "populationMaxHR"),
+                into: URL(fileURLWithPath: path, isDirectory: true), now: Date())
+            return CoreTrainerExport.object(["offers": CoreTrainerExport.encode(offers)])
         case "sessionFile.write":
             // `format`, optional `values`, `profile`, `name`, `about`, `stepText` (step id to words), `poolLengthM`,
             // `createdAt` (unix seconds), `populationMaxHR`. With `path` the file is written there, else it comes back
@@ -112,73 +121,6 @@ enum CoreTrainerExport {
                 return CoreTrainerExport.object(out)
             }
         default: return CoreTrainerExport.error("unknownOp")
-        }
-    }
-
-    // MARK: The plan on the intervals.icu calendar
-
-    private static func planOut(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
-        let settings = CoreTrainerExport.decode(IntervalsICUSettings.self, args["settings"]) ?? IntervalsICUSettings()
-        let athlete = settings.athleteID.trimmingCharacters(in: .whitespacesAndNewlines)
-        let today = args["today"] as? String ?? IntervalsICUEvents.dayKey(Date())
-        func json(_ r: IntervalsICURequest) -> [String: Any] {
-            ["method": r.method.rawValue, "path": r.path, "query": r.query, "contentType": r.contentType ?? "",
-             "body": r.body.map { String(decoding: $0, as: UTF8.self) } ?? ""]
-        }
-        do {
-            switch op {
-            case "intervalsICU.planOut.requests":
-                // What would go now: `on` (the wearer's switch), `send` and `remove` for the preview, `requests` to carry
-                // (the key is not in them) and `sent` to hand back with the answers. `profile`, `texts` (session id to
-                // name), `populationMaxHR` as for a file. `clear`: take every entry of Forge's off instead.
-                guard !athlete.isEmpty else { return CoreTrainerExport.error(IntervalsICUError.notConnected.rawValue) }
-                let ledger = try await store.intervalsICULinks(kind: .planOut)
-                var changes: IntervalsICUPlanOut.Changes
-                if args["clear"] as? Bool == true {
-                    changes = .init()
-                    changes.remove = IntervalsICUPlanOut.removals(today: today, ledger: ledger)
-                } else {
-                    changes = IntervalsICUPlanOut.changes(
-                        plan: try await store.studioPlans(status: .active).first?.plan, today: today, settings: settings,
-                        ledger: ledger, profile: CoreTrainerExport.decode(AthleteProfile.self, args["profile"]),
-                        texts: args["texts"] as? [String: String] ?? [:],
-                        populationMaxHeartRate: double(args, "populationMaxHR"))
-                }
-                return CoreTrainerExport.object([
-                    "on": settings.sendsPlannedSessions, "unchanged": changes.unchanged,
-                    "send": changes.send.map { ["uid": $0.uid, "day": $0.day, "name": $0.name, "type": $0.type,
-                                                "seconds": $0.seconds, "hasSteps": $0.file != nil] as [String: Any] },
-                    "remove": changes.remove.map(\.uid), "skipped": changes.skipped.mapValues(\.rawValue),
-                    "withoutSteps": changes.withoutSteps.mapValues(\.rawValue),
-                    "sent": changes.send.map { CoreTrainerExport.encode(IntervalsICUPlanOut.Sent($0)) },
-                    "requests": IntervalsICUPlanUpload.requests(athleteID: athlete, sessions: changes.send).map(json),
-                    "removeRequests": IntervalsICUPlanUpload.deleteRequests(athleteID: athlete,
-                                                                            eventIDs: changes.remove.map(\.eventID)).map(json),
-                ])
-            case "intervalsICU.planOut.sent":
-                // The answer to one of `requests`: `httpStatus`, `body`, `sent` as it was handed out.
-                let body = try IntervalsICU.checked(IntervalsICUResponse(status: int(args, "httpStatus") ?? 0,
-                                                                        body: Data((args["body"] as? String ?? "").utf8)))
-                let sent = CoreTrainerExport.decode([IntervalsICUPlanOut.Sent].self, args["sent"]) ?? []
-                let links = IntervalsICUPlanOut.links(sent: sent, answer: try IntervalsICUPlanUpload.parse(body),
-                                                      now: Int(Date().timeIntervalSince1970))
-                for l in links {
-                    try await store.upsertIntervalsICULink(kind: l.kind, localKey: l.localKey, remoteID: l.remoteID,
-                                                           day: l.day, payloadHash: l.payloadHash, updatedAt: l.updatedAt)
-                }
-                return CoreTrainerExport.object(["recorded": links.count])
-            case "intervalsICU.planOut.removed":
-                // The answer to `removeRequests`: `httpStatus` and the `uids` it was about.
-                _ = try IntervalsICU.checked(IntervalsICUResponse(status: int(args, "httpStatus") ?? 0, body: Data()))
-                let uids = args["uids"] as? [String] ?? []
-                for uid in uids { try await store.deleteIntervalsICULink(kind: .planOut, localKey: uid) }
-                return CoreTrainerExport.object(["removed": uids.count])
-            default: return CoreTrainerExport.error("unknownOp")
-            }
-        } catch let error as IntervalsICUError {
-            return CoreTrainerExport.error(error.rawValue)
-        } catch {
-            return CoreTrainerExport.error("storeUnavailable")
         }
     }
 }

@@ -151,6 +151,11 @@ enum IntervalsICUAutoRunner {
             let status = IntervalsICUStatus.saveChanges(await sync.statusChanges)
             if (result.counts[IntervalsICUDirection.download.rawValue] ?? 0) > 0 { await repo.refresh() }
             Self.noteLongFailures(status, now: now)
+            // The planned sessions last, once the wearer sent them the first time; a wrong key or a request to back
+            // off would answer them the same way.
+            if result.stoppedBy == nil, IntervalsICUSettings.load().sendsPlannedSessions {
+                _ = try? await IntervalsICUPlanOutModel.send(repo: repo)
+            }
         }
     }
 
@@ -170,7 +175,8 @@ enum IntervalsICUAutoRunner {
     }
 
     private static func hasAutomaticDirection(_ settings: IntervalsICUSettings) -> Bool {
-        IntervalsICUDirection.allCases.contains { settings.isEnabled($0) && settings.mode($0) == .automatic }
+        settings.sendsPlannedSessions
+            || IntervalsICUDirection.allCases.contains { settings.isEnabled($0) && settings.mode($0) == .automatic }
     }
 
     /// A direction that has kept failing for three days (`IntervalsICUStatus.needsInbox`) gets one inbox line a

@@ -283,5 +283,6 @@ public struct IntervalsICUStatus: Codable, Equatable, Sendable {
     public static func reset(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: defaultsKey)
         defaults.removeObject(forKey: IntervalsICUSettings.defaultsKey)
+        defaults.removeObject(forKey: IntervalsICUDirectionStatus.planOutDefaultsKey)
     }
 }
