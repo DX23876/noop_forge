@@ -126,9 +126,14 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field(l["goal"].orEmpty(), d.title, s.placeholder) { edit(d.copy(title = it)) }
+                if (s.allowsWeightStart) {
+                    WeightStartDateControl(d.weightStartDate, s.historicalKg, s.historicalDay) {
+                        edit(d.copy(weightStartDate = it))
+                    }
+                }
                 if (s.quantified) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Field(l["from"].orEmpty(), d.baseline, l["now"].orEmpty(), numeric = true, modifier = Modifier.weight(1f)) {
+                        if (!s.allowsWeightStart || d.weightStartDate == null) Field(l["from"].orEmpty(), d.baseline, l["now"].orEmpty(), numeric = true, modifier = Modifier.weight(1f)) {
                             edit(d.copy(baseline = it))
                         }
                         Field(l["to"].orEmpty(), d.target, l["targetHint"].orEmpty(), numeric = true, modifier = Modifier.weight(1f)) {

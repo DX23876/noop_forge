@@ -239,7 +239,7 @@ enum LongTermGoalReader {
         // dates, where one day of water must not flip the verdict.
         let latest = inputs.weightReadings.last
         let current = latest?.value ?? measurement.value
-        let start = calendar.startOfDay(for: goal.createdAt)
+        let start = calendar.startOfDay(for: goal.measurementStart)
         let sinceStart = inputs.weightReadings.filter { $0.date >= start }.map(\.value) + [current]
         let best = (ascending ? sinceStart.max() : sinceStart.min()) ?? current
         let trend = measurement.value

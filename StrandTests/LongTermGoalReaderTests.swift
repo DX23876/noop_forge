@@ -1,5 +1,6 @@
 import XCTest
 import WhoopStore
+import StrandCore
 import StrandAnalytics
 #if NOOP_CORE_TESTS
 @testable import NoopCore
@@ -19,6 +20,29 @@ final class LongTermGoalReaderTests: XCTestCase {
     /// Wednesday 2026-10-07 12:00 UTC.
     private let now = Date(timeIntervalSince1970: 1_791_374_400)
     private func daysAgo(_ days: Double) -> Date { now.addingTimeInterval(-days * 86_400) }
+
+    @MainActor
+    func testWeightGoalStartsAtEnteredWeightOrHistoryOnOrBeforeDate() throws {
+        let selected = daysAgo(3)
+        let earlier = daysAgo(4)
+        func entry(_ date: Date, _ kg: Double) -> WeightEntry {
+            let day = StoreReader.localDayKey(date)
+            return WeightEntry(id: day, day: day, value: kg, source: .manual, takenAt: date, note: nil)
+        }
+        let history = [entry(now, 80), entry(earlier, 85), entry(daysAgo(8), 87)]
+        for id in [GoalTemplateID.weightLose, .weightGain] {
+            var draft = LongTermGoalDraft(template: GoalCatalog.template(id), target: id == .weightLose ? 75 : 92, baseline: 83)
+            XCTAssertEqual(draft.buildGoal(weeklyGoalId: nil)?.baseline, 83)
+            draft.weightStartDate = selected
+            XCTAssertNil(draft.buildGoal(weeklyGoalId: nil))
+            draft.weightStartEntry = WeightTrackerPreparation.startingEntry(on: selected, history: history)
+            let goal = try XCTUnwrap(draft.buildGoal(weeklyGoalId: nil))
+            XCTAssertEqual(goal.baseline, 85)
+            XCTAssertEqual(goal.measurementStart, draft.calendar.startOfDay(for: selected))
+            XCTAssertEqual(WeightTrackerPreparation.startingEntry(on: now, history: history)?.value, 80)
+            XCTAssertNil(WeightTrackerPreparation.startingEntry(on: daysAgo(10), history: history))
+        }
+    }
 
     private func run(_ daysAgo: Double, km: Double, sport: String = "Running", source: String = "apple_health") -> WorkoutRow {
         let start = Int(self.daysAgo(daysAgo).timeIntervalSince1970)

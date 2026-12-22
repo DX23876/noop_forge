@@ -278,7 +278,9 @@ enum GoalCatalog {
             return (series[.leanMass] ?? []).isEmpty ? .unavailable("Needs a lean mass reading from a smart scale") : .available
         case .waist:
             return (series[.waist] ?? []).isEmpty ? .unavailable("Needs a waist measurement, entered in Body") : .available
-        case .weightLose, .weightGain, .weightMaintain:
+        case .weightLose, .weightGain:
+            return .available
+        case .weightMaintain:
             return hasWeight ? .available : .unavailable("Needs a weigh-in or a weight in your profile")
         case .trainingDays:
             return .unavailable("Comes with a later update")

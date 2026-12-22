@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 /// The goal editor — used both from Coach settings and as the (skippable) first-run onboarding.
 ///
@@ -23,6 +24,17 @@ struct CoachGoalEditorView: View {
 
     @State private var kind: CoachGoal.Kind = .run
     @State private var title = ""
+    @EnvironmentObject private var repo: Repository
+    @State private var weightStartDate: Date?
+    @State private var weightHistory: [WeightEntry] = []
+    private var allowsWeightStart: Bool {
+        guard kind == .weight else { return false }
+        return editingGoalId.flatMap(store.goal(id:))?.measure?.band == nil
+    }
+    private var usesHistory: Bool { allowsWeightStart && weightStartDate != nil }
+    private var startEntry: WeightEntry? {
+        WeightTrackerPreparation.startingEntry(on: weightStartDate, history: weightHistory)
+    }
     @State private var baselineText = ""
     @State private var targetText = ""
     /// Defaults ON for a kind NOOP can actually measure (`isQuantified`) and follows the kind picker
@@ -55,14 +67,19 @@ struct CoachGoalEditorView: View {
 
     /// The goal as currently typed, so the gates can judge it live.
     private var draft: CoachGoal {
-        CoachGoal(kind: kind,
+        var spec = editingGoalId.flatMap(store.goal(id:)).flatMap { $0.kind == kind ? $0.measure : nil }
+        if allowsWeightStart {
+            if spec == nil && usesHistory { spec = GoalMeasureSpec(metric: .weight) }
+            spec?.countFrom = weightStartDate
+        }
+        return CoachGoal(kind: kind,
                   title: title,
-                  baseline: Double(baselineText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
+                  baseline: usesHistory ? startEntry?.value : Double(baselineText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
                   target: Double(targetText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
                   targetDate: hasTargetDate ? targetDate : nil,
                   motivation: motivation,
                   motivationTags: CoachGoal.MotivationTag.allCases.filter { motivationTags.contains($0) },
-                  shareMotivation: shareMotivation)
+                  shareMotivation: shareMotivation, measure: allowsWeightStart ? spec : nil)
     }
 
     private var safety: GoalSafetyGate.Assessment {
@@ -79,7 +96,8 @@ struct CoachGoalEditorView: View {
     /// A range worth saving: both ends have to differ, or the goal is arithmetically incapable of ever
     /// showing progress. See `CoachGoalRange`.
     private var rangeIsUsable: Bool {
-        CoachGoalRange.isUsable(kind: kind, baselineText: baselineText, targetText: targetText)
+        let value = usesHistory ? startEntry.map { String(kind.shown($0.value)) } ?? "" : baselineText
+        return (!usesHistory || startEntry != nil) && CoachGoalRange.isUsable(kind: kind, baselineText: value, targetText: targetText)
     }
 
     private var canSave: Bool {
@@ -139,6 +157,9 @@ struct CoachGoalEditorView: View {
                 Text("You already have \(CoachGoalStore.maxActiveGoals) active goals — set one aside or close one out before adding another.")
             }
             .onAppear(perform: load)
+            .task(id: allowsWeightStart) {
+                if allowsWeightStart { weightHistory = await repo.weightEntries() }
+            }
         }
     }
 
@@ -193,8 +214,9 @@ struct CoachGoalEditorView: View {
             VStack(alignment: .leading, spacing: 10) {
                 field("Goal", placeholder: placeholderTitle, text: $title)
                 if kind.isQuantified {
+                    if allowsWeightStart { WeightGoalStartPicker(date: $weightStartDate, entry: startEntry) }
                     HStack(spacing: 10) {
-                        field("From (\(kind.shownUnit))", placeholder: "now", text: $baselineText, numeric: true)
+                        if !usesHistory { field("From (\(kind.shownUnit))", placeholder: "now", text: $baselineText, numeric: true) }
                         field("To (\(kind.shownUnit))", placeholder: "target", text: $targetText, numeric: true)
                     }
                 }
@@ -363,6 +385,7 @@ struct CoachGoalEditorView: View {
     private func load() {
         guard let id = editingGoalId, let g = store.goal(id: id) else { return }
         kind = g.kind
+        weightStartDate = g.kind == .weight ? g.measure?.countFrom : nil
         title = g.title
         baselineText = g.baseline.map { String(format: "%g", (g.kind.shown($0) * 10).rounded() / 10) } ?? ""
         targetText = g.target.map { String(format: "%g", (g.kind.shown($0) * 10).rounded() / 10) } ?? ""
