@@ -374,6 +374,8 @@ struct ForgeTodayView: View {
             }
         }
         .background(ForgeBackground(tab: .today, showsMotif: true))
+        // Reads the strap for the warning card and the line under the rings while Today is on screen.
+        .background { ForgeStrapClockTicker() }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh(); await load() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         // `task` also starts over each time Today comes back into view, so what was just logged on another page
@@ -408,7 +410,7 @@ struct ForgeTodayView: View {
             seenBefore = seenAt
             NoopSignposts.todayAppeared()
         }
-        // The line under the rings follows the strap's clock: each tick of the warning card and each change of the
+        // The line under the rings follows the strap's clock: each tick (`ForgeStrapClockTicker`) and each change of the
         // link reads it again, so "Strap quiet" and the card never disagree (item 4).
         .onChange(of: strapClock.reading) { _, _ in Task { await refreshStateLine() } }
         .onDisappear { seenAt = Date().timeIntervalSince1970 }
