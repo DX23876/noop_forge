@@ -408,6 +408,8 @@ enum SolverWeights {
     static let multisportNodes = 700
     /// A run or a ride on the day after the long run or the long ride of such a week (soft): a swim goes there.
     static let legsAfterLong = 0.03
+    /// Each minute the sessions of a day of such a week could grow by but the day does not hold (soft).
+    static let missingRoom = 0.002
 }
 
 /// Weekly totals of a layout, the inputs of coverage.
@@ -724,6 +726,10 @@ struct SolverSearch {
                     guard !mobility[d] else { continue }
                 }
                 if item.kind == .strength && strengthDay[d] { continue }
+                // A day with room for two sessions of a race of several sports takes two sports, never one twice.
+                if item.part != nil, current.contains(where: {
+                    $0.item.part != nil && $0.weekday == day.weekday && $0.item.family == item.family
+                }) { continue }
                 if item.isHard && hardPlaced >= StudioConstants.maxHardEnduranceSessions(trainingDays: 7) { continue }
                 if item.isKey {
                     let tooClose = keyDays.contains { SolverRules.distance($0, day.weekday) * 24
@@ -795,6 +801,14 @@ struct SolverSearch {
         for s in placed where s.item.part != nil && s.item.family != .swimming
             && longDays.contains(where: { SolverRules.next($0) == s.weekday }) {
             p += SolverWeights.legsAfterLong
+        }
+        // Sessions of a race of several sports go where they have room to grow to their length.
+        if placed.contains(where: { $0.item.part != nil }) {
+            let missing = ctx.days.reduce(0) { sum, day in
+                let wanted = placed.reduce(0) { $1.weekday == day.weekday ? $0 + max($1.minutes, $1.item.growsTo ?? 0) : $0 }
+                return sum + max(0, wanted - ctx.free(day))
+            }
+            p += Double(missing) * SolverWeights.missingRoom
         }
         var perDay: [TrainingWeekday: Int] = [:]
         for s in placed where s.item.countsTowardDayLimit { perDay[s.weekday, default: 0] += 1 }

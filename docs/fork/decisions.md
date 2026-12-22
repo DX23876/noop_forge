@@ -3959,6 +3959,9 @@ Analysis migration required: no
   solver's own rules place them; other goals fill what is left. A run follows the long ride every week from the first
   one (a weekly habit was chosen over every second week), linked by `StudioSession.brickAfter`: moving the ride moves
   the run, moving the run alone unlinks it.
+- **A limit stops the sport it is about, not the week.** A session or a sport at its limit waits or starts shorter while
+  the others grow; the weak side counts twice when the growth is chosen. Swims grow by repeats (`StudioGrowth.repeatsGrow`,
+  written only for these plans). A day with two sessions holds two sports.
 - **Race day** is one linked session for each leg. Only the season's main race shapes the weeks; a triathlon ranked B or
   C on the way to something else is raced, not trained for.
 - **One result for the race page:** `MultisportRace.plan(MultisportRaceInput) -> MultisportRacePlan?`. What it lacks it

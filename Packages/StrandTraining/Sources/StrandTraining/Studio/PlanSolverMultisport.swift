@@ -231,6 +231,33 @@ enum MultisportWeek {
         return out
     }
 
+    /// The most a session grows from week to week in such a plan. NOOP assumption: a little under the general tenth, so
+    /// that rounding to whole minutes and pool lengths stays inside it.
+    static let weeklyStep = 0.08
+
+    /// The growth of a phase. One rate serves all its sessions, so a session that would pass its target at that rate
+    /// waits at its length (`held`). The rate is the one that brings the sessions furthest in proportion, those of the
+    /// weak side counted twice: the sport that lags catches up while the one near its target stands.
+    static func growth(_ minutes: [Int: Int], caps: [Int: Int], placed: [SolverPlaced], weak: Family?,
+                       held: inout Set<Int>, weeks: Int, most: Double) -> Double {
+        guard weeks > 0, most > 0 else { return most }
+        let top = min(most, weeklyStep)
+        // The highest rate each session has room for.
+        let rates = minutes.keys.filter { !held.contains($0) }.sorted().map { k -> (k: Int, rate: Double) in
+            let room = Double(caps[k] ?? 0) / Double(max(1, minutes[k]!))
+            return (k, min(top, pow(max(1, room), 1 / Double(weeks)) - 1))
+        }
+        var best = (rate: 0.0, gain: 0.0)
+        for rate in Set(rates.map(\.rate)).sorted() where rate > 0.001 {
+            let gain = rates.filter { $0.rate >= rate }.reduce(0.0) {
+                $0 + log(1 + rate) * (placed[$1.k].item.family == weak ? 2 : 1)
+            }
+            if gain > best.gain + 1e-12 { best = (rate, gain) }
+        }
+        held.formUnion(rates.filter { $0.rate < best.rate || best.rate == 0 }.map(\.k))
+        return best.rate
+    }
+
     /// The most minutes each placed session may grow to: its own target, and together never more than the day holds.
     static func caps(_ placed: [SolverPlaced], ctx: SolverContext) -> [Int: Int] {
         var caps: [Int: Int] = [:]
@@ -263,7 +290,7 @@ enum MultisportWeek {
 
 enum MultisportContent {
     /// The session for a part of the week; nil where the plain session of that sport is the right one.
-    static func session(_ part: MultisportPart, id: String, minutes m: Int, weekday: TrainingWeekday,
+    static func session(_ part: MultisportPart, family: PlannedDay.Family, id: String, minutes m: Int, weekday: TrainingWeekday,
                         phase: StudioPhase.Kind, format: StudioMultisport.Format, openWater: Bool, after: String?,
                         profile: AthleteProfile, pool: Int, serves: [String], primaryId: String?) -> StudioSession? {
         let building = phase == .build || phase == .peak
@@ -284,10 +311,13 @@ enum MultisportContent {
             }
             var swim = StudioSwim.session(id: id, kind: part == .longSwim ? .long : .easy, minutes: m, weekday: weekday,
                                           phase: phase, profile: profile, pool: pool, serves: serves,
-                                          primaryId: primaryId, sighting: building)
+                                          primaryId: primaryId, sighting: building, fills: true)
             // A steady swim costs the legs nothing: it is long, but no day the week has to be built around.
             swim.isKey = false
             return part == .longSwim && phase == .peak ? withExit(swim) : swim
+        case .quality where family == .swimming:
+            return StudioSwim.session(id: id, kind: .quality, minutes: m, weekday: weekday, phase: phase, profile: profile,
+                                      pool: pool, serves: serves, primaryId: primaryId, sighting: building, fills: true)
         case .longRun, .quality, .easy:
             return nil
         }

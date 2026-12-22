@@ -227,13 +227,21 @@ struct SolverSeason {
             var held = shape.kind == .taper ? Set<Int>()
                 : Set(minutes.keys.filter { k in minutes[k]! >= (caps[k] ?? 0) && (levels[k] ?? 0) >= (caps[k] ?? 0) })
             for k in held { minutes[k] = caps[k] ?? minutes[k]! }
+            // Sessions a limit has stopped, beside those that fill their day already.
+            var stopped = held
+            var most = step
+            func spread() {
+                held = stopped
+                step = MultisportWeek.growth(minutes, caps: caps, placed: placed, weak: multisport?.multisport?.weakLeg,
+                                             held: &held, weeks: grown, most: most)
+            }
+            if multisport != nil, shape.kind != .taper { spread() }
             let growing = minutes.keys.filter { !held.contains($0) }
-            if grown > 0, step > 0, !growing.isEmpty {
+            if grown > 0, step > 0, !growing.isEmpty, multisport == nil {
                 let start = Double(growing.reduce(0) { $0 + minutes[$1]! })
                 let room = Double(growing.reduce(0) { $0 + (caps[$1] ?? 0) })
                 var limit = pow(max(1, room / max(1, start)), 1 / Double(grown)) - 1
-                // A race of several sports carries its targets in the sessions' own limits.
-                if let race = raceGoal, multisport == nil {
+                if let race = raceGoal {
                     let family = SolverDemands.family(of: race, stack: goals)
                     let peak = Double(max(Periodization.peakWeekGoalMinutes(race, profile: request.profile),
                                           request.profile.weeklyMinutes(family) ?? 0))
@@ -244,10 +252,7 @@ struct SolverSeason {
             }
             for k in growing {
                 let room = Double(caps[k] ?? 0) / pow(1 + step, Double(grown))
-                // One growth rate serves the whole phase: in a race of several sports the one near its target waits
-                // at its length instead of starting shorter, so the sport that lags can catch up.
-                if multisport != nil, shape.kind != .taper, minutes[k]! > Int(room.rounded(.down)) { held.insert(k) }
-                else { minutes[k] = min(minutes[k]!, Int(room.rounded(.down))) }
+                minutes[k] = min(minutes[k]!, Int(room.rounded(.down)))
             }
             // Lower the growth, then the minutes, until every week of the phase (its field tests included) keeps the
             // day and the growth limits the validator reads (`StudioGrowthCaps`).
@@ -255,7 +260,7 @@ struct SolverSeason {
             var growth = StudioGrowth()
             var weeks: [[StudioSession]] = []
             var tested: [Int: [StudioSession]] = [:]
-            for _ in 0..<60 {
+            for _ in 0..<(multisport == nil ? 60 : 120) {
                 template = phaseTemplate(shape: shape, phaseIndex: pi, minutes: minutes, caps: caps)
                 // No region above its weekly hard-set ceiling, by the validator's own limit and trimming (S27).
                 let experience = request.profile.experience
@@ -264,7 +269,7 @@ struct SolverSeason {
                 }
                 growth = StudioGrowth(enduranceStep: step, lighterEvery: shape.lighterEvery, lighterShare: lighterShare,
                                       holding: held.map { sessionId(pi, $0) } + heldQuality(template),
-                                      alternates: programme != nil)
+                                      alternates: programme != nil, repeatsGrow: multisport != nil)
                 weeks = (0..<shape.weeks).map { StudioGrowthRule.apply(growth, to: template, weekInPhase: $0) }
                 tested = [:]
                 for n in weeks.indices {
@@ -275,13 +280,27 @@ struct SolverSeason {
                     if let t = fieldTest(weeks[n], caps: caps) { tested[n] = t }
                 }
                 let read = weeks.indices.map { tested[$0] ?? weeks[$0] }
-                if passes(read, from: weekStart, history: history, caps: caps) { break }
+                let over = blocker(read, from: weekStart, history: history, caps: caps)
+                if over == nil { break }
                 // A field test that alone breaks a limit is left out rather than shrinking the phase for it.
                 if tested.count > raced.count,
                    passes(weeks.indices.map { raced[$0] ?? weeks[$0] }, from: weekStart, history: history, caps: caps) {
                     tested = raced; break
                 }
-                if step > 0 { step = max(0, step - 0.02); continue }
+                // A race of several sports names what is over its limit: that session, or the sessions of that sport,
+                // wait at their length or get shorter, and the other sports go on.
+                if multisport != nil, let over, let these = concerned(over, minutes: minutes) {
+                    // Too much in the phase's first week is no matter of growth: only a shorter start helps.
+                    let growing = over.week > 0 && step > 0 ? these.filter { !held.contains($0) } : []
+                    if growing.isEmpty {
+                        for k in these { minutes[k] = max(10, Int(Double(minutes[k]!) * 0.95)) }
+                        if over.week == 0, step > 0 { spread() }
+                    } else {
+                        stopped.formUnion(growing); held.formUnion(growing)
+                    }
+                    continue
+                }
+                if step > 0 { step = max(0, step - 0.02); most = step; continue }
                 guard minutes.values.contains(where: { $0 > 10 }) else { break }
                 // A race of several sports gives up its shorter sessions first: the long ride, the long run and the
                 // long swim are what the race asks for.
@@ -298,6 +317,12 @@ struct SolverSeason {
                 let id = sessionId(pi, k)
                 let lastGrown = (0..<shape.weeks).last { !shape.isLighter($0) } ?? 0
                 if let s = weeks[lastGrown].first(where: { $0.id == id }) { levels[k] = s.minutes }
+                // Swims are whole lengths and whole repeats, so they often end a little under their minutes. The next
+                // phase goes on from the minutes, or the swimming would shrink with every phase.
+                if multisport != nil, shape.kind != .taper, placed[k].item.family == .swimming, let planned = minutes[k] {
+                    let grew = held.contains(k) ? 1 : pow(1 + step, Double(grown))
+                    levels[k] = max(levels[k] ?? 0, Int(Double(planned) * grew))
+                }
             }
             phases.append(StudioPhase(id: phaseId(pi), kind: shape.kind, weeks: shape.weeks, template: template,
                                       growth: growth, season: shape.season))
@@ -332,6 +357,38 @@ struct SolverSeason {
     /// family and session inside `StudioGrowthCaps`, the limits `PlanValidator` repairs to.
     private func passes(_ weeks: [[StudioSession]], from start: Int, history: [[StudioSession]],
                         caps: [Int: Int]) -> Bool {
+        blocker(weeks, from: start, history: history, caps: caps) == nil
+    }
+
+    /// The first limit a run of weeks breaks.
+    private struct Blocker {
+        enum Limit {
+            /// One session is longer than its day or its own growth limit allows.
+            case session(Int)
+            /// The week of one sport grows too fast.
+            case family(PlannedDay.Family)
+            /// The whole week asks too much.
+            case total
+        }
+        var limit: Limit
+        /// Which of the weeks, from 0.
+        var week: Int
+    }
+
+    /// The placed sessions a limit is about; nil for the whole week and when none of them has minutes left to give.
+    private func concerned(_ over: Blocker, minutes: [Int: Int]) -> [Int]? {
+        let all: [Int]
+        switch over.limit {
+        case .session(let k): all = [k]
+        case .family(let f): all = minutes.keys.filter { layout.placed[$0].item.family == f }.sorted()
+        case .total: return nil
+        }
+        let able = all.filter { (minutes[$0] ?? 0) > 10 }
+        return able.isEmpty ? nil : able
+    }
+
+    private func blocker(_ weeks: [[StudioSession]], from start: Int, history: [[StudioSession]],
+                         caps: [Int: Int]) -> Blocker? {
         SolverMeter.count { $0.seasonPasses += 1 }
         var h = history
         for (n, week) in weeks.enumerated() {
@@ -340,14 +397,17 @@ struct SolverSeason {
             var families: [PlannedDay.Family: Double] = [:]
             for s in week where PlanRepair.grows(s) {
                 let m = measured(s)
-                if let k = index(of: s.id), k < layout.placed.count, m > Double(caps[k] ?? layout.placed[k].minutes) { return false }
+                let k = index(of: s.id).flatMap { $0 < layout.placed.count ? $0 : nil }
+                if let k, m > Double(caps[k] ?? layout.placed[k].minutes) { return Blocker(limit: .session(k), week: n) }
                 if let cap = StudioGrowthCaps.limits(family: s.family, previous: previous, daysAhead: ahead,
-                                                     profile: request.profile).session, m > cap { return false }
+                                                     profile: request.profile).session, m > cap {
+                    return Blocker(limit: k.map(Blocker.Limit.session) ?? .total, week: n)
+                }
                 families[s.family, default: 0] += m
             }
-            for (f, total) in families {
+            for (f, total) in families.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
                 if let cap = StudioGrowthCaps.limits(family: f, previous: previous, daysAhead: ahead,
-                                                     profile: request.profile).week, total > cap { return false }
+                                                     profile: request.profile).week, total > cap { return Blocker(limit: .family(f), week: n) }
             }
             // The planned load (minutes times effort) climbs no faster than the audit allows: a phase that turns easy
             // minutes hard raises the load even when no session grows.
@@ -357,12 +417,12 @@ struct SolverSeason {
             let budget = StudioLegLoad.budget(previous: previous.map { $0.filter { !$0.isRace }.map(legPoints).reduce(0, +) },
                                               daysAhead: ahead, profile: request.profile)
             if legs.reduce(0, { $0 + $1.points }) > budget + 1e-9,
-               legs.filter({ !$0.grows }).reduce(0, { $0 + $1.points }) < budget { return false }
+               legs.filter({ !$0.grows }).reduce(0, { $0 + $1.points }) < budget { return Blocker(limit: .total, week: n) }
             let reference = previous.map(weekLoad).max() ?? 0
-            if reference > 0, weekLoad(week) > reference * StudioConstants.weeklyCeiling + 1e-9 { return false }
+            if reference > 0, weekLoad(week) > reference * StudioConstants.weeklyCeiling + 1e-9 { return Blocker(limit: .total, week: n) }
             h.append(week)
         }
-        return true
+        return nil
     }
 
     /// The audit's weekly load (`PlanAudit.sessionLoad`), the race itself left out as the audit leaves it out.
@@ -493,7 +553,7 @@ struct SolverSeason {
                 if p.item.kind == .easy { nth = easyIndex[p.item.family, default: 0]; easyIndex[p.item.family] = nth + 1 }
                 if let part = p.item.part, let race = multisport?.multisport {
                     let after = part == .brickRun ? out.last { $0.weekday == p.weekday && $0.family == .cycling }?.id : nil
-                    if let own = MultisportContent.session(part, id: id, minutes: m, weekday: p.weekday, phase: shape.kind,
+                    if let own = MultisportContent.session(part, family: p.item.family, id: id, minutes: m, weekday: p.weekday, phase: shape.kind,
                                                            format: race.format, openWater: multisport?.openWater == true,
                                                            after: after, profile: request.profile,
                                                            pool: request.setup.poolLengthM ?? 25, serves: serving,

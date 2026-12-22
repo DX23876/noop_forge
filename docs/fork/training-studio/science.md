@@ -1534,7 +1534,9 @@ Code: `StudioMultisport`, `MultisportWeek`.
 | Mostly easy | 68 % of the time was easy; more easy time went with faster races at the full distance | belegt, nine athletes | Muñoz 2014 |
 | Taper | 7 to 10 days sprint and Olympic, 10 to 14 half, 14 to 21 full | Annahme around two weeks | Bosquet 2007 (topic 4), Banister 1999, Clemente-Suárez 2019 (two weeks) |
 
-Growth keeps the limits of topics 3 and 22; one leg load counts all sports.
+Growth keeps the limits of topics 3 and 22; one leg load counts all sports. A session grows by at most 8 % a week
+(**Annahme**, a little under the general tenth). A sport near its target waits, so the weak side catches up, and a day
+with two sessions holds two sports.
 
 ## 41. The run after the ride
 
@@ -1575,6 +1577,7 @@ Code: `StudioSwim.openWater`, `StudioStepText.tip`.
 | Looking up every six to nine strokes | | Annahme (coaching practice) | no study found |
 | Blocks of 7 or 10 min, one easy minute between | | Annahme | |
 | The long swim moves outdoors with the build | | Annahme | |
+| The long swim is one steady swim without a break, for a beginner its second half | | Annahme | |
 | Extra distance swum | up to 5 % | Annahme | |
 | One point of technique per drill | | coaching practice | |
 | Threshold speed | from the wearer's own pool sessions | topic 30 | |

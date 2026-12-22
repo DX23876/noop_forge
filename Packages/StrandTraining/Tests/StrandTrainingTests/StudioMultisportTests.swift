@@ -81,6 +81,35 @@ final class StudioMultisportTests: XCTestCase {
         }
     }
 
+    /// Two sessions on one day are two sports, and the season's work does not fall away once the harder weeks begin.
+    func testNoSportComesTwiceADayAndTheBuildKeepsTheHoursOfTheBase() throws {
+        for f in Format.allCases {
+            for (name, availability) in Self.hours {
+                for profile in [AthleteProfile(experience: .intermediate, computedFor: Self.start), Self.trained] {
+                    let request = Self.request([Self.goal(f, weeks: 20)], availability, profile: profile)
+                    for c in PlanSolver.solve(request, catalog: Self.library) {
+                        let tag = "\(f) \(name) \(profile.recentRunMinutesPerWeek == nil ? "new" : "trained") \(c.strategy)"
+                        var most: [StudioPhase.Kind: Double] = [:]
+                        for w in 0..<c.plan.totalWeeks {
+                            let week = c.plan.week(w).filter { !$0.isRace && $0.brickAfter == nil && PlanRepair.isEndurance($0) }
+                            for (day, here) in Dictionary(grouping: week, by: \.weekday) {
+                                XCTAssertEqual(Set(here.map(\.family)).count, here.count, "\(tag) week \(w + 1) day \(day)")
+                            }
+                            guard let kind = c.plan.phase(ofWeek: w)?.phase.kind else { continue }
+                            most[kind] = max(most[kind] ?? 0, f.families.reduce(0) { $0 + Self.minutes(c.plan.week(w), $1) })
+                        }
+                        if let base = most[.base], let build = most[.build] {
+                            XCTAssertGreaterThanOrEqual(build, base * 0.95, "\(tag): the build is smaller than the base")
+                        }
+                        if let build = most[.build], let peak = most[.peak] {
+                            XCTAssertGreaterThanOrEqual(peak, build * 0.9, "\(tag): the last weeks are smaller than the build")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testTheHoursEndUpDividedAsTheFormatAsks() throws {
         for (f, availability) in [(Format.triSprint, Self.hours[2]), (.triOlympic, Self.hours[3]), (.triHalf, Self.hours[4]),
                                   (.duStandard, Self.hours[3])] {
@@ -114,6 +143,21 @@ final class StudioMultisportTests: XCTestCase {
         XCTAssertGreaterThan(leaning.count, plain.count)
         XCTAssertGreaterThan(leaning.minutes, plain.minutes)
         XCTAssertNil(StudioMultisport(format: .duSprint, weakLeg: .swimming).weakLeg, "a duathlon has no swim")
+    }
+
+    /// Someone who swims forty minutes a week and calls it their weak side swims clearly more by the last weeks, while
+    /// the sports they already do a lot of stand still.
+    func testTheWeakSideCatchesUpOverTheSeason() throws {
+        let profile = AthleteProfile(experience: .intermediate, recentRunMinutesPerWeek: 150,
+                                     longestRecentMinutes: [.running: 90, .cycling: 150, .swimming: 30],
+                                     computedFor: Self.start, recentMinutesPerWeek: [.cycling: 240, .swimming: 40])
+        let request = Self.request([Self.goal(.triHalf, weeks: 20, weak: .swimming)], Self.hours[3].availability, profile: profile)
+        for c in PlanSolver.solve(request, catalog: Self.library) where c.strategy != .minimal {
+            let first = Self.minutes(c.plan.week(0), .swimming)
+            let most = (0..<c.plan.totalWeeks).filter { c.plan.phase(ofWeek: $0)?.phase.kind == .peak }
+                .map { Self.minutes(c.plan.week($0), .swimming) }.max() ?? 0
+            XCTAssertGreaterThanOrEqual(most, first * 1.5, "\(c.strategy): \(first) to \(most) minutes")
+        }
     }
 
     func testTheTaperFollowsTheFormat() {
