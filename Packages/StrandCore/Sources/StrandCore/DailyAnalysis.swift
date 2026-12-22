@@ -4800,14 +4800,14 @@ public final class DailyAnalysis {
     /// 21-day rescore; cleared implicitly by any HR insert/delete (the fingerprint moves), so it self-heals.
     /// Public so a host that keeps its bookkeeping elsewhere (the Android core) can name the one key that has to
     /// outlive the process.
-    public static let analyzeWatermarkKey = "noop.analyzeWatermark"
+    public nonisolated static let analyzeWatermarkKey = "noop.analyzeWatermark"
 
     /// Days a pass could not read or store, comma-separated `yyyy-MM-dd`; nil when there are none. No pass reuses
     /// them. Kept outside the store because it is written when the store fails. Public as `analyzeWatermarkKey` is.
-    public static let owedDaysKey = "noop.analyzeOwedDays"
+    public nonisolated static let owedDaysKey = "noop.analyzeOwedDays"
 
     /// How many passes in a row could not read a day, `yyyy-MM-dd=n` comma-separated; nil when there are none.
-    public static let failedReadsKey = "noop.analyzeFailedReads"
+    public nonisolated static let failedReadsKey = "noop.analyzeFailedReads"
 
     /// After so many failed passes a day stops holding the watermark back, see the end of the pass.
     nonisolated static let maxFailedReads = 3

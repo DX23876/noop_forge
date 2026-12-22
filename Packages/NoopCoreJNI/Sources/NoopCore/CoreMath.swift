@@ -25,6 +25,16 @@ enum CoreMath {
                 lowIntensity: (args["workout"] as? Bool) == true ? .counted : .day(workouts: spans),
                 strengthLoad: (args["strengthLoad"] as? NSNumber)?.doubleValue ?? 0)
             return CoreRead.json(["value": value])
+        case "math.workoutWeeks":
+            // The training tile: which workouts belong to its 30 days, and the four week bars, as on iOS.
+            let now = Date(timeIntervalSince1970: (args["now"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970)
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = (args["zone"] as? String).flatMap(TimeZone.init(identifier:)) ?? .current
+            let recent = ((args["startTs"] as? [NSNumber]) ?? []).map(\.intValue)
+                .filter { WorkoutWeeks.inLastThirtyDays($0, now: now) }
+            struct Wire: Encodable { let counts: [Double]; let recent: [Int] }
+            return CoreRead.json(Wire(counts: WorkoutWeeks(timestamps: recent, now: now, calendar: calendar).counts,
+                                      recent: recent))
         case "math.boutCalories":
             let (active, total) = Calories.estimateBoutCalories(
                 hrSeries(args["hr"]), profile: profile(args["profile"]),

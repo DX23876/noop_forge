@@ -105,10 +105,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     val deviceId = activeId ?: vm.activeStrapId
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
 
-    // Today's local calendar midnight — the clamp the day stepper can never pass. Read again below, so it moves on
+    // The logical day's local midnight (it rolls at 04:00, as on iOS) — the clamp the day stepper can never pass. Read again below, so it moves on
     // while the screen stays open.
     var zone by remember { mutableStateOf(ZoneId.systemDefault()) }
-    var todayStart by remember { mutableStateOf(timelineDayStart(System.currentTimeMillis() / 1000, 0, zone)) }
+    var todayStart by remember { mutableStateOf(logicalDayNow(zone).atStartOfDay(zone).toEpochSecond()) }
     // The shown calendar day, up to the following local midnight. Mutable so the user can step back to days that
     // actually have data instead of a possibly-empty today (#597 — was today-only with no way back).
     var dayStartSec by remember { mutableStateOf(todayStart) }
@@ -163,7 +163,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 val current = ZoneId.systemDefault()
-                val today = timelineDayStart(System.currentTimeMillis() / 1000, 0, current)
+                val today = logicalDayNow(current).atStartOfDay(current).toEpochSecond()
                 val shown = timelineDayInZone(dayStartSec, from = zone, to = current, todayStart = today)
                 if (shown != dayStartSec) {
                     dayStartSec = shown

@@ -58,7 +58,7 @@ object OuraRespScale {
         DeviceBrandCatalog.isOura(deviceId) || deviceId in HEALTH_PLATFORM_DEVICE_IDS
 
     /** Swift `HealthPlatformDevice.appleWatch` / `.healthConnectWatch`: the one spelling of those ids. */
-    private val HEALTH_PLATFORM_DEVICE_IDS = setOf("apple-watch", "health-connect-watch")
+    private val HEALTH_PLATFORM_DEVICE_IDS = setOf("apple-watch", com.noop.core.CoreHealthPlatform.DEVICE_ID)
 
     /**
      * The breathing rate to PLOT for one stored row, in breaths/min, or null when the row is not a

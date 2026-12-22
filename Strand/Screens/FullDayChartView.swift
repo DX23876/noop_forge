@@ -229,6 +229,7 @@ struct FullDayChartView: View {
         let today = Repository.logicalDayStart(Date())
         if Calendar.current.isDate(dayStart, inSameDayAs: today) { return String(localized: "Today") }
         if Calendar.current.isDate(dayStart, inSameDayAs: TimelineDay.start(today, offset: -1)) { return String(localized: "Yesterday") }
+        Self.dayFmt.timeZone = .current   // a static formatter keeps the zone it was made in, also after a flight
         return Self.dayFmt.string(from: dayStart)
     }
 

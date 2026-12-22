@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,9 +97,16 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
     val ticks = remember { localMoments() }
     val tick by ticks.collectAsStateWithLifecycle(initialValue = remember { LocalMoment.now() })
     val now = remember(workouts, tick) { LocalMoment.now() }
-    val recent = remember(workouts, now) { workouts.filter { inLastThirtyDays(it.startTs, now.epochSec) } }
-    // The four bars count from the local midnights iOS labels its bars with (`workoutWeekCounts`), not 168 h bins.
-    val perWeek = remember(recent, now) { workoutWeekCounts(recent.map { it.startTs }, now.epochSec, now.zone) }
+    // The core says which workouts belong to the 30 days and to which bar, so both phones count from the same local
+    // midnights. The last answer stays while a new one is on its way.
+    var weeks by remember { mutableStateOf<com.noop.core.CoreMath.WorkoutWeeks?>(null) }
+    LaunchedEffect(workouts, now) {
+        weeks = withContext(Dispatchers.IO) {
+            com.noop.core.CoreMath.workoutWeeks(workouts.map { it.startTs }, now.epochSec, now.zone)
+        } ?: weeks
+    }
+    val recent = remember(workouts, weeks) { weeks?.let { w -> workouts.filter { it.startTs in w.recent } }.orEmpty() }
+    val perWeek = weeks?.counts ?: List(4) { 0.0 }
     // The pace tile, as iOS's `paceTile`: the last eight runs over half a kilometre, else the walks, as seconds per km.
     fun paces(sport: String) = recent.filter { it.sport.lowercase().contains(sport) && (it.distanceM ?: 0.0) > 500 }
         .sortedBy { it.startTs }.takeLast(8).mapNotNull { r ->
@@ -143,7 +151,7 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
                            @Composable { KeyTileSpark(values, Forge.colors.charge) }
                        }) } }
             add { m -> LoadingTile(!workoutsRead) { MetricTile(Icons.Rounded.History, Forge.colors.accent, stringResource(R.string.forge_th_last30),
-                       recent.size.toString().takeIf { workoutsRead }, stringResource(R.string.forge_th_workouts_unit), noData,
+                       recent.size.toString().takeIf { workoutsRead && weeks != null }, stringResource(R.string.forge_th_workouts_unit), noData,
                        m.clickable(onClick = onWorkouts),
                        below = if (workoutsRead) { @Composable { MiniBars(perWeek, Forge.colors.accent) } } else null) } }
         }

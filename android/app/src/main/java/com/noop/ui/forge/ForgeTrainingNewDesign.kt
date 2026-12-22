@@ -209,7 +209,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
                                 onEdit: (WorkoutRow, Boolean) -> Unit, onOpen: (WorkoutRow) -> Unit) {
     val colors = Forge.colors
     val now = System.currentTimeMillis() / 1000
-    val rows = workouts.filter { it.startTs >= now - 30 * 86_400 }.sortedByDescending { it.startTs }
+    val rows = workouts.filter { it.startTs in (now - 30 * 86_400)..now }.sortedByDescending { it.startTs }
     if (rows.isEmpty()) {
         Text(stringResource(R.string.forge_tr_recent_empty), style = Forge.type.body, color = colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
