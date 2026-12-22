@@ -110,15 +110,18 @@ enum CoreStrengthRound {
                                                        recent: Set(args["recent"] as? [String] ?? []),
                                                        limit: int("limit") ?? 60).map(\.id))
         case "training.round.trainingMax":
-            guard let exercise = ((try? await store.trainingExercises()) ?? []).first(where: { $0.id == string("exerciseId") })
+            guard let id = string("exerciseId"),
+                  let view = await StrengthRound.trainingMax(store: store, history: await history(store, reader, args),
+                                                             exerciseId: id, plan: decode(TrainingMaxPlan.self, args["plan"]))
             else { return "null" }
-            let resolved = await history(store, reader, args)
-            let days = TrainingHistoryWindow.allDays
-            let workouts = (try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? []
-            let library = (try? await store.trainingExercises()) ?? []
-            return CoreRead.json(StrengthRound.trainingMax(
-                exercise: exercise, plan: decode(TrainingMaxPlan.self, args["plan"]),
-                performance: TrainingPerformanceHistory(native: workouts, resolved: resolved, exercises: library)))
+            return CoreRead.json(TrainingMaxAnswer(
+                range: view.range, suggestedKg: view.suggestedKg, state: view.state, sets: view.sets,
+                rangeText: view.range.map(StrengthRoundText.range), stateText: view.state.map(StrengthRoundText.waveState),
+                setTexts: view.sets.map(StrengthRoundText.planned)))
+        case "training.round.progressionWords":
+            return CoreRead.json(ProgressionPolicy.allCases.map {
+                ChoiceWords(kind: $0.rawValue, title: StrengthRoundText.method($0), line: StrengthRoundText.methodLine($0))
+            })
         case "training.round.endurance":
             // Preview, and with "create" the routines saved to the library: `titles` name them, the mobility session last.
             guard let sport = string("sport").flatMap(EnduranceStrength.Sport.init(rawValue:)) else { return "null" }
@@ -146,7 +149,7 @@ enum CoreStrengthRound {
                 }))
         case "training.round.circuitWords":
             return CoreRead.json(CircuitPlan.Kind.allCases.map {
-                CircuitWords(kind: $0.rawValue, title: StrengthRoundText.circuit($0), line: StrengthRoundText.circuitLine($0))
+                ChoiceWords(kind: $0.rawValue, title: StrengthRoundText.circuit($0), line: StrengthRoundText.circuitLine($0))
             })
         case "training.round.clock":
             return CoreRead.json(await clock(store: store, now: int("now") ?? now))
@@ -155,7 +158,16 @@ enum CoreStrengthRound {
         }
     }
 
-    private struct CircuitWords: Encodable { let kind: String; let title: String; let line: String }
+    private struct TrainingMaxAnswer: Encodable {
+        let range: OneRepMaxRange?
+        let suggestedKg: Double?
+        let state: TrainingMaxPlan.State?
+        let sets: [RoutineSetPlan]
+        let rangeText: String?
+        let stateText: String?
+        let setTexts: [String]
+    }
+    private struct ChoiceWords: Encodable { let kind: String; let title: String; let line: String }
     private struct Applied: Encodable { let ok: Bool; let changeId: String }
     private struct Undoable: Encodable {
         let id: String

@@ -220,6 +220,16 @@ enum StrengthRound {
         let sets: [RoutineSetPlan]
     }
 
+    /// The same for an exercise named by its id, read from the store.
+    static func trainingMax(store: WhoopStore, history: ResolvedStrengthHistory, exerciseId: String, plan: TrainingMaxPlan?,
+                            now: Date = Date()) async -> TrainingMaxView? {
+        let library = (try? await store.trainingExercises()) ?? [], at = Int(now.timeIntervalSince1970)
+        guard let exercise = library.first(where: { $0.id == exerciseId }) else { return nil }
+        let workouts = (try? await store.nativeWorkouts(from: at - TrainingHistoryWindow.allDays * 86_400, to: at + 86_400)) ?? []
+        return trainingMax(exercise: exercise, plan: plan, performance: TrainingPerformanceHistory(
+            native: workouts, resolved: history, exercises: library), now: now)
+    }
+
     static func trainingMax(exercise: TrainingExercise, plan: TrainingMaxPlan?, performance: TrainingPerformanceHistory,
                             now: Date = Date()) -> TrainingMaxView {
         let adjustments = TrainingPreferences.strengthAdjustments

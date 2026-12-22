@@ -415,6 +415,77 @@ enum StrengthRoundText {
             : String(format: "%d:%02d", s / 60, s % 60)
     }
 
+    // MARK: Progression
+
+    static func method(_ policy: ProgressionPolicy) -> String {
+        switch policy {
+        case .off: return String(localized: "Off")
+        case .linear: return String(localized: "Linear")
+        case .doubleProgression: return String(localized: "Double progression")
+        case .greyskullLP: return String(localized: "Greyskull LP")
+        case .time: return String(localized: "Time progression")
+        case .tripleProgression: return String(localized: "Triple progression")
+        case .trainingMax: return String(localized: "Training max")
+        }
+    }
+
+    /// What the method does next time, in one sentence.
+    static func methodLine(_ policy: ProgressionPolicy) -> String {
+        switch policy {
+        case .off: return String(localized: "The weights stay as you set them.")
+        case .linear: return String(localized: "A weight step after every session that went as planned.")
+        case .doubleProgression: return String(localized: "First more repetitions, then more weight.")
+        case .greyskullLP: return String(localized: "Two sets of five and a last one with as many clean repetitions as you have.")
+        case .time: return String(localized: "Holds the position a little longer each time.")
+        case .tripleProgression: return String(localized: "First more repetitions, then more sets, then more weight.")
+        case .trainingMax: return String(localized: "Each week's weights are shares of one number, and that number grows with every round.")
+        }
+    }
+
+    /// Where the numbers of the training max come from. They are a convention, and the page says so.
+    static var trainingMaxSource: String {
+        String(localized: "The shares are those of Jim Wendler's published 5/3/1 method. They are its rule, not a study result.")
+    }
+
+    static func backOff(_ backOff: TrainingMaxPlan.BackOff) -> String {
+        switch backOff {
+        case .none: return String(localized: "None")
+        case .firstSet: return String(localized: "The first set's weight again")
+        case .light: return String(localized: "Light, half of the training max")
+        }
+    }
+
+    static func waveState(_ state: TrainingMaxPlan.State) -> String {
+        let week = state.isLightWeek ? String(localized: "Round \(state.wave), lighter week")
+            : String(localized: "Round \(state.wave), week \(state.week)")
+        switch state.lastChange {
+        case .raised: return week + ". " + String(localized: "The training max went up.")
+        case .held: return week + ". " + String(localized: "The training max stayed.")
+        case .lowered: return week + ". " + String(localized: "The training max went down to build up again.")
+        case .none: return week
+        }
+    }
+
+    /// "92 to 104 kg", or one weight when the range has no width in the unit shown.
+    static func range(_ range: OneRepMaxRange) -> String {
+        let low = TrainingPreferences.formattedVolume(range.lowKg), high = TrainingPreferences.formattedVolume(range.highKg)
+        return low == high ? low : String(localized: "\(low) to \(high)")
+    }
+
+    static func planned(_ set: RoutineSetPlan) -> String {
+        let reps = set.repsMin ?? set.repsMax ?? 0
+        let count = set.intensifier == .amrap ? "\(reps)+" : "\(reps)"
+        return set.targetWeightKg.map { TrainingPreferences.formattedWeight($0) + " × " + count } ?? count
+    }
+
+    static func sound(_ sound: RestTimerRules.Sound) -> String {
+        switch sound {
+        case .standard: return String(localized: "Standard")
+        case .soft: return String(localized: "Soft")
+        case .bell: return String(localized: "Bell")
+        }
+    }
+
     // MARK: Endurance
 
     static func phase(_ phase: EnduranceStrength.Phase) -> String {
