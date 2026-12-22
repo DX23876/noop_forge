@@ -84,7 +84,7 @@ struct ForgeFitnessProgressCards: View {
     }
 
     private func keyValues(at now: Date) -> some View {
-        let rows = recent.filter { Double($0.startTs) >= now.timeIntervalSince1970 - 30 * 86_400 }
+        let rows = recent.filter { WorkoutWeeks.inLastThirtyDays($0.startTs, now: now) }
         let weeks = WorkoutWeeks(timestamps: rows.map(\.startTs), now: now)
         let labels = weeks.starts.map { $0.formatted(.dateTime.day().month(.defaultDigits)) }
         return VStack(alignment: .leading, spacing: 8) {

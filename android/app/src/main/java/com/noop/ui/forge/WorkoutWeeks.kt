@@ -21,8 +21,11 @@ internal fun localMoments(read: () -> LocalMoment = { LocalMoment.now() }): Flow
     }
 }
 
-/** Whether a workout belongs to the tile's rolling 30 days. */
-internal fun inLastThirtyDays(startTs: Long, nowSec: Long): Boolean = startTs >= nowSec - 30L * 86_400
+/**
+ * Whether a workout belongs to the tile's rolling 30 days. A start after [nowSec] (an import with a wrong date) is in
+ * neither the count nor the bars. Twin of Swift `WorkoutWeeks.inLastThirtyDays`.
+ */
+internal fun inLastThirtyDays(startTs: Long, nowSec: Long): Boolean = nowSec - startTs in 0L..30L * 86_400
 
 /**
  * Workouts in each of four seven-day groups ending today, oldest first: the groups start at the local midnight of

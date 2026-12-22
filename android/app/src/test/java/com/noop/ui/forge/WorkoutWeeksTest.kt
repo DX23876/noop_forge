@@ -59,4 +59,14 @@ class WorkoutWeeksTest {
         assertTrue(inLastThirtyDays(start, start + 30L * 86_400))
         assertFalse(inLastThirtyDays(start, start + 30L * 86_400 + 1))
     }
+
+    /** A workout dated ahead of the clock counts in neither the 30 days nor the bars; one starting now in both. */
+    @Test fun aFutureWorkoutIsInNeitherTheCountNorTheBars() {
+        val now = 1_780_000_000L
+        val zone = ZoneId.of("America/New_York")
+        for ((start, counted) in listOf(now to true, now + 1 to false, now + 40L * 86_400 to false)) {
+            assertEquals(counted, inLastThirtyDays(start, now))
+            assertEquals(if (counted) 1.0 else 0.0, workoutWeekCounts(listOf(start), now, zone).sum(), 0.0)
+        }
+    }
 }

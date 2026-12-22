@@ -19,4 +19,11 @@ public struct WorkoutWeeks {
         starts = boundaries
         counts = totals
     }
+
+    /// Whether a workout belongs to the rolling 30 days above the bars. A start after `now` (an import with a wrong
+    /// date) is in neither the count nor the bars.
+    public static func inLastThirtyDays(_ timestamp: Int, now: Date) -> Bool {
+        let age = now.timeIntervalSince1970 - Double(timestamp)
+        return age >= 0 && age <= 30 * 86_400
+    }
 }
