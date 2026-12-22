@@ -56,7 +56,7 @@ extension WhoopStore {
     }
 
     public nonisolated func trainingExerciseAnatomyAliases() async throws -> [TrainingExerciseAnatomyAlias] {
-        try await asyncRead { db in
+        try await sharedRead("trainingExerciseAnatomyAliases") { db in
             let decoder = JSONDecoder()
             func ids(_ raw: String) -> [String] {
                 (try? decoder.decode([String].self, from: Data(raw.utf8))) ?? []

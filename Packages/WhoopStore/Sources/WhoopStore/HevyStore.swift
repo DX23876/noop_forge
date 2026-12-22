@@ -260,7 +260,7 @@ extension WhoopStore {
     }
 
     public nonisolated func strengthExerciseMappings() async throws -> [String: StrengthExerciseMapping] {
-        return try await asyncRead { db in
+        return try await sharedRead("strengthExerciseMappings") { db in
             var result: [String: StrengthExerciseMapping] = [:]
             for row in try Row.fetchAll(db, sql: """
                 SELECT normalizedTitle, displayTitle, primaryMuscleGroup, secondaryMuscleGroupsJSON
@@ -404,7 +404,7 @@ extension WhoopStore {
     /// The whole exercise catalogue, by id. Small enough to hold in memory (a few hundred entries),
     /// and every consumer — muscle-group attribution, the coach's exercise search — wants it keyed.
     public nonisolated func hevyExerciseTemplates() async throws -> [String: HevyExerciseTemplate] {
-        try await asyncRead { db in
+        try await sharedRead("hevyExerciseTemplates") { db in
             var out: [String: HevyExerciseTemplate] = [:]
             for row in try Row.fetchAll(db, sql: """
                 SELECT id, title, type, primaryMuscleGroup, secondaryMuscleGroupsJSON, equipment, isCustom

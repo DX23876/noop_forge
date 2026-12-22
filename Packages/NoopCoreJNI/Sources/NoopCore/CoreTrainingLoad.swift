@@ -278,10 +278,15 @@ public enum CoreTrainingLoad {
                                                       actualWhoopSource: reader.activeDeviceId, from: from, to: to,
                                                       suppressedSleepWakeDays: [])
         var estimates: [VO2maxReading] = []
+        // Each computed source's tags for the whole span in one read, not one read per estimate.
+        var tags: [String: [String: String]] = [:]
         for point in resolution.points {
-            let tag = point.source.hasSuffix("-noop")
-                ? try? await store.scoreInputSource(deviceId: point.source, day: point.day, key: "vo2max_est") : nil
-            estimates.append(VO2maxReading(day: point.day, value: point.value, segment: (tag ?? nil) ?? point.source))
+            if point.source.hasSuffix("-noop"), tags[point.source] == nil {
+                tags[point.source] = (try? await store.scoreInputSources(deviceId: point.source, key: "vo2max_est",
+                    from: resolution.points.first?.day ?? from, to: resolution.points.last?.day ?? to)) ?? [:]
+            }
+            estimates.append(VO2maxReading(day: point.day, value: point.value,
+                                           segment: tags[point.source]?[point.day] ?? point.source))
         }
         return (estimates, apple, healthConnect)
     }

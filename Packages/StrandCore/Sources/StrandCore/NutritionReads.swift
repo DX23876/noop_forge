@@ -84,14 +84,16 @@ public enum NutritionReads {
             (WhoopStore.foodLogSourceId, .foodLog), (manualIntakeSource, .manual),
         ]
         let wanted = [caloriesKey, proteinKey, carbsKey, fatKey].filter { fields?.contains($0) ?? true }
+        // Every lane and field in one query; it was one per lane and field, twenty-one for a whole day's figures.
+        let stored = (try? await store.metricSeries(deviceIds: sources.map(\.id), keys: wanted + [loggedKey],
+                                                    from: from, to: to)) ?? [:]
         var byDay: [String: NutritionDay] = [:]
         for candidate in sources {
-            // Only the typed lane is gated on the marker, so only the typed lane has to read it.
-            let markerDays = candidate.source != .manual ? Set<String>()
-                : Set(((try? await store.metricSeries(
-                    deviceId: candidate.id, key: loggedKey, from: from, to: to)) ?? []).map(\.day))
+            let lane = Dictionary(grouping: stored[candidate.id] ?? [], by: \.key)
+            // Only the typed lane is gated on the marker.
+            let markerDays = candidate.source != .manual ? Set<String>() : Set((lane[loggedKey] ?? []).map(\.day))
             for key in wanted {
-                let rows = (try? await store.metricSeries(deviceId: candidate.id, key: key, from: from, to: to)) ?? []
+                let rows = lane[key] ?? []
                 // The food log banks a day only when it has entries, so its zero is a logged zero (water, black
                 // coffee), not a gap; the other sources write zero for days nobody logged.
                 for row in rows where row.value > 0 || candidate.source == .foodLog

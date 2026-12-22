@@ -30,7 +30,17 @@ public enum CoreCall {
         }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
-        return await perform(op, argsJSON)
+        guard sharesReads(op) else { return await perform(op, argsJSON) }
+        return await WhoopStore.sharingReads { await perform(op, argsJSON) }
+    }
+
+    /// The operations that answer one screen from the store: their parts share what they read (`SharedReads`), and a
+    /// write inside one, its own or a sync's, makes the next read ask the store again. The long passes (analysis,
+    /// imports, backup) and the coach's turns, which wait on a provider, stay out so they hold no rows for minutes.
+    static func sharesReads(_ op: String) -> Bool {
+        guard let group = op.split(separator: ".").first else { return false }
+        return ["read", "today", "momentum", "goals", "food", "weight", "training", "widgets", "longview", "journal",
+                "sleep"].contains(group)
     }
 
     private static func perform(_ op: String, _ argsJSON: String) async -> String {
