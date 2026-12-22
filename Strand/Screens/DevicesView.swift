@@ -400,6 +400,12 @@ private struct DevicesContent: View {
             addButton
                 .staggeredAppear(index: activeDevices.count)
 
+            SettingsSubGroup {
+                SettingsSubLink(title: "Training sensors", hint: Text("Power meter, foot pod, cadence sensor or smart trainer")) {
+                    TrainingSensorsView()
+                }
+            }
+
             // #1300 tier 2: read-only "compare straps" card — how the two straps' most recent shared day
             // lines up per metric (agree / a little different / conflict), reusing the fusion tolerances.
             // Never mixes into a score (I2). Shown only when 2 WHOOP straps share a readable day.

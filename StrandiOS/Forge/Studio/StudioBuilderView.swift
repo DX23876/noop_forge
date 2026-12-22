@@ -236,10 +236,17 @@ struct StudioBuilderView: View {
                 }
                 .pickerStyle(.menu)
                 .tint(ForgeColor.trainingAccent)
+                .onChange(of: b.setup.statedCriticalPowerW) { _, typed in typedThreshold(.cyclingPower, typed) }
             }
             .padding(.vertical, 4)
         }
         .forgeCard()
+    }
+
+    /// A value the wearer enters goes before a learned one they accepted earlier.
+    private func typedThreshold(_ kind: ThresholdKind, _ value: Int?) {
+        guard value != nil else { return }
+        Task { if let store = await repo.storeHandle() { await SessionMeasures.clear(kind, store: store) } }
     }
 
     /// A swimming goal: the pool length and, optionally, a 400 m and 200 m test, which gives the critical swim speed
@@ -270,6 +277,7 @@ struct StudioBuilderView: View {
             swimTime(String(localized: "200 m time"), selection: $b.setup.statedSwim200S, options: StudioBuilderState.swim200Options)
         }
         .forgeCard()
+        .onChange(of: b.setup.statedThresholds[.swimSpeed]) { _, typed in typedThreshold(.swimSpeed, typed.map { _ in 1 }) }
     }
 
     private func swimTime(_ label: String, selection: Binding<Int?>, options: [Int]) -> some View {

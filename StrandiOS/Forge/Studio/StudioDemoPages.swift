@@ -51,7 +51,7 @@ struct StudioDemoPageView: View {
                 NavigationStack {
                     StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
                                              detailed: plan.setup.detailed,
-                                             exerciseName: studio.exerciseName)
+                                             exerciseName: studio.exerciseName, setup: plan.setup)
                 }
                 .tint(ForgeColor.trainingAccent)
             case .guided:
