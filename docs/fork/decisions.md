@@ -3774,3 +3774,15 @@ that holds 20, in a bar built for 6 to 10.
   its note stand above the buttons instead of under them. iPhone and Android.
 
 **Analysis migration required: no** — a figure shown while a plan is built or reviewed, nothing stored.
+
+## 2026-12-22 — Week list names the run and walk plans' days; the proven plans' week says its numbers are minutes
+
+- **O7** `StudioWeekSessions.titles` (the one function the iPhone and Android read for "This week's plan") now also
+  lists the open days of the walking and running plans, after the Studio plan's. Their rows keep a step id for a title
+  ("run-7"), so they were left out; the list names them by plan and length ("Running plan · 30 min"), as the plan
+  screen does. Rest days and finished days stay out. No new core call: the Android week page already reads this one.
+- **O8** The week strip on a proven plan's detail ("A usual week") shows bare numbers; its caption now says they are
+  minutes (one catalogue string replaced, ten locales; iPhone and Android read the same key).
+
+**Analysis migration required: no** — words and a list of planned days, nothing stored or derived.
+

@@ -309,7 +309,7 @@ struct StudioSystemDetail: View {
                     Text(String(localized: "A usual week")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                         .accessibilityAddTraits(.isHeader)
                     weekStrip
-                    Text(String(localized: "You change the days and minutes on the next step."))
+                    Text(String(localized: "The figures are minutes. You change the days and minutes on the next step."))
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
             }

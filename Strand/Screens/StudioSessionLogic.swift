@@ -14,15 +14,31 @@ import WhoopStore
 
 /// The open sessions of the followed Studio plan by day, named as the plan names them, for the pages that list a week
 /// next to the routines and the coach's sessions ("This week's plan"). A Studio plan lives beside the other plans, so
-/// its days belong in every list of the week; the iPhone and Android read them through this one function.
+/// its days belong in every list of the week; the iPhone and Android read them through this one function. The walking
+/// and running plans' days stand after them: their rows keep a step id for a title ("run-7"), so the list names them
+/// by plan and minutes instead, as the plan screen does.
 enum StudioWeekSessions {
     static func titles(store: WhoopStore, from: String, to: String) async -> [String: [String]] {
-        guard let rows = try? await store.plannedDays(from: from, to: to, source: .studio) else { return [:] }
         var out: [String: [String]] = [:]
-        for row in rows.sorted(by: { $0.id < $1.id }) where row.status.isOpen {
-            out[row.day, default: []].append(StudioMaterialize.session(of: row).map(StudioSessionText.title) ?? row.title)
+        if let rows = try? await store.plannedDays(from: from, to: to, source: .studio) {
+            for row in rows.sorted(by: { $0.id < $1.id }) where row.status.isOpen {
+                out[row.day, default: []].append(StudioMaterialize.session(of: row).map(StudioSessionText.title) ?? row.title)
+            }
+        }
+        for source in [PlannedDay.Source.walkPlan, .runPlan] {
+            guard let rows = try? await store.plannedDays(from: from, to: to, source: source) else { continue }
+            for row in rows.sorted(by: { $0.id < $1.id }) where row.status.isOpen && row.intent != .rest {
+                out[row.day, default: []].append(ladderTitle(row))
+            }
         }
         return out
+    }
+
+    /// "Running plan · 30 min": the plan's name and the session's length, which is all a ladder day has to say.
+    static func ladderTitle(_ row: PlannedDay) -> String {
+        let plan = TrainingFlagshipText.planName(row.source == .walkPlan ? .walk : .run)
+        guard let minutes = row.durationMin else { return plan }
+        return "\(plan) · \(String(localized: "\(minutes) min"))"
     }
 }
 

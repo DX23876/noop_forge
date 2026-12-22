@@ -429,7 +429,7 @@ fun StudioSystemDetail(systemId: String, onPick: (JSONObject) -> Unit, onBack: (
                 Text(StudioText.t("A usual week"), style = Forge.type.title2, color = colors.text,
                      modifier = Modifier.semantics { heading() })
                 WeekStrip(m)
-                Text(StudioText.t("You change the days and minutes on the next step."),
+                Text(StudioText.t("The figures are minutes. You change the days and minutes on the next step."),
                      style = Forge.type.caption, color = colors.textSecondary)
             }
         }

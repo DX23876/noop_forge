@@ -791477,60 +791477,60 @@
         }
       }
     },
-    "You change the days and minutes on the next step." : {
+    "The figures are minutes. You change the days and minutes on the next step." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tage und Minuten änderst du im nächsten Schritt."
+            "value" : "Die Zahlen sind Minuten. Tage und Minuten änderst du im nächsten Schritt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambias los días y minutos en el siguiente paso."
+            "value" : "Las cifras son minutos. Cambias los días y minutos en el siguiente paso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu changes les jours et les minutes à l'étape suivante."
+            "value" : "Les chiffres sont des minutes. Tu changes les jours et les minutes à l'étape suivante."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambi giorni e minuti nel passo successivo."
+            "value" : "I numeri sono minuti. Cambi giorni e minuti nel passo successivo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dni i minuty zmienisz w następnym kroku."
+            "value" : "Liczby to minuty. Dni i minuty zmienisz w następnym kroku."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mudas os dias e os minutos no passo seguinte."
+            "value" : "Os números são minutos. Mudas os dias e os minutos no passo seguinte."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дни и минуты вы измените на следующем шаге."
+            "value" : "Цифры — это минуты. Дни и минуты вы измените на следующем шаге."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一步可以修改天数和分钟。"
+            "value" : "数字是分钟数。下一步可以修改天数和分钟。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一步可以修改天數和分鐘。"
+            "value" : "數字是分鐘數。下一步可以修改天數和分鐘。"
           }
         }
       }
