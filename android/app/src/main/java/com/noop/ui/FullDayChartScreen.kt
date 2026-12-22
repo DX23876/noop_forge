@@ -32,7 +32,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -102,24 +105,20 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     val deviceId = activeId ?: vm.activeStrapId
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
 
-    // Today's local calendar midnight — the clamp the day stepper can never pass.
-    val todayStart = remember {
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-        }
-        cal.timeInMillis / 1000
-    }
-    // The day being shown … +24h. Mutable so the user can step back to days that actually have data
-    // instead of a possibly-empty today (#597 — was today-only with no way back).
+    // Today's local calendar midnight — the clamp the day stepper can never pass. Read again below, so it moves on
+    // while the screen stays open.
+    var zone by remember { mutableStateOf(ZoneId.systemDefault()) }
+    var todayStart by remember { mutableStateOf(timelineDayStart(System.currentTimeMillis() / 1000, 0, zone)) }
+    // The shown calendar day, up to the following local midnight. Mutable so the user can step back to days that
+    // actually have data instead of a possibly-empty today (#597 — was today-only with no way back).
     var dayStartSec by remember { mutableStateOf(todayStart) }
     var didLand by remember { mutableStateOf(false) }
-    val dayBounds = dayStartSec..(dayStartSec + 86_400)
+    val dayBounds = dayStartSec..(timelineDayStart(dayStartSec, 1))
     // #986: a continuous left-drag can scroll back to the shown day plus the two before it (a rolling 3-day
     // window), so older HR is reachable by dragging, not only the day-stepper. Deliberately bounded so one
     // drag can't fling through weeks; the reload keys on the visible window so panned-to days load, and a day
     // with no data falls to the empty state (parity with iOS FullDayChartView.panBounds).
-    val panBounds = (dayStartSec - 2 * 86_400)..(dayStartSec + 86_400)
+    val panBounds = (timelineDayStart(dayStartSec, -2))..(timelineDayStart(dayStartSec, 1))
 
     var metric by remember { mutableStateOf(TimelineMetric.Hr) }
     var ownedOnly by remember { mutableStateOf(true) }
@@ -155,6 +154,27 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // The visible window the gestures drive; null → the whole day.
     var window by remember { mutableStateOf<LongRange?>(null) }
     val visible = window ?: dayBounds
+
+    // Midnight or a new time zone can pass while the screen is open. Every minute, and on each return to it, today
+    // is read again; a new zone keeps the shown DATE and moves its edges, so the labels and the stepper still agree.
+    // Never past today: after a flight west the shown date can still be tomorrow there.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                val current = ZoneId.systemDefault()
+                val today = timelineDayStart(System.currentTimeMillis() / 1000, 0, current)
+                val shown = timelineDayInZone(dayStartSec, from = zone, to = current, todayStart = today)
+                if (shown != dayStartSec) {
+                    dayStartSec = shown
+                    window = null
+                }
+                zone = current
+                todayStart = today
+                delay(60_000)
+            }
+        }
+    }
 
     // #597 / #863 , one-shot: open on the most recent day that has DATA, so a just-synced-history user
     // (and a calibrating 4.0 that has banked raw HR but no scored DailyMetric yet) lands on real data
@@ -642,7 +662,7 @@ internal fun landTargetDayStart(
 /** "Today" / "Yesterday" / "Wed 18 Jun" label for the Deep Timeline day stepper (#597). */
 private fun dayLabel(dayStartSec: Long, todayStart: Long): String = when (dayStartSec) {
     todayStart -> uiString(com.noop.R.string.nav_today)
-    todayStart - 86_400 -> uiString(com.noop.R.string.today_day_yesterday)
+    timelineDayStart(todayStart, -1) -> uiString(com.noop.R.string.today_day_yesterday)
     else -> java.text.SimpleDateFormat(displayDatePattern("EEEdMMM"), Locale.getDefault()).format(java.util.Date(dayStartSec * 1000))
 }
 
@@ -732,7 +752,7 @@ private fun TimelineDayStepper(dayStartSec: Long, todayStart: Long, onStep: (Lon
         Text(
             "‹", style = NoopType.title2, color = Palette.accent,
             modifier = Modifier
-                .clickable { onStep(dayStartSec - 86_400) }
+                .clickable { onStep(timelineDayStart(dayStartSec, -1)) }
                 .padding(horizontal = 12.dp, vertical = 2.dp),
         )
         Spacer(Modifier.weight(1f))
@@ -742,7 +762,7 @@ private fun TimelineDayStepper(dayStartSec: Long, todayStart: Long, onStep: (Lon
         Text(
             "›", style = NoopType.title2, color = if (onLatest) Palette.textTertiary else Palette.accent,
             modifier = Modifier
-                .then(if (onLatest) Modifier else Modifier.clickable { onStep(dayStartSec + 86_400) })
+                .then(if (onLatest) Modifier else Modifier.clickable { onStep(timelineDayStart(dayStartSec, 1)) })
                 .padding(horizontal = 12.dp, vertical = 2.dp),
         )
     }
