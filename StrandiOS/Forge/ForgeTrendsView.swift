@@ -94,6 +94,8 @@ struct ForgeTrendsView: View {
         var linesKey: String?
         var lines: [String: [TrendPoint]] = [:]
         var oldestWeek: (key: String, offset: Int)?
+        var digest: (key: String, traits: RestTraitLookup, value: WeeklyDigest)?
+        var digestOf: [DailyMetric] = []
         var calendarOf: [DailyMetric] = []
         var calendarDays: [RecoveryDay] = []
     }
@@ -698,10 +700,22 @@ struct ForgeTrendsView: View {
         }
     }
 
+    /// The shown week's digest reads every stored day, so it is kept until the days, the week, the sleep traits or the
+    /// Effort scale change.
+    private var weekDigest: WeeklyDigest {
+        let days = history, anchor = weekAnchorDay
+        let key = "\(anchor)|\(repo.refreshSeq)|\(effortScaleRaw)|\(TrainingPreferences.firstWeekday)"
+        if let known = memo.digest, known.key == key, known.traits == repo.restTraits, memo.digestOf == days { return known.value }
+        let digest = WeeklyDigestSource.digest(from: days, anchorDay: anchor, restTraits: repo.restTraits)
+        memo.digest = (key, repo.restTraits, digest)
+        memo.digestOf = days
+        return digest
+    }
+
     /// Any week back to the first one held: its three means, how its goals went and its days, with the
     /// arrows beside the week's name and sharing as a small button, not a slab under the card.
     private var weekSection: some View {
-        let digest = WeeklyDigestSource.digest(from: history, anchorDay: weekAnchorDay, restTraits: repo.restTraits)
+        let digest = weekDigest
         let atOldest = weekOffset <= minWeekOffset, atNewest = weekOffset >= 0
         return VStack(alignment: .leading, spacing: 12) {
             ForgeSectionTitle(title: "Week by week")

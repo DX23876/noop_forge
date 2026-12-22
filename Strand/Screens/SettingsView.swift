@@ -2024,16 +2024,17 @@ struct StepsCalibrationSheet: View {
 
     // MARK: Formatting
 
-    private static func grouped(_ n: Int) -> String {
-        let f = NumberFormatter(); f.numberStyle = .decimal
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
-    }
+    private static let groupedFormatter: NumberFormatter = {
+        let f = NumberFormatter(); f.numberStyle = .decimal; return f
+    }()
+    private static func grouped(_ n: Int) -> String { groupedFormatter.string(from: NSNumber(value: n)) ?? "\(n)" }
+    private static let shortDayFormatter: DateFormatter = {
+        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
+    }()
     /// "yyyy-MM-dd" → "EEE d MMM" for the table's day column.
     private static func shortDay(_ key: String) -> String {
-        let inF = DateFormatter(); inF.locale = Locale(identifier: "en_US_POSIX"); inF.dateFormat = "yyyy-MM-dd"
-        guard let d = inF.date(from: key) else { return key }
-        let outF = DateFormatter(); outF.dateFormat = "EEE d MMM"
-        return outF.string(from: d)
+        guard let d = StoreReader.localDay(fromKey: key) else { return key }
+        return shortDayFormatter.string(from: d)
     }
 }
 

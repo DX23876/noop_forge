@@ -19,8 +19,19 @@ struct ForgeEnergyView: View {
 
     /// The days as the last read in this run found them (`ForgeLastValues`), so the page opened again draws its ring
     /// at once; the store and the live day are read again behind them.
-    @State private var summaries: [DailyEnergySummary] = ForgeEnergyView.keptSummaries ?? []
-    @State private var intake: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.intake")) ?? [:]
+    @State private var summaries: [DailyEnergySummary] = ForgeEnergyView.keptSummaries ?? [] {
+        didSet { barsMemo.key = nil }
+    }
+    @State private var intake: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.intake")) ?? [:] {
+        didSet { barsMemo.key = nil }
+    }
+    /// The history bars, worked out once per change of the days, the intake or the chosen series: a finger moving over
+    /// the chart redraws the page many times a second.
+    @State private var barsMemo = BarsMemo()
+    private final class BarsMemo {
+        var key: String?
+        var bars: [Bar] = []
+    }
     /// Figures to draw: read in this visit or kept from the last one.
     @State private var loaded = ForgeEnergyView.keptSummaries != nil
     /// This visit's read has started, so a return to the page does not read twice.
@@ -434,6 +445,15 @@ struct ForgeEnergyView: View {
 
     /// The bars of the chosen series. Today stays out: its "so far" would read as a drop every morning.
     private var bars: [Bar] {
+        let key = "\(series)|\(Self.todayKey)"
+        if barsMemo.key == key { return barsMemo.bars }
+        let built = makeBars()
+        barsMemo.key = key
+        barsMemo.bars = built
+        return built
+    }
+
+    private func makeBars() -> [Bar] {
         let today = Self.todayKey
         var out: [Bar] = []
         // Finished days only: today's "so far" would read as a drop every morning, and between midnight and 04:00

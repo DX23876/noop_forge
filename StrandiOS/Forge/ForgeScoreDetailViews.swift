@@ -357,10 +357,7 @@ struct ForgeDailyChart: View {
     }
 
     static func weekdayLetter(_ dayKey: String) -> String? {
-        let parser = DateFormatter()
-        parser.locale = Locale(identifier: "en_US_POSIX")
-        parser.dateFormat = "yyyy-MM-dd"
-        guard let date = parser.date(from: dayKey) else { return nil }
+        guard let date = StoreReader.localDay(fromKey: dayKey) else { return nil }
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
     }
 
