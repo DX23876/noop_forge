@@ -187,6 +187,8 @@ makes to it follow as separate commits.
 | bogaczcyprien-svg | Respiratory rate off the 0.25 s resample grid | [bogaczcyprien-svg/noop](https://github.com/bogaczcyprien-svg/noop) |
 | aansun | Off-wrist stretches cut out of a kept sleep run | [aansun/PHMNoop](https://github.com/aansun/PHMNoop) |
 | denismanulov | An offload data-loss path | [denismanulov/reNOOP](https://github.com/denismanulov/reNOOP) |
+| [@platypus45](https://github.com/platypus45) and the Domestique contributors | 179 indoor rides of the Training Studio's session library: the interval structures only, chosen by the library's limits and rewritten; the 24 workouts Domestique imported from other projects were left out | [platypus45/domestique](https://github.com/platypus45/domestique) at `7c8d54f6e`, Apache-2.0 |
+| [@jandroav](https://github.com/jandroav) | Volume limits per kind of run: threshold running near a tenth of the week, repeats of about five minutes at most (idea, no code) | [jandroav/vtrain](https://github.com/jandroav/vtrain), Apache-2.0 |
 | meta1971, OpenStrap | Real sub-seconds in the WHOOP 5/MG SET_CLOCK; the full MG ECG reading (OpenStrap, MIT) | [meta1971/noop-mg-ecg](https://github.com/meta1971/noop-mg-ecg), OpenStrap |
 
 Bundled third-party content is credited separately: the body geometry (MuscleMap,

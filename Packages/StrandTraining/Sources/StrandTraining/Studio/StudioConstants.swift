@@ -47,11 +47,20 @@ public enum StudioConstants {
     public static let easyCeilingFractionOfCS = 0.80
     /// Hard endurance sessions a week: one with up to three training days, two with four or more (hard; Q37).
     public static func maxHardEnduranceSessions(trainingDays: Int) -> Int { trainingDays >= 4 ? 2 : 1 }
+    /// Hard sessions a week across every sport: hard endurance and heavy leg days together, three with up to five
+    /// training days, four with more (hard). NOOP assumption: `maxHardEnduranceSessions` plus the leg days a strength
+    /// split holds beside it; the evidence speaks to each kind alone (science.md topic 15).
+    public static func maxHardSessions(trainingDays: Int) -> Int { trainingDays >= 6 ? 4 : 3 }
     /// No single session longer than this times the longest of the last 30 days (hard). Frandsen 2025.
     public static let singleSessionCap = 1.10
-    /// Weekly endurance growth and ceiling (soft habits). Buist 2008 (null for 10 %); Nielsen 2014.
+    /// Weekly endurance growth and ceiling per sport (soft habits). Buist 2008 (null for 10 %); Nielsen 2014. The
+    /// ceiling also holds for the week's whole load and for what it asks of the legs (`StudioLegLoad`).
     public static let weeklyGrowth = 1.10
     public static let weeklyCeiling = 1.20
+    /// Running over two weeks: no more than this times the most of the weeks before those two. Nielsen 2014: novices
+    /// who added more than 30 % in two weeks were hurt more often than those under 10 %. Riding, swimming and rowing
+    /// have no such study and keep the weekly ceiling alone.
+    public static let twoWeekRunCeiling = 1.30
     /// What the weekly answer "too much" or "too little" changes: about a tenth of the coming days' volume, the habit
     /// growth step above (round 2 B.2.3).
     public static let feedbackVolumeStep = 0.10
@@ -62,6 +71,16 @@ public enum StudioConstants {
     public static let hoursAfterThreshold = 24
     /// Easy days after a race (soft). Bernat-Adell 2021, rounded by NOOP.
     public static let easyDaysAfterRace = 7
+    /// Easy days after a race on the way to the main one, by how long it takes. NOOP assumption: a week after a
+    /// marathon (Bernat-Adell 2021), fewer after a shorter race.
+    public static func easyDaysAfterRace(raceMinutes: Int, tier: StudioGoal.EventTier) -> Int {
+        guard tier != .c else { return raceMinutes < 150 ? 1 : 2 }
+        switch raceMinutes {
+        case ..<80: return 3
+        case ..<150: return 5
+        default: return easyDaysAfterRace
+        }
+    }
 
     // MARK: Taper (topic 4)
 
@@ -82,6 +101,12 @@ public enum StudioConstants {
         case ..<150: return 10...14
         default: return 14...21
         }
+    }
+
+    /// Days of the small taper before a race that is not the main one (tier B): half the shorter end of the full taper,
+    /// rounded up. A tier C race gets none and is trained through. NOOP assumption; no study tapers for a race on the way.
+    public static func smallTaperDays(raceMinutes: Int?, family: PlannedDay.Family, tier: StudioGoal.EventTier) -> Int {
+        tier == .c ? 0 : (taperDays(raceMinutes: raceMinutes, family: family).lowerBound + 1) / 2
     }
 
     // MARK: Maintenance doses (topic 5)
@@ -249,5 +274,5 @@ public enum StudioMatchRule {
 /// change that alters a persona bank golden (`StudioPersonaBankTests`) or how a stored plan's weeks expand, so a
 /// running plan is never silently changed: a newer engine may only offer a rebuild (S27).
 public enum StudioEngine {
-    public static let version = 3
+    public static let version = 4
 }

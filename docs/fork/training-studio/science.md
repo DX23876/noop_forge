@@ -947,6 +947,83 @@ and diverge beyond, so the choice of formula matters less than the ceiling.
 
 ---
 
+## 15. Several sports on one pair of legs (engine 4)
+
+Added 2026-12-22 with planning engine 4. This topic separates what a study supports from what NOOP assumed to make
+one rule out of it.
+
+**(a) Rules in the engine**
+
+| Rule | Basis |
+|---|---|
+| One figure per session for what it asks of the legs: endurance minutes × effort (easy 1, moderate 1.5, threshold 2, hard 2.5) × the sport's share (running 1, hiking 0.8, cycling 0.6, rowing 0.5, walking 0.4, swimming 0.1); a hard leg set counts 4 | **Assumption.** That running costs the legs more than cycling at the same effort is described (Millet 2009: eccentric work and impact); the shares are not from a study |
+| A week's leg figure stays under 1.2 × the most of the four weeks before, never under 300 | **Assumption**, the weekly ceiling of topic 3 read on this figure |
+| A week of one sport stays under 1.2 × the most of the four weeks before; running also under 1.3 × over two weeks | 1.3 over two weeks: Nielsen 2014 (topic 3), novice runners only. The other sports have no such study and keep the ceiling alone |
+| The whole week's load (minutes × effort, all sports) stays under 1.2 × | **Assumption** (existing rule) |
+| At most three hard sessions a week with up to five training days, four with more; heavy leg days count | **Assumption.** At most two hard endurance sessions stands as before (Q37) |
+| The day after hard endurance holds no heavy leg work and no second hard session | Direction: Stanley 2013, Thomas 2018 (topic 10, 24 to 48 h). One whole day is NOOP's reading |
+| Heavy leg days are never next to each other | Thomas 2018 (fatigue up to 48 to 72 h), read as at least one day between |
+| One day a week stays without a session unless the wearer's own fixed sessions fill it | **Assumption** (habit) |
+| A race on the way ranked B: endurance shortened by 41 % for half the shorter end of its full taper (4, 5 or 7 days), then 3, 5 or 7 easy days | 41 %: Bosquet 2007 for a full taper (topic 4). Half the length and the easy days are an **assumption**; no study was found on tapers for races on the way |
+| Ranked C: trained through, only the two days before and the day after stay easy | **Assumption** (coaching practice) |
+| The taper's length follows how long the race takes, in any sport | Bosquet 2007 pooled swimming, cycling and running; the cut points at 80 and 150 minutes are an **assumption** that keeps the former running table (10 km, half marathon, marathon) |
+
+**(b) Sources added**
+
+- Millet GP, Vleck VE, Bentley DJ 2009. Physiological differences between cycling and running: lessons from
+  triathletes. *Sports Med* 39:179-206. doi:10.2165/00007256-200939030-00002, PMID 19290675. Title and record checked
+  in PubMed on 2026-12-22; the statement above rests on general knowledge of the review, its text was not read again.
+
+---
+
+## 16. Kinds of rides and runs in the session library (engine 4)
+
+The library holds 198 rides (`StudioRideTable`): 179 interval structures from Domestique (Apache-2.0) and 19 of NOOP's
+own. A structure was taken only when it kept the limits of its kind; `StudioSessionLibraryTests` checks every line.
+Shares are of critical power. The records below were checked in PubMed on 2026-12-22 and their abstracts read; the full
+texts were not. The groups were small and mostly trained cyclists or runners, so the studies support the *kind* of
+session. The dose limits in the table are NOOP's reading of the sessions they used.
+
+| Kind | Work, one block, whole ride | About this kind | Limits |
+|---|---|---|---|
+| Steady (tempo) | 76 to 87 %, 1 to 90 min, 20 to 90 min | common practice | assumption |
+| Sweet spot | 88 to 94 %, 4 to 30 min, 20 to 90 min | common practice, no trial found | assumption |
+| Threshold | 95 to 102 %, 4 to 30 min, 16 to 60 min | topic 7 (threshold work 90 to 100 % of critical speed); Seiler 2013 (recreational cyclists: 4 × 8 min gained more than 4 × 16 and 4 × 4 min) | assumption |
+| Threshold with surges | 80 to 110 %, up to 5 min, 15 to 60 min | common practice, no trial found | assumption |
+| Long intervals | 106 to 120 %, 2 to 5 min, 10 to 30 min | Seiler 2013; Stepto 1999 (8 × 4 min just under peak power improved the 40 km time trial) | assumption, range from topic 7 |
+| Short intervals | 105 to 130 %, 15 to 60 s, 6 to 20 min | Rønnestad 2015 and 2020 (3 × 13 × 30/15 s improved more than effort-matched 5 min blocks, 7 to 9 riders a group) | assumption |
+| Hard repeats | 121 to 170 %, 20 to 120 s, 3 to 12 min | Stepto 1999 (12 × 30 s far above peak power improved the time trial, 12 × 60 s at peak power did not) | assumption |
+| Sprints | all out, 6 to 20 s, up to 6 min | Gist 2014 (sprint intervals, mostly 30 s) | assumption |
+| Heavy gear | 76 to 94 %, 3 to 10 min at 55 to 70 per minute | Kristoffersen 2014: twelve weeks at 40 per minute and moderate effort improved nothing, the same time at a free rate did. Paton 2009: hard sprints with jumps probably helped more at 60 to 70 than at 110 to 120 per minute. **Offered to swap in, never planned** | assumption |
+| Long with a strong finish | up to 105 %, after 50 easy minutes at least | Maunder 2021 describes the loss of power late in a ride. That training for it helps is an **assumption** | assumption |
+| Fast legs | easy, 1 to 2 min fast turns | common practice | assumption |
+
+Runs (`StudioRuns`), fast minutes in one run as a share of the week's running:
+
+| Kind | Share, minutes | About this kind |
+|---|---|---|
+| Threshold | 10 %, 12 to 40, blocks up to 12 min (one block up to 20) | topic 7. The tenth of the week is a coaching rule taken over from the open project vtrain, not a finding |
+| Intervals | 8 %, 9 to 24, 3 min | topic 7 |
+| Hills | 5 %, 6 to 12, 1 min | Barnes 2013 (every one of five uphill programmes improved the 5 km, no clear best); assumption for the dose |
+| Fartlek | 10 %, 8 to 24 | common practice |
+| Gets faster | 12 %, 10 to 30 | common practice |
+| Treadmill | the same run at 1 % incline | Jones & Doust 1996 (nine trained men; at their two slowest speeds, up to 12 km/h, a flat belt was no different) |
+
+**Sources**
+
+- Rønnestad BR et al. 2015. *Scand J Med Sci Sports* 25:143-51. doi:10.1111/sms.12165, PMID 24382021.
+- Rønnestad BR et al. 2020. *Scand J Med Sci Sports* 30:849-857. doi:10.1111/sms.13627, PMID 31977120.
+- Seiler S et al. 2013. *Scand J Med Sci Sports* 23:74-83. doi:10.1111/j.1600-0838.2011.01351.x, PMID 21812820.
+- Stepto NK et al. 1999. *Med Sci Sports Exerc* 31:736-41. PMID 10331896.
+- Gist NH et al. 2014. *Sports Med* 44:269-79. doi:10.1007/s40279-013-0115-0, PMID 24129784.
+- Paton CD et al. 2009. *J Strength Cond Res* 23:1758-63. doi:10.1519/JSC.0b013e3181b3f1d3, PMID 19675486.
+- Kristoffersen M et al. 2014. *Front Physiol* 5:34. doi:10.3389/fphys.2014.00034, PMID 24550843.
+- Maunder E et al. 2021. *Sports Med* 51:1619-1628. doi:10.1007/s40279-021-01459-0, PMID 33886100.
+- Barnes KR et al. 2013. *Int J Sports Physiol Perform* 8:639-47. PMID 23538293.
+- Jones AM, Doust JH 1996. *J Sports Sci* 14:321-7. PMID 8887211.
+
+---
+
 ## Strap inputs for this engine (WHOOP 4.0 vs 5.0 / MG)
 
 Public facts only (manufacturer and press descriptions, plus this repository's own protocol documentation). GPS
@@ -977,7 +1054,7 @@ evidence, and must be labelled so in code comments.
 
 | Name | Value | Range | Role | Source |
 |---|---|---|---|---|
-| `concurrentMinGapHours` | 3 | 3 to 6 | hard when strength ranks higher and goal is power or tier advanced | Schumann 2022; Petré 2021 |
+| `concurrentMinGapHours` | 3 | 3 to 6 | hard for every same-day pair (engine 4; NOOP widened it from power and advanced) | Schumann 2022; Petré 2021 |
 | `concurrentPreferredGapHours` | 6 | 6 to 24 | soft | Robineau 2016 |
 | `strengthFirstWhenStrengthRanksHigher` | true | | soft | Murlasits 2018; Eddens 2018 |
 | `heavyLegsBeforeKeyRunHours` | 48 | 48 to 72 | hard (exists, `HybridWeek.clearDays`) | Thomas 2018; Q73 |
@@ -987,11 +1064,13 @@ evidence, and must be labelled so in code comments.
 | `easyShareFloor.under3h` | 0.70 | 0.65 to 0.80 | soft, needs owner decision | Festa 2019; Rosenblat 2025 (NOOP extrapolation) |
 | `easyCeilingFractionOfCS` | 0.80 | 0.78 to 0.84 | soft | Hunter 2024 (82.3 %, CI 81.1 to 83.6) |
 | `maxHardEnduranceSessions` | 1 (≤3 days), 2 (≥4 days) | | hard (exists) | Q37 |
+| `maxHardSessions` | 3 (≤5 days), 4 (≥6 days), heavy leg days included | | hard (engine 4) | NOOP (topic 15) |
+| `twoWeekRunCeiling` | 1.30 | | hard for runs (engine 4) | Nielsen 2014 |
 | `singleSessionCap` | 1.10 × longest of 30 days | | hard (exists) | Frandsen 2025 |
 | `weeklyGrowth` / `weeklyCeiling` | 1.10 / 1.20 | | soft, habit (exists) | Buist 2008 (null); Nielsen 2014 (30 % over 2 weeks) |
 | `lighterEveryWeeks` | 3 beginners, 4 others | 3 to 5 | soft (exists) | practice (Expert) |
 | `taperVolumeCut` | 0.41 to 0.60 | | hard with race date | Bosquet 2007; Wang 2023 |
-| `taperDays` | 7 to 10 (5 to 10 km), 10 to 14 (half), 14 to 21 (marathon), about 7 (strength) | | soft | Bosquet 2007; Smyth 2021; Travis 2020 |
+| `taperDays` | 7 to 10 (races under 80 min), 10 to 14 (under 150), 14 to 21 (longer, running), about 7 (strength) | | soft | Bosquet 2007; Smyth 2021; Travis 2020 |
 | `taperKeepsIntensity` | true | | hard | Bosquet 2007 |
 | `maintain.endurance` | 2 sessions/week at usual intensity, or 13 to 26 min sessions | | hard floor for "keep" goals | Hickson 1981, 1982, 1985; Spiering 2021 |
 | `maintain.strength.under60` | 1 session/week, 1 set per exercise, same load | | hard floor for "keep" goals | Spiering 2021; Bickel 2011 |

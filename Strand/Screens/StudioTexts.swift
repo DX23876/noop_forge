@@ -240,6 +240,23 @@ enum StudioStepText {
         }
     }
 
+    /// How a ride or run step is done (`StudioCue`), nil for any other cue.
+    static func hint(_ key: String?) -> String? {
+        switch key {
+        case StudioCue.uphill: return String(localized: "Uphill")
+        case StudioCue.slowPedals: return String(localized: "Slow, heavy gear")
+        case StudioCue.fastPedals: return String(localized: "Light gear, fast legs")
+        case StudioCue.treadmill: return String(localized: "Treadmill, slight incline")
+        case StudioCue.treadmillHill: return String(localized: "Treadmill, steep incline")
+        default: return nil
+        }
+    }
+
+    /// A step's role with how it is done: "Work · Uphill".
+    static func role(_ role: StudioStep.Role, cue: String?) -> String {
+        [Self.role(role), hint(cue)].compactMap { $0 }.joined(separator: " · ")
+    }
+
     /// A swim drill's name (`StudioSwim.drills`), nil for any other cue.
     static func swimDrill(_ key: String?) -> String? {
         switch key {
@@ -368,6 +385,16 @@ enum StudioFindingText {
             return String(localized: "The day before a match holds more than a light day. Up to 30 easy minutes or mobility keeps your legs fresh.")
         case .matchRecoveryShort:
             return String(localized: "The day after a match holds more than a recovery day. Mobility or up to 30 easy minutes helps you recover.")
+        case .legLoadSteep:
+            return f.severity == .repaired
+                ? String(localized: "Your legs would have done much more than the weeks before prepared them for. Some sessions were shortened.")
+                : String(localized: "Your legs would do much more here than the weeks before prepared them for.")
+        case .dayAfterHardNotEasy:
+            return f.severity == .repaired
+                ? String(localized: "A heavy leg day came right after a hard session; it moved.")
+                : String(localized: "A heavy leg day comes right after a hard session. An easy day in between gives your legs time.")
+        case .tooManyHardSessions:
+            return String(localized: "This week holds more hard sessions than usually works well. Making one of them easy helps the others count.")
         }
     }
 }
@@ -492,7 +519,7 @@ struct StudioGuidedFinish: Equatable {
 enum StudioGuidedText {
     static func title(_ step: GuidedStep) -> String {
         if step.role == .drill, let name = StudioStepText.swimDrill(step.cueKey) { return name }
-        if let role = step.role, step.exerciseId == nil { return StudioStepText.role(role) }
+        if let role = step.role, step.exerciseId == nil { return StudioStepText.role(role, cue: step.cueKey) }
         if step.role == .recover { return String(localized: "Recover") }
         if let set = step.setIndex { return String(localized: "Set \(set + 1)") }
         return String(localized: "Next")
@@ -736,6 +763,17 @@ enum StudioSessionText {
         case .fieldTest: return String(localized: "Field test")
         case .balance: return String(localized: "studio.session.balance", defaultValue: "Balance")
         case .technique: return String(localized: "Technique swim")
+        case .tempo: return String(localized: "Tempo ride")
+        case .surges: return String(localized: "Threshold ride with surges")
+        case .shortIntervals: return String(localized: "Short intervals")
+        case .hardRepeats: return String(localized: "Hard repeats")
+        case .sprints: return String(localized: "Sprint ride")
+        case .heavyGear: return String(localized: "Heavy gear ride")
+        case .strongFinish: return String(localized: "Long ride with a strong finish")
+        case .fastLegs: return String(localized: "Easy ride with fast legs")
+        case .hills: return String(localized: "Hill run")
+        case .fartlek: return String(localized: "Fartlek run")
+        case .progression: return String(localized: "Run that gets faster")
         }
     }
 }

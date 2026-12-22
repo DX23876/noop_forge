@@ -87,6 +87,8 @@ public enum Acknowledgements {
         Contributor(handle: "@vkashyap13", work: "Workout suggestions refresh after a strap sync"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@Partixel", work: "Android notifications on the wrist, quiet hours that end at waking, the WHOOP 4.0 buzz count"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@cmiami", work: "Coach model lists from one shared catalogue, OpenAI through the Responses API"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@platypus45", work: "Indoor rides of the Training Studio's session library (Domestique)"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@jandroav", work: "Volume limits per kind of run (idea, vtrain)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@garvit-pandia", work: "Calm me on Android that ends on time and slows its pace"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@fadkeprasad", work: "Power-saving cadence for automatic syncs"),
         Contributor(handle: "@paradix86", work: "Italian WHOOP exports"),
@@ -129,5 +131,7 @@ public enum Acknowledgements {
                        resource: "nomic-embed-text-v2-moe-LICENSE", appleOnly: true),
         BundledLicense(title: "OpenStrap", detail: "The WHOOP MG ECG reading flow, ported from release v0.10.0. Copyright (c) 2026 OpenStrap.",
                        link: "https://github.com/OpenStrap/edge", licenseName: "MIT", resource: "OpenStrap-LICENSE"),
+        BundledLicense(title: "Domestique", detail: "Indoor ride structures of the Training Studio, chosen and rewritten. Copyright 2026 Domestique Contributors.",  // i18n: ignore licence rows are not translated
+                       link: "https://github.com/platypus45/domestique", licenseName: "Apache 2.0", resource: "Domestique-LICENSE"),
     ]
 }

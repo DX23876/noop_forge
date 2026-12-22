@@ -353,8 +353,6 @@ enum SolverWeights {
     }
     /// Per unit of easy share below the floor.
     static let easyShareShortfall = 2.0
-    /// A week without a day off.
-    static let noRestDay = 0.2
     /// A hard run in the 24 h before a heavy leg session (`hardRunBeforeHeavyLegsHours`, soft).
     static let hardRunBeforeLegs = 0.05
     /// Heavy legs 48 to 72 h before a key session (`heavyLegsToFailureClearHours`, soft; owner 2026-12-10).
@@ -363,12 +361,11 @@ enum SolverWeights {
     static let doubleDay = 0.05
     /// Training on consecutive days, per pair (spreading the week).
     static let consecutiveDays = 0.01
-    /// Two heavy leg sessions on consecutive days (`PlanReview`'s rule, soft here).
-    static let legsBackToBack = 0.05
     /// A session heavier than easy and 30 minutes, or strength, on the day before or after a match (slice 4a, soft).
     static let matchEve = 0.1
     static let matchAfter = 0.1
-    /// A strength day kept without its leg lifts because it comes right before a key session (S28): well under a
+    /// A strength day kept without its leg lifts because it comes right before a key session (S28), right after a hard
+    /// one or beyond the week's hard sessions: well under a
     /// strength placement (2), so the session still comes, and well above the other soft rules, so a week with a
     /// safe day for the legs wins.
     static let legsDropped = 0.5
@@ -733,13 +730,16 @@ struct SolverSearch {
         return SolverLayout(placed: best.placed, penalty: best.penalty)
     }
 
-    /// The rules checked on a whole week: the hard-session count and heavy legs before key sessions.
+    /// The rules checked on a whole week: a day of rest, the hard-session count and heavy legs before key sessions. Only
+    /// the wearer's own fixed sessions may fill all seven days.
     func leafAllowed(_ placed: [SolverPlaced]) -> Bool {
         let enduranceDays = Set(placed.filter(\.item.isEnduranceKind).map(\.weekday)
             + ctx.fixed.filter { SolverDemands.isEndurance($0.family) }.map(\.weekday))
         let hard = placed.filter(\.item.isHard).count
             + ctx.fixed.filter { SolverDemands.isEndurance($0.family) && $0.effort.isHard }.count
         guard hard <= StudioConstants.maxHardEnduranceSessions(trainingDays: enduranceDays.count) else { return false }
+        let own = Set(ctx.fixed.map(\.weekday))
+        guard own.count == 7 || own.union(placed.map(\.weekday)).count < 7 else { return false }
         return SolverRules.strengthAssignment(placed, ctx: ctx) != nil
     }
 
@@ -756,7 +756,6 @@ struct SolverSearch {
             p += max(0, floor - share) * SolverWeights.easyShareShortfall
         }
         let trainingDays = Set(placed.map(\.weekday) + ctx.fixed.map(\.weekday))
-        if trainingDays.count >= 7 { p += SolverWeights.noRestDay }
         for day in trainingDays where trainingDays.contains(SolverRules.next(day)) {
             p += SolverWeights.consecutiveDays
         }
@@ -789,7 +788,6 @@ struct SolverSearch {
                 if keys.contains(where: { SolverRules.forward(l, $0) * 24 == StudioConstants.heavyLegsToFailureClearHours }) {
                     p += SolverWeights.legsWithin72h
                 }
-                if legsDays.contains(SolverRules.next(l)) { p += SolverWeights.legsBackToBack }
             }
         }
         return p

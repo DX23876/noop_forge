@@ -278,7 +278,7 @@ extension PlanFeedback {
                     let previous = (max(0, w - 4)..<w).map { plan.week($0) }
                     let ahead = max(0, StudioDay.days(from: today, to: plan.weekStart(w)) ?? 0)
                     if let cap = StudioGrowthCaps.limits(family: s.family, previous: previous, daysAhead: ahead,
-                                                         profile: profile).session { target = min(target, cap) }
+                                                         profile: profile, engine: plan.engineVersion).session { target = min(target, cap) }
                     if let limit = plan.availability.day(s.weekday)?.minutes {
                         let others = group.filter { $0.id != s.id && !PlanAdaptation.isRest($0) }
                             .reduce(0) { $0 + $1.minutes }
