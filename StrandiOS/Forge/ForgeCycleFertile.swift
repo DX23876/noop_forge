@@ -120,6 +120,7 @@ struct ForgeCycleSummaryCard: View {
                 card(snap)
             }
         }
+        // empty-card: opened from the card itself
         .sheet(isPresented: $logging) {
             ForgeCycleLogSheet(day: Repository.logicalDayKey(Date()), existing: loader.log[Repository.logicalDayKey(Date())] ?? CycleLog.Day(),
                                starts: loader.starts) { await appModel.refreshV5Signals() }

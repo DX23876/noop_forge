@@ -55,7 +55,7 @@ struct ForgeLastNightHeader: View {
                 }
             }
         }
-        .task {
+        .taskEvenWhileEmpty {
             let latest = await ForgeRecentSleep.load(repo: repo, days: 2).nights.max { $0.end < $1.end }
             let found = ForgeMorningSheet.fresh(
                 latest: latest.map { ForgeMorningSheet.Night(start: $0.start, end: $0.end, asleepMinutes: $0.asleepMinutes) },
