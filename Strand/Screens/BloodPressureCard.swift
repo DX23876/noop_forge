@@ -43,9 +43,9 @@ struct BloodPressureCard: View {
                 }
             }
         }
-        .task(id: repo.refreshSeq) { await load() }
+        .taskEvenWhileEmpty(id: repo.refreshSeq) { await load() }
         #if os(iOS)
-        .task { if on { outcome = await BloodPressureImport.refresh(repo: repo) } }
+        .taskEvenWhileEmpty { if on { outcome = await BloodPressureImport.refresh(repo: repo) } }
         #endif
     }
 

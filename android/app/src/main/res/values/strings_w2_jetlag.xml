@@ -14,7 +14,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">%1$d h %2$d min ahead</string>
     <string name="w2_jetlag_hm_behind">%1$d h %2$d min behind</string>
-    <string name="w2_jetlag_card_day">Day %1$d of %2$d: %3$s of home.</string>
+    <string name="w2_jetlag_card_day">Day %1$d of %2$d: %3$s compared with home.</string>
     <string name="w2_jetlag_card_today">Today: daylight %1$s to %2$s, keep the light low %3$s to %4$s, bed around %5$s.</string>
     <string name="w2_jetlag_see_plan">See the plan</string>
     <string name="w2_jetlag_not_this_trip">Not for this trip</string>
