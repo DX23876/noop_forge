@@ -129,6 +129,8 @@ fun DevicesScreen(
     onUseFileImport: () -> Unit = {},
     /** Fork (DX23876): when set, "Add device" opens this (the Forge pairing) instead of the classic wizard. */
     onAddDevice: (() -> Unit)? = null,
+    /** Fork (DX23876): the power meter, foot pod, cadence sensor or smart trainer beside the strap. */
+    onTrainingSensors: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val live by viewModel.live.collectAsStateWithLifecycle()
@@ -434,6 +436,15 @@ fun DevicesScreen(
 
         // Prominent "+ Add a device" button.
         item { AddDeviceButton(onClick = { onAddDevice?.invoke() ?: run { showAddWizard = true } }) }
+
+        onTrainingSensors?.let { open ->
+            item {
+                com.noop.ui.forge.SettingsCard(title = null, blurb = null) {
+                    com.noop.ui.forge.LinkRow(com.noop.core.StudioText.t("Training sensors"),
+                        com.noop.core.StudioText.t("Power meter, foot pod, cadence sensor or smart trainer"), onClick = open)
+                }
+            }
+        }
 
         // #1300 tier 2: read-only "compare straps" card when 2 WHOOP straps share a readable day.
         strapCompare?.let { c -> item { CompareCard(c) } }

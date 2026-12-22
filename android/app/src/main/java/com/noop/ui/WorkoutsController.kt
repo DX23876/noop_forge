@@ -195,6 +195,7 @@ internal class WorkoutsController(
         _activeWorkout.value = ActiveWorkout(startMs = startMs, sport = sport, gpsEnabled = gpsEnabled,
                                              targetZone = targetZone?.takeIf { it in 1..5 })
         runCatching { activeWorkoutStore.saveTargetZone(targetZone) }
+        com.noop.ble.TrainingSensorHub.beginRecording(startMs / 1000)
         // Raw-motion donation, if the wearer ticked THIS sport. The core answers null otherwise. The recorder looks for
         // its plan every second, so the start does not wait for the answer.
         scope.launch(Dispatchers.IO) { runCatching { RawDonationRecorder.begin(sport.name) } }
@@ -461,6 +462,7 @@ internal class WorkoutsController(
         )
         observeGpsSession()
         startWorkoutVoice()
+        com.noop.ble.TrainingSensorHub.need(com.noop.ble.TrainingSensorHub.Need.WORKOUT)
     }
 
     /**
@@ -499,6 +501,7 @@ internal class WorkoutsController(
             pausedAtMs = snap.pausedAtMs, pausedDurationMs = snap.pausedDurationMs,
             targetZone = runCatching { activeWorkoutStore.targetZone() }.getOrNull(),
         )
+        com.noop.ble.TrainingSensorHub.restoreRecording(snap.startMs / 1000, paused = snap.pausedAtMs != null)
         startWorkoutVoice()
     }
 
@@ -519,6 +522,7 @@ internal class WorkoutsController(
             w.copy(pausedAtMs = null, pausedDurationMs = w.pausedDurationMs + (now - (w.pausedAtMs ?: now)), autoPaused = false)
         }
         _activeWorkout.value = updated
+        com.noop.ble.TrainingSensorHub.pauseRecording(pause)
         persistNonGpsWorkout(updated)
     }
 
@@ -526,6 +530,7 @@ internal class WorkoutsController(
     fun discardWorkout() {
         val w = _activeWorkout.value ?: return
         _activeWorkout.value = null
+        com.noop.ble.TrainingSensorHub.discardRecording()
         voiceJob?.cancel(); voiceJob = null; workoutVoice.stop(); workoutVoice.clearWarning()
         gpsJob?.cancel(); gpsJob = null
         activeWorkoutStore.clear()
@@ -579,8 +584,10 @@ internal class WorkoutsController(
         if (w.gpsEnabled && !NoopPrefs.backgroundConnection(appContext)) {
             WhoopConnectionService.stop(appContext)
         }
+        com.noop.ble.TrainingSensorHub.endRecording()
         val samples = w.samples
         if (samples.size < 2 && track.size < 2) {
+            com.noop.ble.TrainingSensorHub.discardRecording()
             // Workouts & GPS test mode: record WHY a session vanished (too short / no track), tagged .workouts.
             emitWorkoutsTrace {
                 com.noop.analytics.WorkoutsTrace.sessionLine(
@@ -598,6 +605,7 @@ internal class WorkoutsController(
         // nothing that ever held training data is removed.
         val elapsedSeconds = (endMs - w.startMs) / 1000L
         if (elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
+            com.noop.ble.TrainingSensorHub.discardRecording()
             emitWorkoutsTrace {
                 com.noop.analytics.WorkoutsTrace.sessionLine(
                     event = "discarded", sportKey = WorkoutEditing.traceSportKey(w.sport.name),
@@ -663,6 +671,7 @@ internal class WorkoutsController(
             // Not over a workout started in the meantime, which cleared the last one.
             if (_activeWorkout.value == null) _lastWorkout.value = row
             val saved = runCatching { repository.upsertWorkouts(listOf(row)) }.isSuccess
+            if (saved) com.noop.ble.TrainingSensorHub.saveRecording(row.deviceId, row.startTs, row.sport, row.endTs)
             // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
             if (saved && w.guidance != null) withContext(Dispatchers.Default) {
                 IntervalCore.saveLaps(w.guidance, row, activeDurationMs / 1000.0, distanceM)

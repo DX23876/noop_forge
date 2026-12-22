@@ -689,7 +689,7 @@ fun StudioDemoPageView(page: String, onClose: () -> Unit, heartRate: () -> Int? 
         "audit" -> m.optJSONObject("audit")?.let { StudioAuditView(plan, it, experience = m.optString("experience"), onClose = onClose) }
         "forecast" -> StudioForecastPage(plan, onClose = onClose)
         "profile" -> m.optJSONObject("profile")?.let {
-            StudioAthleteProfileView(it, detailed = m.optBoolean("detailed"), onClose = onClose)
+            StudioAthleteProfileView(it, detailed = m.optBoolean("detailed"), setup = plan.optJSONObject("setup"), onClose = onClose)
         }
         "guided" -> m.optJSONObject("endurance")?.let { session ->
             StudioGuidedSessionView(JSONObject().put("session", session).put("profile", m.optJSONObject("profile"))

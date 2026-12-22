@@ -116,6 +116,7 @@ object ForgeDemoStart {
         "limits" to ForgeSettingsSub.Limitations, "nooplimitations" to ForgeSettingsSub.Limitations,
         "sub-limitations" to ForgeSettingsSub.Limitations,
         "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
+        "sub-trainingsensors" to ForgeSettingsSub.TrainingSensors, "sub-sensortest" to ForgeSettingsSub.SensorTest,
         "sub-equipment" to ForgeSettingsSub.Equipment, "sub-exercisemedia" to ForgeSettingsSub.ExerciseMedia,
         "howitworks" to ForgeSettingsSub.HowItWorks,
         "learned" to ForgeSettingsSub.Learned, "accuracy" to ForgeSettingsSub.Accuracy,

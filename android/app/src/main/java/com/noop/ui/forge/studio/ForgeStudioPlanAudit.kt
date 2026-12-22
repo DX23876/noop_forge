@@ -321,7 +321,8 @@ private fun Coverage(coverage: JSONObject) {
  * [profile] is the shared `AthleteProfile` Codable.
  */
 @Composable
-fun StudioAthleteProfileView(profile: JSONObject, detailed: Boolean, onClose: () -> Unit = {}) {
+fun StudioAthleteProfileView(profile: JSONObject, detailed: Boolean, setup: JSONObject? = null, onThreshold: () -> Unit = {},
+                             onClose: () -> Unit = {}) {
     val context = LocalContext.current
     val density = LocalDensity.current
     var model by remember { mutableStateOf<JSONObject?>(null) }
@@ -341,6 +342,8 @@ fun StudioAthleteProfileView(profile: JSONObject, detailed: Boolean, onClose: ()
                 Column(Modifier.padding(16.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     val story = m.optJSONArray("story").objects()
                     if (story.isNotEmpty()) StoryCard(story)
+                    // The plan's setup names what the wearer typed; without a plan there is nothing to offer for.
+                    if (setup != null) LearnedThresholds(setup, missing = detailed, onChanged = onThreshold)
                     if (m.optBoolean("showsStrength")) {
                         ProfileSection(StudioText.t("Strength"), "goalPhoto_strength", "dumbbell.fill", studioTint(m.str("strengthTint"))) {
                             for (lift in m.optJSONArray("lifts").objects()) ValueRow(lift.optString("title"), lift)
