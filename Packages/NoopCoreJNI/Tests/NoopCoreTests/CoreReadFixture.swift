@@ -91,6 +91,18 @@ enum CoreReadFixture {
         "energyProfile":{"weightKg":80,"heightCm":181,"age":38,"maxHR":184},"dismissedWorkouts":[],"firstWeekday":2
         """
 
+    /// `training.guidance` keeps the day's advice in the test host's defaults, where it would hold for every later test
+    /// that asks about today. This store's advice is not theirs, nor is anything else its reads keep there.
+    static func forgetHeldAdvice(after test: XCTestCase) {
+        let before = Set(UserDefaults.standard.dictionaryRepresentation().keys)
+        test.addTeardownBlock {
+            for key in UserDefaults.standard.dictionaryRepresentation().keys
+            where !before.contains(key) || key == TrainingGuidanceAdviceStore.key {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+    }
+
     /// What Today asks after a cold start, then the first page of the other tabs.
     static var operations: [(name: String, op: String, args: String)] {
         let day = StoreReader.localDayKey(Date())

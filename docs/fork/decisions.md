@@ -3882,3 +3882,15 @@ Analysis migration required: no
   other on the store's actor. Within one task a read still follows the write before it.
 
 Analysis migration required: no
+
+### 2026-12-22: One operation asks the store the same question once
+
+- `CoreCall` opens a read scope (`WhoopStore.sharingReads`) for Today, goals, momentum, food, weight, training, sleep, journal,
+  widgets and long view. Inside it a repeated query, or a range inside one already read in full, is answered from the
+  first read. Every commit of any table ends that, so nobody sees a stale row; outside a scope nothing changed.
+- A new store read joins by using `sharedRead` or `sharedRange` instead of `asyncRead`. Its name and arguments must hold
+  everything the answer depends on.
+- `CoreReadSharingTests` holds every operation's answer against the plain reads and sets a ceiling on the number of
+  queries, so a query inside a loop is noticed. No index was needed. Figures: `performance.md`.
+
+Analysis migration required: no

@@ -9,6 +9,7 @@ import XCTest
 @MainActor
 final class CoreReadSharingTests: XCTestCase {
     private func start() async throws -> WhoopStore {
+        CoreReadFixture.forgetHeldAdvice(after: self)
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("readshare-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         addTeardownBlock { ShadowSession.stop(); try? FileManager.default.removeItem(at: dir) }
@@ -20,11 +21,20 @@ final class CoreReadSharingTests: XCTestCase {
     }
 
     /// Where two answers differ. The moment an answer was made (`updatedAt`) is left out, and the figures that move
-    /// with the clock (muscle fatigue fading, a forecast's date) may move by what a few seconds change.
-    private func differences(_ a: Any?, _ b: Any?, at path: String = "", drift: Double = 0) -> [String] {
+    /// with the clock (muscle fatigue fading, a forecast's date, a goal's pace) may move by what a few seconds change.
+    /// Sums over a dictionary's values may differ in the last digit and `schedule`, a dictionary written as a list of
+    /// key and value, in its order: a dictionary's order is new each time, with the plain reads too.
+    private func differences(_ a: Any?, _ b: Any?, at path: String = "", drift: Double = 1e-12) -> [String] {
         if let a = a as? [String: Any], let b = b as? [String: Any] {
             return Set(a.keys).union(b.keys).sorted().filter { $0 != "updatedAt" }.flatMap { key -> [String] in
-                let allowed = key == "targetDate" ? 60 : ["fatigue", "muscleLoad"].contains(key) ? 0.001 : drift
+                let allowed = key == "targetDate" ? 60
+                    : ["fatigue", "muscleLoad", "paceFraction", "projected"].contains(key) ? 0.01 : drift
+                if key == "schedule", let a = a[key] as? [Any], let b = b[key] as? [Any] {
+                    func pairs(_ list: [Any]) -> [String] {
+                        stride(from: 0, to: list.count - 1, by: 2).map { "\(list[$0]) \(list[$0 + 1])" }.sorted()
+                    }
+                    return a.count == b.count && pairs(a) == pairs(b) ? [] : ["\(path).schedule"]
+                }
                 return differences(a[key], b[key], at: "\(path).\(key)", drift: allowed)
             }
         }
@@ -32,7 +42,7 @@ final class CoreReadSharingTests: XCTestCase {
             guard a.count == b.count else { return ["\(path): \(a.count) and \(b.count) entries"] }
             return zip(a, b).enumerated().flatMap { differences($1.0, $1.1, at: "\(path)[\($0)]", drift: drift) }
         }
-        if drift > 0, let a = a as? Double, let b = b as? Double, abs(a - b) <= drift { return [] }
+        if let a = a as? Double, let b = b as? Double, abs(a - b) <= drift * max(1, drift == 60 ? 1 : abs(a)) { return [] }
         switch (a, b) {
         case (nil, nil): return []
         case let (a as NSObject, b as NSObject) where a == b: return []
@@ -57,7 +67,7 @@ final class CoreReadSharingTests: XCTestCase {
     }
 
     /// A ceiling on how often the reads of a cold start ask, so a loop that comes back is noticed. The figures are
-    /// those of 2026-12-22 with a little room; before that day they were 195, 156, 24 and 29.
+    /// those of 2026-12-22 with a little room; before, `momentum.feed` asked 195 times and `goals.snapshot` 156.
     func testAColdStartAsksTheDatabaseLess() async throws {
         let store = try await start()
         for (_, op, args) in CoreReadFixture.operations { _ = await CoreCall.run(op, args) }
@@ -72,7 +82,10 @@ final class CoreReadSharingTests: XCTestCase {
         }
     }
 
-    static let ceilings: [String: Int] = [:]
+    static let ceilings = ["food.day": 4, "food.week": 3, "momentum.feed": 105, "goals.snapshot": 75, "today.snapshot": 12,
+                           "today.stateLine": 14, "today.status": 50, "read.tileHistory steps": 22, "read.workouts": 11,
+                           "training.snapshot": 31, "training.week": 52, "training.guidance": 50, "training.load": 54,
+                           "training.history": 50, "training.strength": 39, "training.cardio": 63, "training.instruments": 52]
 
     /// A kilometre's pulse is cut from the trace its session read; the cut is what the store answers for the range.
     func testACutTraceIsWhatTheStoreAnswers() async throws {

@@ -16,6 +16,7 @@ final class CoreReadMeasurementTests: XCTestCase {
             throw XCTSkip("set NOOP_READ_DUMP to a folder and NOOP_READ_STORE to a file")
         }
         let isNew = !FileManager.default.fileExists(atPath: path)
+        CoreReadFixture.forgetHeldAdvice(after: self)
         XCTAssertEqual(ShadowSession.start(path: path, deviceId: CoreReadFixture.deviceId), 0)
         addTeardownBlock { ShadowSession.stop() }
         let store = try XCTUnwrap(ShadowSession.storeAndPath?.0)
@@ -31,6 +32,7 @@ final class CoreReadMeasurementTests: XCTestCase {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("readbench-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         addTeardownBlock { ShadowSession.stop(); try? FileManager.default.removeItem(at: dir) }
+        CoreReadFixture.forgetHeldAdvice(after: self)
         XCTAssertEqual(ShadowSession.start(path: dir.appendingPathComponent("core.sqlite").path,
                                            deviceId: CoreReadFixture.deviceId), 0)
         let store = try XCTUnwrap(ShadowSession.storeAndPath?.0)
