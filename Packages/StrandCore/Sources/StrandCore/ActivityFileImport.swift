@@ -6,7 +6,7 @@ import WhoopStore
 /// Exported workout files (GPX, TCX or FIT, from any brand) into the store, the same way on every platform: the
 /// iPhone's Training tab and Data Sources call it directly, Android through the core's `import.file` with kind
 /// `activity`. One file becomes one workout row under `ActivityFileImporter.sourceId`, with the climb the file
-/// carries, its timestamped heart rate and, for foot sports, the day's summed steps. Registering the source as a
+/// carries, its timestamped heart rate, what its sensors measured and, for foot sports, the day's summed steps. Registering the source as a
 /// device stays with each app's registry.
 ///
 /// Analysis migration required: no. The rows are the ones the single-file import already wrote; nothing derived
@@ -94,6 +94,11 @@ public enum ActivityFileImport {
             if !activity.hrSamples.isEmpty {
                 let hr = activity.hrSamples.map { HRSample(ts: $0.ts, bpm: $0.bpm) }
                 try await store.insert(Streams(hr: hr), deviceId: source)
+            }
+            // What the file's sensors measured, beside its own row (`SessionMeasures` decides which copy of a ride counts).
+            try await store.saveSessionSeries(activity.series, for: key)
+            if !activity.poolLengths.isEmpty {
+                try await store.savePoolLengths(activity.poolLengths, source: .file, for: key)
             }
             return .imported(sport: sport, startTs: row.startTs)
         } catch {
