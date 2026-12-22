@@ -9210,4 +9210,9 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="goal_start_weight">起始体重</string>
     <string name="goal_start_date">使用起始日期</string>
     <string name="goal_start_reading">起始称重：%2$s 的 %1$s</string>
+    <string name="food_ideas_title">今天的点子</string>
+    <string name="food_ideas_body">符合今天剩余额度的自己的菜。</string>
+    <string name="food_ideas_energy">%1$s 千卡 · %2$s 克蛋白质</string>
+    <string name="food_ideas_half">半份</string>
+    <string name="food_ideas_log">记录%1$s</string>
 </resources>

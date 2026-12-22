@@ -9482,4 +9482,9 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="goal_start_weight">Waga początkowa</string>
     <string name="goal_start_date">Użyj daty początkowej</string>
     <string name="goal_start_reading">Pomiar początkowy: %1$s dnia %2$s</string>
+    <string name="food_ideas_title">Pomysły na dziś</string>
+    <string name="food_ideas_body">Twoje dania, które mieszczą się w tym, co dziś zostało.</string>
+    <string name="food_ideas_energy">%1$s kcal · %2$s g białka</string>
+    <string name="food_ideas_half">Pół porcji</string>
+    <string name="food_ideas_log">Zapisz %1$s</string>
 </resources>

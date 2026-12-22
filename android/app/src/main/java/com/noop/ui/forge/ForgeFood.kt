@@ -206,6 +206,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var showBadges by remember { mutableStateOf(false) }
     var celebrating by remember { mutableStateOf<String?>(null) }
     var keptMeals by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Meal>>(emptyList()) }
+    var ideas by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Idea>>(emptyList()) }
     var favouriteFoods by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var favouriteMotifs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var lastGrams by remember { mutableStateOf<Map<String, Double?>>(emptyMap()) }
@@ -344,6 +345,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             sentence = if (day != today || java.time.LocalTime.now().hour >= 18)
                 CoreFood.sentence(day.toString(), goals?.proteinG, profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
             else emptyList()
+        }
+    }
+    // The wearer's own dishes that fit what today still leaves (iOS `ForgeFoodModel.ideas`).
+    LaunchedEffect(day, summary, goals) {
+        val s = summary
+        val g = goals
+        ideas = if (s == null || g == null || day != logicalDayNow()) emptyList() else withContext(Dispatchers.IO) {
+            com.noop.core.CoreFoodNotes.ideas(day.toString(), g.kcal - (s.totals["energy_kcal"] ?: 0.0),
+                                              g.proteinG?.let { it - (s.totals["protein_g"] ?: 0.0) })
         }
     }
     // A light tick when the day changes, not when the page opens.
@@ -689,6 +699,23 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         }, onPickFood = { favouritePick = it }, onEditMeal = { buildingMeal = it }, onRemoveMeal = { kept ->
                             scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) }; reload() }
                         })
+                    }
+                }
+                if (ideas.isNotEmpty()) item(key = "day.ideas") {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                        FoodSectionHeader(stringResource(R.string.food_ideas_title))
+                        FoodIdeasCard(ideas) { idea ->
+                            scope.launch {
+                                val at = Instant.now().epochSecond
+                                withContext(Dispatchers.IO) {
+                                    FoodHealthConnect.wrote(context, if (idea.kind == "pot")
+                                        com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
+                                    else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
+                                }
+                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                reload()
+                            }
+                        }
                     }
                 }
                 if (day == logicalDayNow()) item(key = "day.fasting") {
