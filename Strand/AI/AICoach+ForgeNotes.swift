@@ -34,6 +34,8 @@ extension AICoachEngine {
               !Self.forgeNotesRunning else {
             return false
         }
+        // Today hands over the rows it shows, Strava's among them; the notes speak only about what the coach may see.
+        let spoken = await CoachWorkouts.read(workouts, store: await repo.storeHandle()).rows
         // One note run at a time: Today reloads when a note lands and would otherwise start a second run
         // while the first is still finishing.
         Self.forgeNotesRunning = true
@@ -73,7 +75,7 @@ extension AICoachEngine {
                                    initiatedToday: used),
            !lessOftenHolds(.afterWorkout, origin: .afterWorkout, now: now),
            let workout = ForgeCoachNotes.workoutDue(
-               workouts.filter { row in
+               spoken.filter { row in
                    ForgeCoachNotes.isWorthANote(sport: row.sport, minutes: Self.noteMinutes(row),
                                                 isDetected: WorkoutSource.classify(row.source) == .detected)
                },
