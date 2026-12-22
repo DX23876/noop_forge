@@ -1005,6 +1005,8 @@ extension CorePlans {
         public var sets: [SetPlan]
         /// The exercise's own warm-up steps, nil when it follows Settings.
         public var warmupSteps: [WarmupStep]?
+        /// Left and right are counted apart, so repetitions cannot be held on one clock.
+        public var isUnilateral: Bool
     }
 
     public struct RoutineDetail: Encodable {
@@ -1019,6 +1021,8 @@ extension CorePlans {
         public var excludeFromProgression: Bool
         public var exercises: [RoutineExerciseDetail]
         public var circuits: [CircuitPlan]
+        /// Each circuit in words, in the same order: "Rounds on time · 3 rounds".
+        public var circuitTexts: [String]
     }
 
     public static func routine(store: WhoopStore, id: String) async -> RoutineDetail? {
@@ -1051,8 +1055,11 @@ extension CorePlans {
                                 repsMin: set.repsMin, repsMax: set.repsMax,
                                 durationS: set.targetDurationS, distanceM: set.targetDistanceM,
                                 holdPerRepS: set.holdPerRepS)
-                    }, warmupSteps: entry.warmupSteps)
-            }, circuits: routine.circuits ?? [])
+                    }, warmupSteps: entry.warmupSteps, isUnilateral: exercises[entry.exerciseId]?.isUnilateral == true)
+            }, circuits: routine.circuits ?? [],
+            circuitTexts: (routine.circuits ?? []).map {
+                StrengthRoundText.circuit($0.kind) + " · " + StrengthRoundText.circuitPlan($0)
+            })
     }
 
     static func encode(_ configuration: ProgressionConfiguration) -> Progression {

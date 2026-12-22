@@ -337,6 +337,8 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertEqual(first.warmupSteps?.map(\.reps), [5, 3])
         XCTAssertEqual(first.sets.map(\.holdPerRepS), [4])
         XCTAssertEqual(stored?.circuits?.map(\.groupId), [group])
+        let shown = await CorePlans.routine(store: store, id: routine.id.uuidString)
+        XCTAssertEqual(shown?.circuitTexts.count, 1, "the editor names the circuit without words of its own")
         done = await edit("circuit", [:])
         XCTAssertTrue(done)
         let cleared = try await store.trainingRoutines().first { $0.id == routine.id }
