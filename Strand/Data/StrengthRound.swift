@@ -210,6 +210,45 @@ enum StrengthRound {
 
     // MARK: Training max
 
+    /// Strength training beside running or cycling, for the phase the next race of the followed plan sets, or the one
+    /// asked for. A preview: `createEndurance` makes the routines.
+    static func endurance(store: WhoopStore, _ ask: EnduranceAsk, now: Date = Date()) async -> StrengthEndurancePage {
+        let today = TrainingBlockState.dayKey(now)
+        var days = ask.daysToRace
+        if days == nil, let race = (try? await store.activeStudioPlan())?.plan.goals.anchorEvent(today: today)?.dueDay {
+            days = StudioDay.days(from: today, to: race)
+        }
+        let own = EnduranceStrength.phase(daysToRace: days), phase = ask.phase ?? own
+        let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
+                                 uniquingKeysWith: { a, _ in a })
+        let at = Int(now.timeIntervalSince1970)
+        var routines = EnduranceStrength.routines(ask.sport, phase: phase, gear: ask.gear, library: library,
+                                                  titles: ask.titles ?? StrengthRoundText.enduranceTitles(ask.sport), now: at)
+        if ask.mobility {
+            routines.append(EnduranceStrength.mobilityRoutine(
+                ask.sport, library: library, title: ask.titles?.last ?? StrengthRoundText.mobilityTitle(ask.sport), now: at))
+        }
+        return StrengthEndurancePage(phase: phase, ownPhase: own, daysToRace: days, routines: routines,
+                                     prescription: EnduranceStrength.prescription(ask.sport, phase: phase), library: library)
+    }
+
+    /// Saves the routines of a preview to the library, and with them the record that takes them back.
+    static func createEndurance(store: WhoopStore, _ page: StrengthEndurancePage, now: Date = Date()) async -> UUID? {
+        guard !page.routines.isEmpty else { return nil }
+        let change = TrainingChange(at: Int(now.timeIntervalSince1970), source: .offer, routinesAfter: page.routines)
+        return (try? await store.applyTrainingChange(change)) == nil ? nil : change.id
+    }
+
+    struct EnduranceAsk: Equatable {
+        var sport: EnduranceStrength.Sport = .running
+        /// Nil: the phase the race sets, the time far from one without a race.
+        var phase: EnduranceStrength.Phase?
+        var gear: EnduranceStrength.Gear = .gym
+        var mobility = true
+        var daysToRace: Int?
+        var titles: [String]?
+    }
+
     struct TrainingMaxView: Encodable, Equatable {
         /// The estimated one-rep max as a range, from the best set of the last 90 days.
         let range: OneRepMaxRange?

@@ -44,6 +44,10 @@ enum ForgeRoute: Hashable, Codable {
     case fitnessProgress
     /// The jet-lag plan: a trip's days of light and sleep, or the form for one ahead (Forge wave 2).
     case jetLag
+    /// What a workout, the coach or an offer changed in the training plan, each with its undo.
+    case strengthChanges
+    /// Strength beside running or cycling, by the distance to the race.
+    case enduranceStrength
 }
 
 extension View {
@@ -59,6 +63,8 @@ extension View {
                 ForgeScoreDayHost(kind: kind, day: day) { ForgeScoreToday(kind: kind, onAsk: onAsk) }
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
+            case .strengthChanges: StrengthChangesView()
+            case .enduranceStrength: StrengthEnduranceView()
             case .muscles: ForgeMusclesView()
             case .workouts: ForgeWorkoutsView()
             case .weekPlan: ForgeWeekPlanView(onAsk: onAsk)

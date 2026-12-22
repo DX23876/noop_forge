@@ -188,6 +188,42 @@ struct TrainingChangeRow: Encodable, Equatable, Identifiable {
     }
 }
 
+/// Strength training beside an endurance sport, as its page shows it before anything is saved.
+struct StrengthEndurancePage: Encodable, Equatable {
+    struct Session: Encodable, Equatable, Identifiable {
+        let id: UUID
+        let title: String
+        let exercises: [String]
+    }
+    let phase: EnduranceStrength.Phase
+    /// The phase the next race sets, and how far that race is.
+    let ownPhase: EnduranceStrength.Phase
+    let daysToRace: Int?
+    let prescription: EnduranceStrength.Prescription
+    let routines: [TrainingRoutine]
+    let title: String
+    let lines: [String]
+    /// "Your race is in 40 days", nil without one.
+    let race: String?
+    let sessions: [Session]
+
+    init(phase: EnduranceStrength.Phase, ownPhase: EnduranceStrength.Phase, daysToRace: Int?, routines: [TrainingRoutine],
+         prescription: EnduranceStrength.Prescription, library: [String: TrainingExercise]) {
+        self.phase = phase
+        self.ownPhase = ownPhase
+        self.daysToRace = daysToRace
+        self.prescription = prescription
+        self.routines = routines
+        title = StrengthRoundText.phase(phase)
+        lines = StrengthRoundText.prescription(prescription)
+        race = daysToRace.map { String(localized: "Your race is in \($0) days") }
+        sessions = routines.map { routine in
+            Session(id: routine.id, title: routine.title,
+                    exercises: routine.exercises.map { StrengthRoundText.exercise($0.exerciseId, in: library) })
+        }
+    }
+}
+
 /// What the picture of a workout says. Nothing from the body: no heart rate, no Charge, no place.
 struct StrengthWorkoutPicture: Encodable, Equatable {
     struct Fact: Encodable, Equatable, Identifiable {
@@ -497,6 +533,42 @@ enum StrengthRoundText {
         case .taper: return String(localized: "Two weeks before a race")
         case .raceWeek: return String(localized: "Race week")
         }
+    }
+
+    static func sport(_ sport: EnduranceStrength.Sport) -> String {
+        switch sport {
+        case .running: return String(localized: "For runners")
+        case .cycling: return String(localized: "For cyclists")
+        case .triathlon: return String(localized: "For triathletes")
+        }
+    }
+
+    static func gear(_ gear: EnduranceStrength.Gear) -> String {
+        switch gear {
+        case .gym: return String(localized: "In the gym")
+        case .dumbbells: return String(localized: "With dumbbells")
+        case .none: return String(localized: "Without equipment")
+        }
+    }
+
+    static func enduranceTitles(_ sport: EnduranceStrength.Sport) -> [String] {
+        (1...2).map { Self.sport(sport) + " \($0)" }
+    }
+    static func mobilityTitle(_ sport: EnduranceStrength.Sport) -> String {
+        Self.sport(sport) + ": " + String(localized: "loosen up")
+    }
+
+    /// What the page rests on, behind its info symbol.
+    static var enduranceSource: String {
+        String(localized: "Heavy strength work twice a week helped runners and cyclists in several reviews and trials. The choice of exercises, the sets and the easy weeks before a race are Forge's own rules of thumb. The loosening exercises are for comfort. They are not claimed to prevent injuries.")
+    }
+
+    /// Whether the week asks for less than the plan's sets, and what the switch in the plan does.
+    static var risingLine: String {
+        String(localized: "A muscle that copes gets one set more each week. At its highest week, or after two weeks that were too much, it takes a lighter one.")
+    }
+    static var risingSource: String {
+        String(localized: "In studies, adding sets every two weeks brought more strength than always doing the same number. More muscle was not clearly shown. One set a week and the limits are Forge's own rule of thumb.")
     }
 
     /// The prescription in two short lines, one for the week without strength training.

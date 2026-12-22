@@ -39,6 +39,8 @@ struct ForgeTrainingFlagship: View {
     @State private var openProgram: OpenedProgram?
     /// The Training Studio: the one plan for every kind of training, shown first while one is followed.
     @StateObject private var studio = StudioController()
+    /// The strength offers of today, under the plans they belong to.
+    @StateObject private var round = StrengthRoundModel()
     /// The Studio builder to open, with the system it starts from. An item, not a flag: a flag's sheet can read the
     /// system from before it was set.
     @State private var buildingStudio: StudioBuildRequest?
@@ -131,6 +133,7 @@ struct ForgeTrainingFlagship: View {
                     if let id = strengthProgram?.id { openProgram = OpenedProgram(id: id) }
                 }
             }
+            StrengthOffersCard(model: round)
             if let walk { ForgePlanTodayCard(state: walk, onSettings: { editingLadder = .walk }) { reload() } }
             if let run { ForgePlanTodayCard(state: run, onSettings: { editingLadder = .run }) { reload() } }
             if !(plansRead && hub.loaded), studio.active == nil, walk == nil, run == nil, !hasStrength {
@@ -265,6 +268,7 @@ struct ForgeTrainingFlagship: View {
         }
         await studioRead
         if !Task.isCancelled { plansRead = true }
+        if !Task.isCancelled { await round.load(repo: repo) }
         await ageLessRead
         #if DEBUG
         if let page = StudioDemoPage.requested {

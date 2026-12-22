@@ -81,6 +81,10 @@ struct StrengthSessionDetailView: View {
                     zonesCard
                     SessionRPECard(startTs: breakdown.startTs, sport: title,
                                    durationS: breakdown.durationS)
+                    // The muscles' questions can still be answered later, and what the routine could keep.
+                    if let nativeWorkout {
+                        StrengthAfterSessionCards(workoutId: nativeWorkout.id).environmentObject(repo)
+                    }
                     exercisesSection
                     if let nativeWorkout {
                         KeepSessionAsRoutineCard(workout: nativeWorkout).environmentObject(repo)

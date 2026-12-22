@@ -125,28 +125,20 @@ enum CoreStrengthRound {
         case "training.round.endurance":
             // Preview, and with "create" the routines saved to the library: `titles` name them, the mobility session last.
             guard let sport = string("sport").flatMap(EnduranceStrength.Sport.init(rawValue:)) else { return "null" }
-            let phase = string("phase").flatMap(EnduranceStrength.Phase.init(rawValue:))
-                ?? EnduranceStrength.phase(daysToRace: int("daysToRace"))
-            let gear = string("gear").flatMap(EnduranceStrength.Gear.init(rawValue:)) ?? .gym
-            let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
-                                     uniquingKeysWith: { a, _ in a })
-            let titles = args["titles"] as? [String] ?? []
-            var routines = EnduranceStrength.routines(sport, phase: phase, gear: gear, library: library, titles: titles, now: now)
-            if args["mobility"] as? Bool == true {
-                routines.append(EnduranceStrength.mobilityRoutine(sport, library: library, title: titles.last ?? "", now: now))
-            }
-            if args["create"] as? Bool == true {
-                for routine in routines where (try? await store.upsertTrainingRoutine(routine)) == nil { return ok(false) }
-            }
-            let prescription = EnduranceStrength.prescription(sport, phase: phase)
-            return CoreRead.json(Endurance(
-                phase: phase, prescription: prescription, routines: routines, title: StrengthRoundText.phase(phase),
-                lines: StrengthRoundText.prescription(prescription),
-                sessions: routines.map { routine in
-                    Endurance.Session(title: routine.title, exercises: routine.exercises.map {
-                        StrengthRoundText.exercise($0.exerciseId, in: library)
-                    })
-                }))
+            let page = await StrengthRound.endurance(store: store, .init(
+                sport: sport, phase: string("phase").flatMap(EnduranceStrength.Phase.init(rawValue:)),
+                gear: string("gear").flatMap(EnduranceStrength.Gear.init(rawValue:)) ?? .gym,
+                mobility: args["mobility"] as? Bool == true, daysToRace: int("daysToRace"),
+                titles: args["titles"] as? [String]))
+            guard args["create"] as? Bool == true else { return CoreRead.json(page) }
+            guard let change = await StrengthRound.createEndurance(store: store, page) else { return ok(false) }
+            return CoreRead.json(Applied(ok: true, changeId: change.uuidString))
+        case "training.round.enduranceWords":
+            return CoreRead.json(EnduranceWords(
+                sports: EnduranceStrength.Sport.allCases.map { .init(kind: $0.rawValue, title: StrengthRoundText.sport($0), line: "") },
+                gears: EnduranceStrength.Gear.allCases.map { .init(kind: $0.rawValue, title: StrengthRoundText.gear($0), line: "") },
+                phases: EnduranceStrength.Phase.allCases.map { .init(kind: $0.rawValue, title: StrengthRoundText.phase($0), line: "") },
+                source: StrengthRoundText.enduranceSource))
         case "training.round.circuitWords":
             return CoreRead.json(CircuitPlan.Kind.allCases.map {
                 ChoiceWords(kind: $0.rawValue, title: StrengthRoundText.circuit($0), line: StrengthRoundText.circuitLine($0))
@@ -176,15 +168,9 @@ enum CoreStrengthRound {
         let routineIds: [String]
         let planId: String?
     }
-    private struct Endurance: Encodable {
-        let phase: EnduranceStrength.Phase
-        let prescription: EnduranceStrength.Prescription
-        let routines: [TrainingRoutine]
-        /// The phase, the prescription and the sessions in words.
-        let title: String
-        let lines: [String]
-        let sessions: [Session]
-        struct Session: Encodable { let title: String; let exercises: [String] }
+    private struct EnduranceWords: Encodable {
+        let sports: [ChoiceWords], gears: [ChoiceWords], phases: [ChoiceWords]
+        let source: String
     }
 
     /// The weights named for a place, one row for every kind that can have a list.
