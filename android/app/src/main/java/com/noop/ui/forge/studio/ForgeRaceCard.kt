@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -236,8 +237,15 @@ private fun RaceProfile(chart: JSONObject) {
                 drawLine(ink, Offset(at * size.width, size.height - 12.dp.toPx()), Offset(at * size.width, size.height), 2.dp.toPx(), StrokeCap.Round)
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            for (tick in chart.optJSONArray("xTicks").objects()) axis(tick.optString("label"))
+        // Each label is followed by the room to the next one, the last by the room to the finish.
+        Row(Modifier.fillMaxWidth()) {
+            val ticks = chart.optJSONArray("xTicks").objects()
+            ticks.forEachIndexed { i, tick ->
+                axis(tick.optString("label"))
+                val next = ticks.getOrNull(i + 1)?.optDouble("at", 1.0) ?: 1.0
+                val room = (next - tick.optDouble("at", 0.0)).toFloat()
+                if (room > 0.02f) Spacer(Modifier.weight(room))
+            }
         }
     }
 }
