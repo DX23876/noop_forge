@@ -105,10 +105,13 @@ final class TaskEvenWhileEmptyTests: XCTestCase {
             XCTAssertEqual(with.gap, without.gap, accuracy: 0.5, "lazy \(lazy)")
             XCTAssertEqual(with.loads, [0, 1, 2], "one load per id, lazy \(lazy)")
 
-            // Each new id cancelled the load before it, and the card's end cancels the last.
+            // Each new id cancelled the load before it, and the card's end cancels the last. A lazy stack keeps a
+            // removed card's state for later, so there the last load runs to its end.
+            XCTAssertEqual(with.cancelled, 2, "lazy \(lazy)")
+            if lazy { continue }
             with.shows = false
             await wait { with.cancelled == 3 }
-            XCTAssertEqual(with.cancelled, 3, "lazy \(lazy)")
+            XCTAssertEqual(with.cancelled, 3)
         }
     }
 

@@ -9,9 +9,9 @@ public extension View {
     /// the task, but takes a place in the page's stack and leaves a gap where nothing stands.
     ///
     /// Here the load hangs on the view itself instead of on what it draws, so an empty card stays no view at all. It
-    /// runs once per `id` and again when the card comes back on screen, as `.task(id:)` does; a new `id` or the view's
-    /// end cancels it. Two differences: an empty card does not load again when its page comes back, and a load runs on
-    /// while another page covers this one, so nothing that repeats for ever belongs here.
+    /// runs once per `id` and again when the card comes back on screen, as `.task(id:)` does; a new `id` or the page's
+    /// end cancels it. Two differences: an empty card does not load again when its page comes back, and loads run while
+    /// another page covers this one, so nothing that repeats for ever belongs here.
     ///
     /// `Tools/empty_card_lint.py` fails on the plain modifiers in this place.
     func taskEvenWhileEmpty<ID: Equatable>(id: ID, _ load: @escaping @MainActor () async -> Void) -> some View {
