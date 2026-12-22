@@ -127,15 +127,7 @@ public enum ActivityFileImport {
     /// are always Gregorian (`StoreReader.localDayKey`); the span is a calendar day, so 23 or 25 h across a
     /// daylight-saving change. With the default `.current` calendar the key is the one `localDayKey` gives.
     static func daySpan(containing date: Date, calendar: Calendar) -> (key: String, start: Date, end: Date) {
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        let start = gregorian.startOfDay(for: date)
-        // The day's own end, not `start` plus a day: where a clock change skips midnight the day starts at 01:00,
-        // and a day later is 01:00 of the next one.
-        let end = gregorian.dateInterval(of: .day, for: date)?.end ?? start.addingTimeInterval(86_400)
-        let parts = gregorian.dateComponents([.year, .month, .day], from: start)
-        let key = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-        return (key, start, end)
+        calendar.dayKeySpan(containing: date)
     }
 
     /// Google's encoded polyline at five decimals, the format Android's `RouteMath.decode` reads.

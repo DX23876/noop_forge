@@ -1100,7 +1100,7 @@ internal class WorkoutsController(
                 .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
                 .isSuccess
             if (saved) {
-                withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs) }
+                withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs, keepReadings = true) }
             }
             loadWorkouts()
             launchRescoreAfterEdit(thenReloadWorkouts = true)
