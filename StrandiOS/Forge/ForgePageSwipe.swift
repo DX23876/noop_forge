@@ -28,6 +28,39 @@ final class ForgePagerScroll {
     func share(of page: Int) -> Double { shares[page] ?? 0 }
 }
 
+/// Where on the screen the rows are that scroll sideways themselves: a drag that starts on one is theirs, not a page
+/// turn. SwiftUI lets the page's gesture run beside a child's scroll, so the page has to ask.
+@MainActor
+enum ForgeSideSwipeKeepers {
+    /// One row's place. Held weakly: it goes with its row, and stays while a page is pushed over it.
+    fileprivate final class Row { var frame = CGRect.null }
+    private struct Weak { weak var row: Row? }
+    private static var rows: [Weak] = []
+
+    fileprivate static func note(_ row: Row, _ frame: CGRect) {
+        if row.frame.isNull {
+            rows.removeAll { $0.row == nil }
+            rows.append(Weak(row: row))
+        }
+        row.frame = frame
+    }
+
+    static func keep(_ point: CGPoint) -> Bool { rows.contains { $0.row?.frame.contains(point) == true } }
+}
+
+private struct ForgeKeepsSideSwipe: ViewModifier {
+    @State private var row = ForgeSideSwipeKeepers.Row()
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { ForgeSideSwipeKeepers.note(row, $0) }
+    }
+}
+
+extension View {
+    /// For a row that scrolls sideways, or a chart that is dragged, on a page that turns by swiping.
+    func forgeKeepsSideSwipe() -> some View { modifier(ForgeKeepsSideSwipe()) }
+}
+
 /// Follows how far the content is scrolled, without drawing anything again.
 struct ForgePagerScrollReader: ViewModifier {
     let scroll: ForgePagerScroll

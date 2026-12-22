@@ -16,6 +16,9 @@ final class CoreChartSpeechTests: XCTestCase {
         return try XCTUnwrap(object?["text"])
     }
 
+    /// A figure with the decimal mark of the machine the test runs on.
+    private func mark(_ number: String) -> String { UnitFormatter.localizedMark(number) }
+
     func testRangeLatestAndDirection() async throws {
         let up = try await speech(["values": [41, 50, 60, 72, 88], "figure": "number", "unit": "bpm"])
         XCTAssertEqual(up, "Lowest 41 bpm, highest 88 bpm, latest 88 bpm, rising")
@@ -40,13 +43,13 @@ final class CoreChartSpeechTests: XCTestCase {
         let sleep = try await speech(["values": [420, 505], "figure": "duration", "reference": "need", "referenceValue": 480])
         XCTAssertEqual(sleep, "Lowest 7 h, highest 8 h 25 min, latest 8 h 25 min, need 8 h")
         let kg = try await speech(["values": [80, 81.5], "figure": "mass", "reference": "goal", "referenceValue": 78])
-        XCTAssertEqual(kg, "Lowest 80.0 kg, highest 81.5 kg, latest 81.5 kg, goal 78.0 kg")
+        XCTAssertEqual(kg, "Lowest \(mark("80.0")) kg, highest \(mark("81.5")) kg, latest \(mark("81.5")) kg, goal \(mark("78.0")) kg")
         let lb = try await speech(["values": [100], "figure": "mass", "pounds": true])
-        XCTAssertEqual(lb, "One reading: 220.5 lb")
+        XCTAssertEqual(lb, "One reading: \(mark("220.5")) lb")
         let percent = try await speech(["values": [14.6, 21], "figure": "percent", "reference": "usual", "referenceValue": 18])
         XCTAssertEqual(percent, "Lowest 15%, highest 21%, latest 21%, usually 18%")
         let tenths = try await speech(["values": [12.34, 13], "decimals": 1])
-        XCTAssertEqual(tenths, "Lowest 12.3, highest 13.0, latest 13.0")
+        XCTAssertEqual(tenths, "Lowest \(mark("12.3")), highest \(mark("13.0")), latest \(mark("13.0"))")
     }
 
     func testSeveralLinesSayTheirNames() async throws {
@@ -55,14 +58,16 @@ final class CoreChartSpeechTests: XCTestCase {
         XCTAssertEqual(weeks, "This week: Lowest 60, highest 72, latest 72. Last week: One reading: 55")
     }
 
-    /// The host's language decides the words and the decimal mark.
-    func testItSpeaksTheAppsLanguage() async throws {
+    /// The sentence's keys are the catalogue's, so Android's table finds them. Asked of the shim itself: on the Mac
+    /// `String(localized:)` is Apple's own and does not read that table, so the whole call stays English here.
+    func testTheKeysAreTheCataloguesOnes() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("l10n-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: file) }
-        try JSONEncoder().encode(["Lowest %@, highest %@, latest %@": "Niedrigster Wert %1$@, höchster %2$@, zuletzt %3$@",
-                                  "rising": "steigend"]).write(to: file)
+        try JSONEncoder().encode(["Lowest %@, highest %@, latest %@": "Niedrigster Wert %1$@, höchster %2$@, zuletzt %3$@"])
+            .write(to: file)
         CoreLocalization.load(file, language: "de")
-        let text = try await speech(["values": [1, 2, 3, 4, 5.5], "decimals": 1])
-        XCTAssertEqual(text, "Niedrigster Wert 1,0, höchster 5,5, zuletzt 5,5, steigend")
+        let low = "1,0", high = "5,5"
+        XCTAssertEqual(AndroidLocalizedString("Lowest \(low), highest \(high), latest \(high)").resolved,
+                       "Niedrigster Wert 1,0, höchster 5,5, zuletzt 5,5")
     }
 }

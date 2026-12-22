@@ -3931,7 +3931,8 @@ Analysis migration required: no
   clickable to 48 dp by itself.
 - **A page picker's swipe is `PageSwipe` / `Modifier.pageSwipe`**: one page per swipe, no wrap, 50 pt and clearly sideways.
   Only the open page exists; its scroll place is kept. On Android the modifier goes outside the vertical scroll, so
-  whatever on the page takes the drag keeps it. With "swipe between tabs" on, the iPhone changes the tab only past the
+  whatever on the page takes the drag keeps it. On the iPhone a sideways row on such a page says so with
+  `forgeKeepsSideSwipe`. With "swipe between tabs" on, the iPhone changes the tab only past the
   first or last page.
 - **Android captions** follow the iPhone's rule: wrap, at least two lines, side by side only where it fits.
 
