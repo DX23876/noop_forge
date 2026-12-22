@@ -339,10 +339,10 @@ public enum PlanSimulation {
 
     static func raceOutlook(_ goal: StudioGoal, plan: StudioPlan, profile: AthleteProfile,
                             from: String) -> StudioGoalOutlook {
-        let family = goal.family ?? .running
+        let family = goal.family ?? .running, families = goal.families.isEmpty ? [family] : goal.families
         let raceWeeks = weeks(plan, from: from, through: goal.dueDay)
         let served = raceWeeks.filter { week in
-            week.sessions.filter { s in s.family == family && { if case .endurance = s.content { return true }
+            week.sessions.filter { s in families.contains(s.family) && { if case .endurance = s.content { return true }
                                                                  return false }() }.count
                 >= StudioConstants.maintainEnduranceSessions
         }.count

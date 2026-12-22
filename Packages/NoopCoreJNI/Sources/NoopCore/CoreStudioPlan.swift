@@ -269,6 +269,7 @@ enum CoreStudioPlan {
             "weekdays": TrainingWeekday.allCases.map { ["value": $0.rawValue, "name": StudioWeekdayText.name($0)] },
         ]
         out["session"] = CoreStudio.encode(session)
+        out["tip"] = StudioSessionText.tip(session)
         if let plan, let week {
             await host.loadGuidance()
             let lowEnergy = host.studioLowEnergy && week == studio.currentWeekIndex(of: plan)

@@ -363,6 +363,7 @@ enum CoreStudioBuilder {
         }
         if b.swimsInPlan {
             out["swimming"] = [
+                "learned": StudioBuilderState.learnedSwimPace(studio.profile) as Any,
                 "pool": s.poolLengthM as Any, "t400": s.statedSwim400S as Any, "t200": s.statedSwim200S as Any,
                 "options400": StudioBuilderState.swim400Options.map { ["seconds": $0, "label": minuteSecond($0)] as [String: Any] },
                 "options200": StudioBuilderState.swim200Options.map { ["seconds": $0, "label": minuteSecond($0)] as [String: Any] },

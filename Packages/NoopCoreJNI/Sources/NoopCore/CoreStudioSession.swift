@@ -257,6 +257,7 @@ enum CoreStudioSession {
         if let step = player.step {
             out["stepTitle"] = StudioGuidedText.title(step)
             out["aim"] = StudioGuidedText.aim(step)
+            out["tip"] = StudioStepText.tip(step.cueKey)
             out["haptic"] = step.haptic.rawValue
             if let band = StudioGuidedRun.band(step) {
                 out["band"] = [band.lowerBound, band.upperBound]
