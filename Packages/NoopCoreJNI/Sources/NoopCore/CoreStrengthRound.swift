@@ -31,6 +31,15 @@ enum CoreStrengthRound {
             guard let id = uuid("workoutId") else { return "null" }
             return CoreRead.json(await StrengthRound.afterSession(store: store, workoutId: id,
                                                                   history: await history(store, reader, args)))
+        case "training.round.picture":
+            guard let id = uuid("workoutId") else { return "null" }
+            let days = TrainingHistoryWindow.allDays
+            guard let workout = ((try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? [])
+                .first(where: { $0.id == id }) else { return "null" }
+            let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
+                                     uniquingKeysWith: { a, _ in a })
+            return CoreRead.json(StrengthWorkoutPicture(workout: workout, exercises: library,
+                                                        showsWeights: args["weights"] as? Bool ?? true))
         case "training.round.changeRows":
             return CoreRead.json(((try? await store.trainingChanges()) ?? []).map(TrainingChangeRow.init))
         case "training.round.owned":
@@ -135,6 +144,10 @@ enum CoreStrengthRound {
                         StrengthRoundText.exercise($0.exerciseId, in: library)
                     })
                 }))
+        case "training.round.circuitWords":
+            return CoreRead.json(CircuitPlan.Kind.allCases.map {
+                CircuitWords(kind: $0.rawValue, title: StrengthRoundText.circuit($0), line: StrengthRoundText.circuitLine($0))
+            })
         case "training.round.clock":
             return CoreRead.json(await clock(store: store, now: int("now") ?? now))
         default:
@@ -142,6 +155,7 @@ enum CoreStrengthRound {
         }
     }
 
+    private struct CircuitWords: Encodable { let kind: String; let title: String; let line: String }
     private struct Applied: Encodable { let ok: Bool; let changeId: String }
     private struct Undoable: Encodable {
         let id: String
@@ -206,6 +220,10 @@ enum CoreStrengthRound {
             let groupId: String
             let run: CircuitRun
             let moment: CircuitMoment?
+            /// The kind, the plan and the result in words, as on the iPhone.
+            let title: String
+            let line: String
+            let result: String?
         }
         let circuits: [Circuit]
         let timerRemaining: Int?
@@ -220,7 +238,8 @@ enum CoreStrengthRound {
         let circuits = (draft.circuits ?? []).map { run in
             Clock.Circuit(groupId: run.plan.groupId.uuidString, run: run, moment: CircuitClock.moment(
                 run, stations: draft.exercises.filter { $0.supersetId == run.plan.groupId }.count,
-                pauses: draft.pauseIntervals ?? [], now: now))
+                pauses: draft.pauseIntervals ?? [], now: now), title: StrengthRoundText.circuit(run.plan.kind),
+                line: StrengthRoundText.circuitPlan(run.plan), result: StrengthRoundText.circuitResult(run))
         }
         let reading = draft.timer.map { rules.reading($0, now: now) }
         var hold: RepetitionHold.Moment?

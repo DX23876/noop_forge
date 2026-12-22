@@ -322,6 +322,10 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertEqual(muscles.map { $0["muscleId"] as? String }, ["chest"])
         XCTAssertEqual((muscles.first?["answer"] as? [String: Any])?["muscleId"] as? String, "chest")
         XCTAssertEqual((page?["changes"] as? [Any])?.count, 0)
+        let picture = try await call("picture", ["workoutId": workout.id.uuidString, "weights": false], store, reader) as? [String: Any]
+        let lines = try XCTUnwrap(picture?["lines"] as? [[String: Any]])
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertFalse(lines.contains { ($0["detail"] as? String)?.contains("50") == true }, "weights stay out when they are off")
         let cards = try await call("cards", [:], store, reader) as? [String: Any]
         XCTAssertEqual((cards?["stalls"] as? [Any])?.count, 0)
     }

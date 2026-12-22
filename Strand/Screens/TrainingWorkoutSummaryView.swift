@@ -27,6 +27,7 @@ struct StrengthWorkoutSummaryView: View {
     @State private var zoneMinutes: [Double]?
     @State private var loadedPhysiology = false
     @State private var titleSaveTask: Task<Void, Never>?
+    @State private var showsPicture = false
     var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
@@ -64,6 +65,8 @@ struct StrengthWorkoutSummaryView: View {
                             }
                         }.frame(maxWidth: .infinity)
                     }
+                    // Asked while the session is still felt; each muscle is one tap and none is required.
+                    StrengthAfterSessionCards(workoutId: workout.id, onRoutinesSaved: onRoutinesSaved)
                     sessionFacts
                     routineTargets
                     // A session run from a routine has the card above, which updates the routine it
@@ -100,7 +103,13 @@ struct StrengthWorkoutSummaryView: View {
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             .navigationTitle(Text("Summary"))
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showsPicture = true } label: { Label("Share as a picture", systemImage: "square.and.arrow.up") }
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .sheet(isPresented: $showsPicture) { StrengthWorkoutPictureSheet(workout: workout, exercises: exerciseById) }
             .task {
                 highlights = StrengthSessionHighlights.make(workout: workout, exercises: exerciseById,
                                                             history: performance)

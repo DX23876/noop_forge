@@ -613,6 +613,59 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         touchAndPersist()
     }
 
+    /// Joins the chosen exercises into one superset, moved together, whatever stood between them.
+    func formSuperset(_ ids: [UUID]) {
+        guard (try? NativeWorkoutEngine.formSuperset(ids, in: &draft)) != nil else { return }
+        touchAndPersist()
+    }
+
+    // MARK: Circuits and held repetitions
+
+    func circuit(of group: UUID?) -> CircuitRun? { group.flatMap { NativeWorkoutEngine.circuit(of: $0, in: draft) } }
+
+    func setCircuit(_ plan: CircuitPlan) { changeCircuit { try NativeWorkoutEngine.setCircuit(plan, in: &$0) } }
+
+    func removeCircuit(of group: UUID) { changeCircuit { NativeWorkoutEngine.removeCircuit(of: group, in: &$0) } }
+
+    func startCircuit(_ group: UUID) {
+        changeCircuit { try NativeWorkoutEngine.startCircuit(group, in: &$0, now: Self.unixNow) }
+        // A rest running from the set before would count over the circuit's own clock.
+        if draft.timer == nil { TrainingRestNotification.cancel(for: draft.id) }
+    }
+
+    func logCircuitRound(_ group: UUID) {
+        changeCircuit { try NativeWorkoutEngine.logCircuitRound(group, in: &$0, now: Self.unixNow) }
+    }
+
+    func undoCircuitRound(_ group: UUID) { changeCircuit { try NativeWorkoutEngine.undoCircuitRound(group, in: &$0) } }
+
+    func finishCircuit(_ group: UUID, extraReps: Int?) {
+        changeCircuit { try NativeWorkoutEngine.finishCircuit(group, extraReps: extraReps, in: &$0, now: Self.unixNow) }
+    }
+
+    private func changeCircuit(_ edit: (inout WorkoutDraft) throws -> Void) {
+        guard (try? edit(&draft)) != nil else { return }
+        touchAndPersist(immediate: true)
+    }
+
+    /// Seconds each repetition is held, on every open working set of the exercise. Zero takes the hold away.
+    func setHold(_ exerciseId: UUID, seconds: Int) {
+        guard let e = draft.exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
+        for s in draft.exercises[e].sets.indices
+        where draft.exercises[e].sets[s].phase == .work && !draft.exercises[e].sets[s].isCompleted {
+            draft.exercises[e].sets[s].holdPerRepS = seconds > 0 ? min(60, seconds) : nil
+        }
+        touchAndPersist()
+    }
+
+    /// The repetition a held set is at, nil while no such set runs.
+    func holdMoment(now: Int) -> RepetitionHold.Moment? {
+        guard let timer = draft.timer, timer.kind == .timedSet,
+              let set = draft.exercises.first(where: { $0.id == timer.exerciseId })?.sets.first(where: { $0.id == timer.setId }),
+              let hold = set.holdPerRepS, let reps = ProgressionReference.reps(of: set) else { return nil }
+        return RepetitionHold(reps: reps, holdS: hold).moment(elapsed: NativeWorkoutEngine.timedSeconds(timer, now: now))
+    }
+
     func dissolveSuperset(_ group: UUID) {
         NativeWorkoutEngine.dissolveSuperset(group, in: &draft)
         touchAndPersist()

@@ -188,6 +188,64 @@ struct TrainingChangeRow: Encodable, Equatable, Identifiable {
     }
 }
 
+/// What the picture of a workout says. Nothing from the body: no heart rate, no Charge, no place.
+struct StrengthWorkoutPicture: Encodable, Equatable {
+    struct Fact: Encodable, Equatable, Identifiable {
+        let value: String
+        let label: String
+        var id: String { label }
+    }
+    struct Line: Encodable, Equatable, Identifiable {
+        let id: String
+        let title: String
+        let detail: String
+    }
+    let title: String
+    let day: String
+    let facts: [Fact]
+    let lines: [Line]
+    /// "and 3 more", nil when every exercise is named.
+    let more: String?
+    /// The trained muscles with their share, for the body map.
+    let muscles: [String: Double]
+
+    static let shownLines = 6
+
+    init(workout: NativeWorkout, exercises: [String: TrainingExercise], showsWeights: Bool) {
+        let summary = NativeWorkoutEngine.summary(for: workout)
+        title = workout.title
+        day = StrengthRoundText.dayText(StrengthDraftBuilder.day(workout))
+        var facts = [Fact(value: String(localized: "\(max(1, summary.activeDurationS / 60)) min"), label: String(localized: "Time")),
+                     Fact(value: summary.workingSetCount.formatted(), label: String(localized: "Sets"))]
+        if showsWeights, summary.loadedVolumeKg > 0 {
+            facts.append(Fact(value: TrainingPreferences.formattedVolume(summary.loadedVolumeKg), label: String(localized: "Lifted")))
+        }
+        self.facts = facts
+        let done = workout.exercises.compactMap { exercise -> Line? in
+            let work = exercise.sets.filter { $0.phase == .work && $0.isCompleted }
+            guard !work.isEmpty else { return nil }
+            return Line(id: exercise.id.uuidString, title: StrengthRoundText.exercise(exercise.exerciseId, in: exercises),
+                        detail: Self.detail(work, showsWeights: showsWeights))
+        }
+        lines = Array(done.prefix(Self.shownLines))
+        more = done.count > Self.shownLines ? String(localized: "and \(done.count - Self.shownLines) more") : nil
+        muscles = TrainingMuscleProjection.workout(workout, exercises: exercises)
+    }
+
+    private static func detail(_ sets: [NativeWorkoutSet], showsWeights: Bool) -> String {
+        let count = sets.count == 1 ? String(localized: "1 set") : String(localized: "\(sets.count) sets")
+        func reps(_ set: NativeWorkoutSet) -> Int { set.reps ?? max(set.leftReps ?? 0, set.rightReps ?? 0) }
+        let best = sets.max { ($0.weightKg ?? 0, reps($0), $0.durationS ?? 0) < ($1.weightKg ?? 0, reps($1), $1.durationS ?? 0) }
+        guard let best else { return count }
+        if showsWeights, let kg = best.weightKg, kg > 0, reps(best) > 0 {
+            return count + " · \(TrainingPreferences.formattedWeight(kg)) × \(reps(best))"
+        }
+        if reps(best) > 0 { return count + " · " + String(localized: "\(reps(best)) reps") }
+        if let seconds = best.durationS, seconds > 0 { return count + " · " + String(localized: "\(seconds) s") }
+        return count
+    }
+}
+
 enum StrengthRoundText {
     static func exercise(_ id: String, in library: [String: TrainingExercise]) -> String {
         library[id].map { ExerciseTitles.title($0) } ?? id
@@ -253,6 +311,41 @@ enum StrengthRoundText {
         }
     }
 
+    static func load(_ load: MuscleSessionFeedback.FeltLoad) -> String {
+        switch load {
+        case .couldDoMore: return String(localized: "Could do more")
+        case .right: return String(localized: "About right")
+        case .hard: return String(localized: "Hard")
+        case .tooMuch: return String(localized: "Too much")
+        }
+    }
+
+    static func pain(_ pain: MuscleSessionFeedback.JointPain) -> String {
+        switch pain {
+        case .none: return String(localized: "No pain")
+        case .some: return String(localized: "A little")
+        case .clear: return String(localized: "Clear pain")
+        }
+    }
+
+    static func performance(_ performance: MuscleFeedback.Performance) -> String {
+        switch performance {
+        case .worse: return String(localized: "Weaker")
+        case .same: return String(localized: "The same")
+        case .better: return String(localized: "Stronger")
+        }
+    }
+
+    /// Pump and soreness, 0 to 3.
+    static func level(_ value: Int) -> String {
+        switch value {
+        case ..<1: return String(localized: "Not at all")
+        case 1: return String(localized: "A little")
+        case 2: return String(localized: "Quite")
+        default: return String(localized: "Very")
+        }
+    }
+
     static func change(_ change: RoutineStructureUpdate.Change, exercise: (String) -> String) -> String {
         let old = change.exerciseId.map(exercise) ?? "", new = change.newExerciseId.map(exercise) ?? ""
         switch change.kind {
@@ -272,6 +365,54 @@ enum StrengthRoundText {
         guard parts.count == 3, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
         else { return day }
         return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
+
+    // MARK: Circuits
+
+    static func circuit(_ kind: CircuitPlan.Kind) -> String {
+        switch kind {
+        case .roundsForTime: return String(localized: "Rounds against the clock")
+        case .roundsInTime: return String(localized: "As many rounds as fit")
+        case .onTheMinute: return String(localized: "A round at every start")
+        case .intervals: return String(localized: "Work and rest")
+        }
+    }
+
+    static func circuitLine(_ kind: CircuitPlan.Kind) -> String {
+        switch kind {
+        case .roundsForTime: return String(localized: "A set number of rounds. The clock shows how long you took.")
+        case .roundsInTime: return String(localized: "A set time. You count the rounds you finish.")
+        case .onTheMinute: return String(localized: "Each round starts on the signal. What is left of the time is your rest.")
+        case .intervals: return String(localized: "One exercise at a time, with a short rest between.")
+        }
+    }
+
+    /// "5 rounds", "12:00", "10 rounds, one every 1:00", "4 rounds of 0:20 work and 0:10 rest".
+    static func circuitPlan(_ plan: CircuitPlan) -> String {
+        switch plan.kind {
+        case .roundsForTime:
+            let rounds = String(localized: "\(plan.rounds) rounds")
+            guard let cap = plan.capSeconds else { return rounds }
+            return rounds + " · " + String(localized: "at most \(clock(cap))")
+        case .roundsInTime: return String(localized: "\(clock(plan.capSeconds ?? 600)) in total")
+        case .onTheMinute: return String(localized: "\(plan.rounds) rounds, one every \(clock(plan.intervalSeconds))")
+        case .intervals:
+            return String(localized: "\(plan.rounds) rounds: \(clock(plan.workSeconds)) work, \(clock(plan.restSeconds)) rest")
+        }
+    }
+
+    /// What a finished circuit came to, nil while it runs.
+    static func circuitResult(_ run: CircuitRun) -> String? {
+        guard let seconds = run.seconds else { return nil }
+        let rounds = String(localized: "\(run.roundsDone) rounds in \(clock(seconds))")
+        guard let extra = run.extraReps, extra > 0 else { return rounds }
+        return rounds + " · " + String(localized: "\(extra) more reps")
+    }
+
+    static func clock(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        return s >= 3_600 ? String(format: "%d:%02d:%02d", s / 3_600, s % 3_600 / 60, s % 60)
+            : String(format: "%d:%02d", s / 60, s % 60)
     }
 
     // MARK: Endurance
