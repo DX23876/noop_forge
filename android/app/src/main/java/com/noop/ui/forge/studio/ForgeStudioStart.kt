@@ -656,12 +656,13 @@ internal object StudioImportReader {
 /**
  * iOS `StudioDemoPage` (DEBUG only): the Intent string extra `demo_studio` (iOS `--demo-studio <page>`) opens one
  * Studio page over the Training tab once the followed plan has loaded, so a photo round needs no taps. Pages: plan,
- * audit, forecast, profile, guided, builder, completion (the screen after a guided session) and strength (a strength
- * session's editor). Release builds never read the extra; it opens once per launch.
+ * audit, forecast, profile, guided, builder, completion (the screen after a guided session), strength (a strength
+ * session's editor) and triathlon (the plan of one, written when it is asked for). Release builds never read the extra; it opens once per launch.
  */
 object StudioDemoPage {
     const val EXTRA = "demo_studio"
-    val pages = setOf("plan", "audit", "forecast", "profile", "guided", "builder", "completion", "strength")
+    val pages = setOf("plan", "audit", "forecast", "profile", "guided", "builder", "completion", "strength",
+                      "triathlon")
     private var opened = false
 
     /** The requested page, once per launch; null in a release build, without the extra or for an unknown name. */
@@ -680,12 +681,12 @@ object StudioDemoPage {
 fun StudioDemoPageView(page: String, onClose: () -> Unit, heartRate: () -> Int? = { null }) {
     val context = LocalContext.current
     val model by produceState<JSONObject?>(null) {
-        value = withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.entry.demoPage") }
+        value = withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.entry.demoPage", JSONObject().put("page", page)) }
     }
     val m = model ?: return
     val plan = m.optJSONObject("plan") ?: return
     when (page) {
-        "plan" -> StudioPlanView(plan, onClose = onClose, heartRate = heartRate)
+        "plan", "triathlon" -> StudioPlanView(plan, onClose = onClose, heartRate = heartRate)
         "audit" -> m.optJSONObject("audit")?.let { StudioAuditView(plan, it, experience = m.optString("experience"), onClose = onClose) }
         "forecast" -> StudioForecastPage(plan, onClose = onClose)
         "profile" -> m.optJSONObject("profile")?.let {

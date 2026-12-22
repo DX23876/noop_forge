@@ -268,6 +268,7 @@ struct ForgeTrainingFlagship: View {
         await ageLessRead
         #if DEBUG
         if let page = StudioDemoPage.requested {
+            if page == .triathlon { await studio.seedDemoTriathlon(repo: repo) }
             if page == .builder { buildingStudio = StudioBuildRequest(system: nil) } else { demoPage = page }
         }
         #endif
