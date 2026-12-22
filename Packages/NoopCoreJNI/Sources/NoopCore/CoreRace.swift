@@ -41,6 +41,11 @@ enum CoreRace {
     }
 
     private static func page(_ name: String, _ args: [String: Any], studio: StudioController, host: CoreStudio.Host) async -> String? {
+        if name == "demo" {
+            // The photo round's race (`demo_studio`, debug builds only).
+            await studio.seedDemoRace(repo: host)
+            return CoreStudio.object(["goalId": studio.active.flatMap { studio.leadingRace($0)?.id } ?? NSNull()])
+        }
         guard ["page", "line", "strategy", "place"].contains(name) else { return nil }
         guard let plan = CoreStudio.plan(args) else { return CoreStudio.error("plan") }
         let goalId = args["goalId"] as? String ?? studio.leadingRace(plan)?.id ?? ""
@@ -126,7 +131,8 @@ enum CoreRace {
             let page = await studio.shoesPage(open: open, repo: host)
             return CoreStudio.object(["form": page.flatMap { CoreStudio.encode($0) } ?? NSNull(), "open": open ?? NSNull()])
         case "sweat", "sweatSet", "sweatSave":
-            var form = CoreStudio.decode(SweatForm.self, args["sweat"]) ?? SweatForm(weightKg: await host.studioLatestWeightKg())
+            let weight = await host.studioLatestWeightKg()
+            var form = CoreStudio.decode(SweatForm.self, args["sweat"]) ?? SweatForm(weightKg: weight)
             if name == "sweatSave" { return CoreStudio.object(["saved": await studio.saveSweat(form, repo: host)]) }
             if field == "deleteLast", let last = await studio.lastSweatTest(repo: host) { await studio.deleteSweat(last.id, repo: host) }
             else if name == "sweatSet" { form.apply(field, value) }

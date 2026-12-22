@@ -188,7 +188,7 @@ enum CoreStudioGoals {
         var out: [String: Any] = ["sheet": s.json, "title": StudioGoalText.title(g), "kind": g.kind.rawValue]
         switch g.kind {
         case .race:
-            out["distances"] = StudioGoalDetailLogic.distances.map { ["label": $0.0, "meters": $0.1] as [String: Any] }
+            out["distances"] = StudioGoalDetailLogic.distances(with: s.goal).map { ["label": $0.0, "meters": $0.1] as [String: Any] }
             out["families"] = StudioGoalDetailLogic.raceFamilies.map { ["key": $0.rawValue, "name": StudioKind.name($0)] }
             out["tier"] = (g.tier ?? .a).rawValue
             out["raceDayText"] = StudioDateText.dayOfMonth(s.raceDay)

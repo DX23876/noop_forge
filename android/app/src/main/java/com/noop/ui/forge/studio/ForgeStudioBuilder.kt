@@ -125,6 +125,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     var working by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var editingGoal by remember { mutableStateOf<String?>(null) }
+    var racing by remember { mutableStateOf<String?>(null) }
     var editingFixed by remember { mutableStateOf(false) }
     var auditOpen by remember { mutableStateOf(false) }
     // A session of the review's first week opened for editing, and what its sheet collects for the whole plan.
@@ -222,6 +223,8 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
         LinearProgressIndicator(progress = { (index + 1f) / count }, color = builderAccent(), trackColor = studioFill(),
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
                                     .semantics { contentDescription = StudioText.t("Step %lld of %lld", index + 1, count) })
+        // What the answers so far add up to, in view on every card before the plan itself (G38).
+        p?.optJSONObject("preview")?.let { RacePreviewStrip(it) }
         Box(Modifier.weight(1f)) {
             if (p == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center), color = builderAccent())
@@ -272,7 +275,12 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     val builder = id
     if (builder != null) editingGoal?.let { goal ->
         StudioGoalDetailSheet(builder, goal, onSaved = { answer -> if (answer.has("card")) page = answer },
-                              onClose = { editingGoal = null })
+                              onRaceSetup = { racing = it }, onClose = { editingGoal = null })
+    }
+    // The race's own questions, once its details are closed.
+    if (builder != null && editingGoal == null) racing?.let { goal ->
+        RaceSetupPage(JSONObject().put("builder", builder).put("goalId", goal), onClose = { racing = null },
+                      onSaved = { answer -> racing = null; if (answer.has("card")) page = answer })
     }
     if (editingFixed) p?.optJSONObject("week")?.let { week ->
         StudioFixedSessionsSheet(week, onAdd = { set("fixedAdd", it) }, onDelete = { set("fixedDelete", JSONArray().put(it)) },

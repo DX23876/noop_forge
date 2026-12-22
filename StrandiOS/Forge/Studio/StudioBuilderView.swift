@@ -32,6 +32,9 @@ struct StudioBuilderView: View {
     @State private var b = StudioBuilderState()
     @State private var editing: StudioGoal?
     @State private var editingFixed = false
+    /// The race whose own questions open, and the one waiting until the details sheet has closed.
+    @State private var racing: StudioGoal?
+    @State private var nextRace: StudioGoal?
     @State private var saving = false
     /// A session of the review's first week opened for editing, and the changes its sheet collects for the whole plan.
     @State private var reviewing: ReviewedSession?
@@ -58,6 +61,10 @@ struct StudioBuilderView: View {
                     .tint(ForgeColor.trainingAccent)
                     .padding(.horizontal, 16).padding(.top, 4)
                     .accessibilityLabel(Text(String(localized: "Step \(card.rawValue + 1) of \(StudioBuilderCard.allCases.count)")))
+                // What the answers so far add up to, in view on every card before the plan itself (G38).
+                if let p = StudioBuilderPreview.make(b, today: studio.today, raceTimes: studio.raceTimes) {
+                    RacePreviewStrip(title: p.title, value: p.value, detail: p.detail).padding(.top, 8)
+                }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if b.showsTitle {
@@ -92,12 +99,19 @@ struct StudioBuilderView: View {
                     }
                 }
             }
-            .sheet(item: $editing) { goal in
+            .sheet(item: $editing, onDismiss: { racing = nextRace; nextRace = nil }) { goal in
                 StudioGoalDetailSheet(goal: goal, exercises: studio.exercises,
                                       played: b.playedDays(goal.id),
                                       playedMinutes: b.playedMinutes(goal.id),
                                       matches: availability.matchDays(goal.id)) { saved, days, minutes, matches in
                     b.saveGoal(saved, days: days, minutes: minutes, matches: matches)
+                } onRaceSetup: { nextRace = $0 }
+            }
+            .sheet(item: $racing) { goal in
+                RaceSetupView(studio: studio, goal: goal, setup: b.setup, followed: false) { saved, power in
+                    b.goals.replace(saved)
+                    b.setup.statedCriticalPowerW = power
+                    await studio.loadRaceTimes(goals: [saved], setup: b.setup, repo: repo)
                 }
             }
             .sheet(isPresented: $editingFixed) {
@@ -745,6 +759,7 @@ struct StudioBuilderView: View {
             b.calendarRead(await StudioCalendar.busy(from: b.startDay(today: studio.today),
                                                      days: StudioBuilderState.calendarDays))
         }
+        await studio.loadRaceTimes(goals: b.goals.goals, setup: b.setup, repo: repo)
         await studio.solve(request)
         if let plan = b.solved(studio.candidates) { studio.simulate(plan) }
     }

@@ -300,7 +300,7 @@ enum RacePage {
             climbs: climbs.map { .init(from: $0.startM / length, to: $0.endM / length, label: UnitFormatter.gradePercent($0.gradient)) },
             stations: stations.map { min(1, $0.distanceM / length) }, xTicks: xs,
             yTicks: route.hasElevation ? [.init(at: 0, label: RaceUnits.height(low)), .init(at: (high - low) / span, label: RaceUnits.height(high))] : [],
-            spoken: String(localized: "Course over \(RaceUnits.distance(route.lengthM)), \(RaceUnits.height(route.ascentM)) uphill, between \(RaceUnits.height(low)) and \(RaceUnits.height(high)) high, \(climbs.count) climbs."))
+            spoken: String(localized: "Course over \(RaceUnits.distance(route.lengthM)), \(RaceUnits.height(route.ascentM)) uphill, between \(RaceUnits.height(low)) and \(RaceUnits.height(high)) high, long climbs: \(climbs.count)."))
     }
 
     // MARK: Pacing

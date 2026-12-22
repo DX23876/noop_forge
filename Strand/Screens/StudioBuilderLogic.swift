@@ -448,6 +448,12 @@ enum StudioGoalStackLogic {
 
 /// A goal's details (`StudioGoalDetailSheet`).
 enum StudioGoalDetailLogic {
+    /// The picker's distances with the race's own when a course or the race setup gave it another one.
+    static func distances(with goal: StudioGoal) -> [(String, Double)] {
+        guard let own = goal.distanceM, !distances.contains(where: { $0.1 == own }) else { return distances }
+        return distances + [(RaceUnits.distance(own), own)]
+    }
+
     static var distances: [(String, Double)] {
         [("5 km", 5_000), ("10 km", 10_000), (String(localized: "Half marathon"), 21_097.5),
          (String(localized: "Marathon"), 42_195)]
