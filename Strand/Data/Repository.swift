@@ -3918,6 +3918,10 @@ final class Repository: ObservableObject {
                     try await store.replaceWorkoutLaps(laps, key: WorkoutKey(deviceId: deviceId, startTs: row.startTs,
                                                                              sport: row.sport))
                 }
+                // So does what sensors measured (v130).
+                try await store.carrySessionMeasures(
+                    from: [WorkoutKey(deviceId: deviceId, startTs: old.startTs, sport: old.sport)],
+                    to: WorkoutKey(deviceId: deviceId, startTs: row.startTs, sport: row.sport))
                 _ = try await store.deleteWorkouts(deviceId: deviceId, sport: old.sport,
                                                    from: old.startTs, to: old.startTs)
                 if oldRoute != nil {
@@ -4150,6 +4154,11 @@ final class Repository: ObservableObject {
                     try await store.upsertWorkoutElevations([elevation])
                 }
             }
+            // What sensors measured in the parts becomes the merged session's (v130), before the parts go.
+            let namespaces = Self.deletableWorkoutNamespaces(rawIds: rawPhysiologyReadIds(store: store))
+            try await store.carrySessionMeasures(
+                from: rows.flatMap { r in namespaces.map { WorkoutKey(deviceId: $0, startTs: r.startTs, sport: r.sport) } },
+                to: WorkoutKey(deviceId: deviceId, startTs: merged.startTs, sport: merged.sport))
         }
         catch { return }
         scheduleEnergyRefresh(coveringStart: min(merged.startTs, rows.map(\.startTs).min() ?? merged.startTs))

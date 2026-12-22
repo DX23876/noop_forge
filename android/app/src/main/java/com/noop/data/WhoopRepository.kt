@@ -1891,6 +1891,7 @@ class WhoopRepository(
         val keptRoute = originals.mapNotNull { it.routePolyline }.maxByOrNull { it.length }
         val mergedWithRoute = if (keptRoute != null) merged.copy(routePolyline = keptRoute) else merged
         saveManualWorkout(mergedWithRoute)
+        withContext(CoreThreads.store) { com.noop.ui.IntervalCore.carryMeasures(originals, mergedWithRoute) }
         // Retire each original. Skip any row whose natural key matches the merged row's, so we never
         // dismiss/delete the span the merged row now owns.
         for (r in originals) {

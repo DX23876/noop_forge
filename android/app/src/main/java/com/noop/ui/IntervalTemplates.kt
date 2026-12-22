@@ -87,6 +87,11 @@ object IntervalCore {
         call("intervals.moveLaps", JSONObject().put("from", key(from)).put("to", key(to)))
     }
 
+    /** What sensors measured in the parts of a merged workout becomes the merged one's; called before the parts go. */
+    fun carryMeasures(from: List<com.noop.data.WorkoutRow>, to: com.noop.data.WorkoutRow) {
+        call("measures.carry", JSONObject().put("from", org.json.JSONArray(from.map { key(it) })).put("to", key(to)))
+    }
+
     /** A deleted workout takes its laps with it. */
     fun deleteLaps(row: com.noop.data.WorkoutRow) {
         call("intervals.deleteLaps", JSONObject().put("from", key(row)))

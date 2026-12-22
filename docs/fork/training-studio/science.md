@@ -1048,3 +1048,125 @@ evidence, and must be labelled so in code comments.
    distributions at low volume (Rosenblat 2025, Festa 2019), and marathon tapers of up to three weeks are
    associated with better results (Smyth 2021, Wang 2023). Both are owner decisions (Q37), so the Studio needs
    these as goal- and volume-dependent parameters rather than constants.
+
+---
+
+# Measured sessions (training overhaul, stage 3, 2026-12-22)
+
+Topics 30 to 32 belong to the measured values of sessions: `Packages/StrandTraining/.../Measure`. They stand at the end
+of the file, numbered from 30, because three other branches wrote topics 15 to 21 at the same time. Here every number
+is marked **belegt** (a source says it) or **Annahme** (NOOP chose it). Abstracts were read on PubMed on 2026-12-22;
+full texts were not.
+
+## 30. Learning a threshold from ordinary sessions
+
+Code: `ThresholdLearning`, `ThresholdOffers`. A learned value is only ever an offer; it reaches the plan after the
+wearer's yes (G3).
+
+**Critical power from a power meter.** Work = CP · t + W′, least squares over the best efforts of 3 to 15 minutes.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Model | W = CP · t + W′ | belegt | topic 7 (Jones 2010; Karsten 2015) |
+| Effort length | 2 to 15 min; read at 3, 4, 5, 6, 8, 10, 12, 15 min | belegt / steps Annahme | topic 7 |
+| Efforts needed | 3 | belegt | topic 7 |
+| Window | 8 weeks | belegt (6 to 8) | Hunter 2023, topic 7 |
+| Range shown | at least ±5 % | belegt (SEE 4.5 to 5.8 % in the field) | Karsten 2015, topic 7 |
+| Hard = last minute reached 90 % of maximal heart rate | 0.90 | Annahme | as `AthleteModel` for runs |
+| No quarter below 85 % of the effort's mean | 0.85 | Annahme | |
+| A shorter effort within 1 % of a longer one is left out | 0.01 | Annahme | |
+| Longest effort ≥ 2.5 × the shortest, R² ≥ 0.99, SE ≤ 5 % | | Annahme | |
+| W′ believed between 4 and 50 kJ, never shown or used | | Annahme | topic 7 on W′ from habitual data |
+
+**Swim threshold from pool lengths.** Distance = CSS · t + D′. From a 200 and a 400 m swim this is exactly
+200 / (t400 − t200), the formula the stated test already uses; the test compares the two.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Model, linear over 50 to 400 m (r² > 0.997) | D = a + b · T | belegt | Wakayoshi 1992 |
+| Two distances, 200 and 400 m, are enough | | belegt | Dekerle 2002 |
+| Range shown | at least ±3.2 % | belegt (how far this speed lay above a 30-minute swim) | Dekerle 2002 |
+| D′ is no measure of anaerobic capacity | not used | belegt | Dekerle 2002 |
+| Break that ends an effort | over 3 s | Annahme | |
+| D′ believed between 3 and 60 m | | Annahme | |
+| Always "at least" | | Annahme | heart rate in water does not show whether a swim was all-out |
+
+**Hour power from climbs, no power meter.** Lift + rolling + still-air drag, divided by the drivetrain's efficiency.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Force model | R² 0.97, SE 2.7 W against a power meter | belegt | Martin 1998 |
+| Accuracy of the climb estimate | bias −0.95 %, 95 % limits −10.4 to +8.5 %; range shown ±10 % | belegt | Millet 2014 |
+| Gradients | 4.4 to 10.7 % studied; 4.4 to 12 % used | belegt / upper end Annahme | Millet 2014 |
+| Drivetrain efficiency | 0.976 | UNVERIFIED (not in the abstract) | attributed to Martin 1998 |
+| Rolling resistance 0.004, drag area 0.35 m², bicycle and clothes 10 kg | | Annahme | |
+| Air density | 1.225 kg/m³ at sea level, standard atmosphere | belegt | ISO 2533 |
+| 20 minutes hold 95 % | 0.95 | belegt on average, up to about 40 W off for one person | Borszcz 2018 |
+| Other lengths by a power law through that point | (t / 60 min)^0.047 | Annahme | |
+| Two climbing days needed; each quarter rises ≥ 2 % | | Annahme | |
+
+The result is tested against a second published rule that knows neither rolling nor air: W/kg = VAM / (200 + 10 · grade
+in %) (Ferrari, 53x12.com 2003, seen only as cited by Wikipedia). The two agree within 10 % between 6 and 10 %.
+
+Hour power and critical power are not the same number: McGrath 2021 measured 266 W and 282 W on the same riders. The
+offer says how it was found.
+
+**When it is offered.** A difference above the method's own error (5 / 10 / 3.2 %, belegt as above). A lower value, or
+one the wearer declined, only after 8 weeks (Annahme). A climb estimate never questions a measured value (Annahme).
+
+## 31. What one session says
+
+Code: `SessionInsights`, `RouteComparison`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Decoupling | (EF1 − EF2) / EF1, halves of the session | belegt as practice (Friel) | as `AthleteModel` |
+| Only from 40 min, mean heart rate ≤ 85 % of maximum, pace varying ≤ 10 % (power ≤ 15 %) | | Annahme | as `AthleteModel`; the power limit is new |
+| Pace is compared only up to 10 m climbing per km | | Annahme | |
+| Long-run drift | heart rate / speed per 5 km against km 5 to 10 | belegt | Smyth 2022 |
+| Onset above 1.025; low < 1.1, moderate, high ≥ 1.2 at km 35 to 40 | | belegt | Smyth 2022 |
+| Shown from 20 km, classes only for a run that reached 40 km | | Annahme | the classes were made on marathons |
+| Durability | best 5 min after ≥ 20 kJ/kg against the best before 10 kJ/kg | belegt steps | Mateo-March 2025: no loss up to 10 kJ/kg, a loss above |
+| Vertical ratio | rise / step length | definition | |
+| Form is averaged from 140 steps a minute | | Annahme | |
+| First against last quarter only at the same pace (±5 %) | | Annahme | |
+| Same route | 90 % of 100 points within 40 m, same direction, length ±8 % | Annahme | |
+| Change per heartbeat only from three earlier attempts | | Annahme | |
+
+No norm table for running form and no sentence that a value prevents injuries (R12).
+
+## 32. The radar of a race
+
+Code: `RaceRadar`. An axis is what the wearer showed divided by what the race asks for. No comparison with others. Too
+little data gives a reason instead of a value.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Share of threshold in the race | 100 % up to 30 min | belegt (a threshold lasts about 20 to 30 min) | Jones 2019 |
+| | 93.0 % at 2 h 30, 78.9 % at 6 h | belegt for runners | Smyth & Muniz-Pumares 2020 |
+| | the same curve for cycling and swimming; 55 % at 24 h; straight lines between | Annahme | |
+| Reserve above threshold | 15 kJ, 150 m running, 15 m swimming | Annahme | |
+| Climbing counted as distance | 1 m up = 8 m flat | belegt for fell runners | Scarf 2007 |
+| Uphill 55 %, downhill 30 % of a mountain race | | Annahme | |
+| Longest session | 80 % of a ride (≤ 6 h), 75 % of a run (≤ 3 h), 60 % of a trail race (≤ 7 h), 80 % of a swim | Annahme | coaching practice |
+| Weekly time | 1.2 × the race, with a floor and a cap per sport | Annahme | |
+| Durability needed | 95 %, on trails 90 %; only from 90 min | Annahme | |
+| 50 m sprint needed | 1.2 × threshold speed | Annahme | |
+| Climbing rate | best 10 min on ≥ 8 % slopes, two outings | Annahme | |
+| Change since four weeks ago | above 3 % (speed), 5 % (power), 10 % (estimates, volume) | belegt where topic 30 says so, else Annahme | |
+| Focus | gap × min(1, weeks left / 4, 6 or 8) | Annahme | |
+
+**Sources of topics 30 to 32**
+
+- Martin JC et al. 1998. *J Appl Biomech* 14:276-291. doi:10.1123/jab.14.3.276, PMID 28121252.
+- Millet GP et al. 2014. *Int J Sports Physiol Perform* 9:777-782. doi:10.1123/ijspp.2013-0320, PMID 24306321.
+- Wakayoshi K et al. 1992. *Eur J Appl Physiol* 64:153-157. doi:10.1007/BF00717953.
+- Wakayoshi K et al. 1992. *Ann Physiol Anthropol* 11:301-307. doi:10.2114/ahs1983.11.301.
+- Dekerle J et al. 2002. *Int J Sports Med* 23:93-98. doi:10.1055/s-2002-20125.
+- Borszcz FK et al. 2018 (topic 14). McGrath E et al. 2021. *Int J Exerc Sci* 14:45-59. doi:10.70252/ISYH9512.
+- Mateo-March M et al. 2025. *J Sci Med Sport* 28:661-665. doi:10.1016/j.jsams.2025.02.009, PMID 40148210.
+- Maunder E et al. 2021. *Sports Med* 51:1619-1628. doi:10.1007/s40279-021-01459-0 (durability as a concept).
+- Smyth B et al. 2022. *Sports Med* 52:2283-2295. doi:10.1007/s40279-022-01680-5.
+- Smyth B, Muniz-Pumares D 2020. *Med Sci Sports Exerc* 52:2637-2645. doi:10.1249/MSS.0000000000002412.
+- Jones AM et al. 2019. *Physiol Rep* 7:e14098. doi:10.14814/phy2.14098.
+- Scarf P 2007. *J Sports Sci* 25:719-726. doi:10.1080/02640410600874906, PMID 17454539.
