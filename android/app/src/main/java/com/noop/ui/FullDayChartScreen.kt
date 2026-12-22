@@ -52,7 +52,7 @@ import com.noop.R
 import com.noop.analytics.HrvAnalyzer
 import com.noop.data.OuraRespScale
 import com.noop.protocol.DeviceFamily
-import com.noop.protocol.skinTempCelsius
+import com.noop.protocol.timelineSkinTemperature
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -482,7 +482,7 @@ private suspend fun readTimeline(
             runCatching { repo.spo2Samples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
                 .mapNotNull { if (it.ir > 0) TimelinePoint(it.ts, it.red.toDouble() / it.ir) else null }
         TimelineMetric.SkinTemp -> {
-            // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), a WHOOP 4.0 v24 raw ADC map.
+            // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), WHOOP 4.0 decidegrees from @76.
             // The registry-model-label → family mapping lives in DeviceFamily.forRegistryDevice (#171).
             // A non-WHOOP device (null) shares the non-4.0 scale, so coalesce to WHOOP5 — same conversion
             // as before; brand-awareness just stops it claiming to be a WHOOP (#1086).
@@ -491,7 +491,9 @@ private suspend fun readTimeline(
                 .firstOrNull { it.id == deviceId }
             val family = DeviceFamily.forRegistryDevice(d?.model, d?.brand) ?: DeviceFamily.WHOOP5
             runCatching { repo.skinTempSamples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
-                .map { TimelinePoint(it.ts, skinTempCelsius(it.raw, family)) }
+                .mapNotNull { sample ->
+                    timelineSkinTemperature(sample.raw, family)?.let { TimelinePoint(sample.ts, it) }
+                }
         }
         TimelineMetric.Respiration ->
             // Two quantities share this table: a WHOOP's raw respiration ADC waveform (plotted verbatim,
