@@ -876568,7 +876568,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Day %lld of %lld: %@ of home."
+            "value" : "Day %lld of %lld: %@ compared with home."
           }
         },
         "de" : {

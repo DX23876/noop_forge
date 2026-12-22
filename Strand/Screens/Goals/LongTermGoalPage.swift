@@ -521,7 +521,7 @@ private struct LongTermGoalTipCard: View {
                 .accessibilityHint("Opens the AI coach with this goal's figures.")
             }
         }
-        .task(id: stateKey) {
+        .taskEvenWhileEmpty(id: stateKey) {
             guard coachEnabled else { return }
             await tips.refreshIfNeeded(goal: goal, reading: reading, coach: coach)
         }

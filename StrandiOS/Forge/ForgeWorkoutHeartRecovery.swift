@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandAnalytics
 import StrandCore
+import StrandDesign
 
 /// Heart rate after training over time (wave 2, the long view), on the Workouts page: how far the pulse fell in the
 /// first minute after the recent sessions, the sessions before them beside it, and a small bar per session. The
@@ -18,7 +19,7 @@ struct ForgeWorkoutHeartRecovery: View {
                 card(summary, recent: recent)
             }
         }
-        .task(id: repo.refreshSeq) { await load() }
+        .taskEvenWhileEmpty(id: repo.refreshSeq) { await load() }
     }
 
     private func load() async {

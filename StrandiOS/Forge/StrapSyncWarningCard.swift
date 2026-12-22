@@ -6,12 +6,10 @@ import StrandCore
 ///
 /// 2026-12-09: a WHOOP MG sent only live heart rate for two days after its handshake was switched off, and the
 /// only words about it sat on the Devices page. Sleep, steps and recovery quietly went thin. This card says it
-/// where the wearer looks, names the cause the link knows, and offers the one step that helps. Its own leaf, so
-/// the live stream does not re-render Today; it re-reads every minute and whenever the link changes.
+/// where the wearer looks, names the cause the link knows, and offers the one step that helps. Its reading comes
+/// from `ForgeStrapClockTicker`, which stands behind Today whether or not there is a warning.
 struct StrapSyncWarningCard: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var repo: Repository
-    @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var router: NavRouter
     @ObservedObject private var clock = ForgeStrapClock.shared
     private var warning: StrapSyncWarning? { clock.reading?.warning }
@@ -48,12 +46,6 @@ struct StrapSyncWarningCard: View {
             }
         }
         .animation(.snappy, value: warning)
-        .task(id: live.connected) {
-            while !Task.isCancelled {
-                await clock.tick(repo: repo, facts: model.ble.strapLinkFacts)
-                try? await Task.sleep(for: .seconds(60))
-            }
-        }
     }
 
     @ViewBuilder
@@ -117,6 +109,28 @@ struct StrapSyncWarningCard: View {
             lines.append(String(localized: "The strap keeps its data for a while, but not forever: reconnect soon."))
         }
         return lines.joined(separator: " ")
+    }
+}
+
+/// Keeps `ForgeStrapClock` going while Today is on screen: every minute and whenever the link changes. A leaf of its
+/// own, so the live stream does not re-render Today. It goes in Today's background and not on the warning card: the card
+/// draws nothing until there is a reading, and SwiftUI never runs a task on nothing, so from 2026-12-09 to 2026-12-22
+/// the warning could not appear.
+struct ForgeStrapClockTicker: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var live: LiveState
+
+    var body: some View {
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .task(id: live.connected) {
+                while !Task.isCancelled {
+                    await ForgeStrapClock.shared.tick(repo: repo, facts: model.ble.strapLinkFacts)
+                    try? await Task.sleep(for: .seconds(60))
+                }
+            }
     }
 }
 
