@@ -49,7 +49,7 @@ public enum StudioConstants {
     public static func maxHardEnduranceSessions(trainingDays: Int) -> Int { trainingDays >= 4 ? 2 : 1 }
     /// Hard sessions a week across every sport: hard endurance and heavy leg days together, three with up to five
     /// training days, four with more (hard). NOOP assumption: `maxHardEnduranceSessions` plus the leg days a strength
-    /// split holds beside it; the evidence speaks to each kind alone (science.md topic 15).
+    /// split holds beside it; the evidence speaks to each kind alone (science.md topic 22).
     public static func maxHardSessions(trainingDays: Int) -> Int { trainingDays >= 6 ? 4 : 3 }
     /// No single session longer than this times the longest of the last 30 days (hard). Frandsen 2025.
     public static let singleSessionCap = 1.10

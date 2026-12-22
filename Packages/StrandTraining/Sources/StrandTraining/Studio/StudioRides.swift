@@ -5,7 +5,7 @@ import Foundation
 // What a hard ride looks like: `StudioRideTable` holds the rides, `StudioRideKind` says what each kind is for and how
 // much of it one ride may hold, `StudioRides` picks one for the planner and names others of the same kind to swap in.
 // Every ride is a share of critical power, so it fits any rider; without a critical power the steps say the effort in
-// words. The studies behind each kind are in docs/fork/training-studio/science.md topic 16.
+// words. The studies behind each kind are in docs/fork/training-studio/science.md topic 23.
 //
 // Analysis migration required: no. Plans are input.
 
