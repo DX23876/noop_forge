@@ -58,7 +58,7 @@ struct ForgeAgeLessPlanButton: View {
                 }
             }
         }
-        .task(id: component?.rawValue) {
+        .taskEvenWhileEmpty(id: component?.rawValue) {
             guard component != nil, let store = await repo.storeHandle() else { return }
             active = (try? await store.studioPlans())?.first { $0.status == .active }?.plan
             loaded = true

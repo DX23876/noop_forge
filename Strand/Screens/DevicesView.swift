@@ -258,15 +258,17 @@ private struct DevicesContent: View {
                 whoopFoldOffer
             }
             DeviceSyncStatusCard()
-                // #1300 tier 2: compute the two-strap comparison off the giant body-modifier chain (attaching
-                // .task to the whole `body` tips the iOS type-check budget on this already-heavy view).
-                .task(id: activeDevices.count) { await loadStrapCompare() }
             // UPPERCASE overline section header, matching the liquid Today. Counts the paired bands so the
             // multi-WHOOP reality reads at a glance.
             sectionHead(NoopVisualStyle.skin == .forge ? "Your bands" : "YOUR BANDS", trailing: activeDevices.count == 1
                         ? String(localized: "1 paired")
                         : String(localized: "\(activeDevices.count) paired"))
                 .task(id: registry.devices.count) { await model.refreshWhoopFoldOffer() }
+                // #1300 tier 2: compute the two-strap comparison off the giant body-modifier chain (attaching
+                // .task to the whole `body` tips the iOS type-check budget on this already-heavy view). On this
+                // heading, which always stands: the sync card above draws nothing without a link, and a task on
+                // nothing never runs.
+                .task(id: activeDevices.count) { await loadStrapCompare() }
             // #1300: a prominent switcher to flip which strap is active — the "switch, don't combine"
             // option for a user with two straps (e.g. a 4.0 + a 5/MG). Shown only with 2+ straps, so it
             // auto-collapses when one is forgotten. Reuses the existing active-strap confirmation.

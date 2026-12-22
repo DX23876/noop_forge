@@ -24,7 +24,7 @@ struct IntervalsICUWorkoutSendRow: View {
                 content(state)
             }
         }
-        .task(id: workoutID) { await load() }
+        .taskEvenWhileEmpty(id: workoutID) { await load() }
     }
 
     /// Nothing to say for a workout the core cannot find or while upload is off.

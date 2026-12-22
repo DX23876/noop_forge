@@ -291,6 +291,7 @@ struct ForgeHealthAllIn: View {
             cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies),
             ageless: HealthspanFeature.isEnabled,
             dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch))
+            // empty-card: Health's groups always hold entries
             .task(id: "\(repo.refreshSeq)|\(rhythmAgeEnabled)") {
                 dailyRhythm = RhythmAgeFeature.isShown(repo: repo, enabled: rhythmAgeEnabled)
             }
