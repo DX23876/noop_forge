@@ -17,6 +17,8 @@ enum StrengthRound {
         var doses: [MuscleDoseOffer] = []
         /// The week of a plan whose sets rise, nil for any other plan.
         var week: VolumeRamp.Week?
+        /// The week after it, as this week's sessions and answers leave it so far.
+        var nextWeek: VolumeRamp.Week?
         /// What is in force today and can be taken back.
         var dayTaken: StrengthAdjustments.DayChoice?
         var eased: [StrengthAdjustments.EasedExercise] = []
@@ -67,9 +69,11 @@ enum StrengthRound {
             let dosed = slots.map {
                 VolumeRamp.Slot(lineId: $0.lineId, muscleId: $0.muscleId, sets: counts[$0.lineId] ?? $0.sets, perWeek: $0.perWeek)
             }
-            out.week = VolumeRamp.week(block: block, today: today, baseSets: VolumeRamp.weeklySets(dosed),
-                                       readings: MuscleFeedback.readings(workouts: workouts, answers: answers, exercises: byId,
-                                                                         since: start, day: StrengthDraftBuilder.day))
+            let base = VolumeRamp.weeklySets(dosed)
+            let readings = MuscleFeedback.readings(workouts: workouts, answers: answers, exercises: byId, since: start,
+                                                   day: StrengthDraftBuilder.day)
+            out.week = VolumeRamp.week(block: block, today: today, baseSets: base, readings: readings)
+            out.nextWeek = VolumeRamp.week(block: block, today: StudioDay.add(today, 7), baseSets: base, readings: readings)
         } else if !wholePlan {
             // A dose is offered from what the wearer answered, never from the log alone: a set count is not changed
             // because somebody lifted a little less twice.
@@ -145,6 +149,26 @@ enum StrengthRound {
         return MuscleFeedback.toAsk(workout, exercises: byId).map { muscle in
             Question(muscleId: muscle, measured: MuscleFeedback.performance(of: muscle, in: workout, earlier: all, exercises: byId),
                      answer: answers.first { $0.muscleId == muscle })
+        }
+    }
+
+    /// Everything the page after a session shows, worded: the muscles with what was answered, what follows from it, and
+    /// the structural differences to its routine. Nil when the session is not in the store.
+    static func afterSession(store: WhoopStore, workoutId: UUID, history: ResolvedStrengthHistory,
+                             now: Date = Date()) async -> StrengthAfterSession? {
+        guard let (workout, _) = await session(store: store, id: workoutId) else { return nil }
+        let asked = await questions(store: store, workoutId: workoutId)
+        let update = await structure(store: store, workoutId: workoutId)
+        let offers = await offers(store: store, history: history, now: now)
+        let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return StrengthAfterSession(workout: workout, day: StrengthDraftBuilder.day(workout), questions: asked,
+                                    structure: update, offers: offers) { StrengthRoundText.exercise($0, in: library) }
+    }
+
+    static func cards(store: WhoopStore, history: ResolvedStrengthHistory, now: Date = Date()) async -> StrengthRoundCards {
+        let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return StrengthRoundCards(await offers(store: store, history: history, now: now)) {
+            StrengthRoundText.exercise($0, in: library)
         }
     }
 

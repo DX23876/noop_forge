@@ -33,6 +33,8 @@ public enum CorePlans {
         public var week: Int?
         public var isDeload: Bool
         public var isFinished: Bool
+        /// The wearer's experience a rising block reads, nil when its sets do not rise (`VolumeRampPlan`).
+        public var risingSets: String?
     }
 
     public struct Plan: Encodable {
@@ -547,7 +549,8 @@ public enum CorePlans {
                       deloadInFinalWeek: block.deloadInFinalWeek,
                       deloadEveryWeeks: block.deloadEveryWeeks, deloadFactor: block.deloadFactor,
                       week: state?.week, isDeload: state?.isDeload ?? false,
-                      isFinished: state?.isFinished ?? false)
+                      isFinished: state?.isFinished ?? false,
+                      risingSets: block.volumeRamp?.experience.rawValue)
             },
             routines: mine.map { routine in
                 Routine(id: routine.id.uuidString, title: routine.title,
@@ -700,6 +703,10 @@ public enum CorePlans {
                     .flatMap(BlockProgressionPolicy.init(rawValue:)) {
                     block.progression = policy
                 }
+                // "" switches the rising sets off, an experience switches them on (`VolumeRampPlan`).
+                if let rising = args["risingSets"] as? String {
+                    block.volumeRamp = TrainingExperience(rawValue: rising).map(VolumeRampPlan.init)
+                }
                 // A block already running keeps the day it started from: editing a plan must not put
                 // the wearer back in week one.
                 block.startedOn = program.block?.startedOn
@@ -708,7 +715,7 @@ public enum CorePlans {
                                                      deloadEveryWeeks: block.deloadEveryWeeks,
                                                      deloadFactor: block.deloadFactor,
                                                      progression: block.progression,
-                                                     startedOn: block.startedOn)
+                                                     startedOn: block.startedOn, volumeRamp: block.volumeRamp)
             } else {
                 program.block = nil
             }
@@ -970,6 +977,7 @@ extension CorePlans {
         public var repsMax: Int?
         public var durationS: Int?
         public var distanceM: Double?
+        public var holdPerRepS: Int?
     }
 
     public struct Progression: Encodable {
@@ -978,6 +986,9 @@ extension CorePlans {
         public var repsMin: Int
         public var repsMax: Int
         public var failuresBeforeDeload: Int
+        /// Sets a triple progression adds before the weight goes up.
+        public var extraSets: Int
+        public var trainingMax: TrainingMaxPlan?
     }
 
     public struct RoutineExerciseDetail: Encodable {
@@ -992,6 +1003,8 @@ extension CorePlans {
         /// Nil when the exercise follows the routine's own default.
         public var progression: Progression?
         public var sets: [SetPlan]
+        /// The exercise's own warm-up steps, nil when it follows Settings.
+        public var warmupSteps: [WarmupStep]?
     }
 
     public struct RoutineDetail: Encodable {
@@ -1005,6 +1018,7 @@ extension CorePlans {
         public var defaultProgression: Progression
         public var excludeFromProgression: Bool
         public var exercises: [RoutineExerciseDetail]
+        public var circuits: [CircuitPlan]
     }
 
     public static func routine(store: WhoopStore, id: String) async -> RoutineDetail? {
@@ -1035,16 +1049,19 @@ extension CorePlans {
                         SetPlan(id: set.id.uuidString, phase: set.phase.rawValue,
                                 intensifier: set.intensifier.rawValue, weightKg: set.targetWeightKg,
                                 repsMin: set.repsMin, repsMax: set.repsMax,
-                                durationS: set.targetDurationS, distanceM: set.targetDistanceM)
-                    })
-            })
+                                durationS: set.targetDurationS, distanceM: set.targetDistanceM,
+                                holdPerRepS: set.holdPerRepS)
+                    }, warmupSteps: entry.warmupSteps)
+            }, circuits: routine.circuits ?? [])
     }
 
     static func encode(_ configuration: ProgressionConfiguration) -> Progression {
         Progression(policy: configuration.policy.rawValue,
                     weightIncrementKg: configuration.weightIncrementKg,
                     repsMin: configuration.repsMin, repsMax: configuration.repsMax,
-                    failuresBeforeDeload: configuration.failuresBeforeDeload)
+                    failuresBeforeDeload: configuration.failuresBeforeDeload,
+                    extraSets: configuration.extraSets ?? TrainingProgressionEngine.defaultExtraSets,
+                    trainingMax: configuration.trainingMax)
     }
 
     /// Applies ONE edit to a routine and saves it. The caller names the operation; what a new set or a
@@ -1157,6 +1174,27 @@ extension CorePlans {
             if args.keys.contains("durationS") {
                 routine.exercises[index].sets[at].targetDurationS = (args["durationS"] as? NSNumber)?.intValue
             }
+        case "holdPerRep":
+            // Every working set of the exercise holds its repetitions this long; zero takes the hold away.
+            guard let index, let seconds = (args["value"] as? NSNumber)?.intValue else { return false }
+            for at in routine.exercises[index].sets.indices where routine.exercises[index].sets[at].phase == .work {
+                routine.exercises[index].sets[at].holdPerRepS = seconds > 0 ? min(60, seconds) : nil
+            }
+        case "warmupSteps":
+            // The exercise's own steps; without a value it follows Settings again.
+            guard let index else { return false }
+            let steps = (args["value"] as? [[String: Any]])?.compactMap { CoreStrengthRound.decode(WarmupStep.self, $0) }
+            routine.exercises[index].warmupSteps = steps.flatMap { $0.isEmpty ? nil : WarmupSteps.tidied($0) }
+        case "circuit":
+            // A circuit for the superset this exercise belongs to; without a value the superset is an ordinary one.
+            guard let index, let group = routine.exercises[index].supersetId else { return false }
+            var circuits = (routine.circuits ?? []).filter { $0.groupId != group }
+            if let raw = args["value"] as? [String: Any] {
+                let wire = raw.merging(["groupId": group.uuidString]) { _, new in new }
+                guard let plan = CoreStrengthRound.decode(CircuitPlan.self, wire) else { return false }
+                circuits.append(plan)
+            }
+            routine.circuits = circuits.isEmpty ? nil : circuits
         case "delete":
             return (try? await store.deleteTrainingRoutine(id: uuid)) != nil
         case "weekdays":
@@ -1198,14 +1236,21 @@ extension CorePlans {
 
     static func progression(_ args: [String: Any],
                             from current: ProgressionConfiguration) -> ProgressionConfiguration {
-        ProgressionConfiguration(
-            policy: (args["policy"] as? String).flatMap(ProgressionPolicy.init(rawValue:)) ?? current.policy,
-            weightIncrementKg: (args["weightIncrementKg"] as? NSNumber)?.doubleValue ?? current.weightIncrementKg,
-            repsMin: (args["repsMin"] as? NSNumber)?.intValue ?? current.repsMin,
-            repsMax: (args["repsMax"] as? NSNumber)?.intValue ?? current.repsMax,
-            failuresBeforeDeload: (args["failuresBeforeDeload"] as? NSNumber)?.intValue ?? current.failuresBeforeDeload,
-            deloadFactor: current.deloadFactor, bodyweightMaxSets: current.bodyweightMaxSets,
-            targetEffort: current.targetEffort)
+        // From a copy: what the caller does not name stays, the equipment's own step included.
+        var next = current
+        if let policy = (args["policy"] as? String).flatMap(ProgressionPolicy.init(rawValue:)) { next.policy = policy }
+        if let kg = (args["weightIncrementKg"] as? NSNumber)?.doubleValue {
+            next.weightIncrementKg = max(0.1, kg)
+            next.equipmentStep = nil
+        }
+        let low = (args["repsMin"] as? NSNumber)?.intValue ?? current.repsMin
+        let high = (args["repsMax"] as? NSNumber)?.intValue ?? current.repsMax
+        next.repsMin = max(1, min(low, high))
+        next.repsMax = max(next.repsMin, high)
+        if let failures = (args["failuresBeforeDeload"] as? NSNumber)?.intValue { next.failuresBeforeDeload = max(1, failures) }
+        if let extra = (args["extraSets"] as? NSNumber)?.intValue { next.extraSets = min(4, max(1, extra)) }
+        if let plan = CoreStrengthRound.decode(TrainingMaxPlan.self, args["trainingMax"]) { next.trainingMax = plan }
+        return next
     }
 }
 

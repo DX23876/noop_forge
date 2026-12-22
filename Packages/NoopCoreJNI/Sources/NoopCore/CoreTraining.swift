@@ -688,12 +688,11 @@ public enum CoreTraining {
             // the weights the wearer set, as on the iPhone.
             guard let exerciseUUID, let entry = draft.exercises.first(where: { $0.id == exerciseUUID }) else { return draft }
             let definition = ((try? await store.trainingExercises()) ?? []).first { $0.id == entry.exerciseId }
-            let step = (args["incrementKg"] as? NSNumber)?.doubleValue ?? 2.5
+            let equipment = GymCoachReads.equipmentIds(entry, definition: definition)
+            let step = (args["incrementKg"] as? NSNumber)?.doubleValue ?? TrainingPreferences.weightStep(for: equipment)
             try? NativeWorkoutEngine.addWarmup(to: exerciseUUID, mode: definition?.mode ?? .weightReps,
                                                incrementKg: step, steps: TrainingPreferences.warmupSteps,
-                                               loads: TrainingPreferences.ownedLoads(
-                                                   for: entry.equipmentSnapshot?.equipmentIds ?? definition?.equipmentIds ?? []),
-                                               in: &draft)
+                                               loads: TrainingPreferences.ownedLoads(for: equipment), in: &draft)
         case "dissolveSuperset":
             guard let exerciseUUID, let group = draft.exercises.first(where: { $0.id == exerciseUUID })?.supersetId
             else { return draft }

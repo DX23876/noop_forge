@@ -8,7 +8,9 @@ import WhoopStore
 /// rules have their own tests in the packages; these pin arguments, answers and what is stored.
 final class CoreStrengthRoundTests: XCTestCase {
     private var saved: [String: Any] = [:]
-    private let keys = CorePrefs.strengthKeys + [EquipmentProfiles.settingsKey]
+    private let keys = CorePrefs.strengthKeys + [EquipmentProfiles.settingsKey, TrainingPreferences.weightIncrementKey,
+        TrainingPreferences.imperialWeightIncrementKey, TrainingPreferences.platePairsKey,
+        TrainingPreferences.imperialPlatePairsKey, TrainingPreferences.weightUnitKey, UnitPrefs.systemKey]
 
     override func setUp() {
         super.setUp()
@@ -220,5 +222,107 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertNil(view?["range"])
         XCTAssertEqual((view?["state"] as? [String: Any])?["week"] as? Int, 1)
         XCTAssertEqual((view?["sets"] as? [[String: Any]])?.count, 3)
+    }
+
+    /// Android keeps the step, plates and places itself: once sent, a session steps by them and not by 2.5 kg.
+    func testAndroidsOwnStepAndPlacesReachTheSession() async throws {
+        let (store, reader, draft) = try await session()
+        let exercise = draft.exercises[0]
+        var places = EquipmentProfiles()
+        places.saved = ["home": ["dumbbell"]]
+        let sent = try await call("settings", ["unit": "kilograms", "system": "metric", "stepKg": 4, "stepLbKg": NSNull(),
+                                               "profiles": places.encode()], store, reader)
+        XCTAssertTrue(ok(sent))
+        XCTAssertEqual(TrainingPreferences.weightStep(for: ["machine"]), 4)
+        XCTAssertEqual(EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey)).saved, places.saved)
+        _ = await CorePrefs.write(key: WarmupSteps.settingsKey, value: #"[{"share":0.5,"reps":5}]"#, store: store)
+        _ = await CoreTraining.changeDraft(store: store, args: ["change": "set", "exercise": exercise.id.uuidString,
+            "set": exercise.sets[0].id.uuidString, "weightKg": 100, "reps": 5])
+        let out = await CoreTraining.changeDraft(store: store, args: ["change": "addWarmup", "exercise": exercise.id.uuidString])
+        XCTAssertEqual(out?.exercises[0].sets.filter { $0.phase == .warmup }.map(\.weightKg), [48])
+        _ = try await call("settings", ["stepKg": NSNull()], store, reader)
+        XCTAssertEqual(TrainingPreferences.weightStep(for: ["machine"]), TrainingPreferences.defaultWeightIncrementKg)
+        XCTAssertNotNil(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey), "a value not named stays")
+    }
+
+    func testOwnedWeightsAreKeptPerPlaceAndKind() async throws {
+        let (store, reader, _) = try await session()
+        let set = try await call("setOwned", ["place": "home", "kind": "dumbbell", "weightsKg": [20, 10, 10]], store, reader) as? [String: Any]
+        let rows = try XCTUnwrap(set?["rows"] as? [[String: Any]])
+        XCTAssertEqual(rows.map { $0["kind"] as? String }, OwnedWeights.kinds)
+        XCTAssertEqual(rows.first { $0["kind"] as? String == "dumbbell" }?["weightsKg"] as? [Double], [10, 20])
+        let bad = try await call("setOwned", ["kind": "sofa", "weightsKg": [20]], store, reader)
+        XCTAssertFalse(ok(bad))
+    }
+
+    /// A rising plan: the switch is kept by an edit that does not name it, and next week follows from the answers.
+    func testAPlanWithRisingSetsKeepsItsSwitch() async throws {
+        let (store, _, _) = try await session()
+        let saved = await CorePlans.save(store: store, args: ["title": "Synthetic plan", "kind": "strength",
+                                                              "blockWeeks": 6, "risingSets": "intermediate"])
+        let id = try XCTUnwrap(saved)
+        _ = await CorePlans.save(store: store, args: ["id": id, "blockWeeks": 8])
+        var programs = try await store.trainingPrograms()
+        XCTAssertEqual(programs.first { $0.id.uuidString == id }?.block?.volumeRamp?.experience, .intermediate)
+        _ = await CorePlans.save(store: store, args: ["id": id, "blockWeeks": 8, "risingSets": ""])
+        programs = try await store.trainingPrograms()
+        XCTAssertNil(programs.first { $0.id.uuidString == id }?.block?.volumeRamp)
+    }
+
+    func testARoutineKeepsItsProgressionWarmupsHoldAndCircuit() async throws {
+        let (store, _, draft) = try await session()
+        let group = UUID()
+        let entries = draft.exercises.map {
+            RoutineExercise(exerciseId: $0.exerciseId, supersetId: group, sets: [RoutineSetPlan(targetWeightKg: 50, repsMin: 8, repsMax: 8)])
+        }
+        let routine = TrainingRoutine(title: "A", exercises: entries)
+        try await store.upsertTrainingRoutine(routine)
+        func edit(_ op: String, _ args: [String: Any]) async -> Bool {
+            await CorePlans.editRoutine(store: store, args: args.merging(["op": op, "routineId": routine.id.uuidString,
+                                                                         "exerciseEntryId": entries[0].id.uuidString]) { a, _ in a })
+        }
+        let max: [String: Any] = ["trainingMaxKg": 90, "from": "2026-12-01"]
+        var done = await edit("exerciseProgression", ["value": "set", "policy": "training_max", "trainingMax": max, "extraSets": 2])
+        XCTAssertTrue(done)
+        done = await edit("exerciseProgression", ["value": "set", "policy": "triple_progression"])
+        XCTAssertTrue(done)
+        done = await edit("warmupSteps", ["value": [["share": 0.6, "reps": 3], ["share": 0.4, "reps": 5]]])
+        XCTAssertTrue(done)
+        done = await edit("holdPerRep", ["value": 4])
+        XCTAssertTrue(done)
+        done = await edit("circuit", ["value": ["kind": "on_the_minute", "rounds": 10]])
+        XCTAssertTrue(done)
+        let stored = try await store.trainingRoutines().first { $0.id == routine.id }
+        let first = try XCTUnwrap(stored?.exercises.first)
+        XCTAssertEqual(first.progression?.policy, .tripleProgression)
+        XCTAssertEqual(first.progression?.trainingMax?.trainingMaxKg, 90, "a value not named stays")
+        XCTAssertEqual(first.progression?.extraSets, 2)
+        XCTAssertEqual(first.warmupSteps?.map(\.reps), [5, 3])
+        XCTAssertEqual(first.sets.map(\.holdPerRepS), [4])
+        XCTAssertEqual(stored?.circuits?.map(\.groupId), [group])
+        done = await edit("circuit", [:])
+        XCTAssertTrue(done)
+        let cleared = try await store.trainingRoutines().first { $0.id == routine.id }
+        XCTAssertNil(cleared?.circuits)
+    }
+
+    /// One question per muscle, then the offers and the structure, worded and in one read.
+    func testThePageAfterASessionIsOneRead() async throws {
+        let (store, reader, draft) = try await session()
+        for exercise in draft.exercises {
+            for set in exercise.sets {
+                _ = await CoreTraining.changeDraft(store: store, args: ["change": "set", "exercise": exercise.id.uuidString,
+                    "set": set.id.uuidString, "weightKg": 50, "reps": 8, "done": true])
+            }
+        }
+        let finished = await CoreTraining.finishDraft(store: store, sessionRPE: nil, now: Date().addingTimeInterval(1_800))
+        let workout = try XCTUnwrap(finished.workout)
+        let page = try await call("afterSession", ["workoutId": "noop-native:" + workout.id.uuidString], store, reader) as? [String: Any]
+        let muscles = try XCTUnwrap(page?["muscles"] as? [[String: Any]])
+        XCTAssertEqual(muscles.map { $0["muscleId"] as? String }, ["chest"])
+        XCTAssertEqual((muscles.first?["answer"] as? [String: Any])?["muscleId"] as? String, "chest")
+        XCTAssertEqual((page?["changes"] as? [Any])?.count, 0)
+        let cards = try await call("cards", [:], store, reader) as? [String: Any]
+        XCTAssertEqual((cards?["stalls"] as? [Any])?.count, 0)
     }
 }

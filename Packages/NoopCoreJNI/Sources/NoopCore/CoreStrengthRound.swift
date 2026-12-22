@@ -12,13 +12,36 @@ import WhoopStore
 enum CoreStrengthRound {
     static func perform(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String? {
         func string(_ key: String) -> String? { args[key] as? String }
-        func uuid(_ key: String) -> UUID? { string(key).flatMap(UUID.init(uuidString:)) }
+        // A session's id comes as the history spells it (`NativeTrainingProjection.projectedId`) or bare.
+        func uuid(_ key: String) -> UUID? {
+            string(key).flatMap { UUID(uuidString: $0.replacingOccurrences(of: "noop-native:", with: "")) }
+        }
         func int(_ key: String) -> Int? { (args[key] as? NSNumber)?.intValue }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         let today = StoreReader.localDayKey(Date())
         let now = Int(Date().timeIntervalSince1970)
 
         switch op {
+        case "training.round.settings":
+            mirrorSettings(args)
+            return ok(true)
+        case "training.round.cards":
+            return CoreRead.json(await StrengthRound.cards(store: store, history: await history(store, reader, args)))
+        case "training.round.afterSession":
+            guard let id = uuid("workoutId") else { return "null" }
+            return CoreRead.json(await StrengthRound.afterSession(store: store, workoutId: id,
+                                                                  history: await history(store, reader, args)))
+        case "training.round.changeRows":
+            return CoreRead.json(((try? await store.trainingChanges()) ?? []).map(TrainingChangeRow.init))
+        case "training.round.owned":
+            return CoreRead.json(owned(place: string("place").flatMap(EquipmentProfiles.Place.init(rawValue:))))
+        case "training.round.setOwned":
+            guard let kind = string("kind"), OwnedWeights.kinds.contains(kind),
+                  let weights = args["weightsKg"] as? [NSNumber] else { return ok(false) }
+            let place = string("place").flatMap(EquipmentProfiles.Place.init(rawValue:))
+            TrainingPreferences.setOwnedWeights(TrainingPreferences.ownedWeights
+                .setting(weights.map(\.doubleValue), kind: kind, place: place))
+            return CoreRead.json(owned(place: place))
         case "training.round.offers":
             return CoreRead.json(await StrengthRound.offers(store: store, history: await history(store, reader, args)))
         case "training.round.takeDay":
@@ -103,8 +126,15 @@ enum CoreStrengthRound {
             if args["create"] as? Bool == true {
                 for routine in routines where (try? await store.upsertTrainingRoutine(routine)) == nil { return ok(false) }
             }
-            return CoreRead.json(Endurance(phase: phase, prescription: EnduranceStrength.prescription(sport, phase: phase),
-                                           routines: routines))
+            let prescription = EnduranceStrength.prescription(sport, phase: phase)
+            return CoreRead.json(Endurance(
+                phase: phase, prescription: prescription, routines: routines, title: StrengthRoundText.phase(phase),
+                lines: StrengthRoundText.prescription(prescription),
+                sessions: routines.map { routine in
+                    Endurance.Session(title: routine.title, exercises: routine.exercises.map {
+                        StrengthRoundText.exercise($0.exerciseId, in: library)
+                    })
+                }))
         case "training.round.clock":
             return CoreRead.json(await clock(store: store, now: int("now") ?? now))
         default:
@@ -124,6 +154,49 @@ enum CoreStrengthRound {
         let phase: EnduranceStrength.Phase
         let prescription: EnduranceStrength.Prescription
         let routines: [TrainingRoutine]
+        /// The phase, the prescription and the sessions in words.
+        let title: String
+        let lines: [String]
+        let sessions: [Session]
+        struct Session: Encodable { let title: String; let exercises: [String] }
+    }
+
+    /// The weights named for a place, one row for every kind that can have a list.
+    struct Owned: Encodable {
+        struct Row: Encodable { let kind: String; let title: String; let weightsKg: [Double] }
+        let rows: [Row]
+    }
+
+    static func owned(place: EquipmentProfiles.Place?) -> Owned {
+        let weights = TrainingPreferences.ownedWeights
+        return Owned(rows: OwnedWeights.kinds.map {
+            Owned.Row(kind: $0, title: TrainingDisplayNames.equipment($0),
+                      weightsKg: weights.loads(equipmentIds: [$0], place: place) ?? [])
+        })
+    }
+
+    /// What Android keeps in its own preferences and the core reads from UserDefaults: the unit, the weight steps, the
+    /// plates and the training places. Sent before a session starts and before the offers are read, so a session starts
+    /// with the wearer's step on Android too. A value named without content is removed, so an older copy cannot outlive
+    /// it; a value not named stays.
+    static func mirrorSettings(_ args: [String: Any], defaults: UserDefaults = .standard) {
+        func set(_ key: String, _ value: Any?) {
+            if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+        func number(_ key: String) -> Double? { (args[key] as? NSNumber).map(\.doubleValue).flatMap { $0 > 0 ? $0 : nil } }
+        func text(_ key: String) -> String? { (args[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        if args.keys.contains("stepKg") { set(TrainingPreferences.weightIncrementKey, number("stepKg")) }
+        if args.keys.contains("stepLbKg") { set(TrainingPreferences.imperialWeightIncrementKey, number("stepLbKg")) }
+        if args.keys.contains("platesKg") { set(TrainingPreferences.platePairsKey, text("platesKg")) }
+        if args.keys.contains("platesLbKg") { set(TrainingPreferences.imperialPlatePairsKey, text("platesLbKg")) }
+        if args.keys.contains("weightSteps") { set(TrainingPreferences.weightStepsKey, text("weightSteps")) }
+        if args.keys.contains("weightStepsImperial") {
+            set(TrainingPreferences.imperialWeightStepsKey, text("weightStepsImperial"))
+        }
+        if args.keys.contains("profiles") { set(EquipmentProfiles.settingsKey, text("profiles")) }
+        // The core holds the unit itself (`CorePrefs`); Android's copy only fills it in.
+        if let unit = text("unit") { defaults.set(unit, forKey: TrainingPreferences.weightUnitKey) }
+        if let system = text("system") { defaults.set(system, forKey: UnitPrefs.systemKey) }
     }
 
     /// What the running clocks read: each circuit of the draft, the timer, and the repetition a held set is at. The
