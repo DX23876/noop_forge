@@ -143,9 +143,8 @@ final class CoreStrengthRoundTests: XCTestCase {
     func testATimedSetStartsAndStops() async throws {
         let (store, _, draft) = try await session()
         let exercise = draft.exercises[0], set = exercise.sets[0]
-        let ids = ["exercise": exercise.id.uuidString, "set": set.id.uuidString]
-        _ = await CoreTraining.changeDraft(store: store, args: ids.merging(["change": "set"]) { a, _ in a }
-            .merging(["durationS": 30] as [String: Any]) { a, _ in a })
+        let ids: [String: Any] = ["exercise": exercise.id.uuidString, "set": set.id.uuidString]
+        _ = await CoreTraining.changeDraft(store: store, args: ids.merging(["change": "set", "durationS": 30]) { a, _ in a })
         let running = await CoreTraining.changeDraft(store: store, args: ids.merging(["change": "startTimedSet"]) { a, _ in a })
         XCTAssertEqual(running?.timer?.kind, .timedSet)
         let done = await CoreTraining.changeDraft(store: store, args: ["change": "finishTimedSet"])
