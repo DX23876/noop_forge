@@ -549,7 +549,7 @@ extension WhoopStore {
             let fetchTo = to < Int.max - segment ? RRTransportReconciler.segmentEnd(to) : to
             // The Oura beat channel is chosen per UTC hour (upstream 9670774ef): one small materialised
             // choice per hour, looked up by each beat, over the same span and suspect predicate as the read.
-            var rows = try Row.fetchAll(db, sql: """
+            let cursor = try Row.fetchCursor(db, sql: """
                 WITH ouraHour AS (
                     SELECT ts / 3600 AS h, SUM(srcChannel = 1) > SUM(srcChannel <> 1) AS green
                     FROM rrInterval
@@ -565,12 +565,15 @@ extension WhoopStore {
                 ORDER BY ts ASC, ord ASC, rrMs ASC, seq ASC LIMIT :lim
                 """, arguments: ["d": deviceId, "f": from, "t": to, "ff": fetchFrom, "ft": fetchTo,
                                  "rrx": RRSourceChannel.spo2Ibi.rawValue, "lim": candidateLimit])
-                .map { row in
-                    RRInterval(ts: row["ts"], rrMs: row["rrMs"],
-                               srcChannel: (row["srcChannel"] as Int?).flatMap(RRSourceChannel.init(rawValue:)),
-                               transport: (row["transport"] as Int?).flatMap(RRTransport.init(rawValue:)),
-                               ord: row["ord"] as Int?, seq: row["seq"])
-                }
+            // A cursor builds each beat as its row is stepped, as `hrSamples` does: `Row.fetchAll(...).map` held
+            // every row twice over. Same rows, same order, same values.
+            var rows: [RRInterval] = []
+            while let row = try cursor.next() {
+                rows.append(RRInterval(ts: row["ts"], rrMs: row["rrMs"],
+                                       srcChannel: (row["srcChannel"] as Int?).flatMap(RRSourceChannel.init(rawValue:)),
+                                       transport: (row["transport"] as Int?).flatMap(RRTransport.init(rawValue:)),
+                                       ord: row["ord"] as Int?, seq: row["seq"]))
+            }
             // A fetch cut off by the candidate cap may end halfway through a segment, whose choice would
             // then rest on part of its beats. Leave that segment out while another one remains to read.
             if rows.count == candidateLimit, let last = rows.last {
