@@ -59,7 +59,7 @@ struct NightDetailCard: View {
                     // what they describe. The daily value is the fallback for a night with none.
                     value: pctValue(model.night.efficiencyPct ?? eff.latest),
                     caption: tileCaption(latestDay: eff.latestDay, latest: eff.latest,
-                                         typical: eff.typical, suffix: "%"),
+                                         typical: eff.typical, suffix: UnitFormatter.percentSuffix),
                     accent: StrandPalette.statusPositive,
                     sparkline: spark(eff.series),
                     sparkColor: StrandPalette.statusPositive)
@@ -68,7 +68,7 @@ struct NightDetailCard: View {
                     label: "Consistency",
                     value: pctValue(cons.latest),
                     caption: tileCaption(latestDay: cons.latestDay, latest: cons.latest,
-                                         typical: cons.typical, suffix: "%"),
+                                         typical: cons.typical, suffix: UnitFormatter.percentSuffix),
                     accent: cons.latest.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textPrimary,
                     sparkline: spark(cons.series),
                     sparkColor: StrandPalette.metricCyan)
@@ -77,7 +77,7 @@ struct NightDetailCard: View {
                     label: "Hours vs Needed",
                     value: pctValue(need.latest),
                     caption: tileCaption(latestDay: need.latestDay, latest: need.latest,
-                                         typical: need.typical, suffix: "%"),
+                                         typical: need.typical, suffix: UnitFormatter.percentSuffix),
                     accent: need.latest.map { StrandPalette.recoveryColor(min(100, $0)) } ?? StrandPalette.textPrimary,
                     sparkline: spark(need.series),
                     sparkColor: StrandPalette.restColor)
@@ -86,7 +86,7 @@ struct NightDetailCard: View {
                     label: "Restorative",
                     value: pctValue(rest.latest),
                     caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
-                                         typical: rest.typical, suffix: "%"),
+                                         typical: rest.typical, suffix: UnitFormatter.percentSuffix),
                     accent: StrandPalette.sleepREM,
                     sparkline: spark(rest.series),
                     sparkColor: StrandPalette.sleepREM)
@@ -119,7 +119,7 @@ struct NightDetailCard: View {
     // MARK: - Tile formatting (verbatim lift of the metricGrid-only SleepView helpers)
 
     private func pctValue(_ v: Double?) -> String {
-        v.map { "\(Int($0.rounded()))%" } ?? "—"
+        v.map { UnitFormatter.percent($0) } ?? "—"
     }
 
     private func rrValue(_ v: Double?) -> String {

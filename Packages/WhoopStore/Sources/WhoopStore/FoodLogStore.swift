@@ -336,8 +336,8 @@ extension WhoopStore {
     }
 
     /// Entries on days in [from, to], in eating order.
-    public func foodLogEntries(from: String, to: String) async throws -> [FoodLogEntry] {
-        try syncRead { db in
+    public nonisolated func foodLogEntries(from: String, to: String) async throws -> [FoodLogEntry] {
+        try await asyncRead { db in
             try Row.fetchAll(db, sql: """
                 SELECT * FROM foodLogEntry WHERE day >= ? AND day <= ? ORDER BY loggedAt, createdAt, id
                 """, arguments: [from, to]).compactMap(Self.decodeEntry)
@@ -482,8 +482,8 @@ extension WhoopStore {
         }
     }
 
-    public func customFood(id: String) async throws -> CustomFood? {
-        try syncRead { db in
+    public nonisolated func customFood(id: String) async throws -> CustomFood? {
+        try await asyncRead { db in
             try Row.fetchOne(db, sql: "SELECT * FROM foodCustom WHERE id = ?", arguments: [id]).flatMap(Self.decodeCustomFood)
         }
     }

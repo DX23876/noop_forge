@@ -3873,3 +3873,12 @@ Analysis migration required: no
   read once per refresh, and an unchanged training guidance is not published again.
 
 Analysis migration required: no
+
+### 2026-12-22 — Percentages follow the app language; store reads run side by side
+
+- iPhone and Mac write a percentage through `UnitFormatter.percent` / `percentText`: "30 %" in German, "30%" in English,
+  by the language alone, not the device's region. An unusable figure is a dash.
+- Fifteen reads of the training, food and metric-series stores use `asyncRead` like the rest: they no longer wait for each
+  other on the store's actor. Within one task a read still follows the write before it.
+
+Analysis migration required: no

@@ -1218,7 +1218,7 @@ struct StressModel {
         } else {
             let calm = recent.filter { $0.value < 1.0 }.count
             let pct = Int((Double(calm) / Double(recent.count) * 100).rounded())
-            self.calmTimeValue = "\(pct)%"
+            self.calmTimeValue = UnitFormatter.percentText("\(pct)")
             self.calmTimeCaption = String(localized: "low-stress days · \(recent.count)d")
         }
     }

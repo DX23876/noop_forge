@@ -89,7 +89,7 @@ struct InsightsHubView: View {
         let verdict = good == nil ? StrandPalette.textSecondary
             : good == true ? StrandPalette.chargeColor : StrandPalette.effortColor
         let look = r.look
-        let amount = e.pctChange.map { "\(Int(abs($0).rounded())) %" }
+        let amount = e.pctChange.map { UnitFormatter.percent(abs($0)) }
             ?? UnitFormatter.localizedMark(String(format: "%.1f", abs(e.delta)))
         let advice: String? = good == nil ? nil
             : good == true ? String(localized: "Something worth keeping.")
@@ -156,7 +156,7 @@ struct InsightsHubView: View {
         let tintColor = toneColor(tint)
         let deltaText: String = {
             let arrow = e.delta > 0 ? "↑" : (e.delta < 0 ? "↓" : "→")
-            if let pct = e.pctChange { return "\(arrow) \(Int(abs(pct).rounded()))%" }
+            if let pct = e.pctChange { return "\(arrow) \(UnitFormatter.percent(abs(pct)))" }
             return "\(arrow) \(String(format: "%.1f", abs(e.delta)))"
         }()
 
@@ -580,7 +580,7 @@ final class InsightsHubViewModel: ObservableObject {
         }
         func format(_ v: Double) -> String {
             switch self {
-            case .recovery, .sleep: return "\(Int(v.rounded()))%"
+            case .recovery, .sleep: return UnitFormatter.percent(v)
             case .hrv:              return "\(Int(v.rounded())) ms"
             case .rhr:              return "\(Int(v.rounded())) bpm"
             }
@@ -711,7 +711,7 @@ final class InsightsHubViewModel: ObservableObject {
         }
 
         /// Outcome units suffix for the forecast tiles.
-        var outcomeSuffix: String { outcomeName == "HRV" ? " ms" : "%" }
+        var outcomeSuffix: String { outcomeName == "HRV" ? " ms" : UnitFormatter.percentSuffix }
         /// Clamp ceiling for the projected outcome (Charge/Rest are 0 to 100; HRV is open).
         var outcomeCeiling: Double { outcomeName == "HRV" ? 400 : 100 }
 

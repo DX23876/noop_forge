@@ -699,7 +699,7 @@ private struct BreathingContent: View {
               let pct = Self.leadingSignedPercent(source) else { return nil }
         let sign = pct >= 0 ? "+" : "−"
         let color = pct >= 0 ? StrandPalette.statusPositive : StrandPalette.textTertiary
-        return ("\(sign)\(abs(pct))% HRV", color)
+        return (UnitFormatter.percentText("\(sign)\(abs(pct))") + " HRV", color)
     }
 
     private static func leadingSignedPercent(_ s: String) -> Int? {
@@ -904,7 +904,7 @@ private struct BreathingContent: View {
         }
         let mean = sessionRmssdSum / Double(sessionRmssdCount)
         let pct = Int(((mean - base) / base * 100).rounded())
-        let pctStr = String(format: "%+d%%", pct)
+        let pctStr = UnitFormatter.percentText(String(format: "%+d", pct))
         let peakStr = String(format: "%.0f", sessionRmssdPeak)
         let core = String(localized: "\(pctStr) vs start · peak \(peakStr) ms")
         endedOutcome = core

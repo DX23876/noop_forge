@@ -2231,7 +2231,7 @@ struct MetricDetailView: View {
         }()
         // The sign is a real minus and the decimal follows the app language ("−0,2%", not "-0.2%").
         let deltaPercent: String? = cmp.pctChange.map { pct in
-            (pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) + "%"
+            UnitFormatter.percentText((pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)))
         }
         let deltaCaption = hasDelta ? String(localized: "vs prev \(effectiveRange.name)")
             : (effectiveRange == .all ? String(localized: "all history") : String(localized: "no prior \(effectiveRange.name)"))

@@ -228,7 +228,7 @@ struct StrengthView: View {
                         overviewFact(String(localized: "Duration"), durationText(value.durationSeconds))
                         overviewFact(String(localized: "Volume"), volumeText(value.volumeLoadKg))
                         overviewFact(String(localized: "RPE coverage"),
-                                     value.workingSetCount == 0 ? "—" : value.rpeCoverage.formatted(.percent.precision(.fractionLength(0))))
+                                     value.workingSetCount == 0 ? "—" : UnitFormatter.percent(value.rpeCoverage * 100))
                         overviewFact(String(localized: "Average RPE"),
                                      value.averageRPE.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—")
                         overviewFact(String(localized: "Active weeks"),

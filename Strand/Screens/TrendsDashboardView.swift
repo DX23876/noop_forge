@@ -534,7 +534,7 @@ struct TrendsDashboardView: View {
         // "no reading on this row", not "nobody measured".
         case .bloodOxygen:
             return vitalCarry.spo2Pct(displayDay).map {
-                String(format: "%.0f%%", locale: AppLanguage.activeLocale, $0)
+                UnitFormatter.percent($0)
             } ?? "—"
         case .respiratory:
             return vitalCarry.respRateBpm(displayDay).map {

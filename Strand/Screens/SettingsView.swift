@@ -1802,7 +1802,7 @@ struct StepsCalibrationSheet: View {
                                  profile.stepsCalibrationSampleDays == 1
                                      ? String(localized: "1 day your phone also counted")
                                      : String(localized: "\(profile.stepsCalibrationSampleDays) days your phone also counted"))
-                        statLine(String(localized: "Confidence"), "\(StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)) · \(Int((profile.stepsCalibrationConfidence * 100).rounded()))%")
+                        statLine(String(localized: "Confidence"), "\(StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)) · \(UnitFormatter.percent(profile.stepsCalibrationConfidence * 100))")
                     }
                 } else {
                     Text("Not calibrated yet")

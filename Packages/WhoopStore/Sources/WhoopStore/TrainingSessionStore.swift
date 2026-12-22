@@ -92,8 +92,8 @@ extension WhoopStore {
         }
     }
 
-    public func workoutSourceMetadata(from: Int, to: Int) async throws -> [WorkoutSourceMetadataRow] {
-        try syncRead { db in
+    public nonisolated func workoutSourceMetadata(from: Int, to: Int) async throws -> [WorkoutSourceMetadataRow] {
+        try await asyncRead { db in
             try Row.fetchAll(db, sql: """
                 SELECT * FROM workoutSourceMetadata WHERE startTs >= ? AND startTs <= ? ORDER BY startTs
                 """, arguments: [from, to]).map { row in
@@ -158,8 +158,8 @@ extension WhoopStore {
         }
     }
 
-    public func trainingSessionLinks() async throws -> [TrainingSessionLinkRow] {
-        try syncRead { db in
+    public nonisolated func trainingSessionLinks() async throws -> [TrainingSessionLinkRow] {
+        try await asyncRead { db in
             try Row.fetchAll(db, sql: "SELECT * FROM trainingSessionLink").map { row in
                 TrainingSessionLinkRow(componentKey: row["componentKey"], sessionId: row["sessionId"],
                                        origin: row["origin"], updatedAtTs: row["updatedAtTs"])
@@ -178,8 +178,8 @@ extension WhoopStore {
         }
     }
 
-    public func trainingSessionPairDecisions() async throws -> [TrainingSessionPairDecisionRow] {
-        try syncRead { db in
+    public nonisolated func trainingSessionPairDecisions() async throws -> [TrainingSessionPairDecisionRow] {
+        try await asyncRead { db in
             try Row.fetchAll(db, sql: "SELECT * FROM trainingSessionPairDecision").map { row in
                 TrainingSessionPairDecisionRow(leftKey: row["leftKey"], rightKey: row["rightKey"],
                     decision: row["decision"], updatedAtTs: row["updatedAtTs"])
@@ -198,8 +198,8 @@ extension WhoopStore {
         }
     }
 
-    public func trainingSessionPreferences() async throws -> [TrainingSessionPreferenceRow] {
-        try syncRead { db in
+    public nonisolated func trainingSessionPreferences() async throws -> [TrainingSessionPreferenceRow] {
+        try await asyncRead { db in
             try Row.fetchAll(db, sql: "SELECT * FROM trainingSessionPreference").map { row in
                 TrainingSessionPreferenceRow(sessionId: row["sessionId"], activityKind: row["activityKind"],
                     primaryComponentKey: row["primaryComponentKey"], updatedAtTs: row["updatedAtTs"])

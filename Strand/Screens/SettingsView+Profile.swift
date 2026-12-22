@@ -566,7 +566,7 @@ extension SettingsPageContent {
         if profile.hrZoneConfig.mode == .bpm {
             bounds = zones.map { String(format: "%.0f", $0.lower.rounded()) }.joined(separator: "/") + " bpm"
         } else {
-            bounds = zones.map { HRZoneEditorSheet.percentText($0.lowerPct) }.joined(separator: "/") + "%"
+            bounds = UnitFormatter.percentText(zones.map { HRZoneEditorSheet.percentText($0.lowerPct) }.joined(separator: "/"))
         }
         return String(localized: "Custom · \(bounds)")
     }

@@ -48,8 +48,8 @@ extension WhoopStore {
         }
     }
 
-    public func trainingExercises() async throws -> [TrainingExercise] {
-        try syncRead { db in
+    public nonisolated func trainingExercises() async throws -> [TrainingExercise] {
+        try await asyncRead { db in
             try Row.fetchAll(db, sql: "SELECT * FROM trainingExerciseDefinition ORDER BY title COLLATE NOCASE")
                 .map { row in
                     TrainingExercise(id: row["id"], title: row["title"],
@@ -384,9 +384,9 @@ extension WhoopStore {
         }
     }
 
-    public func nativeWorkouts(from: Int, to: Int, limit: Int = 2_000,
+    public nonisolated func nativeWorkouts(from: Int, to: Int, limit: Int = 2_000,
                                offset: Int = 0) async throws -> [NativeWorkout] {
-        try syncRead { db in
+        try await asyncRead { db in
             let heads = try Row.fetchAll(db, sql: """
                 SELECT * FROM trainingWorkoutNative WHERE startedAtTs >= ? AND startedAtTs <= ?
                 ORDER BY startedAtTs DESC LIMIT ? OFFSET ?

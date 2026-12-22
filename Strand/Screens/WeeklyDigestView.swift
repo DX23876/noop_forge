@@ -473,9 +473,9 @@ struct WeeklyDigestContent: View {
         // used to fall back to a bare "0.1" which, once the card prepended "−", looked like a
         // truncated number rather than a change.
         if let pct = s.weekOverWeek.pctChange {
-            return abs(pct) >= 1 ? "\(Int(abs(pct).rounded()))%" : "<1%"
+            return abs(pct) >= 1 ? UnitFormatter.percent(abs(pct)) : UnitFormatter.percentText("<1")
         }
-        return "<1%"
+        return UnitFormatter.percentText("<1")
     }
 
     /// Tone: good moves green, bad moves rose, flat/uncomparable grey — folding in

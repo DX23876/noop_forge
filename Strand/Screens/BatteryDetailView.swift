@@ -85,7 +85,7 @@ enum StrapBatteryCopy {
     }
 
     /// The level as a whole percent, for the compact controls that show a number beside the ring.
-    static func percentText(_ pct: Double) -> String { "\(Int(pct.rounded()))%" }
+    static func percentText(_ pct: Double) -> String { UnitFormatter.percent(pct) }
 }
 
 /// The charging bolt breathing slowly while the strap is on its charger; still under Reduce Motion, Low Power Mode and
@@ -503,7 +503,7 @@ private struct BatteryHistoryCard: View {
                 .chartYAxis {
                     AxisMarks(position: .trailing, values: [0, 50, 100]) { value in
                         AxisGridLine().foregroundStyle(StrandPalette.hairline)
-                        AxisValueLabel { if let v = value.as(Int.self) { Text(verbatim: "\(v) %") } }
+                        AxisValueLabel { if let v = value.as(Int.self) { Text(verbatim: UnitFormatter.percentText("\(v)")) } }
                     }
                 }
                 .frame(height: 140)

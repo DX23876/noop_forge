@@ -766,7 +766,7 @@ struct InsightsView: View {
                                   caption: snapshot.deltaCaption,
                                   tint: experimentDeltaColor(snapshot))
                 experimentMeasure("Compliance",
-                                  value: "\(Int(snapshot.compliance.rounded()))%",
+                                  value: UnitFormatter.percent(snapshot.compliance),
                                   caption: snapshot.loggedToday ? String(localized: "logged today") : String(localized: "not logged today"),
                                   tint: snapshot.loggedToday ? StrandPalette.statusPositive : StrandPalette.statusWarning)
             }
@@ -1025,7 +1025,7 @@ struct InsightsView: View {
         let absDelta = abs(delta)
         switch outcome {
         case .recovery, .sleep:
-            return "\(prefix)\(Int(absDelta.rounded()))%"
+            return prefix + UnitFormatter.percent(absDelta)
         case .hrv:
             return "\(prefix)\(Int(absDelta.rounded())) ms"
         case .rhr:
@@ -1333,7 +1333,7 @@ struct InsightsView: View {
     /// segmented selection).
     private func formatOutcome(_ v: Double, as outcome: Outcome) -> String {
         switch outcome {
-        case .recovery, .sleep: return "\(Int(v.rounded()))%"
+        case .recovery, .sleep: return UnitFormatter.percent(v)
         case .hrv:              return "\(Int(v.rounded())) ms"
         case .rhr:              return "\(Int(v.rounded())) bpm"
         }
