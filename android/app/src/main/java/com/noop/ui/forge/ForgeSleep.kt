@@ -193,6 +193,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     // The debt card opens its own page: the running estimate over a chosen span (iOS `ForgeSleepDebtView`).
     var debtPage by remember { mutableStateOf(false) }
     var restValue by remember { mutableStateOf<Double?>(null) }
+    var restDay by remember { mutableStateOf<String?>(null) }
     var durationPage by remember { mutableStateOf<CoreRead.Metric?>(null) }
     val v5 by viewModel.v5Signals.collectAsState()
     // The Night detail tiles' model, built as the former Android Sleep screen built it (`fallbackSleepModel`
@@ -238,8 +239,13 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     if (restPage) ForgeOverlayPage(onDismiss = { restPage = false }) {
         ForgeSceneBackdrop(ForgeBackdrop.Sky) {
             androidx.activity.compose.BackHandler { restPage = false }
-            ForgeRestPage(viewModel, restValue, onBack = { restPage = false },
-                          onHistory = { restPage = false; durationPage = CoreRead.Metric.Rest })
+            // An earlier night opens its own day; the page of the newest one describes last night.
+            val back = { restPage = false }
+            ForgeScoreDayHost(com.noop.core.CoreScoreDay.Kind.Rest, viewModel, onBack = back, day = restDay) {
+                if (restDay != null) ForgeScoreToday(com.noop.core.CoreScoreDay.Kind.Rest, viewModel, back)
+                else ForgeRestPage(viewModel, restValue, onBack = back,
+                                   onHistory = { restPage = false; durationPage = CoreRead.Metric.Rest })
+            }
         }
     }
     ForgeMetricDetail(durationPage, viewModel) { durationPage = null }
@@ -274,7 +280,13 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         // design keeps its own titled header over the scene.
         if (LocalForgeOpenMore.current != null) NightNavigator(night, zone, isLastNight, now.year,
                canBack = i > 0, canForward = i in 0 until nights.lastIndex,
-               onBack = { index = i - 1 }, onForward = { index = i + 1 })
+               onBack = { index = i - 1 }, onForward = { index = i + 1 },
+               firstDay = nights.firstOrNull()?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() },
+               onPick = { day ->
+                   // The night of that morning, else the last one before it, else the first.
+                   index = nights.indexOfLast { !Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate().isAfter(day) }
+                       .coerceAtLeast(0)
+               })
         else Header(night, zone,
                canBack = i > 0, canForward = i in 0 until nights.lastIndex,
                onBack = { index = i - 1 }, onForward = { index = i + 1 })
@@ -303,7 +315,11 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                 val nightNeed = wakeDay?.let { traits.needHoursFor(it.toString()) * 60 } ?: need
                 ForgeSleepHead(viewModel, night, rest, nightNeed, model?.days.orEmpty(), nights.lastOrNull()?.endTs,
                                isLastNight, onDuration = { durationPage = CoreRead.Metric.SleepMinutes },
-                               onRest = { restValue = rest; restPage = true })
+                               onRest = {
+                                   restValue = rest
+                                   restDay = if (i < nights.lastIndex) wakeDay?.toString() else null
+                                   restPage = true
+                               })
                 // The coach is the header's button; a second one under the tiles said the same (iOS, owner 2026-11-28).
             } else {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -435,6 +451,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
         // How steady the bedtime is, under the similar nights as on iOS.
         ForgeBedtimeRegularityCard()
+        ForgeFreeDaySleepCard()
         // "All in Sleep" at the foot of the tab (navigation round 2026-12-17, as iOS).
         // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
         if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
@@ -463,7 +480,11 @@ object RestWord {
 @Composable
 private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, isLastNight: Boolean, currentYear: Int,
                            canBack: Boolean, canForward: Boolean,
-                           onBack: () -> Unit, onForward: () -> Unit) {
+                           onBack: () -> Unit, onForward: () -> Unit, firstDay: LocalDate?, onPick: (LocalDate) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    if (picking && night != null && firstDay != null) {
+        ForgeDayPicker(Instant.ofEpochSecond(night.endTs).atZone(zone).toLocalDate(), onPick, firstDay) { picking = false }
+    }
     val locale = Locale.getDefault()
     val clockFormat = rememberClockFormatter()
     val historicalDate = night?.takeUnless { isLastNight }?.let {
@@ -483,7 +504,9 @@ private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, isLastNight: Bo
             Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.forge_previous_night),
                  tint = if (canBack) Forge.sceneInk.text else Forge.sceneInk.tertiary)
         }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.weight(1f).clickable(enabled = night != null, onClickLabel = com.noop.core.StudioText.t("Choose a day"),
+                                             role = androidx.compose.ui.semantics.Role.Button) { picking = true },
+               horizontalAlignment = Alignment.CenterHorizontally) {
             Text(historicalDate ?: label, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.sceneInk.text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             if (historicalDate != null) {
@@ -1061,6 +1084,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
                         // How steady the bedtime is, under the similar nights as on iOS.
                         ForgeBedtimeRegularityCard()
+                        ForgeFreeDaySleepCard()
                         ForgeGoalsContextCard("sleep")
                     }
                 }
@@ -1078,7 +1102,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
  */
 @Composable
 internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeTs: Long?, embedded: Boolean = false) {
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val syncing = rememberDebouncedSyncing(live.backfilling)
     val note by produceState<com.noop.core.CoreSleepFreshness.Note?>(null, latestWakeTs, syncing, live.analyzingHistory,
                                                                       live.lastSyncAt, live.lastSyncError, live.syncChunksThisSession) {

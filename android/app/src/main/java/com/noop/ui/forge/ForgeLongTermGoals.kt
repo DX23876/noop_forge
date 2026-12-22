@@ -219,7 +219,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
         error?.let { Text(it, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve()) }
         if (step >= SetupStep.Value && draft != null) {
             val last = step == SetupStep.Preview
-            val ready = draft?.state?.let { it.template != JOURNAL_HABIT || it.habitKey != null } ?: false
+            val ready = draft?.startProblem == null && (draft?.state?.let { it.template != JOURNAL_HABIT || it.habitKey != null } ?: false)
             // A rhythm goal is its weekly goal, so it goes straight to the preview.
             val nextStep = if (step == SetupStep.Value && draft?.shape == "consistency") SetupStep.Preview
                            else SetupStep.entries.getOrElse(step.ordinal + 1) { SetupStep.Preview }
@@ -360,10 +360,25 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                 }
                 val step = if (d.shape == "best") 0.5 else d.levelStep
                 val bodyUnits = com.noop.ui.UnitPrefs.system(LocalContext.current)
+                if (s.template in listOf("body.weightLose", "body.weightGain")) {
+                    WeightStartDateControl(s.startDay, d.startReadingKg, d.startReadingDay) { change(s.copy(startDay = it)) }
+                    RowDivider()
+                    if (s.startDay == null) {
+                        SettingRow(stringResource(R.string.goal_start_weight)) {
+                            Stepper(levelText(s.baseline, d.metric),
+                                onMinus = { change(s.copy(baseline = shownStep(s.baseline, d.metric, step, -1, bodyUnits).coerceAtLeast(d.levelLow))) },
+                                onPlus = { change(s.copy(baseline = shownStep(s.baseline, d.metric, step, 1, bodyUnits).coerceAtMost(d.levelHigh))) })
+                        }
+                        RowDivider()
+                    }
+                }
                 SettingRow(stringResource(R.string.forge_goals_target)) {
                     Stepper(levelText(s.target, d.metric),
                             onMinus = { change(s.copy(target = shownStep(s.target, d.metric, step, -1, bodyUnits).coerceAtLeast(if (d.shape == "best") step else d.levelLow))) },
                             onPlus = { change(s.copy(target = shownStep(s.target, d.metric, step, 1, bodyUnits).coerceAtMost(if (d.shape == "best") 500.0 else d.levelHigh))) })
+                }
+                d.startProblem?.let {
+                    Text(it, style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
                 }
                 if (d.shape != "average") {
                     RowDivider()
@@ -442,15 +457,36 @@ private fun PreviewStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.C
     }
 }
 
+/**
+ * Where a weight goal starts, for the setup and the editor: typed, or on an earlier [day] (`yyyy-MM-dd`) whose weigh-in
+ * the core looks up. A start that cannot be saved is said by the screen around it (`startProblem`).
+ */
 @Composable
-private fun DateText(epoch: Double, onPicked: (Double) -> Unit) {
+internal fun WeightStartDateControl(day: String?, readingKg: Double?, readingDay: String?, onDay: (String?) -> Unit) {
+    fun epoch(key: String) = LocalDate.parse(key).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().toDouble()
+    ForgeToggleRow(stringResource(R.string.goal_start_date), null, day != null) { useDate ->
+        onDay(if (useDate) LocalDate.now().toString() else null)
+    }
+    if (day != null) {
+        DateText(epoch(day), past = true) {
+            onDay(Instant.ofEpochSecond(it.toLong()).atZone(ZoneId.systemDefault()).toLocalDate().toString())
+        }
+        if (readingKg != null && readingDay != null) {
+            Text(stringResource(R.string.goal_start_reading, levelText(readingKg, "weight"), epochDate(epoch(readingDay))),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun DateText(epoch: Double, past: Boolean = false, onPicked: (Double) -> Unit) {
     val context = LocalContext.current
     Text(epochDate(epoch), style = Forge.type.body, color = Forge.colors.accent,
          modifier = Modifier.clickable(role = Role.Button) {
              val d = Instant.ofEpochSecond(epoch.toLong()).atZone(ZoneId.systemDefault()).toLocalDate()
              android.app.DatePickerDialog(context, { _, y, m, day ->
                  onPicked(LocalDate.of(y, m + 1, day).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().toDouble())
-             }, d.year, d.monthValue - 1, d.dayOfMonth).apply { datePicker.minDate = System.currentTimeMillis() }.show()
+             }, d.year, d.monthValue - 1, d.dayOfMonth).apply { if (past) datePicker.maxDate = System.currentTimeMillis() else datePicker.minDate = System.currentTimeMillis() }.show()
          }.padding(vertical = 8.dp))
 }
 
@@ -562,6 +598,14 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
             after()
         }
     }
+    var editingGoal by rememberSaveable { mutableStateOf(false) }
+    if (editingGoal && goal != null) {
+        GoalEditorPage(goal.id) { saved ->
+            editingGoal = false
+            if (saved) { revision++; onChanged() }
+        }
+        return
+    }
     if (journeyOpen && goal != null) {
         BackHandler { journeyOpen = false }
         LongTermJourneyPage(goal.id, onBack = { journeyOpen = false }, onChanged = { revision++; onChanged() })
@@ -618,6 +662,10 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
         }
         LongTermSectionHeader(stringResource(R.string.forge_ltp_manage))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            if (goal.canEdit) {
+                ForgeLinkRow(stringResource(R.string.forge_th_edit), detail = null) { editingGoal = true }
+                RowDivider()
+            }
             ForgeLinkRow(stringResource(R.string.forge_lj_open), detail = null) { journeyOpen = true }
             RowDivider()
             if (p != null) {

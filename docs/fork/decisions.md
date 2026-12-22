@@ -13,6 +13,8 @@ hold).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | **Smart trainer control (FTMS) lives in one core state machine** (`FTMSTrainerControl`): control begins only with a fresh press on Start, watts stay in the range the trainer states, stop works in every phase and ends with a reset or, unanswered, with a disconnect; a lost connection never resumes by itself. Only six commands can be encoded; wheel size and spin-down calibration cannot | It moves hardware under a rider. Both platforms carry bytes only, so neither can add a way to start or skip a stop. Unchecked on a real trainer (G9, G32, G39) |
+| 2026-12-22 | **Strava data never reaches the coach** (G8), as a type: `CoachDataReading` answers `CoachWorkouts`, which can only be made through the filter. Held back: rows filed under Strava and Apple Health workouts Strava's app wrote; if the writers cannot be read, every Apple Health workout. Matching the plan on the device keeps all workouts (`planMatchingWorkouts`) | Strava's API agreement bars AI use. Open: Health Connect stores no writer app, and totals (training load, goals) still count such workouts |
 | 2026-12-17 | **The Kotlin scoring fallback leaves Android.** Without the Swift core Android shows no scores: `IntelligenceEngine` and the Kotlin analytics that ran only while `coreOwnsScores` was false (no core in the build) are deleted with their Kotlin unit tests, and no caller falls back to a Kotlin copy. Presentation helpers stay Kotlin. Answers question 1 of the code-health reports of 2026-12-08, 2026-12-14 and 2026-12-17 | Since 2026-11-01 (`android/CORE-ONLY-PLAN.md`) the core scores every day and the Kotlin engine stood down whenever the core was loaded, which is every shipped build. The copy never ran but invited changes to the wrong side, against "logic lives in the core, never in Kotlin" (`AGENT_RULES.md`) |
 | 2026-12-16 | Agent bridge ([`AGENT_BRIDGE.md`](../AGENT_BRIDGE.md)): the self-hosted push (protocol 1.1) may read one thing back, food blocks from `<endpoint>/inbox`, handed only to the food block preview and never straight into the diary, behind its own switch, default off, only while push is set up; this is the one accepted exception to #1314's "never read data back" (`AGENTS.md`, scope; `SCOPE.md`). Plain HTTP goes only to numeric loopback, private LAN and Tailscale addresses (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`); every host name, `*.ts.net` included, needs HTTPS. The push also sends the day's nutrition score as the `foodScore` stream | The owner wants a personal agent to read the food diary and suggest meals; the preview keeps the wearer in charge of every entry, and everything else an inbox carries is discarded. A `.ts.net` name can be published to the internet by Tailscale Funnel and says nothing about where it resolves, while a tailnet address cannot leave WireGuard. The score is the figure the wearer sees per day, so the agent can talk about the same number |
 | 2026-12-14 | Calm chrome for the whole app ([`design/calm-chrome-2026-12-14.md`](design/calm-chrome-2026-12-14.md)): neutral tiles and cards, symbols in the secondary colour instead of coloured squares, no glow except the score rings, no tracked capitals, a calmer Today scene. Area colour moves to symbols, charts and the tab. Supersedes the tile glow (2026-12-07) and the glowing bell (2026-11-28) | The owner found Today dated; the audit traced it to photo, frosted cards, icon squares, washes, tracked capitals and glow, all in shared components |
@@ -3880,5 +3882,71 @@ Analysis migration required: no
   by the language alone, not the device's region. An unusable figure is a dash.
 - Fifteen reads of the training, food and metric-series stores use `asyncRead` like the rest: they no longer wait for each
   other on the store's actor. Within one task a read still follows the write before it.
+
+Analysis migration required: no
+
+### 2026-12-22 — iPhone: loading is not empty, and pages do not redraw with every heart rate
+
+- **Loading placeholders** (`ForgePageLoading`, `ForgeLinesLoading` in `ForgeTileKit.swift`, named as on Android). "Nothing
+  yet", a zero or an invitation shows only after the first read has finished. A page that reads the repository's
+  memory (`repo.days`, `repo.sleeps`) also waits for `repo.loaded`, because that memory is empty before the first refresh.
+- **`UnobservedAppModel`** (`SleepPresentationStore.swift`). `AppModel` publishes about once a second while a strap sends
+  its pulse. A view that only calls it or hands it on takes it this way; a view that shows a published value keeps
+  `@EnvironmentObject`, best in a small leaf (`ForgeSleepBodyClock`).
+- The Test Centre watches `Repository`; the four illness values in `AppModel` publish only a real change.
+- A caption wraps rather than being cut off. Two tiles side by side stand under each other at the accessibility text
+  sizes, or where `ViewThatFits` finds no room.
+- Not changed: views that watch `Repository` for its store alone. It publishes per refresh and not per second, so they
+  gain little and each needs its own check.
+
+Analysis migration required: no
+
+### 2026-12-22 — Android: no page asks the core while it draws or in a tap, and a beat redraws the beat
+
+- **Helpers to use, instead of a new pattern per page.** `ForgeCorePrefs` / `rememberCorePrefs` hold the core's settings
+  as state (loading until read once, a change shows at once); `ForgeWrites.run` stores what a tap changes, in the order
+  of the taps and outside the page; `rememberCoreWords` keeps texts of the core; `CoreTable` holds fixed tables, asked
+  for at launch; `WorkoutEditing.shownSport` never waits and stays blank until the name is known. `localizedSport` may
+  wait and is for work off the main thread. Still allowed on the main thread: `StudioText.t` (cached) and the wrist
+  channel rules.
+- **A changed app language drops every kept word of the core** (`AppLanguagePrefs.applyToCore`), after the core has the
+  new language and before the activity is built again.
+- **Battery alerts run on a change** (`BatteryCheckGate`): a new percentage, the charger or an alert switch. A run the core
+  did not answer comes back after a minute, and an alert counts as given only once the core took it. Before, the key was
+  compared but never stored, so the checks ran with every live second.
+- **`rememberLive` for facts of the strap link.** `AppViewModel.live` is published with every heartbeat; a page that
+  collects it whole is composed again each second. Only surfaces that show the pulse collect it.
+- **Long lists**: `SettingsLazyColumn` for pages that grow with the history, `ForgeLongRows` for many rows in one card.
+
+Unverified: written without a Gradle build; the new JVM tests (`BatteryCheckGateTest`, `ForgeLiveFactsTest`) have not run.
+
+Analysis migration required: no
+
+### 2026-12-22 — Charts speak, Training pages swipe, Android captions wrap
+
+- **One sentence for every chart, from the core.** `ChartSpeech.summary` (range, latest value, direction) is what both
+  phones read out; Android asks for it with `read.chartSpeech`. Up or down is said only where a Mann-Kendall test finds
+  a trend (`SeriesDirection`), otherwise the sentence does not claim one. A new chart uses `spokenChart` (both phones); on the iPhone
+  `chartAudio` adds the audio graph. On Android the sentence is asked for only while a screen reader is on
+  (`rememberScreenReaderOn`).
+- **Small controls**: `tapArea` widens the touch on the iPhone without changing the drawing. Compose widens a small
+  clickable to 48 dp by itself.
+- **A page picker's swipe is `PageSwipe` / `Modifier.pageSwipe`**: one page per swipe, no wrap, 50 pt and clearly sideways.
+  Only the open page exists; its scroll place is kept. On Android the modifier goes outside the vertical scroll, so
+  whatever on the page takes the drag keeps it. On the iPhone a sideways row on such a page says so with
+  `forgeKeepsSideSwipe`. With "swipe between tabs" on, the iPhone changes the tab only past the
+  first or last page.
+- **Android captions** follow the iPhone's rule: wrap, at least two lines, side by side only where it fits.
+
+Unverified: neither app was built; the swipe was not tried on a phone, nor VoiceOver or TalkBack listened to.
+### 2026-12-22: One operation asks the store the same question once
+
+- `CoreCall` opens a read scope (`WhoopStore.sharingReads`) for Today, goals, momentum, food, weight, training, sleep, journal,
+  widgets and long view. Inside it a repeated query, or a range inside one already read in full, is answered from the
+  first read. Every commit of any table ends that, so nobody sees a stale row; outside a scope nothing changed.
+- A new store read joins by using `sharedRead` or `sharedRange` instead of `asyncRead`. Its name and arguments must hold
+  everything the answer depends on.
+- `CoreReadSharingTests` holds every operation's answer against the plain reads and sets a ceiling on the number of
+  queries, so a query inside a loop is noticed. No index was needed. Figures: `performance.md`.
 
 Analysis migration required: no

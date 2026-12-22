@@ -80,12 +80,20 @@ struct ForgeSleepHead: View {
                 NavigationLink(value: TabRoute.metric("sleep_total_min")) { durationBlock }
                     .buttonStyle(LiquidPressStyle())
                 Spacer(minLength: 8)
-                NavigationLink(value: ForgeRoute.rest(rest)) { ForgeHeadRestRing(rest: rest) }
+                NavigationLink(value: restRoute) { ForgeHeadRestRing(rest: rest) }
                     .buttonStyle(LiquidPressStyle())
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    /// An earlier night opens its own day; the page of the newest one describes last night.
+    private var restRoute: ForgeRoute {
+        func day(_ ts: Int) -> String { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(ts))) }
+        let wake = day(night.session.endTs)
+        guard let latestWakeTs, wake < day(latestWakeTs) else { return .rest(rest) }
+        return .scoreDay(.rest, day: wake)
     }
 
     private func statusLine(_ words: SleepFreshnessWords) -> some View {

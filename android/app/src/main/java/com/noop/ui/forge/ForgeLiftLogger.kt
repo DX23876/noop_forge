@@ -579,5 +579,11 @@ internal fun progressionLine(reason: String?): String? = when (reason) {
     "held_by_safety" -> StudioText.t("Same as last time while your health comes first")
     "light_week" -> StudioText.t("Welcome back: fewer sets this week, same weight")
     "important_date" -> StudioText.t("Easy last time and your date matters, so two steps up")
+    "training_max_week" -> StudioText.t("This week’s weights come from your training max")
+    "training_max_raised" -> StudioText.t("Strong round, so your training max went up")
+    "training_max_lowered" -> StudioText.t("Two rounds fell short, so your training max went down to rebuild")
+    "exercise_eased" -> StudioText.t("Lighter for a while, as you chose")
+    "easier_day" -> StudioText.t("An easier day, as you chose")
+    "lighter_week" -> StudioText.t("A lighter week for this muscle: fewer sets, same weight")
     else -> null
 }

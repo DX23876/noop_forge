@@ -42,7 +42,9 @@ public enum IntervalsICUError: String, Error, Sendable {
 }
 
 /// The wearer's own athlete id and personal API key (intervals.icu Settings, Developer Settings).
-public struct IntervalsICUCredentials: Equatable, Sendable {
+/// Printing, interpolating or dumping one never shows the key, so it cannot reach a log by accident.
+public struct IntervalsICUCredentials: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible,
+                                       CustomReflectable {
     public var athleteID: String
     public var apiKey: String
 
@@ -54,6 +56,10 @@ public struct IntervalsICUCredentials: Equatable, Sendable {
     public var authorization: String {
         "Basic " + Data("API_KEY:\(apiKey)".utf8).base64EncodedString()
     }
+
+    public var description: String { "IntervalsICUCredentials(key \(apiKey.isEmpty ? "missing" : "hidden"))" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["key": apiKey.isEmpty ? "missing" : "hidden"]) }
 }
 
 public enum IntervalsICU {

@@ -18,6 +18,11 @@ extension CoreCall {
         case "trends.wearCalendar":
             // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
             return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))
+        case "trends.importEnd":
+            // The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`),
+            // by the series' name; `{}` when there is no line to draw.
+            let ends = await ImportedHistoryEnd.read(reader: reader, to: StoreReader.localDayKey(Date()))
+            return CoreRead.json(Dictionary(uniqueKeysWithValues: ends.map { ($0.key.rawValue, $0.value) }))
         case "trends.changeSummary":
             // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
             // the headline the iPhone shows, from the store, for a span in days.
@@ -163,7 +168,32 @@ extension CoreCall {
             return await stored { try await reader.store.dailyMetrics(deviceId: string("deviceId"), from: string("from"), to: string("to")) }
         case "read.labMarkers":
             // The Lab Book's readings for one category, as Apple's `LabBookView` reads them.
-            return await stored { try await reader.store.labMarkers(deviceId: string("deviceId"), category: string("category")) }
+            return await stored { try await reader.store.labRecords(deviceId: string("deviceId"), category: string("category")) }
+        case "read.bloodPressure":
+            // Both numbers of every reading and the mmHg axis, as Apple's `BloodPressureCard` draws them.
+            let from = string("from")
+            return await stored { try await reader.store.bloodPressureCourse(deviceId: string("deviceId"), from: from.isEmpty ? nil : from) }
+        case "report.appointment":
+            // The wearer's own records for the shareable report, as Apple's `TrendsReportSheet` adds them.
+            return CoreRead.json(await AppointmentReport.read(
+                reader: reader, recordsDevice: string("deviceId"), parts: AppointmentReport.Part.chosen(string("parts")),
+                from: string("from"), to: string("to"),
+                languageTag: string("lang").isEmpty ? "en" : string("lang")))
+        case "labs.importBloodPressure":
+            // Health Connect's readings of the window that was read whole; one that failed must not come here.
+            struct Wire: Decodable { var readings: [HealthBloodPressure] }
+            guard let data = try? JSONSerialization.data(withJSONObject: ["readings": args["readings"] ?? []]),
+                  let wire = try? JSONDecoder().decode(Wire.self, from: data), !string("from").isEmpty else { return #"{"error":"args"}"# }
+            return await stored {
+                let changed = try await reader.store.replaceHealthBloodPressureSnapshot(
+                    wire.readings, source: "health-connect", from: string("from"), to: string("to"))
+                return ["ok": true, "changed": changed]
+            }
+        case "labs.removeBloodPressure":
+            return await stored {
+                try await reader.store.removeHealthBloodPressure(source: "health-connect")
+                return ["ok": true]
+            }
         case "read.sleepSessions":
             // `StoreReader.unionSleepSessions` and its computed twin: every block of the union with near-identical
             // nights collapsed, naps kept, as `Repository` reads them for the Sleep screens.
@@ -217,6 +247,9 @@ extension CoreCall {
                                                              frontierUnix: (args["frontier"] as? NSNumber)?.intValue))
             }
             return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading))
+        case "today.whatIsComing":
+            // The list behind the first-week line (`WhatIsComing`): what still needs nights and how many.
+            return CoreRead.json(await CoreWhatIsComing.read(reader: reader, sex: string("sex")))
         case "today.firstWeekStart":
             // Setup finished: the first week starts today, whatever older data an import brings later.
             FirstWeekLine.markStart(todayKey: LogicalDay.key(Date())); return ok(true)

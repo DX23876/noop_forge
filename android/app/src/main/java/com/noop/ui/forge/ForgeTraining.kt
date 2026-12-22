@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -231,7 +234,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     var showAll by remember { mutableStateOf(false) }
     var addingWorkout by remember { mutableStateOf(false) }
     var configuring by remember { mutableStateOf<Sport?>(null) }
-    val activeWorkout by viewModel.activeWorkout.collectAsStateWithLifecycle()
+    // Only which sport is running: the workout itself is published with every beat, and this page is long.
+    val runningState = viewModel.activeWorkout.collectAsStateWithLifecycle()
+    val runningSport by remember { androidx.compose.runtime.derivedStateOf { runningState.value?.sport } }
     // Also after each analysis pass, so a session synced while the tab stays open reaches Recent and the year.
     val coreRevision = rememberDataKey("strength", "workouts", "soreness", "profile", "daily")
     LaunchedEffect(revision, coreRevision) {
@@ -251,13 +256,13 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val startWithGps = rememberRequestLocation { granted ->
         val test = pendingTest
         pendingTest = null
-        if (test != null) { if (granted) { viewModel.startFitnessTest(test); showLive = true } }
-        else { pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) }; showLive = true }
+        if (test != null) { if (granted) viewModel.startFitnessTest(test) { showLive = true } }
+        else pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) { showLive = true } }
     }
     fun startCardio(sport: Sport, gps: Boolean) {
         RecentSportsPrefs.record(context, sport.name)
         QuickStartPrefs.setRoute(context, sport.name, gps)
-        if (gps) { pendingSport = sport; startWithGps() } else { viewModel.startWorkout(sport, gpsEnabled = false); showLive = true }
+        if (gps) { pendingSport = sport; startWithGps() } else viewModel.startWorkout(sport, gpsEnabled = false) { showLive = true }
     }
 
     val s = snapshot
@@ -271,8 +276,19 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     // Goals and the other pages behind More, opened over the tab as Today opens them (new design).
     val more = rememberMoreNavigator()
     val workouts by viewModel.workouts.collectAsState()
+    // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    // Each page keeps its place; only the open one is composed and read.
+    val pageScrolls = listOf(rememberScrollState(), rememberScrollState(), rememberScrollState())
+    val pageShift = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    // The sections' order and what is hidden (#96), arranged by holding one (package 9).
+    val arrange = rememberPageArrange(com.noop.core.CorePageLayout.TRAINING)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
+        Modifier.fillMaxSize()
+            // Swiping turns one page (#128), as on iOS; the picker stays the way without a gesture. Not while arranging,
+            // where a card is dragged.
+            .pageSwipe(tab, TRAINING_PAGES, enabled = ForgeDesign.preview && s != null && !(tab == 0 && arrange.arranging), pageShift) { tab = it }
+            .verticalScroll(pageScrolls[tab]).padding(padding)
             .padding(horizontal = ForgeMetrics.screenPadding).widthIn(max = ForgeMetrics.maxContentWidth),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
@@ -292,26 +308,26 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             if (!snapshotRead) ForgePageLoading(cards = 3)
             return@Column
         }
-        // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
-        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
         if (ForgeDesign.preview) {
             TrainingPagePicker(tab) { tab = it }
             // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09), as iOS.
             Spacer(Modifier.height(14.dp))
         }
+        // Everything under the picker, in one column so a swiped page can arrive with a small push (not indented: the
+        // whole page is inside).
+        Column(Modifier.fillMaxWidth().graphicsLayer { translationX = pageShift.floatValue },
+               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
         val showW = !ForgeDesign.preview || tab == 0
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
-        if (showW && ForgeDesign.preview && !s.hasDraft && activeWorkout == null) {
+        if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
         }
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
-        // The sections' order and what is hidden (#96), arranged by holding one (package 9).
-        val arrange = rememberPageArrange(com.noop.core.CorePageLayout.TRAINING)
         val guidance = rememberTrainingGuidance(flagshipKey)
         // iOS's `TrainingSettingsSheet` behind the header's sliders: focus, view, pulse and health.
         if (tuning) TrainingSettingsSheet(guidance?.detailMode ?: "detailed", onChanged = { flagshipKey++ }) { tuning = false }
@@ -322,7 +338,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // strength plan, walking and running, "New plan" and the coach for today.
         val todayOpenIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
         val plannedToday = s.routines.firstOrNull { it.id in todayOpenIds }
-        val hubbed = ForgeDesign.preview && !s.hasDraft && activeWorkout == null
+        val hubbed = ForgeDesign.preview && !s.hasDraft && runningSport == null
         val flagship: @Composable (Boolean, Boolean, Boolean) -> Unit = { showPlans, showBody, showSafety -> ForgeTrainingFlagship(
             guidance, onChanged = { flagshipKey++ },
             strengthToday = if (hubbed && plannedToday != null) { { plan ->
@@ -347,9 +363,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             heartRate = { viewModel.bpm.value },
             showPlans = showPlans, showBody = showBody, showSafety = showSafety) }
         if (showW && !ForgeDesign.preview) flagship(true, true, true)
-        val live = activeWorkout
+        val live = runningSport
         if (!showW) Unit else if (s.hasDraft || live != null) {
-            InProgressCard(subtitle = live?.sport?.name, onResume = {
+            InProgressCard(subtitle = live?.name, onResume = {
                 if (live != null) showLive = true else page = TrainingPage.Session
             })
         } else if (ForgeDesign.preview) {
@@ -559,6 +575,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 AllInEntry(stringResource(R.string.forge_tl_cardio), Icons.Rounded.Speed, MenuTopic.heart.hue) { page = TrainingPage.Cardio },
                 AllInEntry(stringResource(R.string.forge_w_training_load), Icons.Rounded.Speed, MenuHue.teal) { page = TrainingPage.Load },
                 AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.neutral.hue) { tuning = true }))))
+        }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 
@@ -647,7 +664,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         // Your fitness with the self tests, then what works for you, compact until opened.
                         PageTitle(com.noop.core.StudioText.t("Fitness & progress"), close)
-                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
+                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = runningSport != null,
                                                 onStartWalk = { pendingTest = "sixMinuteWalk"; close(); startWithGps() })
                         ForgeWhatWorksCard(flagshipKey)
                     }
@@ -755,17 +772,21 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
     }
 }
 
+/** Workouts, Analysis and History. */
+private const val TRAINING_PAGES = 3
+
 /** iOS's Workouts / Analysis / History picker at the head of the Training tab. */
 @Composable
 private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
-    Row(Modifier.fillMaxWidth().background(colors.heroFill, CircleShape).padding(3.dp)) {
+    Row(Modifier.fillMaxWidth().background(colors.heroFill, CircleShape).padding(3.dp).selectableGroup()) {
         names.forEachIndexed { i, res ->
             val sel = i == selected
-            Box(Modifier.weight(1f).height(36.dp)
+            // At least as tall as drawn, so a large text size is not cut; Compose widens the touch to 48 dp.
+            Box(Modifier.weight(1f).heightIn(min = 36.dp)
                     .background(if (sel) colors.surfaceTop else Color.Transparent, CircleShape)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
+                    .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
                 Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
             }
@@ -1007,9 +1028,9 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (detail != null) {
-                    Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1,
+                    Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 2,
                          overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -1106,7 +1127,7 @@ private fun SessionRow(session: CoreTraining.Session, onOpen: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(session.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.forge_th_session_line, session.exerciseCount, session.workingSets),
                  style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
@@ -1909,14 +1930,14 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            val words = remember { com.noop.core.CoreTrainingFlagship.texts() }
+            val words = rememberCoreWords("training") { com.noop.core.CoreTrainingFlagship.texts() }
             Box(Modifier.fillMaxWidth()) {
                 Text(com.noop.core.StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
                      modifier = Modifier.align(Alignment.Center))
                 Box(Modifier.align(Alignment.CenterEnd)) { TintButton(words?.more?.done.orEmpty(), onClick = onDismiss) }
             }
             var templatesOpen by remember { mutableStateOf(false) }
-            val templatesTitle = remember { com.noop.ui.IntervalCore.words().optString("templates") }
+            val templatesTitle = rememberCoreWords("intervals") { com.noop.ui.IntervalCore.words() }?.optString("templates").orEmpty()
             ForgeGuidanceSettings(onChanged) {
                 ForgeModeSettings(detailMode) { onChanged() }
                 // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.

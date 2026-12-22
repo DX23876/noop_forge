@@ -70,12 +70,14 @@ public enum ExerciseTitles {
 
     /// Whether a search matches an exercise, by its English name OR the name shown in the app's language, ignoring
     /// case and accents: a Spanish wearer finds "Press de banca" by typing "banca", and still finds it by "bench".
+    /// Words may come in any order and as the abbreviations lifters write (`ExerciseSearch`), "press db" for instance.
     public static func matches(id: String, english: String, query: String) -> Bool {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if needle.isEmpty { return true }
         if contains(english, needle) { return true }
         let shown = title(id: id, english: english)
-        return shown != english && contains(shown, needle)
+        if shown != english, contains(shown, needle) { return true }
+        return ExerciseSearch.meetsEveryWord(needle, names: [english, shown])
     }
 
     /// `matches(id:english:query:)` for an exercise definition.
@@ -84,7 +86,9 @@ public enum ExerciseTitles {
         if needle.isEmpty { return true }
         if contains(exercise.title, needle) { return true }
         let shown = title(exercise)
-        return shown != exercise.title && contains(shown, needle)
+        if shown != exercise.title, contains(shown, needle) { return true }
+        return ExerciseSearch.meetsEveryWord(needle, names: [exercise.title, shown] + exercise.aliases,
+                                             extra: exercise.equipmentIds.flatMap(ExerciseSearch.words))
     }
 
     /// Exercises in the alphabetical order of the names a screen shows. The store lists them by their English title,

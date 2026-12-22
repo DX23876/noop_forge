@@ -255,7 +255,7 @@ struct ForgeTodayView: View {
                             ForgeFirstSyncLine()
                             // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
                             if let line = snapshot.firstWeek {
-                                ForgeFirstWeekLine(text: line, onClose: snapshot.firstWeekDismissible ? {
+                                ForgeWhatIsComingLine(text: line, onClose: snapshot.firstWeekDismissible ? {
                                     FirstWeekLine.dismissRecap()
                                     withAnimation(.snappy) { snapshot.firstWeek = nil }
                                     ForgeTodayMemory.keep(snapshot, day: Repository.logicalDayKey(Date()), deviceId: repo.deviceId)
@@ -1055,6 +1055,7 @@ struct ForgeTodayView: View {
                             Text(title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.accent)
                                 .padding(.horizontal, 14).frame(minHeight: 36)
                                 .background(Capsule().fill(ForgeColor.fill))
+                                .tapArea(4)
                         }
                         .buttonStyle(.plain)
                     } else {
@@ -1180,9 +1181,9 @@ struct ForgeTodayView: View {
                     Label("From your memory", systemImage: "brain")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(ForgeColor.secondaryOnPicture)
+                        .frame(minHeight: 32).tapArea(6)
                 }
                 .buttonStyle(.plain)
-                .frame(minHeight: 32)
             }
             if !entry.detail.isEmpty {
                 let opened = openedNotes.contains(entry.id) || entry.detail.count <= Self.shortNoteLength
@@ -1311,9 +1312,11 @@ struct ForgeTodayView: View {
                 if asking.contains(entry.id) {
                     ProgressView().controlSize(.small)
                 } else {
-                    Button("More in the chat") { focusNote(entry); onCoach() }
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                        .buttonStyle(.plain).frame(minHeight: 36, alignment: .leading)
+                    Button { focusNote(entry); onCoach() } label: {
+                        Text("More in the chat").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                            .frame(minHeight: 36, alignment: .leading).tapArea(4)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(12)
@@ -1527,7 +1530,7 @@ struct ForgeTodayView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
@@ -2063,6 +2066,7 @@ struct ForgeTodayView: View {
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(ForgeColor.tertiary)
                         }
                         .frame(minHeight: 36)
+                        .tapArea(4)
                     }
                     .buttonStyle(.plain)
                 }
@@ -2211,7 +2215,7 @@ struct ForgeTodayView: View {
                 .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
                     Spacer(minLength: 6)
                     if let time {
                         Text(time).font(.system(.footnote).monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
@@ -2878,7 +2882,7 @@ private struct ForgeHeroChamber: ViewModifier {
 }
 
 /// The first-week line under Today's header: a quiet row with a calendar symbol, no card of its own.
-private struct ForgeFirstWeekLine: View {
+struct ForgeFirstWeekLine: View {
     let text: String
     var onClose: (() -> Void)? = nil
 

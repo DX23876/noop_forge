@@ -24,6 +24,8 @@ struct ForgeStageLanes: View {
     let night: Night
     @EnvironmentObject private var repo: Repository
     @State private var nightHR: [HRBucket] = []
+    /// The night's pulse has been read once, so the card may say that there is none.
+    @State private var pulseRead = false
     /// Which chart this card draws, chosen in its header and kept on this device (Android keeps the same
     /// choice under the same key in its preferences).
     @AppStorage(ForgeNightChart.storageKey) private var chartRaw = ForgeNightChart.lanes.rawValue
@@ -126,7 +128,10 @@ struct ForgeStageLanes: View {
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         // Keyed on the window the night now has, so a corrected bed or wake time reloads the line.
         .task(id: [night.session.effectiveStartTs, night.session.endTs]) {
-            nightHR = await repo.hrBuckets(from: night.session.effectiveStartTs, to: night.session.endTs, bucketSeconds: 180)
+            let read = await repo.hrBuckets(from: night.session.effectiveStartTs, to: night.session.endTs, bucketSeconds: 180)
+            guard !Task.isCancelled else { return }
+            nightHR = read
+            pulseRead = true
         }
     }
 
@@ -159,12 +164,17 @@ struct ForgeStageLanes: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Heart rate through the night"))
         .accessibilityValue(Text(pulseSummary(low: low)))
+        .chartAudio(String(localized: "Heart rate through the night"), [.dated(nightHR.filter { $0.bpm > 0 }.map {
+            (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
+        }, as: .time)], as: .number(unit: "bpm"))
     }
 
     /// The pulse curve in words: its range over the night and when it was lowest.
     private func pulseSummary(low: HRBucket?) -> String {
         let beats = nightHR.map(\.bpm).filter { $0 > 0 }
-        guard let lo = beats.min(), let hi = beats.max() else { return String(localized: "No heart rate for this night") }
+        guard let lo = beats.min(), let hi = beats.max() else {
+            return pulseRead ? String(localized: "No heart rate for this night") : String(localized: "loading")
+        }
         let range = String(localized: "from \(Int(lo.rounded())) to \(Int(hi.rounded())) bpm")
         guard let low else { return range }
         let at = Self.clock.string(from: Date(timeIntervalSince1970: TimeInterval(low.ts)))

@@ -72,6 +72,63 @@ phones:
 | Tab switch (median) | – | – |
 | Plus sheet (median) | – | – |
 
+## What the core asks the database (2026-12-22)
+
+Measured with `CoreReadMeasurementTests` (`NOOP_READ_BENCH=<file>`, `NOOP_READ_DETAIL=1` lists every query) over a
+synthetic store in a file: a year of days, nights, workouts, lifts and meals, four weeks of heart rate every five
+seconds. Debug build on the Mac. "Repeated" counts queries asked again word for word in the same operation.
+
+**Read the counts as exact and the times as rough.** The two runs fell into moments of different load on the Mac: reads
+nothing was changed in also came out up to three times faster in the second (`read.tileHistory weight`, 6.7 to 2.3 ms). No
+phone was measured.
+
+| Operation | Queries before | after | Repeated before | after | Median ms before | after |
+|---|---|---|---|---|---|---|
+| `food.day` | 24 | 3 | 1 | 0 | 6.7 | 3.0 |
+| `momentum.feed` | 195 | 98 | 52 | 12 | 436.0 | 96.4 |
+| `goals.snapshot` | 156 | 69 | 46 | 7 | 387.5 | 94.5 |
+| `today.snapshot` | 12 | 10 | 0 | 0 | 12.3 | 4.0 |
+| `today.stateLine` | 17 | 12 | 0 | 0 | 15.3 | 4.6 |
+| `today.status` | 56 | 45 | 4 | 0 | 138.0 | 42.2 |
+| `read.tileHistory steps` | 29 | 20 | 9 | 0 | 25.4 | 4.2 |
+| `read.tileHistory weight` | 6 | 6 | 0 | 0 | 6.7 | 2.3 |
+| `read.tileHistory hrv` | 7 | 7 | 0 | 0 | 6.6 | 2.4 |
+| `read.tileHistory sleep_performance` | 9 | 9 | 0 | 0 | 7.2 | 2.7 |
+| `read.tileHistory active_kcal` | 6 | 6 | 0 | 0 | 7.3 | 2.2 |
+| `read.tileHistory protein_g` | 11 | 6 | 0 | 0 | 8.2 | 2.3 |
+| `read.tileHistory vo2max` | 7 | 7 | 0 | 0 | 33.2 | 7.3 |
+| `read.tileHistory strain` | 7 | 7 | 0 | 0 | 7.5 | 2.4 |
+| `read.liveEffort` | 20 | 13 | 0 | 0 | 13.2 | 9.7 |
+| `read.workouts` | 16 | 9 | 0 | 0 | 49.7 | 11.5 |
+| `training.snapshot` | 40 | 28 | 7 | 2 | 250.0 | 97.0 |
+| `training.week` | 62 | 47 | 8 | 4 | 168.3 | 74.8 |
+| `training.guidance` | 63 | 45 | 6 | 2 | 162.3 | 93.0 |
+| `training.goalReadings` | 45 | 38 | 2 | 2 | 123.9 | 83.0 |
+| `training.instruments` | 155 | 47 | 3 | 0 | 67.5 | 19.2 |
+| `training.load` | 77 | 49 | 6 | 0 | 245.7 | 114.9 |
+| `training.history` | 62 | 46 | 6 | 0 | 740.0 | 125.3 |
+| `training.strength` | 64 | 35 | 15 | 0 | 278.5 | 120.9 |
+| `training.cardio` | 91 | 58 | 9 | 5 | 153.0 | 45.2 |
+| `training.library` | 4 | 4 | 0 | 0 | 392.4 | 82.8 |
+| `weight.snapshot` | 4 | 4 | 0 | 0 | 6.1 | 5.9 |
+| `widgets.fitness` | 25 | 18 | 0 | 0 | 37.0 | 12.4 |
+| `food.week` | 13 | 2 | 11 | 0 | 15.8 | 6.4 |
+| `food.habit` | 2 | 2 | 0 | 0 | 1.5 | 0.7 |
+| `food.recents` | 1 | 1 | 0 | 0 | 9.9 | 8.7 |
+
+Where it went:
+
+- **One read scope per operation** (`WhoopStore.sharingReads`, `SharedReads`). The goals asked for every logged set of a
+  year, of 400 days and of the whole history, one after the other. Now the widest read comes first and the narrower ones
+  are cut out of it. A write of any table ends the sharing, also the operation's own, and nothing outlives the operation.
+- **Decoding.** A copied row finds a column by comparing every name in turn; for logged sets that cost more than the
+  query. The busy reads decode from the running statement (`Row.decodeAll`).
+- **Loops.** One query over all workout sources, one over all nutrition sources and keys, one for the tags of all fitness
+  estimates; a kilometre's pulse is cut from its session's trace.
+- **Work between the queries.** The load comparison built a set of the whole history for every single day; the exercise
+  library worked out each exercise's muscles nineteen times.
+- **No new index.** `EXPLAIN QUERY PLAN` shows every one of these queries searching an existing index.
+
 ## Loading is not empty
 
 One rule on both phones: `LoadPhase` (StrandDesign, iPhone) and `ForgeLoadPhase` (Android) answer whether a figure

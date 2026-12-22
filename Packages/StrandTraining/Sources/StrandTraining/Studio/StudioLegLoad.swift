@@ -7,7 +7,7 @@ import Foundation
 // read this file and nothing else.
 //
 // The figure is a planning number, never shown to the wearer as a measurement. Its parts are NOOP assumptions, named
-// here once (docs/fork/training-studio/science.md topic 15): no study gives one scale for running, riding and lifting.
+// here once (docs/fork/training-studio/science.md topic 22): no study gives one scale for running, riding and lifting.
 // What the evidence does support is the direction: running loads the legs eccentrically and at impact, cycling and
 // swimming do not (Millet 2009, PMID 19290675), and heavy leg work and hard runs both leave fatigue for a day or more
 // (Thomas 2018; Stanley 2013).

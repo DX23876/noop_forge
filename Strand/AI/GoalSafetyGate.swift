@@ -71,7 +71,13 @@ enum GoalSafetyGate {
 
     /// Assess the rate `goal` implies. `bodyWeightKg` comes from the user's profile and is only used
     /// for weight goals (to normalise the rate); pass whatever the profile holds.
-    static func assess(goal: CoachGoal, bodyWeightKg: Double, now: Date = Date()) -> Assessment {
+    ///
+    /// `currentWeightKg` is what the wearer weighs now, where that is known. The rate still ahead is what is judged:
+    /// from there to the target in the weeks left. From the goal's start instead, a goal begun months ago at 100 kg,
+    /// now at 90 with 85 as its target, was warned about 15 kg in the weeks left for 5. Without it (no weigh-in) the
+    /// start stands in, as for a goal set today.
+    static func assess(goal: CoachGoal, bodyWeightKg: Double, currentWeightKg: Double? = nil,
+                       now: Date = Date()) -> Assessment {
         let none = Assessment(verdict: .notApplicable, ratePerWeek: nil,
                               rateDescription: nil, warning: nil)
         guard goal.kind.isQuantified,
@@ -80,13 +86,15 @@ enum GoalSafetyGate {
               let weeks = goal.weeksRemaining(from: now), weeks > 0
         else { return none }
 
-        let change = target - baseline
+        let change = target - (goal.kind == .weight ? currentWeightKg ?? baseline : baseline)
         let ratePerWeek = change / weeks
         guard abs(change) > 0 else { return none }
+        // Already past the target: nothing is left to lose or gain, so there is no pace.
+        if goal.kind == .weight, change * (target - baseline) <= 0 { return none }
 
         switch goal.kind {
         case .weight:
-            return assessWeight(ratePerWeek: ratePerWeek, bodyWeightKg: bodyWeightKg)
+            return assessWeight(ratePerWeek: ratePerWeek, bodyWeightKg: currentWeightKg ?? bodyWeightKg)
         case .run:
             return assessRunVolume(ratePerWeek: ratePerWeek, baseline: baseline)
         case .hardSets:
@@ -102,17 +110,20 @@ enum GoalSafetyGate {
     // MARK: - Per-kind rules
 
     private static func assessWeight(ratePerWeek: Double, bodyWeightKg: Double) -> Assessment {
+        // In the wearer's unit: this text stands on the goal screens.
+        let system = UnitPrefs.bodySystem
+        let rate = String(format: "%.2f %@/week", UnitFormatter.massValue(abs(ratePerWeek), system: system),
+                          UnitFormatter.massUnit(system))
         // Without a usable body weight we cannot normalise, and an absolute kg/week threshold would be
         // exactly the unfair-to-heavy-people rule this design avoids. Report the rate, judge nothing.
         guard bodyWeightKg > 0 else {
             return Assessment(verdict: .notApplicable,
                               ratePerWeek: ratePerWeek,
-                              rateDescription: String(format: "%.2f kg/week", abs(ratePerWeek)),
+                              rateDescription: rate,
                               warning: "Add your body weight in your profile and I can sense-check this rate.")
         }
         let fraction = abs(ratePerWeek) / bodyWeightKg
-        let desc = String(format: "%.2f kg/week (%.1f%% of body weight per week)",
-                          abs(ratePerWeek), fraction * 100)
+        let desc = rate + String(format: " (%.1f%% of body weight per week)", fraction * 100)
         let direction = ratePerWeek < 0 ? "lose" : "gain"
 
         if fraction > weightVeryAggressiveFraction {

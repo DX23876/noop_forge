@@ -37,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +60,8 @@ import com.noop.analytics.ReadinessEngine
 import com.noop.analytics.ScoreConfidence
 import com.noop.data.DailyMetric
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -588,7 +591,14 @@ private fun ReadinessSection(days: List<DailyMetric>, carriedDay: DailyMetric? =
     // anchor on the last scored day's key instead, and stamp the overline "Last night · <date>". Honest:
     // it's the real prior read; today's own readiness wins the instant tonight is scored.
     val anchorKey = carriedDay?.day ?: logicalDayKeyNow()
-    val readiness = remember(days, anchorKey) { ReadinessEngine.evaluate(days, today = anchorKey) }
+    // Read in the core, off the main thread. The last answer stays up while a newer one is worked out.
+    val read by produceState<ReadinessEngine.Readiness?>(null, days, anchorKey) {
+        value = withContext(Dispatchers.IO) { ReadinessEngine.evaluate(days, today = anchorKey) }
+    }
+    val readiness = read ?: run {
+        com.noop.ui.forge.ForgePageLoading(1)
+        return
+    }
     if (readiness.level == ReadinessEngine.Level.INSUFFICIENT) return
 
     val overline = carriedDay?.let { carriedCaption(it.day).localized() }

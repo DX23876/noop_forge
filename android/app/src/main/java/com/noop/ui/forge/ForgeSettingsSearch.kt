@@ -5,8 +5,8 @@ import com.noop.R
 
 /**
  * One searchable section of the Settings, after iOS `SettingsSearchEntry`: the name shown as a result row, the page it
- * lives on and the words a person might type looking for it. Keywords stay English, as on iOS (a reader of another
- * language still finds a section by its own, translated, name).
+ * lives on and the words a person might type looking for it. Keywords stay English, as on iOS; the core's word table
+ * takes a word typed in any offered language to them ([rememberSearchResults]).
  */
 internal class SettingsSearchEntry(val page: ForgeSettingsPage, @StringRes val titleRes: Int, val keywords: List<String>,
                                   /** Acts on a strap only: search leaves it out while a Health Connect watch is the active device. */
@@ -132,7 +132,8 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
 /**
  * The sections whose own name or keywords contain [query], in screen order, as iOS `SettingsSearchCatalog.matching`.
  * With a watch as the active device the strap-only sections (Strap, Battery & Recording, Strap Actions) are left out, the
- * same rows the Settings hub hides, so search never leads to a page that cannot work.
+ * same rows the Settings hub hides, so search never leads to a page that cannot work. By the typed letters alone; the
+ * page itself asks the core ([rememberSearchResults]).
  */
 internal fun matchingSettingsEntries(query: String, watchActive: Boolean = false, title: (Int) -> String): List<SettingsSearchEntry> =
     SETTINGS_SEARCH_ENTRIES.filter { e ->

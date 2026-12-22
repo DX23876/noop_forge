@@ -340,10 +340,13 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         ForgeOverlayPage(onDismiss = { weeklyOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
                 androidx.activity.compose.BackHandler { weeklyOpen = false }
-                ForgeWeeklyReportPage(viewModel, onBack = { weeklyOpen = false },
-                    onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
-                        com.noop.ui.CoachHandoff.pendingPrompt = prompt; weeklyOpen = false; selectTab(ForgeTab.Coach)
-                    } else null)
+                // A host of its own, so the report keeps its place while a day opens over it.
+                ForgeOverlayHost {
+                    ForgeWeeklyReportPage(viewModel, onBack = { weeklyOpen = false },
+                        onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
+                            com.noop.ui.CoachHandoff.pendingPrompt = prompt; weeklyOpen = false; selectTab(ForgeTab.Coach)
+                        } else null)
+                }
             }
         }
     }
@@ -388,7 +391,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         // tab bar showed through it.
         ForgeOverlayPage(onDismiss = { trendsOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), width, viewModel, onBack = { trendsOpen = false })
+                // A host of its own, so Trends keeps its place while a day opens over it.
+                ForgeOverlayHost {
+                    ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), width, viewModel, onBack = { trendsOpen = false })
+                }
             }
         }
     }
@@ -680,9 +686,9 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
         ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.size(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text,
-                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            subtitle?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2) }
+            Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+            // As many lines as it takes: a German sentence does not fit the English one's.
+            subtitle?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
         }
         Spacer(Modifier.size(ForgeMetrics.space2))
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))

@@ -460,12 +460,15 @@ enum FusionFormat {
         }
     }
 
-    /// "8,420" — grouped integer.
-    private static func integerGrouped(_ v: Double) -> String {
+    private static let integerFormatter: NumberFormatter = {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: v.rounded())) ?? "\(Int(v.rounded()))"
+        return f
+    }()
+    /// "8,420" — grouped integer.
+    private static func integerGrouped(_ v: Double) -> String {
+        integerFormatter.string(from: NSNumber(value: v.rounded())) ?? "\(Int(v.rounded()))"
     }
 
     /// "7h 12m" from a minutes value; "52m" under an hour; "0m" for nothing.

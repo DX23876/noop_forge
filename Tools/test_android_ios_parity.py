@@ -94,7 +94,7 @@ MORE_WITNESS = {
     "testCentre": (SETTINGS, "TestCentreScreen("),
     "powerSaving": (SETTINGS, "ForgeSettingsPage.BatteryRecording"),
     "settings": (MORE, "MoreDest.Settings"),
-    "settingsSearch": (MORE, "matchingSettingsEntries("),
+    "settingsSearch": (MORE, "rememberSearchResults("),
     "settingsPage": (MORE_TAB, "initialPage = page"),
     # iOS's Mi Band screen imports a Mi Fitness export; Android imports it under Settings › Data sources.
     "miBand": ("android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "XiaomiBandImporter.importExport"),
@@ -115,7 +115,7 @@ ROUTE_WITNESS = {
     "ageless": "ForgeAgeLessPage", "vitalBands": "ForgeVitalsPage",
     "strengthSession": "ForgeTrainingSessionDetailPage", "inbox": "UpdatesInboxScreen",
     "workout": "WorkoutDetailSheet", "cycle": "ForgeCyclePage", "food": "ForgeFoodPage", "foodAdd": "ForgeFoodPage",
-    "fitnessProgress": "ForgeFitnessProfileCard", "jetLag": "ForgeJetLagOverlay",
+    "fitnessProgress": "ForgeFitnessProfileCard", "jetLag": "ForgeJetLagOverlay", "scoreDay": "ForgeScoreDayOverlay",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).

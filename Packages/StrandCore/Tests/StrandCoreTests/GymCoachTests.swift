@@ -297,6 +297,21 @@ final class GymCoachTests: XCTestCase {
         XCTAssertEqual(d.exercises[1].sets.count, 3)
         XCTAssertEqual(Set(d.exercises[0].sets.filter { $0.phase == .work }.compactMap(\.weightKg)), [100])
         XCTAssertEqual(d.exercises[0].sets.map(\.index), Array(0..<4))
+        XCTAssertTrue(G.alreadyLighter(d), "taken once is enough")
+    }
+
+    func testALighterWeightKeepsTheSetsAndBothTakesBoth() {
+        var d = draft(sets: 5)
+        G.applyLighterDay(to: &d, choice: .lighterWeight, stepKg: { _ in 2.5 })
+        XCTAssertEqual(d.exercises[0].sets.filter { $0.phase == .work }.compactMap(\.weightKg), Array(repeating: 90, count: 5))
+        XCTAssertTrue(G.alreadyLighter(d))
+        var both = draft(sets: 5)
+        G.applyLighterDay(to: &both, choice: .both, stepKg: { _ in 2.5 })
+        XCTAssertEqual(both.exercises[0].sets.filter { $0.phase == .work }.compactMap(\.weightKg), [90, 90, 90])
+        var fewer = draft(sets: 5), plain = fewer
+        G.applyLighterDay(to: &fewer, choice: .fewerSets, stepKg: { _ in 2.5 })
+        G.applyLighterDay(to: &plain)
+        XCTAssertEqual(fewer.exercises.map { $0.sets.count }, plain.exercises.map { $0.sets.count })
     }
 
     // MARK: Dial

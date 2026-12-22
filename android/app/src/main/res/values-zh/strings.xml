@@ -847,7 +847,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">7晚基线 %1$s ms，正常波动范围 %2$s 至 %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">同时将手环日志写入系统日志 (logcat)，方便通过 adb 调试。默认关闭。</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android 通过 WorkManager 运行此任务（Doze 机制可能会导致延迟）。</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">校准中 (%1$s/%2$s 晚)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">取消</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">每日自动导出</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">调试日志</string>
@@ -862,8 +861,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">这会删除 NOOP 保存的所有计划手环日志和原始捕获文件。此操作无法撤销。</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">请注意：此测试模式当前处于关闭状态，因此日志中没有包含相关抓取数据。若需... useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">基于 PPG 信号的心率亚延迟插值 (v26 间隙填充算法)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">HRV 恢复就绪度评分 (实验性功能)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV 就绪度 (实验版)：%1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV 恢复就绪度 (Plews/Altini 算法模型)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">重新校准</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">重新校准“充能”基线</string>
@@ -4850,7 +4847,6 @@
     <string name="forge_tn_full">睡满一整晚的就寝时间</string>
     <string name="forge_tn_in_min">%1$d 分钟后</string>
     <string name="forge_tn_in_h">%1$s 小时后</string>
-    <string name="forge_tn_alarm">闹钟 %1$s</string>
     <string name="forge_w_week_plan">本周计划</string>
     <string name="forge_w_week_plan_sub">宽 · 已完成和计划的日子</string>
     <string name="forge_wp_days">7 天中有 %1$d 天训练</string>
@@ -5357,7 +5353,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s 克 · %3$s 大卡</string>
     <string name="forge_sl_tonight">今晚</string>
     <string name="forge_sl_full_recovery">以完全恢复</string>
-    <string name="forge_sl_need_alarm">需要 %1$s 小时 · 闹钟 %2$s</string>
     <string name="forge_sl_bed_counts">就寝时间按“闹钟”中设置的 %1$s 小时计算。</string>
     <string name="forge_sl_this_night">这一晚</string>
     <string name="forge_sl_no_stages">这一晚没有睡眠阶段。</string>
@@ -5382,7 +5377,6 @@
     <string name="forge_sl_year">年</string>
     <string name="forge_sl_need">需要 %1$s 小时</string>
     <string name="forge_sl_smart_alarm">智能闹钟</string>
-    <string name="forge_sl_smart_alarm_sub">在浅睡阶段叫醒你，闹钟 %1$s</string>
     <string name="forge_sl_bedtime">就寝时间</string>
     <string name="forge_sl_wind_down">放松</string>
     <string name="forge_sl_hours">%1$s 小时</string>
@@ -7650,7 +7644,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="wt_to_go">还差 %1$s</string>
     <string name="wt_all_stops">所有站点均已达到</string>
     <string name="wt_stops_reached">已达到 %1$d / %2$d 站</string>
-    <string name="wt_goal_counted_from">自 %2$s 设定目标时的 %1$s 起算。</string>
+    <string name="wt_goal_counted_from">自 %2$s 的 %1$s 起算。</string>
     <string name="wt_forecast">预报</string>
     <string name="wt_rate_current">当前</string>
     <string name="wt_rate_overall">总体</string>
@@ -9213,4 +9207,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <plurals name="live_session_ease_offs">
         <item quantity="other">%1$d 次放缓提示</item>
     </plurals>
+    <string name="goal_start_weight">起始体重</string>
+    <string name="goal_start_date">使用起始日期</string>
+    <string name="goal_start_reading">起始称重：%2$s 的 %1$s</string>
 </resources>

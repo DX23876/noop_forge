@@ -4,7 +4,7 @@ import Foundation
 //
 // Threshold blocks, intervals, hills, a play of pace (fartlek) and a run that gets faster (progression), each built for
 // the minutes of its day and held to a volume limit read from the week's running minutes. What the limit leaves over is
-// easy running before and after. The studies behind each kind are in docs/fork/training-studio/science.md topic 16; that
+// easy running before and after. The studies behind each kind are in docs/fork/training-studio/science.md topic 23; that
 // threshold work stays near a tenth of the week and one repeat near five minutes follows the open `jandroav/vtrain`
 // (Apache-2.0, idea only), the other limits are NOOP assumptions.
 //

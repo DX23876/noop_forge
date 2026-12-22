@@ -19,7 +19,15 @@ struct ForgeNutritionWidget: View {
     var compact: TileSize? = nil
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
-    @State private var reading: ForgeNutritionReading?
+    /// What the last read of this run found (`ForgeLastValues`), read again behind it.
+    @State private var reading: ForgeNutritionReading? = ForgeLastValues.value(ForgeLastValues.dayKey("nutrition.reading"))
+    /// The day has been read once: until then the tile has its loading look, not a dash "left today".
+    @State private var loaded = false
+    /// The columns beside the macro bars, grown with the text: "Kohlenhydrate" needs more than "Carbs".
+    /// Not private: a private stored property would make the memberwise initialiser private too.
+    @ScaledMetric(relativeTo: .caption) var macroNameWidth: CGFloat = 88
+    @ScaledMetric(relativeTo: .caption) var macroFigureWidth: CGFloat = 92
+    private var loading: Bool { reading == nil && !loaded }
 
     var body: some View {
         Group {
@@ -27,12 +35,18 @@ struct ForgeNutritionWidget: View {
                 ForgeCardTile(symbol: "fork.knife", label: String(localized: "Nutrition"),
                               value: left, unit: "kcal",
                               caption: compact == .medium ? macroLine : eatenOfGoal,
-                              tint: StrandPalette.energyHighlight, route: ForgeRoute.food)
+                              tint: StrandPalette.energyHighlight, route: ForgeRoute.food, loading: loading)
             } else {
                 full
             }
         }
-        .task(id: repo.derivedReload) { reading = await ForgeNutritionReading.load(repo: repo, profile: profile) }
+        .task(id: repo.derivedReload) {
+            let read = await ForgeNutritionReading.load(repo: repo, profile: profile)
+            guard !Task.isCancelled else { return }
+            reading = read
+            loaded = true
+            ForgeLastValues.keep(read, ForgeLastValues.dayKey("nutrition.reading"))
+        }
     }
 
     private var left: String? {
@@ -65,9 +79,13 @@ struct ForgeNutritionWidget: View {
                     Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(ForgeColor.tertiary)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: left ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                    Text("left today").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                if loading {
+                    ForgeLinesLoading(lines: 3).padding(.vertical, 4)
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: left ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                        Text("left today").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
                 if let eatenOfGoal {
                     Text(verbatim: eatenOfGoal).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -102,7 +120,8 @@ struct ForgeNutritionWidget: View {
         if let value {
             HStack(spacing: 8) {
                 Text(verbatim: label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    .frame(width: 64, alignment: .leading)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: macroNameWidth, alignment: .leading)
                 GeometryReader { geo in
                     let share = (goal.map { $0 > 0 ? min(1, max(0, value / $0)) : 0 }) ?? 0
                     ZStack(alignment: .leading) {
@@ -114,7 +133,8 @@ struct ForgeNutritionWidget: View {
                 Text(verbatim: goal.map { "\(Int(value.rounded())) / \(Int($0.rounded())) g" }
                      ?? "\(Int(value.rounded())) g")
                     .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.text)
-                    .frame(width: 92, alignment: .trailing)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: macroFigureWidth, alignment: .trailing)
             }
         }
     }

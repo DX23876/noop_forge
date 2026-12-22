@@ -175,7 +175,7 @@ struct StudioGoalStackView: View {
             }
             if StudioGoalNeeds.details(goal.kind) {
                 Button { onDetails(goal) } label: {
-                    Image(systemName: "slider.horizontal.3").foregroundStyle(ForgeColor.secondary)
+                    Image(systemName: "slider.horizontal.3").foregroundStyle(ForgeColor.secondary).tapArea(12)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(String(localized: "Details"))

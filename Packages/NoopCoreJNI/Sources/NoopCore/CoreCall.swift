@@ -17,6 +17,11 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreCatalogText.run(args)
         }
+        // What a chart says to TalkBack: pure as well, and asked once per chart of an opened page.
+        if op == "read.chartSpeech" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreChartSpeech.run(args)
+        }
         // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread: pure, so they
         // skip the defaults snapshot as well (`CoreWrist`).
         if op.hasPrefix("wrist.") {
@@ -25,7 +30,17 @@ public enum CoreCall {
         }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
-        return await perform(op, argsJSON)
+        guard sharesReads(op) else { return await perform(op, argsJSON) }
+        return await WhoopStore.sharingReads { await perform(op, argsJSON) }
+    }
+
+    /// The operations that answer one screen from the store: their parts share what they read (`SharedReads`), and a
+    /// write inside one, its own or a sync's, makes the next read ask the store again. The long passes (analysis,
+    /// imports, backup) and the coach's turns, which wait on a provider, stay out so they hold no rows for minutes.
+    static func sharesReads(_ op: String) -> Bool {
+        guard let group = op.split(separator: ".").first else { return false }
+        return ["read", "today", "momentum", "goals", "food", "weight", "training", "widgets", "longview", "journal",
+                "sleep"].contains(group)
     }
 
     private static func perform(_ op: String, _ argsJSON: String) async -> String {
@@ -182,7 +197,11 @@ public enum CoreCall {
         // day scored, even while the database is closed.
         if op.hasPrefix("workout.journal."), let answer = CoreWorkoutJournal.run(op, args) { return answer }
         if op == "stress.daily" { return CoreStress.daily(args) }
-        // The strap alarm that follows the phone alarm (`PhoneAlarmFollow`) needs no store either.
+        // The search (`SearchWords`) and the strap alarm that follows the phone alarm (`PhoneAlarmFollow`) need no
+        // store either.
+        if op == "search.hits", let answer = CoreSearch.hits(args) { return answer }
+        // The week's HRV against the usual (`HRVWeek`) reads the nights the page hands over.
+        if op == "hrv.week", let answer = CoreHRVWeek.read(args) { return answer }
         if op.hasPrefix("alarm."), let answer = CoreAlarm.run(op, args) { return answer }
         // The undo bar's rule (`UndoDelete`) needs no store either.
         if op.hasPrefix("undo."), let answer = CoreUndoDelete.run(op, args) { return answer }
@@ -211,6 +230,8 @@ public enum CoreCall {
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
+        // A sensor under diagnosis in the Test Centre; nothing of it is stored.
+        if op.hasPrefix("sensors."), let answer = CoreMeasures.sensors(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.
         if op.hasPrefix("backup.") {
             if let answer = CoreBackupChecks.run(op, args) { return answer }
@@ -557,13 +578,17 @@ public enum CoreCall {
         // The coach and the goal screens built on its stores run over the persisted goals (`CoreGoalHost`).
         if op.hasPrefix("coach.") || op.hasPrefix("goals.onboarding") || op.hasPrefix("goals.editor") {
             return await CoreGoalHost.with(store) {
-                if op.hasPrefix("coach.drafts.goal") { return CoreRead.json(await CoreGoalReview.run(op, args)) }
+                if op.hasPrefix("coach.drafts.goal") {
+                    let weighIns = await WeightTrackerPreparation.entries(store: reader.store, reader: reader,
+                                                                          days: GoalMeasure.weightWindowDays)
+                    return CoreRead.json(await CoreGoalReview.run(op, args, currentWeightKg: WeightGoalStart.currentKg(history: weighIns)))
+                }
                 if op.hasPrefix("coach.drafts") { return CoreRead.json(await CoreCoachDrafts.run(op, args, store: reader.store)) }
                 if op.hasPrefix("goals.onboarding") {
                     return CoreRead.json(await CoreGoalOnboarding.run(op, args, weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0))
                 }
                 if op.hasPrefix("goals.editor") {
-                    return CoreRead.json(await CoreGoalEditor.run(op, args, weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0))
+                    return CoreRead.json(await CoreGoalEditor.run(op, args, weightKg: (args["weightKg"] as? NSNumber)?.doubleValue ?? 0, reader: reader))
                 }
                 return await CoreCoach.run(op, args: args, reader: reader)
             }
@@ -581,15 +606,25 @@ public enum CoreCall {
         if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {
             return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
         }
+        if op.hasPrefix("activity."), let handled = await CoreActivityCost.run(op, args: args, reader: reader) { return handled }
+        if op == "scoreDay.read" { return await CoreScoreDay.run(args: args, reader: reader) }
+        if op == "sleep.freeDays" { return await CoreFreeDaySleep.run(args: args, reader: reader) }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
         // The store-backed operations, one group per file (`CoreCall+<Group>.swift`); each answers nil for an
         // operation that is not its own.
         if let answer = await performHevy(op, args, store: store, reader: reader) { return answer }
+        if let answer = await CoreTrainerExport.run(op, args, store: store) { return answer }
         if let answer = await performIntervalsICU(op, args, store: store, reader: reader) { return answer }
         // Coaching in the gym (W2-1): the next weight, the lighter day and the ready cue.
         if op.hasPrefix("training.coach.") { return await CoreGymCoach.perform(op, args, store: store, reader: reader) ?? "null" }
+        // What sensors measured, learned thresholds and the race radar (training overhaul, stage 3).
+        if ["measures.", "thresholds.", "radar."].contains(where: op.hasPrefix),
+           let answer = await CoreMeasures.run(op, args, reader: reader) { return answer }
+        if op.hasPrefix("training.round.") {
+            return await CoreStrengthRound.perform(op, args, store: store, reader: reader) ?? "null"
+        }
         if let answer = await performTraining(op, args, store: store, reader: reader) { return answer }
         if let answer = await performMisc(op, args, store: store, reader: reader) { return answer }
         if let answer = await performGoals(op, args, store: store, reader: reader) { return answer }

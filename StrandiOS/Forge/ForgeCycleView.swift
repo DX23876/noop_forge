@@ -47,7 +47,7 @@ struct ForgeCycleView: View {
                 } else if let snap {
                     content(snap)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                    ForgePageLoading(cards: 3)
                 }
             }
             .padding(.horizontal, 16)
@@ -340,7 +340,9 @@ struct ForgeCycleView: View {
                 }
             }
             .frame(height: 120)
-            .accessibilityLabel(Text("Skin temperature over this cycle"))
+            .spokenChart(String(localized: "Skin temperature over this cycle"), .placed(snap.temps.map {
+                (at: Double($0.day), when: String(localized: "Day \($0.day)"), value: $0.value)
+            }), as: .number(decimals: 1, unit: "°C"))
             Text(snap.shiftDay.map { String(localized: "The rise around day \($0) is the shift NOOP reads from your nights.") }
                  ?? String(localized: "No rise in temperature yet this cycle."))
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

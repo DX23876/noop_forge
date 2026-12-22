@@ -450,7 +450,7 @@ private fun EnoughMeasure(icon: androidx.compose.ui.graphics.vector.ImageVector,
         Row(verticalAlignment = Alignment.CenterVertically) {
             PlanSymbolTile(icon, tint, 28.dp)
             Spacer(Modifier.width(8.dp))
-            Text(label, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1)
+            Text(label, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value.toString(), style = Forge.type.title2, color = colors.text)

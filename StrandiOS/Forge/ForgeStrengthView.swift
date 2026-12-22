@@ -25,8 +25,12 @@ struct ForgeStrengthView: View {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Strength"),
                                   scrolledPast: $scrolledPast, picture: PagePicture(symbol: "dumbbell.fill", accent: "flame.fill", tint: ForgeColor.trainingData))
                 nextUp
-                volume
-                recent
+                if model.loaded {
+                    volume
+                    recent
+                } else {
+                    ForgePageLoading(cards: 2)
+                }
                 library
             }
             .padding(.horizontal, 16)
@@ -213,8 +217,13 @@ struct ForgeMusclesView: View {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Muscles"),
                                   scrolledPast: $scrolledPast,
                                   picture: PagePicture(symbol: "figure.strengthtraining.traditional", accent: "bolt.fill", tint: ForgeColor.trainingData))
-                MuscleAnalyticsSurface(history: model.resolvedHistory, compact: false)
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+                if model.loaded {
+                    MuscleAnalyticsSurface(history: model.resolvedHistory, compact: false)
+                        .forgeCard(radius: ForgeRadius.card, padding: 16)
+                } else {
+                    // Over the empty history the map would say that no muscle has been trained.
+                    ForgePageLoading(cards: 1)
+                }
                 // The licence asks for the notice; it stays, quiet, not in the page's accent (design review 2026-11-28).
                 Link("Body geometry: MuscleMap · MIT License",
                      destination: URL(string: "https://github.com/melihcolpan/MuscleMap")!)

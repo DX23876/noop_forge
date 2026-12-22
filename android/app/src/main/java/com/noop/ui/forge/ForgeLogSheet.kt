@@ -80,7 +80,7 @@ private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int
 /**
  * The new design's "Log" sheet after iOS `ForgeLogSheet`: logging through the coach first (while the coach is on),
  * then the direct forms as chips in the prototype's order. Blood pressure and health records open the lab book;
- * mood and medication open the journal, where both are logged.
+ * mood and medication are logged with one tap on `ForgeQuickLogCard`, and their chips open the journal.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -175,6 +175,7 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
                     waterMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull()
                 }
             }
+            ForgeQuickLogCard()
             if (coachOn) {
                 Text(stringResource(R.string.forge_log_with_coach), style = section, color = colors.text)
                 Row(Modifier.fillMaxWidth()) {

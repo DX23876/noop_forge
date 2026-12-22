@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
 
+import com.noop.core.ChartLine
+import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
 import com.noop.notif.BodyReminderWorker
 import androidx.compose.foundation.background
@@ -385,7 +387,10 @@ private fun BodyComparisonCard(b: CoreBody.Snapshot, range: Int, onRange: (Int) 
             val lo = minOf(values.minOrNull() ?: -1.0, -1.0); val hi = maxOf(values.maxOrNull() ?: 1.0, 1.0)
             val first = days.minOrNull() ?: 0L; val last = maxOf(days.maxOrNull() ?: 1L, first + 1)
             val grid = colors.divider
-            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(180.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(180.dp)
+                .spokenChart(stringResource(R.string.body_change_since),
+                             series.mapIndexed { i, (name, _, _) -> ChartLine(name, lines[i].second.map { it.second }) },
+                             ChartFigure.Number(1, "%"))) {
                 fun x(d: Long) = (d - first).toFloat() / (last - first) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * size.height
                 drawLine(grid, androidx.compose.ui.geometry.Offset(0f, y(0.0)), androidx.compose.ui.geometry.Offset(size.width, y(0.0)),
@@ -499,7 +504,10 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             val pad = maxOf((values.max() - values.min()) * 0.2, 0.5)
             val lo = values.min() - pad; val hi = values.max() + pad
             val line = ForgeTokens.Color.systemCyan.resolve()
-            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)) {
+            val imperial = units == com.noop.ui.UnitSystem.IMPERIAL
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)
+                .spokenChart(stringResource(R.string.body_site_history), values.map { if (imperial) com.noop.ui.UnitFormatter.cmToInches(it) else it },
+                             ChartFigure.Number(1, if (imperial) "in" else "cm"))) {
                 val path = androidx.compose.ui.graphics.Path()
                 values.forEachIndexed { i, v ->
                     val x = i.toFloat() / (values.size - 1) * size.width
@@ -523,7 +531,7 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             Text(stringResource(R.string.body_site_every), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
             Text(series.size.toString(), style = Forge.type.footnote, color = colors.textSecondary)
         }
-        series.reversed().forEach { r ->
+        ForgeLongRows(remember(series) { series.reversed() }) { r ->
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
                 Text(longDay(r.day), style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.weight(1f))
                 Text(sourceLabel(r.source), style = Forge.type.caption, color = colors.textTertiary)
@@ -612,10 +620,15 @@ internal fun BodyRemindersCard() {
     var daily by remember { mutableStateOf(com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)) }
     var denied by remember { mutableStateOf(false) }
     fun set(on: Boolean, isDaily: Boolean) {
-        val ok = com.noop.notif.BodyMeasurementReminder.setEnabled(context, on, isDaily)
-        denied = !ok
-        weekly = com.noop.notif.BodyMeasurementReminder.weeklyEnabled(context)
-        daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)
+        // The switch moves at once. Arming the daily one asks the core for the next day, so that runs behind it.
+        if (isDaily) daily = on else weekly = on
+        val app = context.applicationContext
+        var ok = true
+        ForgeWrites.run(after = {
+            denied = !ok
+            weekly = com.noop.notif.BodyMeasurementReminder.weeklyEnabled(app)
+            daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(app)
+        }) { ok = com.noop.notif.BodyMeasurementReminder.setEnabled(app, on, isDaily) }
     }
     SettingsCard(stringResource(R.string.nav_notifications), null, active = weekly || daily) {
         ToggleRow(stringResource(R.string.body_weekly), stringResource(R.string.body_weekly_note), weekly) { set(it, false) }

@@ -249,6 +249,8 @@ fun LabBookScreen(vm: AppViewModel) {
         }
         }
 
+        item { BloodPressureCard(LAB_STRAP_DEVICE_ID, reloadSeq) { reloadSeq++ } }
+
         item {
         when {
             !loaded -> {
@@ -578,7 +580,9 @@ private fun HistoryRow(markerKey: String, row: LabMarkerRow, onDelete: (String) 
                 Text(it, style = NoopType.footnote, color = Palette.textSecondary)
             }
         }
-        Box(
+        // A reading from the phone's health store is changed there; deleting it here would bring it back.
+        val origin = importedFrom(row)
+        if (origin != null) Text(origin, style = NoopType.footnote, color = Palette.textTertiary) else Box(
             modifier = Modifier
                 .size(28.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -673,6 +677,13 @@ private fun orderedCategories(markers: List<LabMarkerRow>): List<LabMarkerCatego
 
 private fun markerKeys(markers: List<LabMarkerRow>, category: LabMarkerCategory): List<String> =
     markers.filter { it.category == category.raw }.map { it.markerKey }.toSet().sortedBy { displayName(it) }
+
+/** The health store a reading came from; null for one entered in NOOP (iOS `WhoopStore.healthMarkerSources`). */
+private fun importedFrom(row: LabMarkerRow): String? = when (row.source) {
+    "health-connect" -> StudioText.t("From Health Connect")
+    "apple-health" -> StudioText.t("From Apple Health")
+    else -> null
+}
 
 private fun valueLabel(key: String, row: LabMarkerRow): String =
     row.value?.let { "${formatValue(it, key)} ${row.unit}" } ?: (row.valueText ?: "—")

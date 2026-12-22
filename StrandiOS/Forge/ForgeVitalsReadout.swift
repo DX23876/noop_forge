@@ -281,7 +281,8 @@ final class ForgeVitalsReadout: ObservableObject {
     /// The sentence over the vitals and the quiet line under it. One function, read by the Health tab and the
     /// heart page, so the two heads cannot word the same state differently.
     static func head(_ snapshot: Snapshot?, recalculating: Bool) -> (title: String, detail: String?) {
-        guard let snapshot else { return (String(localized: "Reading your vitals…"), nil) }
+        // A snapshot built before the store's first refresh holds no rows; it knows as little as none at all.
+        guard let snapshot, snapshot.key.loaded else { return (String(localized: "Reading your vitals…"), nil) }
         switch snapshot.headline {
         case .nothingScored:
             if recalculating {

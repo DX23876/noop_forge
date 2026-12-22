@@ -337,10 +337,10 @@ extension WhoopStore {
 
     /// Entries on days in [from, to], in eating order.
     public nonisolated func foodLogEntries(from: String, to: String) async throws -> [FoodLogEntry] {
-        try await asyncRead { db in
-            try Row.fetchAll(db, sql: """
+        try await sharedRange("foodLogEntries", from: from, to: to, position: \.day) { db in
+            .init(rows: try Row.decodeAll(db, sql: """
                 SELECT * FROM foodLogEntry WHERE day >= ? AND day <= ? ORDER BY loggedAt, createdAt, id
-                """, arguments: [from, to]).compactMap(Self.decodeEntry)
+                """, arguments: [from, to], Self.decodeEntry).compactMap { $0 }, complete: true)
         }
     }
 
@@ -475,10 +475,10 @@ extension WhoopStore {
         }
     }
 
-    public func customFoods() async throws -> [CustomFood] {
-        try syncRead { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM foodCustom ORDER BY name COLLATE NOCASE, id")
-                .compactMap(Self.decodeCustomFood)
+    public nonisolated func customFoods() async throws -> [CustomFood] {
+        try await sharedRead("customFoods") { db in
+            try Row.decodeAll(db, sql: "SELECT * FROM foodCustom ORDER BY name COLLATE NOCASE, id", Self.decodeCustomFood)
+                .compactMap { $0 }
         }
     }
 

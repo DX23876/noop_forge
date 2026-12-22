@@ -316,6 +316,10 @@ struct RootTabView: View {
                 guard abs(dx) > 60, abs(dx) > abs(dy) * 1.6 else { return }
                 let order = tabOrder
                 guard let index = order.firstIndex(of: selectedTab) else { return }
+                // The Training tab turns its own three pages first; only past the first or last one the tab changes.
+                if forgeDesign, selectedTab == 2,
+                   Date().timeIntervalSince(ForgePagerScroll.turnedAt) < 0.4
+                    || PageSwipe.target(page: ForgePagerScroll.trainingPage, count: 3, dx: dx, dy: dy) != nil { return }
                 let next = order[min(order.count - 1, max(0, index + (dx < 0 ? 1 : -1)))]
                 if next != selectedTab {
                     NoopSignposts.tabSwitchBegan(to: next)

@@ -99,8 +99,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
     // Workouts) that use this sheet get the live workout without each screen wiring it.
     var showLiveWorkout by remember { mutableStateOf(false) }
     val startWithGps = rememberRequestLocation { granted ->
-        vm.startWorkout(selected, gpsEnabled = gpsOn && granted)
-        showLiveWorkout = true
+        vm.startWorkout(selected, gpsEnabled = gpsOn && granted) { showLiveWorkout = true }
     }
 
     if (showLiveWorkout) {
@@ -120,8 +119,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
         if (gpsOn) {
             startWithGps() // requests location, then starts + opens live workout in the callback (#101)
         } else {
-            vm.startWorkout(selected, gpsEnabled = false)
-            showLiveWorkout = true
+            vm.startWorkout(selected, gpsEnabled = false) { showLiveWorkout = true }
         }
     }
     NoopPageSurface(onDismiss) {
@@ -212,7 +210,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                     Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.accent)
                 }
                 Button(onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.localizedSport(selected.name)))
+                    Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.shownSport(selected.name)))
                 }
             }
         }
@@ -226,7 +224,7 @@ private fun StartSportRow(sp: Sport, isSelected: Boolean, onPick: () -> Unit) {
     val tags = if (!sp.isDistanceSport) null
                else androidx.compose.ui.res.stringResource(R.string.forge_th_route) + " · " +
                     androidx.compose.ui.res.stringResource(R.string.ws_outdoor)
-    StartCard(sportIcon(sp.name), WorkoutEditing.localizedSport(sp.name), tags, Palette.effortColor, isSelected, onPick)
+    StartCard(sportIcon(sp.name), WorkoutEditing.shownSport(sp.name), tags, Palette.effortColor, isSelected, onPick)
 }
 
 /** One start card: a tinted icon tile, a title, an optional detail line and a chevron. */

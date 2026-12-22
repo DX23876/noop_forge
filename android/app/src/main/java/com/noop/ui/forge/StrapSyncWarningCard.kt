@@ -23,7 +23,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +80,7 @@ internal data class StrapSyncWarning(val kind: String, val cause: String, val si
  */
 @Composable
 internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> Unit) {
-    val connected = viewModel.live.collectAsState().value.connected
+    val connected = rememberLive(viewModel) { it.connected }
     var warning by remember { mutableStateOf<StrapSyncWarning?>(null) }
     LaunchedEffect(connected) {
         while (true) {

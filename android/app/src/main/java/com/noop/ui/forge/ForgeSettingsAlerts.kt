@@ -170,7 +170,7 @@ private fun doubleTapLabel(action: DoubleTapAction): String = stringResource(whe
 @Composable
 private fun DoubleTapCard(viewModel: AppViewModel) {
     val context = LocalContext.current
-    val live by viewModel.live.collectAsStateWithLifecycle()
+    val live = rememberLive(viewModel) { it.steady() }
     val action by viewModel.doubleTapAction.collectAsStateWithLifecycle()
     var moments by remember { mutableStateOf(MomentsStore.all(context)) }
     SettingsCard(stringResource(R.string.l10n_automations_screen_double_tap_8d2f1646), stringResource(R.string.fsp3_dt_blurb),
@@ -330,7 +330,7 @@ private fun PhoneCallAlertRow(viewModel: AppViewModel, master: Boolean) {
     }
     if (enabled) {
         var pattern by remember(context) { mutableStateOf(PhoneCallAlerts.pattern(context)) }
-        val live by viewModel.live.collectAsStateWithLifecycle()
+        val live = rememberLive(viewModel) { it.steady() }
         Row(
             modifier = Modifier.padding(bottom = ForgeMetrics.space2),
             verticalAlignment = Alignment.CenterVertically,
@@ -605,7 +605,7 @@ internal fun SleepAlertsCard(viewModel: AppViewModel, onAlarms: () -> Unit) {
         stringResource(R.string.forge_sl_reminder_at, reminder.format(clock))
     } else null
     SettingsCard(stringResource(R.string.nav_notifications), detail, active = windDown) {
-        SmartAlarmRow(stringResource(R.string.forge_sl_smart_alarm_sub, wake.format(clock)), onAlarms)
+        SmartAlarmRow(rememberAlarmStatement(viewModel)?.row.orEmpty(), onAlarms)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),

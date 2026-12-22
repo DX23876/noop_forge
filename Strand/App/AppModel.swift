@@ -3453,10 +3453,19 @@ final class AppModel: ObservableObject {
         return (c.hour ?? 0) * 3600 + (c.minute ?? 0) * 60 + (c.second ?? 0)
     }
 
+    /// Publishes only a real change. The illness reading runs after every refresh and mostly finds what it found before;
+    /// assigning it anyway redrew every view that watches the model.
+    private func setIfChanged<T: Equatable>(_ path: ReferenceWritableKeyPath<AppModel, T>, _ value: T) {
+        if self[keyPath: path] != value { self[keyPath: path] = value }
+    }
+
     private func evaluateIllness(_ days: [DailyMetric]) {
         guard behavior.illnessWatch, days.count >= 14,
               let latestDay = days.last?.day, latestDay == repo.today?.day else {
-            healthAlert = nil; illnessSignal = nil; illnessDistance = nil; return
+            setIfChanged(\.healthAlert, nil)
+            setIfChanged(\.illnessSignal, nil)
+            setIfChanged(\.illnessDistance, nil)
+            return
         }
         Task { [weak self] in
             guard let self else { return }
@@ -3523,23 +3532,23 @@ final class AppModel: ObservableObject {
             alreadyUnwell: alreadyUnwell, baselineTrusted: prepared.baselineTrusted)
         guard let output = IllnessSignalReading.evaluate(days, context: context, labels: labels,
                                                          cycle: cycle) else { return }
-        illnessDistance = output.distance
-        illnessCycleAdjusted = output.cycleAdjusted
+        setIfChanged(\.illnessDistance, output.distance)
+        setIfChanged(\.illnessCycleAdjusted, output.cycleAdjusted)
         let result = output.result
-        illnessSignal = result
+        setIfChanged(\.illnessSignal, result)
         // Training Load plan, phase 2, Q22 rule 1: a raised signal turns the morning advice to rest.
         TrainingGuidancePrefs.illnessRaised = result.level == .raised
         // The amber banner payload reflects the raised / already-unwell levels only (the calmer levels
         // surface in the Health hub's Heads-Up card, never as a scary banner).
         switch result.level {
         case .raised:
-            healthAlert = HealthAlert(message: result.message ?? .raised,
-                                      firedSignals: result.firedSignals)
+            setIfChanged(\.healthAlert, HealthAlert(message: result.message ?? .raised,
+                                                    firedSignals: result.firedSignals))
         case .alreadyUnwell:
-            healthAlert = HealthAlert(message: result.message ?? .alreadyUnwell,
-                                      firedSignals: result.firedSignals)
+            setIfChanged(\.healthAlert, HealthAlert(message: result.message ?? .alreadyUnwell,
+                                                    firedSignals: result.firedSignals))
         case .quiet, .mild, .suppressed:
-            healthAlert = nil
+            setIfChanged(\.healthAlert, nil)
         }
         // Every evaluation is reported, raised or clear: the notifier keeps the clear-to-raised edge in
         // persisted state, so a cold start (healthAlert starts nil) can no longer fake a transition.

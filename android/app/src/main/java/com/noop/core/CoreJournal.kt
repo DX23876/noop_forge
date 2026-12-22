@@ -253,10 +253,14 @@ object CoreJournal {
     }
 
     /** The days in a range on which the wearer answered anything in the journal by hand (Today's strip). Null when
-     *  the core cannot be read, so the strip shows nothing rather than an empty week. */
-    fun loggedDays(context: Context, from: String, to: String): Set<String>? {
+     *  the core cannot be read, so the strip shows nothing rather than an empty week. With [filledIn] a single thing
+     *  logged in passing (a coffee, a medication on the widget) does not count: that is no filled-in journal. */
+    fun loggedDays(context: Context, from: String, to: String, filledIn: Boolean = false): Set<String>? {
         val events = arr("journal.events", base(context).put("from", from).put("to", to)) ?: return null
-        return events.objects().filter { it.optString("source") == "manual" }.map { it.optString("day") }.toSet()
+        return events.objects().filter {
+            it.optString("source") == "manual" && !(filledIn && it.optString("behaviourId") != CoreQuickLog.MOOD &&
+                (it.optString("externalId").startsWith(CAFFEINE_LOG_PREFIX) || it.optString("externalId").startsWith(QUICK_LOG_PREFIX)))
+        }.map { it.optString("day") }.toSet()
     }
 
     // MARK: - Intakes logged outside the journal page (the caffeine card)
@@ -292,6 +296,8 @@ object CoreJournal {
 
     /** The key prefix of an intake mirrored from the caffeine card, as on iOS. */
     const val CAFFEINE_LOG_PREFIX = "caffeine-log:"
+    /** The key prefix of an entry logged with one tap (`QuickLog.log`). */
+    private const val QUICK_LOG_PREFIX = "quick:"
 
     /**
      * Moves the old journal catalogue and the hand-logged caffeine intakes into the core once

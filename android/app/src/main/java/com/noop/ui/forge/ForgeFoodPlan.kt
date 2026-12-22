@@ -291,7 +291,8 @@ private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?) {
     if (shown.size < 2) return
     val values = shown.flatMap { listOf(it.lowKg, it.highKg) } + listOfNotNull(goalKg)
     val low = values.min() - 1; val high = values.max() + 1
-    Canvas(Modifier.fillMaxWidth().height(180.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(180.dp)
+               .spokenChart(stringResource(R.string.wt_title), shown.map { it.midKg }, massFigure())) {
         fun x(i: Int) = size.width * i / (shown.size - 1)
         fun y(v: Double) = (size.height * (1 - (v - low) / (high - low))).toFloat()
         val band = Path().apply {
@@ -645,7 +646,7 @@ internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resol
                  else if (resolved.goal == "maintain" || plan.hideNumbers) goalName(resolved.goal)
                  else listOf(goalName(resolved.goal), stringResource(R.string.diet_pace_a_week, pct(resolved.pacePercent))).joinToString(" · "),
                  style = Forge.type.subhead, color = colors.text)
-            Text(plan?.let { formName(it.form) } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1)
+            Text(plan?.let { formName(it.form) } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary)
     }

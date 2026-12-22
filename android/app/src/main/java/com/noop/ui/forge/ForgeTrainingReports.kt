@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.DirectionsRun
@@ -223,7 +224,8 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
             }
             val format: (Double) -> String = { mass(it, massUnits) }
             ReportChart(r.exercise.points, TrainingLane.Strength.color,
-                stringResource(if (r.exercise.isVolume) R.string.forge_report_volume else R.string.forge_report_best_e1rm), format)
+                stringResource(if (r.exercise.isVolume) R.string.forge_report_volume else R.string.forge_report_best_e1rm),
+                ChartFigure.Mass(massUnits == UnitSystem.IMPERIAL), format = format)
             r.exercise.trend?.let { trend ->
                 ReportFact(stringResource(R.string.forge_report_progress),
                     if (trend.unclear) stringResource(R.string.forge_tl_unclear)
@@ -404,7 +406,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
             } else { { reportPace(it, progress.modality, units) } }
             if (progress.metric != "none") {
                 ReportChart(progress.pace, TrainingLane.Cardio.color,
-                    stringResource(if (progress.metric == "speed") R.string.forge_report_speed else R.string.forge_report_pace), format)
+                    stringResource(if (progress.metric == "speed") R.string.forge_report_speed else R.string.forge_report_pace), null, format = format)
                 progress.paceTrend?.let { trend ->
                     ReportFact(stringResource(R.string.forge_report_progress), if (trend.unclear) stringResource(R.string.forge_tl_unclear)
                         else stringResource(R.string.forge_report_per_week,
@@ -413,7 +415,9 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
             }
             if (progress.efficiency.isNotEmpty()) {
                 ReportChart(progress.efficiency, TrainingLane.Cardio.color,
-                    stringResource(R.string.forge_report_heart_cost)) { value ->
+                    stringResource(R.string.forge_report_heart_cost),
+                    ChartFigure.Number(unit = "/${UnitFormatter.distanceUnit(units)}"),
+                    spoken = { if (units == UnitSystem.IMPERIAL) it / UnitFormatter.MILES_PER_KILOMETER else it }) { value ->
                     val converted = if (units == UnitSystem.IMPERIAL) value / UnitFormatter.MILES_PER_KILOMETER else value
                     "${decimal(converted, 0)} /${UnitFormatter.distanceUnit(units)}"
                 }
@@ -581,7 +585,7 @@ private fun CardioFitnessTestRow(row: com.noop.core.CoreTrainingReports.TestRow,
  *  one Start; the logger then measures the test itself. */
 @Composable
 private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) {
-    val t = remember { com.noop.core.CoreFitness.texts() } ?: return
+    val t = rememberCoreWords("fitnessTest") { com.noop.core.CoreFitness.texts() } ?: return
     var kind by remember { mutableStateOf(com.noop.core.CoreFitness.WALK_MILE) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -683,7 +687,7 @@ private fun CardioSessionRow(session: CoreTrainingReports.CardioSession, units: 
         ForgeCategoryMark(com.noop.ui.sportIcon(session.sport), colors.effort, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
-            Text(com.noop.ui.WorkoutEditing.localizedSport(session.sport), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+            Text(com.noop.ui.WorkoutEditing.shownSport(session.sport), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.text, maxLines = 1)
             // Two lines, so a long readout keeps its unit instead of losing it at the edge.
             Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
@@ -734,13 +738,19 @@ private fun ReportLoadChart(ratios: List<CoreTrainingReports.Ratio>, lane: Train
         val points = ratios.map { point -> CoreTrainingReports.Point(point.day,
             java.time.LocalDate.parse(point.day).atStartOfDay(ZoneId.systemDefault()).toEpochSecond(),
             if (lane == TrainingLane.Strength) point.strength else point.cardio) }
-        ReportChart(points, lane.color, stringResource(R.string.forge_report_relative_load)) { "${decimal(it * 100, 0)}%" }
+        ReportChart(points, lane.color, stringResource(R.string.forge_report_relative_load), ChartFigure.Percent,
+                    spoken = { it * 100 }) { "${decimal(it * 100, 0)}%" }
     }
 }
 
-/** Time is spaced by timestamps; a missing measurement breaks the line and never becomes zero. */
+/**
+ * Time is spaced by timestamps; a missing measurement breaks the line and never becomes zero. [figure] and [spoken]
+ * are how TalkBack hears the values; a pace has no spoken figure of its own yet, so it is said by its latest value,
+ * the range standing in words over the chart.
+ */
 @Composable
-private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, label: String, format: (Double) -> String) {
+private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, label: String, figure: ChartFigure?,
+                        spoken: (Double) -> Double = { it }, format: (Double) -> String) {
     val ordered = points.sortedBy { it.startTs }
     val valid = ordered.filter { it.value?.isFinite() == true }
     ReportHeading(label)
@@ -751,9 +761,12 @@ private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, la
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         ReportNote(format(lo)); ReportNote(format(hi))
     }
-    val description = label + ": " + valid.joinToString("; ") { "${reportDate(it.day)} ${format(it.value!!)}" }
+    val last = valid.last()
+    val latest = listOf(label, reportDate(last.day), format(last.value!!)).joinToString(", ")
     val grid = Forge.colors.inset
-    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight).semantics { contentDescription = description }) {
+    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight).then(
+        if (figure == null) Modifier.semantics { contentDescription = latest }
+        else Modifier.spokenChart(label, valid.map { spoken(it.value!!) }, figure))) {
         val padding = ForgeMetrics.space2.toPx()
         val start = ordered.first().startTs; val end = ordered.last().startTs
         val width = size.width - padding * 2; val height = size.height - padding * 2

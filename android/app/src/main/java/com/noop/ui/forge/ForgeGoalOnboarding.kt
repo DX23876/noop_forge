@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreGoalOnboarding
+import com.noop.core.CorePrefs
 import com.noop.core.CoreRead
 import com.noop.ui.ProfileStore
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +89,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
     }
     var read by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        state = withContext(Dispatchers.IO) { CoreRead.open(context); CoreGoalOnboarding.run(CoreGoalOnboarding.Draft(), weightKg) }
+        state = withContext(Dispatchers.IO) { CoreRead.open(context); CorePrefs.writeBodyUnit(context); CoreGoalOnboarding.run(CoreGoalOnboarding.Draft(), weightKg) }
         read = true
     }
     val s = state ?: run {

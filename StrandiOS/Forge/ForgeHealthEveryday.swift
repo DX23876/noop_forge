@@ -78,10 +78,7 @@ struct ForgeHealthEverydayTiles: View {
     private static func dayNote(_ key: String) -> String {
         let today = Repository.logicalDayKey(Date())
         if key == today { return String(localized: "Today") }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        guard let d = f.date(from: key) else { return key }
+        guard let d = StoreReader.localDay(fromKey: key) else { return key }
         if Calendar.current.isDateInYesterday(d) { return String(localized: "Yesterday") }
         return d.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
     }

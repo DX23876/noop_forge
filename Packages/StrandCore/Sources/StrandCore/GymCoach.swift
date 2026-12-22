@@ -397,12 +397,32 @@ public enum GymCoach {
             let dropped = Set(open.suffix(surplus).map { sets[$0].id })
             draft.exercises[e].sets.removeAll { dropped.contains($0.id) || ($0.parentSetId.map(dropped.contains) ?? false) }
             for i in draft.exercises[e].sets.indices { draft.exercises[e].sets[i].index = i }
+            // Why there are fewer, so that nobody reads the count as a wish to change the routine
+            // (`RoutineStructureUpdate.setsAreEased`).
+            draft.exercises[e].progressionReason = .easierDay
         }
     }
 
-    /// Whether the session is already lighter by the plan's own rules (the light week, a hold).
+    /// Takes the lighter day the way the wearer picked: fewer sets as above, a lighter weight at the same sets, or both
+    /// (`StrengthAdjustments`, the same easing the morning's offer takes). `stepKg` and `loads` say what each
+    /// exercise's equipment allows.
+    public static func applyLighterDay(to draft: inout WorkoutDraft, choice: StrengthAdjustments.DayChoice,
+                                       stepKg: (NativeWorkoutExercise) -> Double,
+                                       loads: (NativeWorkoutExercise) -> [Double]? = { _ in nil }) {
+        if choice.easesSets { applyLighterDay(to: &draft) }
+        guard choice.easesWeight else { return }
+        for e in draft.exercises.indices where draft.exercises[e].sets.contains(where: { !$0.isCompleted }) {
+            StrengthAdjustments.ease(e, in: &draft, sets: false, weight: true, stepKg: stepKg(draft.exercises[e]),
+                                     loads: loads(draft.exercises[e]))
+            draft.exercises[e].progressionReason = .easierDay
+        }
+    }
+
+    /// Whether the session is already lighter: by the plan's own rules (the light week, a hold) or because the wearer
+    /// took the morning's offer or a lighter spell for one of its exercises.
     public static func alreadyLighter(_ draft: WorkoutDraft) -> Bool {
-        draft.exercises.contains { $0.progressionReason == .lightWeek || $0.progressionReason == .heldBySafety }
+        let light: Set<ProgressionReason> = [.lightWeek, .lighterWeek, .heldBySafety, .easierDay, .exerciseEased]
+        return draft.exercises.contains { $0.progressionReason.map(light.contains) == true }
     }
 
     // MARK: - The dial

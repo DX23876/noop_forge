@@ -30,10 +30,11 @@ object ScoreNames {
     /** Whether the app's language has translated score names, so the switch would change anything. */
     fun translatedHere(): Boolean = java.util.Locale.getDefault().language in translated
 
-    fun set(context: Context, on: Boolean) {
+    /** The caller recreates the activity after it. */
+    suspend fun set(context: Context, on: Boolean) {
         context.getSharedPreferences("noop_prefs", Context.MODE_PRIVATE).edit().putBoolean(KEY, on).commit()
         // The text the shared core writes follows at once, as it does for a language change.
-        com.noop.core.CoreShadow.applyLanguage(context)
+        AppLanguagePrefs.applyToCore(context)
     }
 
     /** [base] reading the translated-name variants, when the wearer chose them. */

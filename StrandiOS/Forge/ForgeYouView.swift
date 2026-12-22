@@ -164,7 +164,7 @@ private struct ForgeYouGroundFacts: View {
                 label
                     .font(.system(.caption))
                     .foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 value
                     .font(ForgeFont.rounded(17))
                     .monospacedDigit()
@@ -173,7 +173,7 @@ private struct ForgeYouGroundFacts: View {
                 source
                     .font(.system(.caption2))
                     .foregroundStyle(ForgeColor.tertiary)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)

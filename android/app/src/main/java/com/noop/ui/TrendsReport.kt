@@ -33,6 +33,7 @@ import com.noop.analytics.RangeReportEngine
 import com.noop.analytics.ReportDisplayUnits
 import com.noop.analytics.ReportMetric
 import com.noop.analytics.ReportTrend
+import com.noop.core.CoreAppointmentReport
 import com.noop.data.DailyMetric
 import java.io.File
 import java.time.LocalDate
@@ -40,6 +41,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 // MARK: - Trends Report (#436)
 //
@@ -244,25 +246,25 @@ object TrendsReportRenderer {
 
     // Page geometry — A4-ish portrait at the same ~612pt width the Swift page uses, so the
     // two platforms produce visually matched sheets.
-    private const val PAGE_W = 612
-    private const val PAGE_H = 850
-    private const val MARGIN = 28f
+    internal const val PAGE_W = 612
+    internal const val PAGE_H = 850
+    internal const val MARGIN = 28f
 
     // Palette (raw ARGB — the same hex tokens as Theme.kt's Palette / StrandPalette dark, WHOOP-reset).
-    private const val SURFACE_BASE = 0xFF121518.toInt()
+    internal const val SURFACE_BASE = 0xFF121518.toInt()
     private const val CARD_TOP = 0xFF15243C.toInt()
     private const val CARD_BOTTOM = 0xFF0B1424.toInt()
-    private const val HAIRLINE = 0xFF21304A.toInt()
-    private const val TEXT_PRIMARY = 0xFFF4F6F8.toInt()
-    private const val TEXT_SECONDARY = 0xFFC8CFD8.toInt()
-    private const val TEXT_TERTIARY = 0xFF8A94A4.toInt()
+    internal const val HAIRLINE = 0xFF21304A.toInt()
+    internal const val TEXT_PRIMARY = 0xFFF4F6F8.toInt()
+    internal const val TEXT_SECONDARY = 0xFFC8CFD8.toInt()
+    internal const val TEXT_TERTIARY = 0xFF8A94A4.toInt()
     private const val ACCENT = 0xFF60A0E0.toInt()     // WHOOP blue accent (gold killed 2026-06-22)
     private const val POSITIVE = 0xFF03E095.toInt()   // WHOOP green (matches statusPositive)
     private const val NEGATIVE = 0xFFE0662F.toInt()
 
-    private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
-    private val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
-    private val sansMedium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    internal val sans = Typeface.create("sans-serif", Typeface.NORMAL)
+    internal val sansBold = Typeface.create("sans-serif", Typeface.BOLD)
+    internal val sansMedium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
     /**
      * Render [report] (+ its sparkline [series]) to a one-page PDF file in the cache and
@@ -276,6 +278,7 @@ object TrendsReportRenderer {
         series: Map<ReportMetric, List<Double>>,
         generatedOn: String,
         units: ReportDisplayUnits = ReportDisplayUnits.STORED,
+        records: CoreAppointmentReport.Content? = null,
     ): File? = runCatching {
         val doc = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, 1).create()
@@ -296,6 +299,8 @@ object TrendsReportRenderer {
         drawFooter(canvas, generatedOn)
 
         doc.finishPage(page)
+        // The wearer's own records, when they added some, on pages of their own.
+        records?.takeIf { it.sections.isNotEmpty() }?.let { AppointmentReportPdf.draw(context, doc, it) }
 
         val dir = File(context.cacheDir, "reports").apply { mkdirs() }
         val file = File(dir, "NOOP-trends-${report.start}_to_${report.end}.pdf")
@@ -512,7 +517,7 @@ object TrendsReportRenderer {
 
     // --- Primitives ---
 
-    private fun drawCard(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, tint: Int?) {
+    internal fun drawCard(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, tint: Int?) {
         val rect = RectF(l, t, r, b)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = android.graphics.LinearGradient(
@@ -568,11 +573,11 @@ object TrendsReportRenderer {
         canvas.drawCircle(lastX, lastY, 3f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
     }
 
-    private fun line(canvas: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
+    internal fun line(canvas: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
         canvas.drawLine(x0, y0, x1, y1, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; strokeWidth = 1f })
     }
 
-    private fun text(
+    internal fun text(
         canvas: Canvas, s: String, x: Float, y: Float, size: Float, tf: Typeface, color: Int,
         letterSpacing: Float = 0f, maxWidth: Float = 0f,
     ) {
@@ -583,7 +588,7 @@ object TrendsReportRenderer {
         canvas.drawText(str, x, y, paint)
     }
 
-    private fun textRight(canvas: Canvas, s: String, right: Float, y: Float, size: Float, tf: Typeface, color: Int) {
+    internal fun textRight(canvas: Canvas, s: String, right: Float, y: Float, size: Float, tf: Typeface, color: Int) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = tf; textSize = size; this.color = color; textAlign = Paint.Align.RIGHT
         }
@@ -650,6 +655,7 @@ object TrendsReportShare {
         days: List<DailyMetric>,
         range: ReportRange,
         stressByDay: Map<String, Double> = emptyMap(),
+        records: CoreAppointmentReport.Content? = null,
     ) {
         runCatching {
             val today = LocalDate.now().toString()
@@ -668,7 +674,7 @@ object TrendsReportShare {
                 TrendsReportData.series(it, days, report.start, report.end, stressByDay)
             }
             val generatedOn = LocalDate.now().format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
-            val file = TrendsReportRenderer.renderPdf(context, report, range, series, generatedOn, units)
+            val file = TrendsReportRenderer.renderPdf(context, report, range, series, generatedOn, units, records)
                 ?: run {
                     Toast.makeText(context, "Couldn't build the report.", Toast.LENGTH_LONG).show()
                     return
@@ -710,6 +716,13 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
         stressByDay = rows.associate { it.day to it.value }
     }
 
+    // The own records the wearer added to the report; read for the chosen range, and read again for the file.
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var parts by remember { mutableStateOf(AppointmentReportChoice.parts(context)) }
+    var records by remember { mutableStateOf<CoreAppointmentReport.Content?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(parts, range) { records = AppointmentReportChoice.read(context, parts, range) }
+
     NoopCard(modifier = modifier, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Overline(uiString(R.string.l10n_test_centre_screen_export_f3e4fadb))
@@ -729,6 +742,8 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
             )
             Text(uiString(range.titleRes), style = NoopType.footnote, color = Palette.textTertiary)
 
+            AppointmentReportChoices(parts, records) { parts = it }
+
             // Routed through the unified NoopButton (crisp filled accent, no gold) — the same button
             // system every other CTA uses, mirroring the iOS exportReportRow.
             NoopButton(
@@ -736,7 +751,15 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
                 leadingIcon = Icons.Filled.IosShare,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,
-                onClick = { TrendsReportShare.export(context, days, range, stressByDay) },
+                onClick = {
+                    if (!exporting) {
+                        exporting = true
+                        scope.launch {
+                            TrendsReportShare.export(context, days, range, stressByDay, AppointmentReportChoice.read(context, parts, range))
+                            exporting = false
+                        }
+                    }
+                },
             )
 
             Text(

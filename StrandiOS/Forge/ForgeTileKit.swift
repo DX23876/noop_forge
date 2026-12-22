@@ -33,7 +33,7 @@ struct ForgeTileHeader: View {
             Text(verbatim: title)
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(ForgeColor.text)
-                .lineLimit(1)
+                .lineLimit(2)
             Spacer(minLength: 8)
             if let trailing {
                 Text(verbatim: trailing)
@@ -194,6 +194,45 @@ struct ForgeTileEmpty: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
+    }
+}
+
+/// Lines of text that are still being read, as quiet bars in a card that is already there. Never a sentence: a card
+/// says "nothing yet" only once its read has finished (`LoadPhase`). Android draws the same (`ForgeLinesLoading`).
+struct ForgeLinesLoading: View {
+    var lines = 2
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(0..<max(1, lines), id: \.self) { i in
+                LoadingBar(width: i.isMultiple(of: 2) ? 240 : 180, height: 12)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement()
+        .accessibilityLabel(Text("loading"))
+    }
+}
+
+/// The cards of a page that is still being read: each holds its place with a title's bar and two lines' bars, so the
+/// page keeps its shape and nothing on it claims to be empty. Android draws the same (`ForgePageLoading`).
+struct ForgePageLoading: View {
+    var cards = 2
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(0..<max(1, cards), id: \.self) { _ in
+                VStack(alignment: .leading, spacing: 12) {
+                    LoadingBar(width: 150, height: 18)
+                    LoadingBar(width: 260, height: 12)
+                    LoadingBar(width: 200, height: 12)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text("loading"))
     }
 }
 

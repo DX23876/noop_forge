@@ -151,12 +151,10 @@ private data class MetricSpec(
 }
 
 /**
- * The built-in measures whose title or category holds [query], as (Explore key, title, category), for the one search's
- * "Metrics" section (iOS `ForgeSearchView` lists `MetricCatalog` hits there). At most eight, as iOS shows.
+ * The built-in measures as (Explore key, title, category), for the one search's "Metrics" section (iOS `ForgeSearchView`
+ * lists `MetricCatalog` hits there).
  */
-internal fun exploreMetricHits(query: String): List<Triple<String, String, String>> =
-    builtInMetrics.filter { it.title.contains(query, ignoreCase = true) || it.category.contains(query, ignoreCase = true) }
-        .take(8).map { Triple(it.key, it.title, it.category) }
+internal fun exploreMetrics(): List<Triple<String, String, String>> = builtInMetrics.map { Triple(it.key, it.title, it.category) }
 
 /** The built-in DailyMetric-backed metrics, in the macOS ordering (Charge first). */
 private val builtInMetrics: List<MetricSpec> = listOf(
@@ -329,7 +327,8 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     val launchedKey = remember { ExploreLaunch.pendingKey?.also { ExploreLaunch.pendingKey = null } }
     val launchedTitle = remember { ExploreLaunch.pendingTitle?.also { ExploreLaunch.pendingTitle = null } }
     val massSystem = UnitPrefs.system(LocalContext.current)
-    val metrics = remember(extraKeys, massSystem) {
+    // The units come from the core's fixed table, which can arrive after the first frame.
+    val metrics = remember(extraKeys, massSystem, com.noop.core.CoreTile.units) {
         val builtInKeys = builtInMetrics.map { it.key }.toSet()
         val extras = extraKeys
             .filter { (k, _) -> k !in builtInKeys }

@@ -62,6 +62,18 @@ final class ScoreInputProvenanceStoreTests: XCTestCase {
         XCTAssertEqual(recovery, ["2026-07-24": "apple-watch", "2026-07-25": "my-whoop"])
         let strain = try await store.scoreInputSources(deviceId: "my-whoop-noop", key: "strain")
         XCTAssertEqual(strain, ["2026-07-25": "apple-watch"])
+
+        // The range answers for each of its days what the question for that day answers.
+        for (from, to) in [("2026-07-24", "2026-07-24"), ("2026-07-25", "2026-08-01"), ("2026-07-01", "2026-08-01")] {
+            for key in ["recovery", "strain", "vo2max_est"] {
+                var each: [String: String] = [:]
+                for day in ["2026-07-23", "2026-07-24", "2026-07-25"] where day >= from && day <= to {
+                    each[day] = try await store.scoreInputSource(deviceId: "my-whoop-noop", day: day, key: key)
+                }
+                let ranged = try await store.scoreInputSources(deviceId: "my-whoop-noop", key: key, from: from, to: to)
+                XCTAssertEqual(ranged, each)
+            }
+        }
     }
 
     func testReplacingWindowRemovesProvenanceForMissingMetric() async throws {

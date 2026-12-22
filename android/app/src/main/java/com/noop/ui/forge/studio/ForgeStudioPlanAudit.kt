@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.spokenChart
 import com.noop.ui.forge.ForgeDisplaySize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -44,7 +45,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -241,11 +241,8 @@ private fun LoadRamp(ramp: JSONObject, week: Int) {
     val lighter = (0 until (ramp.optJSONArray("lighter")?.length() ?: 0)).map { ramp.optJSONArray("lighter")!!.optBoolean(it) }
     val effort = Forge.colors.effort
     val label = StudioText.t("Planned load per week")
-    val weekWord = StudioText.t("Week")
-    val loadWord = StudioText.t("Load")
-    val description = label + ". " + loads.mapIndexed { i, l -> "$weekWord ${i + 1}, $loadWord ${l.toInt()}" }.joinToString("; ")
-    ForgeCard(Modifier.fillMaxWidth().semantics { contentDescription = description }, contentPadding = 16.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp).clearAndSetSemantics {}) {
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp).spokenChart(label, loads)) {
             val n = maxOf(loads.size, 1)
             val slot: Dp = maxWidth / n
             val top = maxOf(loads.maxOrNull() ?: 0.0, 1.0)

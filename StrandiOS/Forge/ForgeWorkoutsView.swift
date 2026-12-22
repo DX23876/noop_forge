@@ -19,7 +19,34 @@ struct ForgeWorkoutsView: View {
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     /// The sessions as the last read in this run found them (`ForgeLastValues`), so the page opened again draws its
     /// list at once and keeps it while each refresh reads again.
-    @State private var rows: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) ?? []
+    @State private var rows: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) ?? [] {
+        didSet { memo.key = nil }
+    }
+    /// The sessions by week and the calendar's day totals, worked out once per change of `rows`, the first weekday or
+    /// the day: the page redraws on every published change of the store, and grouping a quarter of sessions with
+    /// calendar arithmetic each time was wasted.
+    @State private var memo = Memo()
+    private final class Memo {
+        var key: String?
+        var weeks: [Week] = []
+        var load: [Date: Double] = [:]
+    }
+
+    private var grouped: Memo {
+        let cal = calendar
+        let key = "\(cal.firstWeekday)|\(Repository.localDayKey(Date()))|\(cal.timeZone.identifier)"
+        if memo.key == key { return memo }
+        let byWeek = Dictionary(grouping: rows) { cal.dateInterval(of: .weekOfYear, for: Date(timeIntervalSince1970: TimeInterval($0.startTs)))?.start ?? .distantPast }
+        memo.weeks = byWeek.keys.sorted(by: >).map { Week(start: $0, rows: byWeek[$0] ?? []) }
+        var load: [Date: Double] = [:]
+        for r in rows {
+            let day = cal.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(r.startTs)))
+            load[day, default: 0] += r.energyKcal ?? (r.strain ?? 0) * 8
+        }
+        memo.load = load
+        memo.key = key
+        return memo
+    }
     /// Set after the first read, so the empty page's photograph does not flash before the sessions arrive.
     @State private var loaded = (ForgeLastValues.value(ForgeLastValues.dayKey("workouts.rows")) as [WorkoutRow]?) != nil
     @State private var scrolledPast = false
@@ -77,14 +104,7 @@ struct ForgeWorkoutsView: View {
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
                     } else {
                         // Still reading: a week's rows held by quiet bars, never "appear here" before it knows (W2-7).
-                        VStack(alignment: .leading, spacing: 12) {
-                            LoadingBar(width: 120, height: 12)
-                            LoadingBar(width: 260, height: 44)
-                            LoadingBar(width: 260, height: 44)
-                        }
-                        .padding(.horizontal, 4)
-                        .accessibilityElement()
-                        .accessibilityLabel(Text("loading"))
+                        ForgePageLoading(cards: 2)
                     }
                 }
             }
@@ -159,11 +179,7 @@ struct ForgeWorkoutsView: View {
         let today = cal.startOfDay(for: Date())
         let thisWeek = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
         let first = cal.date(byAdding: .weekOfYear, value: -12, to: thisWeek) ?? thisWeek
-        var load: [Date: Double] = [:]
-        for r in rows {
-            let day = cal.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(r.startTs)))
-            load[day, default: 0] += r.energyKcal ?? (r.strain ?? 0) * 8
-        }
+        let load = grouped.load
         let top = max(load.values.max() ?? 1, 1)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -187,7 +203,7 @@ struct ForgeWorkoutsView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Training days in the last 13 weeks"))
-            .accessibilityValue(Text("\(Set(load.keys).count) days with a workout"))
+            .accessibilityValue(loaded ? Text("\(load.count) days with a workout") : Text("loading"))
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
@@ -200,6 +216,7 @@ struct ForgeWorkoutsView: View {
         let minutes = week.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
         let effort = week.compactMap(\.strain).reduce(0, +)
         return HStack(alignment: .top, spacing: 12) {
+            // Nothing is counted before the first read: "0 this week" would be a claim (`LoadPhase`).
             stat("\(week.count)", String(localized: "this week"))
             stat(ForgeTrainingView.duration(minutes), String(localized: "time"))
             stat(ForgeToday.effortText(effort, scale: effortScale), String(localized: "Effort total"))
@@ -209,7 +226,13 @@ struct ForgeWorkoutsView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
+            if loaded {
+                Text(value).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
+            } else {
+                LoadingBar(width: 44, height: 22).padding(.vertical, 2)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("loading"))
+            }
             Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,11 +243,7 @@ struct ForgeWorkoutsView: View {
 
     private struct Week { let start: Date; let rows: [WorkoutRow] }
 
-    private var weeks: [Week] {
-        let cal = calendar
-        let grouped = Dictionary(grouping: rows) { cal.dateInterval(of: .weekOfYear, for: Date(timeIntervalSince1970: TimeInterval($0.startTs)))?.start ?? .distantPast }
-        return grouped.keys.sorted(by: >).map { Week(start: $0, rows: grouped[$0] ?? []) }
-    }
+    private var weeks: [Week] { grouped.weeks }
 
     static func weekTitle(_ start: Date, calendar: Calendar) -> String {
         guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: Date())?.start else { return "" }
@@ -249,8 +268,8 @@ struct ForgeWorkoutsView: View {
                 .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                    .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
-                Text(parts.joined(separator: " · ")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
+                Text(parts.joined(separator: " · ")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
             if let strain = row.strain {
@@ -334,7 +353,8 @@ struct ForgeWorkoutDetailHost: View {
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ForgePageLoading(cards: 3).padding(16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .background(ForgeBackground(tab: .training))

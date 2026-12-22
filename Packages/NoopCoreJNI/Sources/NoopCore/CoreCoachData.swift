@@ -121,7 +121,10 @@ final class CoreCoachData: CoachDataReading {
     func storeHandle() async -> WhoopStore? { reader.store }
     func refresh(days nDays: Int) async { await reload(settings: settings) }
 
-    func workoutRows(days: Int, reconcileHrCap: Int?) async -> [WorkoutRow] { await goals.goalWorkoutRows(days: days) }
+    func coachWorkouts(days: Int, reconcileHrCap: Int?) async -> CoachWorkouts {
+        await CoachWorkouts.read(await goals.goalWorkoutRows(days: days), store: reader.store)
+    }
+    func planMatchingWorkouts(days: Int) async -> [WorkoutRow] { await goals.goalWorkoutRows(days: days) }
     func workoutZoneMinutes(from: Int, to: Int, zoneSet: HRZoneSet, source: String) async -> [Double]? {
         await WorkoutPhysiology.zoneMinutes(reader: reader, from: from, to: to, zoneSet: zoneSet, source: source)
     }

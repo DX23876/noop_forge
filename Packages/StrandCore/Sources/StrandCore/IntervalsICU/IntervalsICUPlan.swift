@@ -3,7 +3,7 @@ import StrandAnalytics
 import StrandImport
 
 /// The planned workouts of the next days, read from the wearer's intervals.icu calendar (direction 4 of
-/// `docs/fork/intervals-icu/PLAN.md`). Read-only: Forge never writes to that calendar.
+/// `docs/fork/intervals-icu/PLAN.md`). Reads only; what Forge puts on that calendar is `IntervalsICUPlanOut`.
 ///
 /// The raw events are kept (`IntervalsICUPlanCache`), not the converted templates: heart-rate targets are read
 /// against the wearer's zone set at the moment the start sheet opens, so a changed zone set or max HR applies to the

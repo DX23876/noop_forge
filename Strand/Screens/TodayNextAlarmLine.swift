@@ -18,14 +18,7 @@ struct TodayNextAlarmLine: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { tick in
-            if let fire = NextStrapAlarm.date(enabled: behavior.smartAlarmEnabled,
-                                              willArm: NextStrapAlarm.willArm(whoop5Detected: model.whoop5Detected),
-                                              minutes: behavior.smartAlarmMinutes,
-                                              weekdays: behavior.smartAlarmWeekdays,
-                                              overrides: WindDownNudge.perDayWakeOverrides,
-                                              followsPhone: behavior.smartAlarmFollowsPhone,
-                                              phoneAlarmEpoch: behavior.phoneAlarmEpoch,
-                                              from: tick.date) {
+            if let fire = NextStrapAlarm.next(behavior, whoop5Detected: model.whoop5Detected, from: tick.date) {
                 let phrase = NextStrapAlarm.shortLabel(for: fire, now: tick.date)
                 ViewThatFits(in: .horizontal) {
                     line(phrase, font: StrandFont.caption)
@@ -48,5 +41,22 @@ struct TodayNextAlarmLine: View {
         .foregroundStyle(StrandPalette.textSecondary)
         .lineLimit(1)
         .fixedSize()
+    }
+}
+
+/// Hands `content` what the alarm does next ("Alarm 7:00", "No alarm set"), for the bedtime cards: Today's Tonight card
+/// and the Sleep page. One resolver and one minute tick, so no card names an alarm that is switched off, and none keeps
+/// a time that has passed. Its own leaf, so the settings behind it redraw the line and not the page.
+struct NextAlarmStatement<Content: View>: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var behavior: BehaviorStore
+    @ViewBuilder let content: (String) -> Content
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { tick in
+            content(NextStrapAlarm.statement(
+                for: NextStrapAlarm.next(behavior, whoop5Detected: model.whoop5Detected, from: tick.date),
+                now: tick.date))
+        }
     }
 }

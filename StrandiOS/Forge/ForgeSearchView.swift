@@ -83,7 +83,7 @@ struct ForgeSearchView: View {
             Screen(title: String(localized: "The whole day"), place: health, symbol: "chart.xyaxis.line", target: .tab(.fullDayChart), keywords: ["day chart", "timeline"]),
             Screen(title: String(localized: "All metrics"), place: health, symbol: "list.bullet", target: .more(.explore), keywords: ["explore", "metrics"]),
             Screen(title: String(localized: "Compare"), place: health, symbol: "arrow.left.arrow.right", target: .more(.compare), keywords: ["correlation", "two metrics"]),
-            Screen(title: String(localized: "Smart alarm"), place: String(localized: "Sleep"), symbol: "alarm.fill", target: .more(.alarms), keywords: ["alarm", "wake", "nap"]),
+            Screen(title: String(localized: "Alarms"), place: String(localized: "Sleep"), symbol: "alarm.fill", target: .more(.alarms), keywords: ["alarm", "wake", "nap"]),
             Screen(title: String(localized: "Strap"), place: profile, symbol: "sensor.tag.radiowaves.forward", target: .more(.settingsPage(.strap)),
                    keywords: ["sync now", "sync", "connection", "strap actions", "heart rate sharing"]),
             Screen(title: String(localized: "Devices"), place: strap, symbol: "sensor.tag.radiowaves.forward", target: .more(.devices), keywords: ["strap", "pair", "battery", "bluetooth"]),
@@ -134,7 +134,7 @@ struct ForgeSearchView: View {
                 .submitLabel(.search)
                 .onSubmit { remember(query) }
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(ForgeColor.tertiary) }
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(ForgeColor.tertiary).tapArea(12) }
                     .accessibilityLabel(Text("Clear search"))
             }
         }
@@ -147,9 +147,11 @@ struct ForgeSearchView: View {
     // MARK: Results
 
     @ViewBuilder private func results(_ q: String) -> some View {
-        let metrics = MetricCatalog.all.filter { Self.matches(q, $0.title, [$0.category]) }.prefix(8)
+        // One matcher for all three lists, in the reader's language (`SearchWords`, shared with Android).
+        let words = SearchMatch.query(q)
+        let metrics = MetricCatalog.all.filter { words.matches([$0.title, $0.category]) }.prefix(8)
         // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
-        let screens = Self.screens(dailyRhythm: dailyRhythmShown).filter { Self.matches(q, $0.title, $0.keywords) }
+        let screens = Self.screens(dailyRhythm: dailyRhythmShown).filter { words.matches([$0.title] + $0.keywords) }
             .filter { !(repo.activeDeviceIsAppleWatch && $0.target == .more(.rhythm)) }
         let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
         if metrics.isEmpty && screens.isEmpty && settings.isEmpty {
@@ -203,13 +205,6 @@ struct ForgeSearchView: View {
         case .forge(let r): NavigationLink(value: r, label: label)
         case .tab(let r): NavigationLink(value: r, label: label)
         case .more(let r): NavigationLink(value: r, label: label)
-        }
-    }
-
-    static func matches(_ q: String, _ title: String, _ keywords: [String]) -> Bool {
-        let needle = q.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: AppLanguage.activeLocale)
-        return ([title] + keywords).contains {
-            $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: AppLanguage.activeLocale).contains(needle)
         }
     }
 

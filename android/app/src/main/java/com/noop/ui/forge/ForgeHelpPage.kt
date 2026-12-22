@@ -57,7 +57,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.noop.R
 import com.noop.core.CoreHelp
 import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
@@ -220,7 +222,7 @@ internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
         Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
         if (onClose != null) {
             // A 48 dp touch area around the same small cross (Forge round 2026-12-17, item 7).
-            Icon(Icons.Rounded.Close, contentDescription = null, tint = Forge.colors.textTertiary,
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.l10n_components_close_bbfa773e), tint = Forge.colors.textTertiary,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
                      .minimumInteractiveComponentSize().size(16.dp))
         }

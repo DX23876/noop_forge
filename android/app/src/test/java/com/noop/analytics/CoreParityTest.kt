@@ -163,11 +163,6 @@ class CoreParityTest {
                                          activityClass = if (r.isNull("cls")) null else r.getInt("cls"))
             })
         },
-        "HRVReadiness.evaluate" to { i ->
-            val raw = i.getJSONArray("hrv")
-            HRVReadiness.evaluate((0 until raw.length()).map { if (raw.isNull(it)) null else raw.getDouble(it) })
-                ?.let { obj("tier" to camel(it.tier.name), "baseline" to it.baseline7Ms, "low" to it.normalLowMs, "high" to it.normalHighMs) }
-        },
         "StepsEstimateEngine.estimate" to { i ->
             StepsEstimateEngine.estimate(i.getDouble("motion"),
                 StepsEstimateEngine.Calibration(coefficient = i.getDouble("coefficient"), sampleDays = 10, confidence = 0.5, manual = false))
@@ -231,13 +226,6 @@ class CoreParityTest {
                 else -> "dayRelative"
             }
             obj("aggregates" to aggregates.map { obj("hr" to it.hr, "rmssd" to it.rmssd) }, "mode" to mode)
-        },
-        "ActivityCostEngine.evaluate" to { i ->
-            val sp = i.getJSONObject("sports"); val rec = i.getJSONObject("recovery")
-            ActivityCostEngine.evaluate(sp.keys().asSequence().associateWith { strings(sp.getJSONArray(it)).toSet() },
-                                        rec.keys().asSequence().associateWith { rec.getDouble(it) }).map {
-                obj("sport" to it.sport, "delta" to it.delta, "next" to it.meanNextMorning, "base" to it.baselineMean)
-            }
         },
         "SleepEdits" to { i ->
             fun session(a: JSONArray) = com.noop.data.SleepSession(deviceId = "parity", startTs = a.getLong(0), endTs = a.getLong(1),

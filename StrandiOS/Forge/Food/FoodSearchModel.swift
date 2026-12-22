@@ -18,6 +18,8 @@ final class FoodSearchModel {
     private(set) var lastGrams: [String: Double] = [:]
     private(set) var favourites: [FoodItem] = []
     private(set) var mine: [FoodItem] = []
+    /// The lists have been read once: before that an empty one is loading, not empty.
+    private(set) var listsLoaded = false
 
     /// Run by `.task(id: query)`, so a new keystroke cancels the previous search.
     func run(repo: Repository, online allowOnline: Bool) async {
@@ -59,6 +61,7 @@ final class FoodSearchModel {
         let own = ((try? await store.customFoods()) ?? []).map(FoodLibrary.item(for:))
         let recipes = ((try? await store.foodRecipes()) ?? []).compactMap(FoodLog.item(for:))
         mine = recipes + own
+        listsLoaded = true
     }
 }
 #endif

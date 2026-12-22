@@ -2726,6 +2726,95 @@ extension WhoopStore {
         migrator.registerMigration("v128-apple-watch-device-id") { db in
             try AppleWatchDeviceIdMigration.migrate(db)
         }
+        // The second strength round (fork, 2026-12-22): circuits of a routine and of a session, a routine's own
+        // warm-up steps, repetitions held at their hard point, why a session's targets were what they were, what the
+        // wearer said about a muscle after a session, and the changes that can be taken back.
+        //
+        // Analysis migration required: no. Every column is optional input; nothing stored is derived.
+        migrator.registerMigration("v129-strength-round-two") { db in
+            try db.alter(table: "trainingRoutineNative") { $0.add(column: "circuitsJSON", .text) }
+            try db.alter(table: "trainingRoutineExercise") { $0.add(column: "warmupStepsJSON", .text) }
+            try db.alter(table: "trainingRoutineSetPlan") { $0.add(column: "holdPerRepS", .integer) }
+            try db.alter(table: "trainingWorkoutNative") { $0.add(column: "circuitsJSON", .text) }
+            try db.alter(table: "trainingWorkoutExercise") { $0.add(column: "progressionReason", .text) }
+            try db.alter(table: "trainingWorkoutSet") { $0.add(column: "holdPerRepS", .integer) }
+            try db.execute(sql: """
+                CREATE TABLE trainingMuscleFeedback (
+                  workoutId TEXT NOT NULL REFERENCES trainingWorkoutNative(id) ON DELETE CASCADE,
+                  muscleId TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  performance TEXT,
+                  jointPain TEXT,
+                  load TEXT,
+                  pump INTEGER,
+                  soreness INTEGER,
+                  PRIMARY KEY (workoutId, muscleId)
+                )
+                """)
+            try db.create(index: "idx_trainingMuscleFeedback_day", on: "trainingMuscleFeedback", columns: ["day"])
+            try db.execute(sql: """
+                CREATE TABLE trainingChange (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  atTs INTEGER NOT NULL,
+                  source TEXT NOT NULL,
+                  json TEXT NOT NULL
+                )
+                """)
+        }
+        // What sensors measured during a session (fork, training overhaul stage 3, 2026-12-22): power, cadence, speed,
+        // altitude and running form as one blob per kind and source (`SessionSeries.packed`, two bytes a second, so an
+        // hour of 1 Hz power is 7,200 bytes), and the counted lengths of a pool swim. Both hang on their workout row and
+        // go and move with it. `thresholdDecision` keeps what the wearer answered to a learned threshold; no learned
+        // value is stored without an answer. New measurements and the wearer's own input, nothing derived.
+        // Analysis migration required: no.
+        // v129 is taken by the strength branch of the same release; the names only have to be unique and in order.
+        migrator.registerMigration("v130-session-measures") { db in
+            try db.execute(sql: """
+                CREATE TABLE sessionSeries (
+                  deviceId TEXT NOT NULL,
+                  startTs INTEGER NOT NULL,
+                  sport TEXT NOT NULL,
+                  kind TEXT NOT NULL,
+                  source TEXT NOT NULL,
+                  firstTs INTEGER NOT NULL,
+                  measuredSeconds INTEGER NOT NULL,
+                  updatedAtTs INTEGER NOT NULL,
+                  samples BLOB NOT NULL,
+                  PRIMARY KEY (deviceId, startTs, sport, kind, source),
+                  FOREIGN KEY (deviceId, startTs, sport)
+                    REFERENCES workout(deviceId, startTs, sport) ON DELETE CASCADE ON UPDATE CASCADE
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE sessionPoolLength (
+                  deviceId TEXT NOT NULL,
+                  startTs INTEGER NOT NULL,
+                  sport TEXT NOT NULL,
+                  source TEXT NOT NULL,
+                  idx INTEGER NOT NULL,
+                  lengthStartTs REAL NOT NULL,
+                  seconds REAL NOT NULL,
+                  meters REAL NOT NULL,
+                  strokes INTEGER,
+                  style TEXT,
+                  PRIMARY KEY (deviceId, startTs, sport, source, idx),
+                  FOREIGN KEY (deviceId, startTs, sport)
+                    REFERENCES workout(deviceId, startTs, sport) ON DELETE CASCADE ON UPDATE CASCADE
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE thresholdDecision (
+                  kind TEXT NOT NULL,
+                  decidedAt INTEGER NOT NULL,
+                  answer TEXT NOT NULL,
+                  value REAL NOT NULL,
+                  low REAL NOT NULL,
+                  high REAL NOT NULL,
+                  method TEXT NOT NULL,
+                  PRIMARY KEY (kind, decidedAt)
+                )
+                """)
+        }
         return migrator
     }
 }

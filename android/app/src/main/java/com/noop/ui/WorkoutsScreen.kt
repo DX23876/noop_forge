@@ -174,6 +174,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
     // list at once and is deleted when the bar goes; several are asked about first.
     val undo = rememberForgeUndoState()
     val undoContext = androidx.compose.ui.platform.LocalContext.current
+    val deleteScope = rememberCoroutineScope()
     var hiddenKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmingBulkDelete by remember { mutableStateOf<List<WorkoutRow>>(emptyList()) }
     val allRows = if (hiddenKeys.isEmpty()) loadedRows else loadedRows.filter { sessionSelectionKey(it) !in hiddenKeys }
@@ -238,14 +239,17 @@ fun WorkoutsScreen(vm: AppViewModel) {
     // / relabelDetected reload `vm.workouts` asynchronously, so we wait for `allRows` to update before
     // computing the note (otherwise it would read the pre-save list). Cleared once consumed.
     var pendingNoteSport by remember { mutableStateOf<String?>(null) }
+    val noteContext = LocalContext.current
     LaunchedEffect(allRows, recentDays, pendingNoteSport) {
         val sport = pendingNoteSport ?: return@LaunchedEffect
         // Only a solid/building entry (n ≥ minSessions) clears the engine's gate, so this stays silent
         // until there's an honest personal pattern to show.
-        val match = computeActivityCosts(allRows, recentDays).firstOrNull { it.sport == sport }
+        val match = com.noop.ui.forge.dismissedTrainingWorkouts(noteContext).let { dismissed ->
+            com.noop.ui.forge.core(noteContext) { com.noop.core.CoreActivityCost.costs(dismissed) }
+        }.firstOrNull { it.sport == sport }
         pendingNoteSport = null
         if (match != null) {
-            postLogNote = match.sentence()
+            postLogNote = match.sentence
             kotlinx.coroutines.delay(7_000)
             postLogNote = null
         }
@@ -378,11 +382,13 @@ fun WorkoutsScreen(vm: AppViewModel) {
                     }
                 },
                 onBulkDelete = { chosen ->
-                    if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
-                        confirmingBulkDelete = chosen
-                    } else {
-                        deleteWithUndo(chosen)
-                        selectionMode = false; selectedKeys = emptySet()
+                    deleteScope.launch {
+                        if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
+                            confirmingBulkDelete = chosen
+                        } else {
+                            deleteWithUndo(chosen)
+                            selectionMode = false; selectedKeys = emptySet()
+                        }
                     }
                 },
                 onCancelSelect = { selectionMode = false; selectedKeys = emptySet() },
@@ -1734,6 +1740,12 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
             heartRateRecovery?.let {
                 CardDivider()
                 HeartRateRecoveryCard(it)
+            }
+
+            // What this sport usually does to the next morning; nothing until the core calls it reliable.
+            com.noop.ui.forge.rememberActivityUsual(row.sport)?.let { line ->
+                CardDivider()
+                com.noop.ui.forge.ActivityUsualLine(line)
             }
 
             // The intervals of a guided workout, one line per phase, as the iPhone's training phases (core laps).

@@ -291,14 +291,6 @@ internal object TodayWidgets {
         }
     }).toString()
 
-    /** The core's retired age measures (`tile.retiredAges`), asked once. */
-    private val retiredAgeKeys: Set<String> by lazy {
-        runCatching {
-            com.noop.core.SwiftCore.call("tile.retiredAges", "{}")?.let { org.json.JSONArray(it) }
-                ?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
-        }.getOrNull() ?: emptySet()
-    }
-
     fun decode(raw: String?): List<TodayWidget> {
         if (raw.isNullOrEmpty()) return emptyList()
         return runCatching {
@@ -308,7 +300,7 @@ internal object TodayWidgets {
                 val kind = TodayWidget.Kind.of(o.optString("kind")) ?: return@mapNotNull null
                 val key = o.optString("key").ifEmpty { null }
                 // One age heads anything (Q32): a saved fitness or body age tile becomes the AgeLess card.
-                if (kind == TodayWidget.Kind.Measure && key != null && key in retiredAgeKeys) {
+                if (kind == TodayWidget.Kind.Measure && key != null && key in CoreTile.retiredAges) {
                     return@mapNotNull TodayWidget(o.optString("id").ifEmpty { UUID.randomUUID().toString() },
                                                   TodayWidget.Kind.AgeLess)
                 }
@@ -478,7 +470,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                   onOpenHydration: () -> Unit = {}, onOpenAgeLess: () -> Unit = {},
                                   onOpenFood: () -> Unit = {}, onOpenDest: (MoreDest) -> Unit = {}) {
     val context = LocalContext.current
-    val widgets = remember { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
+    // Read again once the core named its retired measures, should the board be drawn before that.
+    val widgets = remember(CoreTile.retiredAges) { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
     fun update(list: List<TodayWidget>) { widgets.clear(); widgets.addAll(list); TodayWidgets.save(context, list) }
     var gallery by remember { mutableStateOf(false) }
     // Moving by drag in edit mode, as iOS: hold a tile, drag it over another, let go to put it there.

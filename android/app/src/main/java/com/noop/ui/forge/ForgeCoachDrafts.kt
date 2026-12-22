@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -304,6 +305,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
     LaunchedEffect(proposalId) {
         review = withContext(Dispatchers.IO) {
             CoreRead.open(context)
+            com.noop.core.CorePrefs.writeBodyUnit(context)
             CoreCoachDrafts.review("open", JSONObject().put("id", proposalId).put("weightKg", weightKg))
         }
         read = true
@@ -364,7 +366,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     r.routines.forEach { rt ->
                         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SelectIcon(rt.selected, enabled = !rt.unavailable) { set("routine", rt.id) }
+                            SelectIcon(rt.title, rt.selected, enabled = !rt.unavailable) { set("routine", rt.id) }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(rt.title, style = Forge.type.footnote, color = Forge.colors.text)
                                 if (rt.detail.isNotEmpty()) Text(rt.detail, style = Forge.type.caption, color = Forge.colors.textTertiary)
@@ -384,7 +386,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
                     r.periods.forEach { p ->
                         Row(Modifier.alpha(if (p.selected) 1f else 0.6f), verticalAlignment = Alignment.Top,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SelectIcon(p.selected) { set("period", p.id) }
+                            SelectIcon(p.title, p.selected) { set("period", p.id) }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(p.title, style = Forge.type.footnote, color = Forge.colors.text)
                                 p.sports?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary) }
@@ -481,11 +483,11 @@ private fun CheckLine(title: String, on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SelectIcon(on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+private fun SelectIcon(label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, label,
          tint = if (on) Forge.colors.accent else Forge.colors.textTertiary,
          modifier = Modifier.size(22.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape)
-             .clickable(enabled = enabled, role = Role.Checkbox, onClick = onClick))
+             .toggleable(on, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() }))
 }
 
 @Composable

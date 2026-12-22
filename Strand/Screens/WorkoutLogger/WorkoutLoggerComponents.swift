@@ -811,14 +811,20 @@ enum ProgressionReasonText {
         case .heldBySafety: return String(localized: "Hold")
         case .lightWeek: return String(localized: "Light week")
         case .importantDate: return String(localized: "Bigger step")
+        case .trainingMaxWeek: return String(localized: "Training max")
+        case .trainingMaxRaised: return String(localized: "Increase")
+        case .trainingMaxLowered: return String(localized: "Rebuild")
+        case .exerciseEased: return String(localized: "Lighter for a while")
+        case .easierDay: return String(localized: "Easier day")
+        case .lighterWeek: return String(localized: "Lighter week")
         }
     }
 
     /// The arrow says which way the load moves: up, level or down.
     static func symbol(_ reason: ProgressionReason) -> String {
         switch reason {
-        case .repeatTarget, .heldBySafety: return "equal"
-        case .stalledDeload, .lightWeek: return "arrow.down.right"
+        case .repeatTarget, .heldBySafety, .trainingMaxWeek: return "equal"
+        case .stalledDeload, .lightWeek, .trainingMaxLowered, .exerciseEased, .easierDay, .lighterWeek: return "arrow.down.right"
         default: return "arrow.up.right"
         }
     }
@@ -838,6 +844,13 @@ enum ProgressionReasonText {
         case .heldBySafety: return String(localized: "Same as last time while your health comes first")
         case .lightWeek: return String(localized: "Welcome back: fewer sets this week, same weight")
         case .importantDate: return String(localized: "Easy last time and your date matters, so two steps up")
+        case .trainingMaxWeek: return String(localized: "This week’s weights come from your training max")
+        case .trainingMaxRaised: return String(localized: "Strong round, so your training max went up")
+        case .trainingMaxLowered:
+            return String(localized: "Two rounds fell short, so your training max went down to rebuild")
+        case .exerciseEased: return String(localized: "Lighter for a while, as you chose")
+        case .easierDay: return String(localized: "An easier day, as you chose")
+        case .lighterWeek: return String(localized: "A lighter week for this muscle: fewer sets, same weight")
         }
     }
 }

@@ -195,7 +195,7 @@ struct ForgeJetLagView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 if !loaded {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                    ForgePageLoading(cards: 2)
                 } else if let plan, !plan.days.isEmpty {
                     GoalHeroImage(name: "jetLagPlanPhoto")
                         .frame(height: NoopMetrics.tileHeight)

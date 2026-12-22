@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartReference
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -356,7 +358,8 @@ private fun LoadBaselineTrend(lane: TrainingLane, ratios: List<Double>, modifier
             Text("⁄ " + stringResource(R.string.forge_tl_your_usual), style = Forge.type.caption,
                  color = Forge.colors.textTertiary, maxLines = 1)
         }
-        Canvas(Modifier.fillMaxWidth().height(56.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(56.dp)
+                   .spokenChart(stringResource(R.string.forge_tl_load_vs_usual), ratios, ChartFigure.Number(2), ChartReference.USUAL to 1.0)) {
             fun y(v: Double) = (size.height * (1 - (v - lo) / (hi - lo))).toFloat()
             fun x(i: Int) = size.width * i / maxOf(ratios.size - 1, 1)
             drawLine(rule, Offset(0f, y(1.0)), Offset(size.width, y(1.0)), 1.dp.toPx(),
@@ -625,7 +628,9 @@ fun LoadRatioChart(days: List<String>, strength: List<Double?>, cardio: List<Dou
         }
         ForgeSegmented(listOf(stringResource(R.string.forge_th_strength), stringResource(R.string.forge_tl_cardiovascular)),
                        lane, Modifier.fillMaxWidth()) { lane = it }
-        Canvas(Modifier.fillMaxWidth().height(190.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(190.dp)
+                   .spokenChart(stringResource(R.string.forge_tl_load_vs_usual), samples.map { it.second }, ChartFigure.Number(2),
+                                ChartReference.USUAL to 1.0)) {
             val floor = 0.4; val ceiling = 1.8
             val left = 28.dp.toPx(); val endPad = 18.dp.toPx(); val bottom = 18.dp.toPx()
             val plotH = size.height - bottom

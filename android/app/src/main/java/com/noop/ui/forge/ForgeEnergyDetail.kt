@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartReference
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -346,7 +348,7 @@ private fun Figure(color: Color, title: String, value: Double?, modifier: Modifi
         Text(value?.let(::kcalText) ?: "–", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-            Text(title, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(title, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
     }
 }
@@ -564,8 +566,13 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
         val first = LocalDate.parse(d.today).minusDays(29)
         val ruler = colors.textSecondary
         val zero = colors.textTertiary
-        val label = stringResource(R.string.forge_en_burned)
-        Canvas(Modifier.fillMaxWidth().height(190.dp).semantics { contentDescription = label }
+        val label = stringResource(when (series) {
+            "eaten" -> R.string.forge_en_eaten
+            "balance" -> R.string.forge_en_balance
+            else -> R.string.forge_en_burned
+        })
+        Canvas(Modifier.fillMaxWidth().height(190.dp)
+                .spokenChart(label, values, ChartFigure.Number(unit = "kcal"), usual?.let { ChartReference.USUAL to it })
                 .pointerInput(bars) {
                     detectTapGestures { pos ->
                         val idx = (pos.x / size.width * 30).toInt().coerceIn(0, 29)
@@ -676,7 +683,13 @@ private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEner
     val energy = ForgeTokens.Color.systemOrange.resolve()
     val reference = Forge.colors.textTertiary
     val bandColor = energy.copy(alpha = 0.14f)
-    Canvas(Modifier.fillMaxWidth().height(160.dp)) {
+    // The sessions shaded over the line are named with it: the chart is one element.
+    val clock = rememberClockFormatter()
+    fun time(seconds: Double): String = java.time.LocalTime.ofSecondOfDay(seconds.toLong().coerceIn(0, 86_399)).format(clock)
+    val title = (listOf(stringResource(R.string.forge_ed_rate) + ", kcal/min") +
+        bands.map { "${com.noop.ui.WorkoutEditing.shownSport(it.sport)}, ${time(it.start)} – ${time(it.end)}" }).joinToString(". ")
+    Canvas(Modifier.fillMaxWidth().height(160.dp)
+               .spokenChart(title, points.map { it.kcalPerMinute }, ChartFigure.Number(1))) {
         val day = 86_400.0
         val top = (points + comparison).maxOfOrNull { it.kcalPerMinute }?.coerceAtLeast(1.0) ?: 1.0
         fun x(seconds: Double) = (seconds / day * size.width).toFloat()

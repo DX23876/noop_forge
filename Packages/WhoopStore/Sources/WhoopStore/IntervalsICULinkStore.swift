@@ -7,6 +7,7 @@ import GRDB
 //   wellness  local_key = the local day sent, remote_id = the same day (intervals.icu files wellness by date)
 //   upload    local_key = the Forge workout id, remote_id = the intervals.icu activity id
 //   download  local_key = the intervals.icu activity id, remote_id = the same id
+//   planOut   local_key = the calendar uid of a session Forge planned, remote_id = the intervals.icu event id
 //   event     local_key = the intervals.icu event id, remote_id = the same id
 // `payload_hash` lets a sender skip what it already sent unchanged. The store keeps rows only; what a kind means and
 // when a row is written is StrandCore's `IntervalsICUSync`. Plan: docs/fork/intervals-icu/PLAN.md.
@@ -24,6 +25,7 @@ public struct IntervalsICULinkKind: RawRepresentable, Hashable, Codable, Sendabl
     public static let upload: IntervalsICULinkKind = "upload"
     public static let download: IntervalsICULinkKind = "download"
     public static let event: IntervalsICULinkKind = "event"
+    public static let planOut: IntervalsICULinkKind = "planOut"
 }
 
 /// One ledger row.
@@ -82,6 +84,14 @@ extension WhoopStore {
                 SELECT * FROM intervals_icu_link WHERE kind = ? AND day = ?
                 ORDER BY updated_at DESC, local_key ASC
                 """, arguments: [kind.rawValue, day]).map(Self.intervalsICULinkRow)
+        }
+    }
+
+    /// Forgets one row, for a thing that no longer exists on the other side.
+    public func deleteIntervalsICULink(kind: IntervalsICULinkKind, localKey: String) async throws {
+        try syncWrite { db in
+            try db.execute(sql: "DELETE FROM intervals_icu_link WHERE kind = ? AND local_key = ?",
+                           arguments: [kind.rawValue, localKey])
         }
     }
 

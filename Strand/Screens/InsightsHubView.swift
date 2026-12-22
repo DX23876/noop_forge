@@ -391,18 +391,24 @@ private struct DoseResponseCardView: View {
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: NoopMetrics.gap)],
-                      alignment: .leading, spacing: NoopMetrics.gap) {
-                StatTile(label: "Per extra \(card.unitNoun)",
-                         value: signed(r.perUnit, suffix: card.outcomeSuffix),
-                         caption: r.priorDominated ? String(localized: "typical") : String(localized: "your data"),
-                         accent: r.perUnit < 0 ? StrandPalette.statusCritical : StrandPalette.statusPositive)
-                StatTile(label: "Tomorrow\u{2019}s \(card.outcomeName)",
-                         value: projected.map { "\(Int($0.rounded()))\(card.outcomeSuffix)" } ?? "—",
-                         caption: projected != nil ? String(localized: "projected · \(stepLabel)") : String(localized: "needs a recent day"),
-                         accent: domain.color)
+            // Side by side only where both captions fit on their one line; else each tile takes the full width.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: NoopMetrics.gap) { doseTiles(r, projected: projected, stepLabel: stepLabel) }
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: NoopMetrics.gap) { doseTiles(r, projected: projected, stepLabel: stepLabel) }
             }
         }
+    }
+
+    @ViewBuilder private func doseTiles(_ r: DoseResponse, projected: Double?, stepLabel: String) -> some View {
+        StatTile(label: "Per extra \(card.unitNoun)",
+                 value: signed(r.perUnit, suffix: card.outcomeSuffix),
+                 caption: r.priorDominated ? String(localized: "typical") : String(localized: "your data"),
+                 accent: r.perUnit < 0 ? StrandPalette.statusCritical : StrandPalette.statusPositive)
+        StatTile(label: "Tomorrow\u{2019}s \(card.outcomeName)",
+                 value: projected.map { "\(Int($0.rounded()))\(card.outcomeSuffix)" } ?? "—",
+                 caption: projected != nil ? String(localized: "projected · \(stepLabel)") : String(localized: "needs a recent day"),
+                 accent: domain.color)
     }
 
     /// The substance inside a sentence: lower case, except in German, where a noun keeps its capital.

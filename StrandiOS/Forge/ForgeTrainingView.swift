@@ -17,7 +17,8 @@ struct ForgeTrainingView: View {
     /// The Training tab's several-file import: running while true, its summary once done.
     @State private var importing = false
     @State private var importSummary: ForgeWorkoutImport.Summary?
-    @EnvironmentObject private var model: AppModel
+    /// Only for the import: watching it redrew this whole page with every heart rate.
+    @UnobservedAppModel private var model: AppModel
     /// A recent workout opened for editing from its long press.
     @State private var editing: ForgeWorkoutEditor.Target?
     var onAsk: (String) -> Void = { _ in }
@@ -53,6 +54,12 @@ struct ForgeTrainingView: View {
     }
     @ObservedObject private var layoutStore = ForgePageLayoutStore.training
     @State private var page = Page.workouts
+    /// Each page keeps its place while another one is open. Only the open page exists: the others are neither built
+    /// nor read before they are shown.
+    @State private var pageScroll = ForgePagerScroll()
+    /// The small push with which a swiped page arrives; 0 at rest.
+    @State private var pageShift: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Strength history for the body card's muscle map; nil until read. The last read in this run seeds it
     /// (`ForgeLastValues`), so the tab built again draws the map at once.
     @State private var muscleHistory: ResolvedStrengthHistory? = ForgeLastValues.value(ForgeLastValues.dayKey("training.muscles"))
@@ -99,7 +106,7 @@ struct ForgeTrainingView: View {
                     // The tab is for acting (design round 2026-12-02): start, today's advice, every plan, the week,
                     // routines and recent sessions. Understanding lives one tap away, on Training Load and on
                     // Fitness & progress.
-                    Picker("Page", selection: $page) {
+                    Picker("Page", selection: Binding(get: { page }, set: { turn(to: $0) })) {
                         ForEach(Page.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -134,12 +141,28 @@ struct ForgeTrainingView: View {
                         ForgeAllInFooter(tab: .training, groups: ForgeAllIn.training(openSettings: { settingsOpen = true }))
                     }
                     .padding(.horizontal, 16)
+                    .offset(x: pageShift)
                 }
                 .padding(.top, 6)
                 .padding(.bottom, 32)
+                .modifier(ForgePagerScrollReader(scroll: pageScroll))
+                .id("forge-training-content")
             }
             .scrollIndicators(.hidden)
             .forgeDemoScrollAnchor()
+            // Swiping turns one page (#128); the picker above stays the way without a gesture, for VoiceOver too.
+            // Not while arranging, where a card is dragged.
+            .simultaneousGesture(pageSwipe, including: page == .workouts && layoutStore.arranging ? .subviews : .all)
+            .sensoryFeedback(.selection, trigger: page)
+            .onChange(of: page) { _, new in
+                ForgePagerScroll.trainingPage = Self.index(of: new)
+                let share = pageScroll.share(of: Self.index(of: new))
+                // After the new page is laid out: its own length decides where the share lies.
+                Task { @MainActor in
+                    proxy.scrollTo("forge-training-content", anchor: UnitPoint(x: 0.5, y: share))
+                }
+            }
+            .onAppear { ForgePagerScroll.trainingPage = Self.index(of: page) }
             .onChange(of: scrollToTopSignal) { _, _ in
                 withAnimation(.smooth) { proxy.scrollTo("forge-training-top", anchor: .top) }
             }
@@ -158,6 +181,34 @@ struct ForgeTrainingView: View {
         .onChange(of: session.hasLiveSession) { _, live in
             if !live { Task { await load(force: true) } }
         }
+    }
+
+    // MARK: Pages
+
+    private static func index(of page: Page) -> Int { Page.allCases.firstIndex(of: page) ?? 0 }
+
+    /// Notes where the open page stands before the next one takes its place.
+    private func turn(to next: Page) {
+        guard next != page else { return }
+        pageScroll.leave(Self.index(of: page))
+        page = next
+    }
+
+    /// One page per swipe, by the rule both phones share (`PageSwipe`). Vertical scrolling is untouched: a drag that is
+    /// not clearly sideways is none of this gesture's business, nor is one that starts on a row that scrolls sideways
+    /// itself (`forgeKeepsSideSwipe`).
+    private var pageSwipe: some Gesture {
+        DragGesture(minimumDistance: 24, coordinateSpace: .global)
+            .onEnded { value in
+                guard !ForgeSideSwipeKeepers.keep(value.startLocation), let next = PageSwipe.target(page: Self.index(of: page), count: Page.allCases.count,
+                                                  dx: value.translation.width, dy: value.translation.height) else { return }
+                ForgePagerScroll.turned()
+                turn(to: Page.allCases[next])
+                guard !reduceMotion else { return }
+                pageShift = value.translation.width < 0 ? 48 : -48
+                // In its own update: both values in one would leave nothing to animate.
+                Task { @MainActor in withAnimation(.snappy) { pageShift = 0 } }
+            }
     }
 
     // MARK: Week
@@ -228,7 +279,8 @@ struct ForgeTrainingView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))))
                     .accessibilityValue(Text(done ? String(localized: "Trained")
-                                             : plannedOpen ? String(localized: "Planned") : String(localized: "No workout")))
+                                             : plannedOpen ? String(localized: "Planned")
+                                             : recentLoaded ? String(localized: "No workout") : String(localized: "loading")))
                 }
             }
             .padding(.top, 8)
@@ -407,6 +459,7 @@ struct ForgeTrainingView: View {
                 Text("Workouts you record or import appear here.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
             }
+            if recent.isEmpty, !recentLoaded { ForgePageLoading(cards: 2) }
             ForEach(historyWeeks, id: \.start) { week in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {

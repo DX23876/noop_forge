@@ -925,7 +925,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">Норма за 7 ночей %1$s мс, обычный диапазон %2$s–%3$s мс%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Также писать журнал браслета в системный журнал (logcat) для разработки через adb. По умолчанию выключено.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android выполняет это через WorkManager (Doze может задержать).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Калибровка (%1$s из %2$s ночей)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Отмена</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Ежедневный автоэкспорт</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Отладочное журналирование</string>
@@ -940,8 +939,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Это удалит все запланированные файлы журнала браслета и сырого захвата, сохранённые NOOP. Отменить нельзя.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Внимание: этот тестовый режим выключен, поэтому в отчёте нет соответствующего захвата. Для useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Пульс из PPG: интерполяция внутри задержки (заполнение пропусков v26)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">Готовность по ВСР (эксперимент)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">Готовность по ВСР (эксперимент): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">Готовность по ВСР (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Перекалибровать</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Перекалибровать норму Recovery</string>
@@ -4875,7 +4872,6 @@
     <string name="forge_tn_full">Время сна для полной ночи</string>
     <string name="forge_tn_in_min">Через %1$d мин</string>
     <string name="forge_tn_in_h">Через %1$s ч</string>
-    <string name="forge_tn_alarm">Будильник %1$s</string>
     <string name="forge_w_week_plan">План на эту неделю</string>
     <string name="forge_w_week_plan_sub">Широкий · выполненные и запланированные дни</string>
     <string name="forge_wp_days">Тренировки в %1$d из 7 дней</string>
@@ -5444,7 +5440,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s г · %3$s ккал</string>
     <string name="forge_sl_tonight">Сегодня ночью</string>
     <string name="forge_sl_full_recovery">для полного восстановления</string>
-    <string name="forge_sl_need_alarm">Нужно %1$s ч · будильник %2$s</string>
     <string name="forge_sl_bed_counts">Время отхода ко сну рассчитано на %1$s ч, как задано в Будильниках.</string>
     <string name="forge_sl_this_night">Эта ночь</string>
     <string name="forge_sl_no_stages">Для этой ночи нет фаз сна.</string>
@@ -5469,7 +5464,6 @@
     <string name="forge_sl_year">Год</string>
     <string name="forge_sl_need">Нужно %1$s ч</string>
     <string name="forge_sl_smart_alarm">Умный будильник</string>
-    <string name="forge_sl_smart_alarm_sub">Будит в лёгкой фазе, будильник %1$s</string>
     <string name="forge_sl_bedtime">Время отхода ко сну</string>
     <string name="forge_sl_wind_down">Подготовка ко сну</string>
     <string name="forge_sl_hours">%1$s ч</string>
@@ -7797,7 +7791,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="wt_to_go">Осталось %1$s</string>
     <string name="wt_all_stops">Все этапы пройдены</string>
     <string name="wt_stops_reached">Пройдено этапов: %1$d из %2$d</string>
-    <string name="wt_goal_counted_from">От %1$s, %2$s, когда была поставлена цель.</string>
+    <string name="wt_goal_counted_from">От %1$s, %2$s.</string>
     <string name="wt_forecast">Прогноз</string>
     <string name="wt_rate_current">Текущий</string>
     <string name="wt_rate_overall">Общий</string>
@@ -9486,4 +9480,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="many">%1$d замедлений</item>
         <item quantity="other">%1$d замедления</item>
     </plurals>
+    <string name="goal_start_weight">Начальный вес</string>
+    <string name="goal_start_date">Использовать дату начала</string>
+    <string name="goal_start_reading">Начальное взвешивание: %1$s, %2$s</string>
 </resources>

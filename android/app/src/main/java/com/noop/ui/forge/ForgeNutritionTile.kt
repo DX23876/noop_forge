@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -156,6 +158,8 @@ private fun MacroBars(r: NutritionReading) {
                       Triple(carbs, r.carbsG, r.carbsGoal) to colors.carbs,
                       Triple(fat, r.fatG, r.fatGoal) to colors.fat)
     val track = Forge.colors.textTertiary.copy(alpha = 0.25f)
+    // The columns beside the bars grow with the text, as iOS's: "Kohlenhydrate" needs more than "Carbs".
+    val (nameWidth, figureWidth) = with(androidx.compose.ui.platform.LocalDensity.current) { 88.sp.toDp() to 92.sp.toDp() }
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         rows.forEach { (row, tint) ->
@@ -163,7 +167,7 @@ private fun MacroBars(r: NutritionReading) {
             if (value == null) return@forEach
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(label, style = Forge.type.caption, color = Forge.colors.textSecondary,
-                     modifier = Modifier.weight(0.3f))
+                     modifier = Modifier.width(nameWidth))
                 Canvas(Modifier.weight(1f).height(8.dp)) {
                     val share = goal?.takeIf { it > 0 }?.let { (value / it).coerceIn(0.0, 1.0) } ?: 0.0
                     drawRoundRect(track, Offset.Zero, size,
@@ -176,7 +180,7 @@ private fun MacroBars(r: NutritionReading) {
                 Text(goal?.let { stringResource(R.string.forge_nut_grams_of, value.roundToInt(), it.roundToInt()) }
                          ?: stringResource(R.string.forge_nut_grams, value.roundToInt()),
                      style = Forge.type.caption, color = Forge.colors.text,
-                     textAlign = TextAlign.End, modifier = Modifier.weight(0.45f))
+                     textAlign = TextAlign.End, modifier = Modifier.width(figureWidth))
             }
         }
     }

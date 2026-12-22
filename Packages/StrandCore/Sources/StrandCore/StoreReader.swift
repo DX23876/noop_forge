@@ -457,8 +457,10 @@ public struct StoreReader: Sendable {
         // API-synced Hevy sessions deliberately use their own source so an export and its API twin can be
         // fused instead of one silently overwriting the other. #29: imported activity FILES (FIT / GPX /
         // TCX) live under "activity-file", or a successful file import never appears here at all.
-        for id in Self.workoutNamespaces(rawIds: rawPhysiologyReadIds) {
-            let page = await pagedWorkoutRows(deviceId: id, from: lo, to: hi)
+        let namespaces = Self.workoutNamespaces(rawIds: rawPhysiologyReadIds)
+        let bySource = (try? await store.workouts(deviceIds: namespaces, from: lo, to: hi)) ?? [:]
+        for id in namespaces {
+            let page = bySource[id] ?? []
             rows += id == WorkoutSource.ouraSource ? page.map(WorkoutSource.normalizedOuraRow) : page
         }
         // Native sessions remain normalized in the training tables. Their read-time envelope makes
@@ -471,20 +473,6 @@ public struct StoreReader: Sendable {
         let spans = WorkoutSource.parseDismissedSpans(dismissedDetectedSpans)
         let filtered = rows.filter { !WorkoutSource.isDismissed($0, spans: spans) }
         return filtered.sorted { $0.startTs > $1.startTs }
-    }
-
-    private func pagedWorkoutRows(deviceId: String, from: Int, to: Int) async -> [WorkoutRow] {
-        let pageSize = 500
-        var offset = 0
-        var values: [WorkoutRow] = []
-        while true {
-            let page = (try? await store.workouts(deviceId: deviceId, from: from, to: to,
-                                                  limit: pageSize, offset: offset)) ?? []
-            values.append(contentsOf: page)
-            guard page.count == pageSize else { break }
-            offset += pageSize
-        }
-        return values
     }
 
     /// The names of the strength sessions starting in the window, keyed by

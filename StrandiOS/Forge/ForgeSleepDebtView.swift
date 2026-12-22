@@ -47,7 +47,7 @@ struct ForgeSleepDebtView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if let napMinByDay {
+                if let napMinByDay, repo.loaded {
                     let summary = summary(napMinByDay: napMinByDay, today: Repository.localDayKey(Date()))
                     headline(summary)
                     Picker("Span", selection: $span) {
@@ -61,7 +61,7 @@ struct ForgeSleepDebtView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                    ForgePageLoading(cards: 2)
                 }
             }
             .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
@@ -189,9 +189,8 @@ struct ForgeSleepDebtView: View {
                     }
                 }
                 .frame(height: 180)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Sleep debt night by night"))
-                .accessibilityValue(Text(spokenSummary(s)))
+                .spokenChart(String(localized: "Sleep debt night by night"),
+                             .dated(plotted.map { (date: $0.date, value: $0.hours * 60) }), as: .duration)
                 if s.points.last.map({ $0.segment > 0 }) ?? false {
                     Text("Gaps are nights without a record.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -200,11 +199,6 @@ struct ForgeSleepDebtView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
-    }
-
-    private func spokenSummary(_ s: SleepDebtHistory.Summary) -> String {
-        let highest = s.points.map(\.debtMin).max() ?? 0
-        return String(localized: "Highest \(ForgeSleepView.durationText(highest)), now \(ForgeSleepView.durationText(s.currentDebtMin ?? 0))")
     }
 
     // MARK: Figures

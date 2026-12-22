@@ -35,11 +35,10 @@ import com.noop.ui.AppViewModel
 @Composable
 internal fun ForgePullToRefresh(viewModel: AppViewModel, content: @Composable () -> Unit) {
     val services by viewModel.refreshServices.collectAsStateWithLifecycle()
-    val live by viewModel.live.collectAsStateWithLifecycle()
     // Read live inside the gesture's own lambda: material3 1.2.1 captures `enabled` ONCE, so a plain
     // Boolean would freeze whatever was true at the first composition — the trap the classic Today
     // screen documents, where the strap is usually not connected yet when the tab first draws.
-    val strapReady = WhoopBleClient.canRequestSync(live.connected, live.bonded, live.backfilling)
+    val strapReady = rememberLive(viewModel) { WhoopBleClient.canRequestSync(it.connected, it.bonded, it.backfilling) }
     var strapReadyNow by remember { mutableStateOf(strapReady) }
     strapReadyNow = strapReady
 

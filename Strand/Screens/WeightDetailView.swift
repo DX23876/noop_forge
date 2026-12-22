@@ -232,7 +232,7 @@ struct WeightDetailView: View {
                 Text("\(m.reachedCount) of \(m.route.count) stops reached")
                     .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
                 // Where the ring counts from: without it "0 % of the way" beside "−3 kg since start" read as a fault.
-                Text("From \(mass(goal.baseline)) on \(goalStart(goal.createdAt)), when the goal was set.")
+                Text("From \(mass(goal.baseline)) on \(goalStart(goal.createdAt)).")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
         }
@@ -535,7 +535,10 @@ struct WeightDetailView: View {
                     AxisValueLabel { if let kg = v.as(Double.self) { Text(mass(kg, decimals: 0)) } }
                 } }
                 .frame(height: 220)
-                .accessibilityLabel(Text("Weight history"))
+                .spokenChart(String(localized: "Weight history"), [
+                    .dated(trend.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Trend")),
+                    .dated(raw.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Scale")),
+                ], as: .mass(units))
                 Text("Dots: what the scale said. Line: the trend.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }

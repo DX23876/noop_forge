@@ -19,6 +19,8 @@ public enum CoreLongTermGoals {
 
     /// The setup's state, as the Kotlin screen holds it and sends it back. Dates are seconds since 1970.
     public struct State: Codable {
+        /// The day a weight goal counts from (`yyyy-MM-dd`), nil while its start is `baseline`.
+        public var startDay: String?
         public var template: String?
         public var sportIndex = 0
         public var target: Double = 0, baseline: Double = 0
@@ -39,6 +41,9 @@ public enum CoreLongTermGoals {
 
     /// The draft after an action, with what the value and weekly steps show beside the state.
     public struct Draft: Encodable {
+        /// The weigh-in the start day supplies, and why the start cannot be saved (nil when it can).
+        public var startReadingKg: Double?, startReadingDay: String?
+        public var startProblem: String?
         public var state: State
         public var shape: String?, metric: String?, weeklyMetric: String?
         public var currentLevel: Double?, collectedSoFar: Double, hasMeasuredStart: Bool
@@ -95,6 +100,7 @@ public enum CoreLongTermGoals {
                              state: State, action: String, now: Date = Date()) async throws -> Draft {
         let (inputs, series, weight) = try await context(reader: reader, settings: settings, now: now)
         var d = draft(state, inputs: inputs, series: series, weight: weight, profileWeightKg: profileWeightKg, now: now)
+        d.startEntry = await startEntry(d.startDay, reader: reader, now: now)
         switch action {
         case "suggest": d.suggest()
         case "sum": d.resuggestSum(); d.suggestWeekly()
@@ -113,8 +119,9 @@ public enum CoreLongTermGoals {
                               now: Date = Date()) async -> Created {
         do {
             let (inputs, series, weight) = try await context(reader: reader, settings: settings, now: now)
-            let d = draft(state, inputs: inputs, series: series, weight: weight, profileWeightKg: profileWeightKg, now: now)
-            guard let template = d.template else { return Created(ok: false, error: "invalid") }
+            var d = draft(state, inputs: inputs, series: series, weight: weight, profileWeightKg: profileWeightKg, now: now)
+            d.startEntry = await startEntry(d.startDay, reader: reader, now: now)
+            guard let template = d.template, d.startProblem == nil else { return Created(ok: false, error: "invalid") }
             let reason = riskReason?.trimmingCharacters(in: .whitespacesAndNewlines)
             if d.safety?.requiresReason == true, reason?.isEmpty != false {
                 return Created(ok: false, error: "riskReason")
@@ -313,12 +320,19 @@ public enum CoreLongTermGoals {
 
     // MARK: State
 
+    @MainActor
+    private static func startEntry(_ day: String?, reader: StoreReader, now: Date) async -> WeightEntry? {
+        guard let day else { return nil }
+        return WeightGoalStart.entry(onDay: day, history: await WeightTrackerPreparation.entries(
+            store: reader.store, reader: reader, now: now), now: now)
+    }
+
     private static func draft(_ s: State, inputs: PeriodGoalInputs, series: [LongTermMetric: [GoalMilestones.Sample]],
                               weight: Double?, profileWeightKg: Double, now: Date) -> LongTermGoalDraft {
         LongTermGoalDraft(
             template: s.template.flatMap(GoalTemplateID.init(rawValue:)).flatMap(GoalCatalog.template),
             sportIndex: s.sportIndex, target: s.target, baseline: s.baseline,
-            countFromYearStart: s.countFromYearStart,
+            startDay: s.startDay, countFromYearStart: s.countFromYearStart,
             endDate: s.endDate > 0 ? Date(timeIntervalSince1970: s.endDate) : now, hasDate: s.hasDate,
             targetDate: s.targetDate > 0 ? Date(timeIntervalSince1970: s.targetDate) : now,
             openEnded: s.openEnded, fixedWeeks: s.fixedWeeks, weeklyOn: s.weeklyOn, weeklyTarget: s.weeklyTarget,
@@ -330,7 +344,7 @@ public enum CoreLongTermGoals {
     }
 
     private static func output(_ d: LongTermGoalDraft) -> Draft {
-        let state = State(template: d.template?.id.rawValue, sportIndex: d.sportIndex, target: d.target,
+        let state = State(startDay: d.startDay, template: d.template?.id.rawValue, sportIndex: d.sportIndex, target: d.target,
             baseline: d.baseline, countFromYearStart: d.countFromYearStart,
             endDate: d.endDate.timeIntervalSince1970, hasDate: d.hasDate,
             targetDate: d.targetDate.timeIntervalSince1970, openEnded: d.openEnded, fixedWeeks: d.fixedWeeks,
@@ -338,7 +352,8 @@ public enum CoreLongTermGoals {
             title: d.title, motivation: d.motivation, threshold: d.threshold, band: d.band, habitKey: d.habitKey,
             habitWantsYes: d.habitWantsYes)
         let weekly = d.weeklyDraft(parentId: UUID())
-        return Draft(state: state, shape: d.shape?.rawValue, metric: d.metric.map { "\($0)" },
+        return Draft(startReadingKg: d.startEntry?.value, startReadingDay: d.startEntry?.day, startProblem: d.startProblemText,
+                     state: state, shape: d.shape?.rawValue, metric: d.metric.map { "\($0)" },
                      weeklyMetric: d.weeklyMetric?.rawValue, currentLevel: d.currentLevel,
                      collectedSoFar: d.collectedSoFar, hasMeasuredStart: d.hasMeasuredStart,
                      levelStep: d.levelStep.step, levelLow: d.levelStep.range.lowerBound,

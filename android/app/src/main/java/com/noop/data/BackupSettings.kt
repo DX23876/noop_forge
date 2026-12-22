@@ -120,8 +120,14 @@ object BackupSettingsCodec {
         "training.jointPainReports" to Kind.STRING,
         "fitness.selfTests" to Kind.STRING,
         "training.equipmentProfiles" to Kind.STRING,
+        "training.warmupSteps" to Kind.STRING,
+        "training.restRules" to Kind.STRING,
+        "training.ownedWeights" to Kind.STRING,
+        "training.strengthAdjustments" to Kind.STRING,
         "studio.agelessAnswers" to Kind.STRING,
         "trainingLoad.ownWeeklyGoal" to Kind.STRING,
+        // The weekdays the wearer has off (`FreeDaySleep.settingsKey` in the core).
+        "sleep.freeDays" to Kind.STRING,
         // Activity detection: whether it runs, whether walks are asked about and how often to ask. Per install
         // and off by default, so a restore onto a new phone left it off and that phone never detected what the
         // other device did. The notification switch stays per device (it needs that device's permission).
@@ -204,7 +210,8 @@ object BackupSettingsBridge {
                                             "training.walkPlan", "training.runPlan", "training.detailMode",
                                             "training.bodyCare", "fitness.fieldTests", "training.jointPainReports",
                                             "fitness.selfTests", "training.equipmentProfiles",
-                                            "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers")
+                                            "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers",
+                                            "sleep.freeDays")
     /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
     internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
     /** Whether a food block whose every line is sure skips its preview; read by the food block screen. */
