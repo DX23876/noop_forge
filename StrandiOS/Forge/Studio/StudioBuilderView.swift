@@ -253,6 +253,12 @@ struct StudioBuilderView: View {
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4).padding(.bottom, 8)
+            if let learned = StudioBuilderState.learnedSwimPace(studio.profile) {
+                Label(learned, systemImage: "checkmark.circle.fill")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+            }
             HStack {
                 Text(String(localized: "Pool length"))
                 Spacer()

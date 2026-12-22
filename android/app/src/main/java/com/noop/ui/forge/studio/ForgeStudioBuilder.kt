@@ -448,6 +448,13 @@ private fun BodyCard(body: JSONObject, set: (String, Any?) -> Unit, onAddWanted:
             BuilderSection(StudioText.t("Your swimming"))
             BuilderCaption(StudioText.t("Swim 400 m, rest, then 200 m, each as fast as you can hold evenly. With both times, swims show a pace per 100 m; without them, they show effort."),
                            Modifier.padding(top = 4.dp, bottom = 8.dp))
+            s.str("learned")?.let {
+                Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(studioSymbol("checkmark.circle.fill"), null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
+                    Text(it, style = Forge.type.caption, color = Forge.colors.text)
+                }
+            }
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(StudioText.t("Pool length"), Modifier.weight(1f), style = Forge.type.body, color = Forge.colors.text)
                 ForgeSegmented(listOf(StudioText.t("25 m"), StudioText.t("50 m")), if (s.optionalInt("pool") == 50) 1 else 0, Modifier.width(160.dp)) {

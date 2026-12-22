@@ -193,6 +193,13 @@ struct StudioGuidedSessionView: View {
                         .monospacedDigit()
                         .foregroundStyle(.white)
                 }
+                if let tip = StudioStepText.tip(step.cueKey) {
+                    Text(tip)
+                        .font(.system(.subheadline))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 pulse(step)
                 if let next = player.next, next.startCue != .done {
                     Text(String(localized: "Next: \(StudioGuidedText.title(next))"))

@@ -248,6 +248,33 @@ enum StudioStepText {
         case StudioCue.fastPedals: return String(localized: "Light gear, fast legs")
         case StudioCue.treadmill: return String(localized: "Treadmill, slight incline")
         case StudioCue.treadmillHill: return String(localized: "Treadmill, steep incline")
+        case StudioCue.sighting: return String(localized: "Looking ahead")
+        case StudioCue.swimExit: return String(localized: "Leaving the water")
+        case StudioCue.offTheBike: return String(localized: "Straight off the bike")
+        case StudioCue.raceEffort: return String(localized: "Race effort")
+        default: return nil
+        }
+    }
+
+    /// The one thing to think of while doing a step, nil where the step needs no more than its name. A drill names one
+    /// point of technique; the points are common coaching practice.
+    static func tip(_ key: String?) -> String? {
+        switch key {
+        case "catch-up": return String(localized: "One hand waits in front until the other one touches it.")
+        case "single-arm": return String(localized: "One arm swims, the other stays stretched out in front.")
+        case "fingertip-drag": return String(localized: "Your fingertips brush the water and your elbow stays high.")
+        case "kick-with-board": return String(localized: "Small kicks from the hip, with loose ankles.")
+        case "side-kick": return String(localized: "Lie on your side, lower arm in front, eyes to the bottom of the pool.")
+        case "sculling": return String(localized: "Sweep your hands in and out and feel the water press on your palms.")
+        case StudioCue.sighting:
+            return String(localized: "Every six to nine strokes, lift your eyes just above the water, then turn to breathe.")
+        case StudioCue.coldWater:
+            return String(localized: "Get in slowly and wait until your breathing is calm.")
+        case StudioCue.swimExit:
+            return String(localized: "End as in the race: stand up, goggles off, walk to your towel.")
+        case StudioCue.offTheBike:
+            return String(localized: "Short, quick steps. Heavy legs are normal in the first minutes.")
+        case StudioCue.raceEffort: return String(localized: "The effort you want to hold on race day.")
         default: return nil
         }
     }
@@ -266,6 +293,7 @@ enum StudioStepText {
         case "kick-with-board": return String(localized: "Kick with a board")
         case "side-kick": return String(localized: "Side kick")
         case "sculling": return String(localized: "Sculling")
+        case StudioSwim.sightingDrill: return String(localized: "Looking ahead")
         default: return nil
         }
     }
@@ -557,7 +585,8 @@ enum StudioGuidedText {
         switch cue {
         case .start, .next, .nextExercise, .setReady, .restOver:
             guard let step else { return "" }
-            return [title(step), aim(step)].compactMap { $0 }.joined(separator: ". ")
+            let words = [title(step), aim(step)].compactMap { $0 }.joined(separator: ". ")
+            return StudioStepText.tip(step.cueKey).map { "\(words). \($0)" } ?? words
         case .halfway: return String(localized: "Halfway")
         case .tenSecondsLeft: return String(localized: "Ten seconds")
         case .lastOne: return String(localized: "Last one")
@@ -774,7 +803,35 @@ enum StudioSessionText {
         case .hills: return String(localized: "Hill run")
         case .fartlek: return String(localized: "Fartlek run")
         case .progression: return String(localized: "Run that gets faster")
+        case .offTheBike: return String(localized: "Run off the bike")
+        case .openWater: return String(localized: "Open water swim")
+        case .raceLeg:
+            switch f {
+            case .swimming: return String(localized: "Race swim")
+            case .cycling: return String(localized: "Race ride")
+            default: return String(localized: "Race run")
+            }
         }
+    }
+
+    /// The line a session that belongs to the one before it carries on its card; nil for every other session.
+    static func follows(_ session: StudioSession) -> String? {
+        guard session.brickAfter != nil else { return nil }
+        return session.isRace ? String(localized: "Right after the leg before") : String(localized: "Right after the ride")
+    }
+
+    /// What to know before a session of this kind, in the session's sheet; nil for most.
+    static func tip(_ session: StudioSession) -> String? {
+        if session.reasons.contains(.openWater) {
+            return String(localized: "Never swim alone in open water. Wear a bright cap.")
+        }
+        if session.brickAfter != nil, !session.isRace {
+            return String(localized: "Lay your running shoes out before you ride and change without a break.")
+        }
+        if session.brickAfter == nil, StudioSessionTitle.match(session) == .raceLeg {
+            return String(localized: "Nothing new today: clothes, shoes and food you know from training.")
+        }
+        return nil
     }
 }
 
@@ -1287,6 +1344,7 @@ enum StudioGoalText {
     static func title(_ goal: StudioGoal) -> String {
         switch goal.kind {
         case .race:
+            if let m = goal.multisport { return StudioMultisportText.name(m.format) }
             if let d = goal.distanceM { return String(localized: "Race over \(distance(d))") }
             return String(localized: "Race")
         case .endurance:
@@ -1318,14 +1376,17 @@ enum StudioGoalText {
 
     /// The title of a picker tile: an endurance tile names its sport ("Cycling"), the others their goal.
     static func tileTitle(_ tile: StudioGoal.Tile) -> String {
+        if tile.isMultisport { return StudioMultisportText.tile }
         if let family = tile.family { return StudioKind.name(family) }
         return title(StudioGoal(kind: tile.kind))
     }
 
     /// The photo of a picker tile: running and cycling each their own.
     static func photo(_ tile: StudioGoal.Tile) -> String {
+        if tile.isMultisport { return "studioPhoto_quick" }
         if tile.kind == .race { return "studioPhoto_race" }
         switch tile.family {
+        case .swimming?: return "goalPhoto_swim"
         case .running?: return "trainingPlanRunFemale"
         case .cycling?: return "goalPhoto_ride"
         default: return photo(tile.kind)
@@ -1389,6 +1450,39 @@ enum StudioGoalText {
         case 0.35..<0.65: return String(localized: "Some")
         default: return String(localized: "Held")
         }
+    }
+}
+
+/// Words for triathlon and duathlon (`StudioMultisport`).
+enum StudioMultisportText {
+    static var tile: String { String(localized: "Triathlon or duathlon") }
+
+    static func name(_ f: StudioMultisport.Format) -> String {
+        switch f {
+        case .triSprint: return String(localized: "Sprint triathlon")
+        case .triOlympic: return String(localized: "Olympic triathlon")
+        case .triHalf: return String(localized: "Half distance triathlon")
+        case .triFull: return String(localized: "Full distance triathlon")
+        case .duSprint: return String(localized: "Sprint duathlon")
+        case .duStandard: return String(localized: "Standard duathlon")
+        }
+    }
+
+    /// The race's legs in order: "Swimming 1.5 km · Cycling 40 km · Running 10 km".
+    static func legs(_ f: StudioMultisport.Format) -> String {
+        f.legs.map { "\(StudioKind.name($0.family)) \(StudioUnitText.metricDistance($0.distanceM, maxFraction: 1))" }
+            .joined(separator: " · ")
+    }
+
+    /// How the week's hours divide: "Swimming 20 % · Cycling 45 % · Running 35 %".
+    static func shares(_ m: StudioMultisport) -> String {
+        m.format.families.map { family in
+            "\(StudioKind.name(family)) \((m.shares[family] ?? 0).formatted(.percent.precision(.fractionLength(0))))"
+        }.joined(separator: " · ")
+    }
+
+    static var openWaterNote: String {
+        String(localized: "From the middle of the plan the long swim moves outdoors. Never swim alone in open water.")
     }
 }
 
@@ -1493,6 +1587,7 @@ enum StudioPlanText {
     private static func name(_ goal: StudioGoal) -> String {
         switch goal.kind {
         case .race:
+            if let m = goal.multisport { return StudioMultisportText.name(m.format) }
             guard let d = goal.distanceM else { return String(localized: "studio.title.race", defaultValue: "Race") }
             if PlanSolver.marathonDistance.contains(d) { return String(localized: "Marathon") }
             if PlanSolver.halfMarathonDistance.contains(d) { return String(localized: "Half marathon") }

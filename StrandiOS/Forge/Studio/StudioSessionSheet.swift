@@ -115,6 +115,14 @@ struct StudioSessionSheet: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 8) {
             dayAndLength
+            if let tip = StudioSessionText.tip(session) {
+                Label {
+                    Text(tip).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "lightbulb.fill").foregroundStyle(ForgeColor.trainingAccent)
+                }
+            }
             if let nutrition {
                 Label {
                     Text(StudioNutritionText.line(nutrition)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

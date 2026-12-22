@@ -164,6 +164,12 @@ private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean,
             .background(Forge.colors.surface, RoundedCornerShape(studioCardRadius))
             .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DayAndLength(m, isEndurance, reload)
+            m.str("tip")?.let {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(studioSymbol("lightbulb.fill"), null, tint = accent(), modifier = Modifier.size(16.dp))
+                    Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+            }
             if (nutrition != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(studioSymbol("fork.knife"), null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(16.dp))
