@@ -164,6 +164,9 @@ struct ForgeStageLanes: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Heart rate through the night"))
         .accessibilityValue(Text(pulseSummary(low: low)))
+        .chartAudio(String(localized: "Heart rate through the night"), [.dated(nightHR.filter { $0.bpm > 0 }.map {
+            (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
+        }, as: .time)], as: .number(unit: "bpm"))
     }
 
     /// The pulse curve in words: its range over the night and when it was lowest.

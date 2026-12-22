@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.noop.ui.forge
 
+import com.noop.core.ChartFigure
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -1243,7 +1244,8 @@ internal fun ForgeDayHeartRatePage(date: LocalDate, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(ForgeMetrics.space3))
             val grid = colors.divider
-            Canvas(Modifier.fillMaxWidth().height(200.dp)) {
+            Canvas(Modifier.fillMaxWidth().height(200.dp)
+                       .spokenChart(stringResource(R.string.forge_heart_rate), p.map { it.bpm }, ChartFigure.Number(unit = "bpm"))) {
                 val lo = p.minOf { it.bpm } - 5; val hi = p.maxOf { it.bpm } + 5
                 for (h in listOf(6, 12, 18)) {
                     val x = size.width * h / 24f

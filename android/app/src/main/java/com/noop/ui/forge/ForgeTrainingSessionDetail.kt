@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartFigure
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
@@ -242,8 +243,8 @@ private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val padding = maxOf(5.0, (high - low) * 0.15)
     val lower = low - padding; val upper = high + padding
     val tint = ForgeTokens.StrandPalette.metricRose.resolve()
-    val text = points.joinToString("; ") { sessionTime(it.ts) + " " + sessionNumber(it.bpm, 0) + " bpm" }
-    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f).semantics { contentDescription = text }) {
+    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f)
+               .spokenChart(stringResource(R.string.forge_session_heart_rate), points.map { it.bpm }, ChartFigure.Number(unit = "bpm"))) {
         var previous: Offset? = null
         var previousTs: Long? = null
         points.forEach { point ->

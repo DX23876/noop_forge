@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
 
+import com.noop.core.ChartLine
+import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
 import com.noop.notif.BodyReminderWorker
 import androidx.compose.foundation.background
@@ -385,7 +387,10 @@ private fun BodyComparisonCard(b: CoreBody.Snapshot, range: Int, onRange: (Int) 
             val lo = minOf(values.minOrNull() ?: -1.0, -1.0); val hi = maxOf(values.maxOrNull() ?: 1.0, 1.0)
             val first = days.minOrNull() ?: 0L; val last = maxOf(days.maxOrNull() ?: 1L, first + 1)
             val grid = colors.divider
-            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(180.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(180.dp)
+                .spokenChart(stringResource(R.string.body_change_since),
+                             series.mapIndexed { i, (name, _, _) -> ChartLine(name, lines[i].second.map { it.second }) },
+                             ChartFigure.Number(1, "%"))) {
                 fun x(d: Long) = (d - first).toFloat() / (last - first) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * size.height
                 drawLine(grid, androidx.compose.ui.geometry.Offset(0f, y(0.0)), androidx.compose.ui.geometry.Offset(size.width, y(0.0)),
@@ -499,7 +504,10 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             val pad = maxOf((values.max() - values.min()) * 0.2, 0.5)
             val lo = values.min() - pad; val hi = values.max() + pad
             val line = ForgeTokens.Color.systemCyan.resolve()
-            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)) {
+            val imperial = units == com.noop.ui.UnitSystem.IMPERIAL
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)
+                .spokenChart(stringResource(R.string.body_site_history), values.map { if (imperial) com.noop.ui.UnitFormatter.cmToInches(it) else it },
+                             ChartFigure.Number(1, if (imperial) "in" else "cm"))) {
                 val path = androidx.compose.ui.graphics.Path()
                 values.forEachIndexed { i, v ->
                     val x = i.toFloat() / (values.size - 1) * size.width

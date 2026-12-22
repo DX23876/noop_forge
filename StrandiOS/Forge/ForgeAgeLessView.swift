@@ -210,7 +210,17 @@ struct ForgeAgeLessView: View {
                 }
             }
             .frame(height: 140)
-            .accessibilityLabel(Text("AgeLess age over time"))
+            .spokenChart(String(localized: "AgeLess age over time"), .placed(weeks.map { i, w in
+                (at: Double(i), when: Self.weekLabel(w.day), value: w.result.healthspanAge)
+            }), as: .number(decimals: 1))
+            // The drag for a reader who cannot see where to touch: up and down step through the weeks.
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: index = min(shown + 1, snapshot.weeks.count - 1)
+                case .decrement: index = max(shown - 1, 0)
+                @unknown default: break
+                }
+            }
             if let first = snapshot.weeks.first, snapshot.weeks.count > 1 {
                 let change = snapshot.weeks[shown].result.healthspanAge - first.result.healthspanAge
                 Text("\(HealthspanSection.signedYears(change)) since \(Self.weekLabel(first.day))")
@@ -415,6 +425,7 @@ struct ForgeAgeLessGoalButton: View {
                 Label("Set as goal", systemImage: "target").font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
                     .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
+                    .tapArea(7)
             }
             .buttonStyle(.plain)
         }

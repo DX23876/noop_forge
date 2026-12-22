@@ -356,6 +356,14 @@ struct ForgeDailyChart: View {
         return ForgeDailyChart.weekdayLetter(points[index].0)
     }
 
+    /// The day of a mark in words, or its place in a series without dates.
+    private func spokenLabel(_ index: Int) -> String {
+        guard !indexed, let date = StoreReader.localDay(fromKey: points[index].0) else {
+            return axisLabel(index) ?? "\(index + 1)"
+        }
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.activeLocale))
+    }
+
     static func weekdayLetter(_ dayKey: String) -> String? {
         guard let date = StoreReader.localDay(fromKey: dayKey) else { return nil }
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
@@ -425,6 +433,9 @@ struct ForgeDailyChart: View {
                         }
                     }
                     .frame(height: 150)
+                    .spokenChart(title, .placed(points.enumerated().map { i, p in
+                        (at: Double(i), when: spokenLabel(i), value: p.1)
+                    }), as: .number(decimals: maxValue <= 21 ? 1 : 0))
                     if let caption {
                         Text(caption).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)

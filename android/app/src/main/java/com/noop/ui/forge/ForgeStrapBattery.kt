@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartFigure
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -307,7 +308,8 @@ private fun BatteryHistory(samples: List<Pair<Long, Double>>, tint: Color) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.forge_bat_history), style = Forge.type.headline, color = Forge.colors.text)
             Row(Modifier.fillMaxWidth().height(140.dp)) {
-                Canvas(Modifier.weight(1f).fillMaxHeight()) {
+                Canvas(Modifier.weight(1f).fillMaxHeight()
+                           .spokenChart(stringResource(R.string.forge_bat_history), samples.map { it.second }, ChartFigure.Percent)) {
                     val first = samples.first().first.toDouble()
                     val span = (samples.last().first - samples.first().first).coerceAtLeast(1).toDouble()
                     fun point(s: Pair<Long, Double>) = Offset(((s.first - first) / span * size.width).toFloat(),
@@ -323,7 +325,7 @@ private fun BatteryHistory(samples: List<Pair<Long, Double>>, tint: Color) {
                     drawPath(area, Brush.verticalGradient(listOf(tint.copy(alpha = 0.35f), tint.copy(alpha = 0.02f))))
                     drawPath(line, tint, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
                 }
-                Column(Modifier.fillMaxHeight().padding(start = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.fillMaxHeight().padding(start = 6.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                     listOf(100, 50, 0).forEach { Text(stringResource(R.string.forge_ed_pct, it), style = Forge.type.caption, color = label) }
                 }
             }

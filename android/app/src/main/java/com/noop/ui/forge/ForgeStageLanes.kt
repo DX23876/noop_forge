@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -250,7 +251,8 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
     val axis = colors.divider
     val tickColor = colors.textTertiary
     Column {
-        Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(120.dp)
+                   .spokenChart(stringResource(R.string.forge_heart_rate), buckets.map { it.avgBpm }, ChartFigure.Number(unit = "bpm"))) {
             val w = size.width
             val h = size.height
             val yMin = lo - 6

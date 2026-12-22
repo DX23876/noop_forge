@@ -174,6 +174,7 @@ struct ForgeEnergyView: View {
                 }
                 .padding(.horizontal, 14).frame(minHeight: 36)
                 .background(Capsule().fill(ForgeColor.card))
+                .tapArea(4)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Choose date"))
@@ -557,7 +558,10 @@ struct ForgeEnergyView: View {
                         }
                     }
                     .frame(height: 190)
-                    .accessibilityLabel(Text("Daily energy burn"))
+                    .spokenChart(series == .burned ? String(localized: "Daily energy burn")
+                                 : series == .eaten ? String(localized: "Eaten") : String(localized: "Balance"),
+                                 .dated(shown.map { (date: $0.date, value: $0.value) }), as: .number(unit: "kcal"),
+                                 reference: series == .burned ? usualTotal.map { .usual($0) } : nil)
                     // The dashed line's key sits under the chart: a word inside the plot lands on a bar.
                     if series == .burned, let usualTotal {
                         HStack(spacing: 6) {

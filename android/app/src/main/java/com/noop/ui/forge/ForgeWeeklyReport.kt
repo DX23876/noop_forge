@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.ChartReference
+import com.noop.core.ChartLine
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -244,7 +248,9 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             // Daily bars like the sleep and load cards below (#129), with last week's day as a short mark at its
             // height, so the comparison the card is named for stays. As iOS's `chargeChart`.
             val best = thisWeek.bestIndex { it.charge }
-            Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+            Canvas(Modifier.fillMaxWidth().height(150.dp).spokenChart(stringResource(R.string.forge_charge), listOf(
+                ChartLine(stringResource(R.string.forge_wr_this_week), thisWeek.values.mapNotNull { it.charge }),
+                ChartLine(stringResource(R.string.forge_wr_last_week), lastWeek.values.mapNotNull { it.charge })))) {
                 val slot = size.width / 7
                 val w = slot * 0.62f
                 fun y(v: Double) = (size.height - v.coerceIn(0.0, 100.0) / 100 * size.height).toFloat()
@@ -274,7 +280,9 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             val hours = thisWeek.values.map { (it.asleepMin ?: 0.0) / 60 }
             val need = loaded.needMin / 60
             WeekBars(hours, (maxOf(hours.maxOrNull() ?: 0.0, need) * 1.15).coerceAtLeast(1.0), colors.rest,
-                     thisWeek.bestIndex { it.asleepMin }, need)
+                     thisWeek.bestIndex { it.asleepMin }, need,
+                     Modifier.spokenChart(stringResource(R.string.forge_wr_sleep), thisWeek.values.mapNotNull { it.asleepMin },
+                                          ChartFigure.Duration, ChartReference.NEED to loaded.needMin))
             WeekAxis(thisWeek.days.map(::narrow))
             Legend(listOf(Triple(stringResource(R.string.forge_wr_asleep), colors.rest, false),
                           Triple(stringResource(R.string.forge_sl_need, TodayTimeline.hoursMinutes(loaded.needMin)), colors.textSecondary, true)))
@@ -282,7 +290,9 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.forge_wr_load), style = Forge.type.headline, color = colors.text)
             Spacer(Modifier.height(ForgeMetrics.space2))
-            WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.bestIndex { it.effort }, null)
+            WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.bestIndex { it.effort }, null,
+                     Modifier.spokenChart(stringResource(R.string.forge_wr_load), thisWeek.values.mapNotNull { v -> v.effort?.let { eff(it) } },
+                                          ChartFigure.Number(if (scale == EffortScale.WHOOP) 1 else 0)))
             WeekAxis(thisWeek.days.map(::narrow))
         }
         ForgeGoalsContextCard("training")
@@ -338,9 +348,9 @@ private fun Highlight(modifier: Modifier, icon: ImageVector, label: String, tint
 }
 
 @Composable
-private fun WeekBars(values: List<Double>, max: Double, tint: Color, best: Int?, rule: Double?) {
+private fun WeekBars(values: List<Double>, max: Double, tint: Color, best: Int?, rule: Double?, spoken: Modifier) {
     val colors = Forge.colors
-    Canvas(Modifier.fillMaxWidth().height(140.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(140.dp).then(spoken)) {
         val slot = size.width / values.size
         val w = slot * 0.62f
         values.forEachIndexed { i, v ->
@@ -358,7 +368,8 @@ private fun WeekBars(values: List<Double>, max: Double, tint: Color, best: Int?,
 
 @Composable
 private fun WeekAxis(labels: List<String>) {
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+    // Single letters under a chart that is said as one sentence.
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { }) {
         labels.forEach { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
     }
 }

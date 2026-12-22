@@ -350,6 +350,7 @@ extension ForgeHealthView {
                             Text("Done").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 36)
                                 .background(Capsule().fill(ForgeColor.accent))
+                                .tapArea(4)
                         }
                         .buttonStyle(.plain)
                     }

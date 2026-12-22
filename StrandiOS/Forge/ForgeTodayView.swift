@@ -1055,6 +1055,7 @@ struct ForgeTodayView: View {
                             Text(title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.accent)
                                 .padding(.horizontal, 14).frame(minHeight: 36)
                                 .background(Capsule().fill(ForgeColor.fill))
+                                .tapArea(4)
                         }
                         .buttonStyle(.plain)
                     } else {
@@ -1180,9 +1181,9 @@ struct ForgeTodayView: View {
                     Label("From your memory", systemImage: "brain")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(ForgeColor.secondaryOnPicture)
+                        .frame(minHeight: 32).tapArea(6)
                 }
                 .buttonStyle(.plain)
-                .frame(minHeight: 32)
             }
             if !entry.detail.isEmpty {
                 let opened = openedNotes.contains(entry.id) || entry.detail.count <= Self.shortNoteLength
@@ -1311,9 +1312,11 @@ struct ForgeTodayView: View {
                 if asking.contains(entry.id) {
                     ProgressView().controlSize(.small)
                 } else {
-                    Button("More in the chat") { focusNote(entry); onCoach() }
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                        .buttonStyle(.plain).frame(minHeight: 36, alignment: .leading)
+                    Button { focusNote(entry); onCoach() } label: {
+                        Text("More in the chat").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                            .frame(minHeight: 36, alignment: .leading).tapArea(4)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(12)
@@ -2063,6 +2066,7 @@ struct ForgeTodayView: View {
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(ForgeColor.tertiary)
                         }
                         .frame(minHeight: 36)
+                        .tapArea(4)
                     }
                     .buttonStyle(.plain)
                 }

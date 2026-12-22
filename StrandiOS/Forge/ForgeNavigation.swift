@@ -347,7 +347,7 @@ struct ForgeLabNote: View {
             .foregroundStyle(ForgeColor.secondary)
             .padding(.horizontal, 4)
             .frame(minHeight: 32)
-            .contentShape(Rectangle())
+            .tapArea(6)
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("Opens the Lab, where this can be switched off."))

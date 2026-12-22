@@ -244,6 +244,7 @@ struct ForgeLogSheet: View {
                 .foregroundStyle(StrandPalette.metricCyan)
                 .padding(.horizontal, 12).frame(minHeight: 36)
                 .background(Capsule().fill(StrandPalette.metricCyan.opacity(0.14)))
+                .tapArea(4)
         }
         .buttonStyle(.plain)
     }

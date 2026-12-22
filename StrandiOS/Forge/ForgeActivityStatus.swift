@@ -45,7 +45,7 @@ struct ForgeStatusChip: View {
             .frame(minHeight: 22)
             .background(Capsule().fill(active ? ForgeColor.fill : ForgeColor.effort))
             .frame(minHeight: 32)
-            .contentShape(Rectangle())
+            .tapArea(6)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(status.state.displayName))

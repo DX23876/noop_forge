@@ -17,6 +17,11 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreCatalogText.run(args)
         }
+        // What a chart says to TalkBack: pure as well, and asked once per chart of an opened page.
+        if op == "read.chartSpeech" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreChartSpeech.run(args)
+        }
         // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread: pure, so they
         // skip the defaults snapshot as well (`CoreWrist`).
         if op.hasPrefix("wrist.") {

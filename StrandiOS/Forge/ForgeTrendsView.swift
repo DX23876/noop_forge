@@ -268,7 +268,7 @@ struct ForgeTrendsView: View {
                         .background {
                             if on { Capsule().fill(ForgeColor.accent).matchedGeometryEffect(id: "range", in: rangeSpace) }
                         }
-                        .contentShape(Capsule())
+                        .tapArea(5)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(Self.rangeLabel(r)))
@@ -417,7 +417,7 @@ struct ForgeTrendsView: View {
                         }
                         .padding(.horizontal, 12).frame(minHeight: 34)
                         .background(Capsule().fill(on ? s.color.opacity(0.18) : Color.clear))
-                        .contentShape(Capsule())
+                        .tapArea(5)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -839,6 +839,7 @@ struct ForgeTrendsView: View {
                 .foregroundStyle(disabled ? ForgeColor.tertiary : ForgeColor.accent)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(StrandPalette.surfaceRaised.opacity(disabled ? 0.4 : 0.9)))
+                .tapArea(4)
         }
         .buttonStyle(.plain)
         .disabled(disabled)

@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
 import android.Manifest
 import android.content.pm.PackageManager
@@ -589,13 +591,14 @@ private fun CycleTemperatureCard(snap: CycleSnapshot) {
         val lo = snap.tempFloor; val hi = snap.tempCeiling
         val maxDay = maxOf(snap.wheelDays, snap.temps.lastOrNull()?.first ?: 1)
         Row {
-            Column(Modifier.height(120.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.height(120.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 listOf(hi, (hi + lo) / 2, lo).forEach {
                     Text(String.format(Locale.getDefault(), "%+.1f", it), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
             Spacer(Modifier.width(6.dp))
-            Canvas(Modifier.weight(1f).height(120.dp).semantics { contentDescription = a11y }) {
+            Canvas(Modifier.weight(1f).height(120.dp)
+                       .spokenChart(a11y, snap.temps.map { it.second }, ChartFigure.Number(1, "°C"))) {
                 fun x(d: Int) = if (maxDay <= 1) 0f else (d - 1f) / (maxDay - 1f) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo) * size.height).toFloat()
                 listOf(hi, (hi + lo) / 2, lo).forEach { drawLine(colors.divider, Offset(0f, y(it)), Offset(size.width, y(it)), 1f) }

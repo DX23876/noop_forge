@@ -535,7 +535,10 @@ struct WeightDetailView: View {
                     AxisValueLabel { if let kg = v.as(Double.self) { Text(mass(kg, decimals: 0)) } }
                 } }
                 .frame(height: 220)
-                .accessibilityLabel(Text("Weight history"))
+                .spokenChart(String(localized: "Weight history"), [
+                    .dated(trend.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Trend")),
+                    .dated(raw.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Scale")),
+                ], as: .mass(units))
                 Text("Dots: what the scale said. Line: the trend.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
