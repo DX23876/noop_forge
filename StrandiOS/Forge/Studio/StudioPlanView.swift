@@ -66,6 +66,7 @@ struct StudioPlanView: View {
                         withAnimation(.easeOut(duration: 0.2)) { heroGone = gone }
                     }
                 VStack(alignment: .leading, spacing: 24) {
+                    RaceLineCard(studio: studio, plan: plan)
                     StudioSeasonBand(weeks: weeks, currentWeek: current, eventWeek: eventWeek, selected: $selected)
                         .forgeCard()
                     weekHeader
@@ -326,6 +327,11 @@ struct StudioPlanView: View {
 
     private var menu: some View {
         Menu {
+            if let race = studio.leadingRace(plan) {
+                NavigationLink {
+                    RacePageView(studio: studio, plan: plan, goalId: race.id)
+                } label: { Label(String(localized: "Your race"), systemImage: "flag.checkered") }
+            }
             NavigationLink {
                 StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
             } label: { Label(StudioWarmText.auditTitle, systemImage: "checklist") }

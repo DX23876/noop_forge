@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -134,6 +135,27 @@ val studioCardRadius: Dp get() = ForgeMetrics.cardRadius
 fun studioSymbol(name: String?): ImageVector = when (name) {
     "arrow.down" -> Icons.Rounded.ArrowDownward
     "arrow.up" -> Icons.Rounded.ArrowUpward
+    "arrow.up.right" -> Icons.Rounded.NorthEast
+    "arrow.down.right" -> Icons.Rounded.SouthEast
+    "arrow.right" -> Icons.AutoMirrored.Rounded.ArrowForward
+    "archivebox" -> Icons.Rounded.Inventory2
+    "bag.fill" -> Icons.Rounded.ShoppingBag
+    "bed.double.fill" -> Icons.Rounded.Bed
+    "car.fill" -> Icons.Rounded.DirectionsCar
+    "circle.grid.3x3.fill" -> Icons.Rounded.Grain
+    "cloud.rain.fill" -> Icons.Rounded.Umbrella
+    "cloud.sun.fill" -> Icons.Rounded.WbCloudy
+    "cup.and.saucer.fill" -> Icons.Rounded.LocalCafe
+    "doc.badge.plus" -> Icons.Rounded.UploadFile
+    "drop.fill" -> Icons.Rounded.WaterDrop
+    "flag" -> Icons.Rounded.OutlinedFlag
+    "flashlight.on.fill" -> Icons.Rounded.FlashlightOn
+    "location.fill" -> Icons.Rounded.MyLocation
+    "map" -> Icons.Rounded.Map
+    "mappin" -> Icons.Rounded.Place
+    "moon.fill" -> Icons.Rounded.DarkMode
+    "person.3.fill" -> Icons.Rounded.Groups
+    "sun.max.fill" -> Icons.Rounded.WbSunny
     "arrow.forward.circle" -> Icons.AutoMirrored.Rounded.ArrowForward
     "arrow.left.arrow.right" -> Icons.Rounded.SwapHoriz
     "arrow.triangle.2.circlepath", "clock.arrow.circlepath" -> Icons.Rounded.Autorenew
@@ -476,7 +498,7 @@ fun StudioPhotoPage(title: String, photoGone: Boolean, onClose: () -> Unit, cont
         content()
         Row(Modifier.fillMaxWidth()
             .background(if (photoGone) Forge.colors.surface else Color.Transparent)
-            .padding(horizontal = 8.dp, vertical = 8.dp).heightIn(min = 44.dp),
+            .statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).heightIn(min = 44.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape)
                 .background(if (photoGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
@@ -532,7 +554,7 @@ fun StudioDeepSymbol(symbol: String, tint: Color, modifier: Modifier = Modifier,
 // MARK: The season curve
 
 /** Catmull-Rom through the points as cubic curves, control points kept inside the points' own height (iOS `StudioSmoothPath`). */
-private fun smoothLine(points: List<Offset>): Path {
+internal fun smoothLine(points: List<Offset>): Path {
     val path = Path()
     val first = points.firstOrNull() ?: return path
     path.moveTo(first.x, first.y)
@@ -550,7 +572,7 @@ private fun smoothLine(points: List<Offset>): Path {
     return path
 }
 
-private fun smoothArea(points: List<Offset>, baseline: Float): Path {
+internal fun smoothArea(points: List<Offset>, baseline: Float): Path {
     val path = smoothLine(points)
     val first = points.firstOrNull() ?: return path
     val last = points.last()

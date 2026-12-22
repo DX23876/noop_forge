@@ -22,6 +22,14 @@
       "ios": ["StrandiOS/Forge/Studio/*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTraining*.kt", "android/app/src/main/java/com/noop/ui/forge/studio/*.kt"]
     },
+    "race": {
+      "ios": ["StrandiOS/Forge/Race/Race*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/studio/ForgeRace*.kt", "android/app/src/main/java/com/noop/core/CoreRace.kt"]
+    },
+    "weather-switch": {
+      "ios": ["StrandiOS/Forge/Race/WeatherSettingsView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYourData.kt"]
+    },
     "today": {
       "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "StrandiOS/Forge/StrapSyncWarningCard.swift", "StrandiOS/Forge/ForgeWhatIsComing.swift", "StrandiOS/Forge/ForgeFirstSyncLine.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWhatIsComing.kt", "android/app/src/main/java/com/noop/ui/forge/StrapSyncWarningCard.kt"]

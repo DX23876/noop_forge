@@ -219,6 +219,49 @@ struct StudioBuilderState {
             && goals.goals.contains { $0.isEndurance && ($0.family ?? .running) == .running }
     }
 
+    /// The endurance sports the goals need, in the order of the goals: the week of each is asked for.
+    var weeklySports: [PlannedDay.Family] {
+        let asked: Set<PlannedDay.Family> = [.running, .cycling, .walking, .hiking, .swimming, .rowing]
+        return goals.goals.filter(\.isEndurance).map { $0.family ?? .running }.reduce(into: []) { out, f in
+            if asked.contains(f), !out.contains(f) { out.append(f) }
+        }
+    }
+
+    /// A sport's recorded minutes a week, nil without a session of it.
+    static func recordedWeek(_ family: PlannedDay.Family, profile: AthleteProfile) -> Int? {
+        profile.weeklyMinutes(family).flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// What a usual week of the sport shows: the wearer's own answer, else the recorded weeks, else what a system
+    /// presumes for running.
+    func weeklyAmount(_ family: PlannedDay.Family, profile: AthleteProfile) -> Int? {
+        setup.statedWeeklyMinutes?[family] ?? Self.recordedWeek(family, profile: profile)
+            ?? (family == .running ? setup.statedWeeklyRunMinutes : nil)
+    }
+
+    /// The amounts to pick from, always with the recorded and the shown one. "None yet" is offered only where nothing
+    /// is recorded.
+    func weeklyOptions(_ family: PlannedDay.Family, profile: AthleteProfile) -> [Int] {
+        let own = [Self.recordedWeek(family, profile: profile), weeklyAmount(family, profile: profile)].compactMap { $0 }
+        return Set(Self.weeklyMinuteOptions + own).sorted()
+    }
+
+    /// The wearer's answer for a sport's usual week. Picking the recorded amount, or none, takes their own back.
+    mutating func stateWeekly(_ family: PlannedDay.Family, _ minutes: Int?, profile: AthleteProfile, today: String) {
+        var stated = setup.statedWeeklyMinutes ?? [:]
+        stated[family] = minutes == Self.recordedWeek(family, profile: profile) ? nil : minutes
+        if family == .running, minutes == nil { setup.statedWeeklyRunMinutes = nil }
+        setup.statedWeeklyMinutes = stated.isEmpty ? nil : stated
+        setup.statedWeeklyOn = stated.isEmpty ? nil : today
+    }
+
+    /// The one line under "Your training in a usual week".
+    func weeklyCaption(profile: AthleteProfile) -> String {
+        weeklySports.contains { Self.recordedWeek($0, profile: profile) != nil }
+            ? String(localized: "Filled in from your last four weeks. Change an amount if sessions are missing here.")
+            : String(localized: "There are no sessions of yours here yet. Say where you stand and the plan starts there.")
+    }
+
     /// A cycling goal: the wearer may state a critical power or FTP, so rides carry watts (round-2 plan E slice 1).
     var ridesInPlan: Bool { goals.goals.contains { $0.isEndurance && $0.family == .cycling } }
 
@@ -406,7 +449,7 @@ struct StudioBuilderState {
     // MARK: Pickers
 
     static let longestRunOptions = [20, 30, 45, 60, 75, 90, 120]
-    static let weeklyRunOptions = [30, 60, 90, 120, 180, 240, 300]
+    static let weeklyMinuteOptions = [30, 60, 90, 120, 180, 240, 300, 360, 480, 600, 720]
     static let powerOptions = Array(stride(from: 100, through: 400, by: 10))
     static let swim400Options = Array(stride(from: 240, through: 720, by: 5))
     static let swim200Options = Array(stride(from: 110, through: 360, by: 5))
@@ -448,6 +491,12 @@ enum StudioGoalStackLogic {
 
 /// A goal's details (`StudioGoalDetailSheet`).
 enum StudioGoalDetailLogic {
+    /// The picker's distances with the race's own when a course or the race setup gave it another one.
+    static func distances(with goal: StudioGoal) -> [(String, Double)] {
+        guard let own = goal.distanceM, !distances.contains(where: { $0.1 == own }) else { return distances }
+        return distances + [(RaceUnits.distance(own), own)]
+    }
+
     static var distances: [(String, Double)] {
         [("5 km", 5_000), ("10 km", 10_000), (String(localized: "Half marathon"), 21_097.5),
          (String(localized: "Marathon"), 42_195)]
@@ -493,7 +542,8 @@ enum StudioGoalDetailLogic {
                           distanceM: g.distanceM, targetTimeS: g.targetTimeS, targetWeightKg: g.targetWeightKg,
                           lifts: g.lifts, regions: g.regions, sport: g.sport,
                           seasonStart: g.kind == .sport ? g.seasonStart : nil,
-                          seasonEnd: g.kind == .sport ? g.seasonEnd : nil)
+                          seasonEnd: g.kind == .sport ? g.seasonEnd : nil,
+                          race: g.kind == .race ? g.race : nil)
     }
 
     static func setLift(_ goal: inout StudioGoal, _ id: String, _ on: Bool) {

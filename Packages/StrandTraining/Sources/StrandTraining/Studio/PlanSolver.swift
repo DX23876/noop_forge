@@ -50,8 +50,8 @@ public enum PlanSolver {
     /// A goal counts as given up when it gets less than this share of what it could use. Set by the brief.
     public static let sacrificeBelow = 0.8
     /// Smyth & Muniz-Pumares 2020 (science.md topic 7): recreational marathoners ran at 84.8 ± 13.6 % of critical
-    /// speed. The only documented link from critical speed to a race time the engine uses; proposed for
-    /// StudioConstants.
+    /// speed. Only the calendar still uses it, to block enough time for a race; a race time that is shown comes from the
+    /// course model (`EnduranceRace.levelTime`). Proposed for StudioConstants.
     static let marathonShareOfCS = (mean: 0.848, sd: 0.136)
     public static let marathonDistance: ClosedRange<Double> = 42_000...42_400
     /// The distances a plan title names a half marathon.
@@ -171,15 +171,10 @@ public enum PlanSolver {
                 return StudioGoalOutlook(goalId: id, measure: .activeMinutesPerWeek, now: nil, expected: nil,
                                          coverage: coverage)
             case .race:
-                if let cs = profile.criticalSpeed, let distance = goal.distanceM, marathonDistance.contains(distance),
-                   cs.value > 0 {
-                    // Today's critical speed read through Smyth 2020; the plan's effect on it is not modelled.
-                    let m = marathonShareOfCS
-                    let time = distance / (cs.value * m.mean)
-                    let band = StudioEstimate(value: time, low: distance / (cs.value * (m.mean + m.sd)),
-                                              high: distance / (cs.value * (m.mean - m.sd)), basis: cs.basis,
-                                              observations: cs.observations)
-                    return StudioGoalOutlook(goalId: id, measure: .raceTimeS, now: time, expected: band,
+                // Today's speed through the course model on a level course; the plan's effect on it is not modelled.
+                if let time = EnduranceRace.levelTime(goal, profile: profile) {
+                    let band = EnduranceRace.estimate(time, goal: goal, profile: profile)
+                    return StudioGoalOutlook(goalId: id, measure: .raceTimeS, now: band.value, expected: band,
                                              coverage: coverage)
                 }
                 return StudioGoalOutlook(goalId: id, measure: .criticalSpeed, now: profile.criticalSpeed?.value,

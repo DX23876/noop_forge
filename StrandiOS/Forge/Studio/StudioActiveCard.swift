@@ -110,6 +110,8 @@ struct StudioActiveCard: View {
                     ForEach(today) { session in todayRow(session) }
                 }
                 choices
+                TrainingWeatherLine(studio: studio)
+                RaceLineCard(studio: studio, plan: plan, bare: true)
             }
             .padding(16)
         }

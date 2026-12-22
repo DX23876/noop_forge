@@ -131,7 +131,8 @@
   "v127-intervals-icu-link",
   "v128-apple-watch-device-id",
   "v129-strength-round-two",
-  "v130-session-measures"
+  "v130-session-measures",
+  "v131-race-records"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -7935,6 +7936,41 @@
     }
    ],
    "primaryKey": [
+    "id"
+   ],
+   "indices": []
+  },
+  "raceRecord": {
+   "platform": "ios_only",
+   "reason": "Fork race page (GRDB v131): courses, shoes, sweat tests and cached weather as JSON documents. Android stores only through the shared core, so there is no Room twin.",
+   "columns": [
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "updatedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "kind",
     "id"
    ],
    "indices": []

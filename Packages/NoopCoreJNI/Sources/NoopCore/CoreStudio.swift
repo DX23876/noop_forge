@@ -20,7 +20,7 @@ enum CoreStudio {
 
     /// One entry for every `studio.*` op. The shared ops are here; each page group answers its own prefix in its own
     /// file (`CoreStudioKit`, `CoreStudioEntry`, `CoreStudioBuilder`, `CoreStudioGoals`, `CoreStudioPlan`,
-    /// `CoreStudioEditor`, `CoreStudioSession`), so the pages never share a switch. Every answer is JSON; a plan travels as the shared `StudioPlan` Codable, so Kotlin hands back exactly
+    /// `CoreStudioEditor`, `CoreStudioSession`, `CoreRace`), so the pages never share a switch. Every answer is JSON; a plan travels as the shared `StudioPlan` Codable, so Kotlin hands back exactly
     /// what it was given.
     static func run(_ op: String, _ args: [String: Any], reader: StoreReader) async -> String {
         let (studio, host) = await studio(reader: reader, args: args)
@@ -39,6 +39,7 @@ enum CoreStudio {
         case "goals": answer = await CoreStudioGoals.run(op, args, studio: studio, host: host)
         case "plan": answer = await CoreStudioPlan.run(op, args, studio: studio, host: host)
         case "editor": answer = await CoreStudioEditor.run(op, args, studio: studio, host: host)
+        case "race": answer = await CoreRace.run(op, args, studio: studio, host: host)
         case "session": answer = await CoreStudioSession.run(op, args, studio: studio, host: host)
         default: answer = nil
         }
@@ -225,6 +226,21 @@ enum CoreStudio {
         /// Reads the guidance once, so `limits` and `studioLowEnergy` answer from it.
         func loadGuidance() async { _ = await loaded() }
         var studioProfileAge: Int { age }
+        var studioHeightCm: Double? { settings.energyProfile?.heightCm }
+        /// The safety answers Kotlin sends with the guidance's inputs, as `CoreTrainingGuidance` reads them.
+        var studioSafety: TrainingSafety.Settings {
+            let guidance = settings.guidanceArgsJSON?.data(using: .utf8)
+                .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            return TrainingSafety.Settings.decode(guidance?["safety"] as? String)
+        }
+        func studioTrainingPlace() async -> (lat: Double, lon: Double)? {
+            let now = Int(Date().timeIntervalSince1970)
+            let lines = (try? await reader.store.workoutRoutePolylines(from: now - 365 * 86_400, to: now)) ?? [:]
+            for (_, line) in lines.sorted(by: { $0.key.startTs > $1.key.startTs }) {
+                if let first = RouteMatch.decode(line)?.first { return (first.lat, first.lon) }
+            }
+            return nil
+        }
         func studioAdoptWeightTarget(_ kg: Double) async {
             let current = await studioLatestWeightKg()
             await CoreGoalHost.with(reader.store) {
