@@ -9,8 +9,10 @@ import StrandCore
 /// feed builds from a store, and the answer stored through the core op.
 final class LivelyMomentsCoreTests: XCTestCase {
     private func morning(delta: Int? = nil, answer: Int? = nil, yesterday: Int? = nil) -> LivelyMoments.Morning {
-        let night = LivelyMoments.Night(end: Date(timeIntervalSince1970: 1_765_526_400), asleepMinutes: 432)
+        // Woken at 08:00 local: a fixed UTC time was no morning in some zones, and the unwrap below ended the test run.
         let calendar = Calendar.current
+        let end = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_765_526_400)).addingTimeInterval(8 * 3_600)
+        let night = LivelyMoments.Night(end: end, asleepMinutes: 432)
         let usual = delta.map { Array(repeating: 432.0 - Double($0), count: 10) } ?? []
         return LivelyMoments.morning(latest: night, previousAsleep: usual, answer: answer, yesterdayAnswer: yesterday,
                                      now: night.end.addingTimeInterval(3_600), calendar: calendar)!
