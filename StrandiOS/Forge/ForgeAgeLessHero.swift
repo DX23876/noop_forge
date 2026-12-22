@@ -8,6 +8,8 @@ import StrandAnalytics
 /// opens the AgeLess page. Without a week yet it says it is still reading the first nights.
 struct ForgeAgeLessHero: View {
     let week: HealthspanWeek?
+    /// The week has not been read yet: quiet bars, not the "first nights" of someone who has worn it for months.
+    var loading = false
 
     var body: some View {
         NavigationLink(value: ForgeRoute.ageless) {
@@ -42,6 +44,8 @@ struct ForgeAgeLessHero: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                } else if loading {
+                    ForgeLinesLoading(lines: 3).padding(.vertical, 8)
                 } else {
                     ForgeAgeLessBuilding()
                 }
@@ -59,11 +63,25 @@ struct ForgeAgeLessHero: View {
 struct ForgeAgeLessBuilding: View {
     @EnvironmentObject private var repo: Repository
     @State private var gap: HealthspanWindow.Gap?
+    /// The gap has been read once; nil after that means no pass has stored one, which is a real "0 of N nights".
+    @State private var read = false
 
     var body: some View {
+        Group {
+            if read { building } else { ForgeLinesLoading(lines: 3).padding(.vertical, 8) }
+        }
+        .task(id: repo.refreshSeq) {
+            let found = await HealthspanSnapshot.gap(repo: repo)
+            guard !Task.isCancelled else { return }
+            gap = found
+            read = true
+        }
+    }
+
+    private var building: some View {
         let need = HealthspanWindow.minimumNights
         let nights = min(gap?.nights ?? 0, need)
-        VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 12) {
             Text("Reading your first nights").font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
@@ -94,7 +112,6 @@ struct ForgeAgeLessBuilding: View {
             Text("AgeLess will not guess from a partial picture. It names an age once all of this is there.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).fixedSize(horizontal: false, vertical: true)
         }
-        .task(id: repo.refreshSeq) { gap = await HealthspanSnapshot.gap(repo: repo) }
     }
 }
 

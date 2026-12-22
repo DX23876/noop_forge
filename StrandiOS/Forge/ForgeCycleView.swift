@@ -47,7 +47,7 @@ struct ForgeCycleView: View {
                 } else if let snap {
                     content(snap)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                    ForgePageLoading(cards: 3)
                 }
             }
             .padding(.horizontal, 16)

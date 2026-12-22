@@ -17,6 +17,8 @@ struct ForgeAgeLessView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var snapshot: HealthspanSnapshot?
+    /// The weeks have been read once (or the profile holds no sex to read them for).
+    @State private var read = false
     @State private var index: Int?
     @State private var scrolledPast = false
 
@@ -44,8 +46,10 @@ struct ForgeAgeLessView: View {
                     }
                     if let vo2 = week.inputs.vo2max { fitnessQuestion(vo2) }
                     more
+                } else if !read {
+                    ForgePageLoading(cards: 2)
                 } else {
-                    // No sex in the profile, too few nights, or still loading: the shipped section says which.
+                    // No sex in the profile or too few nights: the shipped section says which.
                     GoalHeroImage(name: "ageLessIntroPhoto")
                         .frame(height: NoopMetrics.tileHeight)
                         .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
@@ -62,8 +66,11 @@ struct ForgeAgeLessView: View {
         .forgeDetailBar(title: "AgeLess", showsTitle: scrolledPast)
         .toolbar { ToolbarItem(placement: .primaryAction) { HealthspanInfoButton().labelStyle(.iconOnly) } }
         .task(id: repo.refreshSeq) {
-            guard let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { snapshot = nil; return }
-            snapshot = await HealthspanSnapshot.load(repo: repo, age: profile.exactAge, sex: sex)
+            guard let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { snapshot = nil; read = true; return }
+            let loaded = await HealthspanSnapshot.load(repo: repo, age: profile.exactAge, sex: sex)
+            guard !Task.isCancelled else { return }
+            snapshot = loaded
+            read = true
         }
     }
 
@@ -318,6 +325,7 @@ struct ForgeYearsBar: View {
 /// sex in the profile, too few nights) it still opens the page, which says what is missing.
 struct ForgeAgeLessSummary: View {
     let week: HealthspanWeek?
+    var loading = false
 
     var body: some View {
         NavigationLink(value: ForgeRoute.ageless) {
@@ -339,6 +347,8 @@ struct ForgeAgeLessSummary: View {
                     if let pace = week.pace {
                         Text(ForgeAgeLessView.paceSentence(pace)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
+                } else if loading {
+                    ForgeLinesLoading()
                 } else {
                     Text("Your health age").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }

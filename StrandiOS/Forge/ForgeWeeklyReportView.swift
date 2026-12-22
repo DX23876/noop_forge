@@ -23,6 +23,8 @@ struct ForgeWeeklyReportView: View {
     /// Rest by day, seeded from what this page or Today last read in this run (the same series), read again behind.
     @State private var restByDay: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.rest"))
         ?? ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.restByDay ?? [:]
+    /// Rest has been read once; until then its ring would show a week without nights.
+    @State private var restKnown = false
     @State private var workouts: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.workouts")) ?? []
     /// The weight page's own snapshot, for the week's change on the trend (owner, 2026-11-26).
     @State private var weight: WeightTracker.Snapshot? = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.weight"))
@@ -62,11 +64,15 @@ struct ForgeWeeklyReportView: View {
                 GoalHeroImage(name: "weeklyReportPhoto")
                     .frame(height: NoopMetrics.tileHeight)
                     .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
-                summaryCard(w, note: weeklyNote)
-                highlights(w)
-                chargeChart(w)
-                sleepBars(w.this)
-                effortBars(w.this)
+                if repo.loaded, restKnown || !restByDay.isEmpty {
+                    summaryCard(w, note: weeklyNote)
+                    highlights(w)
+                    chargeChart(w)
+                    sleepBars(w.this)
+                    effortBars(w.this)
+                } else {
+                    ForgePageLoading(cards: 3)
+                }
                 GoalsContextCard(context: .training)
                 GoalsContextCard(context: .sleep)
             }
@@ -83,6 +89,7 @@ struct ForgeWeeklyReportView: View {
             async let weightRead = Self.weightSnapshot(repo: repo)
             let series = await restRead
             guard !Task.isCancelled else { return }
+            restKnown = true
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
             ForgeLastValues.keep(restByDay, ForgeLastValues.dayKey("weekly.rest"))
             let rows = await workoutsRead

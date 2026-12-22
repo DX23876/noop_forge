@@ -20,7 +20,8 @@ struct ForgeDayHeartWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var profile: ProfileStore
-    @State private var buckets: [HRBucket] = []
+    /// The banked averages as the curve draws them, built once per read instead of on every redraw.
+    @State private var points: [TrendPoint] = []
     @State private var sleepSpan: OverviewHRChart.SleepSpan?
     @State private var workoutSpans: [OverviewHRChart.WorkoutSpan] = []
     @State private var summary: DayHeartSummary?
@@ -34,10 +35,6 @@ struct ForgeDayHeartWidget: View {
     }
 
     private var dayStart: Date { Calendar.current.startOfDay(for: Date()) }
-
-    private var points: [TrendPoint] {
-        buckets.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -55,6 +52,9 @@ struct ForgeDayHeartWidget: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Text("Heart rate since last night"))
                         figures
+                    } else if window == nil {
+                        // Still reading: the curve's place, never "no heart rate" before it knows (`LoadPhase`).
+                        ForgeLinesLoading(lines: 3).frame(minHeight: 120, alignment: .topLeading)
                     } else {
                         // Says when the curve comes, in one line under the title: an empty card that only said
                         // "nothing stored" held a whole slot and left the next step to guessing (critique 2026-11-28).
@@ -195,7 +195,7 @@ struct ForgeDayHeartWidget: View {
             .result.timeline ?? []
         let resting = repo.days.last { $0.day == Repository.localDayKey(now) }?.restingHr.map(Double.init)
         guard !Task.isCancelled else { return }
-        buckets = fetched
+        points = fetched.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
         sleepSpan = night
         workoutSpans = OverviewHRChart.workouts(workouts, overlapping: span)
         window = span

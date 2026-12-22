@@ -35,12 +35,13 @@ struct ForgeBedtimeRegularityCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Steady bedtime").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
-            // Worked out from the stored nights in memory, so the card draws on its first frame; the task keeps
-            // it current after a refresh.
-            let shown = loaded ?? Self.compute(sleeps: repo.sleeps, now: Date())
-            if let summary = shown.summary {
+            // Worked out from the stored nights in memory; the task keeps it current after a refresh. Before the
+            // store's first refresh there are no nights in memory, which is loading and not "not enough nights".
+            if let shown = loaded, let summary = shown.summary {
                 content(summary, week: shown.week)
-            } else {
+            } else if !repo.loaded || loaded == nil {
+                ForgeLinesLoading(lines: 3)
+            } else if let shown = loaded {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Your usual bedtime shows once enough nights are recorded.")
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -53,6 +54,7 @@ struct ForgeBedtimeRegularityCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
+        .onAppear { if loaded == nil, repo.loaded { load(now: Date()) } }
         .task(id: repo.refreshSeq) { load(now: Date()) }
     }
 

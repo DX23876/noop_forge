@@ -259,6 +259,8 @@ struct ForgeFoodView: View {
             }
             let empty = FoodAddSlot.empties(meals: summary.meals, day: model.day)
             if !empty.isEmpty { FoodEmptyMealsCard(slots: empty) { addSlot = $0 } }
+        } else {
+            ForgePageLoading(cards: 2)
         }
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
@@ -307,13 +309,20 @@ struct ForgeFoodView: View {
             // The day row above already pages the days; arrows here too made two pagers on one screen
             // (design critique 2026-11-28). A swipe over the plate still turns the day.
             HStack(spacing: 24) {
-                plate
-                FoodPlateLegend(macros: plate.macros)
+                if model.summary == nil {
+                    // The day is still being read: an empty plate with "0 kcal" would say nothing was eaten.
+                    ForgeLinesLoading(lines: 4).padding(.horizontal, 16).frame(minHeight: 140)
+                } else {
+                    plate
+                    FoodPlateLegend(macros: plate.macros)
+                }
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 30).onEnded(swipeDay))
-            FoodDayFigures(eaten: model.eatenKcal, calories: model.calories, burned: model.burned, isToday: model.isToday)
+            if model.summary != nil {
+                FoodDayFigures(eaten: model.eatenKcal, calories: model.calories, burned: model.burned, isToday: model.isToday)
+            }
             if model.plan != nil, model.phase(for: model.day) != .main {
                 Label(FoodText.phase(model.phase(for: model.day)), systemImage: model.phase(for: model.day) == .dietBreak ? "pause.circle.fill" : "flag.checkered")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.chargeInk)

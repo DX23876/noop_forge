@@ -378,7 +378,7 @@ struct ForgeWhatWorksWidget: View {
                                    text: String(localized: "Answer the journal for a few weeks to see what moves your Charge."),
                                    tint: ForgeColor.charge)
                 } else {
-                    Color.clear.frame(height: 36)
+                    ForgeLinesLoading(lines: 3)
                 }
             } else {
                 let widest = max(1, top.map { abs($0.delta) }.max() ?? 1)

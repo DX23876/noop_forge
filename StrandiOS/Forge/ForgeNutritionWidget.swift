@@ -19,7 +19,11 @@ struct ForgeNutritionWidget: View {
     var compact: TileSize? = nil
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
-    @State private var reading: ForgeNutritionReading?
+    /// What the last read of this run found (`ForgeLastValues`), read again behind it.
+    @State private var reading: ForgeNutritionReading? = ForgeLastValues.value(ForgeLastValues.dayKey("nutrition.reading"))
+    /// The day has been read once: until then the tile has its loading look, not a dash "left today".
+    @State private var loaded = false
+    private var loading: Bool { reading == nil && !loaded }
 
     var body: some View {
         Group {
@@ -27,12 +31,18 @@ struct ForgeNutritionWidget: View {
                 ForgeCardTile(symbol: "fork.knife", label: String(localized: "Nutrition"),
                               value: left, unit: "kcal",
                               caption: compact == .medium ? macroLine : eatenOfGoal,
-                              tint: StrandPalette.energyHighlight, route: ForgeRoute.food)
+                              tint: StrandPalette.energyHighlight, route: ForgeRoute.food, loading: loading)
             } else {
                 full
             }
         }
-        .task(id: repo.derivedReload) { reading = await ForgeNutritionReading.load(repo: repo, profile: profile) }
+        .task(id: repo.derivedReload) {
+            let read = await ForgeNutritionReading.load(repo: repo, profile: profile)
+            guard !Task.isCancelled else { return }
+            reading = read
+            loaded = true
+            ForgeLastValues.keep(read, ForgeLastValues.dayKey("nutrition.reading"))
+        }
     }
 
     private var left: String? {
@@ -65,9 +75,13 @@ struct ForgeNutritionWidget: View {
                     Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(ForgeColor.tertiary)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: left ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                    Text("left today").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                if loading {
+                    ForgeLinesLoading(lines: 3).padding(.vertical, 4)
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: left ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                        Text("left today").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
                 if let eatenOfGoal {
                     Text(verbatim: eatenOfGoal).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

@@ -228,7 +228,8 @@ struct ForgeTrainingView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))))
                     .accessibilityValue(Text(done ? String(localized: "Trained")
-                                             : plannedOpen ? String(localized: "Planned") : String(localized: "No workout")))
+                                             : plannedOpen ? String(localized: "Planned")
+                                             : recentLoaded ? String(localized: "No workout") : String(localized: "loading")))
                 }
             }
             .padding(.top, 8)
@@ -407,6 +408,7 @@ struct ForgeTrainingView: View {
                 Text("Workouts you record or import appear here.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
             }
+            if recent.isEmpty, !recentLoaded { ForgePageLoading(cards: 2) }
             ForEach(historyWeeks, id: \.start) { week in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {

@@ -59,6 +59,9 @@ struct DietPlanView: View {
                             .frame(maxWidth: .infinity, alignment: .leading).forgeCard(padding: 12)
                     }
                     actions(plan)
+                } else if model.plan != nil, !model.loaded {
+                    // The plan is there, its figures are still being read: never the invitation to make one.
+                    ForgePageLoading(cards: 3)
                 } else {
                     empty
                 }
@@ -329,20 +332,27 @@ struct DietPlanLine: View {
                     .frame(width: 40, height: 40).clipShape(.circle).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.text)
-                    Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
             }
             .padding(10)
-            .background(ForgeColor.fill.opacity(0.6), in: .capsule)
-            .contentShape(.capsule)
+            // A rounded box, not a capsule: the lines wrap in a long language and at large text sizes.
+            .background(ForgeColor.fill.opacity(0.6), in: .rect(cornerRadius: 30))
+            .contentShape(.rect(cornerRadius: 30))
         }
         .buttonStyle(.plain)
     }
 
     private var title: String {
-        guard let plan = model.plan, let r = model.planResult else { return String(localized: "Plan your diet") }
+        guard let plan = model.plan else { return String(localized: "Plan your diet") }
+        // The figures are read after the page is up; until then the plan's own goal names it.
+        guard let r = model.planResult else {
+            return model.loaded ? String(localized: "Plan your diet") : DietText.goal(plan.goal)
+        }
         if r.goal == .maintain || r.goal == .recomp || plan.hideNumbers { return DietText.goal(r.goal) }
         return String(localized: "\(DietText.goal(r.goal)) · \(DietText.percent(r.pacePercent)) a week")
     }

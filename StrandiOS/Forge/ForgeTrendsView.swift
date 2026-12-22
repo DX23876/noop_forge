@@ -68,7 +68,35 @@ struct ForgeTrendsView: View {
         ForgeLastValues.keep(k, ForgeLastValues.dayKey("trends"))
     }
     /// All stored days, oldest first: the older history, then the live window, which wins its own days.
-    private var history: [DailyMetric] { olderDays.isEmpty ? repo.days : olderDays + repo.days }
+    /// Put together once per change of either part (an unchanged array compares by its storage), not at every one of
+    /// the many places on this page that ask for it.
+    private var history: [DailyMetric] {
+        let live = repo.days
+        guard !olderDays.isEmpty else { return live }
+        if memo.live != live || memo.older != olderDays {
+            memo.live = live
+            memo.older = olderDays
+            memo.history = olderDays + live
+        }
+        return memo.history
+    }
+
+    /// The measures are not prepared yet, or only over the empty cache before the store's first refresh.
+    private var preparing: Bool { metricsKey == nil || !repo.loaded }
+
+    /// What the page derives from its history and its prepared measures, kept between redraws. A class, so storing into
+    /// it never asks for another redraw.
+    @State private var memo = Memo()
+    private final class Memo {
+        var older: [DailyMetric] = []
+        var live: [DailyMetric] = []
+        var history: [DailyMetric] = []
+        var linesKey: String?
+        var lines: [String: [TrendPoint]] = [:]
+        var oldestWeek: (key: String, offset: Int)?
+        var calendarOf: [DailyMetric] = []
+        var calendarDays: [RecoveryDay] = []
+    }
     /// The day picked with "Jump to date" (a day key), shown as its own card in "Week by week"; nil for none.
     @State private var jumpDay: String?
     /// The year letter opened on demand (`YearLetterDelivery.onDemand`), and the note when the year has too few days.
@@ -371,7 +399,7 @@ struct ForgeTrendsView: View {
     private var scoreCard: some View {
         let pts = metrics[score.seriesKey]?.points ?? []
         let fmt = format(score)
-        let shown = line(pts)
+        let shown = line(score.seriesKey)
         let rangeY: ClosedRange<Double> = score == .effort
             ? HostedTrendData.valueRange(pts, fallback: 0...100, pad: 0.12) : 0...106
         return VStack(alignment: .leading, spacing: 14) {
@@ -420,6 +448,9 @@ struct ForgeTrendsView: View {
                            nowCapColor: score.color)
                     .id("\(score.rawValue)-\(range.rawValue)")
                     .transition(.opacity)
+            } else if preparing {
+                // Not prepared yet: the curve's place, never "not enough days" before it knows (`LoadPhase`).
+                ForgeLinesLoading(lines: 3).frame(minHeight: 120, alignment: .topLeading)
             } else {
                 Text("Not enough days in this range yet. Choose a longer range, or keep wearing the strap.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -504,15 +535,17 @@ struct ForgeTrendsView: View {
                 NavigationLink(value: TabRoute.metric("hrv")) {
                     ForgeMetricTile(label: String(localized: "HRV"),
                                     value: mean(hrv).map { "\(Int($0.rounded()))" }, unit: "ms",
-                                    trend: line(hrv).map(\.value), tint: TrendIllustration.color("hrv"),
-                                    badge: moveBadge("hrv") ?? emptyBadge("hrv", hrv), minHeight: 120)
+                                    trend: line("hrv").map(\.value), tint: TrendIllustration.color("hrv"),
+                                    badge: moveBadge("hrv") ?? emptyBadge("hrv", hrv), minHeight: 120,
+                                    loading: preparing)
                 }
                 .buttonStyle(LiquidPressStyle())
                 NavigationLink(value: TabRoute.metric("rhr")) {
                     ForgeMetricTile(label: String(localized: "Resting heart rate"),
                                     value: mean(rhr).map { "\(Int($0.rounded()))" }, unit: "bpm",
-                                    trend: line(rhr).map(\.value), tint: TrendIllustration.color("rhr"),
-                                    badge: moveBadge("rhr") ?? emptyBadge("rhr", rhr), minHeight: 120)
+                                    trend: line("rhr").map(\.value), tint: TrendIllustration.color("rhr"),
+                                    badge: moveBadge("rhr") ?? emptyBadge("rhr", rhr), minHeight: 120,
+                                    loading: preparing)
                 }
                 .buttonStyle(LiquidPressStyle())
             }
@@ -635,8 +668,16 @@ struct ForgeTrendsView: View {
     // MARK: Week by week
 
     private var minWeekOffset: Int {
-        guard let earliest = history.first?.day,
-              let earliestStart = WeeklyDigestEngine.weekStart(containing: earliest, firstWeekday: TrainingPreferences.firstWeekday),
+        guard let earliest = history.first?.day else { return 0 }
+        let key = "\(earliest)|\(Repository.localDayKey(Date()))|\(TrainingPreferences.firstWeekday)"
+        if let known = memo.oldestWeek, known.key == key { return known.offset }
+        let offset = Self.weeksBack(to: earliest)
+        memo.oldestWeek = (key, offset)
+        return offset
+    }
+
+    private static func weeksBack(to earliest: String) -> Int {
+        guard let earliestStart = WeeklyDigestEngine.weekStart(containing: earliest, firstWeekday: TrainingPreferences.firstWeekday),
               let thisStart = WeeklyDigestEngine.weekStart(containing: Repository.localDayKey(Date()), firstWeekday: TrainingPreferences.firstWeekday)
         else { return 0 }
         var off = 0, start = thisStart
@@ -868,9 +909,14 @@ struct ForgeTrendsView: View {
     }
 
     private var chargeCalendarDays: [RecoveryDay] {
-        history.suffix(calendarSpan).compactMap { d in
-            Self.dayParser.date(from: d.day).map { RecoveryDay(date: $0, score: d.recovery) }
+        let shown = Array(history.suffix(calendarSpan))
+        if memo.calendarOf != shown {
+            memo.calendarOf = shown
+            memo.calendarDays = shown.compactMap { d in
+                Self.dayParser.date(from: d.day).map { RecoveryDay(date: $0, score: d.recovery) }
+            }
         }
+        return memo.calendarDays
     }
 
     /// The line over the calendar: days with a Charge, or days worn and how many of them were active.
@@ -959,8 +1005,20 @@ struct ForgeTrendsView: View {
 
     /// The points as the core draws them: each week's or month's mean, dated at its first reading. Display only: the
     /// average beside the chart is taken from the daily points.
-    private func line(_ pts: [TrendPoint]) -> [TrendPoint] {
+    /// Built once per preparation and measure: a long range parses and formats a date for every day of it.
+    private func line(_ seriesKey: String) -> [TrendPoint] {
+        let pts = metrics[seriesKey]?.points ?? []
         let granularity = lineGranularity
+        guard granularity != .day, let metricsKey else { return bucketed(pts, granularity) }
+        let key = "\(metricsKey)|\(granularity)|\(TrainingPreferences.firstWeekday)"
+        if memo.linesKey != key { memo.linesKey = key; memo.lines = [:] }
+        if let known = memo.lines[seriesKey] { return known }
+        let built = bucketed(pts, granularity)
+        memo.lines[seriesKey] = built
+        return built
+    }
+
+    private func bucketed(_ pts: [TrendPoint], _ granularity: TrendLongView.Granularity) -> [TrendPoint] {
         guard granularity != .day else { return pts }
         let keyed = pts.map { (day: Self.dayParser.string(from: $0.date), value: $0.value) }
         let segments = Dictionary(zip(keyed.map(\.day), pts.map(\.segment)), uniquingKeysWith: { first, _ in first })

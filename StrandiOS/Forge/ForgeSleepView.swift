@@ -43,8 +43,9 @@ struct ForgeSleepView: View {
     /// Regularity by wake day: seeded from memory on appear (`memoryConsistencyByDay`), then the 400-day series.
     @State private var consistencyByDay: [String: Double] = [:]
     @State private var readDone = false
-    /// The page has read its nights, or holds the ones it read before.
-    private var loaded: Bool { readDone || presentation != nil }
+    /// The page has read its nights, or holds the ones it read before. A read over the store before its first refresh
+    /// finds no nights, which is not yet "No night recorded".
+    private var loaded: Bool { (readDone && repo.loaded) || presentation?.model != nil }
     /// The felt nights against the measured ones with "With your answer from yesterday", only on the day after a
     /// morning answer fed that comparison (wave 3, `AnswerEchoText.sleepFelt`; Android asks `learned.answerNote`).
     @State private var feltLine: AnswerEchoText.FeltLine?
@@ -128,6 +129,8 @@ struct ForgeSleepView: View {
                             // A night the strap missed entirely is exactly when someone needs this, and
                             // there is no night card below to hang it on.
                             addSleepRow(endTs: Int(Date().timeIntervalSince1970))
+                        } else {
+                            ForgePageLoading(cards: 2)
                         }
                         SleepUndoStrip(editor: editor)
                         // The sections under the head in the wearer's order, arranged by holding one (package 9).

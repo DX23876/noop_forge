@@ -104,7 +104,8 @@ struct ForgeFitnessProgressCards: View {
                     ForgeMetricTile(label: String(localized: "Last 30 days"), value: recentLoaded ? "\(recent.count)" : nil,
                                     unit: String(localized: "workouts"),
                                     trend: nil, tint: ForgeColor.trainingData,
-                                    bars: recentLoaded ? workoutsPerWeek : nil, axisLabels: weekLabels)
+                                    bars: recentLoaded ? workoutsPerWeek : nil, axisLabels: weekLabels,
+                                    loading: !recentLoaded)
                 }
                 if let pace = paceTile {
                     NavigationLink(value: TabRoute.cardio) {

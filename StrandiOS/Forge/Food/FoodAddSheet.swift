@@ -53,7 +53,7 @@ struct FoodAddSheet: View {
                     if !model.pots.isEmpty { potsSection }
                     favouritesSection
                     FoodListSection(title: String(localized: "Recent"), items: search.recents.filter { !model.favouriteIds.contains($0.id) },
-                                    empty: String(localized: "What you log shows up here."), lastGrams: search.lastGrams,
+                                    empty: String(localized: "What you log shows up here."), loading: !search.listsLoaded, lastGrams: search.lastGrams,
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                     if !search.mine.isEmpty {
                         Section {

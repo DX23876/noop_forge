@@ -424,7 +424,8 @@ struct ForgeStrengthSessionHost: View {
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ForgePageLoading(cards: 3).padding(16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .background(ForgeBackground(tab: .training))

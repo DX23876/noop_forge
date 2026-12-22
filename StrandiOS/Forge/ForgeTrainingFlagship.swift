@@ -27,6 +27,9 @@ struct ForgeTrainingFlagship: View {
     /// built again draws its cards at once; read again behind them.
     @State private var walk: TrainingLadderState? = ForgeLastValues.value(ForgeTrainingFlagship.ladderKey(.walk))
     @State private var run: TrainingLadderState? = ForgeLastValues.value(ForgeTrainingFlagship.ladderKey(.run))
+    /// Every kind of plan has been read once: before that the section must not read as "no plan" or offer to plan the
+    /// day over a plan it has not found yet.
+    @State private var plansRead = false
     @State private var setup: LadderPlan.Kind?
     @State private var editingLadder: LadderPlan.Kind?
     @State private var choosingPlan = false
@@ -130,10 +133,13 @@ struct ForgeTrainingFlagship: View {
             }
             if let walk { ForgePlanTodayCard(state: walk, onSettings: { editingLadder = .walk }) { reload() } }
             if let run { ForgePlanTodayCard(state: run, onSettings: { editingLadder = .run }) { reload() } }
+            if !(plansRead && hub.loaded), studio.active == nil, walk == nil, run == nil, !hasStrength {
+                ForgeLinesLoading(lines: 3).forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
             newPlanButton
             // Asking the coach for today belongs to every kind of training, so it sits under the plans, and only
             // while no plan has a session left today (design check 2026-12-02: it sat inside the strength card).
-            if let onAsk, !anythingToday {
+            if let onAsk, plansRead, hub.loaded, !anythingToday {
                 ForgeChip(title: String(localized: "Plan today with the coach"), systemImage: "sparkles") {
                     onAsk(String(localized: "Look at my Charge, this week's training and my routines, and suggest what I should train today."))
                 }
@@ -258,6 +264,7 @@ struct ForgeTrainingFlagship: View {
             ForgeLastValues.keep(runState, Self.ladderKey(.run))
         }
         await studioRead
+        if !Task.isCancelled { plansRead = true }
         await ageLessRead
         #if DEBUG
         if let page = StudioDemoPage.requested {
@@ -468,7 +475,7 @@ struct ForgeLadderPlanPage: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .padding(.top, 8)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                    ForgePageLoading(cards: 3)
                 }
             }
             .padding(16)
@@ -864,6 +871,8 @@ struct ForgeFitnessProfileCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
+            } else {
+                ForgeLinesLoading(lines: 3).forgeCard(radius: ForgeRadius.card, padding: 16)
             }
         }
         .task(id: "\(repo.refreshSeq)|\(history.workouts.count)|\(historyReady)") {

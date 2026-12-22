@@ -21,6 +21,9 @@ struct ForgeJournalView: View {
     /// What works per behaviour (`JournalWhatWorksText`, Forge rounds wave 2), read again when the journal changes.
     /// Seeded from the last read of this run (`ForgeLastValues`), so the page opened again draws the lines at once.
     @State private var whatWorks: [JournalWhatWorksText.Line] = ForgeLastValues.value(ForgeLastValues.dayKey("journal.whatWorks")) ?? []
+    /// The lines have been read once. With the journal's own history (`model.week`) that is when the card may say that
+    /// nothing has filled in yet.
+    @State private var whatWorksRead = false
     /// A journal nobody writes in (nothing answered this week or today, no effect worked out) heads itself with a
     /// photograph. The same rule as Android's `ForgeJournalPage`, read from what the page already loaded.
     private var unwritten: Bool {
@@ -81,6 +84,7 @@ struct ForgeJournalView: View {
         let lines = await JournalWhatWorksText.lines(store: store, languageTag: JournalLanguage.tag)
         guard !Task.isCancelled else { return }
         if lines != whatWorks { whatWorks = lines }
+        whatWorksRead = true
         ForgeLastValues.keep(lines, ForgeLastValues.dayKey("journal.whatWorks"))
     }
 
@@ -153,10 +157,16 @@ struct ForgeJournalView: View {
                 Text(whatWorks.isEmpty ? String(localized: "What went together") : String(localized: "What works"))
                     .font(StrandFont.body.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text(verbatim: effectsLine)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let effectsLine {
+                    Text(verbatim: effectsLine)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    LoadingBar(width: 180, height: 12)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("loading"))
+                }
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
@@ -166,7 +176,8 @@ struct ForgeJournalView: View {
         .contentShape(Rectangle())
     }
 
-    private var effectsLine: String {
+    /// nil while the journal's history is still being read.
+    private var effectsLine: String? {
         // The lines below say each entry's state and count; the header then only says where the tap leads.
         if !whatWorks.isEmpty { return String(localized: "What went together with your scores") }
         let shown = Set(model.effects.filter(\.shown).map(\.behaviourId)).count
@@ -176,6 +187,7 @@ struct ForgeJournalView: View {
                 ?? JournalAnswers.label(forStored: next.behaviourId, languageTag: JournalLanguage.tag)
             return [name, String(localized: "\(next.daysNeeded) more days, then a first look.")].joined(separator: ": ")
         }
+        guard whatWorksRead, model.week != nil else { return nil }
         return String(localized: "After a few days of answers, this fills in.")
     }
 }

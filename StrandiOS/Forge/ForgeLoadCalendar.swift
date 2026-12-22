@@ -45,7 +45,8 @@ struct ForgeLoadCalendar: View {
             }
             .font(StrandFont.subhead).foregroundStyle(ForgeColor.secondary)
             if loading {
-                ProgressView().frame(maxWidth: .infinity, minHeight: Self.laneHeight * 2)
+                ForgeLinesLoading(lines: 3)
+                    .frame(maxWidth: .infinity, minHeight: Self.laneHeight * 2, alignment: .leading)
             } else if let week {
                 let layout = LoadCalendarLayout(week)
                 chart(week, layout)

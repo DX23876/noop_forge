@@ -13,6 +13,8 @@ final class ForgeFastingModel: ObservableObject {
 
     /// The fast that runs now.
     @Published private(set) var running: FastingWindow?
+    /// The store has been asked once in this run: before that no fast on screen means "not read yet", not "none".
+    @Published private(set) var loaded = false
     /// Fasts that ended today and yesterday, newest first.
     @Published private(set) var ended: [FastingTimer.Line] = []
     /// The length the next fast offers: the one chosen last.
@@ -40,6 +42,7 @@ final class ForgeFastingModel: ObservableObject {
             .compactMap(FastingTimer.line)
         lastTargetMinutes = await FastingTimer.lastTargetMinutes(store: store)
         asksToEnd = await FastingTimer.pendingQuestion(store: store) != nil
+        if !loaded { loaded = true }
         FastingLiveActivityController.shared.follow(running, now: now)
     }
 
