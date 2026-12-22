@@ -9,6 +9,11 @@ import ZIPFoundation
 /// verification; and the hardened restore with its snapshot and rollback. The app keeps the file pickers, the
 /// settings it adds and re-applies, and the translated messages.
 public enum BackupArchive {
+    /// The database paths a restore is replacing right now. Two restores of one store would swap over each other's
+    /// files; restores of different stores (a backup check unpacks into its own folder) may overlap.
+    private static var replacing: Set<String> = []
+    private static let replacingLock = NSLock()
+
     /// Canonical entry name for the SQLite inside a `.noopbak` ZIP. Matches the Android exporter so
     /// a backup produced on either platform restores on the other.
     public static let entryName = "noop-backup.sqlite"
@@ -346,6 +351,10 @@ public enum BackupArchive {
                                wantedExtraEntries: Set<String> = [],
                                applyExtraEntry: ((String, Data) -> Void)? = nil,
                                applySettings: (Data) -> Void) -> RestoreOutcome {
+        guard replacingLock.withLock({ replacing.insert(dbPath).inserted }) else {
+            return .failure(.importFailed(String(cString: strerror(EBUSY))))
+        }
+        defer { _ = replacingLock.withLock { replacing.remove(dbPath) } }
         // If the picked file is a .noopbak ZIP, extract the SQLite entry to a temp dir first.
         // Legacy plain-SQLite files fall straight through. The extracted dir is cleaned up below.
         let fm = FileManager.default
@@ -431,8 +440,8 @@ public enum BackupArchive {
         // One carve-out: a legacy plain-SQLite file still travelling with its -wal/-shm siblings
         // (an uncheckpointed manual copy) skips THIS gate — a read-only probe can't recover someone
         // else's WAL (shm rebuild needs write access) and would refuse spuriously. Those rare files
-        // are still verified by the post-swap check below, which runs on the landed main file
-        // BEFORE the sidecars are laid down and rolls back automatically on failure.
+        // are still verified by the check of the copy below, with their WAL folded in,
+        // before the live store is touched.
         let legacySidecarsPresent = !ownsSource
             && (fm.fileExists(atPath: source.path + "-wal") || fm.fileExists(atPath: source.path + "-shm"))
         if !legacySidecarsPresent,
@@ -470,11 +479,45 @@ public enum BackupArchive {
         let dbURL = URL(fileURLWithPath: dbPath)
 
         do {
+            // The new store is laid beside the live one first, and checked there (#1014: the copy itself can tear,
+            // on a full disk or a dying filesystem). Everything that can fail or take long is then done before the
+            // live store is touched: a restore that fails here, or an app killed here, leaves it as it was. A file
+            // this restore wrote itself is moved, which needs no second copy's worth of space.
+            let hadStore = fm.fileExists(atPath: dbURL.path)
+            let attempt = String(UUID().uuidString.prefix(8))
+            removeLeftoverStages(ofDatabaseAt: dbPath, keeping: source)
+            let incoming = URL(fileURLWithPath: dbPath + stageMark + attempt)
+            defer { for suffix in ["", "-wal", "-shm"] { removeIfPresent(URL(fileURLWithPath: incoming.path + suffix)) } }
+            do {
+                if ownsSource || preparedDirectory != nil {
+                    try fm.moveItem(at: replacementSource, to: incoming)
+                } else {
+                    try fm.copyItem(at: replacementSource, to: incoming)
+                    // A manual copy that still travels with its WAL: its last commits are only in there.
+                    let wal = source.path + "-wal"
+                    if fm.fileExists(atPath: wal) {
+                        try fm.copyItem(atPath: wal, toPath: incoming.path + "-wal")
+                        guard let folded = try lockWithEmptyWAL(incoming.path) else {
+                            return .failure(.damaged(complaint: String(cString: sqlite3_errstr(SQLITE_CORRUPT))))
+                        }
+                        sqlite3_close(folded)
+                    }
+                }
+                // On disk before the rename makes it the live store, or a power cut could leave a torn one.
+                let file = try FileHandle(forUpdating: incoming)
+                defer { try? file.close() }
+                try file.synchronize()
+            } catch {
+                return .failure(.copyFailedKept(error.localizedDescription))
+            }
+            if let complaint = DatabaseIntegrity.quickCheckFailure(atPath: incoming.path) {
+                return .failure(.damaged(complaint: complaint))
+            }
+
             // Snapshot the current DB (+ sidecars) to a timestamped side file so the user can roll back.
             var sidecar = dbURL.deletingLastPathComponent()
-                .appendingPathComponent("whoop-replaced-\(timestamp()).sqlite")
-            if fm.fileExists(atPath: dbURL.path) {
-                if fm.fileExists(atPath: sidecar.path) { try fm.removeItem(at: sidecar) }
+                .appendingPathComponent("whoop-replaced-\(timestamp())-\(attempt).sqlite")
+            if hadStore {
                 // The live store runs in WAL mode, so a plain file copy can leave out committed pages that
                 // still live only in `-wal`, and the rollback copy would be silently stale. SQLite's online
                 // backup reads through the WAL and writes one self-contained file while the pool stays open.
@@ -484,56 +527,31 @@ public enum BackupArchive {
                 sidecar = dbURL
             }
 
-            // Remove the live DB and its WAL/SHM siblings, then drop the backup in. A failed copy below rolls
-            // back by copying too, so the file under an open store is replaced either way.
+            // The swap: one rename, which replaces the live file in a single step, so there is a whole store at
+            // the live path at every moment. The old `-wal` must be gone before it, because SQLite would replay
+            // it into the new file. Its commits are folded into the old store first and nothing can commit until the
+            // swap is over, so an app killed between the two renames keeps them. If that cannot be had, nothing is
+            // replaced. The WAL is set aside rather than deleted, and goes back if the rename fails.
+            var writeLock: OpaquePointer?
+            defer { sqlite3_close(writeLock) }
+            if hadStore {
+                do { writeLock = try lockWithEmptyWAL(dbPath) } catch {
+                    removeIfPresent(sidecar)   // nothing was replaced, so there is nothing to roll back to
+                    return .failure(.copyFailedKept(error.localizedDescription))
+                }
+            }
             willReplaceDatabase?()
-            removeIfPresent(dbURL)
-            removeIfPresent(URL(fileURLWithPath: dbPath + "-wal"))
+            let wal = dbPath + "-wal", walAside = dbPath + "-wal.replaced-" + attempt
+            let movedWAL = rename(wal, walAside) == 0
+            guard movedWAL || errno == ENOENT, rename(incoming.path, dbPath) == 0 else {
+                let why = String(cString: strerror(errno))
+                if movedWAL, rename(walAside, wal) != 0 { return .failure(.importFailed(why)) }
+                return .failure(.copyFailedKept(why))
+            }
+            sqlite3_close(writeLock)
+            writeLock = nil
+            removeIfPresent(URL(fileURLWithPath: walAside))
             removeIfPresent(URL(fileURLWithPath: dbPath + "-shm"))
-
-            do {
-                try fm.copyItem(at: replacementSource, to: dbURL)
-            } catch {
-                // The live DB was just removed and the replacement didn't land. Roll back to the
-                // snapshot so a failed import leaves the user's data exactly as it was, instead of a
-                // fresh-empty DB on relaunch (mirrors the Android rollback). Clear any partial-copy
-                // leftover first — copyItem fails if the destination exists, which would otherwise
-                // block the restore.
-                if sidecar != dbURL, fm.fileExists(atPath: sidecar.path) {
-                    removeIfPresent(dbURL)
-                    try? fm.copyItem(at: sidecar, to: dbURL)
-                }
-                return .failure(.copyFailedKept(error.localizedDescription))
-            }
-
-            // #1014 defence-in-depth, post-swap: re-verify the file that actually LANDED at the
-            // live path with a second read-only quick_check. The staged file was verified above,
-            // but the copy itself can tear — disk-full mid-copy, a dying filesystem, the device
-            // sleeping — and the next launch would meet a corrupt store. Runs BEFORE any legacy
-            // sidecars are laid down: a bare main file is always read-only verifiable, and WAL
-            // frames carry their own checksums (SQLite validates them on the first real open), so
-            // the sidecars don't need this gate. On failure, roll back to the snapshot
-            // AUTOMATICALLY and say so; the snapshot file is kept either way (same policy as a
-            // successful import: the user can always reach the pre-import bytes).
-            if let complaint = DatabaseIntegrity.quickCheckFailure(atPath: dbURL.path) {
-                removeIfPresent(dbURL)
-                if sidecar != dbURL, fm.fileExists(atPath: sidecar.path) {
-                    try? fm.copyItem(at: sidecar, to: dbURL)
-                    return .failure(.postRestoreRolledBack(complaint: complaint))
-                }
-                // Fresh install: there was no previous store to preserve, so removing the damaged
-                // file (done above) restores the exact pre-import state — an empty slate.
-                return .failure(.postRestoreRemoved(complaint: complaint))
-            }
-
-            // Restore sidecars only for legacy plain-SQLite backups whose WAL wasn't
-            // checkpointed at export. ZIP imports are always checkpointed; no sidecars expected.
-            // Deliberately AFTER the post-swap integrity check (see above) — this is best-effort
-            // (`try?` inside) and can't throw, so the rollback semantics are unchanged.
-            if extractedDir == nil && prepareStagedDatabase == nil {
-                restoreSidecar(from: source, toMainPath: dbPath, suffix: "-wal")
-                restoreSidecar(from: source, toMainPath: dbPath, suffix: "-shm")
-            }
 
             // #1000: re-apply the backup's whitelisted profile/display settings (weight, height, age,
             // sex, HR-max override, unit prefs) — but only NOW, after the DB swap landed. A failed or
@@ -653,6 +671,50 @@ public enum BackupArchive {
             return .android
         }
         return .unknown
+    }
+
+    private static let stageMark = ".incoming-"
+
+    /// Removes the staged copies a killed restore left beside the store, each as large as a whole database. Only
+    /// files named exactly as `restore` names them (eight hex digits, or that file's own WAL and index) are touched,
+    /// and the picked file is kept, should it be one of them.
+    private static func removeLeftoverStages(ofDatabaseAt dbPath: String, keeping picked: URL) {
+        let fm = FileManager.default
+        let store = URL(fileURLWithPath: dbPath), folder = store.deletingLastPathComponent()
+        let kept = picked.resolvingSymlinksInPath().path
+        let mark = store.lastPathComponent + stageMark
+        for name in (try? fm.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix(mark) {
+            let leftover = folder.appendingPathComponent(name)
+            guard name.dropFirst(mark.count).range(of: "^[0-9A-F]{8}(-wal|-shm)?$", options: .regularExpression) != nil,
+                  (try? fm.attributesOfItem(atPath: leftover.path))?[.type] as? FileAttributeType == .typeRegular,
+                  !leftover.resolvingSymlinksInPath().path.hasPrefix(kept) else { continue }
+            removeIfPresent(leftover)
+        }
+    }
+
+    /// Writes the commits that are still only in a database's WAL into the database file, empties the WAL, and
+    /// returns a connection that holds the write lock: until it is closed nobody can commit, so the file alone is
+    /// the whole database. Throws, with nothing lost, when that cannot be had (another connection keeps reading or
+    /// writing, a full disk). Nil for a damaged database, which must stay replaceable by a backup.
+    private static func lockWithEmptyWAL(_ path: String) throws -> OpaquePointer? {
+        var db: OpaquePointer?
+        var code = sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE, nil)
+        sqlite3_busy_timeout(db, 3_000)
+        for _ in 0..<5 where code == SQLITE_OK {
+            // A connection that has read nothing yet does not know of the WAL: the checkpoint would do nothing and
+            // still report success.
+            code = sqlite3_exec(db, "SELECT COUNT(*) FROM sqlite_master", nil, nil, nil)
+            if code == SQLITE_OK { code = sqlite3_wal_checkpoint_v2(db, nil, SQLITE_CHECKPOINT_TRUNCATE, nil, nil) }
+            if code == SQLITE_OK { code = sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) }
+            guard code == SQLITE_OK else { break }
+            let wal = try? FileManager.default.attributesOfItem(atPath: path + "-wal")
+            if (wal?[.size] as? Int ?? 0) == 0 { return db }
+            code = sqlite3_exec(db, "ROLLBACK", nil, nil, nil)   // someone committed between the two; once more
+        }
+        sqlite3_close(db)
+        if code == SQLITE_CORRUPT || code == SQLITE_NOTADB { return nil }
+        let why = String(cString: sqlite3_errstr(code == SQLITE_OK ? SQLITE_BUSY : code))
+        throw NSError(domain: "BackupArchive", code: 5, userInfo: [NSLocalizedDescriptionKey: why])
     }
 
     /// A transactionally consistent, self-contained copy of a live SQLite database through SQLite's online
@@ -778,17 +840,5 @@ public enum BackupArchive {
     private static func removeIfPresent(_ url: URL) {
         let fm = FileManager.default
         if fm.fileExists(atPath: url.path) { try? fm.removeItem(at: url) }
-    }
-
-    /// Copy a legacy backup's `<source><suffix>` sidecar next to the live DB if it exists, so an
-    /// old plain-SQLite backup whose WAL wasn't checkpointed at export restores its committed pages
-    /// (SQLite folds them in on open). Not called for ZIP imports (those are always checkpointed).
-    private static func restoreSidecar(from source: URL, toMainPath dbPath: String, suffix: String) {
-        let fm = FileManager.default
-        let src = URL(fileURLWithPath: source.path + suffix)
-        guard fm.fileExists(atPath: src.path) else { return }
-        let dst = URL(fileURLWithPath: dbPath + suffix)
-        if fm.fileExists(atPath: dst.path) { try? fm.removeItem(at: dst) }
-        try? fm.copyItem(at: src, to: dst)
     }
 }
