@@ -89,6 +89,8 @@ public enum CoreGoals {
         public var statusText: String? = nil, statusTone: String? = nil
         /// The goal's kind (`CoachGoal.Kind`), so a screen can ask for a weight goal as Apple's Today does.
         public var kind: String = ""
+        /// Whether the page offers "Edit goal": a weight goal with a start and a target, not one that keeps a weight.
+        public var canEdit: Bool = false
     }
 
     /// One daily goal on one day (`GoalActionOccurrence`).
@@ -572,7 +574,8 @@ public enum CoreGoals {
                         progress: s.displayProgress, reason: s.reason, nextAction: s.nextAction,
                         currentStreak: s.currentStreak, bestStreak: s.bestStreak,
                         periodGoalIds: children.map(\.id.uuidString),
-                        statusText: word?.text, statusTone: word?.tone.rawValue, kind: s.goal.kind.rawValue)
+                        statusText: word?.text, statusTone: word?.tone.rawValue, kind: s.goal.kind.rawValue,
+                        canEdit: s.goal.kind == .weight && s.goal.measure?.band == nil)
     }
 
     @MainActor

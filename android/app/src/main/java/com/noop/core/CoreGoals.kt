@@ -54,6 +54,8 @@ object CoreGoals {
         val statusText: String? = null, val statusTone: String? = null,
         /** The goal's kind (`CoachGoal.Kind` raw value), "weight" for a weight goal. */
         val kind: String = "",
+        /** Whether the page offers "Edit goal": not for a goal that keeps a weight, which has no start and target. */
+        val canEdit: Boolean = false,
     )
     data class Action(
         val id: String, val actionId: String, val title: String, val kind: String, val day: String,
@@ -333,7 +335,7 @@ object CoreGoals {
                 LongTerm(g.getString("id"), g.getString("title"), g.getString("status"), g.str("targetDate"),
                     g.getString("health"), g.dbl("progress"), g.optString("reason"), g.optString("nextAction"),
                     g.optInt("currentStreak"), g.optInt("bestStreak"), g.optJSONArray("periodGoalIds").strings(),
-                    g.str("statusText"), g.str("statusTone"), g.optString("kind"))
+                    g.str("statusText"), g.str("statusTone"), g.optString("kind"), g.optBoolean("canEdit"))
             },
             today = o.optJSONArray("today").objects().map(::action),
             week = o.optJSONArray("week").objects().map(::action),

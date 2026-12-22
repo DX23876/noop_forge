@@ -662,7 +662,10 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
         }
         LongTermSectionHeader(stringResource(R.string.forge_ltp_manage))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            if (goal.kind == "weight") ForgeLinkRow(stringResource(R.string.forge_th_edit), detail = null) { editingGoal = true }
+            if (goal.canEdit) {
+                ForgeLinkRow(stringResource(R.string.forge_th_edit), detail = null) { editingGoal = true }
+                RowDivider()
+            }
             ForgeLinkRow(stringResource(R.string.forge_lj_open), detail = null) { journeyOpen = true }
             RowDivider()
             if (p != null) {
