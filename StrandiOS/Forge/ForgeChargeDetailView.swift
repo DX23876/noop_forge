@@ -15,6 +15,8 @@ enum ForgeRoute: Hashable, Codable {
     case effort(stored: Double?, charge: Double?, notKept: NotKeptAcrossLaunch = .init())
     /// Rest as the ring shows it, with whose night it is when it is carried.
     case rest(Double?, carriedCaption: String? = nil, notKept: NotKeptAcrossLaunch = .init())
+    /// A score page opened on a past day ("yyyy-MM-dd"), from Trends and the weekly report.
+    case scoreDay(ScoreDay.Kind, day: String)
     case weeklyReport
     /// Training › Strength and its body map.
     case strength
@@ -48,9 +50,13 @@ extension View {
     func forgeRouteDestinations(coach: AICoachEngine, onAsk: @escaping (String) -> Void) -> some View {
         navigationDestination(for: ForgeRoute.self) { route in
             switch route {
-            case .charge: ForgeChargeDetailView(onAsk: onAsk)
-            case .effort(let stored, let charge, _): ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk)
-            case .rest(let rest, let caption, _): ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk)
+            case .charge: ForgeScoreDayHost(kind: .charge) { ForgeChargeDetailView(onAsk: onAsk) }
+            case .effort(let stored, let charge, _):
+                ForgeScoreDayHost(kind: .effort) { ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk) }
+            case .rest(let rest, let caption, _):
+                ForgeScoreDayHost(kind: .rest) { ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk) }
+            case .scoreDay(let kind, let day):
+                ForgeScoreDayHost(kind: kind, day: day) { ForgeScoreToday(kind: kind, onAsk: onAsk) }
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
             case .muscles: ForgeMusclesView()
@@ -113,15 +119,7 @@ struct ForgeChargeDetailView: View {
     }
 
     /// The night's figure for a driver, read from a day row, by the driver's label.
-    static func driverFigure(_ label: String, _ d: DailyMetric) -> Double? {
-        switch label {
-        case "Heart rate variability": return d.avgHrv
-        case "Resting heart rate": return d.restingHr.map(Double.init)
-        case "Respiratory rate": return d.respRateBpm
-        case "Skin temperature": return d.skinTempDevC
-        default: return nil
-        }
-    }
+    static func driverFigure(_ label: String, _ d: DailyMetric) -> Double? { ScoreDay.figure(label, d) }
 
     /// A driver's usual range, as the prototype drew it: the middle half (25 % to 75 %) of the 30 nights
     /// before the shown one, the night's figure placed on a track around it. Nil under 7 nights, where the

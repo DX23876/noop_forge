@@ -311,6 +311,7 @@ struct ForgeWeeklyReportView: View {
             .chartYScale(domain: 0...100)
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(w.this) }
+            .forgeOpensScoreDay(.charge, days: w.this.days)
             .frame(height: 150)
             .spokenChart(DomainTheme.charge.productName,
                          [spoken(w.this, name: String(localized: "This week")) { $0.charge },
@@ -340,6 +341,7 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
+            .forgeOpensScoreDay(.rest, days: week.days)
             .frame(height: 140)
             .spokenChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60))
             legend([(String(localized: "Asleep"), ForgeColor.rest, false),
@@ -361,10 +363,12 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
+            .forgeOpensScoreDay(.effort, days: week.days)
             .frame(height: 140)
             .spokenChart(String(localized: "Training load"),
                          spoken(week) { $0.effort.map { UnitFormatter.effortValue($0, scale: effortScale) } },
                          as: .number(decimals: effortScale == .whoop ? 1 : 0))
+            ForgeScoreDayHint()
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }

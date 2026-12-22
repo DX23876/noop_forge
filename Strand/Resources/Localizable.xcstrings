@@ -899543,6 +899543,1882 @@
         }
       }
     },
+    "After %@ your Charge is usually about the same the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist wie sonst (%2$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually about the same the next morning (%2$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar como siempre a la mañana siguiente (%2$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général comme d'habitude le lendemain matin (%2$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è come sempre il mattino dopo (%2$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar como sempre na manhã seguinte (%2$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你次日早晨的 Recovery 通常与平时相近（%2$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你次日早晨的 Recovery 通常與平時相近（%2$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld higher the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist um %2$lld höher (%3$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld higher the next morning (%3$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más alta a la mañana siguiente (%3$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus haute de %2$lld le lendemain matin (%3$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più alta di %2$lld il mattino dopo (%3$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle wyższa o %2$lld (liczba sesji: %3$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais alta na manhã seguinte (%3$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно выше на %2$lld (тренировок: %3$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你次日早晨的 Recovery 通常高 %2$lld（%3$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你次日早晨的 Recovery 通常高 %2$lld（%3$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld lower the next morning (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist um %2$lld niedriger (%3$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld lower the next morning (%3$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más baja a la mañana siguiente (%3$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus basse de %2$lld le lendemain matin (%3$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più bassa di %2$lld il mattino dopo (%3$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle niższa o %2$lld (liczba sesji: %3$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais baixa na manhã seguinte (%3$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно ниже на %2$lld (тренировок: %3$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你次日早晨的 Recovery 通常低 %2$lld（%3$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你次日早晨的 Recovery 通常低 %2$lld（%3$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld lower and takes more than a week to come back (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery meist um %2$lld niedriger und braucht mehr als eine Woche zurück (%3$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld lower and takes more than a week to come back (%3$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más baja y tarda más de una semana en volver (%3$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus basse de %2$lld et met plus d'une semaine à revenir (%3$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più bassa di %2$lld e impiega più di una settimana a tornare (%3$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery jest zwykle niższa o %2$lld i wraca dopiero po ponad tygodniu (liczba sesji: %3$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais baixa e demora mais de uma semana a voltar (%3$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery обычно ниже на %2$lld и возвращается больше недели (тренировок: %3$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你的 Recovery 通常低 %2$lld，一周以上才恢复（%3$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你的 Recovery 通常低 %2$lld，一週以上才恢復（%3$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "After %@ your Charge is usually %lld lower, back after %lld days (%lld sessions)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %1$@ ist deine Recovery meist um %2$lld niedriger, nach %3$lld Tagen ist sie wieder wie sonst (%4$lld Einheiten)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %1$@ your Recovery is usually %2$lld lower, back after %3$lld days (%4$lld sessions)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de %1$@ tu Recovery suele estar %2$lld más baja y vuelve a los %3$lld días (%4$lld sesiones)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %1$@, ta Recovery est en général plus basse de %2$lld et revient au bout de %3$lld jours (%4$lld séances)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo %1$@ la tua Recovery di solito è più bassa di %2$lld e torna dopo %3$lld giorni (%4$lld sessioni)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po treningu „%1$@” Recovery jest zwykle niższa o %2$lld i wraca po %3$lld dniach (liczba sesji: %4$lld)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de %1$@, a tua Recovery costuma estar %2$lld mais baixa e volta ao fim de %3$lld dias (%4$lld sessões)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После тренировки «%1$@» Recovery обычно ниже на %2$lld и возвращается на %3$lld-й день (тренировок: %4$lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之后，你的 Recovery 通常低 %2$lld，%3$lld 天后恢复（%4$lld 次训练）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@之後，你的 Recovery 通常低 %2$lld，%3$lld 天後恢復（%4$lld 次訓練）。"
+          }
+        }
+      }
+    },
+    "Free days and work days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Tage und Arbeitstage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días libres y días de trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours libres et jours de travail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni liberi e giorni di lavoro"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dni wolne i dni pracy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias livres e dias de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выходные и рабочие дни"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日与工作日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日與工作日"
+          }
+        }
+      }
+    },
+    "Free days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días libres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours libres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni liberi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dni wolne"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias livres"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выходные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日"
+          }
+        }
+      }
+    },
+    "Work days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitstage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días de trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours de travail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni di lavoro"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dni pracy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие дни"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作日"
+          }
+        }
+      }
+    },
+    "Your free days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine freien Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus días libres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes jours libres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi giorni liberi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dni wolne"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dias livres"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши выходные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的休息日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的休息日"
+          }
+        }
+      }
+    },
+    "Pick the days you can sleep in. A night counts for the day you wake up on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Tage, an denen du ausschlafen kannst. Eine Nacht zählt zu dem Tag, an dem du aufwachst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige los días en que puedes dormir hasta tarde. Una noche cuenta para el día en que te despiertas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis les jours où tu peux faire la grasse matinée. Une nuit compte pour le jour où tu te réveilles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli i giorni in cui puoi dormire fino a tardi. Una notte conta per il giorno in cui ti svegli."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz dni, w które możesz się wyspać. Noc liczy się do dnia, w którym się budzisz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe os dias em que podes dormir até mais tarde. Uma noite conta para o dia em que acordas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите дни, когда можно поспать подольше. Ночь относится к тому дню, в который вы проснулись."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择你可以睡懒觉的日子。一晚算在你醒来的那一天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇你可以睡懶覺的日子。一晚算在你醒來的那一天。"
+          }
+        }
+      }
+    },
+    "Compared at the middle of the night, halfway between falling asleep and waking up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verglichen wird die Mitte der Nacht, genau zwischen Einschlafen und Aufwachen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se compara la mitad de la noche, a medio camino entre dormirte y despertarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On compare le milieu de la nuit, à mi-chemin entre l'endormissement et le réveil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si confronta la metà della notte, a metà strada tra quando ti addormenti e quando ti svegli."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównywany jest środek nocy, w połowie między zaśnięciem a przebudzeniem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara-se o meio da noite, a meio caminho entre adormecer e acordar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнивается середина ночи: ровно между засыпанием и пробуждением."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比较的是夜晚的中点，即入睡与醒来的正中间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較的是夜晚的中點，即入睡與醒來的正中間。"
+          }
+        }
+      }
+    },
+    "You sleep at about the same time on free days and work days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du schläfst an freien Tagen und an Arbeitstagen etwa zur gleichen Zeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duermes más o menos a la misma hora los días libres y los de trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu dors à peu près aux mêmes heures les jours libres et les jours de travail."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormi più o meno alla stessa ora nei giorni liberi e in quelli di lavoro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W dni wolne i w dni pracy śpisz mniej więcej o tej samej porze."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormes mais ou menos à mesma hora nos dias livres e nos dias de trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В выходные и в рабочие дни вы спите примерно в одно и то же время."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在休息日和工作日的睡眠时间差不多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在休息日和工作日的睡眠時間差不多。"
+          }
+        }
+      }
+    },
+    "On free days you sleep %@ later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An freien Tagen schläfst du %@ später."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días libres duermes %@ más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jours libres, tu dors %@ plus tard."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nei giorni liberi dormi %@ più tardi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W dni wolne śpisz o %@ później."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos dias livres dormes %@ mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В выходные вы спите на %@ позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日你比平时晚睡晚起 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日你比平時晚睡晚起 %@。"
+          }
+        }
+      }
+    },
+    "On free days you sleep %@ earlier." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An freien Tagen schläfst du %@ früher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días libres duermes %@ más temprano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jours libres, tu dors %@ plus tôt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nei giorni liberi dormi %@ prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W dni wolne śpisz o %@ wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos dias livres dormes %@ mais cedo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В выходные вы спите на %@ раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日你比平时早睡早起 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息日你比平時早睡早起 %@。"
+          }
+        }
+      }
+    },
+    "Nights in the last 12 weeks: %lld before free days, %lld before work days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächte in den letzten 12 Wochen: %1$lld vor freien Tagen, %2$lld vor Arbeitstagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noches en las últimas 12 semanas: %1$lld antes de días libres, %2$lld antes de días de trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuits des 12 dernières semaines : %1$lld avant un jour libre, %2$lld avant un jour de travail."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notti nelle ultime 12 settimane: %1$lld prima di giorni liberi, %2$lld prima di giorni di lavoro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noce z ostatnich 12 tygodni: %1$lld przed dniami wolnymi, %2$lld przed dniami pracy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noites nas últimas 12 semanas: %1$lld antes de dias livres, %2$lld antes de dias de trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночей за последние 12 недель: %1$lld перед выходными, %2$lld перед рабочими днями."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过去 12 周的夜晚：休息日前 %1$lld 晚，工作日前 %2$lld 晚。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去 12 週的夜晚：休息日前 %1$lld 晚，工作日前 %2$lld 晚。"
+          }
+        }
+      }
+    },
+    "This shows once there are four nights before free days and four before work days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das erscheint, sobald vier Nächte vor freien Tagen und vier vor Arbeitstagen da sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece cuando haya cuatro noches antes de días libres y cuatro antes de días de trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'affiche dès qu'il y a quatre nuits avant un jour libre et quatre avant un jour de travail."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare quando ci sono quattro notti prima di giorni liberi e quattro prima di giorni di lavoro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojawi się, gdy będą cztery noce przed dniami wolnymi i cztery przed dniami pracy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece quando houver quatro noites antes de dias livres e quatro antes de dias de trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Появится, когда наберётся четыре ночи перед выходными и четыре перед рабочими днями."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有四晚休息日前和四晚工作日前的记录后显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有四晚休息日前和四晚工作日前的記錄後顯示。"
+          }
+        }
+      }
+    },
+    "Your nights start at very different times, so there is nothing to compare yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Nächte beginnen zu sehr verschiedenen Zeiten, deshalb gibt es noch nichts zu vergleichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus noches empiezan a horas muy distintas, así que aún no hay nada que comparar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes nuits commencent à des heures très différentes, il n'y a donc encore rien à comparer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue notti iniziano a orari molto diversi, quindi non c'è ancora nulla da confrontare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje noce zaczynają się o bardzo różnych porach, więc nie ma jeszcze czego porównać."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas noites começam a horas muito diferentes, por isso ainda não há nada para comparar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши ночи начинаются в очень разное время, поэтому сравнивать пока нечего."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夜晚开始时间差别很大，暂时无法比较。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夜晚開始時間差別很大，暫時無法比較。"
+          }
+        }
+      }
+    },
+    "Asleep from %@ to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf von %1$@ bis %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño de %1$@ a %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil de %1$@ à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno dalle %1$@ alle %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen od %1$@ do %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono das %1$@ às %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон с %1$@ до %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 至 %2$@ 睡眠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 至 %2$@ 睡眠"
+          }
+        }
+      }
+    },
+    "The 14 days up to this one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die 14 Tage bis zu diesem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los 14 días hasta este"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les 14 jours jusqu'à celui-ci"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I 14 giorni fino a questo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 dni do tego dnia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os 14 dias até este"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 дней до этого дня включительно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至这一天的 14 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至這一天的 14 天"
+          }
+        }
+      }
+    },
+    "Compared with what was usual for you at that time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verglichen mit dem, was damals für dich üblich war."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparado con lo que era habitual en ti en ese momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparé à ce qui était habituel pour toi à ce moment-là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confrontato con ciò che era abituale per te in quel periodo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównane z tym, co było wtedy dla ciebie typowe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparado com o que era habitual para ti nessa altura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В сравнении с тем, что было для вас обычным в то время."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与你当时的平常水平相比。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與你當時的平常水準相比。"
+          }
+        }
+      }
+    },
+    "There were too few nights before this day to say what shaped it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor diesem Tag gab es zu wenige Nächte, um zu sagen, was ihn geprägt hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Había muy pocas noches antes de este día para decir qué lo determinó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y avait trop peu de nuits avant ce jour pour dire ce qui l'a influencé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di questo giorno c'erano troppo poche notti per dire che cosa lo ha determinato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przed tym dniem było za mało nocy, by powiedzieć, co na to wpłynęło."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havia poucas noites antes deste dia para dizer o que o determinou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До этого дня было слишком мало ночей, чтобы сказать, что на него повлияло."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一天之前的夜晚太少，无法说明是什么影响了它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一天之前的夜晚太少，無法說明是什麼影響了它。"
+          }
+        }
+      }
+    },
+    "What added to it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dazukam"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué lo sumó"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui l'a fait monter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che cosa lo ha fatto salire"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co się na to złożyło"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que contribuiu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из чего он сложился"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪些计入其中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪些計入其中"
+          }
+        }
+      }
+    },
+    "No workout on this day. Effort also counts everyday movement and heart rate through the day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Training an diesem Tag. Strain zählt auch Alltagsbewegung und den Puls über den Tag."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workout on this day. Strain also counts everyday movement and heart rate through the day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún entreno ese día. Strain también cuenta el movimiento diario y la frecuencia cardiaca del día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de séance ce jour-là. Strain compte aussi les mouvements du quotidien et la fréquence cardiaque de la journée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun allenamento in questo giorno. Strain conta anche il movimento quotidiano e la frequenza cardiaca della giornata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego dnia bez treningu. Strain liczy też codzienny ruch i tętno w ciągu dnia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem treino neste dia. O Strain também conta o movimento do dia a dia e a frequência cardíaca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этот день без тренировки. Strain учитывает и обычное движение, и пульс за день."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一天没有训练。Strain 也计入日常活动和全天心率。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一天沒有訓練。Strain 也計入日常活動和全天心率。"
+          }
+        }
+      }
+    },
+    "Your usual values were still being learned, so this day has no Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine üblichen Werte wurden noch gelernt, deshalb hat dieser Tag keine Recovery."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your usual values were still being learned, so this day has no Recovery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún se estaban aprendiendo tus valores habituales, así que este día no tiene Recovery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes valeurs habituelles étaient encore en cours d'apprentissage, ce jour n'a donc pas de Recovery."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi valori abituali erano ancora in fase di apprendimento, quindi questo giorno non ha Recovery."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje typowe wartości były jeszcze poznawane, więc ten dzień nie ma Recovery."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus valores habituais ainda estavam a ser aprendidos, por isso este dia não tem Recovery."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши обычные значения ещё изучались, поэтому у этого дня нет Recovery."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当时仍在学习你的平常数值，因此这一天没有 Recovery。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當時仍在學習你的平常數值，因此這一天沒有 Recovery。"
+          }
+        }
+      }
+    },
+    "The night was measured but never got a Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nacht wurde gemessen, aber es wurde keine Recovery berechnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The night was measured but never got a Recovery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche se midió, pero nunca recibió un Recovery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit a été mesurée, mais n'a jamais reçu de Recovery."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notte è stata misurata, ma non ha mai ricevuto un Recovery."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noc została zmierzona, ale nigdy nie dostała Recovery."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite foi medida, mas nunca recebeu um Recovery."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночь была измерена, но так и не получила Recovery."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一晚已测量，但一直没有得到 Recovery。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一晚已測量，但一直沒有得到 Recovery。"
+          }
+        }
+      }
+    },
+    "The night before was not fully measured, so this day has no Charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nacht davor wurde nicht vollständig gemessen, deshalb hat dieser Tag keine Recovery."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The night before was not fully measured, so this day has no Recovery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche anterior no se midió por completo, así que este día no tiene Recovery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit précédente n'a pas été entièrement mesurée, ce jour n'a donc pas de Recovery."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notte precedente non è stata misurata del tutto, quindi questo giorno non ha Recovery."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednia noc nie została w pełni zmierzona, więc ten dzień nie ma Recovery."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite anterior não foi totalmente medida, por isso este dia não tem Recovery."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущая ночь была измерена не полностью, поэтому у этого дня нет Recovery."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前一晚没有完整测量，因此这一天没有 Recovery。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前一晚沒有完整測量，因此這一天沒有 Recovery。"
+          }
+        }
+      }
+    },
+    "No Effort was recorded on this day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Tag wurde kein Strain aufgezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Strain was recorded on this day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró ningún Strain ese día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun Strain n'a été enregistré ce jour-là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questo giorno non è stato registrato alcun Strain."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego dnia nie zapisano Strain."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi registado nenhum Strain neste dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этот день Strain не записан."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一天没有记录 Strain。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一天沒有記錄 Strain。"
+          }
+        }
+      }
+    },
+    "No night was recorded on this day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Tag wurde keine Nacht aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró ninguna noche ese día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune nuit n'a été enregistrée ce jour-là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questo giorno non è stata registrata alcuna notte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego dnia nie zapisano żadnej nocy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi registada nenhuma noite neste dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этот день ночь не записана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一天没有记录夜间睡眠。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一天沒有記錄夜間睡眠。"
+          }
+        }
+      }
+    },
+    "Effort was %@, below that day's target of %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Strain lag bei %1$@, unter dem Ziel dieses Tages von %2$@ bis %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain was %@, below that day's target of %@ to %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Strain fue de %1$@, por debajo del objetivo de ese día de %2$@ a %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Strain était de %1$@, sous l'objectif de ce jour-là de %2$@ à %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'Strain era %1$@, sotto l'obiettivo di quel giorno da %2$@ a %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain wyniósł %1$@, poniżej celu na ten dzień od %2$@ do %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Strain foi %1$@, abaixo do objetivo desse dia de %2$@ a %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain был %1$@, ниже цели на тот день от %2$@ до %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 为 %1$@，低于当天 %2$@ 至 %3$@ 的目标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 為 %1$@，低於當天 %2$@ 至 %3$@ 的目標。"
+          }
+        }
+      }
+    },
+    "Effort was %@, inside that day's target of %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Strain lag bei %1$@, im Ziel dieses Tages von %2$@ bis %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain was %@, inside that day's target of %@ to %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Strain fue de %1$@, dentro del objetivo de ese día de %2$@ a %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Strain était de %1$@, dans l'objectif de ce jour-là de %2$@ à %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'Strain era %1$@, entro l'obiettivo di quel giorno da %2$@ a %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain wyniósł %1$@, w celu na ten dzień od %2$@ do %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Strain foi %1$@, dentro do objetivo desse dia de %2$@ a %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain был %1$@, в пределах цели на тот день от %2$@ до %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 为 %1$@，处于当天 %2$@ 至 %3$@ 的目标内。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 為 %1$@，處於當天 %2$@ 至 %3$@ 的目標內。"
+          }
+        }
+      }
+    },
+    "Effort was %@, above that day's target of %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Strain lag bei %1$@, über dem Ziel dieses Tages von %2$@ bis %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain was %@, above that day's target of %@ to %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Strain fue de %1$@, por encima del objetivo de ese día de %2$@ a %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Strain était de %1$@, au-dessus de l'objectif de ce jour-là de %2$@ à %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'Strain era %1$@, sopra l'obiettivo di quel giorno da %2$@ a %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain wyniósł %1$@, powyżej celu na ten dzień od %2$@ do %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Strain foi %1$@, acima do objetivo desse dia de %2$@ a %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain был %1$@, выше цели на тот день от %2$@ до %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 为 %1$@，高于当天 %2$@ 至 %3$@ 的目标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 為 %1$@，高於當天 %2$@ 至 %3$@ 的目標。"
+          }
+        }
+      }
+    },
     "Lowest %@, highest %@, latest %@" : {
       "localizations" : {
         "de" : {

@@ -863,10 +863,10 @@ internal fun ForgeArrangeHint(dashboard: String) {
     }
 }
 
-/** The day picker the header's "Today · Swipe to change day" opens (iOS `showDayPicker`): any day up to today. */
+/** The day picker the header's "Today · Swipe to change day" opens (iOS `showDayPicker`): any day from [firstDay] to today. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun ForgeDayPicker(selected: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+internal fun ForgeDayPicker(selected: LocalDate, onPick: (LocalDate) -> Unit, firstDay: LocalDate? = null, onDismiss: () -> Unit) {
     // The logical day, as Today pages: no empty calendar day to pick between midnight and four.
     val today = com.noop.ui.logicalDayNow()
     val zone = java.time.ZoneOffset.UTC
@@ -874,7 +874,8 @@ internal fun ForgeDayPicker(selected: LocalDate, onPick: (LocalDate) -> Unit, on
         initialSelectedDateMillis = selected.atStartOfDay(zone).toInstant().toEpochMilli(),
         selectableDates = object : androidx.compose.material3.SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long) =
-                java.time.Instant.ofEpochMilli(utcTimeMillis).atZone(zone).toLocalDate() <= today
+                java.time.Instant.ofEpochMilli(utcTimeMillis).atZone(zone).toLocalDate()
+                    .let { it <= today && (firstDay == null || it >= firstDay) }
         },
     )
     androidx.compose.material3.DatePickerDialog(

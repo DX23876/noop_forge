@@ -56,6 +56,8 @@ struct WorkoutDetailView: View {
     /// True when the zones bar came from imported WHOOP percentages (vs derived from raw strap HR).
     @State private var zonesFromImport = false
     @State private var loaded = false
+    /// What this sport usually does to the next morning (`ActivityUsualLine`), nil without a reliable figure.
+    @State private var usualLine: String?
     /// #516: computed from the recorded workout-end + post-workout HR window. nil when the workout was
     /// not intense enough or the strap did not record enough post-workout coverage.
     @State private var heartRateRecovery: HeartRateRecovery.Result?
@@ -135,6 +137,7 @@ struct WorkoutDetailView: View {
             if let strain = row.strain {
                 effortCard(strain: strain)
             }
+            ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
         }
@@ -147,6 +150,7 @@ struct WorkoutDetailView: View {
             }
         }
         .task { await load() }
+        .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
     }
 
     // MARK: - Load
@@ -837,6 +841,7 @@ extension WorkoutDetailView {
             }
             forgeHeart
             forgeRecovery
+            ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
             forgeExport
@@ -853,6 +858,7 @@ extension WorkoutDetailView {
             }
         }
         .task { await load() }
+        .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
     }
 
     /// "Sunday, 1 November · 18:36 to 20:03" in the reader's language.

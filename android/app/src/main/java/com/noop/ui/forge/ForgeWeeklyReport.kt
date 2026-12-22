@@ -32,7 +32,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -50,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreRead
+import com.noop.core.CoreScoreDay
 import com.noop.ui.AppViewModel
 import com.noop.ui.EffortScale
 import com.noop.ui.UnitFormatter
@@ -109,6 +112,9 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
     val effortMax = if (scale == EffortScale.WHOOP) 21.0 else 100.0
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val workouts by viewModel.workouts.collectAsState()
+    // The bar tapped in one of the three charts, opened as that day's score page.
+    var scoreDay by remember { mutableStateOf<ForgeScoreDayTarget?>(null) }
+    ForgeScoreDayOverlay(scoreDay, viewModel) { scoreDay = null }
     data class Loaded(val weeks: Pair<ForgeWeekly.Week, ForgeWeekly.Week>?, val needMin: Double)
     // Opens on the weeks it held when the report was last shown in this process, for this strap and day
     // (`produceCachedState`); the five series are read side by side behind it.
@@ -248,23 +254,25 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             // Daily bars like the sleep and load cards below (#129), with last week's day as a short mark at its
             // height, so the comparison the card is named for stays. As iOS's `chargeChart`.
             val best = thisWeek.bestIndex { it.charge }
-            Canvas(Modifier.fillMaxWidth().height(150.dp).spokenChart(stringResource(R.string.forge_charge), listOf(
-                ChartLine(stringResource(R.string.forge_wr_this_week), thisWeek.values.mapNotNull { it.charge }),
-                ChartLine(stringResource(R.string.forge_wr_last_week), lastWeek.values.mapNotNull { it.charge })))) {
-                val slot = size.width / 7
-                val w = slot * 0.62f
-                fun y(v: Double) = (size.height - v.coerceIn(0.0, 100.0) / 100 * size.height).toFloat()
-                thisWeek.values.forEachIndexed { i, d ->
-                    val v = d.charge ?: return@forEachIndexed
-                    drawRoundRect(colors.charge.copy(alpha = if (i == best) 1f else 0.55f),
-                                  Offset(i * slot + (slot - w) / 2, y(v)), Size(w, size.height - y(v)),
-                                  CornerRadius(6.dp.toPx(), 6.dp.toPx()))
-                }
-                lastWeek.values.forEachIndexed { i, d ->
-                    val v = d.charge ?: return@forEachIndexed
-                    val mid = i * slot + slot / 2
-                    drawLine(colors.textTertiary, Offset(mid - 9.dp.toPx(), y(v)), Offset(mid + 9.dp.toPx(), y(v)),
-                             2.5.dp.toPx(), cap = StrokeCap.Round)
+            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Charge, it) }) {
+                Canvas(Modifier.fillMaxWidth().height(150.dp).spokenChart(stringResource(R.string.forge_charge), listOf(
+                    ChartLine(stringResource(R.string.forge_wr_this_week), thisWeek.values.mapNotNull { it.charge }),
+                    ChartLine(stringResource(R.string.forge_wr_last_week), lastWeek.values.mapNotNull { it.charge })))) {
+                    val slot = size.width / 7
+                    val w = slot * 0.62f
+                    fun y(v: Double) = (size.height - v.coerceIn(0.0, 100.0) / 100 * size.height).toFloat()
+                    thisWeek.values.forEachIndexed { i, d ->
+                        val v = d.charge ?: return@forEachIndexed
+                        drawRoundRect(colors.charge.copy(alpha = if (i == best) 1f else 0.55f),
+                                      Offset(i * slot + (slot - w) / 2, y(v)), Size(w, size.height - y(v)),
+                                      CornerRadius(6.dp.toPx(), 6.dp.toPx()))
+                    }
+                    lastWeek.values.forEachIndexed { i, d ->
+                        val v = d.charge ?: return@forEachIndexed
+                        val mid = i * slot + slot / 2
+                        drawLine(colors.textTertiary, Offset(mid - 9.dp.toPx(), y(v)), Offset(mid + 9.dp.toPx(), y(v)),
+                                 2.5.dp.toPx(), cap = StrokeCap.Round)
+                    }
                 }
             }
             WeekAxis(thisWeek.days.map(::narrow))
@@ -279,10 +287,12 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             Spacer(Modifier.height(ForgeMetrics.space2))
             val hours = thisWeek.values.map { (it.asleepMin ?: 0.0) / 60 }
             val need = loaded.needMin / 60
-            WeekBars(hours, (maxOf(hours.maxOrNull() ?: 0.0, need) * 1.15).coerceAtLeast(1.0), colors.rest,
-                     thisWeek.bestIndex { it.asleepMin }, need,
-                     Modifier.spokenChart(stringResource(R.string.forge_wr_sleep), thisWeek.values.mapNotNull { it.asleepMin },
-                                          ChartFigure.Duration, ChartReference.NEED to loaded.needMin))
+            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Rest, it) }) {
+                WeekBars(hours, (maxOf(hours.maxOrNull() ?: 0.0, need) * 1.15).coerceAtLeast(1.0), colors.rest,
+                         thisWeek.bestIndex { it.asleepMin }, need,
+                         Modifier.spokenChart(stringResource(R.string.forge_wr_sleep), thisWeek.values.mapNotNull { it.asleepMin },
+                                              ChartFigure.Duration, ChartReference.NEED to loaded.needMin))
+            }
             WeekAxis(thisWeek.days.map(::narrow))
             Legend(listOf(Triple(stringResource(R.string.forge_wr_asleep), colors.rest, false),
                           Triple(stringResource(R.string.forge_sl_need, TodayTimeline.hoursMinutes(loaded.needMin)), colors.textSecondary, true)))
@@ -290,10 +300,13 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.forge_wr_load), style = Forge.type.headline, color = colors.text)
             Spacer(Modifier.height(ForgeMetrics.space2))
-            WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.bestIndex { it.effort }, null,
-                     Modifier.spokenChart(stringResource(R.string.forge_wr_load), thisWeek.values.mapNotNull { v -> v.effort?.let { eff(it) } },
-                                          ChartFigure.Number(if (scale == EffortScale.WHOOP) 1 else 0)))
+            ForgeScoreDayColumns(thisWeek.days, { scoreDay = ForgeScoreDayTarget(CoreScoreDay.Kind.Effort, it) }) {
+                WeekBars(thisWeek.values.map { eff(it.effort ?: 0.0) }, effortMax, colors.effort, thisWeek.bestIndex { it.effort }, null,
+                         Modifier.spokenChart(stringResource(R.string.forge_wr_load), thisWeek.values.mapNotNull { v -> v.effort?.let { eff(it) } },
+                                              ChartFigure.Number(if (scale == EffortScale.WHOOP) 1 else 0)))
+            }
             WeekAxis(thisWeek.days.map(::narrow))
+            ForgeScoreDayHint()
         }
         ForgeGoalsContextCard("training")
         ForgeGoalsContextCard("sleep")
