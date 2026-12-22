@@ -70,16 +70,17 @@ final class LivePacingTests: XCTestCase {
 
     func testAheadOnPlanAndBehind() {
         let s = step(0, .meters(5000), pace: 250...260)
-        func standing(_ seconds: Int, _ meters: Double) -> (LivePacing.Standing?, Int?) {
+        func check(_ seconds: Int, _ meters: Double, _ standing: LivePacing.Standing, _ by: Int, line: UInt = #line) {
             var ledger = LivePacing.Ledger()
             ledger.add(seconds: seconds, meters: meters, step: s)
             let now = LivePacing.now(player([s]), reading: .init(), ledger: ledger)
-            return (now.standing, now.standingSeconds)
+            XCTAssertEqual(now.standing, standing, line: line)
+            XCTAssertEqual(now.standingSeconds, by, line: line)
         }
         // 2 km take 500 to 520 s inside the range.
-        XCTAssertTrue(standing(510, 2000) == (.onPlan, 0))
-        XCTAssertTrue(standing(480, 2000) == (.ahead, 20))
-        XCTAssertTrue(standing(550, 2000) == (.behind, 30))
+        check(510, 2000, .onPlan, 0)
+        check(480, 2000, .ahead, 20)
+        check(550, 2000, .behind, 30)
     }
 
     /// Time won in one step pays for time lost in the next; steps without a pace leave the count alone.

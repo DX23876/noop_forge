@@ -120,10 +120,12 @@ public enum SessionFile {
 
     /// NOOP choice: the length an open step gets in a format that counts time.
     public static let openStepSeconds = 300
+    /// NOOP choice: more steps than any session has.
+    static let maxWrittenSteps = 1_000
 
     /// The formats that can hold this session at all, whatever the threshold.
     public static func formats(for session: StudioSession) -> [Format] {
-        guard case .endurance(let e) = session.content, !e.flattened.isEmpty else { return [] }
+        guard case .endurance(let e) = session.content, !e.steps.isEmpty else { return [] }
         return Format.allCases.filter { $0.families.contains(session.family) }
     }
 
@@ -137,6 +139,8 @@ public enum SessionFile {
             var reader = Reader(session: session, profile: profile, options: options)
             let steps = endurance.steps.compactMap { reader.item($0) }
             guard !steps.isEmpty else { throw Refusal.empty }
+            // FIT keeps a group as a group; the others write every round out.
+            guard format == .fit || steps.reduce(0, { $0 + $1.count }) <= maxWrittenSteps else { throw Refusal.tooLong }
             let name = plain(options.name ?? session.title, limit: 80, fallback: "NOOP Forge")
             let bytes: [UInt8]
             switch format {
@@ -165,6 +169,15 @@ public enum SessionFile {
     enum Item: Equatable {
         case step(Step)
         case group(repeats: Int, [Item])
+
+        /// Steps with every round counted, held to a number no plan reaches so an absurd repeat cannot overflow.
+        var count: Int {
+            switch self {
+            case .step: return 1
+            case .group(let n, let items):
+                return min(min(n, 100_000) * min(items.reduce(0) { $0 + $1.count }, 100_000), 1_000_000)
+            }
+        }
 
         var flattened: [Step] {
             switch self {

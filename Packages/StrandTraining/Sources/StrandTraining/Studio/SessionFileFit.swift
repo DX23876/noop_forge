@@ -71,7 +71,7 @@ extension SessionFile {
             for i in inner { try fitItem(i, percent: percent, maxHeartRate: maxHeartRate, into: &out, notes: &notes) }
             guard repeats > 1 else { return }
             // repeat_until_steps_cmplt: back to `first`, `repeats` rounds in all.
-            out.append(fitStep(6, first, target: (2, repeats, nil, nil), intensity: 0xFF, text: nil))
+            out.append(fitStep(6, first, target: (2, min(repeats, 1_000), nil, nil), intensity: 0xFF, text: nil))
         case .step(let s):
             let length: (UInt8, Int)
             switch s.length {

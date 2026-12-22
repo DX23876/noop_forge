@@ -17,7 +17,6 @@ extension SessionFile {
                     notes: inout Set<Note>) throws -> String {
         var body: [String] = []
         for item in items { try block(item, into: &body, notes: &notes) }
-        guard body.count <= 1_000 else { throw Refusal.tooLong }
         return """
             <?xml version="1.0" encoding="UTF-8"?>
             <workout_file>
@@ -48,7 +47,6 @@ extension SessionFile {
                                               ("OffPower", power(middle(b)))], text: on.text))
                 return
             }
-            guard repeats * inner.count <= 1_000 else { throw Refusal.tooLong }
             for _ in 0..<repeats { for step in inner { try block(step, into: &out, notes: &notes) } }
         }
     }
@@ -108,16 +106,16 @@ extension SessionFile {
                 band = Double(watts.lowerBound)...Double(watts.upperBound)
             }
             noteShare(s, &notes)
-            let from: Double, to: Double
+            let ends: (from: Double, to: Double)
             switch s.role {
-            case .warmup: (from, to) = (band.lowerBound, band.upperBound)
-            case .cooldown: (from, to) = (band.upperBound, band.lowerBound)
-            case .work, .recover, .steady, .strides, .drill: (from, to) = (middle(band), middle(band))
+            case .warmup: ends = (band.lowerBound, band.upperBound)
+            case .cooldown: ends = (band.upperBound, band.lowerBound)
+            case .work, .recover, .steady, .strides, .drill: ends = (middle(band), middle(band))
             }
-            rows.append(row(elapsed, from))
+            rows.append(row(elapsed, ends.from))
             elapsed += try seconds(s, notes: &notes)
-            rows.append(row(elapsed, to))
-            guard rows.count <= 4_000, elapsed <= 86_400 else { throw Refusal.tooLong }
+            rows.append(row(elapsed, ends.to))
+            guard elapsed <= 86_400 else { throw Refusal.tooLong }
         }
         var lines = ["[COURSE HEADER]", "VERSION = 2", "UNITS = ENGLISH",
                      "DESCRIPTION = \(plain(about, limit: 200, fallback: name))",
