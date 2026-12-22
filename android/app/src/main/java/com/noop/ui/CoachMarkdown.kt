@@ -76,7 +76,7 @@ fun CoachMarkdown(
                 listLine.startsWith("- ") || listLine.startsWith("* ") || listLine.startsWith("+ ") ->
                     BulletItem("•", parseInline(listLine.drop(2), color), color, bodyStyle)
                 NUMBERED.matchEntire(line) != null -> {
-                    val m = NUMBERED.matchEntire(line)!!
+                    val m = checkNotNull(NUMBERED.matchEntire(line))
                     BulletItem(m.groupValues[1] + ".", parseInline(m.groupValues[2], color), color, bodyStyle)
                 }
                 else -> androidx.compose.material3.Text(
