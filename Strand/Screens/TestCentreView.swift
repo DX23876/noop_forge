@@ -278,7 +278,7 @@ struct TestCentreView: View {
                     // Attribute what we know and no more: the command sequence for a 4.0 is in the
                     // code, the decoder knows its frame shape, and nobody here owns one to try it on.
                     Text("On a WHOOP 4.0 this has never been confirmed on real hardware. If nothing records, that result is worth a bug report with your strap log. That is how the 4.0 side gets fixed.")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarningForeground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 NavigationLink {

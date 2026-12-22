@@ -3798,3 +3798,24 @@ Health on its own and is not changed. Agent decision.
 The block report counts sets by region the way the plan board does since O5 (a squat set is one set for the legs).
 
 Analysis migration required: no
+
+### 2026-12-22 — Free-hand round: pages open on what they can show, and what a photo round of fifty pages found
+
+The owner asked for continued improvement with a free hand, merging where it makes sense, with minimal checks until
+they say stop. Agent decisions, owner checks:
+
+- **"Your vitals" is back on Android** (owner's yes). `test_android_ios_parity.py` now covers every `ForgeRoute` and
+  wants the Android page opened somewhere, not just present.
+- **Strength and Cardio open on last week until this one holds a session** (`WeeklyDigestEngine.openingWeekOffset`,
+  read by iPhone, Mac and Android). Every Monday they opened on zeros. A week the wearer steps to always wins, and a
+  longer break stays visible as an empty week. Training Load keeps the current week, because it shows the plan. The
+  weekly report already starts from the week that ended.
+- **Two energy pages, two names.** The planning page is called "Energy plan" on both phones, and each page links to
+  the other.
+- **Dates a person reads follow the phone's language.** Several labels were pinned to English. Stored day keys and the
+  coach's tool output stay as they are.
+- **Warning text uses `statusWarningForeground`**; the bright yellow stays for fills and symbols. New on Android.
+- The inbox stands on the page's plain ground in the new design instead of the day-cycle photograph, which made its
+  letters unreadable. The wearer's own photo still shows, veiled.
+
+Analysis migration required: no

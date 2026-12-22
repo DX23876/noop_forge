@@ -296,7 +296,7 @@ struct WeightDetailView: View {
                         Text(wishSourceLine(s.rates)).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         if s.rates.wishIsSteep {
                             Label("More than about 1 % of your weight a week is a lot to sustain.", systemImage: "exclamationmark.triangle")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarning)
+                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarningForeground)
                         }
                     }
                 }
@@ -750,7 +750,15 @@ struct WeightDetailView: View {
 
     private func perWeek(_ kg: Double) -> String { String(localized: "\(signedMass(kg)) a week") }
 
-    private func relative(_ date: Date) -> String { min(date, Date()).formatted(.relative(presentation: .named)) }
+    /// "yesterday", "9 days ago", "3 weeks ago". Two weeks are counted in days: the system's own wording goes by
+    /// calendar weeks and called a weigh-in of nine days ago "2 weeks ago".
+    private func relative(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
+                                           to: calendar.startOfDay(for: Date())).day ?? 0
+        guard (2..<14).contains(days) else { return min(date, Date()).formatted(.relative(presentation: .named)) }
+        return RelativeDateTimeFormatter().localizedString(from: DateComponents(day: -days))
+    }
 
     // MARK: Mutations
 

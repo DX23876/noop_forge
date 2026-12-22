@@ -57556,7 +57556,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Strain ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
+            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55 %%), Ruhepuls (~20 %%), Schlafqualität (~15 %%), Atmung (~5 %%) und Hauttemperatur-Abweichung (~5 %%). Strain ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
           }
         },
         "en" : {
@@ -83797,7 +83797,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%.0f%% eEffizienz"
+            "value" : "%.0f%% Effizienz"
           }
         },
         "es" : {
@@ -88634,7 +88634,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ im Bett · %lld%% eEffizienz"
+            "value" : "%@ im Bett · %lld %% Effizienz"
           }
         },
         "en" : {
@@ -114193,7 +114193,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%%"
+            "value" : "%lld %%"
           }
         },
         "es" : {
@@ -114251,7 +114251,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%% übrig. Der Strap hört bei etwa 10%% auf aufzuzeichnen – ohne Aufladen erfasst er die heutige Nacht nicht."
+            "value" : "%lld %% übrig. Der Strap hört bei etwa 10 %% auf aufzuzeichnen – ohne Aufladen erfasst er die heutige Nacht nicht."
           }
         },
         "es" : {
@@ -114309,7 +114309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%% deines Tagesziels"
+            "value" : "%lld %% deines Tagesziels"
           }
         },
         "es" : {
@@ -114367,7 +114367,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%% beim letzten Kontakt von NOOP, vor %@. Lade es vor heute Nacht auf."
+            "value" : "%lld %% beim letzten Kontakt von NOOP, vor %@. Lade es vor heute Nacht auf."
           }
         },
         "es" : {
@@ -166503,7 +166503,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku %lld%%"
+            "value" : "Akku %lld %%"
           }
         },
         "en" : {
@@ -166567,7 +166567,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku %lld%% · Lädt"
+            "value" : "Akku %lld %% · Lädt"
           }
         },
         "en" : {
@@ -169766,7 +169766,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unter Zone 1 · %lld%%"
+            "value" : "Unter Zone 1 · %lld %%"
           }
         },
         "en" : {
@@ -188728,7 +188728,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperaturabweichung (~5%%). Strain ist eine kardiovaskuläre Belastung von 0–%lld aus der Zeit in Herzfrequenzzonen. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
+            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55 %%), Ruhepuls (~20 %%), Schlafqualität (~15 %%), Atmung (~5 %%) und Hauttemperaturabweichung (~5 %%). Strain ist eine kardiovaskuläre Belastung von 0–%lld aus der Zeit in Herzfrequenzzonen. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
           }
         },
         "en" : {
@@ -191737,7 +191737,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle unter Geräte ein Wearable, um den Live-Stream zu starten. Verbindungsprotokolle und technische Details findest du im Testcenter."
+            "value" : "Wähle unter Geräte ein Wearable, um den Live-Stream zu starten. Verbindungsprotokolle und technische Details findest du im Testzentrum."
           }
         },
         "es" : {
@@ -239248,7 +239248,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gleichmäßig · ~5,5 Atmungen/Min"
+            "value" : "Gleichmäßig · ~5,5 Atemzüge/min"
           }
         },
         "en" : {
@@ -270396,7 +270396,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herzfrequenzabdeckung: %lld%%"
+            "value" : "Herzfrequenzabdeckung: %lld %%"
           }
         },
         "en" : {
@@ -282627,7 +282627,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV %lld%% über deinem Normalwert"
+            "value" : "HRV %lld %% über deinem Normalwert"
           }
         },
         "es" : {
@@ -282685,7 +282685,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV %lld%% unter deinem Normalwert"
+            "value" : "HRV %lld %% unter deinem Normalwert"
           }
         },
         "es" : {
@@ -282807,7 +282807,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV −%lld%%"
+            "value" : "HRV −%lld %%"
           }
         },
         "en" : {
@@ -288448,7 +288448,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health Verlauf wird importiert %lld%%"
+            "value" : "Apple Health Verlauf wird importiert %lld %%"
           }
         },
         "en" : {
@@ -407507,7 +407507,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur %lld%% dieser Nacht haben Phasendaten. Die Phasensummen decken nur diesen Teil der Nacht ab."
+            "value" : "Nur %lld %% dieser Nacht haben Phasendaten. Die Phasensummen decken nur diesen Teil der Nacht ab."
           }
         },
         "es" : {
@@ -416034,7 +416034,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Im Besitz"
+            "value" : "Eigene"
           }
         },
         "es" : {
@@ -439855,7 +439855,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV-Verlauf wird neu aufgebaut %lld%%"
+            "value" : "HRV-Verlauf wird neu aufgebaut %lld %%"
           }
         },
         "en" : {
@@ -577130,7 +577130,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHOOP 5/MG-Strapalarme benötigen Protokolltests (Testcenter → 5/MG-Protokolldiagnose). Deine Weckzeit ist gespeichert, aber der Strap ist noch nicht scharfgestellt. Behalte einen Ersatzwecker."
+            "value" : "WHOOP 5/MG-Strapalarme benötigen Protokolltests (Testzentrum → 5/MG-Protokolldiagnose). Deine Weckzeit ist gespeichert, aber der Strap ist noch nicht scharfgestellt. Behalte einen Ersatzwecker."
           }
         },
         "es" : {
@@ -586497,7 +586497,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast %1$lld%% des Wegs von deinem Startwert zu deinem Ziel geschafft, %2$lld%% der Zeit sind vorbei."
+            "value" : "Du hast %1$lld %% des Wegs von deinem Startwert zu deinem Ziel geschafft, %2$lld %% der Zeit sind vorbei."
           }
         },
         "en" : {
@@ -595651,6 +595651,64 @@
         }
       }
     },
+    "Your strap hasn't synced today yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap hat heute noch nicht synchronisiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera aún no se ha sincronizado hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bracelet ne s’est pas encore synchronisé aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il cinturino non si è ancora sincronizzato oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska nie zsynchronizowała się jeszcze dzisiaj."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua pulseira ainda não sincronizou hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет сегодня ещё не синхронизировался."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环今天尚未同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環今天尚未同步。"
+          }
+        }
+      }
+    },
     "Your strap hasn't synced today yet — this is an estimate until it does." : {
       "localizations" : {
         "de" : {
@@ -595836,7 +595894,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Strap ist gekoppelt · %lld%% Akku."
+            "value" : "Dein Strap ist gekoppelt · %lld %% Akku."
           }
         },
         "es" : {
@@ -597201,7 +597259,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Üblicher"
+            "value" : "Dein Normalwert"
           }
         },
         "es" : {
@@ -599401,7 +599459,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone %1$lld · %2$lld%%"
+            "value" : "Zone %1$lld · %2$lld %%"
           }
         },
         "en" : {
@@ -599715,7 +599773,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone %1$lld: %2$lld-%3$lld bpm (%4$lld-%5$lld%% max. Herzfrequenz)"
+            "value" : "Zone %1$lld: %2$lld-%3$lld bpm (%4$lld-%5$lld %% max. Herzfrequenz)"
           }
         },
         "es" : {
@@ -735927,7 +735985,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku %1$lld%% · %2$@"
+            "value" : "Akku %1$lld %% · %2$@"
           }
         },
         "es" : {
@@ -737789,7 +737847,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei %lld%% Strap-Akku oder weniger synchronisiert NOOP alle 45 statt alle 15 Minuten. Der Strap behält jeden Messwert."
+            "value" : "Bei %lld %% Strap-Akku oder weniger synchronisiert NOOP alle 45 statt alle 15 Minuten. Der Strap behält jeden Messwert."
           }
         },
         "es" : {
@@ -886507,7 +886565,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Uhr misst deinen Puls alle paar Minuten, meist wenn dein Handgelenk ruhig ist. Kurze Treppen und Wege fallen so zwischen zwei Messungen. NOOP schätzt diese Minuten aus der Bewegung der Uhr. Effort zählt sie dann als geschätzt. Fließt nie in Charge oder die Krankheitsprüfung."
+            "value" : "Eine Uhr misst deinen Puls alle paar Minuten, meist wenn dein Handgelenk ruhig ist. Kurze Treppen und Wege fallen so zwischen zwei Messungen. NOOP schätzt diese Minuten aus der Bewegung der Uhr. Strain zählt sie dann als geschätzt. Fließt nie in Recovery oder die Krankheitsprüfung."
           }
         },
         "es" : {
@@ -887495,7 +887553,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort zwischen Uhrmessungen schätzen"
+            "value" : "Strain zwischen Uhrmessungen schätzen"
           }
         },
         "es" : {

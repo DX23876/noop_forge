@@ -84,7 +84,14 @@ import kotlin.math.roundToInt
  * figure (`energy.detail`, a usual day from `EnergyUsualDay`); this page only draws them.
  */
 @Composable
-internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
+internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false) {
+    // The plan opens over this page and comes back to it; opened from the plan, the row would only lead in a circle.
+    var planOpen by remember { mutableStateOf(false) }
+    if (planOpen) {
+        androidx.activity.compose.BackHandler { planOpen = false }
+        ForgeEnergyPlanPage(onBack = { planOpen = false }, onDetail = { planOpen = false })
+        return
+    }
     val context = LocalContext.current
     var day by remember { mutableStateOf<String?>(null) }
     var comparison by remember { mutableStateOf("sevenDay") }
@@ -139,6 +146,9 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
         }
         if (d.summaries.isNotEmpty()) History(d, series, onSeries = { series = it }, onDay = { day = it })
         if (s != null) QualityRow(s) { quality = true }
+        if (!fromPlan) ForgeTitledCard(title = null, blurb = null) {
+            ForgeLinkRow(stringResource(R.string.f_energy_plan), null) { planOpen = true }
+        }
     }
 }
 

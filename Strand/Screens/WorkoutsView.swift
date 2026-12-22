@@ -1279,7 +1279,7 @@ struct WorkoutsView: View {
                 if modal.count > 0 {
                     HStack(spacing: 6) {
                         Text("Most active").foregroundStyle(StrandPalette.textSecondary)
-                        Text(verbatim: modal.sport).foregroundStyle(StrandPalette.textPrimary).fontWeight(.semibold)
+                        Text(verbatim: WorkoutSource.localizedDisplaySport(modal.sport)).foregroundStyle(StrandPalette.textPrimary).fontWeight(.semibold)
                         Text(modal.count == 1 ? String(localized: "1 session") : String(localized: "\(modal.count) sessions"))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
@@ -1609,8 +1609,7 @@ struct WorkoutsView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM yyyy"
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 

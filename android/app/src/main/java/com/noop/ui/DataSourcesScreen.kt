@@ -745,7 +745,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                     modifier = Modifier.fillMaxWidth(),
                 ) { startHealthConnect() }
                 hcNote?.let {
-                    Text(it, style = NoopType.footnote, color = Palette.statusWarning,
+                    Text(it, style = NoopType.footnote, color = Palette.statusWarningForeground,
                          modifier = Modifier.fillMaxWidth())
                 }
                 if (hcDone && importProgress == null) {
@@ -772,7 +772,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                         Text(
                             uiString(R.string.forge_import_problems_title),
                             style = NoopType.subhead,
-                            color = Palette.statusWarning,
+                            color = Palette.statusWarningForeground,
                         )
                         importProblems.forEach { problem ->
                             val type = problem.kindKey?.let { key ->
@@ -1122,7 +1122,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                 StatePill(title = uiString(R.string.l10n_data_sources_screen_off_e3de5ab0), tone = StrandTone.Neutral, showsDot = false)
             }
             hrBroadcastStatus?.let { note ->
-                Text(note, style = NoopType.footnote, color = Palette.statusWarning)
+                Text(note, style = NoopType.footnote, color = Palette.statusWarningForeground)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1176,7 +1176,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                     Text(
                         uiString(R.string.l10n_data_sources_screen_broadcast_hr_is_on_your_strap_0ad5368a),
                         style = NoopType.caption,
-                        color = Palette.statusWarning,
+                        color = Palette.statusWarningForeground,
                     )
                 }
             }

@@ -785,7 +785,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %@", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %@", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld%%", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld%%", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld–%lld BPM", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld–%lld BPM", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},

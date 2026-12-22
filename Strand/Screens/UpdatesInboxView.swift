@@ -51,7 +51,7 @@ struct UpdatesInboxView: View {
         #endif
         // Today's backdrop, so lowering Card transparency reveals the same photo or day-cycle scene here
         // as on Today, instead of a plain canvas that made the cards look as if the setting did nothing.
-        .background(UpdatesInboxBackdrop())
+        .background { UpdatesInboxBackdrop() }
         .onAppear { updateStore.pruneExpired() }
         #if os(iOS)
         .fullScreenCover(item: $openLetter) { letterPage($0) }
@@ -722,6 +722,16 @@ private struct UpdatesInboxBackdrop: View {
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
 
     var body: some View {
+        #if os(iOS)
+        // Letters are pages of small text: over the day-cycle mountains they could not be read (photo round
+        // 2026-12-22). The new design's own page ground, which still carries the wearer's photo when one is set.
+        if NoopVisualStyle.skin == .forge { ForgeSharedScreenBackground().ignoresSafeArea() } else { scene }
+        #else
+        scene
+        #endif
+    }
+
+    private var scene: some View {
         ZStack(alignment: .top) {
             StrandPalette.surfaceBase
             if backgroundStore.isActive {

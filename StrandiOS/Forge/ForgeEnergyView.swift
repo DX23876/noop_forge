@@ -112,6 +112,14 @@ struct ForgeEnergyView: View {
                 }
                 if loaded && !summaries.isEmpty { history }
                 if loaded, let summary { calculation(summary) }
+                // What to eat for the goal, one tap from what the day burned; the plan links back the same way.
+                if loaded {
+                    NavigationLink(value: MoreDestination.energyPlan) {
+                        ForgeRow(systemImage: "target", tint: ForgeColor.secondary, title: String(localized: "Energy plan"))
+                            .forgeCard(radius: ForgeRadius.card, padding: 0)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
@@ -260,7 +268,7 @@ struct ForgeEnergyView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let note = card.qualityNote {
+            if let note = card.figurelessNote ?? card.qualityNote {
                 Label(note, systemImage: "info.circle")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)

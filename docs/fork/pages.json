@@ -65,7 +65,7 @@
       "tier": "core",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "tab:health", "aliases": ["tab:trends"]},
-      "android": {"status": "opens", "launch": "tab:health", "aliases": ["tab:trends"]}
+      "android": {"status": "opens", "launch": "tab:health", "aliases": ["tab:trends", "route:health"]}
     },
     {
       "id": "tab:training",
@@ -717,12 +717,12 @@
     },
     {
       "id": "vitalbands",
-      "title": "Your vitals (each vital against the usual; the Health Monitor's place)",
+      "title": "Your vitals (each vital against the usual)",
       "group": "health",
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:vitalbands"},
-      "android": {"status": "opens", "launch": "route:health"}
+      "android": {"status": "opens", "launch": "route:vitalbands"}
     },
     {
       "id": "jetlag",

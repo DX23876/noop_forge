@@ -778,7 +778,7 @@ private fun ExperimentalTierNote() {
         Text(
             uiString(R.string.l10n_add_device_wizard_experimental_best_effort_support_we_re_db288aa8),
             style = NoopType.footnote,
-            color = Palette.statusWarning,
+            color = Palette.statusWarningForeground,
         )
     }
 }
@@ -853,12 +853,12 @@ private fun OnePhoneWarningCard() {
             Text(
                 uiString(R.string.l10n_add_device_wizard_one_phone_at_a_time_cff4ff44),
                 style = NoopType.headline,
-                color = Palette.statusWarning,
+                color = Palette.statusWarningForeground,
             )
             Text(
                 uiString(R.string.l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a),
                 style = NoopType.footnote,
-                color = Palette.statusWarning,
+                color = Palette.statusWarningForeground,
             )
         }
     }
@@ -899,7 +899,7 @@ private fun PrepStep(type: DeviceType, onScan: () -> Unit) {
                 Text(
                     uiString(R.string.l10n_add_device_wizard_whoop_5_0_mg_support_is_e452e686),
                     style = NoopType.footnote,
-                    color = Palette.statusWarning,
+                    color = Palette.statusWarningForeground,
                 )
             }
         } else if (type.isExperimental) {
@@ -1549,9 +1549,9 @@ private fun OuraAmberPanel(title: String, body: String) {
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarning, modifier = Modifier.size(16.dp))
-            Text(title, style = NoopType.subhead, color = Palette.statusWarning)
+            Text(title, style = NoopType.subhead, color = Palette.statusWarningForeground)
         }
-        Text(body, style = NoopType.footnote, color = Palette.statusWarning)
+        Text(body, style = NoopType.footnote, color = Palette.statusWarningForeground)
     }
 }
 

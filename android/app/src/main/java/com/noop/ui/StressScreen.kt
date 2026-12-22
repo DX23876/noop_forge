@@ -503,7 +503,7 @@ private fun ForgeStressHero(model: StressModel) {
                     Text(model.band.title, style = NoopType.title2.copy(fontWeight = FontWeight.Bold), color = tint)
                     model.staleDateText?.let {
                         Text(StudioText.t("Last reading %@", it), style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
-                             color = Palette.statusWarning)
+                             color = Palette.statusWarningForeground)
                     }
                     Text(model.explanation, style = NoopType.subhead, color = Palette.textSecondary)
                 }
@@ -714,7 +714,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
             // An older reading names its date, so it never reads as today's (photo round 2026-12-08, iOS `staleDateText`).
             model.staleDateText?.let {
                 Text(stringResource(R.string.stress_last_reading, it),
-                     style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarning)
+                     style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarningForeground)
             }
             // One plain-English line, full width under the vessel row.
             Text(

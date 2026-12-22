@@ -347,7 +347,7 @@ struct StressView: View {
                         Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint)
                         if let asOf = model.staleDateText {
                             Text("Last reading \(asOf)").font(StrandFont.footnote.weight(.semibold))
-                                .foregroundStyle(StrandPalette.statusWarning)
+                                .foregroundStyle(StrandPalette.statusWarningForeground)
                         }
                         Text(model.explanation).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)

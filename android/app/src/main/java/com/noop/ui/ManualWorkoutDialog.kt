@@ -135,6 +135,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.noop.analytics.ClockFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -312,7 +313,7 @@ internal fun ManualWorkoutDialog(
                 if (built == null) {
                     Text(
                         uiString(R.string.l10n_workouts_screen_enter_a_sport_a_positive_duration_3da88ad5),
-                        style = NoopType.footnote, color = Palette.statusWarning,
+                        style = NoopType.footnote, color = Palette.statusWarningForeground,
                     )
                 }
                 // #18: editing the Avg HR on a row that carries CAPTURED strain/zones saves the typed
@@ -322,7 +323,7 @@ internal fun ManualWorkoutDialog(
                 if (built != null && WorkoutEditing.avgHrEdited(built, editing)) {
                     Text(
                         uiString(R.string.l10n_workouts_screen_avg_hr_is_shown_as_typed_2c8db249),
-                        style = NoopType.footnote, color = Palette.statusWarning,
+                        style = NoopType.footnote, color = Palette.statusWarningForeground,
                     )
                 }
             }
@@ -372,7 +373,7 @@ internal fun ManualWorkoutDialog(
 @Composable
 private fun SpanTimeField(caption: String, millis: Long, onPick: (Long) -> Unit) {
     val context = LocalContext.current
-    val label = remember(millis) { SimpleDateFormat("d MMM yyyy, h:mm a", Locale.US).format(java.util.Date(millis)) }
+    val label = remember(millis) { SimpleDateFormat(displayDatePattern("dMMMyyyy") + " · " + ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)), Locale.getDefault()).format(java.util.Date(millis)) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(caption, style = NoopType.footnote, color = Palette.textSecondary)
         Row(

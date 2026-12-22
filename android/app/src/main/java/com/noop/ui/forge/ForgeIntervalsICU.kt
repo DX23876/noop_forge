@@ -479,7 +479,7 @@ fun IntervalsICUWorkoutAction(row: WorkoutRow) {
             }
         }
         note?.let { Text(it, style = com.noop.ui.NoopType.footnote, color = com.noop.ui.Palette.textSecondary) }
-        error?.let { Text(it, style = com.noop.ui.NoopType.footnote, color = com.noop.ui.Palette.statusWarning) }
+        error?.let { Text(it, style = com.noop.ui.NoopType.footnote, color = com.noop.ui.Palette.statusWarningForeground) }
     }
 }
 

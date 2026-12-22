@@ -253,7 +253,7 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
             // iOS card says the same since 2026-11-15; a tester's first capture is what confirms it.
             if (!is5MG) {
                 Text(stringResource(R.string.ground_truth_40_unconfirmed),
-                     style = NoopType.caption, color = Palette.statusWarning)
+                     style = NoopType.caption, color = Palette.statusWarningForeground)
             }
             NoopButton(
                 text = stringResource(R.string.ground_truth_open),
@@ -1276,7 +1276,7 @@ private fun ReportReviewDialog(
                     // ships a report a maintainer can't act on. Twin of the Swift review-sheet warning.
                     Text(
                         uiString(R.string.l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69),
-                        style = NoopType.footnote, color = Palette.statusWarning,
+                        style = NoopType.footnote, color = Palette.statusWarningForeground,
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
                 }

@@ -160,7 +160,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
          listOf("weight", "body fat", "waist", "measurements", "tape", "navy", "circumference", "composition", "scale")),
     Food(MoreCategory.HealthBody, R.string.food_title, Icons.Rounded.Restaurant,
          listOf("food", "nutrition", "meal", "diary", "calories", "protein", "barcode", "essen", "ernahrung")),
-    Energy(MoreCategory.HealthBody, R.string.forge_energy_title, Icons.Rounded.LocalFireDepartment,
+    Energy(MoreCategory.HealthBody, R.string.f_energy_plan, Icons.Rounded.LocalFireDepartment,
            listOf("calories", "tdee", "maintenance", "deficit", "intake", "bmr", "planning", "kcal", "diet", "surplus")),
     // The Health Monitor's old entry (navigation round 2026-12-17): it now opens the Health tab, where the vitals live.
     Health(MoreCategory.HealthBody, R.string.nav_health, Icons.Rounded.Favorite,
@@ -592,7 +592,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
     if (dest == MoreDest.Energy) {
         var detail by remember { mutableStateOf(false) }
         androidx.activity.compose.BackHandler(enabled = detail) { detail = false }
-        if (detail) ForgeEnergyDetailPage(onBack = { detail = false }) else ForgeEnergyPlanPage(onBack, onDetail = { detail = true })
+        if (detail) ForgeEnergyDetailPage(onBack = { detail = false }, fromPlan = true) else ForgeEnergyPlanPage(onBack, onDetail = { detail = true })
         return
     }
     if (dest == MoreDest.RhythmAge) {

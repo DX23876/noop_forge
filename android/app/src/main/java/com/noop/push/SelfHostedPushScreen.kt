@@ -90,7 +90,7 @@ fun SelfHostedPushScreen() {
                 Text(
                     stringResource(R.string.push_one_way_warning),
                     style = NoopType.footnote,
-                    color = Palette.statusWarning,
+                    color = Palette.statusWarningForeground,
                 )
                 PushTextField(
                     value = endpoint,
@@ -114,7 +114,7 @@ fun SelfHostedPushScreen() {
                     secret = true,
                 )
                 validationMessage?.let {
-                    Text(it, style = NoopType.footnote, color = Palette.statusWarning)
+                    Text(it, style = NoopType.footnote, color = Palette.statusWarningForeground)
                 }
                 NoopButton(
                     text = stringResource(R.string.push_save),
@@ -212,7 +212,7 @@ fun SelfHostedPushScreen() {
                     is CapabilityProbeUi.Failure -> Text(
                         pushFailureMessage(context, probe.failure),
                         style = NoopType.footnote,
-                        color = Palette.statusWarning,
+                        color = Palette.statusWarningForeground,
                     )
                     CapabilityProbeUi.Testing -> LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
@@ -355,7 +355,7 @@ fun SelfHostedPushScreen() {
             } ?: stringResource(R.string.push_never)
             Text(stringResource(R.string.push_last_success, success), style = NoopType.body, color = Palette.textPrimary)
             snapshot.lastError?.let {
-                Text(stringResource(R.string.push_last_error, it), style = NoopType.footnote, color = Palette.statusWarning)
+                Text(stringResource(R.string.push_last_error, it), style = NoopType.footnote, color = Palette.statusWarningForeground)
             }
         }
     }

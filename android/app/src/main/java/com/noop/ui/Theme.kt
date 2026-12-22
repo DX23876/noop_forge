@@ -152,6 +152,8 @@ object Palette {
     // Status (Classic = green/amber/red).
     val statusPositive get() = ramp.statusPositive
     val statusWarning get() = ramp.statusWarning
+    /** The warning colour for words; [statusWarning] is for fills, symbols and charts. */
+    val statusWarningForeground get() = active.statusWarningForeground
     val statusCritical get() = ramp.statusCritical
 
     // Per-metric accents (Classic = purple HRV, red risk).

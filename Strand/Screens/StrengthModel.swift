@@ -101,6 +101,8 @@ final class StrengthModel: ObservableObject {
 
     /// 0 = the week containing today; each step back is one Monday–Sunday week earlier.
     @Published private(set) var weekOffset = 0
+    /// Whether the wearer stepped to a week; until then `load` picks it (`WeeklyDigestEngine.openingWeekOffset`).
+    private var choseWeek = false
     @Published private(set) var week = StrengthSession.WeekSummary(
         mondayKey: "", sessionCount: 0, workingSetCount: 0, volumeLoadKg: 0,
         setsByMuscle: [:], secondarySetsByMuscle: [:], unattributedSetCount: 0)
@@ -228,6 +230,12 @@ final class StrengthModel: ObservableObject {
         // Re-clamp the week stepper: shortening the history window can leave the offset pointing at a
         // week that is no longer loaded, and the stepper would then sit on an empty week with its
         // "older" arrow disabled.
+        // Until the wearer steps, the page opens on the week that has something to show.
+        if !choseWeek {
+            weekOffset = WeeklyDigestEngine.openingWeekOffset(
+                sessionDays: rows.map { AnalyticsEngine.dayString($0.startTs, offsetSec: offset) },
+                today: Repository.localDayKey(Date()))
+        }
         weekOffset = max(minWeekOffset, min(0, weekOffset))
 
         // Keep the user's pick across a refresh when it is still in the window; otherwise choose one.
@@ -307,6 +315,7 @@ final class StrengthModel: ObservableObject {
     func stepWeek(_ delta: Int, repo: Repository) async {
         let next = max(minWeekOffset, min(0, weekOffset + delta))
         guard next != weekOffset else { return }
+        choseWeek = true
         weekOffset = next
         await refreshWeek(repo: repo)
     }

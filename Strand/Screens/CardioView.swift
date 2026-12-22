@@ -415,7 +415,7 @@ struct CardioView: View {
     // MARK: - This week
 
     private var weekControl: some View {
-        TrainingWeekControl(overline: String(localized: "Endurance"), rangeText: weekRangeText,
+        TrainingWeekControl(overline: model.weekOffset == -1 ? String(localized: "Last week") : String(localized: "Endurance"), rangeText: weekRangeText,
                             canGoBack: model.weekOffset > model.minWeekOffset,
                             canGoForward: model.weekOffset < 0,
                             step: { delta in step(delta) },

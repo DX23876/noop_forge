@@ -712,6 +712,7 @@ internal fun hostedTokens(c: ForgeColors): PaletteTokens {
             zone5 = ios(zone5),
             statusPositive = ios(statusPositive),
             statusWarning = ios(statusWarning),
+            statusWarningForeground = ios(statusWarningForeground),
             statusCritical = ios(statusCritical),
             metricCyan = ios(metricCyan),
             metricPurple = ios(metricPurple),

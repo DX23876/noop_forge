@@ -276,14 +276,14 @@ extension CoreCall {
                 sex: string("sex"), dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.strength":
             return CoreRead.json(await CoreTrainingReports.strength(reader: reader, days: int("days", 120),
-                weekOffset: int("weekOffset", 0), exerciseId: args["exerciseId"] as? String,
+                weekOffset: (args["weekOffset"] as? NSNumber)?.intValue, exerciseId: args["exerciseId"] as? String,
                 firstWeekday: int("firstWeekday", 2), dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.cardio":
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
             let edges = (args["zoneBpmEdges"] as? [NSNumber])?.map(\.doubleValue)
             let zones = edges.map { HRZones.zones(bpmEdges: $0, maxHR: maxHR) } ?? HRZones.zones(maxHR: maxHR)
             return CoreRead.json(await CoreTrainingReports.cardio(reader: reader, maxHR: maxHR, sex: string("sex"),
-                days: int("days", 120), weekOffset: int("weekOffset", 0), sport: args["sport"] as? String,
+                days: int("days", 120), weekOffset: (args["weekOffset"] as? NSNumber)?.intValue, sport: args["sport"] as? String,
                 zoneSet: zones, dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
                 manualVO2: manualVO2(args)))
         case "training.hybridWeek":

@@ -65,7 +65,13 @@ struct EnergyPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack {
-                    SectionHeader("Energy", overline: "Planning")
+                    // The new design's page head, as on Strength and Cardio.
+                    if NoopVisualStyle.skin == .forge {
+                        Text("Energy plan").font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                    } else {
+                        SectionHeader("Energy", overline: "Planning")
+                    }
                     Spacer()
                     Button { onboarding = true } label: {
                         Label("How this works", systemImage: "questionmark.circle")
@@ -87,10 +93,19 @@ struct EnergyPlanView: View {
                 case .measured:   measuredPage
                 }
                 planCard
+                #if os(iOS)
+                NavigationLink(value: TabRoute.energy) {
+                    Label("Energy today", systemImage: "flame").font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                #endif
                 DemoScrollBottomAnchor()
             }
-            .padding(NoopMetrics.gap)
+            .padding(NoopVisualStyle.skin == .forge ? NoopMetrics.screenPadding : NoopMetrics.gap)
         }
+        .forgeScreenBackground()
         .task {
             await model.load(repo: repo, profile: analyticsProfile)
             nutritionSources = NutritionSourcePreferences.availableHealthSources

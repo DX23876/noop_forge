@@ -589,7 +589,9 @@ public struct SegmentedPillControl<T: Hashable>: View {
                 } label: {
                     Text(label(item))
                         .font(StrandFont.captionNumber)
-                        .lineLimit(equalWidth ? 1 : nil)
+                        // One line always: squeezed beside a title, "4 wk" broke in two (photo round 2026-12-22).
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         // Range selection stays deliberately neutral so the control works above charts
                         // from every metric colour world without borrowing their green/blue/amber tint.
                         // Disabled segments drop to a fainter tertiary so the lock reads at a glance.

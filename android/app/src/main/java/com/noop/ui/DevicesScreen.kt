@@ -945,7 +945,7 @@ private fun DeviceCard(
             // #221: the full #78 pairing-refusal guidance, self-service right on the card instead of
             // buried in the strap log — only when the bond was genuinely refused.
             if (bondRefused && pairingHint != null) {
-                Text(pairingHint, style = NoopType.footnote, color = Palette.statusWarning)
+                Text(pairingHint, style = NoopType.footnote, color = Palette.statusWarningForeground)
             }
 
             // Live battery as a small liquid TUBE — the active+connected device's reported % (WHOOP, a
@@ -1311,7 +1311,7 @@ private fun WhoopMergeOfferCard(
                     },
                 ),
                 style = NoopType.footnote,
-                color = Palette.statusWarning,
+                color = Palette.statusWarningForeground,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
@@ -2128,7 +2128,7 @@ private fun OuraLocalStateNote() {
         Text(
             uiString(R.string.l10n_devices_screen_paired_locally_noop_owns_this_ring_30c16190),
             style = NoopType.caption,
-            color = Palette.statusWarning,
+            color = Palette.statusWarningForeground,
         )
     }
 }

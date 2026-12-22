@@ -629,9 +629,9 @@ internal fun landTargetDayStart(
 
 /** "Today" / "Yesterday" / "Wed 18 Jun" label for the Deep Timeline day stepper (#597). */
 private fun dayLabel(dayStartSec: Long, todayStart: Long): String = when (dayStartSec) {
-    todayStart -> "Today"
-    todayStart - 86_400 -> "Yesterday"
-    else -> java.text.SimpleDateFormat("EEE d MMM", Locale.US).format(java.util.Date(dayStartSec * 1000))
+    todayStart -> uiString(com.noop.R.string.nav_today)
+    todayStart - 86_400 -> uiString(com.noop.R.string.today_day_yesterday)
+    else -> java.text.SimpleDateFormat(displayDatePattern("EEEdMMM"), Locale.getDefault()).format(java.util.Date(dayStartSec * 1000))
 }
 
 // MARK: - X-axis time labels

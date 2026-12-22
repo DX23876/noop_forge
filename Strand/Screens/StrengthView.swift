@@ -165,6 +165,7 @@ struct StrengthView: View {
         #if os(iOS)
         .modifier(StatusBarContentFade())
         #endif
+        .forgeScreenBackground()
         .navigationTitle("")
         .safeAreaInset(edge: .top) { syncStatusBar }
         .toolbar {
@@ -388,7 +389,7 @@ struct StrengthView: View {
     // MARK: - This week
 
     private var weekControl: some View {
-        TrainingWeekControl(overline: String(localized: "Training"), rangeText: weekRangeText,
+        TrainingWeekControl(overline: weekOffset == -1 ? String(localized: "Last week") : String(localized: "Training"), rangeText: weekRangeText,
                             canGoBack: weekOffset > minWeekOffset, canGoForward: weekOffset < 0,
                             step: { delta in stepWeek(delta) },
                             ranges: StrengthModel.HistoryRange.allCases,

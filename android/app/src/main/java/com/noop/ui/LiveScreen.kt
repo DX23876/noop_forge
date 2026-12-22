@@ -352,7 +352,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                 Text(
                     syncError,
                     style = NoopType.footnote,
-                    color = Palette.statusWarning,
+                    color = Palette.statusWarningForeground,
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {

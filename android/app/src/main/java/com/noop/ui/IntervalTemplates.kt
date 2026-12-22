@@ -195,7 +195,7 @@ fun IntervalTemplatesDialog(onDismiss: () -> Unit) {
                         TemplateRow(t, Modifier.weight(1f)) { editing = t.optJSONObject("template") }
                         TextButton(onClick = {
                             scope.launch { withContext(Dispatchers.Default) { IntervalCore.delete(t.optString("id")) }; revision++ }
-                        }) { Text(words.optString("delete"), color = Palette.statusWarning, style = NoopType.caption) }
+                        }) { Text(words.optString("delete"), color = Palette.statusWarningForeground, style = NoopType.caption) }
                     }
                 }
                 TextButton(onClick = { editing = IntervalCore.blank() }) { Text(words.optString("newTemplate"), color = Palette.accent) }
@@ -261,7 +261,7 @@ fun IntervalTemplateEditorDialog(start: JSONObject, words: JSONObject, onDismiss
                                   imperial) { p -> setBlock(JSONObject(b.toString()).apply { if (p == null) remove("recovery") else put("recovery", p) }) }
                     if (blocks.length() > 1) TextButton(onClick = {
                         changed { val a = optJSONArray("blocks") ?: JSONArray(); a.remove(i); put("blocks", a) }
-                    }) { Text(words.optString("removeBlock"), color = Palette.statusWarning) }
+                    }) { Text(words.optString("removeBlock"), color = Palette.statusWarningForeground) }
                 }
                 TextButton(onClick = {
                     changed {

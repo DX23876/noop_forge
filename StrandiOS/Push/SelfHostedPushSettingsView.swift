@@ -45,7 +45,7 @@ struct SelfHostedPushSettingsView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 Text("This sends raw health data off your iPhone, to the address below only. NOOP never receives it.")
                     .settingsCaption()
-                    .foregroundStyle(StrandPalette.statusWarning)
+                    .foregroundStyle(StrandPalette.statusWarningForeground)
                 TextField("https://receiver.example/push", text: $endpoint)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -132,7 +132,7 @@ struct SelfHostedPushSettingsView: View {
                                     value: String(localized: "\(caps.streams.count) of \(caps.offered)"))
             }
             if let code = SelfHostedPushSettingsStore.lastErrorCode {
-                Text(verbatim: Self.failureText(code)).settingsCaption().foregroundStyle(StrandPalette.statusWarning)
+                Text(verbatim: Self.failureText(code)).settingsCaption().foregroundStyle(StrandPalette.statusWarningForeground)
             }
         }
     }

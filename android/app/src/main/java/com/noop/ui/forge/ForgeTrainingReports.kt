@@ -93,7 +93,8 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
     val massUnits = strengthUnits()
     var history by rememberSaveable { mutableStateOf(false) }
     var days by rememberSaveable { mutableIntStateOf(120) }
-    var weekOffset by rememberSaveable { mutableIntStateOf(0) }
+    // Null until the wearer steps: the core opens on last week while this one holds no session yet.
+    var weekOffset by rememberSaveable { mutableStateOf<Int?>(null) }
     var exerciseId by rememberSaveable { mutableStateOf<String?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var report by remember { mutableStateOf<CoreTrainingReports.Strength?>(null) }
@@ -135,7 +136,7 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
     }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_th_strength), onClose)
-        ReportRange(days) { days = it; weekOffset = 0; exerciseId = null }
+        ReportRange(days) { days = it; weekOffset = null; exerciseId = null }
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (!loaded && report == null) return@SettingsColumn
         val r = report ?: run { ReportUnavailable { revision++ }; return@SettingsColumn }
@@ -287,7 +288,8 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
     val units = UnitPrefs.distanceSystem(context)
     var history by rememberSaveable { mutableStateOf(false) }
     var days by rememberSaveable { mutableIntStateOf(120) }
-    var weekOffset by rememberSaveable { mutableIntStateOf(0) }
+    // Null until the wearer steps: the core opens on last week while this one holds no session yet.
+    var weekOffset by rememberSaveable { mutableStateOf<Int?>(null) }
     var sport by rememberSaveable { mutableStateOf<String?>(null) }
     var retry by remember { mutableIntStateOf(0) }
     var report by remember { mutableStateOf<CoreTrainingReports.Cardio?>(null) }
@@ -311,7 +313,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
     detail?.let { ForgeTrainingSessionDetailPage(it.id) { detail = null; retry++ }; return }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_tl_cardio), onClose)
-        ReportRange(days) { days = it; weekOffset = 0; sport = null }
+        ReportRange(days) { days = it; weekOffset = null; sport = null }
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (!loaded && report == null) return@SettingsColumn
         val r = report ?: run { ReportUnavailable { retry++ }; return@SettingsColumn }
@@ -709,8 +711,13 @@ private fun ReportWeek(selection: CoreTrainingReports.Selection, choose: (Int) -
         IconButton(onClick = { choose(selection.weekOffset - 1) }, enabled = selection.weekOffset > selection.minWeekOffset) {
             Icon(Icons.Rounded.KeyboardArrowLeft, stringResource(R.string.forge_report_previous_week), tint = Forge.sceneInk.text)
         }
-        Text(weekLabel(selection), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.text,
-            modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Said in words, since the page may open on it by itself.
+            if (selection.weekOffset == -1) Text(stringResource(R.string.forge_tr_last_week), style = Forge.type.caption,
+                color = Forge.sceneInk.secondary)
+            Text(weekLabel(selection), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.text,
+                textAlign = TextAlign.Center)
+        }
         IconButton(onClick = { choose(selection.weekOffset + 1) }, enabled = selection.weekOffset < 0) {
             Icon(Icons.Rounded.KeyboardArrowRight, stringResource(R.string.forge_report_next_week), tint = Forge.sceneInk.text)
         }

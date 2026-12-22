@@ -1028,7 +1028,7 @@ private fun ProtocolEduDialog(
                         Text(uiString(it), style = NoopType.footnote, color = Palette.textSecondary)
                     }
                     copy.caution?.let {
-                        Text(uiString(it), style = NoopType.footnote, color = Palette.statusWarning)
+                        Text(uiString(it), style = NoopType.footnote, color = Palette.statusWarningForeground)
                     }
                     Text(
                         uiString(R.string.l10n_breathe_screen_disclaimer_w1x2y3z4),

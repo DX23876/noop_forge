@@ -95,7 +95,7 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
                     WorkoutVoicePrefs.setBool(c, WorkoutVoicePrefs.NOTIFICATIONS, on && allowed)
                 }
                 if (notify) WristChannelShortcut(WorkoutVoice.WARNING_CHANNEL)
-                if (notifyDenied) Text(stringResource(R.string.wv_notif_off), style = NoopType.caption, color = Palette.statusWarning)
+                if (notifyDenied) Text(stringResource(R.string.wv_notif_off), style = NoopType.caption, color = Palette.statusWarningForeground)
                 if (gpsEnabled) {
                     SwitchLine(stringResource(R.string.wv_motion), motion) { motion = it; WorkoutVoicePrefs.setBool(c, WorkoutVoicePrefs.MOTION_ALERT, it) }
                     if (motion) {
@@ -116,7 +116,7 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
                                     { slow = (slow + 30).coerceIn(120.0, 1800.0); WorkoutVoicePrefs.setNumber(c, WorkoutVoicePrefs.SLOW_PACE, slow) })
                         }
                         val invalid = if (usesSpeed) low > high else fast > slow
-                        if (invalid) Text(stringResource(R.string.wv_invalid), style = NoopType.caption, color = Palette.statusWarning)
+                        if (invalid) Text(stringResource(R.string.wv_invalid), style = NoopType.caption, color = Palette.statusWarningForeground)
                     }
                 }
                 Text(stringResource(R.string.wv_warnings_note), style = NoopType.caption, color = Palette.textSecondary)

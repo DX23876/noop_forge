@@ -57,7 +57,7 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}) 
     }
     fun change(block: () -> Unit) { scope.launch { withContext(Dispatchers.IO) { block() }; revision++ } }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_energy_title), onBack)
+        PageTitle(stringResource(R.string.f_energy_plan), onBack)
         val p = plan
         if (p == null || !p.available) {
             Text(stringResource(if (loaded) R.string.forge_goals_no_data_yet else R.string.forge_goals_loading),

@@ -302,7 +302,7 @@ fun CaffeineLogCard(journalRevision: Int = 0) {
                                     Text(
                                         uiString(R.string.l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900, clockLabel(cutoffMinutes)),
                                         style = NoopType.caption,
-                                        color = Palette.statusWarning,
+                                        color = Palette.statusWarningForeground,
                                     )
                                 }
                             }

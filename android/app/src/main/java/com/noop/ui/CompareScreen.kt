@@ -528,7 +528,7 @@ fun CompareScreen(vm: AppViewModel) {
             )
             // Only a widened range says so, as on iOS; the reading count is not repeated here.
             if (selected.size >= minSelection && anyWidened) {
-                Text(rangeCaption, style = NoopType.footnote, color = Palette.statusWarning)
+                Text(rangeCaption, style = NoopType.footnote, color = Palette.statusWarningForeground)
             }
         }
         }

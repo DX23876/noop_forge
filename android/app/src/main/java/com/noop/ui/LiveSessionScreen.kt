@@ -426,7 +426,7 @@ private fun LiveSessionSummary(
             Text(
                 uiString(R.string.l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead),
                 style = NoopType.footnote,
-                color = Palette.statusWarning,
+                color = Palette.statusWarningForeground,
             )
         }
 

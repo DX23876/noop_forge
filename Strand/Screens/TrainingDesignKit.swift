@@ -641,7 +641,7 @@ struct LoadHistoryChart: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: NoopMetrics.space2)
-                    SegmentedPillControl(LoadHistorySpan.allCases, selection: $span) { $0.label }
+                    SegmentedPillControl(LoadHistorySpan.allCases, selection: $span) { $0.label }.fixedSize()
                 }
                 chart(bars)
                     .frame(height: 170)
