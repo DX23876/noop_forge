@@ -310,7 +310,7 @@ final class CoreStrengthRoundTests: XCTestCase {
         let (store, _, draft) = try await session()
         let group = UUID()
         let entries = draft.exercises.map {
-            RoutineExercise(exerciseId: $0.exerciseId, supersetId: group, sets: [RoutineSetPlan(targetWeightKg: 50, repsMin: 8, repsMax: 8)])
+            RoutineExercise(exerciseId: $0.exerciseId, sets: [RoutineSetPlan(targetWeightKg: 50, repsMin: 8, repsMax: 8)], supersetId: group)
         }
         let routine = TrainingRoutine(title: "A", exercises: entries)
         try await store.upsertTrainingRoutine(routine)
