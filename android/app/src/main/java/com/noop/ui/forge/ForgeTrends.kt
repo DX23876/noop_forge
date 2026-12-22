@@ -628,14 +628,20 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                        jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
-    fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val factor = effortDisplayFactor(UnitPrefs.effortScale(context))
     val anchor = today.plusWeeks(offset.toLong()).toString()
-    val digest = WeeklyDigestEngine.build(mapOf(
-        WeeklyMetric.CHARGE to map(CoreRead.Metric.Charge), WeeklyMetric.EFFORT to map(CoreRead.Metric.Effort),
-        WeeklyMetric.REST to map(CoreRead.Metric.Rest), WeeklyMetric.RHR to map(CoreRead.Metric.RestingHr),
-        WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor)
-    val earliest = all.values.flatten().minOfOrNull { it.day }?.let(LocalDate::parse) ?: today
+    // The whole history goes through both, so they run for another week or other figures and not for every redraw.
+    val digest = remember(all, anchor, factor) {
+        fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
+        WeeklyDigestEngine.build(mapOf(
+            WeeklyMetric.CHARGE to map(CoreRead.Metric.Charge), WeeklyMetric.EFFORT to map(CoreRead.Metric.Effort),
+            WeeklyMetric.REST to map(CoreRead.Metric.Rest), WeeklyMetric.RHR to map(CoreRead.Metric.RestingHr),
+            WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor)
+    }
+    val earliest = remember(all, today) {
+        all.values.flatten().minOfOrNull { it.day }?.let(LocalDate::parse) ?: today
+    }
     val minOffset = -(java.time.temporal.ChronoUnit.WEEKS.between(earliest, today)).toInt()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         SectionHeader(StudioText.t("Week by week"))
@@ -664,7 +670,11 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
             onJump(day)
             if (day != null) {
                 val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
-                onJumpOffset(CoreTrendWindow.jump(day, today.toString(), earliest.toString(), firstWeekday).offset)
+                scope.launch {
+                    onJumpOffset(withContext(Dispatchers.IO) {
+                        CoreTrendWindow.jump(day, today.toString(), earliest.toString(), firstWeekday).offset
+                    })
+                }
             }
         })
         jumpDay?.let { DayCard(all, it) }

@@ -251,13 +251,13 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val startWithGps = rememberRequestLocation { granted ->
         val test = pendingTest
         pendingTest = null
-        if (test != null) { if (granted) { viewModel.startFitnessTest(test); showLive = true } }
-        else { pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) }; showLive = true }
+        if (test != null) { if (granted) viewModel.startFitnessTest(test) { showLive = true } }
+        else pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) { showLive = true } }
     }
     fun startCardio(sport: Sport, gps: Boolean) {
         RecentSportsPrefs.record(context, sport.name)
         QuickStartPrefs.setRoute(context, sport.name, gps)
-        if (gps) { pendingSport = sport; startWithGps() } else { viewModel.startWorkout(sport, gpsEnabled = false); showLive = true }
+        if (gps) { pendingSport = sport; startWithGps() } else viewModel.startWorkout(sport, gpsEnabled = false) { showLive = true }
     }
 
     val s = snapshot
@@ -1909,14 +1909,14 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            val words = remember { com.noop.core.CoreTrainingFlagship.texts() }
+            val words = rememberCoreWords("training") { com.noop.core.CoreTrainingFlagship.texts() }
             Box(Modifier.fillMaxWidth()) {
                 Text(com.noop.core.StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
                      modifier = Modifier.align(Alignment.Center))
                 Box(Modifier.align(Alignment.CenterEnd)) { TintButton(words?.more?.done.orEmpty(), onClick = onDismiss) }
             }
             var templatesOpen by remember { mutableStateOf(false) }
-            val templatesTitle = remember { com.noop.ui.IntervalCore.words().optString("templates") }
+            val templatesTitle = rememberCoreWords("intervals") { com.noop.ui.IntervalCore.words() }?.optString("templates").orEmpty()
             ForgeGuidanceSettings(onChanged) {
                 ForgeModeSettings(detailMode) { onChanged() }
                 // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.

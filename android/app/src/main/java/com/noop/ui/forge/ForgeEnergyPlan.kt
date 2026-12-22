@@ -103,6 +103,7 @@ private fun MeasuredBasalDialog(p: CoreEnergyPlan.Plan, onDismiss: () -> Unit, o
     var day by remember { mutableStateOf(p.measuredBasalDay?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() } ?: java.time.LocalDate.now()) }
     var pickingDay by remember { mutableStateOf(false) }
     var farRate by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val kcal = text.trim().replace(',', '.').toDoubleOrNull()
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -121,8 +122,11 @@ private fun MeasuredBasalDialog(p: CoreEnergyPlan.Plan, onDismiss: () -> Unit, o
         confirmButton = {
             androidx.compose.material3.TextButton(enabled = kcal != null, onClick = {
                 val value = kcal ?: return@TextButton
-                val rate = CoreEnergyPlan.measuredRate(context, value, day.toString()) ?: return@TextButton
-                if (rate.second) onSave(rate.first) else farRate = rate.first
+                val measuredOn = day.toString()
+                scope.launch {
+                    val rate = withContext(Dispatchers.IO) { CoreEnergyPlan.measuredRate(context, value, measuredOn) } ?: return@launch
+                    if (rate.second) onSave(rate.first) else farRate = rate.first
+                }
             }) { Text(stringResource(R.string.forge_energy_rmr_save)) }
         },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_energy_rmr_cancel)) } },

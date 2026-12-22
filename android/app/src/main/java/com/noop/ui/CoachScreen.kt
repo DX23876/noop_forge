@@ -1636,10 +1636,16 @@ private fun MicComposerRow(
         onDispose { voiceInput.destroy(); recorder.cancel() }
     }
 
+    val dictationScope = androidx.compose.runtime.rememberCoroutineScope()
+    var dictationStart by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun startDictation() {
         dictationBase = latestInput.value
-        voiceInput.start()
         isRecording = true
+        // The coach's language comes from the core, asked off the main thread before listening starts.
+        dictationStart = dictationScope.launch {
+            val language = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreCoach.chatPrefs()?.replyLanguage }
+            voiceInput.start(language)
+        }
     }
     fun startVoiceMessage() {
         if (recorder.start()) { recordingMessage = true; recordStart = System.currentTimeMillis() }
@@ -1770,6 +1776,8 @@ private fun MicComposerRow(
                 onClick = {
                     voiceStatus = null
                     if (isRecording) {
+                        // Stopped before listening began: it must not begin afterwards.
+                        dictationStart?.cancel()
                         voiceInput.stop()
                         isRecording = false
                     } else if (!voiceInput.isPermissionGranted()) {

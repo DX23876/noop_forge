@@ -425,25 +425,25 @@ private fun SpanTimeField(caption: String, millis: Long, onPick: (Long) -> Unit)
 internal fun SportPickerField(value: String, onChange: (String) -> Unit) {
     val context = LocalContext.current
     val sportScroll = rememberScrollState()
-    // The field shows the name the wearer reads; [value] keeps the stored one.
-    var text by remember {
-        mutableStateOf(if (WorkoutSport.all.any { it.name == value }) WorkoutEditing.localizedSport(value) else value)
-    }
+    // The field shows the name the wearer reads; [value] keeps the stored one. Null while the field holds a chosen
+    // sport rather than typed text: its name then follows [value], and fills in when the core has it.
+    var typed by remember { mutableStateOf(value.takeUnless { v -> WorkoutSport.all.any { it.name == v } }) }
+    val text = typed ?: WorkoutEditing.shownSport(value)
     val q = text.trim()
     val matches = if (q.isEmpty()) WorkoutSport.all
     else WorkoutSport.all.filter { WorkoutEditing.sportMatches(it.name, q) }
     // Hide the list once the field exactly equals a catalogue name (a settled choice) or once it's a
     // free-typed sport with no partial matches — so the dialog isn't permanently half-covered.
-    val exact = WorkoutSport.all.any { it.name.equals(WorkoutEditing.storedSport(q), ignoreCase = true) }
+    val exact = typed == null || WorkoutSport.all.any { it.name.equals(WorkoutEditing.storedSport(q), ignoreCase = true) }
     val showList = matches.isNotEmpty() && !exact
     // #297: the user's last selections, one tap away above the full catalogue. Raw stored names —
     // this picker allows free text, so an off-catalogue recent stays selectable here (it just
     // carries no GPS hint). Only rendered while the field is empty (typing means searching).
     val recents = if (q.isEmpty()) RecentSportsPrefs.recent(context) else emptyList()
 
-    val pick = { name: String -> text = WorkoutEditing.localizedSport(name); onChange(name) }
+    val pick = { name: String -> typed = null; onChange(name) }
 
-    DialogField("Sport", text, onChange = { text = it; onChange(WorkoutEditing.storedSport(it)) }, placeholder = uiString(R.string.l10n_workouts_screen_e_g_running_7dc6eba4))
+    DialogField("Sport", text, onChange = { typed = it; onChange(WorkoutEditing.storedSport(it)) }, placeholder = uiString(R.string.l10n_workouts_screen_e_g_running_7dc6eba4))
     if (showList) {
         Column(
             modifier = Modifier
@@ -481,7 +481,7 @@ private fun SportSuggestionRow(name: String, isDistance: Boolean, onPick: () -> 
             .clickable(onClick = onPick)
             .padding(vertical = 8.dp),
     ) {
-        Text(WorkoutEditing.localizedSport(name), style = NoopType.body, color = Palette.textPrimary)
+        Text(WorkoutEditing.shownSport(name), style = NoopType.body, color = Palette.textPrimary)
         if (isDistance) {
             Spacer(Modifier.width(6.dp))
             Text(uiString(R.string.l10n_workouts_screen_gps_124667d8), style = NoopType.footnote, color = Palette.textTertiary)

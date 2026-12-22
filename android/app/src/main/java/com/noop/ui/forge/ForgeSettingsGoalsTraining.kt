@@ -44,37 +44,35 @@ import java.util.Locale
 @Composable
 internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: ScrollState, target: NotificationTarget?) {
     val context = LocalContext.current
-    val stored = remember { CorePrefs.read(context) }
-    var longTerm by remember { mutableStateOf(stored.optInt(CorePrefs.LONG_TERM_LIMIT, 5)) }
-    var period by remember { mutableStateOf(stored.optInt(CorePrefs.PERIOD_LIMIT, 6)) }
-    var stepGoal by remember { mutableStateOf(stored.optInt(CorePrefs.STEP_GOAL, 0)) }
-    var motivation by remember { mutableStateOf(stored.optBoolean(CorePrefs.MOTIVATION, true)) }
-    var invite by remember { mutableStateOf(!stored.optBoolean(CorePrefs.INVITE_DISMISSED, false)) }
+    val stored = rememberCorePrefs()
     val streaks by viewModel.streaks.collectAsState()
-    var restDays by remember {
-        mutableStateOf(stored.optJSONArray(CorePrefs.REST_WEEKDAYS)?.let { a -> (0 until a.length()).map(a::getInt).toSet() }
-                           ?: emptySet())
-    }
-    fun save(key: String, value: Any) = CorePrefs.write(context, key, value)
+    if (!stored.loaded) { ForgePageLoading(4); return }
+    val longTerm = stored.int(CorePrefs.LONG_TERM_LIMIT, 5)
+    val period = stored.int(CorePrefs.PERIOD_LIMIT, 6)
+    val stepGoal = stored.int(CorePrefs.STEP_GOAL, 0)
+    val motivation = stored.bool(CorePrefs.MOTIVATION, true)
+    val invite = !stored.bool(CorePrefs.INVITE_DISMISSED, false)
+    val restDays = stored.ints(CorePrefs.REST_WEEKDAYS)
+    fun save(key: String, value: Any) = stored.write(context, key, value)
 
     SettingsCard(stringResource(R.string.forge_sg_how_many), stringResource(R.string.forge_sg_limit_note)) {
         SettingRow(stringResource(R.string.forge_sg_long_term_limit, longTerm)) {
-            Stepper("", onMinus = { if (longTerm > 1 && save(CorePrefs.LONG_TERM_LIMIT, longTerm - 1)) longTerm-- },
-                    onPlus = { if (longTerm < 10 && save(CorePrefs.LONG_TERM_LIMIT, longTerm + 1)) longTerm++ })
+            Stepper("", onMinus = { if (longTerm > 1) save(CorePrefs.LONG_TERM_LIMIT, longTerm - 1) },
+                    onPlus = { if (longTerm < 10) save(CorePrefs.LONG_TERM_LIMIT, longTerm + 1) })
         }
         RowDivider()
         SettingRow(stringResource(R.string.forge_sg_period_limit, period)) {
-            Stepper("", onMinus = { if (period > 1 && save(CorePrefs.PERIOD_LIMIT, period - 1)) period-- },
-                    onPlus = { if (period < 12 && save(CorePrefs.PERIOD_LIMIT, period + 1)) period++ })
+            Stepper("", onMinus = { if (period > 1) save(CorePrefs.PERIOD_LIMIT, period - 1) },
+                    onPlus = { if (period < 12) save(CorePrefs.PERIOD_LIMIT, period + 1) })
         }
     }
     SettingsCard(stringResource(R.string.forge_sg_rest_days), stringResource(R.string.forge_sg_rest_days_note)) {
-        RestDaysPicker(context, restDays) { days -> if (save(CorePrefs.REST_WEEKDAYS, days.sorted())) restDays = days }
+        RestDaysPicker(context, restDays) { days -> save(CorePrefs.REST_WEEKDAYS, days.sorted()) }
     }
     SettingsCard(stringResource(R.string.forge_sg_step_goal), stringResource(R.string.forge_sg_step_goal_note)) {
         SettingRow(if (stepGoal > 0) stringResource(R.string.forge_sg_steps, stepGoal) else stringResource(R.string.forge_sg_not_set)) {
-            Stepper("", onMinus = { val v = (stepGoal - 500).coerceAtLeast(0); if (save(CorePrefs.STEP_GOAL, v)) stepGoal = v },
-                    onPlus = { val v = (stepGoal + 500).coerceAtMost(30_000); if (save(CorePrefs.STEP_GOAL, v)) stepGoal = v })
+            Stepper("", onMinus = { save(CorePrefs.STEP_GOAL, (stepGoal - 500).coerceAtLeast(0)) },
+                    onPlus = { save(CorePrefs.STEP_GOAL, (stepGoal + 500).coerceAtMost(30_000)) })
         }
     }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Goals) { GoalNotificationsCard() }
@@ -82,7 +80,7 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: S
                       else stringResource(R.string.forge_sg_longest_n, streaks.longest)
     SettingsCard(stringResource(R.string.forge_sg_motivation), longestText) {
         ToggleRow(stringResource(R.string.forge_sg_motivation_switch), stringResource(R.string.forge_sg_motivation_note),
-                  motivation) { on -> if (save(CorePrefs.MOTIVATION, on)) motivation = on }
+                  motivation) { on -> save(CorePrefs.MOTIVATION, on) }
         RowDivider()
         // Day streak (#569): consecutive days with a Charge score, beside the switch as on iOS.
         SettingRow(stringResource(R.string.forge_sg_streak)) {
@@ -93,7 +91,7 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: S
     }
     SettingsCard(null, null) {
         ToggleRow(stringResource(R.string.forge_sg_invite), null, invite) { on ->
-            if (save(CorePrefs.INVITE_DISMISSED, !on)) invite = on
+            save(CorePrefs.INVITE_DISMISSED, !on)
         }
         RowDivider()
         LinkRow(stringResource(R.string.forge_sg_explainer), null) {
@@ -143,18 +141,16 @@ internal fun TrainingSettingsSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { NoopPrefs.of(context) }
-    val stored = remember { CorePrefs.read(context) }
-    var effort by remember { mutableStateOf(prefs.getString(CorePrefs.EFFORT_SCALE, null) ?: stored.optString(CorePrefs.EFFORT_SCALE, "rpe")) }
+    val stored = rememberCorePrefs()
+    if (!stored.loaded) { ForgePageLoading(4); return }
+    val effort = stored.string(CorePrefs.EFFORT_SCALE) ?: "rpe"
     // Unset, the unit follows the app's unit system (iOS `resolveWeightUnit`), as the logger and the step do.
-    var unit by remember {
-        mutableStateOf(prefs.getString(CorePrefs.WEIGHT_UNIT, null)
-            ?: stored.optString(CorePrefs.WEIGHT_UNIT, "").ifEmpty { if (TrainingStepPrefs.pounds(context)) "pounds" else "kilograms" })
-    }
-    var sets by remember { mutableStateOf(stored.optInt(CorePrefs.NEW_EXERCISE_SETS, 3)) }
-    var rest by remember { mutableStateOf(stored.optInt(CorePrefs.DEFAULT_REST, prefs.getInt(CorePrefs.DEFAULT_REST, 120))) }
-    var warmupRest by remember { mutableStateOf(stored.optInt(CorePrefs.WARMUP_REST, 60)) }
+    val unit = stored.string(CorePrefs.WEIGHT_UNIT) ?: if (TrainingStepPrefs.pounds(context)) "pounds" else "kilograms"
+    val sets = stored.int(CorePrefs.NEW_EXERCISE_SETS, 3)
+    val rest = stored.int(CorePrefs.DEFAULT_REST, prefs.getInt(CorePrefs.DEFAULT_REST, 120))
+    val warmupRest = stored.int(CorePrefs.WARMUP_REST, 60)
     var restPause by remember { mutableStateOf(TrainingStepPrefs.restPauseSeconds(context)) }
-    var weightStepKg by remember(unit) { mutableStateOf(TrainingStepPrefs.weightIncrementKg(context)) }
+    var weightStepKg by remember(unit) { mutableStateOf(TrainingStepPrefs.weightIncrementKg(context, unit == "pounds")) }
     var guidedTraining by remember { mutableStateOf(com.noop.ui.LiveSessionPrefs.enabled(context)) }
     var feedback by remember { mutableStateOf(RestTimerPrefs.feedback(context)) }
     var sound by remember { mutableStateOf(RestTimerPrefs.sound(context)) }
@@ -178,7 +174,7 @@ internal fun TrainingSettingsSection(
     SettingsCard(stringResource(R.string.forge_st_logging), stringResource(R.string.forge_st_set_effort_note)) {
         SettingRow(stringResource(R.string.forge_st_set_effort)) {
             MenuPicker(effortLabels[effortIds.indexOf(effort).coerceAtLeast(0)], effortLabels.indices.toList(), label = { effortLabels[it] }) { i ->
-                if (CorePrefs.write(context, CorePrefs.EFFORT_SCALE, effortIds[i])) effort = effortIds[i]
+                stored.write(context, CorePrefs.EFFORT_SCALE, effortIds[i])
             }
         }
     }
@@ -187,7 +183,7 @@ internal fun TrainingSettingsSection(
     SettingsCard(null, stringResource(R.string.forge_st_weight_unit_note)) {
         SettingRow(stringResource(R.string.forge_st_weight_unit)) {
             MenuPicker(unitLabels[unitIds.indexOf(unit).coerceAtLeast(0)], unitLabels.indices.toList(), label = { unitLabels[it] }) { i ->
-                if (CorePrefs.write(context, CorePrefs.WEIGHT_UNIT, unitIds[i])) unit = unitIds[i]
+                stored.write(context, CorePrefs.WEIGHT_UNIT, unitIds[i])
             }
         }
     }
@@ -208,19 +204,19 @@ internal fun TrainingSettingsSection(
     }
     SettingsCard(null, null) {
         SettingRow(stringResource(R.string.forge_st_new_sets, sets)) {
-            Stepper("", onMinus = { if (sets > 1 && CorePrefs.write(context, CorePrefs.NEW_EXERCISE_SETS, sets - 1)) sets-- },
-                    onPlus = { if (sets < 6 && CorePrefs.write(context, CorePrefs.NEW_EXERCISE_SETS, sets + 1)) sets++ })
+            Stepper("", onMinus = { if (sets > 1) stored.write(context, CorePrefs.NEW_EXERCISE_SETS, sets - 1) },
+                    onPlus = { if (sets < 6) stored.write(context, CorePrefs.NEW_EXERCISE_SETS, sets + 1) })
         }
     }
     SettingsCard(stringResource(R.string.forge_st_rest_times), null) {
         SettingRow(stringResource(R.string.forge_st_default_rest, rest)) {
-            Stepper("", onMinus = { val v = (rest - 15).coerceAtLeast(0); if (CorePrefs.write(context, CorePrefs.DEFAULT_REST, v)) rest = v },
-                    onPlus = { val v = (rest + 15).coerceAtMost(600); if (CorePrefs.write(context, CorePrefs.DEFAULT_REST, v)) rest = v })
+            Stepper("", onMinus = { stored.write(context, CorePrefs.DEFAULT_REST, (rest - 15).coerceAtLeast(0)) },
+                    onPlus = { stored.write(context, CorePrefs.DEFAULT_REST, (rest + 15).coerceAtMost(600)) })
         }
         RowDivider()
         SettingRow(stringResource(R.string.forge_st_warmup_rest, warmupRest)) {
-            Stepper("", onMinus = { val v = (warmupRest - 15).coerceAtLeast(0); if (CorePrefs.write(context, CorePrefs.WARMUP_REST, v)) warmupRest = v },
-                    onPlus = { val v = (warmupRest + 15).coerceAtMost(300); if (CorePrefs.write(context, CorePrefs.WARMUP_REST, v)) warmupRest = v })
+            Stepper("", onMinus = { stored.write(context, CorePrefs.WARMUP_REST, (warmupRest - 15).coerceAtLeast(0)) },
+                    onPlus = { stored.write(context, CorePrefs.WARMUP_REST, (warmupRest + 15).coerceAtMost(300)) })
         }
         RowDivider()
         SettingRow(stringResource(R.string.fsp1_rest_pause, restPause)) {
@@ -363,10 +359,8 @@ internal object TrainingStepPrefs {
     }
 
     /** The step in force for the weight unit in force, in kilograms: 2.5 kg, or 5 lb, until one is picked. */
-    fun weightIncrementKg(context: Context): Double {
-        val pounds = pounds(context)
-        return storedStepKg(context, pounds) ?: if (pounds) 5.0 / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM else 2.5
-    }
+    fun weightIncrementKg(context: Context, pounds: Boolean = TrainingStepPrefs.pounds(context)): Double =
+        storedStepKg(context, pounds) ?: if (pounds) 5.0 / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM else 2.5
 
     /** The step stored for one unit, in kilograms, or null while none was picked. */
     fun storedStepKg(context: Context, pounds: Boolean): Double? =

@@ -256,7 +256,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
         val todayKey = com.noop.ui.logicalDayNow(zone)
         val sessions = workouts.count { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() == todayKey }
         TodayTimeline.Entry.DayEnd(eveningStart, sessions, tomorrowPlan?.let { p ->
-            val sport = com.noop.ui.WorkoutEditing.localizedSport(p.sport.ifEmpty { p.summary })
+            val sport = com.noop.ui.WorkoutEditing.shownSport(p.sport.ifEmpty { p.summary })
             p.durationMin?.let { context.getString(R.string.forge_de_tomorrow_min, sport, it) } ?: context.getString(R.string.forge_de_tomorrow, sport)
         }, if (catchUp) bedtime else null)
     } else null

@@ -107,11 +107,19 @@ object IntervalCore {
 @Composable
 fun IntervalStartPicker(gpsOn: Boolean) {
     val c = LocalContext.current
+    val scope = rememberCoroutineScope()
     var templates by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    // Each template's plan, read with the list: a tap chooses it at once, so a workout started right after has it.
+    var phases by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var words by remember { mutableStateOf(JSONObject()) }
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(revision) {
-        withContext(Dispatchers.Default) { templates = IntervalCore.list(c); words = IntervalCore.words() }
+        val (list, plans, texts) = withContext(Dispatchers.IO) {
+            val list = IntervalCore.list(c)
+            val plans = list.map { it.optString("id") }.mapNotNull { id -> IntervalCore.phases(id, c)?.let { id to it } }.toMap()
+            Triple(list, plans, IntervalCore.words())
+        }
+        templates = list; phases = plans; words = texts
     }
     var enabled by remember { mutableStateOf(GuidedPlanPrefs.enabled(c)) }
     var selectedId by remember { mutableStateOf(GuidedPlanPrefs.selected(c)) }
@@ -121,8 +129,8 @@ fun IntervalStartPicker(gpsOn: Boolean) {
     var listing by remember { mutableStateOf(false) }
     fun choose(t: JSONObject?) {
         if (t == null) { GuidedPlanPrefs.setEnabled(c, false); enabled = false; return }
-        val phases = IntervalCore.phases(t.optString("id"), c) ?: return
-        GuidedPlanPrefs.pick(c, t.optString("id"), phases)
+        val plan = phases[t.optString("id")] ?: return
+        GuidedPlanPrefs.pick(c, t.optString("id"), plan)
         selectedId = t.optString("id"); enabled = true
     }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -147,7 +155,10 @@ fun IntervalStartPicker(gpsOn: Boolean) {
                 }
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text(words.optString("newTemplate"), color = Palette.accent) },
-                                 onClick = { open = false; editing = IntervalCore.blank() })
+                                 onClick = {
+                                     open = false
+                                     scope.launch { editing = withContext(Dispatchers.IO) { IntervalCore.blank() } }
+                                 })
                 DropdownMenuItem(text = { Text(words.optString("edit"), color = Palette.accent) },
                                  onClick = { open = false; listing = true })
             }
@@ -162,8 +173,12 @@ fun IntervalStartPicker(gpsOn: Boolean) {
         IntervalTemplateEditorDialog(t, words, onDismiss = { editing = null }) { saved ->
             editing = null
             revision++
-            val phases = IntervalCore.phases(saved.optString("id"), c)
-            if (phases != null) { GuidedPlanPrefs.pick(c, saved.optString("id"), phases); selectedId = saved.optString("id"); enabled = true }
+            scope.launch {
+                val id = saved.optString("id")
+                val plan = withContext(Dispatchers.IO) { IntervalCore.phases(id, c) } ?: return@launch
+                GuidedPlanPrefs.pick(c, id, plan)
+                selectedId = id; enabled = true
+            }
         }
     }
     if (listing) IntervalTemplatesDialog(onDismiss = { listing = false; revision++ })
@@ -178,7 +193,8 @@ fun IntervalTemplatesDialog(onDismiss: () -> Unit) {
     var editing by remember { mutableStateOf<JSONObject?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(revision) {
-        withContext(Dispatchers.Default) { templates = IntervalCore.list(); words = IntervalCore.words() }
+        val (list, texts) = withContext(Dispatchers.IO) { IntervalCore.list() to IntervalCore.words() }
+        templates = list; words = texts
     }
     // The intervals.icu plan is offered in the start sheet only; it is not the wearer's to edit here.
     val own = templates.filter { !it.optBoolean("builtIn") && !it.optBoolean("studio") && !it.optBoolean("intervalsICU") }
@@ -194,11 +210,13 @@ fun IntervalTemplatesDialog(onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TemplateRow(t, Modifier.weight(1f)) { editing = t.optJSONObject("template") }
                         TextButton(onClick = {
-                            scope.launch { withContext(Dispatchers.Default) { IntervalCore.delete(t.optString("id")) }; revision++ }
+                            scope.launch { withContext(Dispatchers.IO) { IntervalCore.delete(t.optString("id")) }; revision++ }
                         }) { Text(words.optString("delete"), color = Palette.statusWarningForeground, style = NoopType.caption) }
                     }
                 }
-                TextButton(onClick = { editing = IntervalCore.blank() }) { Text(words.optString("newTemplate"), color = Palette.accent) }
+                TextButton(onClick = {
+                    scope.launch { editing = withContext(Dispatchers.IO) { IntervalCore.blank() } }
+                }) { Text(words.optString("newTemplate"), color = Palette.accent) }
                 HorizontalDivider()
                 Overline(words.optString("builtIn"))
                 builtIns.forEach { t ->
@@ -231,11 +249,21 @@ fun IntervalTemplateEditorDialog(start: JSONObject, words: JSONObject, onDismiss
     val imperial = UnitPrefs.distanceSystem(c) == UnitSystem.IMPERIAL
     var t by remember { mutableStateOf(JSONObject(start.toString())) }
     var revision by remember { mutableIntStateOf(0) }
-    val info = remember(revision) { IntervalCore.describe(t, imperial) }
+    // The core's words for the template as it stands; the last ones stay until the next are there. Save waits for
+    // them, so it never stores a template judged before the newest change.
+    var info by remember { mutableStateOf(JSONObject()) }
+    var described by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(revision) {
+        val edited = t
+        info = withContext(Dispatchers.IO) { IntervalCore.describe(edited, imperial) }
+        described = revision
+    }
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
     fun changed(block: JSONObject.() -> Unit) { t = JSONObject(t.toString()).apply(block); revision++ }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(info.optString("name").ifEmpty { words.optString("newTemplate") }) },
+        title = { Text(if (described < 0) "" else info.optString("name").ifEmpty { words.optString("newTemplate") }) },
         text = {
             Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState()),
                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -277,8 +305,14 @@ fun IntervalTemplateEditorDialog(start: JSONObject, words: JSONObject, onDismiss
             }
         },
         confirmButton = {
-            TextButton(enabled = info.optBoolean("valid"), onClick = {
-                if (IntervalCore.save(t)) onSaved(t)
+            TextButton(enabled = info.optBoolean("valid") && described == revision && !saving, onClick = {
+                val edited = t
+                saving = true
+                scope.launch {
+                    val saved = withContext(Dispatchers.IO) { IntervalCore.save(edited) }
+                    saving = false
+                    if (saved) onSaved(edited)
+                }
             }) { Text(words.optString("save")) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.noop.R.string.l10n_workout_start_cancel_77dfd213)) } },

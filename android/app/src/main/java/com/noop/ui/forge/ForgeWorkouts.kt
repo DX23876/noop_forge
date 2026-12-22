@@ -191,7 +191,7 @@ internal fun rememberSessionName(row: WorkoutRow): String = sessionName(row, rem
 
 /** The row's own name when the wearer gave the session one, else its sport, as iOS's lists show it. */
 internal fun sessionName(row: WorkoutRow, titles: Map<String, String>): String =
-    titles[com.noop.core.CoreWorkoutRows.titleKey(row)] ?: WorkoutEditing.localizedSport(row.sport)
+    titles[com.noop.core.CoreWorkoutRows.titleKey(row)] ?: WorkoutEditing.shownSport(row.sport)
 
 /** The day and month skeleton for "Week of …", localised by `getBestDateTimePattern`. */
 private const val DAY_MONTH_ONLY = "dMMM"

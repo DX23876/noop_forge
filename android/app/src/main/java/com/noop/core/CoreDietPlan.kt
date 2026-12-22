@@ -107,7 +107,15 @@ object CoreDietPlan {
         return Plan.parse(linked?.takeIf { it != "null" } ?: raw)
     }
 
-    /** Stores the plan; a goal weight set here moves the weight goal, or creates one (`weight.adoptPlanGoal`). */
+    /** What a save tells the core, one save after another, so an older plan never lands on a newer one. */
+    private val toCore = java.util.concurrent.Executors.newSingleThreadExecutor { work ->
+        Thread(work, "plan-goal-link").apply { isDaemon = true }
+    }
+
+    /**
+     * Stores the plan; a goal weight set here moves the weight goal, or creates one (`weight.adoptPlanGoal`). The plan
+     * is in these preferences when this returns; the core hears of it behind it, so a tap may call this directly.
+     */
     fun save(context: Context, plan: Plan?) {
         // A new way of eating (or addon) is dated, as iOS's `ForgeFoodModel.savePlan` does: water and glycogen shift
         // for a few weeks after it, so the scale's correction holds still (`ScaleCorrectionUpdate.holding`).
@@ -115,11 +123,11 @@ object CoreDietPlan {
         val dated = if (plan != null && previous != null && (previous.form != plan.form || previous.addon != plan.addon))
             plan.copy(formChangedDay = java.time.LocalDate.now().toString()) else plan
         NoopPrefs.of(context).edit().apply { if (dated == null) remove(KEY) else putString(KEY, dated.json()) }.apply()
-        mirror(dated)
-        if (dated != null && SwiftCore.available) {
-            val json = dated.json()
-            kotlin.concurrent.thread(name = "plan-goal-link", isDaemon = true) {
-                runCatching { SwiftCore.call("weight.adoptPlanGoal", JSONObject().put("plan", json).toString()) }
+        if (!SwiftCore.available) return
+        toCore.execute {
+            mirror(dated)
+            if (dated != null) {
+                runCatching { SwiftCore.call("weight.adoptPlanGoal", JSONObject().put("plan", dated.json()).toString()) }
             }
         }
     }

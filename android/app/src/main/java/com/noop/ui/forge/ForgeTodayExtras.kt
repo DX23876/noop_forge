@@ -293,7 +293,7 @@ private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact:
     val minutes = row?.let { ((it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60) }
     ForgeCardTile(Icons.Rounded.DirectionsRun, stringResource(R.string.forge_lw_title),
                   minutes?.let { TodayTimeline.hoursMinutes(it) }, "",
-                  if (compact == TileSize.Medium) row?.let { com.noop.ui.WorkoutEditing.localizedSport(it.sport) } else null,
+                  if (compact == TileSize.Medium) row?.let { com.noop.ui.WorkoutEditing.shownSport(it.sport) } else null,
                   Forge.colors.effort) { onOpen(row) }
 }
 

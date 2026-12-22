@@ -612,10 +612,15 @@ internal fun BodyRemindersCard() {
     var daily by remember { mutableStateOf(com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)) }
     var denied by remember { mutableStateOf(false) }
     fun set(on: Boolean, isDaily: Boolean) {
-        val ok = com.noop.notif.BodyMeasurementReminder.setEnabled(context, on, isDaily)
-        denied = !ok
-        weekly = com.noop.notif.BodyMeasurementReminder.weeklyEnabled(context)
-        daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)
+        // The switch moves at once. Arming the daily one asks the core for the next day, so that runs behind it.
+        if (isDaily) daily = on else weekly = on
+        val app = context.applicationContext
+        var ok = true
+        ForgeWrites.run(after = {
+            denied = !ok
+            weekly = com.noop.notif.BodyMeasurementReminder.weeklyEnabled(app)
+            daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(app)
+        }) { ok = com.noop.notif.BodyMeasurementReminder.setEnabled(app, on, isDaily) }
     }
     SettingsCard(stringResource(R.string.nav_notifications), null, active = weekly || daily) {
         ToggleRow(stringResource(R.string.body_weekly), stringResource(R.string.body_weekly_note), weekly) { set(it, false) }
