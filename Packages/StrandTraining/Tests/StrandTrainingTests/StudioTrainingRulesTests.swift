@@ -170,8 +170,14 @@ final class StudioTrainingRulesTests: XCTestCase {
         var hard = 0, legDays = 0, races = Set<String>(), titles = Set<String>()
         for name in Self.stacks {
             for days in Self.weekdays {
-                for (level, minutes) in [(TrainingExperience.beginner, 45), (.advanced, 120)] {
+                // The middle level runs and nothing else: with little riding beside it, its week is planned around
+                // threshold runs, not intervals.
+                for (level, minutes) in [(TrainingExperience.beginner, 45), (.intermediate, 75), (.advanced, 120)]
+                where level != .intermediate || name.contains("run") || name == "marathon+strength" {
                     let p = level == .beginner ? AthleteProfile(experience: level, computedFor: Self.start)
+                        : level == .intermediate
+                        ? AthleteProfile(experience: level, recentRunMinutesPerWeek: 150,
+                                         longestRecentMinutes: [.running: 60], computedFor: Self.start)
                         : AthleteProfile(experience: level, recentRunMinutesPerWeek: 240,
                                          longestRecentMinutes: [.running: 90, .cycling: 180, .swimming: 45],
                                          computedFor: Self.start, recentMinutesPerWeek: [.cycling: 300, .swimming: 60])
@@ -207,9 +213,29 @@ final class StudioTrainingRulesTests: XCTestCase {
         XCTAssertGreaterThan(hard, 1_000)
         XCTAssertGreaterThan(legDays, 1_000)
         XCTAssertEqual(races, ["m", "r", "a", "b", "c"])
-        for title in ["Threshold ride", "Intervals", "Threshold run", "Easy ride with fast legs", "Hill run"] {
+        for title in ["Threshold ride", "Intervals", "Threshold run", "Easy ride with fast legs", "Hill run",
+                      "Fartlek run", "Progression run"] {
             XCTAssertTrue(titles.contains(title), "\(title) never planned: \(titles.sorted())")
         }
+    }
+
+    /// Leg days that may not follow each other must not cost a lifter whole sessions: four days hold four, and beside
+    /// running the second strength day stays, without its squats and hinges if need be.
+    func testStrengthDaysStayWhenLegDaysMayNotFollowEachOther() {
+        func strength(_ goals: [StudioGoal], _ days: [TrainingWeekday], _ kind: StudioStrategy.Kind) -> Int {
+            let p = AthleteProfile(experience: .advanced, recentRunMinutesPerWeek: goals.count > 1 ? 180 : nil,
+                                   longestRecentMinutes: [.running: 60], computedFor: Self.start)
+            let r = PlanSolverTests.request(goals, availability: PlanSolverTests.days(days, minutes: 75),
+                                            experience: .advanced, profile: p)
+            let plan = PlanSolver.solve(r, catalog: PlanSolverTests.library).first { $0.strategy == kind }!.plan
+            return plan.week(0).filter { if case .strength = $0.content { return true }; return false }.count
+        }
+        let four: [TrainingWeekday] = [.monday, .tuesday, .thursday, .friday]
+        let both = [StudioGoal(id: "s", kind: .strength), StudioGoal(id: "m", kind: .muscle)]
+        XCTAssertEqual(strength(both, four, .primaryFirst), 4)
+        XCTAssertGreaterThanOrEqual(strength(both, four, .balanced), 3)
+        XCTAssertGreaterThanOrEqual(strength([StudioGoal(id: "r", kind: .endurance, family: .running), both[0]],
+                                             [.monday, .tuesday, .wednesday, .thursday, .saturday], .balanced), 2)
     }
 
     // MARK: The validator
