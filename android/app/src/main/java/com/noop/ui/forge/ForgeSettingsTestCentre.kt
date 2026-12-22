@@ -40,7 +40,7 @@ internal fun TestCentreSettingsPage(viewModel: AppViewModel, title: String, onBa
                                     onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
     // The same 5/MG gate the classic screen reads: the stored model, or a 5/MG seen live this session.
-    val live by viewModel.live.collectAsStateWithLifecycle()
+    val live = rememberLive(viewModel) { it.steady() }
     val selectedModelName = remember { NoopPrefs.of(context).getString("noop.selectedWhoopModel", null) }
     // A watch has no strap: the raw-data collector and the 5/MG diagnostics stay out, as on iOS.
     val watch = viewModel.watchActive()

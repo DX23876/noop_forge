@@ -185,7 +185,7 @@ private fun ProfileRow(open: Boolean, onClick: () -> Unit) {
 @Composable
 private fun DeviceRow(viewModel: AppViewModel, onClick: () -> Unit) {
     val colors = Forge.colors
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val name by viewModel.activeDeviceName.collectAsState()
     val connected = live.connected
     // While strap history syncs the row says so (debounced across chunk gaps), as the quick-action sheet does.

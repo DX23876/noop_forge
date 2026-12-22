@@ -81,7 +81,7 @@ internal data class StrapSyncWarning(val kind: String, val cause: String, val si
  */
 @Composable
 internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> Unit) {
-    val connected = viewModel.live.collectAsState().value.connected
+    val connected = rememberLive(viewModel) { it.connected }
     var warning by remember { mutableStateOf<StrapSyncWarning?>(null) }
     LaunchedEffect(connected) {
         while (true) {

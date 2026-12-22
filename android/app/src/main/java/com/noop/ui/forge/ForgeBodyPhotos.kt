@@ -165,7 +165,7 @@ internal fun ForgeBodyPhotosPage(onBack: () -> Unit) {
                 }
             }
             ForgeTitledCard(title = stringResource(R.string.forge_bp_every), blurb = series.size.toString()) {
-                series.reversed().forEach { photo ->
+                ForgeLongRows(remember(series) { series.reversed() }) { photo ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(photo.day, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
                         IconButton(onClick = { deleting = photo }) {

@@ -1078,7 +1078,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
  */
 @Composable
 internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeTs: Long?, embedded: Boolean = false) {
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val syncing = rememberDebouncedSyncing(live.backfilling)
     val note by produceState<com.noop.core.CoreSleepFreshness.Note?>(null, latestWakeTs, syncing, live.analyzingHistory,
                                                                       live.lastSyncAt, live.lastSyncError, live.syncChunksThisSession) {

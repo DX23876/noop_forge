@@ -523,7 +523,7 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             Text(stringResource(R.string.body_site_every), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
             Text(series.size.toString(), style = Forge.type.footnote, color = colors.textSecondary)
         }
-        series.reversed().forEach { r ->
+        ForgeLongRows(remember(series) { series.reversed() }) { r ->
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
                 Text(longDay(r.day), style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.weight(1f))
                 Text(sourceLabel(r.source), style = Forge.type.caption, color = colors.textTertiary)

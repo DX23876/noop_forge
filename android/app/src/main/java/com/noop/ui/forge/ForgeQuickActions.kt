@@ -134,7 +134,7 @@ internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
 @Composable
 internal fun TodayHeaderBattery(viewModel: AppViewModel, onBattery: () -> Unit) {
     val colors = Forge.colors
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val name by viewModel.activeDeviceName.collectAsState()
     val row = StrapRowStatus.of(named = name != null, onAir = live.connected || live.bonded,
                                 syncing = live.backfilling, charging = live.charging, batteryPct = live.batteryPct)
@@ -196,7 +196,7 @@ private val HEADER_BUTTON = 36.dp
 @Composable
 internal fun ForgeQuickActionSheet(viewModel: AppViewModel, onDismiss: () -> Unit, onPick: (QuickAction) -> Unit) {
     val colors = Forge.colors
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val name by viewModel.activeDeviceName.collectAsState()
     // The device row's line as iOS resolves it (`StrapBatteryDisplayState`); no row without a strap. The
     // rule is [StrapRowStatus], shared with the device row behind the profile: this sheet counts a bonded

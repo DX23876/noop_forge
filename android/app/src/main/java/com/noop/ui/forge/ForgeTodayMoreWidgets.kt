@@ -219,7 +219,7 @@ internal fun TodayBreatheTile(onOpen: () -> Unit, dense: Boolean = false, modifi
 @Composable
 internal fun TodayStrapTile(viewModel: AppViewModel, onOpen: () -> Unit, dense: Boolean = false,
                             modifier: Modifier = Modifier.fillMaxWidth(), detailed: Boolean = false) {
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val synced = live.lastSyncAt?.takeIf { it > 0 }
     // The wrist only from an event on this link, as iOS: the stored default says nothing. Over two columns the state
     // and the last sync together.
