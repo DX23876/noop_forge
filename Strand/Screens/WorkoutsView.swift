@@ -260,10 +260,11 @@ struct WorkoutsView: View {
                 // Compute the per-sport groups ONCE per body evaluation, then thread them into every
                 // section — same idea as `unscopedRows` above, applied to the rest of the fan-out
                 // (rows → sportGroups → …) that used to rebuild several times per render.
-                // Current / Archived applies to what the LIST and its summaries show. `unscopedRows`
-                // itself stays unscoped so the HR-recovery trend and the auto-widen probe keep seeing the
-                // whole window.
-                let windowRows = Self.scopedRows(unscopedRows, scope: scope)
+                // Current / Archived splits the LIST only. The figures above it say "last 30 days", so they
+                // count the whole window, as on Android: cut to the ten newest they printed "10 sessions" for a
+                // month that held more (2026-12-22).
+                let windowRows = unscopedRows
+                let listRows = Self.scopedRows(unscopedRows, scope: scope)
                 let groups = sportGroups(from: windowRows)
                 let zonesSummary = WorkoutZones.summary(from: windowRows)
 
@@ -286,7 +287,7 @@ struct WorkoutsView: View {
                     zonesSection(z, totalSessions: windowRows.count)
                 }
                 recoveryTrendSection
-                sessionsSection(rows: windowRows)
+                sessionsSection(rows: listRows)
             }
         }
         // No page picture: the orange disc with its runner and badge beside the title was decoration only, and
@@ -833,8 +834,7 @@ struct WorkoutsView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The latest session start (anchors every window — windows are relative to the
-    /// most recent session, not "now", so an old log still resolves).
+    /// The latest session start.
     private var latestTs: Int? { allRows.map(\.startTs).max() }
 
     /// The active filter (#64), composed once. Sport / source / search all apply AFTER the window cut,
@@ -843,9 +843,9 @@ struct WorkoutsView: View {
         WorkoutFilter(sport: sportFilter, sourceClass: sourceFilter, search: searchText)
     }
 
-    /// Sessions inside a given range, RELATIVE TO THE LATEST session, then passed through the active
-    /// filter. `.all` = all. The window anchor (`latestTs`) is the newest of ALL loaded rows so the
-    /// window doesn't shift when a filter narrows the set.
+    /// Sessions inside a given range counted back from now, then passed through the active filter. `.all` = all.
+    /// Counted back from the newest session until 2026-12-22, which printed "8 sessions, last 7 days" nine days
+    /// after the last one. An old log still resolves: an empty window widens and says so (`effectiveRange`).
     /// Which slice of the history the list is showing.
     ///
     /// A VIEW split, never a delete. Archived rows stay in the database untouched and are one tap away,
@@ -891,8 +891,7 @@ struct WorkoutsView: View {
     private func sessions(for r: Range) -> [WorkoutRow] {
         let windowed: [WorkoutRow]
         if let days = r.days {
-            guard let last = latestTs else { return [] }
-            let cutoff = last - days * 86_400
+            let cutoff = Int(Date().timeIntervalSince1970) - days * 86_400
             windowed = allRows.filter { $0.startTs >= cutoff }
         } else {
             windowed = allRows
@@ -939,9 +938,9 @@ struct WorkoutsView: View {
 
     /// Pick the tightest range that still holds ≥2 sessions; otherwise show All.
     private func defaultRange(for source: [WorkoutRow]) -> Range {
-        guard let last = source.map(\.startTs).max() else { return .all }
+        let now = Int(Date().timeIntervalSince1970)
         for r in Range.allCases where r.days != nil {
-            let cutoff = last - (r.days ?? 0) * 86_400
+            let cutoff = now - (r.days ?? 0) * 86_400
             if source.filter({ $0.startTs >= cutoff }).count >= 2 { return r }
         }
         return .all

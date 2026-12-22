@@ -1061,7 +1061,7 @@ struct StrengthView: View {
             parts.append(volume)
         }
         if let rpe = s.meanRpe {
-            parts.append(String(localized: "RPE \(String(format: "%.1f", rpe))"))
+            parts.append(String(localized: "RPE \(UnitFormatter.localizedMark(String(format: "%.1f", rpe)))"))
         }
         if let hr = matchedRow(s)?.avgHr {
             parts.append(String(localized: "\(hr) bpm avg"))

@@ -2776,7 +2776,7 @@
     <string name="forge_th_delete">Löschen</string>
     <string name="forge_th_copy_title">%s Kopie</string>
     <string name="forge_th_recent">Kürzlich</string>
-    <string name="forge_th_logged_in_noop">Mit NOOP angemeldet</string>
+    <string name="forge_th_logged_in_noop">In NOOP erfasst</string>
     <string name="forge_th_no_recent">Deine abgeschlossenen Trainings erscheinen hier.</string>
     <string name="forge_th_session_line">%1$d Übungen · %2$d Arbeitssätze</string>
     <string name="forge_th_consistency">Konsistenz</string>

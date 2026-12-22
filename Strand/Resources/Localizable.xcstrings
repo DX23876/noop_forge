@@ -89239,6 +89239,64 @@
         }
       }
     },
+    "%@ kcal/day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal/Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal/día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal/jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal/giorno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal/dzień"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal/dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ккал/день"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 千卡/天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 千卡/天"
+          }
+        }
+      }
+    },
     "%@ kcal" : {
       "localizations" : {
         "de" : {
@@ -126322,7 +126380,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ heute Nacht geht bei dir tendenziell mit etwa %2$@ mehr beim morgigen %3$@ einher, basierend auf %4$lld deiner %5$@ Tage."
+            "value" : "%1$@ heute Nacht geht bei dir tendenziell mit etwa %2$@ mehr beim morgigen %3$@ einher, basierend auf %4$lld deiner Tage mit %5$@."
           }
         },
         "en" : {
@@ -126450,7 +126508,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ heute Nacht geht bei dir tendenziell mit etwa %2$@ weniger beim morgigen %3$@ einher, basierend auf %4$lld deiner %5$@ Tage."
+            "value" : "%1$@ heute Nacht geht bei dir tendenziell mit etwa %2$@ weniger beim morgigen %3$@ einher, basierend auf %4$lld deiner Tage mit %5$@."
           }
         },
         "en" : {
@@ -347421,55 +347479,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit NOOP angemeldet"
+            "value" : "In NOOP erfasst"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciado como NOOP"
+            "value" : "Registrado en NOOP"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecté à NOOP."
+            "value" : "Noté dans NOOP"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accesso attivo NOOP"
+            "value" : "Registrato in NOOP"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zalogowany jako NOOP"
+            "value" : "Zapisane w NOOP"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrado como NOOP."
+            "value" : "Registado no NOOP"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход выполнен NOOP…"
+            "value" : "Записано в NOOP"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已登录 NOOP"
+            "value" : "在 NOOP 中记录"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在NOOP中登入"
+            "value" : "在 NOOP 中記錄"
           }
         }
       }

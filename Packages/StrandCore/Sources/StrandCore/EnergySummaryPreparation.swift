@@ -48,7 +48,8 @@ public enum EnergySummaryPreparation {
         let todayKey = StoreReader.localDayKey(now)
         let appleByDay = source.appleByDay, strapByDay = source.strapByDay, derivedByDay = source.derivedByDay
         let strapActiveByDay = source.strapActiveByDay, stepHoursByDay = source.stepHoursByDay
-        let sessionsByDay = source.sessionsByDay, weightObservations = source.weightObservations
+        let sessionsByDay = source.sessionsByDay
+        let weighIns = CausalWeightHistory(source.weightObservations, calendar: calendar)
         let calibrationFactor = source.calibrationFactor, shape = source.shape, adaptivePrior = source.adaptivePrior
         let appleCoverageByDay = source.appleCoverageByDay
         let appleReference = (stride: source.stride, coverage: source.appleCoverageByDay)
@@ -77,9 +78,7 @@ public enum EnergySummaryPreparation {
             } ?? legacyEnergy
             var dayProfile = profile
             if let date = WeightSeries.date(forDay: day),
-               let historicalWeight = CausalWeightResolver.weight(
-                   at: Int(date.timeIntervalSince1970 + 43_200), observations: weightObservations,
-                   calendar: calendar) {
+               let historicalWeight = weighIns.weight(at: Int(date.timeIntervalSince1970 + 43_200)) {
                 dayProfile.weightKg = historicalWeight
             }
             dayProfile.bodyFatPercent = bodyFatOn(day)

@@ -1500,10 +1500,10 @@ public final class DailyAnalysis {
                                         fallbackKg: Double,
                                         calendar: Calendar = .current) -> [String: Double] {
         var out: [String: Double] = [:]
+        let weighIns = CausalWeightHistory(observations, calendar: calendar)
         for day in days {
             let resolved = WeightSeries.date(forDay: day).flatMap {
-                CausalWeightResolver.weight(at: Int($0.timeIntervalSince1970 + 43_200),
-                                            observations: observations, calendar: calendar)
+                weighIns.weight(at: Int($0.timeIntervalSince1970 + 43_200))
             }
             out[day] = resolved ?? fallbackKg
         }

@@ -160,7 +160,7 @@ import kotlin.math.roundToInt
  * manual), Apple Health / Health Connect, and the on-device DETECTED bouts under "my-whoop-noop" —
  * merged newest first, with dismissed detected bouts filtered out (#107). Each row carries a source
  * badge (Whoop / Apple / HC / Detected / Manual) and an overflow menu to edit, re-label, dismiss or
- * delete. The windowing is anchored to the LATEST session (not "now"), so an old log still resolves;
+ * delete. The windows count back from now; an old log still resolves, because an empty window widens;
  * an empty window auto-widens to the next larger range, exactly like the macOS screen.
  */
 @Composable
@@ -2232,11 +2232,10 @@ private fun WorkoutRange.widening(): List<WorkoutRange> {
     return if (i < 0) listOf(WorkoutRange.All) else order.subList(i, order.size)
 }
 
-/** Sessions inside a range, RELATIVE TO THE LATEST session. `All` = everything. */
+/** Sessions inside a range counted back from now, as iOS; an empty window widens and says so. `All` = everything. */
 private fun sessions(all: List<WorkoutRow>, r: WorkoutRange): List<WorkoutRow> {
     val days = r.days ?: return all
-    val last = all.maxOfOrNull { it.startTs } ?: return emptyList()
-    val cutoff = last - days * 86_400L
+    val cutoff = System.currentTimeMillis() / 1000 - days * 86_400L
     return all.filter { it.startTs >= cutoff }
 }
 
@@ -2252,10 +2251,10 @@ private fun effectiveRange(all: List<WorkoutRow>, selected: WorkoutRange, filter
 
 /** Pick the tightest range that still holds ≥2 sessions; otherwise show All. */
 private fun defaultRange(source: List<WorkoutRow>): WorkoutRange {
-    val last = source.maxOfOrNull { it.startTs } ?: return WorkoutRange.All
+    val now = System.currentTimeMillis() / 1000
     for (r in WorkoutRange.entries) {
         val days = r.days ?: continue
-        val cutoff = last - days * 86_400L
+        val cutoff = now - days * 86_400L
         if (source.count { it.startTs >= cutoff } >= 2) return r
     }
     return WorkoutRange.All

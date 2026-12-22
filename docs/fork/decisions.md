@@ -3819,3 +3819,20 @@ they say stop. Agent decisions, owner checks:
   letters unreadable. The wearer's own photo still shows, veiled.
 
 Analysis migration required: no
+
+### 2026-12-22 — Idle work, launch work, and figures that say what they count
+
+- **Decoration comes to rest.** The page picture (`CoachPicture`, `ForgeCoachPicture`) floats three times as a page
+  opens, then stands still. Endless, it kept Today at 18 to 20 % of a core while nothing on the screen moved (Debug
+  build in the simulator, `ps` over 8 s); afterwards 0 %. The wearer's own "Coach animation" is untouched.
+- **Launch.** The workout voice is built by its first announcement. Without the watch app on a paired watch, the watch
+  bundle and training pack are not built. `CausalWeightHistory` prepares weigh-ins once for a whole range of days; its
+  answers equal the old calculation (2,400 random cases). `performance.md` named the saved conversations as a launch
+  cost; sampled, they do not show up.
+- **Windows count back from now.** "All sessions" counted seven days back from the newest session and printed "last 7
+  days" nine days after it; its figures also covered only the ten newest. Both now count the whole window.
+- **A measure's row reads the first source that holds something.** Weight said "Nothing measured yet" because Apple
+  Health led the group.
+- "Logged in NOOP" was translated as "signed in to NOOP" in all nine languages.
+
+Analysis migration required: no

@@ -405,6 +405,11 @@ private struct DoseResponseCardView: View {
         }
     }
 
+    /// The substance inside a sentence: lower case, except in German, where a noun keeps its capital.
+    private var substanceInSentence: String {
+        AppLanguage.activeLocale.language.languageCode?.identifier == "de" ? card.unitLabel : card.unitLabel.lowercased()
+    }
+
     /// Whole-phrase variants per direction and basis, so translators never see stitched
     /// lower/higher or basis fragments.
     private func forecastSentence(delta: Double, projected: Double?, stepLabel: String) -> String {
@@ -419,8 +424,8 @@ private struct DoseResponseCardView: View {
                 : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(card.outcomeName) for you, based on typical patterns.")
         }
         return lower
-            ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(card.outcomeName) for you, based on \(card.response.nUser) of your \(card.unitLabel.lowercased()) days.")
-            : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(card.outcomeName) for you, based on \(card.response.nUser) of your \(card.unitLabel.lowercased()) days.")
+            ? String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) lower on tomorrow\u{2019}s \(card.outcomeName) for you, based on \(card.response.nUser) of your \(substanceInSentence) days.")
+            : String(localized: "A \(stepLabel) tonight tends to line up with about \(magText) higher on tomorrow\u{2019}s \(card.outcomeName) for you, based on \(card.response.nUser) of your \(substanceInSentence) days.")
     }
 
     // MARK: Bits
@@ -445,7 +450,7 @@ private struct DoseResponseCardView: View {
         let rounded = (mag * 10).rounded() / 10
         let sign = v < 0 ? "−" : (v > 0 ? "+" : "")
         // Show whole numbers without a trailing .0 for the small Charge magnitudes.
-        let body = rounded == rounded.rounded() ? "\(Int(rounded))" : String(format: "%.1f", rounded)
+        let body = rounded == rounded.rounded() ? "\(Int(rounded))" : UnitFormatter.localizedMark(String(format: "%.1f", rounded))
         return "\(sign)\(body)\(suffix)"
     }
 

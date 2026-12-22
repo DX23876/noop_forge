@@ -2733,7 +2733,7 @@
     <string name="forge_th_delete">删除</string>
     <string name="forge_th_copy_title">%s 副本</string>
     <string name="forge_th_recent">最近</string>
-    <string name="forge_th_logged_in_noop">已登录 NOOP</string>
+    <string name="forge_th_logged_in_noop">在 NOOP 中记录</string>
     <string name="forge_th_no_recent">您完成的锻炼将显示在此处。</string>
     <string name="forge_th_session_line">%1$d 个动作 · %2$d 组工作组</string>
     <string name="forge_th_consistency">规律性</string>

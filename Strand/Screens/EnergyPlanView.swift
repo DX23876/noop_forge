@@ -95,9 +95,15 @@ struct EnergyPlanView: View {
                 planCard
                 #if os(iOS)
                 NavigationLink(value: TabRoute.energy) {
-                    Label("Energy today", systemImage: "flame").font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    NoopCard {
+                        HStack {
+                            Label("Energy today", systemImage: "flame").font(StrandFont.headline)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Spacer(minLength: NoopMetrics.space2)
+                            Image(systemName: "chevron.right").font(StrandFont.caption.weight(.semibold))
+                                .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
                 #endif
@@ -105,6 +111,9 @@ struct EnergyPlanView: View {
             }
             .padding(NoopVisualStyle.skin == .forge ? NoopMetrics.screenPadding : NoopMetrics.gap)
         }
+        #if os(iOS)
+        .modifier(StatusBarContentFade())
+        #endif
         .forgeScreenBackground()
         .task {
             await model.load(repo: repo, profile: analyticsProfile)
@@ -908,7 +917,7 @@ struct EnergyPlanView: View {
     /// the tiers below printed a bare integer, so "2.188 kcal" and "2188 kcal/day" sat two cards apart
     /// naming the same number.
     private func kcalPerDay(_ value: Double) -> String {
-        "\(value.rounded().formatted(.number.precision(.fractionLength(0)))) kcal/day"
+        String(localized: "\(value.rounded().formatted(.number.precision(.fractionLength(0)))) kcal/day")
     }
 
     private var rateText: String {

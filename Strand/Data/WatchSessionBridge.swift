@@ -202,6 +202,14 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             && snap.rest == nil && snap.sleepSummary.isEmpty
         if contentless && !model.repo.loaded { return }
 
+        // Without NOOP on a paired watch nothing leaves the phone, so the bundle and the training pack are not built
+        // either: they were, on every refresh, because a push that sends nothing never starts its spacing. The scores
+        // still go to the shared group. Installing the watch app pushes with `force` and builds everything.
+        guard let session, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else {
+            mirror(snap)
+            return
+        }
+
         await checkTrainingPack(model: model, now: now, force: force)
         let bundle = await buildBundle(model: model, scores: scores, now: now)
         let comparable = Self.comparable(bundle)
@@ -239,14 +247,19 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         #endif
     }
 
+    /// The scores in the shared group, which the phone's own widgets and a cold start read, watch or not.
+    private func mirror(_ snap: WatchScoreSnapshot) {
+        lastSent = snap
+        snap.save()
+        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?
+            .set(ForgeDesignPrefs.isEnabled(), forKey: WatchScoreSnapshot.forgeDesignKey)
+    }
+
     @discardableResult
     private func send(_ bundle: WatchStateBundle, snapshot snap: WatchScoreSnapshot,
                       comparable: WatchStateBundle) -> Bool {
-        lastSent = snap
-        // Always mirror into the shared group: the phone's own widgets and a cold start read it.
-        snap.save()
+        mirror(snap)
         let forgeDesign = ForgeDesignPrefs.isEnabled()
-        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?.set(forgeDesign, forKey: WatchScoreSnapshot.forgeDesignKey)
 
         guard let session, session.activationState == .activated else { return false }
         isWatchReachable = session.isReachable

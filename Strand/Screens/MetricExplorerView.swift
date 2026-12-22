@@ -838,11 +838,14 @@ struct MetricExplorerView: View {
                 NoopCard(padding: NoopMetrics.space3) {
                     VStack(spacing: 0) {
                         ForEach(Array(groups.enumerated()), id: \.element.first?.id) { idx, group in
-                            if let metric = group.first {
+                            // Several sources can carry one measure. The row, and the page it opens, read the first
+                            // that holds anything: Apple Health led and said "Nothing measured yet" over weigh-ins
+                            // logged here.
+                            if let metric = group.first(where: { emptyByID[$0.id] == false }) ?? group.first {
                                 NavigationLink {
                                     MetricDetailView(metric: metric)
                                 } label: {
-                                    ForgeMetricRow(metric: metric, sources: group.map(\.sourceLabel),
+                                    ForgeMetricRow(metric: metric, sources: sourceLabels(group),
                                                    isEmpty: emptyByID[metric.id] ?? false)
                                 }
                                 .buttonStyle(.plain)
@@ -907,6 +910,12 @@ struct MetricExplorerView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Deep Timeline, every second of your day, zoomable")
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// The sources that hold something for a measure; all of them while that is not known, or when none does.
+    private func sourceLabels(_ group: [MetricDescriptor]) -> [String] {
+        let filled = group.filter { emptyByID[$0.id] == false }
+        return (filled.isEmpty ? group : filled).map(\.sourceLabel)
     }
 
     /// One lightweight pass to learn which metrics have no series, so rows can flag them with the

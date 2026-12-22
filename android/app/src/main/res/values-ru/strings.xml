@@ -2711,7 +2711,7 @@
     <string name="forge_th_delete">Удалить</string>
     <string name="forge_th_copy_title">%s (копия)</string>
     <string name="forge_th_recent">Недавние</string>
-    <string name="forge_th_logged_in_noop">Вход выполнен NOOP…</string>
+    <string name="forge_th_logged_in_noop">Записано в NOOP</string>
     <string name="forge_th_no_recent">Здесь появятся ваши завершенные тренировки.</string>
     <string name="forge_th_session_line">%1$d упражнений · %2$d рабочих подходов</string>
     <string name="forge_th_consistency">Регулярность</string>

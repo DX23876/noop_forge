@@ -2782,7 +2782,7 @@
     <string name="forge_th_delete">Eliminar</string>
     <string name="forge_th_copy_title">Copia de %s</string>
     <string name="forge_th_recent">Reciente</string>
-    <string name="forge_th_logged_in_noop">Iniciado como NOOP</string>
+    <string name="forge_th_logged_in_noop">Registrado en NOOP</string>
     <string name="forge_th_no_recent">Tus entrenamientos completados aparecerán aquí.</string>
     <string name="forge_th_session_line">%1$d ejercicios · %2$d series de trabajo</string>
     <string name="forge_th_consistency">Consistencia</string>
