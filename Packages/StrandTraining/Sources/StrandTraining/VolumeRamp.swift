@@ -140,6 +140,9 @@ public enum VolumeRamp {
         public let muscleId: String
         public let sets: Int
         public let perWeek: Int
+        public init(lineId: UUID, muscleId: String, sets: Int, perWeek: Int) {
+            self.lineId = lineId; self.muscleId = muscleId; self.sets = sets; self.perWeek = perWeek
+        }
     }
 
     /// Working sets an exercise is never raised above, so more volume means more exercises having a little more and
@@ -164,7 +167,8 @@ public enum VolumeRamp {
     }
 
     /// The working sets every exercise has this week. A change of `delta` weekly sets goes one set at a time to the
-    /// exercise that is furthest from its limit, in the week's order on a tie, so the same week always reads the same.
+    /// exercise that is furthest from its limit. On a tie the week's first exercise gains and its last one gives, which
+    /// spares the lift a session opens with; the same week always reads the same.
     /// A set on an exercise done twice a week counts twice; what does not divide stays out rather than overshoots.
     public static func sets(_ slots: [Slot], deltas: [String: Int]) -> [UUID: Int] {
         var result = Dictionary(slots.map { ($0.lineId, $0.sets) }, uniquingKeysWith: { first, _ in first })
@@ -177,7 +181,7 @@ public enum VolumeRamp {
                     return slot.perWeek <= left && (delta > 0 ? now < maximumSetsPerExercise : now > 1)
                 }
                 let pick = delta > 0 ? open.min { result[$0.lineId]! < result[$1.lineId]! }
-                    : open.max { result[$0.lineId]! < result[$1.lineId]! }
+                    : open.reversed().max { result[$0.lineId]! < result[$1.lineId]! }
                 guard let pick else { break }
                 result[pick.lineId]! += delta > 0 ? 1 : -1
                 left -= pick.perWeek

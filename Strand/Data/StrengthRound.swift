@@ -153,7 +153,9 @@ enum StrengthRound {
         let routines = ((try? await store.trainingRoutines()) ?? []).filter { workout.routineIds.contains($0.id) }
         // A Studio plan writes its own routines anew; its changes belong to the plan, not to the routine.
         let programs = (try? await store.trainingPrograms()) ?? []
-        let own = routines.filter { routine in !StudioPlanSync.isCarrier(programs.first { $0.id == routine.programId }) }
+        let own = routines.filter { routine in
+            programs.first { $0.id == routine.programId }.map(StudioPlanSync.isCarrier) != true
+        }
         let day = StrengthDraftBuilder.day(workout)
         let eased = own.contains { routine in
             RoutineStructureUpdate.setsAreEased(workout, program: programs.first { $0.id == routine.programId },
