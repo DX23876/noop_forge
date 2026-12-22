@@ -519,6 +519,8 @@ object HealthConnectImporter {
         // Once, after the last block, so it reads everything the import wrote rather than one month's
         // worth. See the skipped call inside [import].
         syncProfileWeight(context, repo)
+        // What sensors measured in the workouts that are stored now; does nothing until the wearer turned it on.
+        TrainingHealthConnect.run(context)
 
         val total = counts.values.sum()
         // Stamped once, with the whole import's totals. Per block it would have reported the last month

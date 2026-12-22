@@ -477,3 +477,8 @@ enum RadarCardText {
         }
     }
 }
+
+extension [String] {
+    /// The sentences of an explanation, one paragraph each.
+    var paragraphs: String { joined(separator: "\n\n") }
+}

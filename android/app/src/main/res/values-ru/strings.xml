@@ -9483,4 +9483,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="goal_start_weight">Начальный вес</string>
     <string name="goal_start_date">Использовать дату начала</string>
     <string name="goal_start_reading">Начальное взвешивание: %1$s, %2$s</string>
+    <string name="forge_ts_title">Датчики для тренировок</string>
+    <string name="forge_ts_test">Проверить датчик</string>
 </resources>

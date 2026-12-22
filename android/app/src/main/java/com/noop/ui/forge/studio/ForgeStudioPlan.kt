@@ -202,7 +202,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                             },
                             today = p.optString("today"))
                     }
-                    LearnedThresholds(shown.optJSONObject("setup"), offersOnly = true) { revision++ }
+                    LearnedThresholdsView(shown.optJSONObject("setup"), offersOnly = true) { revision++ }
                     radar?.let { TrainingRadarCard(it) }
                     p.optJSONObject("stepUp")?.let { step ->
                         BalanceStepUp(step.optString("level"),

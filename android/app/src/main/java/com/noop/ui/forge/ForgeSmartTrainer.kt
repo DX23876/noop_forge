@@ -109,7 +109,7 @@ private fun TrainerStatus(sensor: TrainingSensorHub.Saved, words: JSONObject, pa
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(sensor.name, style = Forge.type.footnote, color = Forge.colors.textSecondary)
             Text(words.optString("phase"), style = Forge.type.title1.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
-            for (line in listOf("startRefusal", "blocker", "refusal", "ended").mapNotNull(words::str).distinct()) {
+            for (line in listOf("startRefusal", "blocker", "refusal", "ended").mapNotNull { words.str(it) }.distinct()) {
                 Text(line, style = Forge.type.subhead, color = Forge.colors.textSecondary)
             }
             val facts = page?.optJSONArray("facts")
@@ -127,7 +127,7 @@ private fun TrainerPower(shown: Int, range: JSONObject?, onStep: (Int) -> Unit) 
             Text(StudioText.t("Power to hold"), style = Forge.type.headline, color = Forge.colors.text)
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 WattStep(Icons.Rounded.Remove, StudioText.t("10 watts less")) { onStep(-10) }
-                Text("$shown W", style = Forge.type.heroNumber.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold), color = Forge.colors.text)
+                Text(StudioText.t("%lld W", shown), style = Forge.type.heroNumber.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold), color = Forge.colors.text)
                 WattStep(Icons.Rounded.Add, StudioText.t("10 watts more")) { onStep(10) }
             }
             range?.let {

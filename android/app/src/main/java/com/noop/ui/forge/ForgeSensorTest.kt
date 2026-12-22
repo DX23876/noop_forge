@@ -68,8 +68,9 @@ internal fun SensorTestPage(title: String, onBack: () -> Unit) {
         }
         SettingsCard(title = StudioText.t("How to test"), blurb = null) {
             kinds[device]?.optJSONArray("guide").strings().forEachIndexed { i, step ->
+                val number = "${i + 1}."
                 Row(Modifier.heightIn(min = 32.dp).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("${i + 1}.", style = Forge.type.subhead, color = Forge.colors.textTertiary)
+                    Text(number, style = Forge.type.subhead, color = Forge.colors.textTertiary)
                     Text(step, style = Forge.type.subhead, color = Forge.colors.text)
                 }
             }

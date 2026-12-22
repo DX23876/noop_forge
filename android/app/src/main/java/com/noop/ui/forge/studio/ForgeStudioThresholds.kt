@@ -44,7 +44,7 @@ import org.json.JSONObject
  * else. [missing]: also why a value is still missing. [onChanged] runs after an answer.
  */
 @Composable
-fun LearnedThresholds(setup: JSONObject?, offersOnly: Boolean = false, missing: Boolean = false, onChanged: () -> Unit = {}) {
+fun LearnedThresholdsView(setup: JSONObject?, offersOnly: Boolean = false, missing: Boolean = false, onChanged: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var learned by remember { mutableStateOf(emptyList<JSONObject>()) }

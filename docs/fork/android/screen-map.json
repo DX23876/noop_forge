@@ -157,6 +157,22 @@
     "intervals-icu": {
       "ios": ["StrandiOS/IntervalsICU/*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeIntervalsICU.kt"]
+    },
+    "training-sensors": {
+      "ios": ["Strand/Screens/TrainingSensorsView.swift", "Strand/Screens/SensorTestView.swift", "StrandiOS/Health/HealthMeasuresSetting.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTrainingSensors.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSensorTest.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHealthMeasures.kt"]
+    },
+    "smart-trainer": {
+      "ios": ["Strand/Screens/SmartTrainerView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSmartTrainer.kt"]
+    },
+    "workout-measures": {
+      "ios": ["Strand/Screens/WorkoutMeasuresViews.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWorkoutMeasures.kt"]
+    },
+    "training-radar": {
+      "ios": ["StrandiOS/Forge/Studio/TrainingRadarCard.swift", "StrandiOS/Forge/Studio/LearnedThresholdsView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioRadar.kt", "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioThresholds.kt"]
     }
   }
 }

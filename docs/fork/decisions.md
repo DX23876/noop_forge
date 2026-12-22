@@ -3950,3 +3950,20 @@ Unverified: neither app was built; the swipe was not tried on a phone, nor Voice
   queries, so a query inside a loop is noticed. No index was needed. Figures: `performance.md`.
 
 Analysis migration required: no
+
+### 2026-12-23: What training sensors measure, and who may say it
+
+- **Training sensors have a Bluetooth connection of their own** (`TrainingSensorHub` on both phones), apart from the
+  strap's. They connect while a workout, their page or a test needs them. A heart rate strap stays under Devices.
+- **One recording belongs to one session.** The packets go to the core (`SensorRecording`) and are saved with the
+  workout. For values from the phone's health store each workout is read once and what NOOP wrote is skipped.
+- **Apple Health and Health Connect are asked for power, form and lengths only when the wearer turns it on** under
+  Training sensors. Health Connect knows no running form and no swim strokes, so Android shows none from there.
+- **A Health Connect workout without a known writer does not reach the coach** (G8). New rows store the app that wrote
+  them; older ones stay in the wearer's own lists and get their writer when they are imported again.
+- **The words are shared** (`SensorCards.swift`, `SensorWords.swift`): both phones draw the same card values.
+- **Trainer control** is described in [`TRAINER_CONTROL.md`](TRAINER_CONTROL.md).
+
+Unverified: no sensor, trainer or treadmill was connected; neither app was built for this entry.
+
+Analysis migration required: no

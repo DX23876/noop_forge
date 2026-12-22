@@ -9331,4 +9331,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="goal_start_weight">Startgewicht</string>
     <string name="goal_start_date">Startdatum verwenden</string>
     <string name="goal_start_reading">Startmessung: %1$s am %2$s</string>
+    <string name="forge_ts_title">Trainingssensoren</string>
+    <string name="forge_ts_test">Einen Sensor testen</string>
 </resources>

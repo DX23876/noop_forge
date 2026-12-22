@@ -24,7 +24,7 @@ struct LearnedThresholdsView: View {
                 Text(verbatim: c.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                SettingsInfoButton(title: Text(verbatim: c.title), text: Text(verbatim: c.info.joined(separator: "\n\n")))
+                SettingsInfoButton(title: Text(verbatim: c.title), text: Text(verbatim: c.info.paragraphs))
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: c.value).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)

@@ -24,7 +24,7 @@ struct TrainingRadarCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    SettingsInfoButton(title: Text("What your race asks for"), text: Text(verbatim: card.info.joined(separator: "\n\n")))
+                    SettingsInfoButton(title: Text("What your race asks for"), text: Text(verbatim: card.info.paragraphs))
                 }
                 if let detail = card.detail {
                     Text(verbatim: detail).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)

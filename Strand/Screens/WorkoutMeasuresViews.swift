@@ -38,7 +38,7 @@ struct WorkoutMeasuresView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                if !card.info.isEmpty { SettingsInfoButton(text: Text(verbatim: card.info.joined(separator: "\n\n"))) }
+                if !card.info.isEmpty { SettingsInfoButton(text: Text(verbatim: card.info.paragraphs)) }
             }
             detail(card.detail)
         }
