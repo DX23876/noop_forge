@@ -109,7 +109,7 @@ struct FullDayChartView: View {
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
         .task { await landOnLatestDayIfNeeded() }
-        .task(id: metric) { await resolveMetricUnsupported() }   // #623
+        .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
         .task(id: repo.deviceId) { sourceName = repo.activeDeviceDisplayName() }
     }
 

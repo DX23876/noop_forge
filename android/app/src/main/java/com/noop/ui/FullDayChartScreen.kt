@@ -96,8 +96,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // through the device manager banks its raw under its own fresh id, so a pinned "my-whoop" read left
     // the timeline empty. HR additionally reads the active ∪ canonical union (see [readTimeline]) so the
     // re-added strap's live curve AND the canonical import history both surface. Single-WHOOP install
-    // resolves to "my-whoop" ⇒ byte-identical reads.
-    val deviceId = vm.activeStrapId
+    // resolves to "my-whoop" ⇒ byte-identical reads. Collected, not read once: the source can change while this
+    // screen is open.
+    val activeId by vm.activeStrapIdFlow.collectAsStateWithLifecycle()
+    val deviceId = activeId ?: vm.activeStrapId
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
 
     // Today's local calendar midnight — the clamp the day stepper can never pass.
@@ -183,10 +185,11 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 
-    var points by remember { mutableStateOf<List<TimelinePoint>>(emptyList()) }
-    var isRaw by remember { mutableStateOf(false) }
-    var bucketSeconds by remember { mutableStateOf(0L) }
-    var loading by remember { mutableStateOf(true) }
+    // Per source: another device starts with no points, so the last one's curve never stands under its name.
+    var points by remember(deviceId) { mutableStateOf<List<TimelinePoint>>(emptyList()) }
+    var isRaw by remember(deviceId) { mutableStateOf(false) }
+    var bucketSeconds by remember(deviceId) { mutableStateOf(0L) }
+    var loading by remember(deviceId) { mutableStateOf(true) }
 
     // Imperial/Metric temperature preference (#101) — skin temp is stored/read in °C, so when the user
     // has °F selected the chart line, y-axis, stats AND readout need the converted number, not just a
@@ -211,8 +214,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         chartTimeTicks(visible.first, visible.last, ZoneId.systemDefault(), deepZoom = true)
     }
 
-    // Re-read on metric / source / settled-window / fresh-data change. The DB read picks raw vs buckets.
-    LaunchedEffect(metric, ownedOnly, visible.first, visible.last, recentDays) {
+    // Re-read on device / metric / source / settled-window / fresh-data change. The DB read picks raw vs buckets,
+    // and takes the device from the key, so a read can never be for another device than the one it is keyed on.
+    val query = TimelineQuery(deviceId, metric, visible.first, visible.last)
+    LaunchedEffect(query, ownedOnly, recentDays) {
         // PERF (#scroll-jank): a pinch/pan reports a NEW window on every gesture frame, each of which
         // re-keys this effect and previously fired a fresh Room query mid-gesture (heavy, on every
         // frame). Debounce by sleeping first: while the window is still moving, the next frame re-keys
@@ -224,12 +229,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         // the settled window still issues exactly the same query and renders identically.
         delay(130)
         loading = true
-        val from = visible.first
-        val to = visible.last
-        val bucket = timelineBucketSeconds(to - from, targetPoints = 600)
+        val bucket = timelineBucketSeconds(query.to - query.from, targetPoints = 600)
         bucketSeconds = bucket
         isRaw = bucket <= 1L
-        points = readTimeline(vm, deviceId, metric, from, to, bucket)
+        points = readTimeline(vm, query.deviceId, query.metric, query.from, query.to, bucket)
         loading = false
     }
 
@@ -398,6 +401,9 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 }
+
+/** What one read of the chart asks for. */
+private data class TimelineQuery(val deviceId: String, val metric: TimelineMetric, val from: Long, val to: Long)
 
 @Composable
 private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean) {
