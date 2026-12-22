@@ -63,7 +63,7 @@ object CoreSportName {
                 while (wanted.isNotEmpty()) {
                     val batch = wanted.toMap()
                     withContext(Dispatchers.IO) { batch.values.forEach { runCatching { name(it) } } }
-                    batch.keys.forEach { if (it !in cache) unanswered.add(it); wanted.remove(it) }
+                    batch.keys.forEach { if (!cache.containsKey(it)) unanswered.add(it); wanted.remove(it) }
                     arrived.intValue++
                 }
                 reading = false
