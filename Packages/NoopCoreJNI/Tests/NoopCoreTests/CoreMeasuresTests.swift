@@ -52,6 +52,19 @@ final class CoreMeasuresTests: XCTestCase {
         XCTAssertEqual(moved.first?.grid.values, [210])
     }
 
+    /// Android moves an edited workout's laps through the old op; the measurements follow on the same call.
+    func testAnEditedWorkoutKeepsWhatWasMeasured() async throws {
+        let reader = try await reader()
+        let old = try await add(1_790_000_000, "Cycling", reader.store), new = try await add(1_790_000_060, "Cycling", reader.store)
+        var args = old
+        args["source"] = "bluetooth"; args["endTs"] = 1_790_003_600; args["series"] = ["power": [[1_790_000_100, 210]]]
+        _ = await CoreMeasures.run("measures.save", args, reader: reader)
+        let done = try object(await CoreIntervals.run("intervals.moveLaps", ["from": old, "to": new], store: reader.store))
+        XCTAssertEqual(done["ok"] as? Bool, true)
+        let moved = try await reader.store.sessionSeries(for: XCTUnwrap(CoreMeasures.key(new)))
+        XCTAssertEqual(moved.first?.grid.values, [210])
+    }
+
     func testAnOfferGoesBackAsItCameAndIsKept() async throws {
         let reader = try await reader()
         let learned = LearnedThreshold(method: .poolLengths, value: 1.2, low: 1.16, high: 1.24, efforts: [], reserve: 20, atLeast: true)
