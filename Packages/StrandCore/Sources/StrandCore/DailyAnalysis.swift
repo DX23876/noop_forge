@@ -1876,7 +1876,10 @@ public final class DailyAnalysis {
         let todayKey = AnalyticsEngine.dayString(nowLocalMidnight, offsetSec: tzOffset)
         let firstKey = Self.dayKeyBound(nowLocalMidnight, maxDays: maxDays, tzOffset: tzOffset)
         // Defaults can survive a restart with a matching watermark and an outstanding retry.
-        let owesInWindow = owedDays.contains { $0 >= firstKey && $0 <= todayKey }
+        let failedReads = Self.failedReads(host.storedString(Self.failedReadsKey))
+        let owesInWindow = owedDays.contains {
+            $0 >= firstKey && $0 <= todayKey && failedReads[$0, default: 0] < Self.maxFailedReads
+        }
         let storedWatermark = host.storedString(Self.analyzeWatermarkKey)
         // (The hrSample partition census lives in `AppModel`'s launch sequence, not here: this function is
         // reached only after the launch waits, so a census here never appeared on a slow launch.)
@@ -2300,9 +2303,9 @@ public final class DailyAnalysis {
                                                             lastStepAt: Date()))
             }
         }
-        let (scanned, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays):
+        let (scanned, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays, failedDays):
             ([DayScan], [String], [String], [(day: String, misses: [String])],
-             (day: String, stored: String)?, Set<String>) =
+             (day: String, stored: String)?, Set<String>, Set<String>) =
         await runUnescalated(priority: .background) {
             var out: [DayScan] = []
             // Days reused from their persisted row (fingerprint matched) — carried out so the main-actor
@@ -2318,6 +2321,8 @@ public final class DailyAnalysis {
             // Days whose raw read FAILED (not: found too little). Nothing was learned about them, so
             // the stale-row cleanup below must leave their stored rows alone.
             var unreadDays = Set<String>()
+            // Every day with a failed read, also one scored without the stream that could not be read.
+            var failedDays = Set<String>()
             // D1: per-day reuse-miss reasons, carried out and replayed on the main actor (the sink is
             // main-actor bound), same pattern as `skippedDayLines`. Empty when reuse was not attempted.
             var reuseMissesByDay: [(day: String, misses: [String])] = []
@@ -2468,7 +2473,12 @@ public final class DailyAnalysis {
                 }
 
                 let hrRead = try? await store.hrSamples(deviceId: owner, from: from, to: to, limit: Int.max)
-                if hrRead == nil { unreadDays.insert(day) }
+                if hrRead == nil { unreadDays.insert(day); failedDays.insert(day) }
+                // A stream that stays unreadable must not leave the wearer without a score for good: after
+                // `maxFailedReads` passes, a day with nothing better stored (or today, whose stored row stands
+                // still) is scored from what can be read. An earlier day with a stored row keeps it.
+                let scoresWithoutUnread = failedReads[day, default: 0] >= Self.maxFailedReads
+                    && (day == todayKey || persistedRowsByDay[day] == nil)
                 let hr = hrRead ?? []
                 guard hr.count >= Self.minHrSamples else {
                     // Need real raw data, not a stray sample. The skipped day gets no DayScan, so its
@@ -2520,10 +2530,14 @@ public final class DailyAnalysis {
                                      ("spo2", spo2Read == nil), ("events", wristRead == nil)]
                     .filter { $0.1 }.map { $0.0 }
                 if !unreadStreams.isEmpty {
-                    unreadDays.insert(day)
+                    failedDays.insert(day)
                     let streams = unreadStreams.joined(separator: ",")
-                    skippedDayLines.append("sleep day=\(day) SKIPPED \(streams) read failed (stored row kept)")
-                    continue
+                    guard scoresWithoutUnread else {
+                        unreadDays.insert(day)
+                        skippedDayLines.append("sleep day=\(day) SKIPPED \(streams) read failed (stored row kept)")
+                        continue
+                    }
+                    skippedDayLines.append("sleep day=\(day) scored WITHOUT \(streams) (read keeps failing)")
                 }
                 let rr = rrRead ?? []
                 let respRows = respRead ?? []
@@ -2553,12 +2567,17 @@ public final class DailyAnalysis {
                 let wristOff = AnalyticsEngine.offWristIntervals(events: wristEvents, windowEnd: to, hr: hr)
                 // The phone's unlocks and locks in the night window, paired into spans of phone use the sleep
                 // detector reads as wake. Phone-side, so the same for every strap. Empty when none were recorded.
-                guard let phoneEvents = try? await store.phoneUseEvents(from: from, to: to) else {
-                    unreadDays.insert(day)
-                    skippedDayLines.append("sleep day=\(day) SKIPPED phoneUse read failed (stored row kept)")
-                    continue
+                let phoneRead = try? await store.phoneUseEvents(from: from, to: to)
+                if phoneRead == nil {
+                    failedDays.insert(day)
+                    guard scoresWithoutUnread else {
+                        unreadDays.insert(day)
+                        skippedDayLines.append("sleep day=\(day) SKIPPED phoneUse read failed (stored row kept)")
+                        continue
+                    }
+                    skippedDayLines.append("sleep day=\(day) scored WITHOUT phoneUse (read keeps failing)")
                 }
-                let phoneUse = PhoneUse.spans(phoneEvents.map { PhoneUseEvent(ts: $0.ts, unlocked: $0.unlocked) },
+                let phoneUse = PhoneUse.spans((phoneRead ?? []).map { PhoneUseEvent(ts: $0.ts, unlocked: $0.unlocked) },
                                               windowEnd: to)
 
                 // Calendar-day window for the ADDITIVE daily totals (steps + calories). The night window
@@ -2645,10 +2664,15 @@ public final class DailyAnalysis {
                 }
                 // The calendar day's own reads (today's, which the night window does not cover), same rule.
                 if !unreadDayStreams.isEmpty {
-                    unreadDays.insert(day)
-                    skippedDayLines.append("sleep day=\(day) SKIPPED \(unreadDayStreams.joined(separator: ",")) read "
-                                           + "failed (stored row kept)")
-                    continue
+                    failedDays.insert(day)
+                    let streams = unreadDayStreams.joined(separator: ",")
+                    // Without the day's heart rate there is nothing to score, however often it was tried.
+                    guard scoresWithoutUnread, !unreadDayStreams.contains("dayHr") else {
+                        unreadDays.insert(day)
+                        skippedDayLines.append("sleep day=\(day) SKIPPED \(streams) read failed (stored row kept)")
+                        continue
+                    }
+                    skippedDayLines.append("sleep day=\(day) scored WITHOUT \(streams) (read keeps failing)")
                 }
 
                 // CONSUME (#531 / #175): the strap's OWN band sleep_state for the night window as timestamped
@@ -2661,12 +2685,17 @@ public final class DailyAnalysis {
                 // bar and no per-session state is persisted. Honest: only real banded epochs are ever surfaced.
                 // Fall back to the prior pass's persisted per-session state when the raw stream is absent (an
                 // older DB banded before the v21 stream landed), so a legacy install keeps the H7 confirm.
-                guard let bandRows = try? await store.sleepStateSamples(deviceId: owner, from: from, to: to) else {
-                    unreadDays.insert(day)
-                    skippedDayLines.append("sleep day=\(day) SKIPPED sleepState read failed (stored row kept)")
-                    continue
+                let bandRead = try? await store.sleepStateSamples(deviceId: owner, from: from, to: to)
+                if bandRead == nil {
+                    failedDays.insert(day)
+                    guard scoresWithoutUnread else {
+                        unreadDays.insert(day)
+                        skippedDayLines.append("sleep day=\(day) SKIPPED sleepState read failed (stored row kept)")
+                        continue
+                    }
+                    skippedDayLines.append("sleep day=\(day) scored WITHOUT sleepState (read keeps failing)")
                 }
-                var bandSleepState = bandRows.map { (ts: $0.ts, state: $0.state) }
+                var bandSleepState = (bandRead ?? []).map { (ts: $0.ts, state: $0.state) }
                 if bandSleepState.isEmpty {
                     bandSleepState = await Self.bandSleepStateSamples(computedId: computedId,
                                                                      from: from, to: to, store: store)
@@ -3155,7 +3184,7 @@ public final class DailyAnalysis {
                                    primarySessionRHR: primarySessionRHR,
                                    primarySessionRHRCoverage: primarySessionRHRCoverage))
             }
-            return (out, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays)
+            return (out, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays, failedDays)
         }
 
         // #1538: the pass after the day loop was never measured. The cost line above brackets the loop and
@@ -4690,10 +4719,19 @@ public final class DailyAnalysis {
         // Such days are written down, outside the store that just failed, and stay so until a pass has read and
         // stored them. A shorter pass (a sleep edit covers only the days back to the edited night) says nothing
         // about the owed days before its window, so those are carried over.
-        var stillOwed = owedDays.subtracting(scanDayKeys).union(unreadDays)
+        var stillOwed = owedDays.subtracting(scanDayKeys).union(failedDays)
         if !scoresPersisted { stillOwed.formUnion(scanned.map { $0.result.daily.day }) }
         if stillOwed != owedDays {
             host.store(stillOwed.isEmpty ? nil : stillOwed.sorted().joined(separator: ","), forKey: Self.owedDaysKey)
+        }
+        // How often in a row each day could not be read. Such a day stays owed, so every pass that runs reads it
+        // again, but from `maxFailedReads` on it no longer keeps passes running: a damaged table would otherwise
+        // cost a pass per tick for ever.
+        var stillFailing = failedReads.filter { stillOwed.contains($0.key) && !scanDayKeys.contains($0.key) }
+        for day in failedDays { stillFailing[day] = min(failedReads[day, default: 0] + 1, Self.maxFailedReads) }
+        if stillFailing != failedReads {
+            host.store(stillFailing.isEmpty ? nil : stillFailing.sorted { $0.key < $1.key }
+                .map { "\($0.key)=\($0.value)" }.joined(separator: ","), forKey: Self.failedReadsKey)
         }
 
         markPostLoopPhase("activity")
@@ -4727,7 +4765,9 @@ public final class DailyAnalysis {
         // one does not: no ordinary tick would read it, so holding would rerun the pass for nothing. It stays
         // written down for the next pass wide enough.
         let oldestRoutineDay = Self.dayKeyBound(nowLocalMidnight, maxDays: Self.routineWindowDays, tzOffset: tzOffset)
-        let owesRoutineDay = stillOwed.contains { $0 >= oldestRoutineDay && $0 <= todayKey }
+        let owesRoutineDay = stillOwed.contains {
+            $0 >= oldestRoutineDay && $0 <= todayKey && stillFailing[$0, default: 0] < Self.maxFailedReads
+        }
         if scoresPersisted, !owesRoutineDay, !wmKey.isEmpty {
             host.store(wmKey, forKey: Self.analyzeWatermarkKey)
         } else if !wmKey.isEmpty, storedWatermark == wmKey {
@@ -4765,6 +4805,19 @@ public final class DailyAnalysis {
     /// Days a pass could not read or store, comma-separated `yyyy-MM-dd`; nil when there are none. No pass reuses
     /// them. Kept outside the store because it is written when the store fails. Public as `analyzeWatermarkKey` is.
     public static let owedDaysKey = "noop.analyzeOwedDays"
+
+    /// How many passes in a row could not read a day, `yyyy-MM-dd=n` comma-separated; nil when there are none.
+    public static let failedReadsKey = "noop.analyzeFailedReads"
+
+    /// After so many failed passes a day stops holding the watermark back, see the end of the pass.
+    nonisolated static let maxFailedReads = 3
+
+    nonisolated static func failedReads(_ stored: String?) -> [String: Int] {
+        (stored ?? "").split(separator: ",").reduce(into: [:]) { out, entry in
+            let parts = entry.split(separator: "=")
+            if parts.count == 2, let n = Int(parts[1]) { out[String(parts[0])] = n }
+        }
+    }
 
     /// The window of the ordinary tick: `analyzeRecent`'s default `maxDays`.
     nonisolated static let routineWindowDays = 21

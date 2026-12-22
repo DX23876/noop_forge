@@ -630,6 +630,54 @@ final class DailyAnalysisSmokeTests: XCTestCase {
                        "nothing is owed any more, so the next ordinary pass stops at the gate: \(calm.lines)")
     }
 
+    /// A table that stays unreadable must not run a pass on every tick for ever. After three failed passes the days
+    /// stop holding the watermark back; stored rows of earlier days stay, and once the table reads again the next
+    /// pass scores them.
+    @MainActor
+    func testAReadThatKeepsFailingStopsHoldingPassesBack() async throws {
+        let rig = try await retryRig()
+        _ = await rig.pass(force: true, reuse: false)
+        let settled = rig.watermark
+        let good = try await rig.rows()
+        let todayKey = StoreReader.localDayKey(Date())
+        try await rig.breakGravity()
+        _ = await rig.pass(force: true, reuse: false)
+        XCTAssertNil(rig.watermark)
+        _ = await rig.pass(force: false)
+        XCTAssertNil(rig.watermark, "two failures still hold")
+        _ = await rig.pass(force: false)
+        XCTAssertEqual(rig.watermark, settled, "the third lets go")
+        let calm = await rig.pass(force: false)
+        XCTAssertFalse(calm.lines.contains { $0.hasPrefix("re-score: trigger") }, "\(calm.lines)")
+        XCTAssertFalse(rig.owed.isEmpty, "the days are still written down")
+
+        _ = await rig.pass(force: true)
+        let kept = try await rig.rows().filter { $0.day != todayKey }
+        XCTAssertEqual(kept, good.filter { $0.day != todayKey }, "earlier days keep their stored rows")
+
+        try await rig.mendGravity()
+        let mended = await rig.pass(force: true)
+        XCTAssertTrue(mended.skipped.isEmpty, "\(mended.lines)")
+        XCTAssertTrue(rig.owed.isEmpty)
+        XCTAssertNil(rig.host.strings[DailyAnalysis.failedReadsKey])
+        let rows = try await rig.rows()
+        XCTAssertEqual(rows, good)
+    }
+
+    /// A day with no stored row at all is scored from what can be read once the read has failed three times.
+    @MainActor
+    func testADayWithoutARowIsScoredWithoutTheStreamThatKeepsFailing() async throws {
+        let rig = try await retryRig()
+        try await rig.breakGravity()
+        for _ in 0..<3 { _ = await rig.pass(force: true, reuse: false) }
+        var rows = try await rig.rows()
+        XCTAssertTrue(rows.isEmpty, "not before the third failure")
+        let fourth = await rig.pass(force: true, reuse: false)
+        rows = try await rig.rows()
+        XCTAssertFalse(rows.isEmpty, "\(fourth.lines)")
+        XCTAssertTrue(fourth.lines.contains { $0.contains("scored WITHOUT gravity") }, "\(fourth.lines)")
+    }
+
     /// A shorter pass between the failed read and the retry, as every sleep edit starts one. It reads its own days
     /// and says nothing about the older one, which must stay owed and hold the watermark back until the ordinary
     /// pass has read it.

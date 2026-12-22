@@ -711,7 +711,8 @@ public enum BackupArchive {
     private static func lockWithEmptyWAL(_ path: String) throws -> OpaquePointer? {
         var db: OpaquePointer?
         var code = sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE, nil)
-        sqlite3_busy_timeout(db, 3_000)
+        // Long enough for a read of the running analysis to finish; the data is untouched if it does not.
+        sqlite3_busy_timeout(db, 15_000)
         for _ in 0..<5 where code == SQLITE_OK {
             // A connection that has read nothing yet does not know of the WAL: the checkpoint would do nothing and
             // still report success.

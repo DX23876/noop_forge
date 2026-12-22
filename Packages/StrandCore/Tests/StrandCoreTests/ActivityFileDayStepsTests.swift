@@ -63,6 +63,21 @@ final class ActivityFileDayStepsTests: XCTestCase {
         XCTAssertTrue(shown.allSatisfy { ($0.steps ?? 0) == 0 }, "and no stale total reaches the merged days")
     }
 
+    /// Imports from before the session's own step column kept the steps on the day alone. A ride added to such a day
+    /// brings no steps and replaces none, so the day keeps its total.
+    func testARideKeepsATotalNoSessionAccountsFor() async throws {
+        let store = try await store()
+        let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(morning)))
+        await importFit(store, start: morning, strides: 4_000)
+        try await store.registryWriter.write { db in
+            try db.execute(sql: "UPDATE workout SET steps = NULL WHERE deviceId = ?",
+                           arguments: [ActivityFileImporter.sourceId])
+        }
+        await importFit(store, start: morning + 7_200, sport: 2, strides: nil)
+        let total = try await fileTotal(store, day: day)
+        XCTAssertEqual(total, 8_000)
+    }
+
     func testACorrectedStepCountReplacesTheOldOne() async throws {
         let store = try await store()
         await importFit(store, start: morning, strides: 2_000)

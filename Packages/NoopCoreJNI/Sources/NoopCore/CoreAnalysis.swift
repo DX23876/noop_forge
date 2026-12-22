@@ -503,7 +503,8 @@ extension CoreAnalysis {
     /// watermark, so the first offload after a restart that banked nothing new still skips its pass, and the days
     /// a failed read or write left owed. The rest stays per process, as before (the measured maximum heart rate is
     /// filled again by the first pass).
-    static let persistedKeys: Set<String> = [DailyAnalysis.analyzeWatermarkKey, DailyAnalysis.owedDaysKey]
+    static let persistedKeys: Set<String> = [DailyAnalysis.analyzeWatermarkKey, DailyAnalysis.owedDaysKey,
+                                              DailyAnalysis.failedReadsKey]
 
     /// Where those keys live: the core's UserDefaults on Android, which `CoreDefaults` writes to disk. Nil on
     /// Apple, where this package only runs in tests, so a test run leaves the machine's defaults alone.

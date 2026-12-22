@@ -162,14 +162,19 @@ extension WhoopStore {
 
     /// Upserts one workout and, in the SAME transaction, rewrites its source's step total for the day as the sum of
     /// that day's sessions (`startTs` in [`dayFrom`, `dayTo`)) into `dailyMetric(deviceId, day)`. Only the `steps`
-    /// column is written: a day with steps gets them (a row is created when there is none), a day left without
-    /// any has its stored total cleared, and a day that never had a row gets none. The row's other columns are
+    /// column is written: a day with steps gets them (a row is created when there is none), a day whose replaced
+    /// session took the last ones with it has its stored total cleared, and a day that never had a row gets none.
+    /// A total no session accounts for stays: imports from before the session's own `steps` column kept steps on the
+    /// day alone, and a walk stored in another time zone can lie outside this day's span. The row's other columns are
     /// never touched. Either both writes land or neither does, so a session and its day total cannot disagree.
     /// Returns the day's new total, nil when it has none.
     @discardableResult
     public func upsertWorkoutKeepingDaySteps(_ row: WorkoutRow, deviceId: String, day: String,
                                              dayFrom: Int, dayTo: Int) async throws -> Int? {
         try syncWrite { db in
+            let replacedSteps = try Int.fetchOne(db, sql: """
+                SELECT COALESCE(steps, 0) FROM workout WHERE deviceId = ? AND startTs = ? AND sport = ?
+                """, arguments: [deviceId, row.startTs, row.sport]) ?? 0
             try Self.writeWorkout(row, deviceId: deviceId, in: db)
             let total = try Int.fetchOne(db, sql: """
                 SELECT COALESCE(SUM(steps), 0) FROM workout
@@ -181,6 +186,10 @@ extension WhoopStore {
                     ON CONFLICT(deviceId, day) DO UPDATE SET steps = excluded.steps
                     """, arguments: [deviceId, day, total])
                 return total
+            }
+            guard replacedSteps > 0 else {
+                return try Int.fetchOne(db, sql: "SELECT steps FROM dailyMetric WHERE deviceId = ? AND day = ?",
+                                        arguments: [deviceId, day])
             }
             try db.execute(sql: "UPDATE dailyMetric SET steps = NULL WHERE deviceId = ? AND day = ? AND steps IS NOT NULL",
                            arguments: [deviceId, day])
