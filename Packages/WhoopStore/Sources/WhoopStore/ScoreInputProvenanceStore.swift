@@ -46,7 +46,8 @@ extension WhoopStore {
         to: String,
         replaceMetricKeys: [String] = [],
         additionalMetricPoints: [SourcedMetricPoint] = [],
-        replaceMetricSourceIds: [String] = []
+        replaceMetricSourceIds: [String] = [],
+        preservingDays: Set<String> = []
     ) async throws {
         // #1196: an empty scoring pass must not destructively rewrite the window — with no daily rows to
         // write, the provenance wide-delete below would blank the window's attribution while a degenerate
@@ -70,10 +71,11 @@ extension WhoopStore {
             // Weekly VO₂max provenance is owned by `persistMetricSeriesWithProvenance` below, not this
             // daily scoring window. Preserve it or every normal 21-day re-score erases the prior two
             // Saturdays' method tags while leaving their metricSeries values in place.
-            try db.execute(sql: """
+            try db.execute(literal: """
                 DELETE FROM scoreInputProvenance
-                WHERE deviceId = ? AND day >= ? AND day <= ? AND key != 'vo2max_est'
-                """, arguments: [deviceId, from, to])
+                WHERE deviceId = \(deviceId) AND day >= \(from) AND day <= \(to) AND key != 'vo2max_est'
+                AND day NOT IN \(preservingDays)
+                """)
             for row in provenance {
                 try db.execute(sql: """
                     INSERT INTO scoreInputProvenance (deviceId, day, key, sourceId)
