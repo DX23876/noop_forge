@@ -161,6 +161,7 @@ makes to it follow as separate commits.
 | [@Partixel](https://github.com/Partixel) | Android notifications on the wrist: other apps' notifications per app and channel with their own buzz pattern (once, until tapped, until dismissed), calls before messages, quiet hours that start before bedtime and end at the smart alarm or the confirmed wake, a Do Not Disturb rule, the WHOOP 4.0 buzz count. Merged with its commits; the fork moved the rules into the shared core afterwards | DX23876/noop_forge#124 |
 | [@cmiami](https://github.com/cmiami) | Coach model lists on Apple and Android from one shared catalogue in the core, with search, daily checks and a notice for new models; OpenAI requests through the Responses API, so reasoning models can use the coach's tools. Merged with its commits; the fork kept older models usable and made "the newest model" follow its own family | DX23876/noop_forge#151, #152 |
 | [@garvit-pandia](https://github.com/garvit-pandia) | "Calm me" on Android ends after three minutes and slows its pace as planned: the session time comes from a clock instead of a sum that stayed at zero above 60 bpm | DX23876/noop_forge#146 |
+| [@jmwhelan](https://github.com/jmwhelan) | A goal to lose or gain weight can start at a typed weight or on an earlier day, whose weigh-in is looked up, and can be changed later on Android too. Merged with its commit; the fork added the check that the start fits the target, pounds in the Android editor and a pace judged from the current weight | DX23876/noop_forge#155 |
 
 ### Testers
 
