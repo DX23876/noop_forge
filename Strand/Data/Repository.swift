@@ -1139,6 +1139,12 @@ final class Repository: ObservableObject {
         try await store.upsertTrainingRoutine(routine)
     }
 
+    /// What the wearer said about their muscles after past sessions.
+    func muscleFeedback() async -> [MuscleSessionFeedback] {
+        guard let store = await ensureStore() else { return [] }
+        return (try? await store.muscleFeedback()) ?? []
+    }
+
     /// Every plan the wearer holds, the resting ones included. What they TRAIN is `nativeTrainingPlan`,
     /// which resolves the active plans alone.
     func nativeTrainingPrograms() async -> [TrainingProgram] {

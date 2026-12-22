@@ -590,6 +590,9 @@ public enum CoreCall {
         if let answer = await performIntervalsICU(op, args, store: store, reader: reader) { return answer }
         // Coaching in the gym (W2-1): the next weight, the lighter day and the ready cue.
         if op.hasPrefix("training.coach.") { return await CoreGymCoach.perform(op, args, store: store, reader: reader) ?? "null" }
+        if op.hasPrefix("training.round.") {
+            return await CoreStrengthRound.perform(op, args, store: store, reader: reader) ?? "null"
+        }
         if let answer = await performTraining(op, args, store: store, reader: reader) { return answer }
         if let answer = await performMisc(op, args, store: store, reader: reader) { return answer }
         if let answer = await performGoals(op, args, store: store, reader: reader) { return answer }

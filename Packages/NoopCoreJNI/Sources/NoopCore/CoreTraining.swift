@@ -387,9 +387,11 @@ public enum CoreTraining {
         // A Studio plan's routine stores the engine's English title; the session starts under the plan's own name.
         let studioPlan = (try? await store.activeStudioPlan())?.plan
         let routines = StudioSessionText.routines(wanted.compactMap { known[$0] }, of: studioPlan)
-        let context = TrainingStartContext(exercises: exercises, plan: plan, workouts: workouts,
+        let context = TrainingStartContext(exercises: exercises, plan: plan,
+                                           programs: (try? await store.trainingPrograms()) ?? [], workouts: workouts,
                                            performance: TrainingPerformanceHistory(native: workouts, resolved: history,
-                                                                                   exercises: exercises))
+                                                                                   exercises: exercises),
+                                           muscleFeedback: (try? await store.muscleFeedback()) ?? [])
         let draft = StrengthDraftBuilder.draft(routines: routines, tracker: nil, context: context)
         guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
         return draft
@@ -682,18 +684,22 @@ public enum CoreTraining {
             else { return draft }
             try? NativeWorkoutEngine.duplicateSet(setId, ofExercise: exerciseUUID, in: &draft)
         case "addWarmup":
-            // A warm-up ramp from the first working set's load (`WarmupPlanner`), nothing without a load.
+            // A warm-up ramp from the first working set's load (`WarmupPlanner`), nothing without a load: the steps and
+            // the weights the wearer set, as on the iPhone.
             guard let exerciseUUID, let entry = draft.exercises.first(where: { $0.id == exerciseUUID }) else { return draft }
             let definition = ((try? await store.trainingExercises()) ?? []).first { $0.id == entry.exerciseId }
             let step = (args["incrementKg"] as? NSNumber)?.doubleValue ?? 2.5
             try? NativeWorkoutEngine.addWarmup(to: exerciseUUID, mode: definition?.mode ?? .weightReps,
-                                               incrementKg: step, in: &draft)
+                                               incrementKg: step, steps: TrainingPreferences.warmupSteps,
+                                               loads: TrainingPreferences.ownedLoads(
+                                                   for: entry.equipmentSnapshot?.equipmentIds ?? definition?.equipmentIds ?? []),
+                                               in: &draft)
         case "dissolveSuperset":
             guard let exerciseUUID, let group = draft.exercises.first(where: { $0.id == exerciseUUID })?.supersetId
             else { return draft }
             NativeWorkoutEngine.dissolveSuperset(group, in: &draft)
         default:
-            return draft
+            guard changeStrengthRound(&draft, args: args) else { return draft }
         }
         draft.updatedAt = Int(Date().timeIntervalSince1970)
         // Nil when the store refused the write, like the three other saves in this file. Handing the

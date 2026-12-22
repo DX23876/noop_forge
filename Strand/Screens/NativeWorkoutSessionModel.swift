@@ -83,12 +83,15 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         lighterDay = day
     }
 
-    /// The answer to the lighter-day card: taken, every exercise keeps fewer open sets; either way it does not return.
-    func answerLighterDay(took: Bool) {
+    /// The answer to the lighter-day card: taken, every exercise keeps fewer open sets, a lighter weight or both; either
+    /// way it does not return.
+    func answerLighterDay(took: Bool, choice: StrengthAdjustments.DayChoice = .fewerSets) {
         guard lighterDay != nil else { return }
         lighterDay = nil
         if took {
-            GymCoach.applyLighterDay(to: &draft)
+            StrengthRound.takeLighterDay(&draft, choice: choice) {
+                GymCoachReads.equipmentIds($0, definition: definitions[$0.exerciseId])
+            }
             touchAndPersist(immediate: true)
         }
         let start = draft.startedAt
@@ -238,6 +241,9 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         let added = StrengthDraftBuilder.exercises(adding: routine, to: draft, context: context)
         guard !added.isEmpty else { return }
         draft.exercises.append(contentsOf: added)
+        if let circuits = routine.circuits, !circuits.isEmpty {
+            draft.circuits = (draft.circuits ?? []) + circuits.map { CircuitRun(plan: $0) }
+        }
         if !draft.routineIds.contains(routine.id) { draft.routineIds.append(routine.id) }
         touchAndPersist(immediate: true)
     }
@@ -304,8 +310,14 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         touchAndPersist()
     }
 
-    func addWarmup(to exerciseId: UUID, mode: TrainingMeasurementMode, incrementKg: Double = 2.5) {
+    /// The warm-up ramp the wearer set for every exercise (`TrainingPreferences.warmupSteps`), or the routine's own for
+    /// this one, in weights that exist.
+    func addWarmup(to exerciseId: UUID, mode: TrainingMeasurementMode, incrementKg: Double = 2.5,
+                   steps: [WarmupStep]? = nil) {
+        let equipment = draft.exercises.first { $0.id == exerciseId }?.equipmentSnapshot?.equipmentIds ?? []
         guard let added = try? NativeWorkoutEngine.addWarmup(to: exerciseId, mode: mode, incrementKg: incrementKg,
+                                                             steps: steps ?? TrainingPreferences.warmupSteps,
+                                                             loads: TrainingPreferences.ownedLoads(for: equipment),
                                                              in: &draft), added > 0 else { return }
         touchAndPersist()
     }
@@ -380,33 +392,21 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
 
     func startTimedSet(exerciseIndex: Int, setIndex: Int) {
         guard draft.exercises.indices.contains(exerciseIndex),
-              draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
-        let set = draft.exercises[exerciseIndex].sets[setIndex]
-        let seconds = set.targetDurationS ?? set.durationS ?? 0
-        guard let timer = WorkoutTimerCoordinator.start(kind: .timedSet, seconds: seconds,
-                                                         exerciseId: draft.exercises[exerciseIndex].id,
-                                                         setId: set.id,
-                                                         now: Int(Date().timeIntervalSince1970)) else { return }
-        draft.timer = timer
-        draft.timerPausedByWorkout = nil
+              draft.exercises[exerciseIndex].sets.indices.contains(setIndex),
+              (try? NativeWorkoutEngine.startTimedSet(draft.exercises[exerciseIndex].sets[setIndex].id,
+                                                      ofExercise: draft.exercises[exerciseIndex].id, in: &draft,
+                                                      now: Int(Date().timeIntervalSince1970))) == true else { return }
         scheduleTimerNotification()
         touchAndPersist()
     }
 
     func finishTimedSet() {
-        guard let timer = draft.timer, timer.kind == .timedSet,
-              let exerciseId = timer.exerciseId, let setId = timer.setId,
-              let exerciseIndex = draft.exercises.firstIndex(where: { $0.id == exerciseId }),
-              let setIndex = draft.exercises[exerciseIndex].sets.firstIndex(where: { $0.id == setId }) else {
+        guard let place = NativeWorkoutEngine.finishTimedSet(in: &draft, now: Int(Date().timeIntervalSince1970)) else {
             cancelTimer(); return
         }
-        let elapsed = max(0, Int(Date().timeIntervalSince1970) - timer.startedAtTs)
-        draft.exercises[exerciseIndex].sets[setIndex].durationS = elapsed
-        draft.timer = nil
-        draft.timerPausedByWorkout = nil
         TrainingRestNotification.cancel(for: draft.id)
-        if !draft.exercises[exerciseIndex].sets[setIndex].isCompleted {
-            toggleSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
+        if !draft.exercises[place.exercise].sets[place.set].isCompleted {
+            toggleSet(exerciseIndex: place.exercise, setIndex: place.set)
         } else {
             touchAndPersist()
         }
@@ -678,7 +678,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     private func startRestAfterCompletedSet(exerciseIndex: Int, setIndex: Int) {
         guard let timer = NativeWorkoutEngine.restTimer(
             afterSet: setIndex, ofExercise: exerciseIndex, in: draft,
-            restPauseSeconds: TrainingPreferences.restPauseSeconds,
+            restPauseSeconds: TrainingPreferences.restPauseSeconds, rules: TrainingPreferences.restRules,
             now: Int(Date().timeIntervalSince1970)) else { return }
         draft.timer = timer
         draft.timerPausedByWorkout = nil

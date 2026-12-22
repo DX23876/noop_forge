@@ -290,6 +290,11 @@ extension CoreCall {
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
         case "training.equipment":
+            // The places are Android's own setting; the core keeps a copy, because the weights the wearer owns are named
+            // per place (`TrainingPreferences.ownedLoads`).
+            if let profiles = args["profiles"] as? String {
+                UserDefaults.standard.set(profiles, forKey: EquipmentProfiles.settingsKey)
+            }
             return CoreRead.json(CoreEquipment.read(usual: args["usual"] as? [String] ?? [],
                                                     profiles: args["profiles"] as? String, today: string("day")))
         case "training.jointPain":

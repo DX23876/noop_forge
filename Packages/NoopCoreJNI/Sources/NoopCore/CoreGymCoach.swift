@@ -156,12 +156,16 @@ public enum CoreGymCoach {
                        proposal: GymCoachText.lighterProposal(day), basis: GymCoachText.lighterBasis)
     }
 
-    /// The answer to the card: taken, the draft gets fewer sets; either way the card does not come back. The draft.
-    static func answerLighterDay(store: WhoopStore, took: Bool) async -> WorkoutDraft? {
+    /// The answer to the card: taken, the draft gets fewer sets, a lighter weight or both (`choice`, fewer sets without
+    /// one); either way the card does not come back. The draft.
+    static func answerLighterDay(store: WhoopStore, took: Bool, choice: StrengthAdjustments.DayChoice = .fewerSets) async
+        -> WorkoutDraft? {
         guard var draft = (try? await store.workoutDraft()) ?? nil else { return nil }
         await ConversationLedger.Book(store: store).answerLighterDay(sessionStart: draft.startedAt, took: took)
         guard took else { return draft }
-        GymCoach.applyLighterDay(to: &draft)
+        let kit = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.equipmentIds) },
+                             uniquingKeysWith: { a, _ in a })
+        StrengthRound.takeLighterDay(&draft, choice: choice) { kit[$0.exerciseId] ?? [] }
         draft.updatedAt = Int(Date().timeIntervalSince1970)
         guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
         return draft
@@ -206,7 +210,9 @@ public enum CoreGymCoach {
                                                   chargeName: args["chargeName"] as? String ?? "Charge",
                                                   dismissed: dismissed))
         case "training.coach.answerLighterDay":
-            return CoreRead.json(await answerLighterDay(store: store, took: (args["took"] as? Bool) == true))
+            return CoreRead.json(await answerLighterDay(
+                store: store, took: (args["took"] as? Bool) == true,
+                choice: (args["choice"] as? String).flatMap(StrengthAdjustments.DayChoice.init(rawValue:)) ?? .fewerSets))
         case "training.coach.state":
             let live = (args["liveBpm"] as? [NSNumber])?.map(\.intValue) ?? []
             return CoreRead.json(await state(store: store, reader: reader, liveBpm: live))
