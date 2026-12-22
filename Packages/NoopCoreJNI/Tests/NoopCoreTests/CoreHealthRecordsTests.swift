@@ -3,7 +3,8 @@ import StrandCore
 import WhoopStore
 @testable import NoopCore
 
-/// Blood pressure from Health Connect on Android, over the wire `CoreBloodPressure.kt` uses.
+/// Blood pressure from Health Connect and the report's own records on Android, over the wire `CoreBloodPressure.kt`
+/// and `CoreAppointmentReport.kt` use.
 final class CoreHealthRecordsTests: XCTestCase {
     private func call(_ op: String, _ args: [String: Any], _ reader: StoreReader) async throws -> [String: Any] {
         let out = await CoreCall.performRead(op, args, store: reader.store, reader: reader)
@@ -27,6 +28,15 @@ final class CoreHealthRecordsTests: XCTestCase {
         XCTAssertEqual(course["ticks"] as? [Int], [60, 80, 100, 120, 140])
         let late = try await call("read.bloodPressure", ["deviceId": "my-whoop", "from": "2026-12-01"], reader)
         XCTAssertEqual((late["readings"] as? [[String: Any]])?.count, 1)
+
+        let report = try await call("report.appointment", ["deviceId": "my-whoop", "parts": "weight,bloodPressure", "lang": "en",
+                                                           "from": "2026-11-01", "to": "2026-12-22"], reader)
+        let sections = try XCTUnwrap(report["sections"] as? [[String: Any]])
+        XCTAssertEqual(sections.compactMap { $0["part"] as? String }, ["weight", "bloodPressure"])
+        XCTAssertEqual(sections.compactMap { $0["entries"] as? Int }, [0, 2])
+        let rows = try XCTUnwrap(sections.last?["rows"] as? [[String: Any]])
+        XCTAssertEqual(rows.first?["average"] as? Double, 126)
+        XCTAssertEqual((rows.first?["low"] as? [String: Any])?["day"] as? String, "2026-12-01")
 
         let removed = try await call("labs.removeBloodPressure", [:], reader)
         XCTAssertEqual(removed["ok"] as? Bool, true)

@@ -611,6 +611,13 @@ final class Repository: ObservableObject {
         return StoreReader(store: store, activeDeviceId: deviceId, registeredWhoopIds: registeredWhoopIds)
     }
 
+    /// The wearer's own records for the shareable report; nil without a store or a choice.
+    func appointmentReport(parts: Set<AppointmentReport.Part>, from: String, to: String) async -> AppointmentReport.Content? {
+        guard !parts.isEmpty, let store = await storeHandle() else { return nil }
+        return await AppointmentReport.read(reader: reader(store), parts: parts, from: from, to: to,
+                                            languageTag: Self.journalLanguageTag)
+    }
+
     /// Every namespace the Workouts list reads a row out of, in read order (`StoreReader`).
     nonisolated static func workoutNamespaces(rawIds: [String]) -> [String] {
         StoreReader.workoutNamespaces(rawIds: rawIds)

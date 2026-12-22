@@ -168,6 +168,12 @@ extension CoreCall {
             // Both numbers of every reading and the mmHg axis, as Apple's `BloodPressureCard` draws them.
             let from = string("from")
             return await stored { try await reader.store.bloodPressureCourse(deviceId: string("deviceId"), from: from.isEmpty ? nil : from) }
+        case "report.appointment":
+            // The wearer's own records for the shareable report, as Apple's `TrendsReportSheet` adds them.
+            return CoreRead.json(await AppointmentReport.read(
+                reader: reader, recordsDevice: string("deviceId"), parts: AppointmentReport.Part.chosen(string("parts")),
+                from: string("from"), to: string("to"),
+                languageTag: string("lang").isEmpty ? "en" : string("lang")))
         case "labs.importBloodPressure":
             // Health Connect's readings of the window that was read whole; one that failed must not come here.
             struct Wire: Decodable { var readings: [HealthBloodPressure] }
