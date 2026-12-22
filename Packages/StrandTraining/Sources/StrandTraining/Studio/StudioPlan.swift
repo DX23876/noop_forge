@@ -438,9 +438,9 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// What week `index` holds: the override when there is one, else the phase template grown by its rule. The one
     /// reader of a week.
     public func week(_ index: Int) -> [StudioSession] {
-        if let explicit = overrides[index] { return explicit }
+        if let explicit = overrides[index] { return StudioChain.joined(explicit) }
         guard let (phase, n) = phase(ofWeek: index) else { return [] }
-        return StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n)
+        return StudioChain.joined(StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n))
     }
 
     /// The sessions of week `index` with their dates.
@@ -500,7 +500,8 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     public func replacing(_ session: StudioSession, inWeek index: Int, now: Int) -> StudioPlan {
         var sessions = week(index)
         guard let at = sessions.firstIndex(where: { $0.id == session.id }) else { return self }
-        sessions[at] = session
+        // A run put on another day than its ride, as in its sheet's day picker, is a run of its own.
+        sessions[at] = session.weekday == sessions[at].weekday ? session : StudioChain.alone(session)
         var out = self
         out.overrides[index] = sessions
         out.updatedAt = now
@@ -510,7 +511,9 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// The plan with a session of week `index` moved to another weekday of the same week. The board offers a day;
     /// the validator then judges spacing as for any other change.
     public func moving(sessionId: String, inWeek index: Int, to weekday: TrainingWeekday, now: Int) -> StudioPlan {
-        guard var s = week(index).first(where: { $0.id == sessionId }), s.weekday != weekday else { return self }
+        guard let found = week(index).first(where: { $0.id == sessionId }), found.weekday != weekday else { return self }
+        // A run moved away from its ride becomes a run of its own; a moved ride takes its run along (`week`).
+        var s = StudioChain.alone(found)
         s.weekday = weekday
         s.startMinute = nil
         if !s.reasons.contains(.wantedByWearer) { s.reasons.append(.wantedByWearer) }

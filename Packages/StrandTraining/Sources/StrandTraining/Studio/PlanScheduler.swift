@@ -144,14 +144,35 @@ public enum PlanScheduler {
             placements.append(Placement(day: day, session: placed, added: []))
         }
         var misses: [Miss] = []
-        let movable = sessions.filter { !isFixed($0) && !isRest($0) }.sorted(by: priority)
-        for s in movable {
-            switch placeOne(s, dates: dates, occupied: occupied, reference: weekStart, context: context) {
-            case .success(let (slot, added)):
+        let ids = Set(sessions.map(\.id))
+        let movable = sessions.filter { !isFixed($0) && !isRest($0) }
+            .map { s in s.brickAfter.map(ids.contains) == false ? StudioChain.alone(s) : s }.sorted(by: priority)
+        for s in movable where s.brickAfter == nil {
+            // A ride and the run off it are placed as one block, never shortened apart.
+            let after = StudioChain.followers(of: s.id, in: movable)
+            var block = s
+            var rules = context
+            if !after.isEmpty {
+                block.minutes += after.reduce(0) { $0 + $1.minutes }
+                rules.rules.allowShortening = false
+            }
+            switch placeOne(block, dates: dates, occupied: occupied, reference: weekStart, context: rules) {
+            case .success(let (found, added)):
+                var slot = found
+                if !after.isEmpty { slot.minutes = s.minutes; slot.session.minutes = s.minutes }
                 occupied.append(slot)
                 placements.append(Placement(day: slot.day, session: slot.session, added: added))
+                var end = slot.start + slot.minutes
+                for f in after {
+                    var next = Slot(day: slot.day, offset: slot.offset, start: end, minutes: f.minutes, session: f)
+                    next.session.weekday = slot.session.weekday
+                    next.session.startMinute = min(end, 24 * 60 - 1)
+                    occupied.append(next)
+                    placements.append(Placement(day: next.day, session: next.session, added: []))
+                    end += f.minutes
+                }
             case .failure(let why):
-                misses.append(Miss(sessionId: s.id, reason: why.reason))
+                misses += ([s] + after).map { Miss(sessionId: $0.id, reason: why.reason) }
             }
         }
         placements.sort { ($0.day, $0.startMinute, $0.session.id) < ($1.day, $1.startMinute, $1.session.id) }
@@ -239,7 +260,19 @@ public enum PlanScheduler {
         let sameDay = occupied.filter { $0.day == day && $0.session.id != session.id }
         let used = sameDay.filter { !$0.fixed }.reduce(0) { $0 + $1.minutes }
         guard used + session.minutes <= avail.minutes else { return .failure(Failure(reason: .dayTooShort)) }
-        guard sameDay.isEmpty || (avail.allowsDouble && sameDay.count < 2) else {
+        if let id = session.brickAfter, let before = sameDay.first(where: { $0.session.id == id }) {
+            // The run starts when its ride ends, whatever else the day holds.
+            let start = before.start + before.minutes
+            guard windowFits(start, session.minutes, day: day, context: context) else {
+                return .failure(Failure(reason: .noFreeWindow))
+            }
+            var slot = Slot(day: day, offset: offset(day, reference), start: start, minutes: session.minutes, session: session)
+            slot.session.weekday = weekday
+            slot.session.startMinute = start
+            return .success(slot)
+        }
+        let others = sameDay.filter { $0.session.brickAfter == nil }
+        guard others.isEmpty || (avail.allowsDouble && others.count < 2) else {
             return .failure(Failure(reason: .dayFull))
         }
         let ideal = idealStart(session, day, context)
@@ -309,6 +342,7 @@ public enum PlanScheduler {
         let legs = isHeavyLowerBody(slot.session, library: context.library)
         let key = isKeyEndurance(slot.session)
         for o in occupied where o.session.id != slot.session.id {
+            if StudioChain.linked(slot.session, o.session) { continue }
             if isHard(slot.session), isHard(o.session), abs(slot.offset - o.offset) * 24 < r.hardGapHours { return true }
             if legs, isKeyEndurance(o.session), slot.t0 < o.t0, o.t0 - slot.t1 < r.legsBeforeKeyHours * 60 { return true }
             if key, isHeavyLowerBody(o.session, library: context.library), o.t0 < slot.t0,

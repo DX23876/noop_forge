@@ -14,6 +14,8 @@ public enum StudioSessionTitle: String, CaseIterable, Sendable {
     /// The kinds of rides and runs of the session library (`StudioRideKind`, `StudioRunKind`; engine 4).
     case tempo, surges, shortIntervals, hardRepeats, sprints, heavyGear, strongFinish, fastLegs
     case hills, fartlek, progression
+    /// A run straight after a ride, a swim outside the pool and one leg of a race of several sports.
+    case offTheBike, openWater, raceLeg
 
     /// The stored English title for a session of `family`.
     public func english(_ family: PlannedDay.Family) -> String {
@@ -41,6 +43,9 @@ public enum StudioSessionTitle: String, CaseIterable, Sendable {
         case .hills: return "Hill \(noun)"
         case .fartlek: return "Fartlek \(noun)"
         case .progression: return "Progression \(noun)"
+        case .offTheBike: return "Run off the bike"
+        case .openWater: return "Open water swim"
+        case .raceLeg: return "Race \(noun)"
         }
     }
 

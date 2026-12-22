@@ -592,7 +592,8 @@ struct PlanRepair {
             search: for (x, a) in hard.enumerated() {
                 for b in hard[(x + 1)...] {
                     let h = StudioTimeline.hours(a, b)
-                    guard h < limit else { continue }
+                    // The legs of one race are one hard day.
+                    guard h < limit, !(a.day == b.day && StudioChain.linked(a.session, b.session)) else { continue }
                     // A fixed session (a club training, a match) never moves; two fixed ones are the wearer's own.
                     let aFixed = Self.isFixed(a.session), bFixed = Self.isFixed(b.session)
                     if aFixed && bFixed { continue }
@@ -736,12 +737,13 @@ struct PlanRepair {
     /// no day does.
     private mutating func move(_ id: String, week i: Int) -> TrainingWeekday? {
         guard let inst = session(id, week: i) else { return nil }
+        let needed = ([inst] + StudioChain.followers(of: id, in: plan.week(i))).map(minutes).reduce(0, +)
         // A rest day stays empty: a move never takes the last day without a session.
         let week = plan.week(i)
         let taken = Set((week.filter { Self.isPlanned($0, fixedToo: true) } + plan.availability.fixed).map(\.weekday))
         for d in 1...6 {
             guard let w = TrainingWeekday(rawValue: (inst.weekday.rawValue - 1 + d) % 7 + 1),
-                  let day = plan.availability.day(w), Double(day.minutes) + 0.5 >= minutes(inst),
+                  let day = plan.availability.day(w), Double(day.minutes) + 0.5 >= needed,
                   isFree(w, week: i, except: id), taken.contains(w) || taken.count < 6 else { continue }
             var moved = inst
             moved.weekday = w
@@ -776,6 +778,7 @@ struct PlanRepair {
         let legsGap = Double(StudioConstants.heavyLegsBeforeKeyRunHours)
         for e in all where e.session.id != moved.id || e.week != i {
             if moved.isHardEndurance {
+                if StudioChain.linked(moved, e.session) { continue }
                 if e.session.anchorsKeyDay, abs(StudioTimeline.hours(me, e)) < hardGap { return false }
                 if heavyLegs(e.session) {
                     let h = StudioTimeline.hours(e, me)

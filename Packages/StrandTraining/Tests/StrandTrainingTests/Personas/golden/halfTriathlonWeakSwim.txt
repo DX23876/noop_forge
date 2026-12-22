@@ -1,0 +1,541 @@
+# Persona halfTriathlonWeakSwim
+engine 4
+A half distance in twenty weeks, rides and runs well, swims badly; strength once a week.
+
+## primaryFirst: 394 min a week, 20 weeks
+phases base×9 build×6 peak×3 taper×1 race×1
+coverage tri 0.87, strength 0.00
+gives up strength
+conflicts strengthPeakNearRace strength+tri
+week 1: 394 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 28' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(200.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 56' Easy ride | steady s(3360)
+  7 cycling easy 56' Easy ride | steady s(3360)
+week 2: 403 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 20' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 30' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(200.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 59' Easy ride | steady s(3543)
+  7 cycling easy 59' Easy ride | steady s(3543)
+week 3: 411 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 21' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(425.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 31' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(200.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 62' Easy ride | steady s(3737)
+  7 cycling easy 62' Easy ride | steady s(3737)
+week 4: 315 min
+  1 cycling easy 72' key Long ride | steady s(4320)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 swimming easy 15' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 56' key Long run | steady s(3360)
+  3 running easy 24' Easy run | steady s(1440)
+  5 swimming steady 22' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(150.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 28' Easy run | steady s(1680)
+  6 cycling easy 45' Easy ride | steady s(2688)
+  7 cycling easy 45' Easy ride | steady s(2688)
+week 5: 422 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 22' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(450.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 33' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(225.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 66' Easy ride | steady s(3941)
+  7 cycling easy 66' Easy ride | steady s(3941)
+week 6: 432 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 24' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(475.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 35' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(225.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 69' Easy ride | steady s(4156)
+  7 cycling easy 69' Easy ride | steady s(4156)
+week 7: 443 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 25' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(500.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 37' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(250.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 73' Easy ride | steady s(4383)
+  7 cycling easy 73' Easy ride | steady s(4383)
+week 8: 315 min
+  1 cycling easy 72' key Long ride | steady s(4320)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 swimming easy 15' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 56' key Long run | steady s(3360)
+  3 running easy 24' Easy run | steady s(1440)
+  5 swimming steady 22' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(150.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 28' Easy run | steady s(1680)
+  6 cycling easy 45' Easy ride | steady s(2688)
+  7 cycling easy 45' Easy ride | steady s(2688)
+week 9: 454 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 26' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(550.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 70' key Long run | steady s(4200)
+  3 running easy 30' Easy run | steady s(1800)
+  5 swimming steady 39' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(275.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 35' Easy run | steady s(2100)
+  6 cycling easy 77' Easy ride | steady s(4622)
+  7 cycling easy 77' Easy ride | steady s(4622)
+week 10: 383 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 36' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 11×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 11: 383 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 36' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 11×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 12: 383 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 36' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 11×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 13: 306 min
+  1 cycling easy 65' key Long ride | warmup s(900), steady s(1920), 2×(work s(240), recover s(180)), cooldown s(600)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 swimming easy 15' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 50' key Long run | steady s(3024)
+  3 running easy 22' Easy run | steady s(1008), 4×(strides s(20), recover s(70))
+  5 swimming threshold 29' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 11×(work meters(75.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 25' Easy run | steady s(1488)
+  6 cycling easy 46' Easy ride | steady s(2784)
+  7 cycling easy 46' Easy ride | steady s(2784)
+week 14: 383 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 36' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 11×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 15: 383 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 36' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 11×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 16: 373 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 28' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(work meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 17: 373 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 28' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(work meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 18: 373 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  3 running easy 63' key Long run | steady s(3780)
+  3 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  5 swimming threshold 28' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(work meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 running easy 31' Easy run | steady s(1860)
+  6 cycling easy 58' Easy ride | steady s(3480)
+  7 cycling easy 58' Easy ride | steady s(3480)
+week 19: 212 min
+  1 cycling easy 48' key Long ride | steady s(2880)
+  2 swimming easy 9' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(103.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 37' key Long run | steady s(2220)
+  3 running easy 16' Easy run | steady s(960)
+  5 swimming threshold 16' key Threshold swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 18' Easy run | steady s(1080)
+  6 cycling easy 34' Easy ride | steady s(2040)
+  7 cycling easy 34' Easy ride | steady s(2040)
+week 20: 476 min
+  1 cycling easy 32' Easy ride | steady s(1920)
+  3 running easy 25' Easy run | steady s(1500)
+  3 running easy 11' Easy run | steady s(660)
+  5 swimming easy 10' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 12' Easy run | steady s(720)
+  6 cycling easy 23' Easy ride | steady s(1380)
+  7 swimming steady 52' key Race swim | warmup s(600), work meters(1900.0)
+  7 cycling steady 184' key Race ride | work meters(90000.0)
+  7 running steady 127' key Race run | work meters(21097.5), cooldown open
+content 7efc603be33a6633
+
+## balanced: 404 min a week, 20 weeks
+phases base×9 build×6 peak×3 taper×1 race×1
+coverage tri 0.84, strength 0.57
+gives up strength
+conflicts strengthPeakNearRace strength+tri
+week 1: 404 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 28' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(200.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 84' Easy ride | steady s(5040)
+week 2: 412 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 18' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 30' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(200.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 89' Easy ride | steady s(5343)
+week 3: 419 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 19' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(425.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 31' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(200.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 94' Easy ride | steady s(5663)
+week 4: 322 min
+  1 cycling easy 72' key Long ride | steady s(4320)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 strength hard 34' Upper | noop:barbell-bench-press 3×3-5@2, exdb:0027 3×3-5@2, noop:plank 2×45s@2
+  3 running easy 63' key Long run | steady s(3792)
+  4 swimming easy 14' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 22' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(150.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 42' Easy run | steady s(2544)
+  6 cycling easy 67' Easy ride | steady s(4032)
+week 5: 428 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 20' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(475.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 33' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(225.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 100' Easy ride | steady s(6003)
+week 6: 437 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 21' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(500.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 35' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(250.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 106' Easy ride | steady s(6364)
+week 7: 447 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 23' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(525.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 37' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(250.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 112' Easy ride | steady s(6746)
+week 8: 322 min
+  1 cycling easy 72' key Long ride | steady s(4320)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 strength hard 34' Upper | noop:barbell-bench-press 3×3-5@2, exdb:0027 3×3-5@2, noop:plank 2×45s@2
+  3 running easy 63' key Long run | steady s(3792)
+  4 swimming easy 14' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 22' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(150.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 42' Easy run | steady s(2544)
+  6 cycling easy 67' Easy ride | steady s(4032)
+week 9: 458 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 79' key Long run | steady s(4740)
+  4 swimming easy 24' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(550.0), recover s(15)), cooldown meters(100.0)
+  5 swimming steady 40' Easy swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(275.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 53' Easy run | steady s(3180)
+  6 cycling easy 119' Easy ride | steady s(7150)
+week 10: 392 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 33' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 10×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 11: 392 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 33' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 10×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 12: 392 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 33' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 10×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 13: 314 min
+  1 cycling easy 65' key Long ride | warmup s(900), steady s(1920), 2×(work s(240), recover s(180)), cooldown s(600)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 strength hard 34' Upper | noop:barbell-bench-press 3×3-5@2, exdb:0027 3×3-5@2, noop:plank 2×45s@2
+  3 running easy 57' key Long run | steady s(3408)
+  4 swimming easy 14' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 26' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 10×(work meters(75.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 38' Easy run | steady s(1968), 4×(strides s(20), recover s(70))
+  6 cycling easy 72' Easy ride | steady s(4320)
+week 14: 392 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 33' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 10×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 15: 392 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 33' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 10×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 16: 387 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 swimming threshold 28' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(work meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 17: 387 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 swimming threshold 28' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(work meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 18: 387 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 strength hard 43' Upper | noop:barbell-bench-press 4×3-5@2, exdb:0027 4×3-5@2, noop:plank 3×45s@2
+  3 running easy 71' key Long run | steady s(4260)
+  4 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 swimming threshold 28' key Threshold swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(work meters(400.0), recover s(30)), cooldown meters(100.0)
+  5 running easy 47' Easy run | steady s(2460), 4×(strides s(20), recover s(70))
+  6 cycling easy 90' Easy ride | steady s(5400)
+week 19: 229 min
+  1 cycling easy 48' key Long ride | steady s(2880)
+  2 strength hard 33' Upper | noop:barbell-bench-press 3×3-5@2, exdb:0027 3×3-5@2, noop:plank 2×45s@2
+  3 running easy 42' key Long run | steady s(2520)
+  4 swimming easy 9' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(103.0), recover s(15)), cooldown meters(100.0)
+  5 swimming threshold 16' key Threshold swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(work meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 28' Easy run | steady s(1680)
+  6 cycling easy 53' Easy ride | steady s(3180)
+week 20: 514 min
+  1 cycling easy 32' Easy ride | steady s(1920)
+  2 strength hard 26' Upper | noop:barbell-bench-press 2×3-5@2, exdb:0027 2×3-5@2, noop:plank 2×45s@2
+  3 running easy 28' Easy run | steady s(1680)
+  5 swimming easy 10' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+  5 running easy 19' Easy run | steady s(1140)
+  6 cycling easy 36' Easy ride | steady s(2160)
+  7 swimming steady 52' key Race swim | warmup s(600), work meters(1900.0)
+  7 cycling steady 184' key Race ride | work meters(90000.0)
+  7 running steady 127' key Race run | work meters(21097.5), cooldown open
+content 6056c4f5133cee6d
+
+## minimal: 226 min a week, 20 weeks
+phases base×9 build×6 peak×3 taper×1 race×1
+coverage tri 0.65, strength 0.34
+gives up tri, strength
+conflicts strengthPeakNearRace strength+tri
+week 1: 226 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 16' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 2: 228 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 18' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(425.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 17' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 3: 232 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 20' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(450.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 19' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 4: 181 min
+  1 cycling easy 72' key Long ride | steady s(4320)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 swimming easy 14' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 58' key Long run | steady s(3504)
+  4 strength hard 16' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 13' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(75.0), recover s(15)), cooldown meters(100.0)
+week 5: 235 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 22' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(500.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 20' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(125.0), recover s(15)), cooldown meters(100.0)
+week 6: 238 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 23' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(525.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 22' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(125.0), recover s(15)), cooldown meters(100.0)
+week 7: 242 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 25' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(575.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 24' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(125.0), recover s(15)), cooldown meters(100.0)
+week 8: 181 min
+  1 cycling easy 72' key Long ride | steady s(4320)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 swimming easy 14' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 58' key Long run | steady s(3504)
+  4 strength hard 16' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 13' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(75.0), recover s(15)), cooldown meters(100.0)
+week 9: 246 min
+  1 cycling easy 90' key Long ride | steady s(5400)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 27' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(625.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 73' key Long run | steady s(4380)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 26' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(150.0), recover s(15)), cooldown meters(100.0)
+week 10: 213 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 18' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 11: 213 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 18' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 12: 213 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 18' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 13: 170 min
+  1 cycling easy 65' key Long ride | warmup s(900), steady s(1920), 2×(work s(240), recover s(180)), cooldown s(600)
+  1 running easy 8' Run off the bike | steady s(480)
+  2 swimming easy 15' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(300.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 52' key Long run | steady s(3120)
+  4 strength hard 16' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 14' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(75.0), recover s(15)), cooldown meters(100.0)
+week 14: 213 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 18' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 15: 213 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(2400), 2×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 19' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 18' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 4×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
+week 16: 209 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 16' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(100.0), recover s(30)), cooldown meters(100.0)
+week 17: 209 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 16' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(100.0), recover s(30)), cooldown meters(100.0)
+week 18: 209 min
+  1 cycling easy 81' key Long ride | warmup s(900), steady s(1920), 3×(work s(300), recover s(180)), cooldown s(600)
+  1 running easy 10' Run off the bike | steady s(600)
+  2 swimming easy 17' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(400.0), recover s(30)), cooldown meters(100.0)
+  3 running easy 65' key Long run | steady s(3900)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  6 swimming easy 16' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 3×(steady meters(100.0), recover s(30)), cooldown meters(100.0)
+week 19: 115 min
+  1 cycling easy 48' key Long ride | steady s(2880)
+  2 swimming easy 9' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(103.0), recover s(15)), cooldown meters(100.0)
+  3 running easy 38' key Long run | steady s(2280)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+week 20: 441 min
+  1 cycling easy 32' Easy ride | steady s(1920)
+  3 running easy 26' Easy run | steady s(1560)
+  4 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  7 swimming steady 52' key Race swim | warmup s(600), work meters(1900.0)
+  7 cycling steady 184' key Race ride | work meters(90000.0)
+  7 running steady 127' key Race run | work meters(21097.5), cooldown open
+content 9c40128f4977e704

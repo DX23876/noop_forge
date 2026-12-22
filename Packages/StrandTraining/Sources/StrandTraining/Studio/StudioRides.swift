@@ -266,4 +266,14 @@ public enum StudioCue {
     /// A treadmill at 1 percent asks for about the energy of running outside (Jones & Doust 1996).
     public static let treadmill = "treadmill"
     public static let treadmillHill = "treadmill.hill"
+    /// Open water: look ahead every six to nine strokes.
+    public static let sighting = "sighting"
+    /// Open water: get in slowly and swim close to someone.
+    public static let coldWater = "water.start"
+    /// Leaving the water as in the race: up, goggles and cap off, walk to the towel.
+    public static let swimExit = "change.swim"
+    /// From the bike to the running shoes without a break.
+    public static let offTheBike = "change.run"
+    /// The effort to hold on race day.
+    public static let raceEffort = "race.effort"
 }

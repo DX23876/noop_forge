@@ -131,6 +131,8 @@ enum SolverContent {
         var goalMinutes: Int?
         /// Legs the wearer asked to spare: no hills.
         var flat = false
+        /// The long swim goes to open water while the plan builds.
+        var openWater = false
     }
 
     /// A session of the ride or run library, nil when the day is too short for one or the phase asks for the plain
@@ -182,6 +184,11 @@ enum SolverContent {
                                   nth: nth, model: model, profile: profile, serves: serves, primaryId: primaryId,
                                   setting: setting) {
             return made
+        }
+        if family == .swimming, setting.openWater, kind == .long, [.build, .peak].contains(phase),
+           let open = StudioSwim.openWater(id: id, minutes: m, weekday: weekday, isKey: true, serves: serves,
+                                           primaryId: primaryId) {
+            return open
         }
         if family == .swimming {
             return StudioSwim.session(id: id, kind: kind, minutes: m, weekday: weekday, phase: phase,
@@ -481,6 +488,10 @@ enum SolverContent {
     /// critical speed (Smyth 2020, the slowest sustained share, so the block is long enough), else the NOOP pace.
     static func raceMinutes(goal: StudioGoal, profile: AthleteProfile) -> Int {
         if let t = goal.targetTimeS { return t / 60 }
+        if let several = goal.multisport {
+            return MultisportContent.legMinutes(several.format, profile: profile).reduce(0, +)
+                + several.format.transitionMinutes
+        }
         guard let d = goal.distanceM, d > 0 else { return 0 }
         let family = goal.family ?? .running
         if family != .running {
@@ -492,6 +503,16 @@ enum SolverContent {
             return Int((d / (cs * PlanSolver.marathonShareOfCS.mean) / 60).rounded(.up))
         }
         return Int((d / 1000 * calendarMinutesPerKm).rounded(.up))
+    }
+
+    /// The race as the plan holds it: one session, or one for each leg of a race of several sports.
+    static func raceDay(id: String, goal: StudioGoal, weekday: TrainingWeekday, profile: AthleteProfile,
+                        isPrimary: Bool) -> [StudioSession] {
+        if let several = goal.multisport {
+            return MultisportContent.race(several.format, id: id, goal: goal, weekday: weekday, profile: profile,
+                                          isPrimary: isPrimary)
+        }
+        return [race(id: id, goal: goal, weekday: weekday, profile: profile, isPrimary: isPrimary)]
     }
 
     static func race(id: String, goal: StudioGoal, weekday: TrainingWeekday, profile: AthleteProfile,

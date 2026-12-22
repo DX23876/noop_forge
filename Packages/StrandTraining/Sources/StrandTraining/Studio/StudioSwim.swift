@@ -21,6 +21,35 @@ public enum StudioSwim {
     /// The technique drills a pool session rotates through; each is a cue key the screens name.
     public static let drills = ["catch-up", "single-arm", "fingertip-drag", "kick-with-board", "side-kick", "sculling"]
 
+    /// Looking ahead as open water asks for, practised in the pool.
+    public static let sightingDrill = "sighting"
+
+    /// A swim outside the pool: easy in, blocks of steady swimming with a look ahead every few strokes, easy out. There
+    /// are no lengths to count, so every step is a time and an effort word. Nil when there is no room for two blocks.
+    /// The block lengths, and looking up every six to nine strokes, are coaching practice (science.md topic 43).
+    static func openWater(id: String, minutes: Int, weekday: TrainingWeekday, isKey: Bool, serves: [String],
+                          primaryId: String?) -> StudioSession? {
+        let edge = minutes >= 40 ? 8 : 5, rest = 1
+        let block = minutes >= 50 ? 10 : 7
+        let blocks = (minutes - 2 * edge) / (block + rest)
+        guard blocks >= 2 else { return nil }
+        let steps = [
+            StudioStep(id: "\(id)-warm", role: .warmup, length: .seconds(edge * 60), target: .effort(.easy),
+                       cue: StudioCue.coldWater),
+            StudioStep(id: "\(id)-main", role: .work, length: .seconds(0), children: [
+                StudioStep(id: "\(id)-m", role: .steady, length: .seconds(block * 60), target: .effort(.steady),
+                           cue: StudioCue.sighting),
+                StudioStep(id: "\(id)-mr", role: .recover, length: .seconds(rest * 60), target: .effort(.recovery)),
+            ], repeats: blocks),
+            StudioStep(id: "\(id)-cool", role: .cooldown, length: .seconds(edge * 60), target: .effort(.easy)),
+        ]
+        return StudioSession(id: id, family: .swimming, effort: .easy,
+                             title: StudioSessionTitle.openWater.english(.swimming), weekday: weekday, minutes: minutes,
+                             isKey: isKey, serves: serves, content: .endurance(StudioEndurance(steps: steps)),
+                             reasons: SolverContent.reasons([.keyLongSession, .openWater], serves: serves,
+                                                            primaryId: primaryId))
+    }
+
     /// Seconds of rest after a drill length and between main-set repeats (NOOP, inside the usual 10 to 30 s).
     static let drillRestS = 20
     static func mainRestS(_ phase: StudioPhase.Kind) -> Int { phase == .peak ? 30 : 15 }
@@ -29,9 +58,11 @@ public enum StudioSwim {
     /// technique session with easy 100s, a quality swim follows the phase (base steady 200s, build threshold 100s,
     /// peak threshold 400s). A beginner swims at least a third of the time as drills. The main set's count is the
     /// largest that keeps the session inside `minutes` as `StudioDuration` measures it.
+    /// `sighting` puts looking ahead into the drills, for a race in open water.
     static func session(id: String, kind: SolverItem.Kind, minutes: Int, weekday: TrainingWeekday,
                         phase: StudioPhase.Kind, profile: AthleteProfile, pool: Int, serves: [String],
-                        primaryId: String?) -> StudioSession {
+                        primaryId: String?, sighting: Bool = false) -> StudioSession {
+        let drills = sighting ? [Self.sightingDrill] + Self.drills : Self.drills
         let pool = pool == 50 ? 50 : 25
         let css = profile.criticalSwimSpeed
         func target(_ e: StudioEffort) -> StudioTarget {

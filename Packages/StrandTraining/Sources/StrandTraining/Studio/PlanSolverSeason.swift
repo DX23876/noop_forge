@@ -115,6 +115,7 @@ struct SolverSeason {
 
     /// The most minutes each placed session may grow to on its day.
     private func dayCaps() -> [Int: Int] {
+        if multisport != nil { return MultisportWeek.caps(layout.placed, ctx: ctx) }
         var caps: [Int: Int] = [:]
         for day in ctx.days {
             let here = layout.placed.enumerated().filter { $0.element.weekday == day.weekday }
@@ -134,7 +135,7 @@ struct SolverSeason {
             let n = d.need(strategy)
             switch item.kind {
             case .long, .quality, .easy:
-                let endurance = d.family == item.family
+                let endurance = (d.family == item.family || d.legs.contains(item.family))
                     && (n.enduranceMinutes > 0 || n.enduranceSessions > 0 || n.long || n.quality > 0)
                 return endurance || n.activeMinutes > 0 ? id : nil
             case .strength: return n.strengthSessions > 0 ? id : nil
@@ -223,7 +224,7 @@ struct SolverSeason {
             }
             // A session that already fills its day holds its length through the phase; the others grow. Shrinking it
             // so the phase's last week fits would make the phase start shorter than the one before ended.
-            let held = shape.kind == .taper ? Set<Int>()
+            var held = shape.kind == .taper ? Set<Int>()
                 : Set(minutes.keys.filter { k in minutes[k]! >= (caps[k] ?? 0) && (levels[k] ?? 0) >= (caps[k] ?? 0) })
             for k in held { minutes[k] = caps[k] ?? minutes[k]! }
             let growing = minutes.keys.filter { !held.contains($0) }
@@ -231,7 +232,8 @@ struct SolverSeason {
                 let start = Double(growing.reduce(0) { $0 + minutes[$1]! })
                 let room = Double(growing.reduce(0) { $0 + (caps[$1] ?? 0) })
                 var limit = pow(max(1, room / max(1, start)), 1 / Double(grown)) - 1
-                if let race = raceGoal {
+                // A race of several sports carries its targets in the sessions' own limits.
+                if let race = raceGoal, multisport == nil {
                     let family = SolverDemands.family(of: race, stack: goals)
                     let peak = Double(max(Periodization.peakWeekGoalMinutes(race, profile: request.profile),
                                           request.profile.weeklyMinutes(family) ?? 0))
@@ -242,7 +244,10 @@ struct SolverSeason {
             }
             for k in growing {
                 let room = Double(caps[k] ?? 0) / pow(1 + step, Double(grown))
-                minutes[k] = min(minutes[k]!, Int(room.rounded(.down)))
+                // One growth rate serves the whole phase: in a race of several sports the one near its target waits
+                // at its length instead of starting shorter, so the sport that lags can catch up.
+                if multisport != nil, shape.kind != .taper, minutes[k]! > Int(room.rounded(.down)) { held.insert(k) }
+                else { minutes[k] = min(minutes[k]!, Int(room.rounded(.down))) }
             }
             // Lower the growth, then the minutes, until every week of the phase (its field tests included) keeps the
             // day and the growth limits the validator reads (`StudioGrowthCaps`).
@@ -278,7 +283,15 @@ struct SolverSeason {
                 }
                 if step > 0 { step = max(0, step - 0.02); continue }
                 guard minutes.values.contains(where: { $0 > 10 }) else { break }
-                for k in minutes.keys { minutes[k] = max(10, Int(Double(minutes[k]!) * 0.9)) }
+                // A race of several sports gives up its shorter sessions first: the long ride, the long run and the
+                // long swim are what the race asks for.
+                let shorter = multisport == nil ? [] : minutes.keys.filter { k in
+                    let item = placed[k].item
+                    return [.easy, .quality, .swim].contains(item.part) && minutes[k]! > max(item.minimum, item.size * 2 / 3)
+                }
+                for k in shorter.isEmpty ? Array(minutes.keys) : shorter {
+                    minutes[k] = max(10, Int(Double(minutes[k]!) * 0.9))
+                }
             }
             for (n, w) in weeks.enumerated() { history.append(tested[n] ?? w) }
             for k in levels.keys {
@@ -298,6 +311,9 @@ struct SolverSeason {
         guard let anchor = goals.anchorEvent(today: request.today), anchor.isEndurance else { return nil }
         return anchor
     }
+
+    /// The race of several sports the week is built for, nil in every other plan.
+    private var multisport: StudioGoal? { MultisportWeek.leading(request) }
 
     private func phaseId(_ pi: Int) -> String { "\(strategy.rawValue)-p\(pi)" }
     private func sessionId(_ pi: Int, _ k: Int) -> String { "\(strategy.rawValue)-p\(pi)-s\(k)" }
@@ -398,7 +414,9 @@ struct SolverSeason {
                   let raceOffset = StudioDay.days(from: start, to: due) else { continue }
             let minutes = SolverContent.raceMinutes(goal: race, profile: request.profile)
             let tier = race.effectiveTier ?? .b
-            let taper = StudioConstants.smallTaperDays(raceMinutes: minutes, family: race.family ?? .running, tier: tier)
+            let taper = race.multisport == nil
+                ? StudioConstants.smallTaperDays(raceMinutes: minutes, family: race.family ?? .running, tier: tier)
+                : (tier == .c ? 0 : (race.taperDays(profile: request.profile).lowerBound + 1) / 2)
             let after = StudioConstants.easyDaysAfterRace(raceMinutes: minutes, tier: tier)
             let clear = StudioConstants.heavyLegsBeforeKeyRunHours / 24
             guard raceOffset + after >= 0, raceOffset - max(taper, clear) <= 6 else { continue }
@@ -434,8 +452,8 @@ struct SolverSeason {
                 return s
             }
             guard (0...6).contains(raceOffset) else { continue }
-            out.append(SolverContent.race(id: "\(strategy.rawValue)-w\(i)-race-\(race.id)", goal: race, weekday: raceDay,
-                                          profile: request.profile, isPrimary: race.id == goals.primary?.id))
+            out += SolverContent.raceDay(id: "\(strategy.rawValue)-w\(i)-race-\(race.id)", goal: race, weekday: raceDay,
+                                         profile: request.profile, isPrimary: race.id == goals.primary?.id)
             // The race may have taken the week's rest day: the day before it is free then, or the day after.
             for d in [raceOffset - 1, raceOffset + 1] where Set(out.map(\.weekday)).count == 7 && (0...6).contains(d) {
                 out.removeAll { s in
@@ -473,6 +491,17 @@ struct SolverSeason {
                 var nth = 0
                 if p.item.kind == .quality { nth = qualityIndex[p.item.family, default: 0]; qualityIndex[p.item.family] = nth + 1 }
                 if p.item.kind == .easy { nth = easyIndex[p.item.family, default: 0]; easyIndex[p.item.family] = nth + 1 }
+                if let part = p.item.part, let race = multisport?.multisport {
+                    let after = part == .brickRun ? out.last { $0.weekday == p.weekday && $0.family == .cycling }?.id : nil
+                    if let own = MultisportContent.session(part, id: id, minutes: m, weekday: p.weekday, phase: shape.kind,
+                                                           format: race.format, openWater: multisport?.openWater == true,
+                                                           after: after, profile: request.profile,
+                                                           pool: request.setup.poolLengthM ?? 25, serves: serving,
+                                                           primaryId: goals.primary?.id) {
+                        out.append(SolverContent.fitted(own, to: m, profile: request.profile))
+                        continue
+                    }
+                }
                 let session = SolverContent.endurance(id: id, kind: p.item.kind, family: p.item.family, minutes: m,
                                                       weekday: p.weekday, phase: shape.kind, nth: nth,
                                                       model: Periodization.enduranceModel(request),
@@ -509,6 +538,9 @@ struct SolverSeason {
     /// The setting with the length of the race the sport's highest goal names.
     private func with(_ setting: SolverContent.Setting, family: PlannedDay.Family) -> SolverContent.Setting {
         var out = setting
+        if multisport == nil, goals.goals.contains(where: { $0.openWater == true && $0.families == [family] }) {
+            out.openWater = true
+        }
         out.goalMinutes = goals.goals.first { $0.isEndurance && $0.family ?? .running == family && $0.distanceM != nil }
             .map { SolverContent.raceMinutes(goal: $0, profile: request.profile) }
         return out
@@ -543,6 +575,7 @@ struct SolverSeason {
         var strides = false
         for (k, p) in layout.placed.enumerated() {
             let offset = SolverRules.forward(startDay, p.weekday)
+            guard p.item.part != .brickRun else { continue }   // the last days bring nothing new for the legs
             guard offset < raceOffset else { continue }   // easy days after the race (`easyDaysAfterRace`)
             let id = sessionId(pi, k)
             switch p.item.kind {
@@ -577,8 +610,8 @@ struct SolverSeason {
                                                 to: p.minutes, profile: request.profile))
             }
         }
-        out.append(SolverContent.race(id: "\(strategy.rawValue)-p\(pi)-race", goal: race, weekday: raceDay,
-                                      profile: request.profile, isPrimary: race.id == goals.primary?.id))
+        out += SolverContent.raceDay(id: "\(strategy.rawValue)-p\(pi)-race", goal: race, weekday: raceDay,
+                                     profile: request.profile, isPrimary: race.id == goals.primary?.id)
         return out + fixedCopies(pi)
     }
 
