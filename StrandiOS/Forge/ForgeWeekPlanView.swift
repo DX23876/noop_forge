@@ -21,6 +21,8 @@ struct ForgeWeekPlanView: View {
     /// The week's sessions, routines and conflicts as the last read of this run found them (`ForgeLastValues`), so
     /// the page opened again draws the week at once while the plan library is read again behind it.
     @State private var rows: [WorkoutRow] = ForgeWeekPlanView.kept?.rows ?? []
+    /// The sessions and the plans have been read once: until then a day without either loads, it is not "No workout".
+    @State private var read = ForgeWeekPlanView.kept != nil
     @State private var scrolledPast = false
     /// Heavy leg days too close before a key run (Q73), each with the day that would suit better.
     @State private var conflicts: [HybridWeek.Conflict] = ForgeWeekPlanView.kept?.conflicts ?? []
@@ -132,14 +134,15 @@ struct ForgeWeekPlanView: View {
             // The plan library and the sessions read side by side; the conflicts need the library.
             let repo = repo, hub = hub, session = session, weekStart = weekStart
             async let hubRead: Void = hub.load(repo: repo, session: session, weekStartsOn: weekStart)
-            let read = await repo.workoutRows(days: 8, reconcileHrCap: 0)
-            if !Task.isCancelled { rows = read }
+            let sessions = await repo.workoutRows(days: 8, reconcileHrCap: 0)
+            if !Task.isCancelled { rows = sessions }
             await hubRead
             if let store = await repo.storeHandle(), let first = days.first, let last = days.last {
-                let read = await StudioWeekSessions.titles(store: store, from: Repository.localDayKey(first),
-                                                           to: Repository.localDayKey(last))
-                if !Task.isCancelled { studioTitles = read }
+                let titles = await StudioWeekSessions.titles(store: store, from: Repository.localDayKey(first),
+                                                             to: Repository.localDayKey(last))
+                if !Task.isCancelled { studioTitles = titles }
             }
+            if !Task.isCancelled { read = true }
             await loadConflicts()
             guard !Task.isCancelled, hub.loaded else { return }
             routineTitles = Dictionary(days.map { (Repository.localDayKey($0), hub.routines(on: $0).map(\.title)) },
@@ -246,8 +249,14 @@ struct ForgeWeekPlanView: View {
             }
             .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(.callout, weight: .semibold))
-                    .foregroundStyle(past && day.done.isEmpty ? ForgeColor.secondary : ForgeColor.text)
+                if !read && day.done.isEmpty && planned.isEmpty {
+                    LoadingBar(width: 140, height: 12)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("loading"))
+                } else {
+                    Text(title).font(.system(.callout, weight: .semibold))
+                        .foregroundStyle(past && day.done.isEmpty ? ForgeColor.secondary : ForgeColor.text)
+                }
                 if let detail { Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
             }
             Spacer(minLength: 8)

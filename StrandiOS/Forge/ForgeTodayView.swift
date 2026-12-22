@@ -1527,7 +1527,7 @@ struct ForgeTodayView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
@@ -2211,7 +2211,7 @@ struct ForgeTodayView: View {
                 .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
                     Spacer(minLength: 6)
                     if let time {
                         Text(time).font(.system(.footnote).monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)

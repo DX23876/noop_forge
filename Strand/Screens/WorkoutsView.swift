@@ -58,6 +58,7 @@ struct WorkoutsView: View {
     /// pattern (HealthView.swift:17-22, 44-46), so a tick re-renders only that small leaf.
     @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var intelligence: IntelligenceEngine
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     // Exercise-distance preference (#1913). Unset follows the original combined preference.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
@@ -1308,8 +1309,12 @@ struct WorkoutsView: View {
     // row here is where someone actually stands when that question occurs to them.
 
     private var analysisRow: some View {
-        VStack(spacing: NoopMetrics.rowSpacing) {
-            HStack(spacing: NoopMetrics.rowSpacing) {
+        // Side by side, or one under the other where the text size leaves half a width too little room.
+        let pair = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: NoopMetrics.rowSpacing))
+            : AnyLayout(HStackLayout(spacing: NoopMetrics.rowSpacing))
+        return VStack(spacing: NoopMetrics.rowSpacing) {
+            pair {
                 analysisLink(title: String(localized: "Strength"),
                              subtitle: String(localized: "sets, muscles, records"),
                              icon: "dumbbell.fill", tint: StrandPalette.strengthColor) { StrengthView() }
@@ -1317,6 +1322,8 @@ struct WorkoutsView: View {
                              subtitle: String(localized: "pace, distance, load"),
                              icon: "figure.run.circle.fill", tint: StrandPalette.cardioColor) { CardioView() }
             }
+            // The taller of the two sets the height of both.
+            .fixedSize(horizontal: false, vertical: true)
             analysisLink(title: String(localized: "Training Load"),
                          subtitle: String(localized: "strength and cardio vs your baseline"),
                          icon: "gauge.with.dots.needle.67percent", tint: StrandPalette.effortColor) { TrainingLoadView() }
@@ -1348,7 +1355,9 @@ struct WorkoutsView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text(subtitle).font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            // Wraps: "Sätze, Muskeln, Rekorde" does not fit half a width on one line.
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
@@ -1356,7 +1365,7 @@ struct WorkoutsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
         .buttonStyle(.plain)

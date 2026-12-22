@@ -17,7 +17,8 @@ struct ForgeTrainingView: View {
     /// The Training tab's several-file import: running while true, its summary once done.
     @State private var importing = false
     @State private var importSummary: ForgeWorkoutImport.Summary?
-    @EnvironmentObject private var model: AppModel
+    /// Only for the import: watching it redrew this whole page with every heart rate.
+    @UnobservedAppModel private var model: AppModel
     /// A recent workout opened for editing from its long press.
     @State private var editing: ForgeWorkoutEditor.Target?
     var onAsk: (String) -> Void = { _ in }
@@ -228,7 +229,8 @@ struct ForgeTrainingView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))))
                     .accessibilityValue(Text(done ? String(localized: "Trained")
-                                             : plannedOpen ? String(localized: "Planned") : String(localized: "No workout")))
+                                             : plannedOpen ? String(localized: "Planned")
+                                             : recentLoaded ? String(localized: "No workout") : String(localized: "loading")))
                 }
             }
             .padding(.top, 8)
@@ -407,6 +409,7 @@ struct ForgeTrainingView: View {
                 Text("Workouts you record or import appear here.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
             }
+            if recent.isEmpty, !recentLoaded { ForgePageLoading(cards: 2) }
             ForEach(historyWeeks, id: \.start) { week in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {

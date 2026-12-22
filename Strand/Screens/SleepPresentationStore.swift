@@ -211,6 +211,21 @@ private struct DashboardPresentationScope: ViewModifier {
         content.environment(\.sleepPresentationStore, sleep).environment(\.dashboardAppModel, model)
     }
 }
+
+/// The app's model for a view that only calls it or hands it on, without watching it. `AppModel` publishes with every
+/// heart rate, about once a second, and `@EnvironmentObject` redraws the whole view each time, read or not. A view that
+/// SHOWS a published value of the model still needs `@EnvironmentObject`, best in a small leaf.
+/// Set for the whole tree by `dashboardPresentationScope`; missing it stops the app like a missing environment object.
+@propertyWrapper
+struct UnobservedAppModel: DynamicProperty {
+    @Environment(\.dashboardAppModel) private var model
+    init() {}
+    var wrappedValue: AppModel {
+        guard let model else { fatalError("No AppModel in the environment: apply dashboardPresentationScope(model:)") }
+        return model
+    }
+}
+
 extension View {
     func dashboardPresentationScope(model: AppModel) -> some View {
         modifier(DashboardPresentationScope(model: model))

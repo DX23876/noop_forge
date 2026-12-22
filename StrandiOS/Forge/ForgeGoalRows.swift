@@ -30,7 +30,7 @@ struct ForgeGoalRingRow: View {
                     Text(verbatim: title)
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(ForgeColor.text)
-                        .lineLimit(1)
+                        .lineLimit(2)
                     Spacer(minLength: 4)
                     ForgeStateChip(text: style.wordText, symbol: style.symbol, tint: style.foreground)
                 }

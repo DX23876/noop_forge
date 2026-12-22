@@ -19,6 +19,9 @@ import StrandCore
 /// link in. No em-dash in any string here.
 struct TestCentreView: View {
     @EnvironmentObject var model: AppModel
+    /// The nights behind the HRV readiness line and the active device: watched here, so the page does not depend on the
+    /// model publishing for some other reason after a refresh.
+    @EnvironmentObject var repo: Repository
     /// Read, not watched. `LiveState` publishes with every heart rate and R-R value, and watching it ran this
     /// whole page again several times a second while it was open. `liveFacts` runs it again only when one of
     /// the strap facts this page prints moves (connection, bond, worn, the 5/MG probe results).
@@ -165,7 +168,7 @@ struct TestCentreView: View {
 
     /// True while the Apple Watch is the active device: the strap probes (connection, battery, raw data,
     /// 5/MG diagnostics) have nothing to talk to, so they stay out of the page.
-    private var watchActive: Bool { model.repo.activeDeviceIsAppleWatch }
+    private var watchActive: Bool { repo.activeDeviceIsAppleWatch }
 
     /// The "whole app" report profile for the section-3 manual Report button. master is not a registry
     /// mode (it has no wear-and-capture flow), so the deep-link self-applies the test:all label via this.
@@ -666,7 +669,7 @@ struct TestCentreView: View {
 
     /// The strap log with its diagnostic header, offered through the share sheet. Says so while it is being put
     /// together and ignores a second tap meanwhile.
-    private func saveStrapLog() { logBuilder.shareLog(live: live, repo: model.repo) }
+    private func saveStrapLog() { logBuilder.shareLog(live: live, repo: repo) }
 
     // MARK: - Section 3: Export and auto-export (manual Report + scheduled export)
 
@@ -681,7 +684,7 @@ struct TestCentreView: View {
                     // A generic "whole app" report: the master profile so the deep-link self-applies the
                     // test:all label. master is not in the registry (it is not a wear-and-capture mode), so
                     // build the lightweight mode inline.
-                    report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
+                    report.start(mode: TestCentreView.masterReportMode, live: live, repo: repo)
                 }
                 Text("Builds a redacted .zip, shows you exactly what it contains, then opens a prefilled GitHub issue. You attach the file on the next screen.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -782,7 +785,7 @@ struct TestCentreView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     SettingsSubAction(title: "Report a bug with my log",
                                       hint: Text("Builds a redacted .zip and shows you what it contains.")) {
-                        report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
+                        report.start(mode: TestCentreView.masterReportMode, live: live, repo: repo)
                     }
                     LogBuildStatus(builder: report.builder)
                 }
@@ -911,7 +914,7 @@ struct TestCentreView: View {
     /// `HRVReadiness.minNights` valid nights it shows the honest calibrating count, never a fabricated tier.
     /// Twin of the Android `HrvReadinessReadoutTC`.
     @ViewBuilder private var hrvReadinessReadout: some View {
-        let result = HRVReadiness.evaluate(avgHrv: model.repo.days.map { $0.avgHrv })
+        let result = HRVReadiness.evaluate(avgHrv: repo.days.map { $0.avgHrv })
         VStack(alignment: .leading, spacing: 2) {
             if let r = result {
                 let label = hrvTierLabel(r.tier)
@@ -947,7 +950,7 @@ struct TestCentreView: View {
     /// `Baselines.hrvCfg` bounds) so the "N/minNights" it shows matches when a reading will first appear.
     private var hrvValidNightCount: Int {
         let cfg = Baselines.hrvCfg
-        return model.repo.days.reduce(0) { acc, d in
+        return repo.days.reduce(0) { acc, d in
             if let v = d.avgHrv, cfg.minVal <= v && v <= cfg.maxVal { return acc + 1 }
             return acc
         }
@@ -961,7 +964,7 @@ struct TestCentreView: View {
         Baselines.recalibrateRecoveryBaselines()
         Task {
             await model.intelligence.analyzeRecent()
-            await model.repo.refresh()
+            await repo.refresh()
         }
         infoTitle = String(localized: "Charge baseline recalibrating")
         infoMessage = String(localized: "NOOP will re-learn your baseline from tonight's data onward. Your history is kept, and it takes a few nights to settle.")
@@ -989,7 +992,7 @@ struct TestCentreView: View {
         skinTempBackfillRunning = true
         skinTempBackfillStatus = String(localized: "Backfilling…")
         Task { @MainActor in
-            guard let store = await model.repo.storeHandle() else {
+            guard let store = await repo.storeHandle() else {
                 skinTempBackfillStatus = String(localized: "No on-device store yet.")
                 skinTempBackfillRunning = false
                 return
@@ -1001,7 +1004,7 @@ struct TestCentreView: View {
             skinTempBackfillStatus = line
             skinTempBackfillRunning = false
             // Refresh so the newly-filled absolutes show in the charts/explorer.
-            await model.repo.refresh()
+            await repo.refresh()
         }
     }
 

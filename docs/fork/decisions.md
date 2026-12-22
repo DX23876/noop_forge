@@ -3882,3 +3882,19 @@ Analysis migration required: no
   other on the store's actor. Within one task a read still follows the write before it.
 
 Analysis migration required: no
+
+### 2026-12-22 — iPhone: loading is not empty, and pages do not redraw with every heart rate
+
+- **Loading placeholders** (`ForgePageLoading`, `ForgeLinesLoading` in `ForgeTileKit.swift`, named as on Android). "Nothing
+  yet", a zero or an invitation shows only after the first read has finished. A page that reads the repository's
+  memory (`repo.days`, `repo.sleeps`) also waits for `repo.loaded`, because that memory is empty before the first refresh.
+- **`UnobservedAppModel`** (`SleepPresentationStore.swift`). `AppModel` publishes about once a second while a strap sends
+  its pulse. A view that only calls it or hands it on takes it this way; a view that shows a published value keeps
+  `@EnvironmentObject`, best in a small leaf (`ForgeSleepBodyClock`).
+- The Test Centre watches `Repository`; the four illness values in `AppModel` publish only a real change.
+- A caption wraps rather than being cut off. Two tiles side by side stand under each other at the accessibility text
+  sizes, or where `ViewThatFits` finds no room.
+- Not changed: views that watch `Repository` for its store alone. It publishes per refresh and not per second, so they
+  gain little and each needs its own check.
+
+Analysis migration required: no

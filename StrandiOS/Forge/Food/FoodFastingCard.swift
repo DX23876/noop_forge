@@ -19,6 +19,8 @@ struct FoodFastingCard: View {
         VStack(alignment: .leading, spacing: 12) {
             if let running = fasting.running {
                 runningView(running)
+            } else if !fasting.loaded {
+                ForgeLinesLoading()
             } else {
                 // Idle with no fast ended today or yesterday: the timer's picture above Start, as on Android
                 // (`ForgeFasting.kt`). Decorative only.

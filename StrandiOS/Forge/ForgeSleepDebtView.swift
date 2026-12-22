@@ -47,7 +47,7 @@ struct ForgeSleepDebtView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if let napMinByDay {
+                if let napMinByDay, repo.loaded {
                     let summary = summary(napMinByDay: napMinByDay, today: Repository.localDayKey(Date()))
                     headline(summary)
                     Picker("Span", selection: $span) {
@@ -61,7 +61,7 @@ struct ForgeSleepDebtView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                    ForgePageLoading(cards: 2)
                 }
             }
             .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)

@@ -288,7 +288,7 @@ struct ForgeChangesWidget: View {
                 let head = TrendsChangeSummary.headline(rows)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: head.title).font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
-                    Text(verbatim: head.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    Text(verbatim: head.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(3)
                 }
                 GeometryReader { geo in
                     let total = CGFloat(max(1, rows.count))
@@ -340,7 +340,7 @@ struct ForgeChangesWidget: View {
                                              tint: TrendIllustration.color(row.key), size: 28)
             // The name over its change, so a long name ("Resting Heart Rate") and two values both fit.
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: row.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                Text(verbatim: row.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text).lineLimit(2)
                 Text(verbatim: "\(row.before) → \(row.now)").font(ForgeFont.caption.monospacedDigit())
                     .foregroundStyle(ForgeColor.secondary).lineLimit(1)
             }
@@ -378,7 +378,7 @@ struct ForgeWhatWorksWidget: View {
                                    text: String(localized: "Answer the journal for a few weeks to see what moves your Charge."),
                                    tint: ForgeColor.charge)
                 } else {
-                    Color.clear.frame(height: 36)
+                    ForgeLinesLoading(lines: 3)
                 }
             } else {
                 let widest = max(1, top.map { abs($0.delta) }.max() ?? 1)
@@ -400,7 +400,7 @@ struct ForgeWhatWorksWidget: View {
             HStack(spacing: 8) {
                 TrendsChangeSummary.categoryMark(look.symbol, tint: look.tint, size: 24)
                 Text(verbatim: r.name).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Spacer(minLength: 8)
                 Text(verbatim: (pct >= 0 ? "+" : "−") + UnitFormatter.localizedMark(String(format: "%.0f", abs(pct))))
                     .font(.system(.footnote, weight: .semibold).monospacedDigit()).foregroundStyle(ForgeColor.text)

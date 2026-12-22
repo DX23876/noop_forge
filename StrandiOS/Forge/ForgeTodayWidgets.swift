@@ -794,7 +794,7 @@ struct ForgeBeatingHeart: View {
 /// session, else for a watch wearer the newest Apple Health reading, captioned with its age.
 struct ForgeLiveHeartWidget: View {
     var showsCurve = false
-    @EnvironmentObject private var model: AppModel
+    @UnobservedAppModel private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var repo: Repository
     @State private var samples: [Double] = []
@@ -1073,6 +1073,10 @@ struct ForgeDietGoalWidget: View {
     @AppStorage(DietPlan.storageKey) private var planRaw = ""
     /// Kept while a later read runs and from the last build of the card (`ForgeLastValues`).
     @State private var progress: DietProgress.Progress? = ForgeLastValues.value(ForgeLastValues.dayKey("dietGoal.progress"))
+    /// The way has been worked out once: before that a plan with a goal weight must not read "Set a goal weight".
+    @State private var loaded = false
+    /// Only a plan that shows its numbers needs a read; the two other lines are known from the plan alone.
+    private var loading: Bool { !loaded && DietPlan.decode(planRaw).map { !$0.hideNumbers } == true }
 
     var body: some View {
         NavigationLink(value: ForgeRoute.food) {
@@ -1082,7 +1086,11 @@ struct ForgeDietGoalWidget: View {
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     ForgeTileHeader(symbol: "flag.checkered", title: String(localized: "Way to your goal"), tint: ForgeColor.charge)
-                    ForgeTileEmpty(symbol: "scalemass.fill", text: message, tint: ForgeColor.charge)
+                    if loading {
+                        ForgeLinesLoading()
+                    } else {
+                        ForgeTileEmpty(symbol: "scalemass.fill", text: message, tint: ForgeColor.charge)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -1119,6 +1127,7 @@ struct ForgeDietGoalWidget: View {
         guard !Task.isCancelled else { return }
         progress = DietProgress.resolve(plan: plan, goalWeightKg: DietTargets.plannedGoalWeight(plan, person: person),
                                         weighIns: weights)
+        loaded = true
         ForgeLastValues.keep(progress, ForgeLastValues.dayKey("dietGoal.progress"))
     }
 }
@@ -2085,13 +2094,16 @@ struct ForgeAgeLessWideWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var week: HealthspanWeek? = ForgeLastValues.value(ForgeAgeLessWidget.memoryKey)
+    /// The week has been read once; before that the card has its loading look.
+    @State private var loaded = false
 
     var body: some View {
-        ForgeAgeLessSummary(week: week)
+        ForgeAgeLessSummary(week: week, loading: !loaded)
             .task(id: repo.reloadKey(.series, .daily, .body, .profile)) {
                 let read = await ForgeAgeLessWidget.latestWeek(repo: repo, profile: profile)
                 guard !Task.isCancelled else { return }
                 week = read
+                loaded = true
                 ForgeLastValues.keep(read, ForgeAgeLessWidget.memoryKey)
             }
     }
@@ -2127,7 +2139,7 @@ struct ForgeLastWorkoutWidget: View {
                         ForgeTileEmpty(symbol: "figure.run", text: String(localized: "Workouts you record or import appear here."),
                                        tint: ForgeColor.effort)
                     } else {
-                        Color.clear.frame(height: 36)
+                        ForgeLinesLoading()
                     }
                 }
             }

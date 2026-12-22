@@ -96,11 +96,7 @@ struct ForgeEffortDetailView: View {
                     if todayWorkouts == nil {
                         // Still reading today's sessions: the calm stand-in in the shape of the line, never the
                         // "no workout" sentence for a day that may have one (`LoadPhase`).
-                        VStack(alignment: .leading, spacing: 8) {
-                            LoadingBar(width: 240, height: 12)
-                            LoadingBar(width: 180, height: 12)
-                        }
-                        .padding(.horizontal, 4)
+                        ForgeLinesLoading().padding(.horizontal, 4)
                     } else if let todayWorkouts, todayWorkouts.isEmpty {
                         Text("No workout yet today. Effort also counts everyday movement and heart rate through the day.")
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
@@ -361,10 +357,7 @@ struct ForgeDailyChart: View {
     }
 
     static func weekdayLetter(_ dayKey: String) -> String? {
-        let parser = DateFormatter()
-        parser.locale = Locale(identifier: "en_US_POSIX")
-        parser.dateFormat = "yyyy-MM-dd"
-        guard let date = parser.date(from: dayKey) else { return nil }
+        guard let date = StoreReader.localDay(fromKey: dayKey) else { return nil }
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
     }
 
@@ -436,6 +429,8 @@ struct ForgeDailyChart: View {
                         Text(caption).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                } else if !repo.loaded {
+                    ForgeLinesLoading()
                 } else {
                     Text("Not enough days yet.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
