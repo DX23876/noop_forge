@@ -55,13 +55,18 @@ public enum StudioRuns {
     /// The longest threshold block; a longer dose is split with two easy minutes between.
     static let longestThresholdBlock = 12.0
 
-    /// The kinds a quality run takes in a phase, in order of preference. Hills and fartlek fill the second quality run;
+    /// The kinds a quality run takes in a phase, in order of preference. Hills and fartlek fill the second quality run
+    /// and hills every second block of the first;
     /// `flat` keeps hills out for legs the wearer asked to spare.
     static func kinds(phase: StudioPhase.Kind, nth: Int, turn: Int, model: StudioPeriodization,
                       flat: Bool) -> [StudioRunKind] {
         switch phase {
         case .build, .intensification, .accumulation:
-            if nth == 0 { return [model == .pyramidal ? .threshold : .intervals] }
+            if nth == 0 {
+                // Every second block climbs instead: with one quality run a week, hills come in no other way.
+                let main: StudioRunKind = model == .pyramidal ? .threshold : .intervals
+                return turn % 2 == 1 && !flat ? [.hills, main] : [main]
+            }
             return turn % 2 == 0 && !flat ? [.hills, .fartlek] : [.fartlek]
         case .taper: return [.intervals]
         default: return nth == 0 ? [.intervals] : (model == .pyramidal ? [.threshold] : [.fartlek])

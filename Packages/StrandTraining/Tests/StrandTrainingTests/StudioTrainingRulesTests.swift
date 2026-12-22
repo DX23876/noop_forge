@@ -123,13 +123,14 @@ final class StudioTrainingRulesTests: XCTestCase {
         case "races on the way": return [race("a", .running, 21_097, week: 12, .a), race("b", .running, 10_000, week: 7, .b),
                                          race("c", .cycling, 60_000, week: 4, .c), strength]
         case "ride": return [ride]
+        case "run": return [run]
         case "health": return [StudioGoal(id: "health", kind: .health)]
         default: return [StudioGoal(id: "swim", kind: .endurance, family: .swimming), run]
         }
     }
 
     static let stacks = ["strength+run", "marathon+strength", "ride race+muscle", "ride+run+strength",
-                         "races on the way", "ride", "health", "swim+run"]
+                         "races on the way", "ride", "run", "health", "swim+run"]
     static let weekdays: [[TrainingWeekday]] = [
         [.tuesday, .saturday], [.monday, .wednesday, .friday], [.tuesday, .thursday, .saturday, .sunday],
         [.monday, .tuesday, .thursday, .friday, .sunday], TrainingWeekday.allCases.filter { $0 != .friday },
