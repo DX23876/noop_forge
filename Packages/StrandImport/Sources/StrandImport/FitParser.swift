@@ -88,6 +88,19 @@ enum FitParser {
         return decoder.buildResult()
     }
 
+    /// The messages of the kinds in `globals` as their raw field bytes, in file order; nil for a file that is not FIT.
+    /// The same walk as `parse`, for files that hold no activity (`FitWorkoutReader`).
+    static func rawMessages(data: Data, globals: Set<Int>) -> [FitRawMessage]? {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 12, bytes[0] >= 12, Int(bytes[0]) <= bytes.count,
+              Array(bytes[8..<12]) == Array(".FIT".utf8) else { return nil }
+        let start = Int(bytes[0])
+        var decoder = FitDecoder(bytes: bytes, end: min(start + Int(readU32LE(bytes, 4)), bytes.count))
+        decoder.rawGlobals = globals
+        decoder.run(from: start)
+        return decoder.rawMessages
+    }
+
     // MARK: - Little-endian readers (bounds are the caller's responsibility; these assume validity)
 
     static func readU16LE(_ b: [UInt8], _ i: Int) -> UInt16 {
@@ -101,9 +114,31 @@ enum FitParser {
     }
 }
 
+/// One message as it stands in the file: field number to little-endian bytes.
+struct FitRawMessage {
+    let global: Int
+    let fields: [Int: [UInt8]]
+
+    /// An unsigned number of up to four bytes; nil when absent or the FIT "invalid" value of its size.
+    func number(_ field: Int) -> Int? {
+        guard let b = fields[field], (1...4).contains(b.count), b.contains(where: { $0 != 0xFF }) else { return nil }
+        return b.enumerated().reduce(0) { $0 | Int($1.element) << (8 * $1.offset) }
+    }
+
+    func text(_ field: Int) -> String? {
+        guard let b = fields[field] else { return nil }
+        let s = String(decoding: b.prefix { $0 != 0 }, as: UTF8.self)
+        return s.isEmpty ? nil : s
+    }
+}
+
 // MARK: - Decoder
 
 private struct FitDecoder {
+    /// Kinds of message kept raw (`FitParser.rawMessages`); empty while an activity is read.
+    var rawGlobals: Set<Int> = []
+    private(set) var rawMessages: [FitRawMessage] = []
+
     let bytes: [UInt8]
     let end: Int
 
@@ -233,6 +268,18 @@ private struct FitDecoder {
     // MARK: - Data parsing
 
     private mutating func consumeData(_ def: Definition, at start: Int) {
+        if !rawGlobals.isEmpty {
+            guard rawGlobals.contains(def.globalNum) else { return }
+            var fields: [Int: [UInt8]] = [:]
+            var offset = start
+            for f in def.fields {
+                let raw = Array(bytes[offset..<offset + f.size])
+                fields[f.num] = def.bigEndian && f.baseType & 0x80 != 0 ? raw.reversed() : raw
+                offset += f.size
+            }
+            rawMessages.append(FitRawMessage(global: def.globalNum, fields: fields))
+            return
+        }
         switch def.globalNum {
         // file_id (0) is read by some parsers to gate on activity-vs-course; we don't gate (a course /
         // workout file can still carry a useful track), matching the Kotlin decoder — so it's skipped.
