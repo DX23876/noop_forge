@@ -616,7 +616,7 @@ public enum CoreTraining {
             // Pauses or resumes the workout (`NativeWorkoutSessionModel.toggleWorkoutPause`), and with it a timed set
             // that is running. Android's rest runs on the page and is not part of the draft.
             let now = Int(Date().timeIntervalSince1970)
-            if draft.state == .active { WorkoutStepRules.pauseWorkout(&draft, now: now) } else { WorkoutStepRules.resumeWorkout(&draft, now: now) }
+            if draft.state == .active { NativeWorkoutEngine.pauseWorkout(&draft, now: now) } else { NativeWorkoutEngine.resumeWorkout(&draft, now: now) }
         case "workoutNote":
             let note = (args["note"] as? String) ?? ""
             draft.note = note.isEmpty ? nil : note

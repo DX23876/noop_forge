@@ -148,7 +148,7 @@ enum CoreStrengthRound {
             guard let draft = (try? await store.workoutDraft()) ?? nil, let exercise = uuid("exercise"), let set = uuid("set"),
                   let e = draft.exercises.firstIndex(where: { $0.id == exercise }),
                   let i = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return CoreRead.json(Rest(seconds: 0)) }
-            let timer = WorkoutStepRules.restTimer(afterSet: i, ofExercise: e, in: draft, restPauseSeconds: int("restPauseSeconds") ?? 20,
+            let timer = NativeWorkoutEngine.restTimer(afterSet: i, ofExercise: e, in: draft, restPauseSeconds: int("restPauseSeconds") ?? 20,
                                                    rules: TrainingPreferences.restRules, now: now)
             return CoreRead.json(Rest(seconds: timer.map { $0.endsAtTs - $0.startedAtTs } ?? 0))
         case "training.round.clock":

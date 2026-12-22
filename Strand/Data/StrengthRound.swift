@@ -215,7 +215,7 @@ enum StrengthRound {
     static func endurance(store: WhoopStore, _ ask: EnduranceAsk, now: Date = Date()) async -> StrengthEndurancePage {
         let today = TrainingBlockState.dayKey(now)
         var days = ask.daysToRace
-        if days == nil, let race = (try? await store.activeStudioPlan())?.plan.goals.anchorEvent(today: today)?.dueDay {
+        if days == nil, let race = (try? await store.activeStudioPlan())?.plan?.goals.anchorEvent(today: today)?.dueDay {
             days = StudioDay.days(from: today, to: race)
         }
         let own = EnduranceStrength.phase(daysToRace: days), phase = ask.phase ?? own
