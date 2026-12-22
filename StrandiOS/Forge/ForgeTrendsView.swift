@@ -39,10 +39,13 @@ struct ForgeTrendsView: View {
     /// The stored days before the app's live window (`repo.days`, the last 120 days), read once per refresh
     /// (`TrendHistoryRead`, the same merge Android's series read), so a year, two years and all history reach back.
     @State private var olderDays: [DailyMetric] = ForgeTrendsView.kept?.olderDays ?? []
+    /// The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`).
+    @State private var importEnds: [ImportedHistoryEnd.Score: String] = ForgeTrendsView.kept?.importEnds ?? [:]
 
     /// What the page last read and prepared in this run, kept in memory (`ForgeLastValues`).
     private struct Kept {
         var restByDay: [String: Double] = [:]
+        var importEnds: [ImportedHistoryEnd.Score: String] = [:]
         var olderDays: [DailyMetric] = []
         var range: TrendsView.Range?
         var metrics: [String: TrendsView.ResolvedMetric] = [:]
@@ -141,6 +144,13 @@ struct ForgeTrendsView: View {
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
             Self.keep { $0.olderDays = olderDays; $0.restByDay = restByDay }
             await prepareMetrics()
+        }
+        .task(id: "\(repo.refreshSeq)-importEnds") {
+            guard let store = await repo.storeHandle() else { return }
+            let ends = await ImportedHistoryEnd.read(reader: repo.storeReader(store), to: Repository.localDayKey(Date()))
+            guard !Task.isCancelled else { return }
+            importEnds = ends
+            Self.keep { $0.importEnds = ends }
         }
         .task(id: "\(range.rawValue)") { await prepareMetrics() }
         .task(id: "\(calendarMode.rawValue)-\(repo.refreshSeq)-\(range.rawValue)") {
@@ -372,6 +382,7 @@ struct ForgeTrendsView: View {
         let pts = metrics[score.seriesKey]?.points ?? []
         let fmt = format(score)
         let shown = line(pts)
+        let importEnd = importEndDate(in: shown)
         let rangeY: ClosedRange<Double> = score == .effort
             ? HostedTrendData.valueRange(pts, fallback: 0...100, pad: 0.12) : 0...106
         return VStack(alignment: .leading, spacing: 14) {
@@ -417,9 +428,10 @@ struct ForgeTrendsView: View {
                 TrendChart(points: shown, gradient: Self.gradient(score.color), valueRange: rangeY,
                            showsArea: true, showsBars: TrendChartStyle(rawValue: trendChartStyleRaw) == .bar,
                            height: 190, valueFormat: fmt, accessibilityLabel: mean(pts).map(fmt) ?? "",
-                           nowCapColor: score.color)
+                           nowCapColor: score.color, boundaryDate: importEnd)
                     .id("\(score.rawValue)-\(range.rawValue)")
                     .transition(.opacity)
+                if let importEnd { ForgeImportedHistoryEndNote(day: importEnd) }
             } else {
                 Text("Not enough days in this range yet. Choose a longer range, or keep wearing the strap.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -448,6 +460,15 @@ struct ForgeTrendsView: View {
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .sensoryFeedback(.selection, trigger: score)
+    }
+
+    /// Where the chosen score's imported WHOOP history ends, when both sides show among `shown`.
+    private func importEndDate(in shown: [TrendPoint]) -> Date? {
+        guard let kind = ImportedHistoryEnd.Score(rawValue: score.seriesKey), let first = shown.first, let last = shown.last,
+              let day = ImportedHistoryEnd.line(at: importEnds[kind], firstShown: Self.dayParser.string(from: first.date),
+                                                lastShown: Self.dayParser.string(from: last.date))
+        else { return nil }
+        return Self.dayParser.date(from: day)
     }
 
     /// The score's move as a small badge: up or down, by how much, and whether that is good. Charge and Effort

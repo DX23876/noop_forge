@@ -301,6 +301,64 @@
         }
       }
     },
+    "From here calculated by Forge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab hier von Forge berechnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de aquí, calculado por Forge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir d’ici, calculé par Forge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da qui in poi calcolato da Forge"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtąd obliczane przez Forge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir daqui, calculado pelo Forge"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отсюда рассчитано в Forge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从这里起由 Forge 计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從這裡起由 Forge 計算"
+          }
+        }
+      }
+    },
     "How old your sleep, movement and heart make you" : {
       "localizations" : {
         "de" : {
@@ -779,6 +837,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這一週你的夜間平均值為 %1$@ 毫秒。根據最近三個月，你的平常範圍是 %2$@ 到 %3$@ 毫秒。平均值的波動比單個夜晚小，所以這個範圍更窄。某一週略微超出範圍很常見。"
+          }
+        }
+      }
+    },
+    "Up to this line the scores come from your WHOOP export. After it Forge works them out on this phone, so a step here can come from the change and not from you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu dieser Linie stammen die Werte aus deinem WHOOP-Export. Danach berechnet Forge sie auf diesem Telefon, ein Sprung an dieser Stelle kann also vom Wechsel kommen und nicht von dir."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta esta línea, las puntuaciones vienen de tu exportación de WHOOP. Después las calcula Forge en este teléfono, así que un salto aquí puede deberse al cambio y no a ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à cette ligne, les scores viennent de ton export WHOOP. Ensuite, Forge les calcule sur ce téléphone : un saut à cet endroit peut donc venir du changement et non de toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a questa linea i punteggi vengono dalla tua esportazione WHOOP. Dopo li calcola Forge su questo telefono, quindi un salto in questo punto può dipendere dal cambio e non da te."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do tej linii wyniki pochodzą z twojego eksportu WHOOP. Dalej oblicza je Forge na tym telefonie, więc skok w tym miejscu może wynikać ze zmiany, a nie z ciebie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até esta linha, as pontuações vêm da tua exportação da WHOOP. Depois é o Forge que as calcula neste telemóvel, por isso um salto aqui pode vir da mudança e não de ti."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До этой линии оценки взяты из вашего экспорта WHOOP. Дальше их рассчитывает Forge на этом телефоне, поэтому скачок здесь может объясняться сменой расчёта, а не вами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这条线之前的分数来自你的 WHOOP 导出数据。之后由 Forge 在这部手机上计算，因此这里的跳变可能来自计算方式的改变，而不是你自己。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這條線之前的分數來自你的 WHOOP 匯出資料。之後由 Forge 在這支手機上計算，因此這裡的跳變可能來自計算方式的改變，而不是你自己。"
           }
         }
       }

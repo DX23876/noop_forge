@@ -67,8 +67,8 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWeight*.kt"]
     },
     "trends": {
-      "ios": ["StrandiOS/Forge/ForgeTrendsView.swift", "Strand/Screens/Trends*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTrends.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt"]
+      "ios": ["StrandiOS/Forge/ForgeImportedHistoryEndNote.swift", "StrandiOS/Forge/ForgeTrendsView.swift", "Strand/Screens/Trends*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeImportedHistoryEnd.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeTrends.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt"]
     },
     "ageless": {
       "ios": ["StrandiOS/Forge/ForgeAge*.swift", "StrandiOS/Forge/ForgeAgingSpeed.swift", "Strand/Screens/AgeLess*.swift", "Strand/Screens/Healthspan*.swift"],
