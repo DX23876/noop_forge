@@ -121,6 +121,7 @@ struct RoutineEditorView: View {
     let onDelete: (UUID) -> Void
     @State private var showingExercises = false
     @State private var confirmingDelete = false
+    @State private var circuitGroup: CircuitGroupRequest?
     @AppStorage(TrainingPreferences.newExerciseSetsKey) private var newExerciseSets =
         TrainingPreferences.defaultNewExerciseSets
     @AppStorage(TrainingPreferences.defaultRestKey) private var defaultRest =
@@ -231,6 +232,7 @@ struct RoutineEditorView: View {
                     Text("About \(SessionEstimate.minutes(routine)) minutes, with the rests as set.")
                 }
             }
+            circuitSection
             Section("Progression") {
                 Picker("Method", selection: $routine.defaultProgression.policy) {
                     Text("Off").tag(ProgressionPolicy.off)
@@ -238,6 +240,7 @@ struct RoutineEditorView: View {
                     Text("Double progression").tag(ProgressionPolicy.doubleProgression)
                     Text("Greyskull LP").tag(ProgressionPolicy.greyskullLP)
                     Text("Time progression").tag(ProgressionPolicy.time)
+                    Text("Triple progression").tag(ProgressionPolicy.tripleProgression)
                 }
                 if routine.defaultProgression.policy != .off {
                     Stepper("Rep range: \(routine.defaultProgression.repsMin)–\(routine.defaultProgression.repsMax)",
@@ -292,6 +295,46 @@ struct RoutineEditorView: View {
         }
     }
 
+    /// Every superset of the routine, and whether it runs against a clock.
+    @ViewBuilder private var circuitSection: some View {
+        let groups = supersetGroups
+        if !groups.isEmpty {
+            Section {
+                ForEach(groups, id: \.self) { group in
+                    Button { circuitGroup = CircuitGroupRequest(id: group) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(routine.exercises.filter { $0.supersetId == group }.map { entry in
+                                exerciseById[entry.exerciseId].map { ExerciseNameText.title($0) } ?? entry.exerciseId
+                            }.joined(separator: " + ")).foregroundStyle(StrandPalette.textPrimary)
+                            Text(circuit(of: group).map {
+                                StrengthRoundText.circuit($0.kind) + " · " + StrengthRoundText.circuitPlan($0)
+                            } ?? String(localized: "Set by set, without a clock"))
+                                .font(.caption).foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: { Text("Supersets and circuits") } footer: { Text("Tap one to run it as rounds on the clock.") }
+            .sheet(item: $circuitGroup) { request in
+                CircuitSetupSheet(group: request.id, plan: circuit(of: request.id), onSave: { plan in
+                    routine.circuits = (routine.circuits ?? []).filter { $0.groupId != plan.groupId } + [plan]
+                }, onRemove: {
+                    routine.circuits?.removeAll { $0.groupId == request.id }
+                    if routine.circuits?.isEmpty == true { routine.circuits = nil }
+                })
+            }
+        }
+    }
+
+    private var supersetGroups: [UUID] {
+        var seen = Set<UUID>()
+        return routine.exercises.compactMap(\.supersetId).filter { seen.insert($0).inserted }
+    }
+
+    private func circuit(of group: UUID) -> CircuitPlan? { routine.circuits?.first { $0.groupId == group } }
+
     private var progressionWeightBinding: Binding<Double> {
         Binding(
             get: { TrainingPreferences.displayWeight(routine.defaultProgression.weightIncrementKg,
@@ -318,8 +361,14 @@ struct RoutineEditorView: View {
                 routine.exercises[index].supersetId = nil
             }
         }
+        // A circuit without its exercises would come back with the next superset of that id.
+        let left = Set(routine.exercises.compactMap(\.supersetId))
+        routine.circuits?.removeAll { !left.contains($0.groupId) }
+        if routine.circuits?.isEmpty == true { routine.circuits = nil }
     }
 }
+
+private struct CircuitGroupRequest: Identifiable { let id: UUID }
 
 /// Names the most involved muscles of a planned routine for compact previews.
 private enum TrainingRoutineMuscles {
@@ -458,19 +507,7 @@ private struct RoutineExerciseEditor: View {
                 Button("Add working set") { entry.sets.append(.init(repsMin: 8, repsMax: 12)) }
                 Button("Add warm-up set") { entry.sets.append(.init(phase: .warmup, repsMin: 8, repsMax: 8)) }
             }
-            Section("Progression override") {
-                // nil follows the routine default; an explicit `.off` disables progression for this exercise.
-                Picker("Method", selection: Binding<ProgressionPolicy?>(
-                    get: { entry.progression?.policy },
-                    set: { value in entry.progression = value.map { ProgressionConfiguration(policy: $0) } })) {
-                    Text("Use routine default").tag(ProgressionPolicy?.none)
-                    Text("Off").tag(ProgressionPolicy?.some(.off))
-                    Text("Linear").tag(ProgressionPolicy?.some(.linear))
-                    Text("Double progression").tag(ProgressionPolicy?.some(.doubleProgression))
-                    Text("Greyskull LP").tag(ProgressionPolicy?.some(.greyskullLP))
-                    Text("Time progression").tag(ProgressionPolicy?.some(.time))
-                }
-            }
+            ExerciseProgressionSections(entry: $entry, exercise: exercise)
         }
         .forgeListBackground()
         .navigationTitle(exercise.map { ExerciseNameText.title($0) } ?? String(localized: "Exercise"))

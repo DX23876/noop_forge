@@ -17,6 +17,8 @@ enum StrengthRound {
         var doses: [MuscleDoseOffer] = []
         /// The week of a plan whose sets rise, nil for any other plan.
         var week: VolumeRamp.Week?
+        /// The week after it, as this week's sessions and answers leave it so far.
+        var nextWeek: VolumeRamp.Week?
         /// What is in force today and can be taken back.
         var dayTaken: StrengthAdjustments.DayChoice?
         var eased: [StrengthAdjustments.EasedExercise] = []
@@ -67,9 +69,11 @@ enum StrengthRound {
             let dosed = slots.map {
                 VolumeRamp.Slot(lineId: $0.lineId, muscleId: $0.muscleId, sets: counts[$0.lineId] ?? $0.sets, perWeek: $0.perWeek)
             }
-            out.week = VolumeRamp.week(block: block, today: today, baseSets: VolumeRamp.weeklySets(dosed),
-                                       readings: MuscleFeedback.readings(workouts: workouts, answers: answers, exercises: byId,
-                                                                         since: start, day: StrengthDraftBuilder.day))
+            let base = VolumeRamp.weeklySets(dosed)
+            let readings = MuscleFeedback.readings(workouts: workouts, answers: answers, exercises: byId, since: start,
+                                                   day: StrengthDraftBuilder.day)
+            out.week = VolumeRamp.week(block: block, today: today, baseSets: base, readings: readings)
+            out.nextWeek = VolumeRamp.week(block: block, today: StudioDay.add(today, 7), baseSets: base, readings: readings)
         } else if !wholePlan {
             // A dose is offered from what the wearer answered, never from the log alone: a set count is not changed
             // because somebody lifted a little less twice.
@@ -148,6 +152,26 @@ enum StrengthRound {
         }
     }
 
+    /// Everything the page after a session shows, worded: the muscles with what was answered, what follows from it, and
+    /// the structural differences to its routine. Nil when the session is not in the store.
+    static func afterSession(store: WhoopStore, workoutId: UUID, history: ResolvedStrengthHistory,
+                             now: Date = Date()) async -> StrengthAfterSession? {
+        guard let (workout, _) = await session(store: store, id: workoutId) else { return nil }
+        let asked = await questions(store: store, workoutId: workoutId)
+        let update = await structure(store: store, workoutId: workoutId)
+        let offers = await offers(store: store, history: history, now: now)
+        let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return StrengthAfterSession(workout: workout, day: StrengthDraftBuilder.day(workout), questions: asked,
+                                    structure: update, offers: offers) { StrengthRoundText.exercise($0, in: library) }
+    }
+
+    static func cards(store: WhoopStore, history: ResolvedStrengthHistory, now: Date = Date()) async -> StrengthRoundCards {
+        let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return StrengthRoundCards(await offers(store: store, history: history, now: now)) {
+            StrengthRoundText.exercise($0, in: library)
+        }
+    }
+
     static func structure(store: WhoopStore, workoutId: UUID) async -> RoutineStructureUpdate {
         guard let (workout, _) = await session(store: store, id: workoutId) else { return RoutineStructureUpdate(changes: []) }
         let routines = ((try? await store.trainingRoutines()) ?? []).filter { workout.routineIds.contains($0.id) }
@@ -186,6 +210,45 @@ enum StrengthRound {
 
     // MARK: Training max
 
+    /// Strength training beside running or cycling, for the phase the next race of the followed plan sets, or the one
+    /// asked for. A preview: `createEndurance` makes the routines.
+    static func endurance(store: WhoopStore, _ ask: EnduranceAsk, now: Date = Date()) async -> StrengthEndurancePage {
+        let today = TrainingBlockState.dayKey(now)
+        var days = ask.daysToRace
+        if days == nil, let race = (try? await store.activeStudioPlan())?.plan?.goals.anchorEvent(today: today)?.dueDay {
+            days = StudioDay.days(from: today, to: race)
+        }
+        let own = EnduranceStrength.phase(daysToRace: days), phase = ask.phase ?? own
+        let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
+                                 uniquingKeysWith: { a, _ in a })
+        let at = Int(now.timeIntervalSince1970)
+        var routines = EnduranceStrength.routines(ask.sport, phase: phase, gear: ask.gear, library: library,
+                                                  titles: ask.titles ?? StrengthRoundText.enduranceTitles(ask.sport), now: at)
+        if ask.mobility {
+            routines.append(EnduranceStrength.mobilityRoutine(
+                ask.sport, library: library, title: ask.titles?.last ?? StrengthRoundText.mobilityTitle(ask.sport), now: at))
+        }
+        return StrengthEndurancePage(phase: phase, ownPhase: own, daysToRace: days, routines: routines,
+                                     prescription: EnduranceStrength.prescription(ask.sport, phase: phase), library: library)
+    }
+
+    /// Saves the routines of a preview to the library, and with them the record that takes them back.
+    static func createEndurance(store: WhoopStore, _ page: StrengthEndurancePage, now: Date = Date()) async -> UUID? {
+        guard !page.routines.isEmpty else { return nil }
+        let change = TrainingChange(at: Int(now.timeIntervalSince1970), source: .offer, routinesAfter: page.routines)
+        return (try? await store.applyTrainingChange(change)) == nil ? nil : change.id
+    }
+
+    struct EnduranceAsk: Equatable {
+        var sport: EnduranceStrength.Sport = .running
+        /// Nil: the phase the race sets, the time far from one without a race.
+        var phase: EnduranceStrength.Phase?
+        var gear: EnduranceStrength.Gear = .gym
+        var mobility = true
+        var daysToRace: Int?
+        var titles: [String]?
+    }
+
     struct TrainingMaxView: Encodable, Equatable {
         /// The estimated one-rep max as a range, from the best set of the last 90 days.
         let range: OneRepMaxRange?
@@ -194,6 +257,16 @@ enum StrengthRound {
         /// Where the wave stands, for an exercise that has one.
         let state: TrainingMaxPlan.State?
         let sets: [RoutineSetPlan]
+    }
+
+    /// The same for an exercise named by its id, read from the store.
+    static func trainingMax(store: WhoopStore, history: ResolvedStrengthHistory, exerciseId: String, plan: TrainingMaxPlan?,
+                            now: Date = Date()) async -> TrainingMaxView? {
+        let library = (try? await store.trainingExercises()) ?? [], at = Int(now.timeIntervalSince1970)
+        guard let exercise = library.first(where: { $0.id == exerciseId }) else { return nil }
+        let workouts = (try? await store.nativeWorkouts(from: at - TrainingHistoryWindow.allDays * 86_400, to: at + 86_400)) ?? []
+        return trainingMax(exercise: exercise, plan: plan, performance: TrainingPerformanceHistory(
+            native: workouts, resolved: history, exercises: library), now: now)
     }
 
     static func trainingMax(exercise: TrainingExercise, plan: TrainingMaxPlan?, performance: TrainingPerformanceHistory,

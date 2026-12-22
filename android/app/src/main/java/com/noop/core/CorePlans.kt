@@ -22,7 +22,9 @@ object CorePlans {
     data class Block(val weeks: Int, val progression: String, val deloadInFinalWeek: Boolean,
                      val deloadEveryWeeks: Int?, val deloadFactor: Double,
                      /** Null while the plan rests: a plan nobody follows has no week to report. */
-                     val week: Int?, val isDeload: Boolean, val isFinished: Boolean)
+                     val week: Int?, val isDeload: Boolean, val isFinished: Boolean,
+                     /** The lifter's experience while the sets rise with the answers (`VolumeRampPlan`); null while they do not. */
+                     val risingSets: String? = null)
 
     data class Plan(val id: String, val title: String, val kind: String, val notes: String?,
                     val isActive: Boolean, val sessionsPerWeek: Int?, val cardioMinutesPerWeek: Int?,
@@ -66,25 +68,49 @@ object CorePlans {
 
 
     data class SetPlan(val id: String, val phase: String, val weightKg: Double?, val repsMin: Int?,
-                       val repsMax: Int?, val durationS: Int?) {
+                       val repsMax: Int?, val durationS: Int?, val holdPerRepS: Int? = null) {
         val isWarmup get() = phase == "warmup"
     }
 
     data class Progression(val policy: String, val weightIncrementKg: Double, val repsMin: Int,
-                           val repsMax: Int, val failuresBeforeDeload: Int)
+                           val repsMax: Int, val failuresBeforeDeload: Int,
+                           /** Sets a triple progression adds before the weight goes up. */
+                           val extraSets: Int = 1,
+                           /** The training max and its week as the core keeps them (`TrainingMaxPlan`). */
+                           val trainingMax: JSONObject? = null)
 
     data class RoutineExerciseDetail(val id: String, val exerciseId: String, val title: String,
                                      val mode: String, val restSeconds: Int, val warmupRestSeconds: Int?,
                                      val supersetId: String?, val note: String?,
                                      /** Null when the exercise follows the routine's own default. */
-                                     val progression: Progression?, val sets: List<SetPlan>) {
+                                     val progression: Progression?, val sets: List<SetPlan>,
+                                     /** The exercise's own warm-up; null while it follows Settings. */
+                                     val warmupSteps: List<WarmupStep>? = null, val unilateral: Boolean = false) {
         val workSets get() = sets.count { !it.isWarmup }
     }
 
     data class RoutineDetail(val id: String, val title: String, val notes: String?, val planId: String?,
                              val planTitle: String?, val weekdays: List<Int>, val minutes: Int,
                              val defaultProgression: Progression, val excludeFromProgression: Boolean,
-                             val exercises: List<RoutineExerciseDetail>)
+                             val exercises: List<RoutineExerciseDetail>,
+                             /** The supersets that run on the clock (`CircuitPlan`), each with its words. */
+                             val circuits: List<Pair<JSONObject, String>> = emptyList())
+
+    /** One step of a warm-up: its share of the first working set and its repetitions (`WarmupStep`). */
+    data class WarmupStep(val share: Double, val reps: Int) {
+        val percent get() = Math.round(share * 100).toInt()
+
+        companion object {
+            /** At most this many steps (`WarmupSteps.maximumSteps`). */
+            const val MAXIMUM = 6
+            /** Forge's own ramp (`WarmupSteps.standard`), shown while nothing else is stored. */
+            val STANDARD = listOf(WarmupStep(0.35, 6), WarmupStep(0.575, 6), WarmupStep(0.8, 6))
+
+            fun parse(a: JSONArray?): List<WarmupStep> = a.objects().map { WarmupStep(it.getDouble("share"), it.getInt("reps")) }
+            fun wire(steps: List<WarmupStep>): JSONArray =
+                JSONArray().apply { steps.forEach { put(JSONObject().put("share", it.share).put("reps", it.reps)) } }
+        }
+    }
 
     data class Snapshot(val plans: List<Plan>, val templates: List<Template>) {
         val activeStrength get() = plans.firstOrNull { it.isActive && it.kind == "strength" }
@@ -190,7 +216,9 @@ object CorePlans {
              sessionsPerWeek: Int? = null, cardioMinutesPerWeek: Int? = null,
              blockWeeks: Int? = null, deloadInFinalWeek: Boolean? = null, deloadEveryWeeks: Int? = null,
              blockProgression: String? = null, clearBlock: Boolean = false,
-             targets: Boolean = false): String? {
+             targets: Boolean = false,
+             /** `beginner`, `intermediate` or `advanced` lets the block's sets rise with the answers; "" turns it off. */
+             risingSets: String? = null): String? {
         val args = JSONObject()
         if (id != null) args.put("id", id)
         if (title != null) args.put("title", title)
@@ -207,6 +235,7 @@ object CorePlans {
             if (deloadInFinalWeek != null) args.put("deloadInFinalWeek", deloadInFinalWeek)
             args.put("deloadEveryWeeks", deloadEveryWeeks ?: JSONObject.NULL)
             if (blockProgression != null) args.put("blockProgression", blockProgression)
+            if (risingSets != null) args.put("risingSets", risingSets)
         }
         return call("plans.save", args)?.let {
             runCatching { JSONObject(it).optString("id").ifEmpty { null } }.getOrNull()
@@ -516,7 +545,7 @@ object CorePlans {
                 Block(b.optInt("weeks"), b.optString("progression", "none"),
                       b.optBoolean("deloadInFinalWeek"), b.optIntOrNull("deloadEveryWeeks"),
                       b.optDouble("deloadFactor", 0.9), b.optIntOrNull("week"),
-                      b.optBoolean("isDeload"), b.optBoolean("isFinished"))
+                      b.optBoolean("isDeload"), b.optBoolean("isFinished"), b.optStringOrNull("risingSets"))
             },
             o.optJSONArray("routines").objects().map {
                 Routine(it.getString("id"), it.optString("title"), it.optInt("exerciseCount"),
@@ -603,9 +632,11 @@ object CorePlans {
                             e.optJSONArray("sets").objects().map { set ->
                                 SetPlan(set.getString("id"), set.optString("phase", "work"),
                                         set.optDoubleOrNull("weightKg"), set.optIntOrNull("repsMin"),
-                                        set.optIntOrNull("repsMax"), set.optIntOrNull("durationS"))
-                            })
-                    })
+                                        set.optIntOrNull("repsMax"), set.optIntOrNull("durationS"), set.optIntOrNull("holdPerRepS"))
+                            },
+                            e.optJSONArray("warmupSteps")?.let(WarmupStep::parse), e.optBoolean("isUnilateral"))
+                    },
+                    o.optJSONArray("circuits").objects().zip(o.optJSONArray("circuitTexts").strings()))
             }.getOrNull()
         }
 
@@ -631,7 +662,8 @@ object CorePlans {
 
     private fun parseProgression(o: JSONObject) = Progression(
         o.optString("policy", "off"), o.optDouble("weightIncrementKg", 2.5),
-        o.optInt("repsMin", 6), o.optInt("repsMax", 10), o.optInt("failuresBeforeDeload", 3))
+        o.optInt("repsMin", 6), o.optInt("repsMax", 10), o.optInt("failuresBeforeDeload", 3),
+        o.optInt("extraSets", 1), o.optJSONObject("trainingMax"))
 
     private fun JSONArray?.objects(): List<JSONObject> =
         if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }

@@ -108,33 +108,38 @@ struct GymRestReadyLine: View {
 /// rule of thumb. One tap takes it, the cross leaves the session as planned.
 struct GymLighterDayCard: View {
     let day: GymCoach.LighterDay
-    let onTake: () -> Void
+    /// Taken in the way the wearer chose; fewer sets come first, as the suggestion.
+    let onTake: (StrengthAdjustments.DayChoice) -> Void
     let onDismiss: () -> Void
 
     var body: some View {
         NoopCard(tint: StrandPalette.accent) {
-            HStack(alignment: .center, spacing: 8) {
-                Image(systemName: "arrow.down.circle.fill")
-                    .foregroundStyle(StrandPalette.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(GymCoachText.lighterTitle).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text(GymCoachText.lighterReason(day, chargeName: DomainTheme.charge.productName) + " "
-                         + GymCoachText.lighterProposal(day))
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(GymCoachText.lighterBasis)
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(StrandPalette.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(GymCoachText.lighterTitle).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text(GymCoachText.lighterReason(day, chargeName: DomainTheme.charge.productName) + " "
+                             + GymCoachText.lighterProposal(day))
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(GymCoachText.lighterBasis)
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Button { onDismiss() } label: {
+                        Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    .buttonStyle(.plain)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel(Text("Dismiss"))
                 }
-                Spacer(minLength: 8)
-                Button("Use it") { onTake() }
-                    .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
-                Button { onDismiss() } label: {
-                    Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
+                NoopButton("Fewer sets", kind: .primary, fullWidth: true) { onTake(.fewerSets) }
+                HStack(spacing: 8) {
+                    NoopButton("Lighter weights", kind: .secondary, fullWidth: true) { onTake(.lighterWeight) }
+                    NoopButton("Both", kind: .secondary, fullWidth: true) { onTake(.both) }
                 }
-                .buttonStyle(.plain)
-                .frame(minWidth: 44, minHeight: 44)
-                .accessibilityLabel(Text("Dismiss"))
             }
         }
     }
