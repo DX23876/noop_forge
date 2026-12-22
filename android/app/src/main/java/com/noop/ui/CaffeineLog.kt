@@ -102,10 +102,14 @@ internal fun sanitiseCaffeineMg(input: String?): Double? {
     return minOf(v, 2000.0)
 }
 
-/** Append a logged intake (newest-first) and persist. Returns the new list. */
-internal fun addCaffeineIntake(context: Context, atEpochSec: Long, mgInput: String?): List<CaffeineIntake> {
-    val intake = CaffeineIntake(UUID.randomUUID().toString(), atEpochSec, sanitiseCaffeineMg(mgInput))
-    val next = (listOf(intake) + loadCaffeineIntakes(context)).sortedByDescending { it.atEpochSec }
+/** Append a logged intake (newest-first) and persist. Returns the new list. [id] is the intake's own when it has one (a
+ *  tap on the Log widget); one already in the list adds nothing, as on iOS. */
+internal fun addCaffeineIntake(context: Context, atEpochSec: Long, mgInput: String?,
+                               id: String = UUID.randomUUID().toString()): List<CaffeineIntake> {
+    val intake = CaffeineIntake(id, atEpochSec, sanitiseCaffeineMg(mgInput))
+    val held = loadCaffeineIntakes(context)
+    if (held.any { it.id == id }) return held
+    val next = (listOf(intake) + held).sortedByDescending { it.atEpochSec }
     saveCaffeineIntakes(context, next)
     // Into the journal too (journal plan 2026-12-07), under the intake's id, so caffeine counts once.
     val app = context.applicationContext

@@ -401,6 +401,11 @@
             android:name="com.noop.notif.SessionRatingActionReceiver"
             android:exported="false" />
 
+        <!-- The journal reminder's five mood faces (JournalReminder.kt). -->
+        <receiver
+            android:name="com.noop.notif.JournalMoodReceiver"
+            android:exported="false" />
+
         <!-- The goal notification buttons: tick off, remind in an hour (fork, GoalNoticeNotifier.kt). -->
         <receiver
             android:name="com.noop.notif.GoalNoticeActionReceiver"
@@ -681,6 +686,31 @@
         </receiver>
         <activity
             android:name="com.noop.widget.WeightWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/Theme.NOOP">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- The Log widget (iOS NOOPLogWidget): up to four entries, each logged with one tap. The tap's receiver is
+             ours alone; the widget's own is exported so the launcher can update it. -->
+        <receiver
+            android:name="com.noop.widget.QuickLogWidgetReceiver"
+            android:exported="true"
+            android:label="@string/ql_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_log_widget_info" />
+        </receiver>
+        <receiver
+            android:name="com.noop.widget.QuickLogTapReceiver"
+            android:exported="false" />
+        <activity
+            android:name="com.noop.widget.QuickLogWidgetConfigureActivity"
             android:exported="true"
             android:theme="@style/Theme.NOOP">
             <intent-filter>

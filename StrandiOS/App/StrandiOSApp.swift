@@ -157,6 +157,8 @@ struct StrandiOSApp: App {
         }
         // The Control Center controls (iOS 18) run in this process too, also when iOS launches NOOP just for one.
         ControlCenterBridge.install(model: model)
+        // The Log widget's taps as well.
+        QuickLogWidgetBridge.install(repo: model.repo)
         SemanticMemoryBackgroundTask.attach(coach: model.coach)
         // The scheduled morning brief's BGTask handler, registered before launch finishes for the same
         // reason as the three above: iOS only delivers a task whose identifier was registered at launch
@@ -598,6 +600,8 @@ struct StrandiOSApp: App {
         // safe no-op until the user opts in.
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .background { model.saveStressState() }
+            // An entry made in the app shows on the Log widget too, and a new medication in its choices.
+            if phase != .background { Task { @MainActor in await QuickLogWidgetBridge.refresh(repo: model.repo) } }
             if phase == .active {
                 model.traceAppState("foreground")
                 // The weight widgets' dates count down and a weigh-in may have arrived from Apple Health.

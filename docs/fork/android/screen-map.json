@@ -119,8 +119,12 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeBody*.kt"]
     },
     "log-sheet": {
-      "ios": ["StrandiOS/Forge/ForgeLogSheet.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLogSheet.kt"]
+      "ios": ["StrandiOS/Forge/ForgeLogSheet.swift", "StrandiOS/Forge/ForgeQuickLogCard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLogSheet.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeQuickLogCard.kt"]
+    },
+    "log-widget": {
+      "ios": ["StrandiOSWidgets/NOOPLogWidget.swift"],
+      "android": ["android/app/src/main/java/com/noop/widget/QuickLogWidget*.kt"]
     },
     "momentum": {
       "ios": ["Strand/Screens/Momentum*.swift"],

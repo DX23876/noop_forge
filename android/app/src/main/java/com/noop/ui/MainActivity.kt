@@ -94,6 +94,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.WeightWidgets.refresh(applicationContext) } }
+        // The Log widget's tiles and what it can be set to log.
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.QuickLogWidgets.refresh(applicationContext) } }
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
@@ -129,6 +131,8 @@ class MainActivity : ComponentActivity() {
         runCatching { com.noop.core.CoreCoachMemory.stopWatching(applicationContext) }
         val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
         Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
+        // What was logged in the app shows on the Log widget the wearer returns to.
+        com.noop.widget.QuickLogWidgets.refreshSoon(applicationContext)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

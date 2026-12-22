@@ -3399,8 +3399,11 @@ final class Repository: ObservableObject {
     private var journalIndexTask: Task<Void, Never>?
 
     /// A journal page wrote something: tonight's reminder and the coach's journal index catch up.
-    func journalWritten(day: String) {
-        JournalReminder.noteLogged(day: day)
+    ///
+    /// `answersDay` is false for a single thing logged in passing (a medication on the widget): that is no filled-in
+    /// journal, so the evening reminder still comes.
+    func journalWritten(day: String, answersDay: Bool = true) {
+        if answersDay { JournalReminder.noteLogged(day: day) }
         scheduleJournalIndexRefresh()
     }
 
