@@ -31,6 +31,7 @@ struct ForgeAgeLessPlanButton: View {
                         .font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
                         .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
+                        .tapArea(7)
                 }
                 .buttonStyle(.plain)
                 .sheet(isPresented: $open) {
@@ -46,6 +47,7 @@ struct ForgeAgeLessPlanButton: View {
                         .font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
                         .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
+                        .tapArea(7)
                 }
                 .buttonStyle(.plain)
                 .sheet(isPresented: $building) {

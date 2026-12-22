@@ -459,6 +459,11 @@ enum ForgeOpacity {
 }
 
 extension View {
+    /// Lets a control be touched `beyond` its drawn edge without taking more room, so one drawn smaller than 44 pt
+    /// still answers over 44 pt. Goes on the button's label. Inside a horizontal scroll row a touch outside the row's
+    /// own bounds is cut off, so there the height itself has to be 44 pt.
+    func tapArea(_ beyond: CGFloat) -> some View { contentShape(Rectangle().inset(by: -beyond)) }
+
     func forgeCard(radius: CGFloat = ForgeRadius.card, padding: CGFloat = 16, wash: Color? = nil) -> some View {
         modifier(ForgeCardModifier(radius: radius, padding: padding, wash: wash))
     }

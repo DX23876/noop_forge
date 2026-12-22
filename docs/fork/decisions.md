@@ -3919,3 +3919,23 @@ Analysis migration required: no
 Unverified: written without a Gradle build; the new JVM tests (`BatteryCheckGateTest`, `ForgeLiveFactsTest`) have not run.
 
 Analysis migration required: no
+
+### 2026-12-22 — Charts speak, Training pages swipe, Android captions wrap
+
+- **One sentence for every chart, from the core.** `ChartSpeech.summary` (range, latest value, direction) is what both
+  phones read out; Android asks for it with `read.chartSpeech`. Up or down is said only where a Mann-Kendall test finds
+  a trend (`SeriesDirection`), otherwise the sentence does not claim one. A new chart uses `spokenChart` (both phones); on the iPhone
+  `chartAudio` adds the audio graph. On Android the sentence is asked for only while a screen reader is on
+  (`rememberScreenReaderOn`).
+- **Small controls**: `tapArea` widens the touch on the iPhone without changing the drawing. Compose widens a small
+  clickable to 48 dp by itself.
+- **A page picker's swipe is `PageSwipe` / `Modifier.pageSwipe`**: one page per swipe, no wrap, 50 pt and clearly sideways.
+  Only the open page exists; its scroll place is kept. On Android the modifier goes outside the vertical scroll, so
+  whatever on the page takes the drag keeps it. On the iPhone a sideways row on such a page says so with
+  `forgeKeepsSideSwipe`. With "swipe between tabs" on, the iPhone changes the tab only past the
+  first or last page.
+- **Android captions** follow the iPhone's rule: wrap, at least two lines, side by side only where it fits.
+
+Unverified: neither app was built; the swipe was not tried on a phone, nor VoiceOver or TalkBack listened to.
+
+Analysis migration required: no

@@ -57,6 +57,9 @@ struct DietForecastChart: View {
         .frame(height: 200)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(summary))
+        .chartAudio(String(localized: "Weight"), [.placed(shown.map {
+            (at: Double($0.week), when: String(localized: "Week \($0.week)"), value: $0.midKg)
+        })], as: .mass(DietText.unitSystem))
     }
 
     /// The axis counts in the wearer's own unit, so its steps are round there too.

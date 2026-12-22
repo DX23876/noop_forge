@@ -191,6 +191,10 @@ struct WorkoutRecoveryTrendChart: View {
                 }
             }
         }
-        .accessibilityLabel("Heart-rate recovery trend in beats per minute")
+        .spokenChart(String(localized: "Heart-rate recovery trend in beats per minute"),
+                     [Self.oneLabel, Self.twoLabel, Self.fiveLabel].map { interval in
+                         SpokenSeries.dated(plots.filter { $0.interval == interval }.sorted { $0.startTs < $1.startTs }
+                                    .map { (date: $0.date, value: Double($0.value)) }, name: interval)
+                     }, as: .number())
     }
 }

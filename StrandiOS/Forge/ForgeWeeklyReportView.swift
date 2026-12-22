@@ -312,6 +312,9 @@ struct ForgeWeeklyReportView: View {
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(w.this) }
             .frame(height: 150)
+            .spokenChart(DomainTheme.charge.productName,
+                         [spoken(w.this, name: String(localized: "This week")) { $0.charge },
+                          spoken(w.last, name: String(localized: "Last week")) { $0.charge }], as: .number())
             legend([(String(localized: "This week"), ForgeColor.charge, false), (String(localized: "Last week"), ForgeColor.tertiary, true)])
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -338,6 +341,7 @@ struct ForgeWeeklyReportView: View {
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
             .frame(height: 140)
+            .spokenChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60))
             legend([(String(localized: "Asleep"), ForgeColor.rest, false),
                     (String(localized: "Need \(ForgeTodayView.hoursMinutes(need * 60)) h"), ForgeColor.secondary, true)])
         }
@@ -358,8 +362,20 @@ struct ForgeWeeklyReportView: View {
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
             .frame(height: 140)
+            .spokenChart(String(localized: "Training load"),
+                         spoken(week) { $0.effort.map { UnitFormatter.effortValue($0, scale: effortScale) } },
+                         as: .number(decimals: effortScale == .whoop ? 1 : 0))
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    /// A week's days that hold a value, for the ear.
+    private func spoken(_ week: ForgeWeekly.Week, name: String = "",
+                        _ value: (ForgeWeekly.DayValues) -> Double?) -> SpokenSeries {
+        SpokenSeries.dated(week.days.indices.compactMap { i in
+            guard let date = Self.parse(week.days[i]), let v = value(week.values[i]) else { return nil }
+            return (date: date, value: v)
+        }, name: name)
     }
 
     private func legend(_ items: [(String, Color, Bool)]) -> some View {

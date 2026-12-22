@@ -329,9 +329,9 @@ private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, read: Bo
                 }
                 Spacer(Modifier.width(ForgeMetrics.space3))
                 Column(Modifier.weight(1f)) {
-                    Text(rememberSessionName(row), style = Forge.type.headline, color = colors.text, maxLines = 1)
+                    Text(rememberSessionName(row), style = Forge.type.headline, color = colors.text, maxLines = 2)
                     Text(stringResource(R.string.forge_lw_when, day, clockText(row.startTs), stringResource(R.string.forge_tw_min, minutes)),
-                         style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+                         style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
                 }
                 row.strain?.let { e ->
                     Column(horizontalAlignment = Alignment.End) {

@@ -282,6 +282,9 @@ struct ForgeAgeLessDriverView: View {
                 .chartYScale(domain: min(-0.3, points.map(\.years).min() ?? 0)...max(0.3, points.map(\.years).max() ?? 0))
                 .chartXAxis(.hidden).chartYAxis(.hidden)
                 .frame(height: 84)
+                .spokenChart(String(localized: "Last weeks"), .placed(points.map {
+                    (at: Double($0.index), when: ForgeAgeLessView.weekLabel($0.day), value: $0.years)
+                }), as: .number(decimals: 1))
                 if !steady {
                     Text("\(HealthspanSection.signedYears(change)) since \(ForgeAgeLessView.weekLabel(first.day))")
                         .font(.system(.footnote, weight: .semibold))

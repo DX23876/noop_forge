@@ -496,7 +496,7 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: Strin
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(detail, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
         if (value != null) {

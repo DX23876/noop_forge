@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartLine
+import com.noop.core.ChartFigure
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -12,16 +14,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrainingHistory
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
-import com.noop.ui.UnitFormatter
+import com.noop.ui.UnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -128,7 +127,7 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
             HistoryAdaptations(o, o.lifts.mapIndexed { index, lift ->
                 HistoryCurve(lift.title, lift.values, listOf(TrainingLane.Strength.color,
                     TrainingLane.Strength.bright, TrainingLane.Strength.deep)[index % 3])
-            }, stringResource(R.string.forge_report_best_e1rm), { UnitFormatter.massFromKilograms(it, mass) })
+            }, stringResource(R.string.forge_report_best_e1rm), ChartFigure.Mass(mass == UnitSystem.IMPERIAL))
             TextButton(onClick = { choosingLifts = true }) {
                 Text(stringResource(if (lifts.isEmpty()) R.string.forge_history_lifts_auto else R.string.forge_history_lifts_choice))
             }
@@ -136,7 +135,7 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
         if (focus == "all" || focus == "cardio") HistoryLane(o, "cardio", o.cardio, TrainingLane.Cardio.color) {
             HistoryAdaptations(o, listOf(HistoryCurve("NOOP", o.vo2, TrainingLane.Cardio.color),
                 HistoryCurve("Apple Watch", o.vo2Apple, Forge.colors.textSecondary, dotsOnly = true)),
-                stringResource(R.string.forge_history_vo2), { historyNumber(it, 1) })
+                stringResource(R.string.forge_history_vo2), ChartFigure.Number(1))
         }
         if (focus == "all" || focus == "session") HistoryLane(o, "session", o.session, Forge.colors.textSecondary) {}
         ForgeCard(Modifier.fillMaxWidth()) {
@@ -204,15 +203,9 @@ private fun HistoryBars(o: CoreTrainingHistory.Output, periods: List<CoreTrainin
     val bands = periods.map { bandColor(it.band).takeIf { _ -> it.band != null } }
     val neutral = Forge.colors.textTertiary
     val highlight = Forge.colors.text
-    val missing = stringResource(R.string.forge_history_unmeasured)
-    val descriptions = periods.map { p ->
-        "${historyDate(p.start)}: ${p.total?.let { historyNumber(it) + " " + unit } ?: missing}" +
-            (if (p.unknownDays > 0) "; ${pluralStringResource(R.plurals.forge_history_unknown_days, p.unknownDays, p.unknownDays)}" else "") +
-            (p.estimatedTotal?.let { "; " + stringResource(R.string.forge_history_estimated, historyNumber(it)) } ?: "") +
-            (p.band?.let { "; " + bandLabel(it) } ?: "")
-    }
-    val description = descriptions.joinToString("; ")
-    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight).semantics { contentDescription = description }) {
+    // The figures of a single period are in its own lines; the chart says its course.
+    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight)
+               .spokenChart(unit, periods.mapNotNull { it.total })) {
         val strip = ForgeMetrics.space2.toPx()
         val top = strip * 2; val bottom = size.height - strip
         fun x(day: String, after: Boolean = false) = size.width * (LocalDate.parse(day).toEpochDay() + (if (after) 1 else 0) - start) / widthDays
@@ -251,7 +244,7 @@ private fun HistoryBars(o: CoreTrainingHistory.Output, periods: List<CoreTrainin
 private data class HistoryCurve(val title: String, val values: List<CoreTrainingHistory.Value>, val color: Color, val dotsOnly: Boolean = false)
 
 @Composable
-private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<HistoryCurve>, label: String, format: (Double) -> String) {
+private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<HistoryCurve>, label: String, figure: ChartFigure) {
     ReportNote(label)
     val valid = curves.flatMap { it.values }.mapNotNull { it.value }
     if (valid.isEmpty()) { ReportNote(stringResource(R.string.forge_no_data)); return }
@@ -259,8 +252,8 @@ private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<Histo
     val spread = (high - low).takeIf { it > 0 } ?: maxOf(1.0, kotlin.math.abs(high) * 0.1)
     val lower = low - spread * 0.1; val upper = high + spread * 0.1
     val start = LocalDate.parse(o.first).toEpochDay(); val end = LocalDate.parse(o.last).toEpochDay() + 1
-    val description = curves.joinToString("; ") { c -> c.title + ": " + c.values.mapNotNull { p -> p.value?.let { historyDate(p.start) + " " + format(it) } }.joinToString(", ") }
-    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f).semantics { contentDescription = description }) {
+    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f)
+               .spokenChart(label, curves.map { c -> ChartLine(c.title, c.values.mapNotNull { it.value }) }, figure)) {
         curves.forEach { curve ->
             var previous: Offset? = null
             curve.values.forEach { p ->

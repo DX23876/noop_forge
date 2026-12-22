@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartLine
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -635,8 +636,13 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
                                   stringResource(R.string.wt_one_year), stringResource(R.string.wt_all)), range, Modifier.fillMaxWidth()) { range = it }
             Spacer(Modifier.height(ForgeMetrics.space3))
             val cutoff = if (ranges[range] == 0) Long.MIN_VALUE else Instant.now().epochSecond - ranges[range] * 86_400L
-            WeightLines(s.readings.filter { it.at >= cutoff }, s.trend.filter { it.at >= cutoff }, s.goal?.target, s.goal?.band,
-                        Modifier.fillMaxWidth().height(220.dp))
+            val readings = s.readings.filter { it.at >= cutoff }
+            val trend = s.trend.filter { it.at >= cutoff }
+            // The page's other two charts stand beside their own figures and stay quiet, as on the iPhone.
+            WeightLines(readings, trend, s.goal?.target, s.goal?.band,
+                        Modifier.fillMaxWidth().height(220.dp).spokenChart(stringResource(R.string.wt_title), listOf(
+                            ChartLine(stringResource(R.string.wt_col_trend), trend.map { it.kg }),
+                            ChartLine(stringResource(R.string.wt_col_scale), readings.map { it.kg })), massFigure()))
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(stringResource(R.string.wt_chart_legend), style = Forge.type.caption, color = colors.textSecondary)
         }

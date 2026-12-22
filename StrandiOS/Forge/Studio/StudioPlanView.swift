@@ -258,6 +258,7 @@ struct StudioPlanView: View {
                                               : String(localized: "Start from your own week"))
                         .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.chargeInk)
                         .frame(minHeight: 32)
+                        .tapArea(6)
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, 32)

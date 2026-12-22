@@ -193,6 +193,7 @@ struct StudioGoalDetailSheet: View {
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))
+                .tapArea(4)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(StudioWeekdayText.name(day))

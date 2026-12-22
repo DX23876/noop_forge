@@ -680,9 +680,9 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
         ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.size(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text,
-                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            subtitle?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2) }
+            Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+            // As many lines as it takes: a German sentence does not fit the English one's.
+            subtitle?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
         }
         Spacer(Modifier.size(ForgeMetrics.space2))
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))

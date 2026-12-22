@@ -946,7 +946,7 @@ private fun PlanChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(12.dp))
         Spacer(Modifier.width(4.dp))
         Text(text, style = Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-             color = color, maxLines = 1)
+             color = color, maxLines = 2)
     }
 }
 
@@ -994,7 +994,7 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
                         PlanSymbolTile(icon, tint, 32.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                             color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+                             color = colors.text, maxLines = 2, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
                         PlanChip(when (r.direction) {
                                      "better" -> Icons.Rounded.NorthEast

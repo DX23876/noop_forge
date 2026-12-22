@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartReference
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -92,6 +94,16 @@ internal enum class SleepTrendMetric(val label: Int, val higherIsBetter: Boolean
         HOURS, RESTORATIVE -> "h"; EFFICIENCY, CONSISTENCY -> "%"; RESTING_HR -> "bpm"; HRV -> "ms"
         BREATHING -> stringResource(R.string.forge_tr_breaths_unit)
     }
+
+    /** How the measure is said aloud. */
+    fun figure(unit: String): ChartFigure = when (this) {
+        HOURS, RESTORATIVE -> ChartFigure.Duration
+        EFFICIENCY, CONSISTENCY -> ChartFigure.Percent
+        RESTING_HR, HRV -> ChartFigure.Number(unit = unit)
+        BREATHING -> ChartFigure.Number(1, unit)
+    }
+
+    fun spokenValue(v: Double): Double = if (this == HOURS || this == RESTORATIVE) v * 60 else v
 
     fun value(d: DailyMetric, consistency: Map<String, Double>): Double? = when (this) {
         HOURS -> d.totalSleepMin?.let { it / 60 }
@@ -238,7 +250,10 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
     val axisStyle = TextStyle(fontSize = 11.sp, color = colors.textTertiary)
     val description = stringResource(R.string.forge_tr_chart, stringResource(metric.label))
     val axisWidth = 40.dp
-    Canvas(Modifier.fillMaxWidth().height(200.dp).semantics { contentDescription = description }
+    Canvas(Modifier.fillMaxWidth().height(200.dp)
+        // The nights on screen, as the iPhone says them; hours are said from minutes.
+        .spokenChart(description, nightly.takeLast(visible.roundToInt()).map { metric.spokenValue(it.value) }, metric.figure(unit),
+                     (if (metric == SleepTrendMetric.HOURS) ChartReference.NEED else ChartReference.USUAL) to metric.spokenValue(ref))
         .pointerInput(spanDays) {
             detectTransformGestures { _, pan, zoom, _ ->
                 val plotW = size.width - axisWidth.toPx()

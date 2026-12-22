@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.ChartFigure
 import com.noop.core.StudioText
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.EventAvailable
@@ -406,6 +408,7 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
     }
     val shown = line.points
     val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
+    val spokenFactor = if (score == TrendScore.Effort) effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current)) else 1.0
     // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
     // resolver over the same two spans (iOS `changeBadge`).
     // The whole Rest series: the span before the window lies outside it, so the windowed points could never answer.
@@ -480,12 +483,14 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
             val first = shownRange.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(pts.first().day)
             val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
             Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 170.dp)) {
-                Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                     Text(format(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                     Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                     Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 }
-                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize())
+                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize(),
+                          title = stringResource(score.labelRes), figure = ChartFigure.Number(if (spokenFactor < 1) 1 else 0),
+                          spoken = { it * spokenFactor })
             }
             val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
             Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
@@ -555,10 +560,10 @@ private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrend
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
+                             maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
                         if (row.readingsLine.isNotEmpty()) {
-                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
+                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 2)
                         }
                     }
                     Spacer(Modifier.width(8.dp))
@@ -659,7 +664,7 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                 val daysLine = joinDot(weekRange(digest.weekStart, digest.weekEnd),
                                        stringResource(R.string.forge_tr_days_of_7, digest.daysWithData))
                 Text(daysLine,
-                     style = Forge.type.subhead, color = Forge.sceneInk.secondary, maxLines = 1)
+                     style = Forge.type.subhead, color = Forge.sceneInk.secondary, maxLines = 2)
             }
             IconButton(onClick = { onStep(minOf(0, offset + 1)) }, enabled = offset < 0) {
                 Icon(Icons.Rounded.ChevronRight, stringResource(R.string.forge_tr_next_week),
@@ -1009,12 +1014,13 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
         val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
         Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 150.dp)) {
             // As wide as its longest label, at least 32 dp: a fixed 32 dp broke five-digit steps ("1094" over "0").
-            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 Text(format(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
-            LineChart(points, span, lo, hi, values.average(), tint, Modifier.weight(1f).fillMaxSize())
+            LineChart(points, span, lo, hi, values.average(), tint, Modifier.weight(1f).fillMaxSize(), title = title,
+                      figure = ChartFigure.Number(if (values.max() - values.min() < 10) 1 else 0, unit))
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
@@ -1105,13 +1111,14 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
         val hi = ceil(values.max() / 5) * 5 + if (values.max() == values.min()) 5 else 0
         Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 150.dp)) {
             // As wide as its longest label, at least 32 dp: a fixed 32 dp broke five-digit steps ("1094" over "0").
-            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 Text(axis(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 Text(axis((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary,
                      maxLines = 1, softWrap = false)
                 Text(axis(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
-            LineChart(current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize())
+            LineChart(current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize(), title = stringResource(titleRes),
+                      figure = if (hours) ChartFigure.Duration else ChartFigure.Number(if (hi - lo < 10) 1 else 0, unit))
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
@@ -1124,10 +1131,13 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
 
 @Composable
 internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: Double, average: Double?, tint: Color,
-                      modifier: Modifier) {
+                      modifier: Modifier, title: String? = null, figure: ChartFigure = ChartFigure.Number(),
+                      spoken: (Double) -> Double = { it }) {
     val colors = Forge.colors
     val first = LocalDate.now().minusDays(days - 1L)
-    Canvas(modifier) {
+    // Without a title the card around it already says the figures (a Today tile), and the line stays quiet.
+    val said = if (title == null) Modifier else Modifier.spokenChart(title, points.map { spoken(it.value) }, figure)
+    Canvas(modifier.then(said)) {
         fun x(p: CoreRead.Point): Float {
             val i = LocalDate.parse(p.day).toEpochDay() - first.toEpochDay()
             return if (days <= 1) size.width / 2 else i.toFloat() / (days - 1) * size.width

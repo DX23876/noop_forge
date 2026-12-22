@@ -60,6 +60,7 @@ struct StudioAuditView: View {
         HStack {
             Button { week = max(0, week - 1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                 .disabled(week == 0)
+                .accessibilityLabel(Text("Previous week"))
             Spacer()
             VStack(spacing: 2) {
                 Text(String(localized: "Week \(week + 1) of \(plan.totalWeeks)"))
@@ -75,6 +76,7 @@ struct StudioAuditView: View {
                 Image(systemName: "chevron.right").frame(width: 44, height: 44)
             }
             .disabled(week >= plan.totalWeeks - 1)
+            .accessibilityLabel(Text("Next week"))
         }
         .foregroundStyle(ForgeColor.text)
     }
@@ -205,7 +207,9 @@ struct StudioAuditView: View {
         }
         .frame(height: 120)
         .forgeCard()
-        .accessibilityLabel(String(localized: "Planned load per week"))
+        .spokenChart(String(localized: "Planned load per week"), .placed(audit.weeklyLoad.enumerated().map { i, load in
+            (at: Double(i + 1), when: String(localized: "Week \(i + 1)"), value: load)
+        }), as: .number())
     }
 
     // MARK: Spacing

@@ -235,6 +235,7 @@ struct ForgeArrangeHint: View {
                 Button { withAnimation(.snappy) { seen = true } } label: {
                     Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(ForgeColor.tertiary)
                         .frame(width: 32, height: 32)
+                        .tapArea(6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Close"))

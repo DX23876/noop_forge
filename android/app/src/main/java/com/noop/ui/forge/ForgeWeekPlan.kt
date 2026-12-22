@@ -191,7 +191,9 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                     Text(stringResource(R.string.forge_wp_legend), style = Forge.type.caption, color = colors.textSecondary)
                 }
                 Spacer(Modifier.height(ForgeMetrics.space2))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // The seven bars are one element: the days done so far, as they were measured.
+                Row(Modifier.spokenChart(stringResource(R.string.forge_wp_effort), days.filter { !it.isAfter(today) }
+                        .mapNotNull { l?.effort?.get(it.toString()) }), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     days.forEach { d ->
                         val future = d.isAfter(today)
                         val e = l?.effort?.get(d.toString())

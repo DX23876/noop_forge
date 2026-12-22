@@ -173,7 +173,7 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
             ChangeSummary.Head.Tough -> stringResource(R.string.forge_ch_tough_d, topName.orEmpty())
             ChangeSummary.Head.Mixed -> stringResource(R.string.forge_ch_mixed_d, topName.orEmpty())
             ChangeSummary.Head.Steady -> stringResource(R.string.forge_ch_steady_d)
-        }, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
+        }, style = Forge.type.caption, color = colors.textSecondary, maxLines = 3,
              overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space2))
         BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics { }) {
@@ -201,10 +201,10 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
                          tint = tint, modifier = Modifier.size(16.dp))
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text(measureName(row.measure), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, maxLines = 1)
+                    Text(measureName(row.measure), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, maxLines = 2)
                     Text(stringResource(R.string.forge_ch_from_to, valueText(row.measure, row.before, effortFormat),
                                         valueText(row.measure, row.now, effortFormat)),
-                         style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 1)
+                         style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 2)
                 }
                 Icon(if (row.change > 0) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward, contentDescription = null,
                      tint = if (row.verdict == ChangeSummary.Verdict.Better) colors.charge else colors.effort, modifier = Modifier.size(14.dp))

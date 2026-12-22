@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -112,7 +114,9 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
             }
             val ticks = if (maxValue <= 21) listOf(0.0, 7.0, 14.0, 21.0) else listOf(0.0, 50.0, 100.0)
             Row {
-                Canvas(Modifier.weight(1f).height(150.dp)) {
+                Canvas(Modifier.weight(1f).height(150.dp)
+                           .spokenChart(stringResource(R.string.forge_sp_last14), points.map { it.second },
+                                        ChartFigure.Number(if (maxValue <= 21) 1 else 0))) {
                     val n = points.size
                     val slot = size.width / n
                     fun y(v: Double) = (size.height - v / maxValue * size.height).toFloat()
@@ -144,7 +148,7 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                     ticks.reversed().forEach { Text(it.roundToInt().toString(), style = Forge.type.caption, color = colors.textTertiary) }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(end = 26.dp, top = 4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(end = 26.dp, top = 4.dp).clearAndSetSemantics { }) {
                 val locale = Locale.getDefault()
                 points.forEachIndexed { i, (day, _) ->
                     val letter = runCatching { LocalDate.parse(day).dayOfWeek.getDisplayName(TextStyle.NARROW, locale) }.getOrDefault("")

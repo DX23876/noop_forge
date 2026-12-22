@@ -134,7 +134,7 @@ struct ForgeSearchView: View {
                 .submitLabel(.search)
                 .onSubmit { remember(query) }
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(ForgeColor.tertiary) }
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(ForgeColor.tertiary).tapArea(12) }
                     .accessibilityLabel(Text("Clear search"))
             }
         }

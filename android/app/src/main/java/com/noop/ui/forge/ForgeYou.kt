@@ -196,9 +196,9 @@ private fun YouFact(icon: ImageVector, label: String, value: String, source: Str
             Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
         }
         Column {
-            Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
             Text(value, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            Text(source, style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textTertiary, maxLines = 1)
+            Text(source, style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textTertiary, maxLines = 2)
         }
     }
 }
@@ -251,7 +251,7 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
                 ForgeMenuIcon(item.icon, tint, 52.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     Text(stringResource(item.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.text, maxLines = 1)
+                         color = colors.text, maxLines = 2)
                     Text(item.subRes?.let { stringResource(it) } ?: "", style = Forge.type.caption, color = colors.textSecondary,
                          minLines = 2, maxLines = 2)
                 }
