@@ -84,6 +84,15 @@ final class LongTermGoalReaderTests: XCTestCase {
         XCTAssertEqual(try state([(190, 95), (100, 90), (0.1, 84.8)]), .achieved)
     }
 
+    /// The trend counts from the start day like the course: half the way in half the time is on track, where counted
+    /// from the day the goal was set nearly all of the time would be left.
+    func testTheTrendCountsFromTheStartDay() {
+        let goal = CoachGoal(kind: .weight, title: "Down", baseline: 100, target: 80, targetDate: daysAgo(-100),
+                             createdAt: daysAgo(2), measure: .init(metric: .weight, startDay: StoreReader.localDayKey(daysAgo(100))))
+        XCTAssertEqual(JourneyExplain.trend(goal: goal, current: 90, now: now).verdict, .onTrack)
+        XCTAssertEqual(JourneyExplain.trend(goal: goal, current: 98, now: now).verdict, .behind)
+    }
+
     /// The start day is a day, so it reads the same wherever the wearer has flown since.
     func testTheStartDayIsStoredAsADayAndOldGoalsStillDecode() throws {
         let spec = GoalMeasureSpec(metric: .weight, startDay: "2026-08-01")
