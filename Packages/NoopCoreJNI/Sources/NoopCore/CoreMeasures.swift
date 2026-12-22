@@ -37,7 +37,7 @@ enum CoreMeasures {
                     guard let lengths: [PoolLength] = decode(raw) else { return error("lengths") }
                     try await store.savePoolLengths(lengths, source: source, for: key)
                 }
-                return CoreStudio.object(["ok": true, "kinds": stored.map(\.rawValue)])
+                return CoreTrainerExport.object(["ok": true, "kinds": stored.map(\.rawValue)])
             } catch { return ok(false) }
         case "measures.finishSensors":
             // The workout was saved: what its Bluetooth sensors measured goes with it (`SensorRecording`).
@@ -131,7 +131,7 @@ enum CoreMeasures {
                 heard[field.rawValue] = ["count": r.count, "low": r.low, "high": r.high, "last": r.last, "uuid": channel.uuid]
             }
         }
-        return CoreStudio.object(["verdict": d.verdict.rawValue, "missing": d.missing.map(\.rawValue), "heard": heard,
+        return CoreTrainerExport.object(["verdict": d.verdict.rawValue, "missing": d.missing.map(\.rawValue), "heard": heard,
                                   "report": d.report])
     }
 

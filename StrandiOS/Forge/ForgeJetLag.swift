@@ -145,7 +145,7 @@ struct ForgeJetLagCard: View {
                 .transition(.opacity)
             }
         }
-        .task(id: repo.refreshSeq) { await load() }
+        .taskEvenWhileEmpty(id: repo.refreshSeq) { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             Task { await load() }
         }

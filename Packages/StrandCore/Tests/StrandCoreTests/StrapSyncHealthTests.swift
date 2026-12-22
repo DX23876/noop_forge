@@ -145,4 +145,17 @@ final class StrapSyncHealthTests: XCTestCase {
         XCTAssertEqual(warning?.since, Date(timeIntervalSince1970: TimeInterval(historyEnd)))
         XCTAssertEqual(warning?.cause, .handshakeOff)
     }
+
+    /// The link keeps the last WHOOP for good; a wearer who now wears a watch or a ring has no strap to miss.
+    func testAWatchOrRingAsTheActiveDeviceIsNoSilentStrap() async throws {
+        let store = try await WhoopStore.inMemory()
+        let yesterday = Int(ago(hours: 24).timeIntervalSince1970)
+        let away = facts(connected: false, connectedFor: nil)
+        for device in ["my-whoop", HealthPlatformDevice.appleWatch, HealthPlatformDevice.healthConnectWatch, "oura-1A2B"] {
+            try await store.insert(Streams(hr: [HRSample(ts: yesterday, bpm: 60)]), deviceId: device)
+            let reading = await TodayStateLine.strapReading(store: store, deviceId: device, facts: away, now: now)
+            XCTAssertEqual(reading.warning?.kind, device == "my-whoop" ? .outOfRange : nil, device)
+            XCTAssertEqual(reading.lastContactTs, device == "my-whoop" ? yesterday : nil, device)
+        }
+    }
 }

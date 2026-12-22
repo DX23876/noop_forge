@@ -300,10 +300,11 @@ struct ActivitySuggestionInboxSection: View {
                 }
             }
         }
-        .task {
+        .taskEvenWhileEmpty {
             center.attach(repo)
             await center.reload()
         }
+        // empty-card: opened from a row, so a row stands there when it opens
         .sheet(item: $opening) { s in
             ManualWorkoutSheet(prefill: ActivitySuggestionCenter.prefill(s), hrSource: repo) { row, _ in
                 Task { await center.confirm(s, row: row, origin: .inbox) }
