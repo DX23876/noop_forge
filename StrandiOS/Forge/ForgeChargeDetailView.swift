@@ -223,7 +223,7 @@ struct ForgeChargeDetailView: View {
                 ForgeDailyChart(title: String(localized: "Last 14 days"),
                                 points: repo.days.suffix(14).compactMap { d in d.recovery.map { (d.day, $0) } },
                                 maxValue: 100, tint: ForgeColor.charge, bars: false,
-                                history: TabRoute.metric(HeroRingMetric.charge))
+                                history: TabRoute.metric(HeroRingMetric.charge), loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Charge is made",
                                text: "Charge compares last night's heart rate variability, resting heart rate, breathing, skin temperature and sleep with your own usual values. Everything is calculated on this iPhone.") { ExplainerScoreInputs.charge }
