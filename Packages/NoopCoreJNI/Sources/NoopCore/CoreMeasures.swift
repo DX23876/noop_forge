@@ -44,13 +44,13 @@ enum CoreMeasures {
             guard let key = key(args) else { return error("key") }
             guard let kinds = try? await SensorRecording.shared.finish(
                 for: key, endTs: number("endTs").map { Int($0) } ?? key.startTs, store: store) else { return ok(false) }
-            return CoreStudio.object(["ok": true, "kinds": kinds.map(\.rawValue)])
+            return CoreTrainerExport.object(["ok": true, "kinds": kinds.map(\.rawValue)])
         case "measures.waitingForHealth":
             // The endurance sessions of `[from, to]` the phone's health store has not been asked about: `[{deviceId,
             // startTs, sport, endTs, family}]`, newest first.
             let list = await SessionMeasures.withoutSource(.healthConnect, store: store, from: Int(number("from") ?? 0),
                                                            to: Int(number("to") ?? 0))
-            return CoreStudio.object(["sessions": list.map { s -> [String: Any] in
+            return CoreTrainerExport.object(["sessions": list.map { s -> [String: Any] in
                 ["deviceId": s.key.deviceId, "startTs": s.key.startTs, "sport": s.key.sport, "endTs": s.row.endTs,
                  "family": SessionMeasures.family(sport: s.key.sport).rawValue]
             }])
