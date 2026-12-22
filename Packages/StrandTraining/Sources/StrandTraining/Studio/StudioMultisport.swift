@@ -124,8 +124,8 @@ extension StudioMultisport.Format {
         switch self {
         case .triSprint: return "Sprint triathlon"
         case .triOlympic: return "Olympic triathlon"
-        case .triHalf: return "Half distance triathlon"
-        case .triFull: return "Full distance triathlon"
+        case .triHalf: return "Half distance triathlon"   // i18n: ignore stored title, worded by the app
+        case .triFull: return "Full distance triathlon"   // i18n: ignore stored title, worded by the app
         case .duSprint: return "Sprint duathlon"
         case .duStandard: return "Standard duathlon"
         }
