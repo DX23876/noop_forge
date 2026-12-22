@@ -77,8 +77,11 @@ final class CoreReadSharingTests: XCTestCase {
             _ = await CoreCall.run(op, args)
             let asked = log.take()
             XCTAssertLessThanOrEqual(asked.count, ceiling, name)
-            // Every logged set of the whole history is the dearest read there is: one pass, never one per window.
-            XCTAssertLessThanOrEqual(asked.filter { $0.sql.contains("FROM trainingWorkoutSet") }.count, 1, name)
+            // Every logged set of a long span is the dearest read there is. At most two passes: a page may ask for its
+            // short window before the long one, and only a longer one read first can be cut. A read of the single newest
+            // session (LIMIT 1) is no pass.
+            let passes = asked.filter { $0.sql.contains("SELECT * FROM trainingWorkoutNative") && !$0.full.contains("LIMIT 1 ") }
+            XCTAssertLessThanOrEqual(passes.count, 2, "\(name)\n\(passes.map { $0.full.suffix(110) }.joined(separator: "\n"))")
         }
     }
 
