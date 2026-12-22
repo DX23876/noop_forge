@@ -74,7 +74,7 @@ final class CoreRaceTests: XCTestCase {
         let reader = try await reader()
         let page = try await run("studio.builder.open", [:], reader)
         let builder = try XCTUnwrap(page["id"] as? String)
-        CoreStudioBuilder.builders[builder]?.goals.goals = plan().goals.goals
+        CoreStudioBuilder.builders[builder]?.goals = plan().goals
         let open = try await run("studio.race.open", ["builder": builder, "goalId": "r"], reader)
         let id = try XCTUnwrap(open["id"] as? String)
         _ = try await run("studio.race.set", ["id": id, "field": "distance", "value": "21097.5"], reader)

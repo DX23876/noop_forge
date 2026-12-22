@@ -175,7 +175,7 @@ enum RaceText {
         case .caffeineCostsSleep: return String(localized: "Caffeine this late will cost you sleep.")
         case .sodiumNotAgainstCramps: return String(localized: "Salt replaces what you sweat out. It does not stop cramps.")
         case .weightCapped: return String(localized: "Amounts are worked out from a lower weight than yours, because muscles do not need more.")
-        case .loadingAddsWeight: return String(localized: "You may weigh a kilo or two more on the day. That is water stored with the carbohydrate.")
+        case .loadingAddsWeight: return String(localized: "You may weigh a little more on the day. That is water stored with the carbohydrate.")
         }
     }
 

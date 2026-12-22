@@ -191,7 +191,7 @@ struct TrainingWeatherLine: View {
     @State private var line: RaceLine?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Group {
             if let line {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
@@ -205,7 +205,7 @@ struct TrainingWeatherLine: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .task(id: "\(studio.today)|\(studio.active?.updatedAt ?? 0)") {
+        .taskEvenWhileEmpty(id: "\(studio.today)|\(studio.active?.updatedAt ?? 0)") {
             line = await studio.trainingWeather(repo: repo)
             if await RaceWeatherClient.refresh(studio, repo: repo) { line = await studio.trainingWeather(repo: repo) }
         }

@@ -3950,3 +3950,23 @@ Unverified: neither app was built; the swipe was not tried on a phone, nor Voice
   queries, so a query inside a loop is noticed. No index was needed. Figures: `performance.md`.
 
 Analysis migration required: no
+
+### 2026-12-23: The race page has one finishing time, and the weather is the app's one outside request for training
+
+- **One finishing time.** `EnduranceRace` over the course says how long a race takes, everywhere. `PlanSimulation`'s own
+  outlook, about 3 % faster on a marathon, is replaced by it wherever the wearer sees a race time (`raceTimes` in
+  `StudioController`).
+- **A race's answers live with its goal** (`RaceSetup` in the plan, course file by its hash), as the Studio stores its
+  other answers. Shoes, sweat tests, courses, the weather and its consent are not part of one plan and sit in
+  `raceRecord` (migration v131).
+- **All out is offered only where it is safe**: the wearer's training safety settings and age decide it in the core, and
+  the page says why it is missing.
+- **Weather comes from Open-Meteo** (G15, G25 to G27), off until the wearer said yes once. The core builds the addresses
+  (place rounded to about 10 km, dates) and names what is due; each phone only fetches. The consent is stored in the
+  database, so both phones and a backup find it. Before the forecast reaches the day, the page shows what the day was
+  like in earlier years and says so. Privacy text: `PRIVACY_SECURITY.md` §1.1j.
+- **No event library** (G5): a race is the wearer's own GPX file or a flat distance.
+
+Unverified: neither app was built with it, and no request was made from a phone.
+
+Analysis migration required: no

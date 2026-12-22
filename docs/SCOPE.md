@@ -29,6 +29,11 @@ products come either from Open Food Facts' public search (search words and barco
 from country packs downloaded as public files from this repository's `food-packs` release; with no choice
 nothing leaves the phone (decision 2026-11-08).
 
+**Weather for races and outdoor training** (decision 2026-12-22) is one more, default off: after the wearer said yes
+once, the phone asks Open-Meteo, a free weather service without an account, for the forecast and for the same days of
+earlier years. The request holds a place rounded to about 10 km and dates, nothing about the wearer. Everything that
+uses it works without it.
+
 **Sending things from this device.** The Project page can also send, but only when the person acts: a vote
 on a roadmap item, a wish, a problem report (optionally with a redacted log they review first) and, from
 Help build it, a short recording of raw wrist motion for a sport detector. Nothing is sent at install, in

@@ -1783,7 +1783,11 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "https://receiver.example/push", "lang": "*", "kind": "code", "reason": "an example address shown as a text field placeholder"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Messages", "lang": ["fr"], "kind": "cognate", "reason": "messages is the French word"},
     {"catalog": "android/app/src/main/res", "key": "f_messages", "lang": ["fr"], "kind": "cognate", "reason": "messages is the French word"},
-    {"catalog": "android/app/src/main/res", "key": "f_cycle", "lang": ["fr"], "kind": "cognate", "reason": "cycle is the French word"}
+    {"catalog": "android/app/src/main/res", "key": "f_cycle", "lang": ["fr"], "kind": "cognate", "reason": "cycle is the French word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld fl oz", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "unit", "reason": "the US unit, written as on the bottle"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Trail", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "cognate", "reason": "the sport is called trail in this language"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Wind %@", "lang": ["de"], "kind": "cognate", "reason": "Wind is the German word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "100 miles", "lang": ["fr"], "kind": "cognate", "reason": "the race distance is called 100 miles in French"}
   ],
   "stale": [
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "Presence", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},

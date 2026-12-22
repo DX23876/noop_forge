@@ -140,8 +140,9 @@ private fun StepperRow(field: JSONObject, apply: (String, String) -> Unit) {
         Text(field.optString("value"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
         for ((sign, way) in listOf("−" to "down", "+" to "up")) {
             val next = field.str(way)
+            val spoken = StudioText.t(if (way == "up") "More" else "Less") + ", " + title
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = next != null, role = Role.Button) { next?.let { apply(id, it) } }
-                .semantics { contentDescription = title; stateDescription = "$sign ${field.optString("value")}" }, contentAlignment = Alignment.Center) {
+                .semantics { contentDescription = spoken; stateDescription = field.optString("value") }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(34.dp).background(studioFill(), CircleShape), contentAlignment = Alignment.Center) {
                     Text(sign, style = Forge.type.headline, color = if (next != null) Forge.colors.text else Forge.colors.textTertiary)
                 }
