@@ -31,8 +31,8 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeJetLag*.kt", "android/app/src/main/java/com/noop/notif/JetLagNotifier.kt"]
     },
     "sleep": {
-      "ios": ["StrandiOS/Forge/ForgeSleepView.swift", "StrandiOS/Forge/ForgeNightBreakdown.swift", "Strand/Screens/SleepView.swift", "Strand/Screens/Sleep*.swift", "Strand/Screens/StagesCard.swift", "Strand/Screens/StagesVsTypicalCard.swift", "Strand/Screens/NightDetailCard.swift", "Strand/Screens/HoursVsNeededCard.swift", "Strand/Screens/AsleepDurationCard.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSleep*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNightFacts.kt", "android/app/src/main/java/com/noop/ui/Sleep*.kt"]
+      "ios": ["StrandiOS/Forge/ForgeSleepView.swift", "StrandiOS/Forge/ForgeNightBreakdown.swift", "StrandiOS/Forge/ForgeFreeDaySleepCard.swift", "Strand/Screens/SleepView.swift", "Strand/Screens/Sleep*.swift", "Strand/Screens/StagesCard.swift", "Strand/Screens/StagesVsTypicalCard.swift", "Strand/Screens/NightDetailCard.swift", "Strand/Screens/HoursVsNeededCard.swift", "Strand/Screens/AsleepDurationCard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSleep*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNightFacts.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFreeDaySleepCard.kt", "android/app/src/main/java/com/noop/ui/Sleep*.kt"]
     },
     "health": {
       "ios": ["StrandiOS/Forge/ForgeHealthView.swift", "StrandiOS/Forge/ForgeHealthTiles.swift", "Strand/Screens/HealthView.swift", "Strand/Screens/VitalSignsSummary.swift", "Strand/Screens/HRVSnapshotView.swift", "Strand/Screens/SkinTempCardsView.swift"],

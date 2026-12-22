@@ -759,6 +759,7 @@ struct ForgeSleepView: View {
                 ForgeSimilarNightsCard(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))))
             }
             ForgeBedtimeRegularityCard()
+            ForgeFreeDaySleepCard()
             GoalsContextCard(context: .sleep)
         }
     }

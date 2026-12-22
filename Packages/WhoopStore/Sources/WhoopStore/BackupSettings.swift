@@ -155,6 +155,8 @@ public enum BackupSettings {
         "training.equipmentProfiles": .string,
         // The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal`, Q33) as one JSON string.
         "trainingLoad.ownWeeklyGoal": .string,
+        // The weekdays the wearer has off (`FreeDaySleep.settingsKey`), for people whose weekend is not theirs.
+        "sleep.freeDays": .string,
         // A new wearer's two AgeLess answers (`StudioAgeLess.Answers`, round 2 C.P2.4) as one JSON string.
         "studio.agelessAnswers": .string,
         // Activity detection (`ActivitySuggestions`): whether it runs, whether walks are asked about and how often
@@ -220,6 +222,7 @@ public enum BackupSettings {
         "training.equipmentProfiles": "training.equipmentProfiles",
         "studio.agelessAnswers": "studio.agelessAnswers",
         "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
+        "sleep.freeDays": "sleep.freeDays",
         // Spelled out rather than read from `ActivitySuggestions`, which lives in StrandCore above this package.
         "activity.detect": "noopAutoDetectWorkouts",
         "activity.walks": "noop.activityDetection.walks",

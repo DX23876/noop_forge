@@ -435,6 +435,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
         // How steady the bedtime is, under the similar nights as on iOS.
         ForgeBedtimeRegularityCard()
+        ForgeFreeDaySleepCard()
         // "All in Sleep" at the foot of the tab (navigation round 2026-12-17, as iOS).
         // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
         if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
@@ -1061,6 +1062,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
                         // How steady the bedtime is, under the similar nights as on iOS.
                         ForgeBedtimeRegularityCard()
+                        ForgeFreeDaySleepCard()
                         ForgeGoalsContextCard("sleep")
                     }
                 }
