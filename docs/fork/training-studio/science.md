@@ -1510,3 +1510,105 @@ little data gives a reason instead of a value.
 - Smyth B, Muniz-Pumares D 2020. *Med Sci Sports Exerc* 52:2637-2645. doi:10.1249/MSS.0000000000002412.
 - Jones AM et al. 2019. *Physiol Rep* 7:e14098. doi:10.14814/phy2.14098.
 - Scarf P 2007. *J Sports Sci* 25:719-726. doi:10.1080/02640410600874906, PMID 17454539.
+
+---
+
+Topics 40 to 44 belong to triathlon, duathlon and open water swimming (stage 4 of the training overhaul). Marks as in
+topics 30 to 32: **belegt** (a source says it) or **Annahme** (NOOP chose it). The sources were opened on 2026-12-22; the
+list at the end says for each whether the abstract or the full text was read.
+
+## 40. Dividing the week of a triathlon or duathlon
+
+Code: `StudioMultisport`, `MultisportWeek`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Hours of recreational athletes before an Olympic distance | 6 to 9 a week; 28 % swimming, 44 % riding, 28 % running | belegt, nine athletes | Falk Neto 2021 |
+| Hours before a full distance | 12.9 a week on average, 20.9 in the biggest week | belegt, 15 amateurs | Esteve-Lanao 2017 |
+| Shares, sprint and Olympic | swim 20, ride 45, run 35 % | Annahme | near Falk Neto 2021, less swimming and more running because running explained most of the result there (about 47 %, ride 36, swim 18: Figueiredo 2016) |
+| Shares, half and full distance | swim 15, ride 55, run 30 % | Annahme | ride and run explained about 40 % each at the full distance (Figueiredo 2016) |
+| Shares, duathlon | half and half | Annahme | no study found |
+| Weak side | its share × 1.35, then all brought back to 100 % | Annahme | |
+| Biggest week | 5 h sprint, 7 h Olympic, 10 h half, 13 h full, never more than the wearer offers | Annahme, inside the ranges above | |
+| Longest swim, ride, run (minutes) | sprint 45/75/45, Olympic 60/120/75, half 70/180/105, full 90/300/150 | Annahme | |
+| Mostly easy | 68 % of the time was easy; more easy time went with faster races at the full distance | belegt, nine athletes | Muñoz 2014 |
+| Taper | 7 to 10 days sprint and Olympic, 10 to 14 half, 14 to 21 full | Annahme around two weeks | Bosquet 2007 (topic 4), Banister 1999, Clemente-Suárez 2019 (two weeks) |
+
+Growth keeps the limits of topics 3 and 22; one leg load counts all sports.
+
+## 41. The run after the ride
+
+Code: `MultisportWeek.withBrick`, `MultisportContent.brickRun`, `MultisportRace.runLoss`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Extra energy cost of running after a ride | 1.6 to 11.6 %, least in the best athletes | belegt | Millet & Vleck 2000 |
+| Oxygen uptake after 40 km of riding | 51.7 against 48.3 ml/kg/min, heart rate 175 against 168 | belegt, seven men | Hue 1998 |
+| How long running feels uneven | about 680 m after a 40 km ride | belegt | Weich 2022 |
+| Shorter steps after the ride | about 0.1 m | belegt | Olcina 2019 |
+| Run slower than the same distance alone, sprint and Olympic | 5 % (2 to 12 %) | Annahme, read from the first two rows | |
+| The same, half and full distance | 8 % (3 to 15 %), 12 % (5 to 25 %) | Annahme | no study found |
+| First run of a duathlon held back | 3 % (1 to 6 %) | Annahme | |
+| Run off the bike every week, first 10 min, later 15, 20, 30 or 40 min by format | | Annahme | short runs practise the uneven part; no study of the best length found |
+
+## 42. How hard each part of the race is
+
+Code: `MultisportRace.rideShare` (on screen "Race effort on the bike"), `swimShare`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Ride in a sprint | 179.7 of 216.3 W, about 83 % | belegt, 15 men | Andrade 2023 |
+| Ride in an Olympic distance | 165.3 of 216.3 W, about 76 % | belegt, same men | Andrade 2023 |
+| Ride at the full distance | 188 of 274 W, about 69 % of the power at the ventilatory threshold | belegt, eleven athletes | Laursen 2002 |
+| Planned ride | 85, 80, 75, 68 % of threshold power | Annahme next to these; the half distance has no study found | |
+| Never more than the rider can hold for the time the ride takes | | model | topic 17 |
+| Swimming a sprint at 80 to 85 % of the time-trial speed made the ride and the whole race faster than 98 to 102 %; at 90 to 95 % only the ride was faster | | belegt, nine men | Peeling 2005 |
+| Swim in races | 106 % (sprint) and 102 % (Olympic) of critical speed | belegt | Andrade 2023 |
+| Planned swim | 98, 97, 95, 92 % of threshold speed | Annahme, on the calm side | Fujito 2025: best 10 km swimmers held 92.7 % |
+
+## 43. Open water
+
+Code: `StudioSwim.openWater`, `StudioStepText.tip`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Looking up every six to nine strokes | | Annahme (coaching practice) | no study found |
+| Blocks of 7 or 10 min, one easy minute between | | Annahme | |
+| The long swim moves outdoors with the build | | Annahme | |
+| Extra distance swum | up to 5 % | Annahme | |
+| One point of technique per drill | | coaching practice | |
+| Threshold speed | from the wearer's own pool sessions | topic 30 | |
+
+## 44. Race day over three parts
+
+Code: `MultisportRace.plan`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Carbohydrate eaten in races | 62 to 71 g an hour (full distance), 65 g (half) | belegt | Pfeiffer 2012 |
+| Serious stomach trouble | about 31 % at the full distance, 14 % at the half | belegt | Pfeiffer 2012 |
+| More carbohydrate on the ride made the run 4 % faster | 1.8 g a minute | belegt, ten athletes | McGawley 2012 |
+| Amounts an hour | as `RaceFuel` | topic 20 | |
+| Nothing in the water, the upper amount on the ride, the lower on the run | | Annahme | |
+| Both changes together | 4, 5, 8, 15 min | Annahme | |
+| Ride time | −2.5 to +5 % for wind and corners | Annahme | |
+| Range of the finishing time | the parts' ranges added as squares | Annahme that they miss independently | |
+
+**Sources of topics 40 to 44** (abstract read, unless it says full text)
+
+- Andrade VFDS et al. 2023. *Eur J Sport Sci* 23:885-895. doi:10.1080/17461391.2022.2072772, PMID 35502595.
+- Banister EW et al. 1999. *Eur J Appl Physiol* 79:182-191. PMID 10029340.
+- Clemente-Suárez VJ, Ramos-Campo DJ 2019. *Int J Environ Res Public Health* 16:2807. PMID 31390818.
+- Esteve-Lanao J et al. 2017. *Front Physiol* 8:298. doi:10.3389/fphys.2017.00298. Full text, PMC5447032.
+- Falk Neto JH et al. 2021. *Sports* 9:94. doi:10.3390/sports9070094. Full text, PMC8309729.
+- Figueiredo P et al. 2016. *J Strength Cond Res* 30:2406-2415. PMID 26808853.
+- Fujito Y et al. 2025. *J Funct Morphol Kinesiol* 10:302. PMC12371947.
+- Hue O et al. 1998. *Eur J Appl Physiol* 77:98-105. doi:10.1007/s004210050306, PMID 9459528.
+- Laursen PB et al. 2002. *Eur J Appl Physiol* 87:433-440. doi:10.1007/s00421-002-0659-4, PMID 12172884.
+- McGawley K et al. 2012. *Appl Physiol Nutr Metab* 37:664-671. PMID 22616665.
+- Millet GP, Vleck VE 2000. *Br J Sports Med* 34:384-390. doi:10.1136/bjsm.34.5.384, PMID 11049151.
+- Muñoz I et al. 2014. *Int J Sports Physiol Perform* 9:332-339. PMID 23921084.
+- Olcina G et al. 2019. *Sports* 7:115. PMID 31100906.
+- Peeling PD et al. 2005. *Br J Sports Med* 39:960-964. doi:10.1136/bjsm.2005.020370, PMID 16306507.
+- Pfeiffer B et al. 2012. *Med Sci Sports Exerc* 44:344-351. doi:10.1249/MSS.0b013e31822dc809, PMID 21775906.
+- Weich C et al. 2022. *Front Sports Act Living* 4:1065741. PMID 36589784.
