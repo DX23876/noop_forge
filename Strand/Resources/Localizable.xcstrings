@@ -901404,63 +901404,195 @@
     "After %@ your Charge is usually about the same the next morning (%lld sessions)." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist wie sonst (%2$lld Einheiten)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist wie sonst (%2$lld Einheit)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nach %1$@ ist deine Recovery am nächsten Morgen meist wie sonst (%2$lld Einheiten)."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "After %1$@ your Recovery is usually about the same the next morning (%2$lld sessions)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "After %1$@ your Recovery is usually about the same the next morning (%2$lld session)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "After %1$@ your Recovery is usually about the same the next morning (%2$lld sessions)."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de %1$@ tu Recovery suele estar como siempre a la mañana siguiente (%2$lld sesiones)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Después de %1$@ tu Recovery suele estar como siempre a la mañana siguiente (%2$lld sesión)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Después de %1$@ tu Recovery suele estar como siempre a la mañana siguiente (%2$lld sesiones)."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après %1$@, ta Recovery est en général comme d'habitude le lendemain matin (%2$lld séances)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Après %1$@, ta Recovery est en général comme d'habitude le lendemain matin (%2$lld séance)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Après %1$@, ta Recovery est en général comme d'habitude le lendemain matin (%2$lld séances)."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopo %1$@ la tua Recovery di solito è come sempre il mattino dopo (%2$lld sessioni)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dopo %1$@ la tua Recovery di solito è come sempre il mattino dopo (%2$lld sessione)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dopo %1$@ la tua Recovery di solito è come sempre il mattino dopo (%2$lld sessioni)."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Po treningu „%1$@” Recovery następnego ranka jest zwykle taka jak zawsze (liczba sesji: %2$lld)."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois de %1$@, a tua Recovery costuma estar como sempre na manhã seguinte (%2$lld sessões)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depois de %1$@, a tua Recovery costuma estar como sempre na manhã seguinte (%2$lld sessão)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depois de %1$@, a tua Recovery costuma estar como sempre na manhã seguinte (%2$lld sessões)."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "После тренировки «%1$@» Recovery на следующее утро обычно такая же, как всегда (тренировок: %2$lld)."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@之后，你次日早晨的 Recovery 通常与平时相近（%2$lld 次训练）。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@之后，你次日早晨的 Recovery 通常与平时相近（%2$lld 次训练）。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@之後，你次日早晨的 Recovery 通常與平時相近（%2$lld 次訓練）。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@之後，你次日早晨的 Recovery 通常與平時相近（%2$lld 次訓練）。"
+                }
+              }
+            }
           }
         }
       }
