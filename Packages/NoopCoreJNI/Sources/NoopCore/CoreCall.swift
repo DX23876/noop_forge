@@ -596,6 +596,7 @@ public enum CoreCall {
         // The store-backed operations, one group per file (`CoreCall+<Group>.swift`); each answers nil for an
         // operation that is not its own.
         if let answer = await performHevy(op, args, store: store, reader: reader) { return answer }
+        if let answer = await CoreTrainerExport.run(op, args, store: store) { return answer }
         if let answer = await performIntervalsICU(op, args, store: store, reader: reader) { return answer }
         // Coaching in the gym (W2-1): the next weight, the lighter day and the ready cue.
         if op.hasPrefix("training.coach.") { return await CoreGymCoach.perform(op, args, store: store, reader: reader) ?? "null" }
