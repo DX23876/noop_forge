@@ -2815,6 +2815,22 @@ extension WhoopStore {
                 )
                 """)
         }
+
+        // Races (2026-12-22): what belongs to a race but not into a training plan, which travels as JSON with every
+        // edit: the points of a course, shoes and which run was in which pair, sweat tests and the last weather
+        // answers. One small document table for all of it, see `RaceRecordStore`.
+        // Analysis migration required: no. The wearer's input and a cache; nothing derived is stored.
+        migrator.registerMigration("v131-race-records") { db in
+            try db.execute(sql: """
+                CREATE TABLE raceRecord (
+                  kind TEXT NOT NULL,
+                  id TEXT NOT NULL,
+                  json TEXT NOT NULL,
+                  updatedAt INTEGER NOT NULL,
+                  PRIMARY KEY (kind, id)
+                )
+                """)
+        }
         return migrator
     }
 }
