@@ -794,7 +794,7 @@ struct ForgeBeatingHeart: View {
 /// session, else for a watch wearer the newest Apple Health reading, captioned with its age.
 struct ForgeLiveHeartWidget: View {
     var showsCurve = false
-    @EnvironmentObject private var model: AppModel
+    @UnobservedAppModel private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var repo: Repository
     @State private var samples: [Double] = []

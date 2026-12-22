@@ -17,7 +17,8 @@ struct ForgeTrainingView: View {
     /// The Training tab's several-file import: running while true, its summary once done.
     @State private var importing = false
     @State private var importSummary: ForgeWorkoutImport.Summary?
-    @EnvironmentObject private var model: AppModel
+    /// Only for the import: watching it redrew this whole page with every heart rate.
+    @UnobservedAppModel private var model: AppModel
     /// A recent workout opened for editing from its long press.
     @State private var editing: ForgeWorkoutEditor.Target?
     var onAsk: (String) -> Void = { _ in }

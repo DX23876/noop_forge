@@ -17,7 +17,8 @@ struct ForgeSleepView: View {
 
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var router: NavRouter
-    @EnvironmentObject private var appModel: AppModel
+    /// Only handed on: watching it redrew this whole page with every heart rate.
+    @UnobservedAppModel private var appModel: AppModel
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
@@ -752,13 +753,8 @@ struct ForgeSleepView: View {
                                 needHours: need / 60, rangeDays: historyRange.days)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
-            if let night, let phase = appModel.circadianPhase, phase.confidence != .unreadable {
-                let clock = BodyClockDialCard(estimate: phase,
-                                              actualBedHour: SleepView.localClockHour(night.session.effectiveStartTs),
-                                              actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
-                if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
-            }
             if let night {
+                ForgeSleepBodyClock(night: night)
                 ForgeSimilarNightsCard(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))))
             }
             ForgeBedtimeRegularityCard()
@@ -895,6 +891,22 @@ struct ForgeNightSignalTile: View {
             : last <= lo ? String(localized: "the lowest of the last \(present.count) nights")
             : String(localized: "within the last \(present.count) nights")
         return figure + ", " + place
+    }
+}
+
+/// The body clock on the Sleep page, a view of its own because it shows a value the model publishes: only this card
+/// follows the model, not the page around it.
+private struct ForgeSleepBodyClock: View {
+    let night: Night
+    @EnvironmentObject private var appModel: AppModel
+
+    var body: some View {
+        if let phase = appModel.circadianPhase, phase.confidence != .unreadable {
+            let clock = BodyClockDialCard(estimate: phase,
+                                          actualBedHour: SleepView.localClockHour(night.session.effectiveStartTs),
+                                          actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
+            if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
+        }
     }
 }
 #endif

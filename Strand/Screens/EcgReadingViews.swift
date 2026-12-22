@@ -499,7 +499,7 @@ struct EcgResultHeader: View {
 /// another strap active, the MG out of range, or the opt-in switched off after recording. A new reading
 /// is offered only with the opt-in on; the capture sheet itself says when the strap cannot start one.
 struct EcgReadingsScreen: View {
-    @EnvironmentObject var model: AppModel
+    @UnobservedAppModel var model: AppModel
     @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = true
     @State private var readingPresented = false
 
