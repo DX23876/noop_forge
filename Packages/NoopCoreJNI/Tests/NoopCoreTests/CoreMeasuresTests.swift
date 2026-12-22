@@ -86,9 +86,9 @@ final class CoreMeasuresTests: XCTestCase {
 
     func testAnOfferGoesBackAsItCameAndIsKept() async throws {
         let reader = try await reader()
-        let learned = LearnedThreshold(method: .poolLengths, value: 1.2, low: 1.16, high: 1.24, efforts: [], reserve: 20, atLeast: true)
-        let offer = ThresholdOffer(kind: .swimSpeed, learned: learned, current: nil)
-        let raw = try JSONSerialization.jsonObject(with: JSONEncoder().encode(offer))
+        // As `thresholds.learn` answers it and the phone sends it back.
+        let raw: [String: Any] = ["kind": "swimSpeed", "learned": ["method": "poolLengths", "value": 1.2, "low": 1.16, "high": 1.24,
+                                                                   "efforts": [Any](), "reserve": 20, "atLeast": true]]
         let done = try object(await CoreMeasures.run("thresholds.answer", ["offer": raw, "answer": "accepted"], reader: reader))
         XCTAssertEqual(done["ok"] as? Bool, true)
         let kept = try await reader.store.thresholdDecisions()
