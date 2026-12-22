@@ -54,16 +54,16 @@ struct ForgeFitnessProgressCards: View {
     // MARK: Key values
 
     /// The pace tile follows what the wearer actually does: runs when there are any, walks otherwise.
-    private var paceTile: (label: String, paces: [Double])? {
-        let runs = paces(matching: "run")
+    private func paceTile(_ rows: [WorkoutRow]) -> (label: String, paces: [Double])? {
+        let runs = paces(matching: "run", in: rows)
         if !runs.isEmpty { return (String(localized: "Running pace"), runs) }
-        let walks = paces(matching: "walk")
+        let walks = paces(matching: "walk", in: rows)
         if !walks.isEmpty { return (String(localized: "Walking pace"), walks) }
         return nil
     }
 
-    private func paces(matching sport: String) -> [Double] {
-        recent.filter { $0.sport.lowercased().contains(sport) && ($0.distanceM ?? 0) > 500 }
+    private func paces(matching sport: String, in rows: [WorkoutRow]) -> [Double] {
+        rows.filter { $0.sport.lowercased().contains(sport) && ($0.distanceM ?? 0) > 500 }
             .sorted { $0.startTs < $1.startTs }
             .suffix(8)
             .compactMap { row in
@@ -73,40 +73,30 @@ struct ForgeFitnessProgressCards: View {
             }
     }
 
-    /// Workouts in each of the last four seven-day spans, oldest first, so the count carries its shape.
-    private var workoutsPerWeek: [Double] {
-        let now = Date().timeIntervalSince1970
-        var weeks = [Double](repeating: 0, count: 4)
-        for row in recent {
-            let age = Int((now - Double(row.startTs)) / (7 * 86_400))
-            if (0..<4).contains(age) { weeks[3 - age] += 1 }
-        }
-        return weeks
-    }
-
-    /// The start of each seven-day span under its bar, so the bars read as weeks (design check 2026-12-02).
-    private var weekLabels: [String] {
-        let now = Date()
-        return (0..<4).map { i in
-            let start = now.addingTimeInterval(-Double((4 - i) * 7 - 1) * 86_400)
-            return start.formatted(.dateTime.day().month(.defaultDigits))
-        }
-    }
-
     /// The month's sessions and the pace. The pace carries no verdict: "Your progress" above judges each sport by its
     /// heartbeats, and a second verdict from raw pace could contradict it. Effort belongs to Training Load, and VO₂max is not a tile here: the VO₂max
     /// card below shows it with its source and date, and a second copy could read a different day.
+    ///
+    /// Midnight, a new time zone and the 30-day edge all pass without a new workout, so the tile is drawn again every
+    /// minute while it is on screen.
     private var keyValues: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        TimelineView(.everyMinute) { _ in keyValues(at: Date()) }
+    }
+
+    private func keyValues(at now: Date) -> some View {
+        let rows = recent.filter { WorkoutWeeks.inLastThirtyDays($0.startTs, now: now) }
+        let weeks = WorkoutWeeks(timestamps: rows.map(\.startTs), now: now)
+        let labels = weeks.starts.map { $0.formatted(.dateTime.day().month(.defaultDigits)) }
+        return VStack(alignment: .leading, spacing: 8) {
             ForgeSectionTitle(title: "Key metrics")
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 NavigationLink(value: ForgeRoute.workouts) {
-                    ForgeMetricTile(label: String(localized: "Last 30 days"), value: recentLoaded ? "\(recent.count)" : nil,
+                    ForgeMetricTile(label: String(localized: "Last 30 days"), value: recentLoaded ? "\(rows.count)" : nil,
                                     unit: String(localized: "workouts"),
                                     trend: nil, tint: ForgeColor.trainingData,
-                                    bars: recentLoaded ? workoutsPerWeek : nil, axisLabels: weekLabels)
+                                    bars: recentLoaded ? weeks.counts : nil, axisLabels: labels)
                 }
-                if let pace = paceTile {
+                if let pace = paceTile(rows) {
                     NavigationLink(value: TabRoute.cardio) {
                         ForgeMetricTile(label: pace.label,
                                         value: pace.paces.last.map { UnitFormatter.paceFromSecPerKm($0, system: distanceSystem) },
