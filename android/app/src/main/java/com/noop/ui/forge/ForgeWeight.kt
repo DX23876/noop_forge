@@ -650,7 +650,10 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
             Text(stringResource(R.string.wt_col_trend), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.width(64.dp), textAlign = TextAlign.End)
             Text(stringResource(R.string.wt_col_week), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.width(60.dp), textAlign = TextAlign.End)
         }
-        s.log.take(400).filter { it.reading.id == null || it.reading.id !in hidden }.forEach { row ->
+        val rows = remember(s.log, hidden) {
+            s.log.take(400).filter { it.reading.id == null || it.reading.id !in hidden }
+        }
+        ForgeLongRows(rows) { row ->
             HorizontalDivider(color = colors.divider, modifier = Modifier.padding(start = ForgeMetrics.space4))
             Column(Modifier.fillMaxWidth().clickable(enabled = row.reading.id != null) { onEdit(row) }
                        .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2)) {

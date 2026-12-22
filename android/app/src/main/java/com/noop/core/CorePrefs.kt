@@ -29,10 +29,13 @@ object CorePrefs {
     const val STEPS_SOURCE = "steps.source"
     private val MIRRORED = setOf(DEFAULT_REST, WARMUP_REST, WEIGHT_UNIT, EFFORT_SCALE)
 
-    fun read(context: Context): JSONObject = runCatching {
+    fun read(context: Context): JSONObject = readOrNull(context) ?: JSONObject()
+
+    /** The stored values, or null when the core could not be asked, which is not the same as nothing stored. */
+    fun readOrNull(context: Context): JSONObject? = runCatching {
         CoreRead.open(context)
-        JSONObject(SwiftCore.call("prefs.read", "{}") ?: "{}")
-    }.getOrDefault(JSONObject())
+        SwiftCore.call("prefs.read", "{}")?.let(::JSONObject)?.takeUnless { it.has("error") }
+    }.getOrNull()
 
     /** Where daily steps come from (`automatic`, `strap` or `phone`), as the core holds it; the core must be open. */
     fun stepsSource(): String = runCatching {

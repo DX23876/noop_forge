@@ -3898,3 +3898,24 @@ Analysis migration required: no
   gain little and each needs its own check.
 
 Analysis migration required: no
+
+### 2026-12-22 — Android: no page asks the core while it draws or in a tap, and a beat redraws the beat
+
+- **Helpers to use, instead of a new pattern per page.** `ForgeCorePrefs` / `rememberCorePrefs` hold the core's settings
+  as state (loading until read once, a change shows at once); `ForgeWrites.run` stores what a tap changes, in the order
+  of the taps and outside the page; `rememberCoreWords` keeps texts of the core; `CoreTable` holds fixed tables, asked
+  for at launch; `WorkoutEditing.shownSport` never waits and stays blank until the name is known. `localizedSport` may
+  wait and is for work off the main thread. Still allowed on the main thread: `StudioText.t` (cached) and the wrist
+  channel rules.
+- **A changed app language drops every kept word of the core** (`AppLanguagePrefs.applyToCore`), after the core has the
+  new language and before the activity is built again.
+- **Battery alerts run on a change** (`BatteryCheckGate`): a new percentage, the charger or an alert switch. A run the core
+  did not answer comes back after a minute, and an alert counts as given only once the core took it. Before, the key was
+  compared but never stored, so the checks ran with every live second.
+- **`rememberLive` for facts of the strap link.** `AppViewModel.live` is published with every heartbeat; a page that
+  collects it whole is composed again each second. Only surfaces that show the pulse collect it.
+- **Long lists**: `SettingsLazyColumn` for pages that grow with the history, `ForgeLongRows` for many rows in one card.
+
+Unverified: written without a Gradle build; the new JVM tests (`BatteryCheckGateTest`, `ForgeLiveFactsTest`) have not run.
+
+Analysis migration required: no

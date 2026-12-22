@@ -102,7 +102,10 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     fun dayOf(r: WorkoutRow): LocalDate = Instant.ofEpochSecond(r.startTs).atZone(zone).toLocalDate()
     val thisWeek = weekStart(today)
     val first = thisWeek.minusWeeks(12)
-    val rows = all.filter { !dayOf(it).isBefore(first) }.sortedByDescending { it.startTs }
+    val rows = remember(all, first) { all.filter { !dayOf(it).isBefore(first) }.sortedByDescending { it.startTs } }
+    val weeks = remember(rows, sundayFirst) {
+        rows.groupBy { weekStart(dayOf(it)) }.toSortedMap(compareByDescending { it }).toList()
+    }
     var editing by remember { mutableStateOf<Pair<WorkoutRow?, Boolean>?>(null) }
     var detail by remember { mutableStateOf<WorkoutRow?>(null) }
     val titles = rememberSessionTitles(rows)
@@ -122,36 +125,49 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
                    })
     }
     Box(Modifier.fillMaxSize()) {
-    SettingsColumn {
-        PageTitle(stringResource(R.string.forge_wk_title), onBack)
-        Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            ActionChip(Icons.Rounded.Add, stringResource(R.string.forge_wk_add), prominent = true) { editing = null to false }
-            ActionChip(Icons.Rounded.FilterList, stringResource(R.string.forge_wk_manage), prominent = false, onClick = onManage)
+    val weekOfFormat = remember {
+        DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), DAY_MONTH_ONLY), Locale.getDefault())
+    }
+    // Thirteen weeks of sessions: a week is built when it scrolls into view. The head stays one item, so a card in it
+    // that has nothing to show leaves no gap.
+    SettingsLazyColumn {
+        item(key = "head") {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                PageTitle(stringResource(R.string.forge_wk_title), onBack)
+                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    ActionChip(Icons.Rounded.Add, stringResource(R.string.forge_wk_add), prominent = true) { editing = null to false }
+                    ActionChip(Icons.Rounded.FilterList, stringResource(R.string.forge_wk_manage), prominent = false, onClick = onManage)
+                }
+                CalendarCard(rows, first, today, ::dayOf)
+                WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) }, loading = !read)
+                // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
+                ForgeHeartRecoveryCard()
+            }
         }
-        val weekOfFormat = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), DAY_MONTH_ONLY), Locale.getDefault())
-        CalendarCard(rows, first, today, ::dayOf)
-        WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) }, loading = !read)
-        // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
-        ForgeHeartRecoveryCard()
-        rows.groupBy { weekStart(dayOf(it)) }.toSortedMap(compareByDescending { it }).forEach { (start, week) ->
-            Text(when (start) {
-                thisWeek -> stringResource(R.string.forge_wk_this_week)
-                thisWeek.minusWeeks(1) -> stringResource(R.string.forge_wk_last_week)
-                else -> stringResource(R.string.forge_wk_week_of, start.format(weekOfFormat))
-            }, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.secondary,
-                 modifier = Modifier.padding(start = ForgeMetrics.space1, top = ForgeMetrics.space1))
-            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                week.forEachIndexed { i, row ->
-                    if (i > 0) Box(Modifier.padding(start = 64.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                    SessionRow(viewModel, row, sessionName(row, titles), onOpen = { detail = row }, onEdit = { r, copy -> editing = r to copy },
-                               onDelete = deleteWithUndo)
+        items(weeks.size, key = { weeks[it].first.toString() }) { index ->
+            val (start, week) = weeks[index]
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                Text(when (start) {
+                    thisWeek -> stringResource(R.string.forge_wk_this_week)
+                    thisWeek.minusWeeks(1) -> stringResource(R.string.forge_wk_last_week)
+                    else -> stringResource(R.string.forge_wk_week_of, start.format(weekOfFormat))
+                }, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.secondary,
+                     modifier = Modifier.padding(start = ForgeMetrics.space1, top = ForgeMetrics.space1))
+                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                    week.forEachIndexed { i, row ->
+                        if (i > 0) Box(Modifier.padding(start = 64.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                        SessionRow(viewModel, row, sessionName(row, titles), onOpen = { detail = row }, onEdit = { r, copy -> editing = r to copy },
+                                   onDelete = deleteWithUndo)
+                    }
                 }
             }
         }
-        if (rows.isEmpty() && read) {
-            ForgePagePhoto(R.drawable.empty_workouts)
-            Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        if (rows.isEmpty() && read) item(key = "empty") {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                ForgePagePhoto(R.drawable.empty_workouts)
+                Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary,
+                     modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            }
         }
     }
     ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
@@ -191,7 +207,7 @@ internal fun rememberSessionName(row: WorkoutRow): String = sessionName(row, rem
 
 /** The row's own name when the wearer gave the session one, else its sport, as iOS's lists show it. */
 internal fun sessionName(row: WorkoutRow, titles: Map<String, String>): String =
-    titles[com.noop.core.CoreWorkoutRows.titleKey(row)] ?: WorkoutEditing.localizedSport(row.sport)
+    titles[com.noop.core.CoreWorkoutRows.titleKey(row)] ?: WorkoutEditing.shownSport(row.sport)
 
 /** The day and month skeleton for "Week of …", localised by `getBestDateTimePattern`. */
 private const val DAY_MONTH_ONLY = "dMMM"

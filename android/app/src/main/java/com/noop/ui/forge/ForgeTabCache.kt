@@ -44,6 +44,12 @@ internal object ForgeTabCache {
         strap = id
     }
 
+    /** Forgets the words [rememberCoreWords] keeps, after the app's language changed. */
+    fun forgetWords() { values.keys.removeAll { it.startsWith(WORDS) } }
+
+    /** The start of every key of words, which belong to the app's language and not to a strap. */
+    const val WORDS = "words."
+
     @Suppress("UNCHECKED_CAST")
     fun <T : Any> get(key: String): T? = values[key] as T?
 
@@ -81,4 +87,17 @@ internal fun <T> produceCachedState(cacheKey: String, initialValue: T, vararg ke
         ForgeTabCache.markRead(cacheKey)
     }
     return result
+}
+
+/**
+ * A set of words or choices the core hands out that change only with the app's language ([name] says which), read off
+ * the main thread and kept for the process: a page or sheet opened again has them in its first frame. Null until the
+ * first read came back; the caller then draws the place without words, never with English ones.
+ */
+@Composable
+internal fun <T : Any> rememberCoreWords(name: String, read: () -> T?): T? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val language = java.util.Locale.getDefault().toLanguageTag()
+    val words = produceCachedState<T?>("${ForgeTabCache.WORDS}$name.$language", null) { core(context) { read() } }
+    return words.value
 }

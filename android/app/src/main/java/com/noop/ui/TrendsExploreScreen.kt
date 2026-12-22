@@ -329,7 +329,8 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     val launchedKey = remember { ExploreLaunch.pendingKey?.also { ExploreLaunch.pendingKey = null } }
     val launchedTitle = remember { ExploreLaunch.pendingTitle?.also { ExploreLaunch.pendingTitle = null } }
     val massSystem = UnitPrefs.system(LocalContext.current)
-    val metrics = remember(extraKeys, massSystem) {
+    // The units come from the core's fixed table, which can arrive after the first frame.
+    val metrics = remember(extraKeys, massSystem, com.noop.core.CoreTile.units) {
         val builtInKeys = builtInMetrics.map { it.key }.toSet()
         val extras = extraKeys
             .filter { (k, _) -> k !in builtInKeys }

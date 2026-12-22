@@ -581,7 +581,7 @@ private fun CardioFitnessTestRow(row: com.noop.core.CoreTrainingReports.TestRow,
  *  one Start; the logger then measures the test itself. */
 @Composable
 private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) {
-    val t = remember { com.noop.core.CoreFitness.texts() } ?: return
+    val t = rememberCoreWords("fitnessTest") { com.noop.core.CoreFitness.texts() } ?: return
     var kind by remember { mutableStateOf(com.noop.core.CoreFitness.WALK_MILE) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -683,7 +683,7 @@ private fun CardioSessionRow(session: CoreTrainingReports.CardioSession, units: 
         ForgeCategoryMark(com.noop.ui.sportIcon(session.sport), colors.effort, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
-            Text(com.noop.ui.WorkoutEditing.localizedSport(session.sport), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+            Text(com.noop.ui.WorkoutEditing.shownSport(session.sport), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.text, maxLines = 1)
             // Two lines, so a long readout keeps its unit instead of losing it at the edge.
             Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)

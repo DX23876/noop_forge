@@ -96,6 +96,8 @@ class NoopApplication : Application() {
             runCatching { com.noop.notif.BodyMeasurementReminder.refresh(this) }
             runCatching { com.noop.notif.JournalReminder.refresh(this) }
         }
+        // The tiles' fixed tables (units, colours), so the first Today draws with them and no screen waits for them.
+        kotlin.concurrent.thread(name = "tile-tables", isDaemon = true) { runCatching { com.noop.core.CoreTile.warm() } }
         // The diet plan into the core's defaults, where the shared coach looks for it (2026-11-30), off the main thread.
         kotlin.concurrent.thread(name = "plan-mirror", isDaemon = true) {
             runCatching { com.noop.core.CoreDietPlan.mirror(com.noop.core.CoreDietPlan.load(this)) }

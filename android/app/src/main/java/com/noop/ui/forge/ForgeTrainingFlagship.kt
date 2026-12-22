@@ -1183,7 +1183,9 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
             },
             confirmButton = {
                 TextButton(enabled = count > 0, onClick = {
-                    com.noop.core.CoreFitness.selfRecord(context, r.kind, count); counting = null; bump++
+                    val counted = count
+                    counting = null
+                    ForgeWrites.run(after = { bump++ }) { com.noop.core.CoreFitness.selfRecord(context, r.kind, counted) }
                 }) { Text(v.save) }
             },
             dismissButton = { TextButton(onClick = { counting = null }) { Text(com.noop.core.StudioText.t("Cancel")) } })

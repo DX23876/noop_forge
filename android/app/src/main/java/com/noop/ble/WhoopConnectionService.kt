@@ -14,6 +14,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -181,14 +182,14 @@ class WhoopConnectionService : Service() {
     /** Platform-GPS wrapper (no Google Play Services). Lazily built — the service holds a Context. */
     private val locationTracker by lazy { LocationTracker(this) }
 
-    /** Last battery % the predictive runtime alert was evaluated at. The live-state flow emits far
-     *  more often than the strap's ~8-min battery cadence; gating the Room read + estimator fit on an
-     *  actual SoC change keeps the predictive path as cheap as the SoC-only alert beside it. */
-    private var lastRuntimeEvalPct: Int? = null
+    /** When the predictive runtime alert runs: for a new battery % or a changed alert switch, and again after a run
+     *  that got no answer. The live-state flow emits far more often than the strap's ~8-min battery cadence; gating
+     *  the Room read + estimator fit keeps the predictive path as cheap as the SoC-only alert beside it. */
+    private val runtimeCheck = com.noop.notif.BatteryCheckGate<com.noop.notif.BatteryCheckKey>()
 
     /**
-     * Last (SoC %, charging) pair the battery-alert policies were evaluated for, so they run on a CHANGE
-     * rather than on every live-state emission.
+     * When the battery-alert policies run: for a changed (SoC %, charging, alert switch), and again after a run that
+     * got no answer, rather than on every live-state emission.
      *
      * The collector below ticks at live-HR cadence (~1/s while connected). Both notifiers early-exit on
      * their own PERSISTED once-per-crossing gates, but not before each has done a SharedPreferences read,
@@ -196,11 +197,11 @@ class WhoopConnectionService : Service() {
      * roughly two binder calls and half a dozen prefs reads every second, to re-answer a question the
      * strap only changes every ~8 minutes.
      *
-     * Gated on the PAIR, not the percentage alone: [BatteryAlertNotifier.onBatteryUpdate] owns the
+     * Gated on the charge bit too, not the percentage alone: [BatteryAlertNotifier.onBatteryUpdate] owns the
      * charge-complete and re-arm transitions, which key off `charging`. A user plugging in before the
      * percentage ticks would otherwise have their re-arm deferred by up to a battery-report cycle.
      */
-    private var lastBatteryAlertKey: Pair<Int?, Boolean?>? = null
+    private val batteryCheck = com.noop.notif.BatteryCheckGate<com.noop.notif.BatteryCheckKey>()
 
     /** The user's LEARNED habitual midsleep (local seconds-of-day), cached for the battery
      *  night-guard. null = cold start (< [com.noop.analytics.SleepStageTotals.HABITUAL_MIN_DAYS]
@@ -424,17 +425,18 @@ class WhoopConnectionService : Service() {
                     }
                     withContext(Dispatchers.IO) { IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService, alert) }
                 }
-                // Evaluated only when (SoC, charging) actually MOVES — see [lastBatteryAlertKey]. Both policies
-                // are once-per-crossing and persisted, so re-running them on an unchanged pair can only repeat
+                // Evaluated only when (SoC, charging, the switch) actually MOVES — see [batteryCheck]. Both policies
+                // are once-per-crossing and persisted, so re-running them on an unchanged reading can only repeat
                 // work that already decided nothing.
-                val batteryKey = state.batteryPct?.roundToInt() to state.charging
-                if (batteryKey != lastBatteryAlertKey) {
+                val alertsOn = NoopPrefs.batteryAlerts(this@WhoopConnectionService)
+                val batteryKey = com.noop.notif.BatteryCheckKey(state.batteryPct?.roundToInt(), state.charging, alertsOn)
+                if (batteryCheck.due(batteryKey, SystemClock.elapsedRealtime())) {
                     // Battery alerts — low (≤15%) and charge-complete (100%). The once-per-crossing
                     // dedupe is persisted in NoopPrefs (BatteryAlertPolicy), so no in-memory pct tracking.
                     // A crossing goes through the messages list and the core's budget, blocking calls: not on this
                     // scope's main thread, which the opening app shares.
-                    withContext(Dispatchers.IO) {
-                        BatteryAlertNotifier.onBatteryUpdate(
+                    val settled = withContext(Dispatchers.IO) {
+                        val crossings = BatteryAlertNotifier.onBatteryUpdate(
                             this@WhoopConnectionService,
                             currPct = state.batteryPct?.roundToInt(),
                             charging = state.charging,
@@ -445,12 +447,14 @@ class WhoopConnectionService : Service() {
                         // total silence across the final ~3 h down to the ~10% hardware cutoff, and lost the
                         // night. Sits beside onBatteryUpdate rather than in the estimator block below because it
                         // is the same kind of pure SoC policy — no Room read, no slope fit.
-                        BatteryAlertNotifier.onCriticalBattery(
+                        val critical = BatteryAlertNotifier.onCriticalBattery(
                             this@WhoopConnectionService,
                             currPct = state.batteryPct?.roundToInt(),
                             charging = state.charging,
                         )
+                        crossings && critical
                     }
+                    batteryCheck.ran(batteryKey, ok = settled, nowMs = SystemClock.elapsedRealtime())
                 }
 
                 // Predictive runtime alert (iOS/macOS twin: BatteryNotifier.onRuntimeEstimate):
@@ -460,9 +464,12 @@ class WhoopConnectionService : Service() {
                 // live-state emission. Same samples/rated inputs as the Today badge, so the alert can
                 // never disagree with the number on screen.
                 val runtimePct = state.batteryPct?.roundToInt()
-                if (runtimePct != null && runtimePct != lastRuntimeEvalPct) {
-                    lastRuntimeEvalPct = runtimePct
-                    runCatching {
+                val runtimeKey = com.noop.notif.BatteryCheckKey(
+                    runtimePct, charging = null, alerts = alertsOn,
+                    predictive = NoopPrefs.predictiveBatteryAlerts(this@WhoopConnectionService),
+                )
+                if (runtimePct != null && runtimeCheck.due(runtimeKey, SystemClock.elapsedRealtime())) {
+                    val settled = runCatching {
                         val nowS = System.currentTimeMillis() / 1000
                         // #1304/#512: read the active strap's own SoC (banked under "whoop-<uuid>" for a
                         // 2nd strap), not the hardcoded canonical id. Same accessor as :606.
@@ -472,7 +479,7 @@ class WhoopConnectionService : Service() {
                                     else BatteryEstimator.ratedLifeHoursWhoop4
                         val estimate = BatteryEstimator.estimate(samples, rated)
                         // Off the main thread, as the two alerts above: a crossing asks the core.
-                        withContext(Dispatchers.IO) {
+                        val runtime = withContext(Dispatchers.IO) {
                             BatteryAlertNotifier.onRuntimeEstimate(
                                 this@WhoopConnectionService,
                                 remainingHours = estimate?.hoursRemaining,
@@ -489,7 +496,7 @@ class WhoopConnectionService : Service() {
                         // midsleep learner exists to serve. Rides the same SoC-change gate as the
                         // runtime alert, so it never adds work to the live-HR path.
                         refreshHabitualMidsleep()
-                        withContext(Dispatchers.IO) {
+                        val bedtime = withContext(Dispatchers.IO) {
                             BatteryAlertNotifier.onBedtimeRunway(
                                 this@WhoopConnectionService,
                                 nowSecOfDay = localSecOfDayNow(),
@@ -501,7 +508,9 @@ class WhoopConnectionService : Service() {
                                 charging = state.charging,
                             )
                         }
-                    }
+                        runtime && bedtime
+                    }.getOrDefault(false)
+                    runtimeCheck.ran(runtimeKey, ok = settled, nowMs = SystemClock.elapsedRealtime())
                 }
                 // Feed the home-screen widget from the same stream — this service is its heartbeat
                 // while the app UI is closed. Throttled + no-op without a placed widget (the store

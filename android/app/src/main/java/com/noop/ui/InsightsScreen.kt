@@ -224,7 +224,10 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journal
     val restTraits by vm.restTraits.collectAsStateWithLifecycle()
     val model = remember(days, restTraits, behaviours, controls) { buildModel(days, restTraits, behaviours, controls) }
     // Curated relationships (independent of the selected outcome).
-    val relationships = remember(model) { computeRelationships(model) }
+    // Off the main thread; null until the first answer, so the section loads instead of saying there is too little.
+    val relationships by androidx.compose.runtime.produceState<List<Relationship>?>(null, model) {
+        value = withContext(kotlinx.coroutines.Dispatchers.IO) { computeRelationships(model) }
+    }
 
     // --- Activity Cost (#439): the engine is pure + unit-tested; shape its inputs HERE. ---
     // Load the sessions (ALL sources, dismissed-filtered) the same way the Workouts screen does, then
@@ -1162,11 +1165,13 @@ private fun saveExperimentInt(context: Context, key: String, value: Int) {
 // MARK: - Metric relationships section
 
 @Composable
-private fun RelationshipsSection(rels: List<Relationship>) {
+private fun RelationshipsSection(rels: List<Relationship>?) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(stringResource(R.string.forge_in_metric_relationships), overline = stringResource(R.string.forge_in_pearson))
 
-        if (rels.isEmpty()) {
+        if (rels == null) {
+            com.noop.ui.forge.ForgePageLoading(1)
+        } else if (rels.isEmpty()) {
             NoopCard {
                 Text(
                     uiString(R.string.l10n_insights_screen_not_enough_overlapping_history_to_correlate_a552dbd4),

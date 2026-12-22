@@ -1708,10 +1708,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openActiveWorkout() = workoutsController.openActiveWorkout()
     fun consumeActiveWorkoutRequest(): Boolean = workoutsController.consumeActiveWorkoutRequest()
-    fun startFitnessTest(kind: String) = workoutsController.startFitnessTest(kind)
+    fun startFitnessTest(kind: String, onStarted: () -> Unit = {}) = workoutsController.startFitnessTest(kind, onStarted)
     fun startWorkout(sport: Sport = WorkoutSport.default, gpsEnabled: Boolean = false,
-                     targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext)) =
-        workoutsController.startWorkout(sport, gpsEnabled, targetZone)
+                     targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext), onStarted: () -> Unit = {}) =
+        workoutsController.startWorkout(sport, gpsEnabled, targetZone, onStarted)
     fun skipWorkoutPhase() = workoutsController.skipWorkoutPhase()
     fun extendWorkoutPhase() = workoutsController.extendWorkoutPhase()
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
@@ -2418,7 +2418,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (strapReady) add(CoreSourceRefresh.Source.STRAP)
         }
         val now = System.currentTimeMillis() / 1000L
-        val askable = CoreSourceRefresh.askable(connected, lastAskedBySource.toMap(), now)
+        val askable = withContext(Dispatchers.IO) { CoreSourceRefresh.askable(connected, lastAskedBySource.toMap(), now) }
         val names = { set: Set<CoreSourceRefresh.Source> ->
             if (set.isEmpty()) "none" else set.map { it.raw }.sorted().joinToString(",")
         }
@@ -2488,7 +2488,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // what was fetched, so it answers now and the scores follow on their own.
             launchRescoreAfterEdit()
         }
-        val verdict = CoreSourceRefresh.verdict(answers)
+        val verdict = withContext(Dispatchers.IO) { CoreSourceRefresh.verdict(answers) }
         ble.logPull("Pull: asked ${names(askable)} — ${describePull(verdict)}")
         // The core answers `None` when only the strap ran, or when every service was left out: a line
         // promising freshness the offload has not delivered yet would be a claim nobody made.

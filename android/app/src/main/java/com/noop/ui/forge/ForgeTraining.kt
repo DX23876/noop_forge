@@ -231,7 +231,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     var showAll by remember { mutableStateOf(false) }
     var addingWorkout by remember { mutableStateOf(false) }
     var configuring by remember { mutableStateOf<Sport?>(null) }
-    val activeWorkout by viewModel.activeWorkout.collectAsStateWithLifecycle()
+    // Only which sport is running: the workout itself is published with every beat, and this page is long.
+    val runningState = viewModel.activeWorkout.collectAsStateWithLifecycle()
+    val runningSport by remember { androidx.compose.runtime.derivedStateOf { runningState.value?.sport } }
     // Also after each analysis pass, so a session synced while the tab stays open reaches Recent and the year.
     val coreRevision = rememberDataKey("strength", "workouts", "soreness", "profile", "daily")
     LaunchedEffect(revision, coreRevision) {
@@ -251,13 +253,13 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val startWithGps = rememberRequestLocation { granted ->
         val test = pendingTest
         pendingTest = null
-        if (test != null) { if (granted) { viewModel.startFitnessTest(test); showLive = true } }
-        else { pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) }; showLive = true }
+        if (test != null) { if (granted) viewModel.startFitnessTest(test) { showLive = true } }
+        else pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) { showLive = true } }
     }
     fun startCardio(sport: Sport, gps: Boolean) {
         RecentSportsPrefs.record(context, sport.name)
         QuickStartPrefs.setRoute(context, sport.name, gps)
-        if (gps) { pendingSport = sport; startWithGps() } else { viewModel.startWorkout(sport, gpsEnabled = false); showLive = true }
+        if (gps) { pendingSport = sport; startWithGps() } else viewModel.startWorkout(sport, gpsEnabled = false) { showLive = true }
     }
 
     val s = snapshot
@@ -303,7 +305,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
-        if (showW && ForgeDesign.preview && !s.hasDraft && activeWorkout == null) {
+        if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
         }
@@ -322,7 +324,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // strength plan, walking and running, "New plan" and the coach for today.
         val todayOpenIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
         val plannedToday = s.routines.firstOrNull { it.id in todayOpenIds }
-        val hubbed = ForgeDesign.preview && !s.hasDraft && activeWorkout == null
+        val hubbed = ForgeDesign.preview && !s.hasDraft && runningSport == null
         val flagship: @Composable (Boolean, Boolean, Boolean) -> Unit = { showPlans, showBody, showSafety -> ForgeTrainingFlagship(
             guidance, onChanged = { flagshipKey++ },
             strengthToday = if (hubbed && plannedToday != null) { { plan ->
@@ -347,9 +349,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             heartRate = { viewModel.bpm.value },
             showPlans = showPlans, showBody = showBody, showSafety = showSafety) }
         if (showW && !ForgeDesign.preview) flagship(true, true, true)
-        val live = activeWorkout
+        val live = runningSport
         if (!showW) Unit else if (s.hasDraft || live != null) {
-            InProgressCard(subtitle = live?.sport?.name, onResume = {
+            InProgressCard(subtitle = live?.name, onResume = {
                 if (live != null) showLive = true else page = TrainingPage.Session
             })
         } else if (ForgeDesign.preview) {
@@ -647,7 +649,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         // Your fitness with the self tests, then what works for you, compact until opened.
                         PageTitle(com.noop.core.StudioText.t("Fitness & progress"), close)
-                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
+                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = runningSport != null,
                                                 onStartWalk = { pendingTest = "sixMinuteWalk"; close(); startWithGps() })
                         ForgeWhatWorksCard(flagshipKey)
                     }
@@ -1909,14 +1911,14 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            val words = remember { com.noop.core.CoreTrainingFlagship.texts() }
+            val words = rememberCoreWords("training") { com.noop.core.CoreTrainingFlagship.texts() }
             Box(Modifier.fillMaxWidth()) {
                 Text(com.noop.core.StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
                      modifier = Modifier.align(Alignment.Center))
                 Box(Modifier.align(Alignment.CenterEnd)) { TintButton(words?.more?.done.orEmpty(), onClick = onDismiss) }
             }
             var templatesOpen by remember { mutableStateOf(false) }
-            val templatesTitle = remember { com.noop.ui.IntervalCore.words().optString("templates") }
+            val templatesTitle = rememberCoreWords("intervals") { com.noop.ui.IntervalCore.words() }?.optString("templates").orEmpty()
             ForgeGuidanceSettings(onChanged) {
                 ForgeModeSettings(detailMode) { onChanged() }
                 // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.

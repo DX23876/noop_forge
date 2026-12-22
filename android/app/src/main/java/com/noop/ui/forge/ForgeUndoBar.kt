@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.CoreThreads
 import com.noop.core.CoreUndoDelete
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Writes a waiting delete even after its screen is gone: a screen's own scope ends with it, and a delete that the
@@ -79,7 +81,7 @@ class ForgeUndoState internal constructor(private val context: Context) {
     var notice by mutableStateOf<Notice?>(null)
         private set
 
-    private class Pending(val notice: Notice, val seconds: Double, val undo: () -> Unit,
+    private class Pending(val notice: Notice, val screenReader: Boolean, val undo: () -> Unit,
                           val commit: suspend () -> Boolean, val failure: String) {
         val id: Long get() = notice.id
     }
@@ -96,10 +98,9 @@ class ForgeUndoState internal constructor(private val context: Context) {
         commitNow()
         val screenReader = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)
             ?.isTouchExplorationEnabled == true
-        val next = Pending(Notice(++counter, message, canUndo = true),
-                           CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY, 1, screenReader).seconds, undo, commit, failure)
+        val next = Pending(Notice(++counter, message, canUndo = true), screenReader, undo, commit, failure)
         pending = next
-        show(next.notice, next.seconds, commitsOnExpiry = true)
+        show(next)
     }
 
     /** Takes the waiting delete back. */
@@ -123,20 +124,28 @@ class ForgeUndoState internal constructor(private val context: Context) {
                 waiting.undo()
                 // A later delete may be waiting on the bar by now: the failure takes the bar for its time, and that
                 // delete's bar and timer come back afterwards (`show`), so it still can be undone and still is written.
-                show(Notice(++counter, waiting.failure, canUndo = false),
-                     CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY).failureSeconds, commitsOnExpiry = false)
+                show(Notice(++counter, waiting.failure, canUndo = false), commitsOnExpiry = false) {
+                    CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY).failureSeconds
+                }
             }
         }
     }
 
-    private fun show(next: Notice, seconds: Double, commitsOnExpiry: Boolean) {
+    private fun show(waiting: Pending) {
+        show(waiting.notice, commitsOnExpiry = true) {
+            CoreUndoDelete.policy(CoreUndoDelete.FOOD_ENTRY, 1, waiting.screenReader).seconds
+        }
+    }
+
+    /** The bar is there at once; how long it stands is asked behind it ([seconds] asks the core and blocks). */
+    private fun show(next: Notice, commitsOnExpiry: Boolean, seconds: () -> Double) {
         timer?.cancel()
         notice = next
         timer = undoScope.launch {
-            delay((seconds * 1000).toLong())
+            delay((withContext(CoreThreads.store) { seconds() } * 1000).toLong())
             if (notice?.id != next.id) return@launch
             if (commitsOnExpiry) commitNow()
-            else pending?.let { show(it.notice, it.seconds, commitsOnExpiry = true) } ?: run { notice = null }
+            else pending?.let { show(it) } ?: run { notice = null }
         }
     }
 }

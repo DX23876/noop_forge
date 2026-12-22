@@ -174,6 +174,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
     // list at once and is deleted when the bar goes; several are asked about first.
     val undo = rememberForgeUndoState()
     val undoContext = androidx.compose.ui.platform.LocalContext.current
+    val deleteScope = rememberCoroutineScope()
     var hiddenKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmingBulkDelete by remember { mutableStateOf<List<WorkoutRow>>(emptyList()) }
     val allRows = if (hiddenKeys.isEmpty()) loadedRows else loadedRows.filter { sessionSelectionKey(it) !in hiddenKeys }
@@ -378,11 +379,13 @@ fun WorkoutsScreen(vm: AppViewModel) {
                     }
                 },
                 onBulkDelete = { chosen ->
-                    if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
-                        confirmingBulkDelete = chosen
-                    } else {
-                        deleteWithUndo(chosen)
-                        selectionMode = false; selectedKeys = emptySet()
+                    deleteScope.launch {
+                        if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
+                            confirmingBulkDelete = chosen
+                        } else {
+                            deleteWithUndo(chosen)
+                            selectionMode = false; selectedKeys = emptySet()
+                        }
                     }
                 },
                 onCancelSelect = { selectionMode = false; selectedKeys = emptySet() },

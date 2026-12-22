@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -278,9 +277,9 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
 
 @Composable
 private fun YouStrapRuntime(viewModel: AppViewModel) {
-    val live by viewModel.live.collectAsState()
+    val charging = rememberLive(viewModel) { it.charging == true }
     val hours = rememberStrapHoursLeft(viewModel, rememberBatterySamples(viewModel))
-    runtimeLeftText(live.charging == true, hours)?.let {
+    runtimeLeftText(charging, hours)?.let {
         Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, maxLines = 1)
     }
 }

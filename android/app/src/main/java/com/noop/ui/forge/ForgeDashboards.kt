@@ -768,7 +768,7 @@ internal fun ForgeStyledDashboard(
             (1..14).mapNotNull { CoreRead.day(date.minusDays(it.toLong()).toString()) }
         }
     }
-    val stepGoal = remember(revision) { CorePrefs.read(context).optInt(CorePrefs.STEP_GOAL, 0) }
+    val stepGoal = rememberCorePrefs(revision).int(CorePrefs.STEP_GOAL, 0)
     fun open(card: DashboardCard) = when (card) {
         DashboardCard.SLEEP -> onSleep()
         DashboardCard.STRESS -> onStress()

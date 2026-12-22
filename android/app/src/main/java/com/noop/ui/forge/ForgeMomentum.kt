@@ -73,7 +73,7 @@ internal fun rememberMomentumLive(viewModel: com.noop.ui.AppViewModel): CoreMome
     val alert by viewModel.healthAlert.collectAsState()
     val signals by viewModel.v5Signals.collectAsState()
     val cycleOn by viewModel.cycleTrackingEnabled.collectAsState()
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val hours by produceState<Double?>(null, live.connected, live.charging, live.batteryPct, live.whoop5Detected) {
         value = if (!live.connected || live.charging == true) null else withContext(Dispatchers.IO) {
             runCatching {
