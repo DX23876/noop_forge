@@ -523,7 +523,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     value = withContext(Dispatchers.IO) { com.noop.core.CoreHelp.firstWeek() }
                 }
                 firstWeek?.takeIf { !firstWeekGone }?.let { (line, dismissible) ->
-                    ForgeFirstWeekLine(line, onClose = if (dismissible) ({
+                    ForgeWhatIsComingLine(line, revision, onClose = if (dismissible) ({
                         firstWeekGone = true
                         tourScope.launch(Dispatchers.IO) { com.noop.core.CoreHelp.dismissFirstWeek() }
                     }) else null)

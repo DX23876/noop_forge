@@ -255,7 +255,7 @@ struct ForgeTodayView: View {
                             ForgeFirstSyncLine()
                             // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
                             if let line = snapshot.firstWeek {
-                                ForgeFirstWeekLine(text: line, onClose: snapshot.firstWeekDismissible ? {
+                                ForgeWhatIsComingLine(text: line, onClose: snapshot.firstWeekDismissible ? {
                                     FirstWeekLine.dismissRecap()
                                     withAnimation(.snappy) { snapshot.firstWeek = nil }
                                     ForgeTodayMemory.keep(snapshot, day: Repository.logicalDayKey(Date()), deviceId: repo.deviceId)
@@ -2878,7 +2878,7 @@ private struct ForgeHeroChamber: ViewModifier {
 }
 
 /// The first-week line under Today's header: a quiet row with a calendar symbol, no card of its own.
-private struct ForgeFirstWeekLine: View {
+struct ForgeFirstWeekLine: View {
     let text: String
     var onClose: (() -> Void)? = nil
 

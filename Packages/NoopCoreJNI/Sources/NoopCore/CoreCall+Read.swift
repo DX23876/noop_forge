@@ -217,6 +217,9 @@ extension CoreCall {
                                                              frontierUnix: (args["frontier"] as? NSNumber)?.intValue))
             }
             return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading))
+        case "today.whatIsComing":
+            // The list behind the first-week line (`WhatIsComing`): what still needs nights and how many.
+            return CoreRead.json(await CoreWhatIsComing.read(reader: reader, sex: string("sex")))
         case "today.firstWeekStart":
             // Setup finished: the first week starts today, whatever older data an import brings later.
             FirstWeekLine.markStart(todayKey: LogicalDay.key(Date())); return ok(true)
