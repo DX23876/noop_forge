@@ -40,6 +40,25 @@ final class CoreMeasuresTests: XCTestCase {
         XCTAssertEqual(refused["error"] as? String, "kind")
     }
 
+    /// A ride with a power meter as Android sends it: packets in, the series with the saved workout.
+    func testTheSensorsOfAWorkoutAreSavedWithIt() async throws {
+        let reader = try await reader()
+        let ride = try await add(1_790_000_000, "Cycling", reader.store)
+        _ = CoreMeasures.sensors("sensors.live.begin", ["startTs": 1_790_000_000])
+        for s in 0..<20 {
+            _ = CoreMeasures.sensors("sensors.live.packet", ["sensor": "A", "uuid": "2A63", "hex": "0000c800", "at": 1_790_000_000 + s])
+        }
+        let now = try object(CoreMeasures.sensors("sensors.live.now", ["at": 1_790_000_020]))
+        XCTAssertEqual(now["watts"] as? Double, 200)
+        var args = ride
+        args["endTs"] = 1_790_003_600
+        let done = try object(await CoreMeasures.run("measures.finishSensors", args, reader: reader))
+        XCTAssertEqual(done["kinds"] as? [String], ["power"])
+        let waiting = try object(await CoreMeasures.run("measures.waitingForHealth", ["from": 1_789_999_000, "to": 1_790_010_000],
+                                                        reader: reader))
+        XCTAssertEqual((waiting["sessions"] as? [[String: Any]])?.first?["family"] as? String, "cycling")
+    }
+
     func testAMergedWorkoutTakesItsMeasurementsAlong() async throws {
         let reader = try await reader()
         let old = try await add(1_790_000_000, "Cycling", reader.store), new = try await add(1_790_000_000, "Gravel", reader.store)

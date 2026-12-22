@@ -168,7 +168,11 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
             }
         }
     }
-    fun set(field: String, value: Any?) = call("studio.builder.set", JSONObject().put("set", JSONObject().put(field, value ?: JSONObject.NULL)))
+    fun set(field: String, value: Any?) = call("studio.builder.set", JSONObject().put("set", JSONObject().put(field, value ?: JSONObject.NULL))) {
+        // A value the wearer enters goes before a learned one they accepted earlier.
+        val kind = when (field) { "criticalPower" -> "cyclingPower"; "swim400", "swim200" -> "swimSpeed"; else -> null }
+        if (kind != null && value != null) scope.launch(Dispatchers.IO) { com.noop.core.CoreSensors.clear(context, kind) }
+    }
 
     // Next reads the device calendar first while the week uses it, as the iPhone reads it inside its solve (S7).
     var pendingNext by remember { mutableStateOf(false) }

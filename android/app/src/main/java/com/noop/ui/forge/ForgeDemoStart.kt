@@ -118,6 +118,7 @@ object ForgeDemoStart {
         "limits" to ForgeSettingsSub.Limitations, "nooplimitations" to ForgeSettingsSub.Limitations,
         "sub-limitations" to ForgeSettingsSub.Limitations,
         "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
+        "sub-trainingsensors" to ForgeSettingsSub.TrainingSensors, "sub-sensortest" to ForgeSettingsSub.SensorTest,
         "sub-equipment" to ForgeSettingsSub.Equipment, "sub-exercisemedia" to ForgeSettingsSub.ExerciseMedia,
         "sub-warmupsteps" to ForgeSettingsSub.WarmupSteps, "sub-resttimer" to ForgeSettingsSub.RestTimer,
         "sub-ownedweights" to ForgeSettingsSub.OwnedWeights,

@@ -9409,4 +9409,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="goal_start_weight">Poids de départ</string>
     <string name="goal_start_date">Utiliser une date de départ</string>
     <string name="goal_start_reading">Pesée de départ : %1$s le %2$s</string>
+    <string name="forge_ts_title">Capteurs d\'entraînement</string>
+    <string name="forge_ts_test">Tester un capteur</string>
 </resources>

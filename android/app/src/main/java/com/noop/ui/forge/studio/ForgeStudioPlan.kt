@@ -130,6 +130,11 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
     // The photo has scrolled under the bar: the bar takes its surface and the plan's name.
     var heroGone by remember { mutableStateOf(false) }
     var revision by remember { mutableStateOf(0) }
+    // What is still missing for the plan's race, null without a race with a target time.
+    var radar by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(shown.optString("id"), revision) {
+        radar = withContext(Dispatchers.IO) { com.noop.core.CoreSensors.radar(context, shown) }
+    }
 
     LaunchedEffect(shown, selected, revision) {
         val args = JSONObject().put("plan", shown)
@@ -204,6 +209,8 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                             },
                             today = p.optString("today"))
                     }
+                    LearnedThresholdsView(shown.optJSONObject("setup"), offersOnly = true) { revision++ }
+                    radar?.let { TrainingRadarCard(it) }
                     p.optJSONObject("stepUp")?.let { step ->
                         BalanceStepUp(step.optString("level"),
                             onStepUp = { save("studio.plan.stepUp", JSONObject()) },
@@ -313,7 +320,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                     .put("week", item.week).put("profile", page?.optJSONObject("profile") ?: JSONObject())
             },
             onStartStrength = item.routineId?.let { id -> onStartRoutine?.let { start -> { start(JSONObject().put("id", id)) } } },
-            setup = page?.optJSONObject("setup"),
+            setup = page?.optJSONObject("setup"), profile = page?.optJSONObject("profile"),
             onSwapWholePlan = { entry, choice ->
                 val parsed = runCatching { JSONObject(choice) }.getOrNull()
                 pendingSwaps += JSONObject().put("entryId", entry.optString("id"))
@@ -351,7 +358,8 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                 }
                 PlanPage.Forecast -> StudioForecastPage(plan = shown, onClose = close)
                 PlanPage.Profile -> StudioAthleteProfileView(profile = page?.optJSONObject("profile") ?: JSONObject(),
-                    detailed = page?.optBoolean("detailed") == true, onClose = close)
+                    detailed = page?.optBoolean("detailed") == true, setup = shown.optJSONObject("setup"),
+                    onThreshold = { revision++ }, onClose = close)
             }
         }
     }

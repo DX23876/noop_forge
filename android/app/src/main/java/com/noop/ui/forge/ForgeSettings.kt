@@ -229,6 +229,9 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
     Devices(R.string.nav_devices),
+    /** Power meter, foot pod, cadence sensor, treadmill and smart trainer beside the strap. */
+    TrainingSensors(R.string.forge_ts_title),
+    SensorTest(R.string.forge_ts_test),
     DevicesSources(R.string.forge_set_devices_sources),
     FusedRecord(R.string.fsp2_values_title),
     Charge(R.string.l10n_settings_screen_charge_d4e1aee4, cards = setOf(ClassicSettingsCard.Charge)),
@@ -789,7 +792,11 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             PageTitle(stringResource(sub.titleRes), onBack)
             HeartRateSharingSettings(viewModel)
         }
-        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes))
+        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes)) {
+            onOpen(ForgeSettingsSub.TrainingSensors)
+        }
+        ForgeSettingsSub.TrainingSensors -> TrainingSensorsPage(stringResource(sub.titleRes), onBack) { onOpen(ForgeSettingsSub.SensorTest) }
+        ForgeSettingsSub.SensorTest -> SensorTestPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
             DevicesSourcesSettings(viewModel.watchActive(), onOpen, viewModel::pickWearable)

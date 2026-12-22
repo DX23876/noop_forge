@@ -3951,6 +3951,25 @@ Unverified: neither app was built; the swipe was not tried on a phone, nor Voice
 
 Analysis migration required: no
 
+### 2026-12-23: What training sensors measure, and who may say it
+
+- **Training sensors have a Bluetooth connection of their own** (`TrainingSensorHub` on both phones), apart from the
+  strap's. They connect while a workout, their page or a test needs them. A heart rate strap stays under Devices.
+- **One recording belongs to one session.** The packets go to the core (`SensorRecording`) and are saved with the
+  workout. For values from the phone's health store each workout is read once and what NOOP wrote is skipped.
+- **Apple Health and Health Connect are asked for power, form and lengths only when the wearer turns it on** under
+  Training sensors. Health Connect knows no running form and no swim strokes, so Android shows none from there.
+- **A Health Connect workout without a known writer does not reach the coach** (G8). New rows store the app that wrote
+  them; older ones stay in the wearer's own lists and get their writer when they are imported again.
+- **The words are shared** (`SensorCards.swift`, `SensorWords.swift`): both phones draw the same card values.
+- **Trainer control** is described in [`TRAINER_CONTROL.md`](TRAINER_CONTROL.md).
+- **The plan goes to intervals.icu only after its preview** (G33): the switch opens what would be sent, Send turns it on.
+  Later runs change and remove only what Forge sent. The sending is the core's on Android too
+  (`intervals-icu/PLAN.md`, direction 5).
+- **A planned session as a file says what it lost** on the way (`SessionFileOffers.swift`), or why there is none.
+
+Unverified: no sensor, trainer or treadmill was connected, no file was opened on a device, nothing was sent to the live
+service; neither app was built for this entry.
 ### 2026-12-23: The race page has one finishing time, and the weather is the app's one outside request for training
 
 - **One finishing time.** `EnduranceRace` over the course says how long a race takes, everywhere. `PlanSimulation`'s own

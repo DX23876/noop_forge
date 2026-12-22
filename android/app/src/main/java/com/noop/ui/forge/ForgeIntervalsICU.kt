@@ -68,6 +68,7 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
     var snapshot by remember { mutableStateOf<CoreIntervalsICU.Snapshot?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var previewOpen by rememberSaveable { mutableStateOf(false) }
+    var planOutOpen by rememberSaveable { mutableStateOf(false) }
     var confirmDisconnect by remember { mutableStateOf(false) }
     var athleteDraft by rememberSaveable { mutableStateOf("") }
     var keyDraft by remember { mutableStateOf("") }
@@ -85,6 +86,10 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
 
     if (previewOpen) {
         IntervalsICUPreviewPage(onClose = { previewOpen = false; revision++ })
+        return
+    }
+    if (planOutOpen) {
+        IntervalsICUPlanOutPreviewPage(onClose = { planOutOpen = false; revision++ })
         return
     }
     SettingsColumn {
@@ -253,7 +258,11 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
                                      R.string.icu_last_run)
             }
 
-            // 6. What was sent
+            // 6. Planned sessions up
+            IntervalsICUPlanOutSection(settings.sendsPlannedSessions, revision, enabled = busy == null,
+                                       onPreview = { planOutOpen = true }) { revision++ }
+
+            // 7. What was sent
             SettingsCard(title = stringResource(R.string.icu_ledger_section), blurb = null) {
                 if (s.ledger.isEmpty()) {
                     Text(stringResource(R.string.icu_ledger_empty), style = Forge.type.body,
@@ -338,7 +347,7 @@ private fun DirectionStatusLines(status: CoreIntervalsICU.DirectionStatus, faili
 
 /** An action row that shows a spinner while its action runs. */
 @Composable
-private fun BusyActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, running: Boolean,
+internal fun BusyActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, running: Boolean,
                           onClick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { ActionRow(icon, title, onClick = onClick) }
@@ -541,7 +550,7 @@ private fun icuRefusalText(reason: String?): String? = when (reason) {
 
 /** "Today", "Yesterday", or the date with its weekday, for a `yyyy-MM-dd` day key. */
 @Composable
-private fun icuDayLabel(day: String): String {
+internal fun icuDayLabel(day: String): String {
     val date = runCatching { LocalDate.parse(day) }.getOrNull() ?: return day
     val today = LocalDate.now()
     return when (date) {
@@ -556,5 +565,5 @@ private fun icuDate(unixSeconds: Long): String =
     DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
         .format(Instant.ofEpochSecond(unixSeconds))
 
-private fun icuRelative(unixSeconds: Long): String =
+internal fun icuRelative(unixSeconds: Long): String =
     DateUtils.getRelativeTimeSpanString(unixSeconds * 1000, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()

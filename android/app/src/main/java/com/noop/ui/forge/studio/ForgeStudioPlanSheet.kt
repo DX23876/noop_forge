@@ -77,11 +77,13 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
                        onStart: ((JSONObject) -> Unit)? = null, onStartStrength: (() -> Unit)? = null,
                        setup: JSONObject? = null, onSwapWholePlan: ((JSONObject, String) -> Unit)? = null,
                        onRate: ((String, Boolean) -> Unit)? = null, nutrition: String? = null,
-                       onDismiss: () -> Unit = {}) {
+                       // The thresholds a file of this session is written with; null offers no file.
+                       profile: JSONObject? = null, onDismiss: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf(session) }
     var model by remember { mutableStateOf<JSONObject?>(null) }
+    var filesOpen by remember { mutableStateOf(false) }
 
     /** The sheet's view model for the session as edited, with an optional day, length or drill edit applied. */
     fun reload(edit: JSONObject? = null) {
@@ -122,7 +124,10 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
             }
             Box(Modifier.weight(1f)) {
                 if (m != null) {
-                    val header: @Composable () -> Unit = { SheetHeader(m, nutrition, isEndurance, ::reload) }
+                    val header: @Composable () -> Unit = {
+                        SheetHeader(m, nutrition, isEndurance, ::reload,
+                                    onFiles = if (profile != null && isEndurance) ({ filesOpen = true }) else null)
+                    }
                     when (kind) {
                         "strength" -> StudioStrengthEditor(session = current, onChange = { current = it; reload() },
                             detailed = detailed, setup = setup, onSwapWholePlan = onSwapWholePlan, onRate = onRate,
@@ -137,6 +142,11 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
                 }
             }
             Actions(start, onRemove = { onRemove(); dismiss() })
+        }
+    }
+    if (filesOpen && profile != null) {
+        SessionFileSheet(current, profile, poolLengthM = setup?.optInt("poolLengthM", 25)?.takeIf { it > 0 } ?: 25) {
+            filesOpen = false
         }
     }
 }
@@ -154,7 +164,8 @@ private fun GroupCard(content: @Composable () -> Unit) {
 
 /** The session's photo with its title and figures, then day and length, at the head of the kind's editor. */
 @Composable
-private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean, reload: (JSONObject?) -> Unit) {
+private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean, reload: (JSONObject?) -> Unit,
+                        onFiles: (() -> Unit)? = null) {
     Column {
         StudioPhotoHeader(photo = m.optString("photo"), title = m.optString("title"), eyebrow = m.str("eyebrow"),
             figures = m.optJSONArray("figures").objects().map { it.optString("value") to it.optString("label") },
@@ -168,6 +179,14 @@ private fun SheetHeader(m: JSONObject, nutrition: String?, isEndurance: Boolean,
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(studioSymbol("fork.knife"), null, tint = Forge.colors.nutritionInk, modifier = Modifier.size(16.dp))
                     Text(nutrition, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+            }
+            if (onFiles != null) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onFiles),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(StudioText.t("Save as a file"), style = Forge.type.body, color = Forge.colors.text,
+                         modifier = Modifier.weight(1f))
+                    Icon(studioSymbol("chevron.right"), null, tint = Forge.colors.textSecondary, modifier = Modifier.size(18.dp))
                 }
             }
         }

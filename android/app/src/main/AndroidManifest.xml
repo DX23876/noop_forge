@@ -148,6 +148,10 @@
     <!-- Blood pressure for the health records (BloodPressureHealthConnect). Read-only; asked for from the switch on the
          Health records page only, never with the general import. MUST be declared or Health Connect drops the request. -->
     <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE" />
+    <!-- Power and speed of a workout (TrainingHealthConnect). Read-only; asked for from the switch under Training sensors
+         only, never with the general import. MUST be declared or Health Connect drops the request. -->
+    <uses-permission android:name="android.permission.health.READ_POWER" />
+    <uses-permission android:name="android.permission.health.READ_SPEED" />
     <!-- Training Studio (decision S7): the device calendar's busy times only (no title, place or name), read when
          the wearer turns on "Use my calendar" in the plan builder; nothing is written, stored or sent. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />

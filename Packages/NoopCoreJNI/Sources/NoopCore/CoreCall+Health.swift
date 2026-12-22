@@ -211,7 +211,8 @@ extension CoreCall {
                 let samples = (w["samples"] as? [[NSNumber]] ?? []).compactMap { p in
                     p.count == 2 ? (ts: p[0].intValue, bpm: p[1].doubleValue) : nil
                 }
-                try? await WorkoutHeartRateFills.fileHealthConnectMinutes(store: store, startTs: start, sport: sport, samples: samples)
+                try? await WorkoutHeartRateFills.fileHealthConnectMinutes(store: store, startTs: start, sport: sport, samples: samples,
+                                                                          writer: w["writer"] as? String)
             }
             guard let lo = starts.min(), let hi = starts.max() else { return #"{"filled":0}"# }
             let outcome = (try? await WorkoutHeartRateFills.fillHealthConnect(reader: reader, from: lo, to: hi, maxHR: maxHR)) ?? .untouched

@@ -428,6 +428,24 @@
       "android": {"status": "opens", "launch": "route:sub-equipment"}
     },
     {
+      "id": "sub-trainingsensors",
+      "title": "Training sensors",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-trainingsensors"},
+      "android": {"status": "opens", "launch": "route:sub-trainingsensors"}
+    },
+    {
+      "id": "sub-sensortest",
+      "title": "Test a sensor",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-sensortest"},
+      "android": {"status": "opens", "launch": "route:sub-sensortest"}
+    },
+    {
       "id": "sub-warmupsteps",
       "title": "Warm-up steps",
       "group": "settings",

@@ -9482,4 +9482,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="goal_start_weight">Waga początkowa</string>
     <string name="goal_start_date">Użyj daty początkowej</string>
     <string name="goal_start_reading">Pomiar początkowy: %1$s dnia %2$s</string>
+    <string name="forge_ts_title">Czujniki treningowe</string>
+    <string name="forge_ts_test">Przetestuj czujnik</string>
 </resources>

@@ -34,6 +34,27 @@ public struct SensorDiagnosis: Codable, Equatable, Sendable {
             case .rower: return [.cadence]
             }
         }
+
+        /// The services a search for sensors looks for.
+        public static let services = ["1814", "1816", "1818", "1826", "180D"]
+
+        /// What a device most likely is, from what it advertises. `machine` is the service data of a gym machine: one
+        /// byte of flags, then two with a bit per machine type (Fitness Machine Service 1.0, section 3.1). A power meter
+        /// in a trainer advertises both, so the machine goes first. Nil when nothing of it is known here.
+        public init?(advertised uuids: [String], machine: [UInt8]? = nil) {
+            let ids = Set(uuids.map(SensorDiagnosis.short))
+            if ids.contains("1826") {
+                let types = machine.flatMap { $0.count >= 3 ? Int($0[1]) | Int($0[2]) << 8 : nil } ?? 0
+                if types & 1 << 5 != 0 { self = .trainer }
+                else if types & 1 << 0 != 0 { self = .treadmill }
+                else if types & 1 << 4 != 0 { self = .rower }
+                else { self = .trainer }
+            } else if ids.contains("1818") { self = .powerMeter }
+            else if ids.contains("1816") { self = .cyclingSensor }
+            else if ids.contains("1814") { self = .footpod }
+            else if ids.contains("180D") { self = .heartRate }
+            else { return nil }
+        }
     }
 
     /// A decoded field. The unit is fixed: bpm, W, revolutions or steps a minute, m/s, m, kcal, s, or a running count.

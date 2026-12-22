@@ -802,6 +802,7 @@ struct TestCentreView: View {
                 SettingsSubLink(title: "Test modes", hint: Text("Per area: strap, sleep, workouts and more")) {
                     ScreenScaffold(title: "Test modes") { domainModesCard }
                 }
+                SettingsSubLink(title: "Training sensors", hint: Text("New, please test")) { SensorTestView() }
                 if !watchActive {
                     SettingsSubLink(title: "Raw-data collector",
                                     hint: Text(is5MG ? "5.0 and MG" : "4.0, unconfirmed on real hardware")) {

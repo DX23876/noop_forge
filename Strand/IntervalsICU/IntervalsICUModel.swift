@@ -102,10 +102,13 @@ final class IntervalsICUModel: ObservableObject {
                 report(IntervalsICUText.error(error), failed: true)
                 return
             }
+            // Another calendar, so the wearer looks at the preview again before a plan goes there.
+            if previousAthlete != id { next.sendsPlannedSessions = false }
             // Another account: what the ledger says was sent belongs to the old one.
             if !previousAthlete.isEmpty, previousAthlete != id, let store = await repo.storeHandle() {
                 try? await IntervalsICUSync.forget(store: store, planCache: IntervalsICUApp.planCache)
                 IntervalsICUStatus().save()
+                IntervalsICUDirectionStatus().savePlanOut()
             }
             guard IntervalsICUKey.save(trimmedKey) else {
                 report(String(localized: "Couldn't save the key to the Keychain. The key was not stored, so try again."),
@@ -149,20 +152,23 @@ final class IntervalsICUModel: ObservableObject {
 
     // MARK: - Switches
 
+    // Each starts from the stored settings: the page's planned-sessions switch is stored by another model
+    // (`IntervalsICUPlanOutModel`), and an old copy here would undo it.
+
     func setEnabled(_ on: Bool, _ direction: IntervalsICUDirection) {
-        var next = settings
+        var next = IntervalsICUSettings.load()
         next.setEnabled(on, direction)
         store(next)
     }
 
     func setMode(_ mode: IntervalsICUMode, _ direction: IntervalsICUDirection) {
-        var next = settings
+        var next = IntervalsICUSettings.load()
         next.setMode(mode, direction)
         store(next)
     }
 
     func setField(_ on: Bool, _ field: IntervalsICUWellnessField) {
-        var next = settings
+        var next = IntervalsICUSettings.load()
         next.setOn(on, field)
         store(next)
     }

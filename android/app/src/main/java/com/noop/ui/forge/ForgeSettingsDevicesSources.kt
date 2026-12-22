@@ -147,14 +147,14 @@ private fun StepsFromCard(watch: Boolean) {
  * other kind of device the classic wizard, as the More tab does.
  */
 @Composable
-internal fun DevicesSettingsPage(viewModel: AppViewModel, onBack: () -> Unit, title: String) {
+internal fun DevicesSettingsPage(viewModel: AppViewModel, onBack: () -> Unit, title: String, onTrainingSensors: () -> Unit) {
     var pairing by remember { mutableStateOf(false) }
     var classicWizard by remember { mutableStateOf(false) }
     if (pairing) {
         BackHandler { pairing = false }
         ForgePairing(viewModel, onClose = { pairing = false }, onOtherDevice = { pairing = false; classicWizard = true })
     } else {
-        Hosted(title, onBack) { DevicesScreen(viewModel, onAddDevice = { pairing = true }) }
+        Hosted(title, onBack) { DevicesScreen(viewModel, onAddDevice = { pairing = true }, onTrainingSensors = onTrainingSensors) }
     }
     if (classicWizard) {
         // Heart-rate straps, gym equipment and rings keep the classic wizard; it runs on the same view model.

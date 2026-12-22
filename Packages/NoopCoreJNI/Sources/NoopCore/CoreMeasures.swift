@@ -39,6 +39,21 @@ enum CoreMeasures {
                 }
                 return CoreTrainerExport.object(["ok": true, "kinds": stored.map(\.rawValue)])
             } catch { return ok(false) }
+        case "measures.finishSensors":
+            // The workout was saved: what its Bluetooth sensors measured goes with it (`SensorRecording`).
+            guard let key = key(args) else { return error("key") }
+            guard let kinds = try? await SensorRecording.shared.finish(
+                for: key, endTs: number("endTs").map { Int($0) } ?? key.startTs, store: store) else { return ok(false) }
+            return CoreTrainerExport.object(["ok": true, "kinds": kinds.map(\.rawValue)])
+        case "measures.waitingForHealth":
+            // The endurance sessions of `[from, to]` the phone's health store has not been asked about: `[{deviceId,
+            // startTs, sport, endTs, family}]`, newest first.
+            let list = await SessionMeasures.withoutSource(.healthConnect, store: store, from: Int(number("from") ?? 0),
+                                                           to: Int(number("to") ?? 0))
+            return CoreTrainerExport.object(["sessions": list.map { s -> [String: Any] in
+                ["deviceId": s.key.deviceId, "startTs": s.key.startTs, "sport": s.key.sport, "endTs": s.row.endTs,
+                 "family": SessionMeasures.family(sport: s.key.sport).rawValue]
+            }])
         case "measures.carry":
             guard let to = (args["to"] as? [String: Any]).flatMap(key) else { return ok(false) }
             let from = (args["from"] as? [[String: Any]] ?? []).compactMap(key)
@@ -78,13 +93,15 @@ enum CoreMeasures {
                                                              weightKg: number("weightKg"), setup: setup,
                                                              weeksLeft: number("weeksLeft"), now: now))
         default:
-            return nil
+            return await CoreSensorCards.run(op, args, reader: reader)
         }
     }
 
     // MARK: - Sensors (no store needed)
 
     static func sensors(_ op: String, _ args: [String: Any]) -> String? {
+        if op.hasPrefix("sensors.live.") { return live(op, args) }
+        if op.hasPrefix("sensors.link.") { return CoreSensorLinks.shared.run(op, args) }
         guard op == "sensors.diagnose" else { return nil }
         // {device, startedAt, events: [{at, type, ...}]}: the platform keeps the list and asks after each change.
         guard let device = (args["device"] as? String).flatMap(SensorDiagnosis.Device.init(rawValue:)) else {
@@ -116,6 +133,35 @@ enum CoreMeasures {
         }
         return CoreTrainerExport.object(["verdict": d.verdict.rawValue, "missing": d.missing.map(\.rawValue), "heard": heard,
                                   "report": d.report])
+    }
+
+    /// The recording beside a workout: `begin {startTs, path?}`, `restore {startTs, path}`, `packet {sensor, uuid, hex,
+    /// at}`, `disconnected {sensor, at}`, `pause {paused, at}`, `now {at}`, `discard`. Every answer is what the sensors
+    /// say at `at`: `watts`, `cadence`, `speed` (metres per second), `speedFromWheel`.
+    private static func live(_ op: String, _ args: [String: Any]) -> String {
+        let recording = SensorRecording.shared
+        let at = (args["at"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970
+        let file = (args["path"] as? String).flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil }
+        let start = (args["startTs"] as? NSNumber)?.intValue
+        switch op {
+        case "sensors.live.begin":
+            guard let start else { return error("startTs") }
+            recording.begin(startTs: start, file: file)
+        case "sensors.live.restore":
+            guard let start, let file else { return error("startTs") }
+            recording.restore(startTs: start, file: file)
+        case "sensors.live.packet":
+            guard let sensor = args["sensor"] as? String, let uuid = args["uuid"] as? String,
+                  let bytes = bytes(args["hex"] as? String ?? "") else { return error("packet") }
+            recording.packet(sensor: sensor, uuid16: uuid, bytes, at: at)
+            CoreSensorLinks.shared.packet(sensor, uuid, bytes, at: at)
+        case "sensors.live.disconnected": recording.disconnected(sensor: args["sensor"] as? String ?? "", at: at)
+        case "sensors.live.pause": recording.setPaused(args["paused"] as? Bool ?? false, at: at)
+        case "sensors.live.discard": recording.discard()
+        case "sensors.live.now": break
+        default: return error("unknownOp")
+        }
+        return CoreRead.json(recording.live(at: at))
     }
 
     // MARK: - JSON

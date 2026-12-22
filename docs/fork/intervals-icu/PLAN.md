@@ -47,10 +47,12 @@ Names: everything is `IntervalsICU…` (types, files, folders) so it never colli
    description but not guided. `workout_doc` is untyped in the spec, so the parser is defensive and tested
    against real samples; anything it cannot read falls back to "listed, not guided". Entries Forge put on the
    calendar itself (direction 5) are left out.
-5. **Planned sessions up** (training overhaul S5.1, 2026-12-22; core only, no runner and no switch on a screen yet).
+5. **Planned sessions up** (training overhaul S5.1, 2026-12-23).
    `POST …/events/bulk?upsertOnUid=true` puts the followed Studio plan's sessions of the next 14 days on the
    calendar, each with a FIT workout file for its steps; `PUT …/events/bulk-delete` takes off what left the plan.
-   Its own switch `sendsPlannedSessions`, off by default. Each session has a fixed uid
+   Its own switch `sendsPlannedSessions`, off by default. Switching it on opens the preview; only Send under it sets
+   the switch and sends. After that every automatic run (after an analysis pass, at most every three hours) sends
+   what changed. Switching it off can take Forge's entries from today on off again. Each session has a fixed uid
    (`forge-plan-<plan>-<week>-<session>`), so a second send changes the entry instead of adding one; the ledger
    (kind `planOut`) keeps the event id and a hash, so an unchanged session is not sent again. Entries Forge did not
    make are never touched, days before today neither. Not yet tried against the live service.
