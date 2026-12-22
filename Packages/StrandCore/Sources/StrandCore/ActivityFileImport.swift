@@ -105,8 +105,11 @@ public enum ActivityFileImport {
     /// of that day's sessions, so a second file adds to the first; it is written after every import, whatever
     /// the file carried, because a re-import replaces its session's steps: a corrected file without steps takes
     /// its old steps out of the day, and a day left with no steps has its total cleared instead of keeping the old
-    /// one. One transaction (`WhoopStore.upsertWorkoutKeepingDaySteps`), so a failed import changes neither, and
-    /// only the day's `steps` column is written.
+    /// one. One transaction (`WhoopStore.upsertWorkoutKeepingDaySteps`), so when this write fails neither changes,
+    /// and only the day's `steps` column is written.
+    ///
+    /// The transaction ends here. Elevation, route and heart rate are written after it, each on its own: when one of
+    /// those fails, the session and its steps are already stored, and importing the file again adds the rest.
     public static func upsertKeepingDaySteps(_ row: WorkoutRow, start: Date, store: WhoopStore,
                                              calendar: Calendar = .current) async throws {
         let span = daySpan(containing: start, calendar: calendar)

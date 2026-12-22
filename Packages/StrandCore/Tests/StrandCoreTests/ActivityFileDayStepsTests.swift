@@ -139,6 +139,41 @@ final class ActivityFileDayStepsTests: XCTestCase {
         XCTAssertEqual(total, 4_000)
     }
 
+    /// The transaction covers the session and the day's steps, not the heart rate written after them: an import that
+    /// fails there says so and keeps both, and the same file again completes it.
+    func testAFailedHeartRateWriteKeepsTheSessionAndItsSteps() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("day-steps-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("s.sqlite").path
+        let store = try await WhoopStore(path: path)
+        let raw = try DatabaseQueue(path: path)
+        try await raw.write { db in
+            try db.execute(sql: """
+                CREATE TRIGGER refuseHr BEFORE INSERT ON hrSample BEGIN SELECT RAISE(ABORT, 'full'); END
+                """)
+        }
+        func heartRate() async throws -> Int? {
+            try await raw.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM hrSample") }
+        }
+        let failed = await importFit(store, start: morning, strides: 2_000)
+        XCTAssertFalse(failed.succeeded, "the import says it failed")
+        let session = try await store.workouts(deviceId: ActivityFileImporter.sourceId, from: morning - 60,
+                                               to: morning + 60, limit: 10).first
+        XCTAssertEqual(session?.steps, 4_000)
+        var total = try await dayTotal(store, at: morning), readings = try await heartRate()
+        XCTAssertEqual(total, 4_000)
+        XCTAssertEqual(readings, 0)
+
+        try await raw.write { try $0.execute(sql: "DROP TRIGGER refuseHr") }
+        let again = await importFit(store, start: morning, strides: 2_000)
+        XCTAssertTrue(again.succeeded)
+        total = try await dayTotal(store, at: morning)
+        readings = try await heartRate()
+        XCTAssertEqual(total, 4_000)
+        XCTAssertEqual(readings, 3)
+    }
+
     /// The day key and the day it sums come from the caller's calendar, whatever zone the process runs in: noon UTC
     /// is already the next morning at UTC+14.
     func testTheDayKeyFollowsTheSuppliedCalendar() async throws {
