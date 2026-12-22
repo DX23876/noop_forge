@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreTraining
@@ -84,14 +85,14 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
         }
     }
     val workouts by viewModel.workouts.collectAsState()
-    val now = System.currentTimeMillis() / 1000
-    // The local date and its zone, both from this one instant, are keys too: after midnight or in another zone the
-    // same workouts fall in other days.
-    val zone = java.time.ZoneId.systemDefault()
-    val today = java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-    val recent = remember(workouts, today, zone) { workouts.filter { it.startTs >= now - 30 * 86_400 } }
+    // Midnight, a new time zone and the 30-day edge all pass without a new workout, and nothing else would draw the
+    // tile again: a minute's tick does. The list, its edge and the bars then use one instant, read when either changes.
+    val ticks = remember { localMoments() }
+    val tick by ticks.collectAsStateWithLifecycle(initialValue = remember { LocalMoment.now() })
+    val now = remember(workouts, tick) { LocalMoment.now() }
+    val recent = remember(workouts, now) { workouts.filter { inLastThirtyDays(it.startTs, now.epochSec) } }
     // The four bars count from the local midnights iOS labels its bars with (`workoutWeekCounts`), not 168 h bins.
-    val perWeek = remember(recent, today, zone) { workoutWeekCounts(recent.map { it.startTs }, now, zone) }
+    val perWeek = remember(recent, now) { workoutWeekCounts(recent.map { it.startTs }, now.epochSec, now.zone) }
     // The pace tile, as iOS's `paceTile`: the last eight runs over half a kilometre, else the walks, as seconds per km.
     fun paces(sport: String) = recent.filter { it.sport.lowercase().contains(sport) && (it.distanceM ?: 0.0) > 500 }
         .sortedBy { it.startTs }.takeLast(8).mapNotNull { r ->
