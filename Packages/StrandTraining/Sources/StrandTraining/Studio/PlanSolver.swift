@@ -11,8 +11,8 @@ import Foundation
 // Method (deterministic: no randomness, fixed orders, bounded loops):
 //
 //  a. Demand per goal and week (`SolverDemands`): what each goal could use and the least it needs.
-//     Race and endurance: weekly endurance minutes grown one `weeklyGrowth` step from the running minutes the
-//     wearer sustains, a long session within `singleSessionCap` of the longest recent one, key sessions up to
+//     Race and endurance: weekly endurance minutes grown one `weeklyGrowth` step from the minutes the wearer
+//     sustains in that sport, a long session within `singleSessionCap` of the longest recent one, key sessions up to
 //     `maxHardEnduranceSessions`. Strength: `strengthFrequencyPerPattern` sessions and `strengthSetsPerPattern`
 //     hard sets. Muscle: `hypertrophySetsPerMuscle`. Health: the WHO floor (`whoModerateMinutes`,
 //     `whoStrengthDays`). Mobility: two to three short sessions. Maintain and every lower-ranked goal: the
@@ -21,13 +21,14 @@ import Foundation
 //  b. Supply (`SolverContext`): the available days and their minutes, double days, the fixed sessions the plan
 //     works around. The calendar's busy times are the scheduler's job (`PlanScheduler`), not this one's.
 //  c. Allocation (`SolverSearch`): candidate session sets are scored by Σ goal weight × coverage(goal) − penalties
-//     (easy share under `easyShareFloor(weeklyEnduranceMinutes:)`, no rest day, a hard run the day before heavy
+//     (easy share under `easyShareFloor(weeklyEnduranceMinutes:)`, the wearer's own hard session the day before heavy
 //     legs, heavy legs 72 h before a key session, two sessions on one day). Sessions are added greedily by marginal
 //     value per minute, then a bounded local search removes or exchanges single sessions while the score rises.
 //     Every candidate set is placed on the days by a node-bounded exhaustive search that never breaks a hard rule:
 //     the day's minutes, one session a day unless the day allows two, `hoursBetweenHardEndurance` between key
-//     endurance sessions, `maxHardEnduranceSessions`, and no heavy-legs strength within
-//     `heavyLegsBeforeKeyRunHours` before a key session (the same day included).
+//     endurance sessions, `maxHardEnduranceSessions`, `maxHardSessions` with the heavy leg days counted in, no
+//     heavy-legs strength within `heavyLegsBeforeKeyRunHours` before a key session (the same day included), on the day
+//     after a hard one or next to another leg day, and one day of the week without a session.
 //     The strategies differ only in their weights: primaryFirst doubles the primary goal and counts the others only
 //     up to their maintenance floor; balanced weighs every goal by rank (`StudioGoalStack.weight(of:)`) and keeps
 //     the WHO floor as a lowest-ranked aim (science.md topic 11: the floor under every goal); minimal counts every

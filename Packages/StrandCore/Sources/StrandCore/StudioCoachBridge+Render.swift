@@ -107,6 +107,10 @@ extension StudioCoachBridge {
         if let x = p.vo2max { endurance.append(("vo2max_ml_kg_min", .object(estimate(x)))) }
         if let x = p.aerobicDecoupling { endurance.append(("aerobic_decoupling_pct", .object(estimate(x)))) }
         if let x = p.recentRunMinutesPerWeek { endurance.append(("recent_run_min_per_week", .int(x))) }
+        if let weekly = p.recentMinutesPerWeek?.filter({ $0.key != .running }), !weekly.isEmpty {
+            endurance.append(("recent_min_per_week", .object(weekly.sorted { $0.key.rawValue < $1.key.rawValue }
+                .map { ($0.key.rawValue, J.int($0.value)) })))
+        }
         if !p.longestRecentMinutes.isEmpty {
             endurance.append(("longest_recent_min", .object(p.longestRecentMinutes.sorted { $0.key.rawValue < $1.key.rawValue }
                 .map { ($0.key.rawValue, J.int($0.value)) })))

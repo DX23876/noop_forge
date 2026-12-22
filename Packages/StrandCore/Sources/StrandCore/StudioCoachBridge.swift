@@ -138,12 +138,14 @@ public enum StudioCoachBridge {
             r.note("days: none given; taken from the first phase's sessions")
         }
         let title = r.string(o["title"]) ?? PlanSolver.title(frame.goals)
-        let plan = StudioPlan(id: id ?? r.string(o["id"]) ?? "\(origin.rawValue)-\(now)", title: title,
+        var plan = StudioPlan(id: id ?? r.string(o["id"]) ?? "\(origin.rawValue)-\(now)", title: title,
                               goals: frame.goals, availability: frame.availability, setup: frame.setup,
                               periodization: frame.periodization, startDay: frame.startDay, phases: phases,
                               overrides: overrides, origin: origin, strategy: strategy,
                               coachNotes: r.string(o["coach_notes"] ?? o["notes"]), critiques: critiques,
                               wearerMessage: r.string(o["source_text"] ?? o["wearer_message"]), createdAt: now)
+        // Checked by the rules of the engine that reads it now.
+        plan.engine = StudioEngine.version
         return .success(Decoded(value: plan, notes: r.notes))
     }
 

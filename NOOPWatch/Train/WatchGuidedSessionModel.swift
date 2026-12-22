@@ -238,6 +238,17 @@ enum WatchGuidedText {
         case .fieldTest: return String(localized: "Field test")
         case .balance: return String(localized: "studio.session.balance", defaultValue: "Balance")
         case .technique: return String(localized: "Technique swim")
+        case .tempo: return String(localized: "Tempo ride")
+        case .surges: return String(localized: "Threshold ride with surges")
+        case .shortIntervals: return String(localized: "Short intervals")
+        case .hardRepeats: return String(localized: "Hard repeats")
+        case .sprints: return String(localized: "Sprint ride")
+        case .heavyGear: return String(localized: "Heavy gear ride")
+        case .strongFinish: return String(localized: "Long ride with a strong finish")
+        case .fastLegs: return String(localized: "Easy ride with fast legs")
+        case .hills: return String(localized: "Hill run")
+        case .fartlek: return String(localized: "Fartlek run")
+        case .progression: return String(localized: "Run that gets faster")
         }
     }
 

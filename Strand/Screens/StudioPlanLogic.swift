@@ -117,9 +117,10 @@ enum StudioSessionSheetLogic {
 enum StudioAuditLogic {
     static let effortCodes: Set<StudioFinding.Code> = [.easyShareLow, .easyShareHigh, .monotonousWeek]
     static let hardSetCodes: Set<StudioFinding.Code> = [.regionUnderTarget, .regionOverTolerance, .tooManyHardSetsForRegion]
-    static let rampCodes: Set<StudioFinding.Code> = [.loadRampSteep, .noLighterWeek, .enduranceJumpCapped]
+    static let rampCodes: Set<StudioFinding.Code> = [.loadRampSteep, .noLighterWeek, .enduranceJumpCapped,
+                                                     .legLoadSteep]
     static let spacingCodes: Set<StudioFinding.Code> = [.hardDaysTooClose, .legsBeforeKeySession, .interferenceSameDay,
-                                                        .noRestDay]
+                                                        .noRestDay, .dayAfterHardNotEasy, .tooManyHardSessions]
     static let coverageCodes: Set<StudioFinding.Code> = [.goalUncovered]
     /// Every code a section above holds; the rest go under "Adjusted for you".
     static var shownCodes: Set<StudioFinding.Code> {
