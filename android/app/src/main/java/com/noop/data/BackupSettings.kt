@@ -120,6 +120,10 @@ object BackupSettingsCodec {
         "training.jointPainReports" to Kind.STRING,
         "fitness.selfTests" to Kind.STRING,
         "training.equipmentProfiles" to Kind.STRING,
+        "training.warmupSteps" to Kind.STRING,
+        "training.restRules" to Kind.STRING,
+        "training.ownedWeights" to Kind.STRING,
+        "training.strengthAdjustments" to Kind.STRING,
         "studio.agelessAnswers" to Kind.STRING,
         "trainingLoad.ownWeeklyGoal" to Kind.STRING,
         // Activity detection: whether it runs, whether walks are asked about and how often to ask. Per install

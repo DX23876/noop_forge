@@ -153,6 +153,12 @@ public enum BackupSettings {
         "training.jointPainReports": .string,
         "fitness.selfTests": .string,
         "training.equipmentProfiles": .string,
+        // The second strength round's settings, each one JSON string: own warm-up steps, the rest timer's rules, the
+        // weights the wearer owns and what they accepted on top of their plan.
+        "training.warmupSteps": .string,
+        "training.restRules": .string,
+        "training.ownedWeights": .string,
+        "training.strengthAdjustments": .string,
         // The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal`, Q33) as one JSON string.
         "trainingLoad.ownWeeklyGoal": .string,
         // A new wearer's two AgeLess answers (`StudioAgeLess.Answers`, round 2 C.P2.4) as one JSON string.
@@ -218,6 +224,10 @@ public enum BackupSettings {
         "training.jointPainReports": "training.jointPainReports",
         "fitness.selfTests": "fitness.selfTests",
         "training.equipmentProfiles": "training.equipmentProfiles",
+        "training.warmupSteps": "training.warmupSteps",
+        "training.restRules": "training.restRules",
+        "training.ownedWeights": "training.ownedWeights",
+        "training.strengthAdjustments": "training.strengthAdjustments",
         "studio.agelessAnswers": "studio.agelessAnswers",
         "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
         // Spelled out rather than read from `ActivitySuggestions`, which lives in StrandCore above this package.

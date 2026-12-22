@@ -129,7 +129,8 @@
   "v125-conversation",
   "v126-fasting-window",
   "v127-intervals-icu-link",
-  "v128-apple-watch-device-id"
+  "v128-apple-watch-device-id",
+  "v129-strength-round-two"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -3498,6 +3499,12 @@
      "affinity": "TEXT",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "circuitsJSON",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -3579,6 +3586,12 @@
     },
     {
      "name": "loadSemanticsJSON",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "warmupStepsJSON",
      "affinity": "TEXT",
      "notNull": false,
      "default": null
@@ -3677,6 +3690,12 @@
     {
      "name": "targetRIR",
      "affinity": "REAL",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "holdPerRepS",
+     "affinity": "INTEGER",
      "notNull": false,
      "default": null
     }
@@ -3800,6 +3819,12 @@
      "affinity": "TEXT",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "circuitsJSON",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -3896,6 +3921,12 @@
     },
     {
      "name": "equipmentSnapshotJSON",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "progressionReason",
      "affinity": "TEXT",
      "notNull": false,
      "default": null
@@ -4031,6 +4062,12 @@
     },
     {
      "name": "segmentIndex",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "holdPerRepS",
      "affinity": "INTEGER",
      "notNull": false,
      "default": null
@@ -7604,6 +7641,107 @@
      ]
     }
    ]
+  },
+  "trainingMuscleFeedback": {
+   "platform": "ios_only",
+   "reason": "Fork strength round two (GRDB v129): what the wearer said about a muscle after a session. Input; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "workoutId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "muscleId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "performance",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "jointPain",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "load",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "pump",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "soreness",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "workoutId",
+    "muscleId"
+   ],
+   "indices": [
+    {
+     "name": "idx_trainingMuscleFeedback_day",
+     "unique": false,
+     "columns": [
+      "day"
+     ]
+    }
+   ]
+  },
+  "trainingChange": {
+   "platform": "ios_only",
+   "reason": "Fork strength round two (GRDB v129): changes to routines and plan drafts that can be taken back, the newest twenty. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "atTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": []
   }
  }
 }

@@ -81,37 +81,41 @@ extension WhoopStore {
         try db.execute(sql: """
             INSERT INTO trainingRoutineNative
               (id, title, notes, defaultProgressionJSON, excludeFromProgression, programId,
-               createdAtTs, updatedAtTs)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+               createdAtTs, updatedAtTs, circuitsJSON)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET title=excluded.title, notes=excluded.notes,
               defaultProgressionJSON=excluded.defaultProgressionJSON,
               excludeFromProgression=excluded.excludeFromProgression, programId=excluded.programId,
-              updatedAtTs=excluded.updatedAtTs
+              updatedAtTs=excluded.updatedAtTs, circuitsJSON=excluded.circuitsJSON
             """, arguments: [routine.id.uuidString, routine.title, routine.notes,
                               try Self.json(routine.defaultProgression), routine.excludeFromProgression,
-                              programId, routine.createdAt, routine.updatedAt])
+                              programId, routine.createdAt, routine.updatedAt,
+                              try routine.circuits.map(Self.json)])
         try db.execute(sql: "DELETE FROM trainingRoutineExercise WHERE routineId = ?",
                        arguments: [routine.id.uuidString])
         for (index, exercise) in routine.exercises.enumerated() {
             try db.execute(sql: """
                 INSERT INTO trainingRoutineExercise
                   (id, routineId, idx, exerciseId, restSeconds, supersetId, progressionJSON,
-                   barWeightKg, note, warmupRestSeconds, loadSemanticsJSON)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   barWeightKg, note, warmupRestSeconds, loadSemanticsJSON, warmupStepsJSON)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [exercise.id.uuidString, routine.id.uuidString, index,
                                   exercise.exerciseId, exercise.restSeconds, exercise.supersetId?.uuidString,
                                   try exercise.progression.map(Self.json), exercise.barWeightKg, exercise.note,
-                                  exercise.warmupRestSeconds, try exercise.loadSemantics.map(Self.json)])
+                                  exercise.warmupRestSeconds, try exercise.loadSemantics.map(Self.json),
+                                  try exercise.warmupSteps.map(Self.json)])
             for (setIndex, set) in exercise.sets.enumerated() {
                 try db.execute(sql: """
                     INSERT INTO trainingRoutineSetPlan
                       (id, routineExerciseId, idx, phase, intensifier, targetWeightKg,
-                       repsMin, repsMax, targetDurationS, targetDistanceM, intensifierConfigJSON, tempo, targetRIR)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       repsMin, repsMax, targetDurationS, targetDistanceM, intensifierConfigJSON, tempo, targetRIR,
+                       holdPerRepS)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [set.id.uuidString, exercise.id.uuidString, setIndex,
                                       set.phase.rawValue, set.intensifier.rawValue, set.targetWeightKg,
                                       set.repsMin, set.repsMax, set.targetDurationS, set.targetDistanceM,
-                                      try set.intensifierConfiguration.map(Self.json), set.tempo, set.targetRIR])
+                                      try set.intensifierConfiguration.map(Self.json), set.tempo, set.targetRIR,
+                                      set.holdPerRepS])
             }
         }
     }
@@ -163,7 +167,7 @@ extension WhoopStore {
                     targetDistanceM: row["targetDistanceM"],
                     intensifierConfiguration: try intensifierConfigRaw.map {
                         try Self.decode(SetIntensifierConfiguration.self, $0)
-                    }, tempo: row["tempo"], targetRIR: row["targetRIR"]))
+                    }, tempo: row["tempo"], targetRIR: row["targetRIR"], holdPerRepS: row["holdPerRepS"]))
             }
             var exercises: [String: [RoutineExercise]] = [:]
             for row in exerciseRows {
@@ -172,6 +176,7 @@ extension WhoopStore {
                 guard let id = UUID(uuidString: rawId) else { continue }
                 let progressionRaw: String? = row["progressionJSON"]
                 let loadSemanticsRaw: String? = row["loadSemanticsJSON"]
+                let warmupRaw: String? = row["warmupStepsJSON"]
                 exercises[owner, default: []].append(RoutineExercise(
                     id: id, exerciseId: row["exerciseId"], sets: sets[rawId] ?? [],
                     restSeconds: row["restSeconds"],
@@ -181,17 +186,19 @@ extension WhoopStore {
                     barWeightKg: row["barWeightKg"],
                     loadSemantics: try loadSemanticsRaw.map {
                         try Self.decode(ExerciseLoadSemantics.self, $0)
-                    }, note: row["note"]))
+                    }, note: row["note"], warmupSteps: try warmupRaw.map { try Self.decode([WarmupStep].self, $0) }))
             }
             return try heads.compactMap { row in
                 let rawId: String = row["id"]
                 guard let id = UUID(uuidString: rawId) else { return nil }
+                let circuitsRaw: String? = row["circuitsJSON"]
                 return TrainingRoutine(id: id, title: row["title"], notes: row["notes"],
                     exercises: exercises[rawId] ?? [],
                     defaultProgression: try Self.decode(ProgressionConfiguration.self,
                                                         row["defaultProgressionJSON"]),
                     excludeFromProgression: row["excludeFromProgression"],
                     programId: (row["programId"] as String?).flatMap(UUID.init(uuidString:)),
+                    circuits: try circuitsRaw.map { try Self.decode([CircuitPlan].self, $0) },
                     createdAt: row["createdAtTs"], updatedAt: row["updatedAtTs"])
             }
         }
@@ -421,7 +428,7 @@ extension WhoopStore {
                     effort: effort, isCompleted: row["isCompleted"],
                     clusterId: (row["clusterId"] as String?).flatMap(UUID.init(uuidString:)),
                     parentSetId: (row["parentSetId"] as String?).flatMap(UUID.init(uuidString:)),
-                    segmentIndex: row["segmentIndex"]))
+                    segmentIndex: row["segmentIndex"], holdPerRepS: row["holdPerRepS"]))
             }
             var exercises: [String: [NativeWorkoutExercise]] = [:]
             for row in exerciseRows {
@@ -438,7 +445,8 @@ extension WhoopStore {
                     excludeFromProgression: row["excludeFromProgression"],
                     equipmentSnapshot: try equipmentSnapshotRaw.map {
                         try Self.decode(EquipmentSnapshot.self, $0)
-                    }, note: row["note"]))
+                    }, note: row["note"],
+                    progressionReason: (row["progressionReason"] as String?).flatMap(ProgressionReason.init(rawValue:))))
             }
             return try heads.compactMap { row in
                 let rawId: String = row["id"]
@@ -448,7 +456,8 @@ extension WhoopStore {
                 let sessionRaw: String? = row["trainingSessionId"]
                 let providerRaw: String? = row["physiologyProvider"]
                 let pausesRaw: String? = row["pauseIntervalsJSON"]
-                return NativeWorkout(id: id, title: row["title"], startedAt: row["startedAtTs"],
+                let circuitsRaw: String? = row["circuitsJSON"]
+                var workout = NativeWorkout(id: id, title: row["title"], startedAt: row["startedAtTs"],
                     endedAt: row["endedAtTs"], plannedDay: row["plannedDay"],
                     routineIds: try Self.decode([UUID].self, row["routineIdsJSON"]),
                     exercises: exercises[rawId] ?? [],
@@ -462,6 +471,8 @@ extension WhoopStore {
                     physiologyComponentKey: row["physiologyComponentKey"],
                     hrCoverage: row["hrCoverage"], lifecycleVersion: row["lifecycleVersion"],
                     pauseIntervals: try pausesRaw.map { try Self.decode([WorkoutPauseInterval].self, $0) })
+                workout.circuits = try circuitsRaw.map { try Self.decode([CircuitRun].self, $0) }
+                return workout
             }
         }
     }
@@ -477,8 +488,9 @@ extension WhoopStore {
             INSERT INTO trainingWorkoutNative
               (id, title, startedAtTs, endedAtTs, plannedDay, routineIdsJSON, trackerJSON,
                sessionRPE, note, source, sessionRPEOrigin, trainingSessionId, physiologyProvider,
-               physiologyComponentKey, hrCoverage, lifecycleVersion, pauseIntervalsJSON)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               physiologyComponentKey, hrCoverage, lifecycleVersion, pauseIntervalsJSON,
+               circuitsJSON)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET title=excluded.title, startedAtTs=excluded.startedAtTs,
               endedAtTs=excluded.endedAtTs, plannedDay=excluded.plannedDay,
               routineIdsJSON=excluded.routineIdsJSON, trackerJSON=excluded.trackerJSON,
@@ -488,7 +500,7 @@ extension WhoopStore {
               physiologyProvider=excluded.physiologyProvider,
               physiologyComponentKey=excluded.physiologyComponentKey,
               hrCoverage=excluded.hrCoverage, lifecycleVersion=excluded.lifecycleVersion,
-              pauseIntervalsJSON=excluded.pauseIntervalsJSON
+              pauseIntervalsJSON=excluded.pauseIntervalsJSON, circuitsJSON=excluded.circuitsJSON
             """, arguments: [workout.id.uuidString, workout.title, workout.startedAt, workout.endedAt,
                               workout.plannedDay, try json(workout.routineIds),
                               try workout.tracker.map(json), workout.sessionRPE, workout.note,
@@ -497,34 +509,37 @@ extension WhoopStore {
                               workout.physiologyProvider?.rawValue,
                               workout.physiologyComponentKey, workout.hrCoverage,
                               workout.lifecycleVersion,
-                              try workout.pauseIntervals.map(json)])
+                              try workout.pauseIntervals.map(json), try workout.circuits.map(json)])
         try db.execute(sql: "DELETE FROM trainingWorkoutExercise WHERE workoutId = ?",
                        arguments: [workout.id.uuidString])
         for (index, exercise) in workout.exercises.enumerated() {
             try db.execute(sql: """
                 INSERT INTO trainingWorkoutExercise
                   (id, workoutId, idx, exerciseId, routineId, restSeconds, supersetId,
-                   excludeFromProgression, note, warmupRestSeconds, equipmentSnapshotJSON)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   excludeFromProgression, note, warmupRestSeconds, equipmentSnapshotJSON,
+                   progressionReason)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [exercise.id.uuidString, workout.id.uuidString, index,
                                   exercise.exerciseId, exercise.routineId?.uuidString,
                                   exercise.restSeconds, exercise.supersetId?.uuidString,
                                   exercise.excludeFromProgression, exercise.note,
                                   exercise.warmupRestSeconds,
-                                  try exercise.equipmentSnapshot.map(json)])
+                                  try exercise.equipmentSnapshot.map(json),
+                                  exercise.progressionReason?.rawValue])
             for (setIndex, set) in exercise.sets.enumerated() {
                 try db.execute(sql: """
                     INSERT INTO trainingWorkoutSet
                       (id, workoutExerciseId, idx, phase, intensifier, weightKg, reps, leftReps,
                        rightReps, durationS, distanceM, effortScale, effortValue, isCompleted,
-                       targetDurationS, clusterId, parentSetId, segmentIndex)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       targetDurationS, clusterId, parentSetId, segmentIndex, holdPerRepS)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [set.id.uuidString, exercise.id.uuidString, setIndex,
                                       set.phase.rawValue, set.intensifier.rawValue, set.weightKg,
                                       set.reps, set.leftReps, set.rightReps, set.durationS, set.distanceM,
                                       set.effort?.scale.rawValue, set.effort?.value, set.isCompleted,
                                       set.targetDurationS, set.clusterId?.uuidString,
-                                      set.parentSetId?.uuidString, set.segmentIndex])
+                                      set.parentSetId?.uuidString, set.segmentIndex,
+                                      set.holdPerRepS])
             }
         }
     }

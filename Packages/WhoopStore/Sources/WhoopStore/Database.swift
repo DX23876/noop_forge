@@ -2726,6 +2726,41 @@ extension WhoopStore {
         migrator.registerMigration("v128-apple-watch-device-id") { db in
             try AppleWatchDeviceIdMigration.migrate(db)
         }
+        // The second strength round (fork, 2026-12-22): circuits of a routine and of a session, a routine's own
+        // warm-up steps, repetitions held at their hard point, why a session's targets were what they were, what the
+        // wearer said about a muscle after a session, and the changes that can be taken back.
+        //
+        // Analysis migration required: no. Every column is optional input; nothing stored is derived.
+        migrator.registerMigration("v129-strength-round-two") { db in
+            try db.alter(table: "trainingRoutineNative") { $0.add(column: "circuitsJSON", .text) }
+            try db.alter(table: "trainingRoutineExercise") { $0.add(column: "warmupStepsJSON", .text) }
+            try db.alter(table: "trainingRoutineSetPlan") { $0.add(column: "holdPerRepS", .integer) }
+            try db.alter(table: "trainingWorkoutNative") { $0.add(column: "circuitsJSON", .text) }
+            try db.alter(table: "trainingWorkoutExercise") { $0.add(column: "progressionReason", .text) }
+            try db.alter(table: "trainingWorkoutSet") { $0.add(column: "holdPerRepS", .integer) }
+            try db.execute(sql: """
+                CREATE TABLE trainingMuscleFeedback (
+                  workoutId TEXT NOT NULL REFERENCES trainingWorkoutNative(id) ON DELETE CASCADE,
+                  muscleId TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  performance TEXT,
+                  jointPain TEXT,
+                  load TEXT,
+                  pump INTEGER,
+                  soreness INTEGER,
+                  PRIMARY KEY (workoutId, muscleId)
+                )
+                """)
+            try db.create(index: "idx_trainingMuscleFeedback_day", on: "trainingMuscleFeedback", columns: ["day"])
+            try db.execute(sql: """
+                CREATE TABLE trainingChange (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  atTs INTEGER NOT NULL,
+                  source TEXT NOT NULL,
+                  json TEXT NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }
