@@ -56,10 +56,11 @@ object CoreSensors {
     }
 
     /** `RadarCard` of the next race with a target time in [plan]; null when there is none. */
-    fun radar(context: Context, plan: JSONObject): JSONObject? {
+    fun radar(context: Context, plan: JSONObject, goalId: String? = null): JSONObject? {
         CoreRead.open(context)
         val args = wearer(context).put("goals", plan.optJSONObject("goals") ?: return null).put("imperial", imperial(context))
         plan.optJSONObject("setup")?.let { args.put("setup", it) }
+        goalId?.let { args.put("goalId", it) }
         return call("radar.card", args)
     }
 

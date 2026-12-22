@@ -39,11 +39,11 @@ enum CoreSensorCards {
                 return out
             }])
         case "radar.card":
-            // `race` as a RadarRace with `weeksLeft`, or the `goals` of a plan. null: no race with a target time.
+            // `race` as a RadarRace with `weeksLeft`, or the `goals` of a plan, with `goalId` for one of them. null: no race with a target time.
             var weeks = number("weeksLeft")
             var race: RadarRace? = CoreMeasures.decode(args["race"])
             if race == nil, let goals: StudioGoalStack = CoreMeasures.decode(args["goals"]),
-               let next = RadarRace.next(in: goals, today: StoreReader.localDayKey(now)) {
+               let next = RadarRace.next(in: goals, today: StoreReader.localDayKey(now), goalId: args["goalId"] as? String) {
                 race = next.race; weeks = next.weeksLeft
             }
             guard let race else { return "null" }

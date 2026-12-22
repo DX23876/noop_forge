@@ -43,11 +43,13 @@ import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeLinesLoading
 import com.noop.ui.forge.ForgeOverlayHost
 import com.noop.ui.forge.ForgeOverlayPage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /*
- * Fork (DX23876), Training Studio on Android: iOS `RacePageView.swift` (`RacePageView`, `RaceRadarSlot`,
+ * Fork (DX23876), Training Studio on Android: iOS `RacePageView.swift` (`RacePageView`,
  * `RaceLineCard`, `TrainingWeatherLine`). Every word, number and order comes from the core (`studio.race.page`,
  * shared `RacePage`); this file only loads and lays out.
  */
@@ -96,6 +98,12 @@ private fun RacePageBody(plan: JSONObject, goalId: String?, onClose: () -> Unit,
         if (CoreRace.refreshWeather(context)) load()
     }
 
+    // What is still missing for this race, null without a target time. It reads many workouts, so it comes after the page.
+    var radar by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(shown, goal) {
+        if (goal != null) radar = withContext(Dispatchers.IO) { com.noop.core.CoreSensors.radar(context, shown, goal) }
+    }
+
     fun act(action: JSONObject) {
         when (action.optString("kind")) {
             "setup" -> setupStep = action.optInt("step", 0)
@@ -131,7 +139,7 @@ private fun RacePageBody(plan: JSONObject, goalId: String?, onClose: () -> Unit,
             Column(Modifier.padding(16.dp).padding(top = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 notice?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
                 for (card in p.optJSONArray("cards").objects()) {
-                    if (card.optString("kind") == "radar") RaceRadarSlot()
+                    if (card.optString("kind") == "radar") radar?.let { TrainingRadarCard(it) }
                     else RaceCard(card, onAction = ::act, onChoice = { k ->
                         scope.launch { store(CoreRace.call(context, "strategy", args().put("strategy", k))?.optJSONObject("plan")) }
                     })
@@ -155,10 +163,6 @@ private fun RacePageBody(plan: JSONObject, goalId: String?, onClose: () -> Unit,
         }
     }
 }
-
-/** The place for the traffic radar's card, which the sensors package fills. Empty until then. */
-@Composable
-fun RaceRadarSlot() = Unit
 
 /** "Your race in 45 days" on the plan's page and the Training tab: the way to the race page. */
 @Composable

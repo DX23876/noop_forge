@@ -74,10 +74,10 @@ struct TrainingRadarCard: View {
         if let value = a.value { Text(verbatim: value).font(ForgeFont.body).foregroundStyle(ForgeColor.text) }
     }
 
-    /// The radar of the plan's next race, nil when no race has a distance and a target time.
-    @MainActor static func read(plan: StudioPlan, today: String, repo: Repository, maxHeartRate: Double, weightKg: Double?,
+    /// The radar of the plan's next race, or of `goalId`; nil when no race has a distance and a target time.
+    @MainActor static func read(plan: StudioPlan, goalId: String? = nil, today: String, repo: Repository, maxHeartRate: Double, weightKg: Double?,
                                 units: UnitSystem) async -> RadarCard? {
-        guard let next = RadarRace.next(in: plan.goals, today: today), let store = await repo.storeHandle() else { return nil }
+        guard let next = RadarRace.next(in: plan.goals, today: today, goalId: goalId), let store = await repo.storeHandle() else { return nil }
         let reader = repo.storeReader(store)
         return await Task.detached(priority: .userInitiated) {
             let picture = await SessionMeasures.radar(next.race, reader: reader, maxHeartRate: maxHeartRate, weightKg: weightKg,

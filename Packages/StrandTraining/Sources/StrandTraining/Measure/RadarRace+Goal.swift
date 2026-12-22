@@ -21,9 +21,9 @@ extension RadarRace {
         self.init(sport: sport, seconds: Double(seconds), distanceM: meters)
     }
 
-    /// The first race of the plan the radar can read that is not over, and the weeks left to it.
-    public static func next(in goals: StudioGoalStack, today: String) -> (race: RadarRace, weeksLeft: Double?)? {
-        for goal in goals.goals {
+    /// The first race of the plan the radar can read that is not over, and the weeks left to it; with `goalId` only that one.
+    public static func next(in goals: StudioGoalStack, today: String, goalId: String? = nil) -> (race: RadarRace, weeksLeft: Double?)? {
+        for goal in goals.goals where goalId == nil || goal.id == goalId {
             guard let race = RadarRace(goal: goal) else { continue }
             guard let due = goal.dueDay else { return (race, nil) }
             guard let days = StudioDay.days(from: today, to: due), days >= 0 else { continue }

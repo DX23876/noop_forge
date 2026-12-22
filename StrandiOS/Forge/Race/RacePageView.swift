@@ -14,7 +14,10 @@ struct RacePageView: View {
     let plan: StudioPlan
     let goalId: String
     @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var wearer: ProfileStore
     @State private var page: RacePageModel?
+    /// What is still missing for this race, nil without a target time.
+    @State private var radar: RadarCard?
     @State private var failed = false
     @State private var weatherBusy = false
     @State private var photoGone = false
@@ -51,6 +54,14 @@ struct RacePageView: View {
         .studioPhotoPage(title: page?.title ?? "", photoGone: photoGone || page == nil)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { edit } }
         .task(id: "\(current.updatedAt)|\(studio.today)") { await load(); await readWeather() }
+        // It reads many workouts, so it does not hold up the page.
+        .task(id: "\(current.updatedAt)|\(studio.today)|radar") {
+            let units = UnitPrefs.resolveDistance(system: UnitPrefs.currentSystem(),
+                                                  override: UserDefaults.standard.string(forKey: UnitPrefs.distanceSystemKey) ?? "")
+            let read = await TrainingRadarCard.read(plan: current, goalId: goalId, today: studio.today, repo: repo,
+                                                    maxHeartRate: Double(wearer.hrMax), weightKg: wearer.weightKg, units: units)
+            if !Task.isCancelled { radar = read }
+        }
         .sheet(item: $setup, onDismiss: { Task { await load(); await readWeather() } }) { item in
             if let goal = current.goals.goals.first(where: { $0.id == goalId }) {
                 RaceSetupView(studio: studio, goal: goal, setup: current.setup, followed: true, step: item.step) { saved, power in
@@ -72,7 +83,7 @@ struct RacePageView: View {
                 Label(notice, systemImage: "info.circle").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             ForEach(page.cards) { card in
-                if card.kind == .radar { RaceRadarSlot() } else { RaceCardView(card: card, onAction: act, onChoice: choose) }
+                if card.kind == .radar { if let radar { TrainingRadarCard(card: radar) } } else { RaceCardView(card: card, onAction: act, onChoice: choose) }
             }
         }
         .padding(16).padding(.top, 8)
@@ -139,11 +150,6 @@ struct RacePageView: View {
             await fetch()
         }
     }
-}
-
-/// The place for the traffic radar's card, which the sensors package fills. Empty until then.
-struct RaceRadarSlot: View {
-    var body: some View { EmptyView() }
 }
 
 /// "Your race in 45 days" on the plan's page and the Training tab: the way to the race page.
