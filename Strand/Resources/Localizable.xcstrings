@@ -14905,6 +14905,64 @@
         }
       }
     },
+    "Log your first period and your cycle appears here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage deine erste Periode ein, dann erscheint hier dein Zyklus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra tu primer periodo y tu ciclo aparecerá aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note tes premières règles et ton cycle apparaîtra ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra il tuo primo ciclo mestruale e il tuo ciclo apparirà qui."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz pierwszą miesiączkę, a Twój cykl pojawi się tutaj."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista a tua primeira menstruação e o teu ciclo aparece aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметьте первую менструацию, и здесь появится ваш цикл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录第一次经期后，这里会显示你的周期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄第一次經期後，這裡會顯示你的週期。"
+          }
+        }
+      }
+    },
     "Longer replies with more reasoning and context." : {
       "localizations" : {
         "de" : {

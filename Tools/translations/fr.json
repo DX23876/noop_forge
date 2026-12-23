@@ -7447,5 +7447,6 @@
   "Helps": "Aide",
   "Costs": "Coûte",
   "None of your habits clearly moves your Charge yet.": "Pour l'instant, aucune de tes habitudes ne fait nettement bouger ton Recovery.",
-  "Longest zone: %@, %lld min": "Zone la plus longue : %1$@, %2$lld min"
+  "Longest zone: %@, %lld min": "Zone la plus longue : %1$@, %2$lld min",
+  "Log your first period and your cycle appears here.": "Note tes premières règles et ton cycle apparaîtra ici."
 }

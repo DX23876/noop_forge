@@ -76,8 +76,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.noop.R
+import com.noop.core.StudioText
 import com.noop.core.CoreCycle
 import com.noop.notif.CyclePagePrefs
 import com.noop.notif.FertileReminderWorker
@@ -835,25 +837,37 @@ private fun FertileStep(n: Int, text: String, detail: String?) {
 }
 
 /**
- * iOS `ForgeCycleSummaryCard`: the cycle at a glance on Today and Health, the cycle day, nine days around today, one
- * line on the fertile days or the phase, and the three ways to log. Shown only while tracking is on and a period is
- * logged; a tap opens the cycle page.
+ * iOS `ForgeCycleSummaryCard`: the cycle at a glance on Today and Health, the cycle day with its phase, nine days around
+ * today with the first and last one dated, a line on the fertile days and the next period, and the three ways to log. A
+ * tap opens the cycle page. Shown only while tracking is on; with [keepsPlace] (Today) the card keeps its place while it
+ * reads and before a period is logged, the Health tab leaves it out.
  */
 @Composable
-internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, onLog: () -> Unit) {
+internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, onLog: () -> Unit, keepsPlace: Boolean = false) {
     val context = LocalContext.current
     val colors = Forge.colors
-    val loaded = rememberCycle(viewModel, 0, showFertile = remember { CyclePagePrefs.showFertile(context) })
-    val snap = loaded?.snap ?: return
-    if (loaded.starts.isEmpty()) return
+    val showFertile = remember { CyclePagePrefs.showFertile(context) }
+    val loaded = rememberCycle(viewModel, 0, showFertile = showFertile)
+    val snap = loaded?.snap
+    if (snap == null || loaded?.starts.isNullOrEmpty()) {
+        val enabled by viewModel.cycleTrackingEnabled.collectAsState()
+        if (!keepsPlace || !enabled) return
+        ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
+            ForgeTileHeader(StudioText.t("Cycle"), Icons.Rounded.WaterDrop, colors.cyclePeriod)
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            if (loaded == null && !ForgeTabCache.isRead(cycleKey(enabled, false, showFertile))) ForgeLinesLoading(3)
+            else ForgeTileEmpty(null, StudioText.t("Log your first period and your cycle appears here."), colors.cyclePeriod)
+        }
+        return
+    }
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_cy_cycle_x, snap.cycleDayText.text()), style = Forge.type.headline, color = colors.text,
-                     modifier = Modifier.weight(1f))
-                snap.phase?.let { Text(stringResource(it.title), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = it.color()) }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-            }
+            ForgeTileHeader(StudioText.t("Cycle"), Icons.Rounded.WaterDrop, colors.cyclePeriod)
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            // The phase stands here and nowhere else on the card.
+            Text(snap.cycleDayText.text(), style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal), color = colors.text)
+            Text(snap.phase?.let { stringResource(it.title) } ?: stringResource(R.string.forge_cy_no_clear_pattern_yet),
+                 style = Forge.type.caption, color = colors.textSecondary)
             Spacer(Modifier.height(ForgeMetrics.space3))
             val phaseColors = CyclePhase.entries.associateWith { it.color() }
             Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -870,13 +884,25 @@ internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, 
                     }
                 }
             }
-            Spacer(Modifier.height(ForgeMetrics.space3))
-            val title = snap.fertileLine?.first?.text() ?: snap.phase?.let { stringResource(it.title) } ?: stringResource(R.string.forge_cy_no_clear_pattern_yet)
-            Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            // The first and the last of the nine days, and today under its ring.
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+                val today = com.noop.ui.logicalDayNow()
+                val locale = java.util.Locale.getDefault()
+                val format = java.time.format.DateTimeFormatter.ofPattern(
+                    android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+                Text(today.minusDays(4).format(format), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.weight(1f))
+                Text(StudioText.t("Today"), style = Forge.type.caption, color = colors.textSecondary)
+                Text(today.plusDays(4).format(format), style = Forge.type.caption, color = colors.textSecondary,
+                     textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            }
             val parts = mutableListOf<String>()
             if (snap.fertile?.status == "during") snap.fertileLine?.second?.text()?.let { d -> parts += d.replaceFirstChar { it.uppercase() } + "." }
             snap.nextLine?.text()?.let { parts += "$it." }
             if (snap.fertile != null) parts += stringResource(R.string.forge_cy_rough_estimate_not_birth_control)
+            if (snap.fertileLine != null || parts.isNotEmpty()) Spacer(Modifier.height(ForgeMetrics.space3))
+            snap.fertileLine?.first?.text()?.let {
+                Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            }
             if (parts.isNotEmpty()) Text(parts.joinToString(" "), style = Forge.type.caption, color = colors.textSecondary)
         }
         Spacer(Modifier.height(ForgeMetrics.space3))

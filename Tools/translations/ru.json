@@ -7423,5 +7423,6 @@
   "Helps": "Помогает",
   "Costs": "Отнимает",
   "None of your habits clearly moves your Charge yet.": "Пока ни одна из ваших привычек заметно не влияет на ваш Recovery.",
-  "Longest zone: %@, %lld min": "Дольше всего в зоне: %1$@, %2$lld мин"
+  "Longest zone: %@, %lld min": "Дольше всего в зоне: %1$@, %2$lld мин",
+  "Log your first period and your cycle appears here.": "Отметьте первую менструацию, и здесь появится ваш цикл."
 }

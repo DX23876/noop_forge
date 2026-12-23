@@ -164,7 +164,8 @@ internal fun TodayCycleForge(viewModel: AppViewModel) {
         // The new design's cycle card and page (iOS `ForgeCycleSummaryCard`, `ForgeCycleView`).
         var page by remember { mutableStateOf(false) }
         var logFirst by remember { mutableStateOf(false) }
-        if (enabled && starts.isNotEmpty()) ForgeCycleSummaryCard(viewModel, onOpen = { page = true }, onLog = { logFirst = true; page = true })
+        if (enabled) ForgeCycleSummaryCard(viewModel, onOpen = { logFirst = starts.isEmpty(); page = true },
+                                           onLog = { logFirst = true; page = true }, keepsPlace = true)
         else Classic {
             com.noop.ui.MenstrualCycleHomeCard(enabled = enabled, result = v5?.cycle, starts = starts,
                 onSetUp = { viewModel.setCycleTrackingEnabled(true); page = true },

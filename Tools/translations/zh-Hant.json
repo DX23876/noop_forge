@@ -7601,5 +7601,6 @@
   "Helps": "有幫助",
   "Costs": "會拉低",
   "None of your habits clearly moves your Charge yet.": "目前還沒有哪個習慣明顯影響你的 Recovery。",
-  "Longest zone: %@, %lld min": "停留最久的區間：%1$@，%2$lld 分鐘"
+  "Longest zone: %@, %lld min": "停留最久的區間：%1$@，%2$lld 分鐘",
+  "Log your first period and your cycle appears here.": "記錄第一次經期後，這裡會顯示你的週期。"
 }

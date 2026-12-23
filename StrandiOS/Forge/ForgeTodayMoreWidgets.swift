@@ -21,7 +21,7 @@ struct ForgeCycleWidget: View {
 
     var body: some View {
         if ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex) {
-            ForgeCycleSummaryCard(showsLogButtons: false)
+            ForgeCycleSummaryCard(showsLogButtons: false, keepsPlace: true)
         }
     }
 }
