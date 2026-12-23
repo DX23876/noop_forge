@@ -911,76 +911,6 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
 }
 
 /**
- * The goals tile of the new Today board (owner 2026-12-07), as iOS's `GoalsTodaySection(forge: true)`: its head inside
- * the card, each goal as a small glowing ring in the goal's colour with its state as a chip, today's daily goals under a
- * glowing count. The goal's own shape stays on its page; Today shows how far, at a glance.
- */
-@Composable
-private fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, onToggle: (CoreGoals.Action) -> Unit,
-                                onOpenGoal: ((String) -> Unit)?, onMissedAnswered: () -> Unit) {
-    val spot = output.spotlight
-    val colors = Forge.colors
-    @Composable fun divider() = Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
-            ForgeTileHeader(stringResource(R.string.forge_goals_more_title), Icons.Rounded.TrackChanges, colors.accent)
-        }
-        Spacer(Modifier.height(ForgeMetrics.space3))
-        spot.rows.forEachIndexed { i, row ->
-            if (i > 0) divider()
-            if (row.kind == "period") {
-                output.period.firstOrNull { it.id == row.id }?.let { g ->
-                    ForgeGoalRingRow(metricIcon(g.metric), metricColor(g.metric), shortName(g), stateWord(g.state),
-                                     stateColor(g.state), progressText(g), remainingLine(g),
-                                     if (g.state == "achieved") 1.0 else g.fraction,
-                                     Modifier.clickable(role = Role.Button) { onOpenGoal?.invoke("detail:${g.id}") ?: onOpen() })
-                }
-            } else {
-                output.longTerm.firstOrNull { it.id == row.id }?.let { g ->
-                    val tint = if (g.statusText != null) toneColor(g.statusTone) else healthColor(g.health)
-                    ForgeGoalRingRow(Icons.Rounded.TrackChanges, tint, g.title, g.statusText ?: healthWord(g.health), tint,
-                                     g.progress?.let { "${(it * 100).roundToInt()} %" } ?: "",
-                                     g.targetDate?.let { stringResource(R.string.forge_goals_by_date, longDate(it)) } ?: g.nextAction,
-                                     g.progress,
-                                     Modifier.clickable(role = Role.Button) { onOpenGoal?.invoke("lt:${g.id}") ?: onOpen() })
-                }
-            }
-        }
-        if (output.today.isNotEmpty()) {
-            if (spot.rows.isNotEmpty()) {
-                divider()
-                Spacer(Modifier.height(ForgeMetrics.space2))
-            }
-            ForgeDailyGoalsHead(stringResource(R.string.forge_goals_today),
-                                stringResource(R.string.forge_goals_done_count, spot.dailyDone, spot.dailyTotal),
-                                spot.dailyDone, spot.dailyTotal, colors.charge,
-                                Modifier.clickable(role = Role.Button, onClick = onOpen))
-            val order = spot.rings + spot.checks
-            output.today.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }.forEach { action ->
-                DailyRow(action) { onToggle(action) }
-            }
-        }
-        val parts = buildList {
-            if (spot.weekTotal > 0) add(stringResource(R.string.forge_goals_week_on_course, spot.weekOnCourse, spot.weekTotal))
-            if (spot.monthTotal > 0) {
-                val month = LocalDate.now().month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
-                add(stringResource(R.string.forge_goals_month_on_course, month, spot.monthOnCourse, spot.monthTotal))
-            }
-        }
-        if (parts.isNotEmpty()) {
-            Spacer(Modifier.height(ForgeMetrics.space2))
-            Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary,
-                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 4.dp))
-        }
-        // Daily goals NOOP could not see done, asked the next day (§17j), at most three on Today (iOS `GoalsTodaySection`).
-        if (output.missed.isNotEmpty()) {
-            Spacer(Modifier.height(ForgeMetrics.space3))
-            ForgeMissedGoalsBlock(output.missed, limit = 3, onAll = onOpen, onAnswered = onMissedAnswered)
-        }
-    }
-}
-
-/**
  * A section heading on the goal pages, which sit on the sky scene: the scene's ink keeps it readable over a dark sky
  * as iOS's overline is over its backdrop. The Today card keeps the canvas heading.
  */
@@ -1577,6 +1507,9 @@ private fun LongTermPhotoCard(goal: CoreGoals.LongTerm, onClick: () -> Unit) {
 internal fun goalNumber(context: Context, value: Double, metric: String): String = number(context, value, metric)
 internal fun goalAmount(context: Context, value: Double, metric: String): String = amount(context, value, metric)
 internal fun goalUnit(context: Context, metric: String): String = unit(context, metric)
+@Composable internal fun goalShortName(goal: CoreGoals.Period): String = shortName(goal)
+@Composable internal fun goalHealthWord(health: String): String = healthWord(health)
+internal fun goalMetricIcon(metric: String): ImageVector = metricIcon(metric)
 internal fun goalDayLabel(day: String): String = goalDay(day)
 internal fun goalWeekdayInitial(day: String): String = weekdayInitial(day)
 internal fun goalParseDay(day: String): LocalDate? = parse(day)
