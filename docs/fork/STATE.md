@@ -20,8 +20,12 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   strength screens). All 787 `Tools/` tests pass at `193c1b428`.
 - Checked on 2026-12-23: Kotlin compiles at fd1ce3d0b, the iPhone app builds at 206394d67; 30 of its pages were looked
   at in the simulator with demo data, in German.
-- Not checked yet: the iPhone build with triathlon, StrandTests, the full suites since the screens, Android by eye, any
-  real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
+- A review of the whole branch (storage, sensors, planner, pages) gave 29 findings; 28 are fixed in 230ebd84d to
+  88ef90edb. One is intended: today is scored on what can be read when a sensor value stays unreadable.
+- Checked after those fixes: StrandTraining 967 and NoopCoreJNI 981 tests pass, the touched parts of StrandCore,
+  WhoopStore and WhoopProtocol too, and Kotlin compiles.
+- Not checked yet: StrandTests, the other full suites since the screens, turning an Android phone by eye, "Calm me" on a
+  strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
 - A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
   that way did not load.
 
