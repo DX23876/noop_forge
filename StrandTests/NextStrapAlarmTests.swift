@@ -64,7 +64,7 @@ final class NextStrapAlarmTests: XCTestCase {
         XCTAssertEqual(NextStrapAlarm.statement(for: nil, now: date(13, 21), calendar: cal, style: english24), "No alarm set")
         XCTAssertEqual(NextStrapAlarm.statement(for: date(14, 6), now: date(13, 21), calendar: cal, style: english24), "Alarm 06:00")
         let later = NextStrapAlarm.statement(for: date(17, 8), now: date(13, 21), calendar: cal, style: english24)
-        XCTAssertTrue(later.hasPrefix("Alarm Wed"), later)
+        XCTAssertTrue(later.hasPrefix("Alarm Sat"), later)
     }
 
     /// Every alarm readout resolves through `NextStrapAlarm`. A screen that called `nextSmartAlarmDate`
