@@ -94,6 +94,7 @@ enum CoreGoalOnboarding {
         }
         if d.hasTargetDate {
             let f = DateFormatter()
+            f.locale = AppLanguage.activeLocale
             f.dateStyle = .medium
             f.timeStyle = .none
             parts.append(String(format: "by %@".localizedCatalogValue, f.string(from: d.targetDate)))

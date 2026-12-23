@@ -90,7 +90,7 @@ enum TodayStateLineText {
 
     /// One state in words.
     static func words(_ state: TodayStateLine.State, chargeName: String = "Charge", restName: String = "Rest",
-                      now: Date = Date(), locale: Locale = .current,
+                      now: Date = Date(), locale: Locale = AppClock.formattingLocale,
                       timeZone: TimeZone = .current) -> String {
         switch state {
         case .unwell(let injured):

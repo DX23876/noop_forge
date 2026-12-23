@@ -150,6 +150,7 @@ enum HiddenPatternsText {
         parse.dateFormat = "yyyy-MM-dd"
         guard let date = parse.date(from: day) else { return day }
         let show = DateFormatter()
+        show.locale = AppLanguage.activeLocale
         show.dateStyle = .medium
         show.timeStyle = .none
         return show.string(from: date)

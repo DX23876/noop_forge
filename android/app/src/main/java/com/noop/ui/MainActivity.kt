@@ -93,6 +93,12 @@ class MainActivity : ComponentActivity() {
     /** The weight widgets follow the app to the front, as iOS's do (`WeightWidgets.refresh`). */
     override fun onResume() {
         super.onResume()
+        // The phone's language, region or 24-hour switch may have changed in its settings meanwhile.
+        lifecycleScope.launch {
+            runCatching {
+                if (com.noop.core.CoreShadow.conventionsChanged(applicationContext)) AppLanguagePrefs.applyToCore(applicationContext)
+            }
+        }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.WeightWidgets.refresh(applicationContext) } }
         // The Log widget's tiles and what it can be set to log.
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.QuickLogWidgets.refresh(applicationContext) } }

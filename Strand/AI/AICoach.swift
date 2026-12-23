@@ -2421,7 +2421,7 @@ final class AICoachEngine: ObservableObject {
         let id = UUID()
         CaffeineLogStore.shared.log(at: at, mg: mg, id: id)
         pendingReceipts.append(CoachWriteReceipt(kind: .caffeine, at: at, value: mg, ref: id.uuidString))
-        let time = DateFormatter.localizedString(from: at, dateStyle: .none, timeStyle: .short)
+        let time = AppClock.hourMinute(at)
         let amount = mg.map { "\(Int($0.rounded())) mg" } ?? "an unspecified amount of"
         return "Logged \(amount) caffeine at \(time). It appears in the app's Caffeine card, where the user can correct or remove it."
     }
@@ -2621,7 +2621,7 @@ final class AICoachEngine: ObservableObject {
             guard !recent.isEmpty else { return "No caffeine logged in the last \(days) days." }
             var lines = ["CAFFEINE LOG (newest first, last \(days) days):"]
             for i in recent.prefix(30) {
-                let when = DateFormatter.localizedString(from: i.at, dateStyle: .short, timeStyle: .short)
+                let when = i.at.formatted(date: .numeric, time: .shortened)
                 let amount = i.mg.map { "\(Int($0.rounded())) mg" } ?? "unspecified amount"
                 lines.append("  • \(when): \(amount)")
             }

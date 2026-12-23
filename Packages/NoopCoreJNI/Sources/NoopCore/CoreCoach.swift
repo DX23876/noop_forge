@@ -1169,7 +1169,7 @@ enum CorePlan {
         if cal.isDate(date, inSameDayAs: now) { return String(localized: "Today") }
         if let d = cal.date(byAdding: .day, value: 1, to: now), cal.isDate(date, inSameDayAs: d) { return String(localized: "Tomorrow") }
         if let d = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(date, inSameDayAs: d) { return String(localized: "Yesterday") }
-        let out = DateFormatter(); out.setLocalizedDateFormatFromTemplate("EEEdMMM")
+        let out = DateFormatter(); out.locale = AppLanguage.activeLocale; out.setLocalizedDateFormatFromTemplate("EEEdMMM")
         return out.string(from: date)
     }
 }

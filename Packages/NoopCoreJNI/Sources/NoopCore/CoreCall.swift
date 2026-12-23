@@ -168,6 +168,7 @@ public enum CoreCall {
                 // platform has nowhere else to read it from.
                 CoreLocalization.load((args["l10n"] as? String).map { URL(fileURLWithPath: $0) },
                                       language: args["lang"] as? String)
+                CoreLocalization.setConventions(region: args["region"] as? String, uses24Hour: args["clock24"] as? Bool)
                 return #"{"ok":true}"#
             } catch {
                 return #"{"error":"protocolSchemaUnavailable"}"#
@@ -186,6 +187,7 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             CoreLocalization.load((args["l10n"] as? String).map { URL(fileURLWithPath: $0) },
                                   language: args["lang"] as? String)
+            CoreLocalization.setConventions(region: args["region"] as? String, uses24Hour: args["clock24"] as? Bool)
             return #"{"ok":true}"#
         }
         let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]

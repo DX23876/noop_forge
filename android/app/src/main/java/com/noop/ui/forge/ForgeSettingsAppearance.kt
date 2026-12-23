@@ -239,7 +239,11 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
             stringResource(R.string.l10n_settings_screen_clock_04f6b3ea), Icons.Rounded.AccessTime,
             listOf(ClockFormatPreference.SYSTEM, ClockFormatPreference.TWELVE_HOUR, ClockFormatPreference.TWENTY_FOUR_HOUR),
             clock, clockLabel, tint = MenuTopic.device.color(),
-        ) { change { ClockPrefs.setPreference(context, it) } }
+        ) {
+            change { ClockPrefs.setPreference(context, it) }
+            // The core writes times too (a letter, "last seen at"), so it learns the choice at once.
+            scope.launch { withContext(NonCancellable) { AppLanguagePrefs.applyToCore(context) } }
+        }
         RowDivider()
         // The first day of the week (iOS `TrainingWeekStart`): training, the weekly review and the week strips follow it.
         val weekLabel: @Composable (Boolean) -> String = { stringResource(if (it) R.string.fsp4_sunday else R.string.fsp4_monday) }
