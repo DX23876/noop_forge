@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -226,7 +227,8 @@ private fun HealthRow(row: StrapHealthPage.Row) {
     // The colour only marks what needs a look; the word says it, so it is never colour alone.
     val value = if (row.tone == "attention" || row.tone == "problem") toneColour(row.tone) else Forge.colors.text
     val strong = Forge.type.body.copy(fontWeight = FontWeight.SemiBold)
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = ForgeMetrics.space2)
+            .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Icon(icon, null, tint = Forge.colors.textSecondary, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f)) {

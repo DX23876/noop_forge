@@ -7622,5 +7622,6 @@
   "Your strap is connected": "Ваш браслет подключён",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Всё, что он сохранил за это время, придёт в ближайшие минуты. Последние данные здесь: %@. Держите его рядом с телефоном.",
   "Your strap keeps losing the connection": "Ваш браслет постоянно теряет соединение",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Соединение обрывается раньше, чем приходит история. Подержите телефон какое-то время рядом с браслетом, зарядите браслет и закройте другие приложения, которые его используют."
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Соединение обрывается раньше, чем приходит история. Подержите телефон какое-то время рядом с браслетом, зарядите браслет и закройте другие приложения, которые его используют.",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* рассчитано на этом устройстве: температура кожи — ночное отклонение в ±°C, шаги — сырой подсчёт движения. Кислород в крови измеряется ночью и показывается, но не входит в баллы."
 }

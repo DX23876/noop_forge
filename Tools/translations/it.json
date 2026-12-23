@@ -7739,5 +7739,6 @@
   "Your strap is connected": "La tua fascia è collegata",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Quello che ha salvato nel frattempo arriva nei prossimi minuti. I dati più recenti qui: %@. Tienila vicino al telefono.",
   "Your strap keeps losing the connection": "La tua fascia continua a perdere la connessione",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "La connessione si interrompe prima che arrivi la cronologia. Tieni il telefono vicino alla fascia per un po', caricala e chiudi le altre app che la usano."
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "La connessione si interrompe prima che arrivi la cronologia. Tieni il telefono vicino alla fascia per un po', caricala e chiudi le altre app che la usano.",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* calcolato su questo dispositivo: la temperatura cutanea è uno scostamento notturno in ±°C, i passi sono un conteggio grezzo del movimento. L’ossigeno nel sangue è misurato di notte e mostrato, mai usato in un punteggio."
 }

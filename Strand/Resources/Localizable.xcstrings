@@ -59,6 +59,64 @@
         }
       }
     },
+    "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* auf diesem Gerät berechnet: Hauttemperatur ist eine nächtliche Abweichung in ±°C, Schritte sind eine rohe Bewegungszählung. Blutsauerstoff wird nachts gemessen und gezeigt, aber nie in einem Wert verrechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calculado en este dispositivo: la temperatura de la piel es una desviación nocturna en ±°C, los pasos son un recuento bruto de movimiento. El oxígeno en sangre se mide de noche y se muestra, nunca se usa en una puntuación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calculé sur cet appareil : la température cutanée est un écart nocturne en ±°C, les pas sont un comptage brut de mouvement. L’oxygène sanguin est mesuré la nuit et affiché, jamais utilisé dans un score."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calcolato su questo dispositivo: la temperatura cutanea è uno scostamento notturno in ±°C, i passi sono un conteggio grezzo del movimento. L’ossigeno nel sangue è misurato di notte e mostrato, mai usato in un punteggio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* obliczane na tym urządzeniu: temperatura skóry to nocne odchylenie w ±°C, kroki to surowe zliczenie ruchu. Natlenienie krwi jest mierzone nocą i pokazywane, nigdy nie wliczane do wyniku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calculado neste dispositivo: a temperatura da pele é um desvio noturno em ±°C, os passos são uma contagem bruta de movimento. O oxigénio no sangue é medido à noite e mostrado, nunca usado numa pontuação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* рассчитано на этом устройстве: температура кожи — ночное отклонение в ±°C, шаги — сырой подсчёт движения. Кислород в крови измеряется ночью и показывается, но не входит в баллы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 在此设备上计算：皮肤温度为夜间 ±°C 偏差，步数为原始运动计数。血氧在夜间测量并显示，绝不计入评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 在此裝置上計算：皮膚溫度為夜間 ±°C 偏差，步數為原始運動計數。血氧在夜間測量並顯示，絕不計入評分。"
+          }
+        }
+      }
+    },
     "A heavy leg day came right after a hard session; it moved." : {
       "localizations" : {
         "de" : {
@@ -99728,64 +99786,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 的偏差值（視韌體而定）；4.0 無法透過 BLE 讀取步數。手環無法提供 SpO₂ %；匯入 WHOOP CSV 才能取得真實百分比。"
-          }
-        }
-      }
-    },
-    "* on-device estimate: skin temp is a nightly ±°C deviation, steps are a raw motion count (#78). No SpO₂ % off the strap; import a WHOOP CSV for a real %." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* auf dem Gerät geschätzter Wert: Hauttemperatur variiert nachts um ±°C, Schritte sind eine reine Bewegungszählung (#78). Keine SpO₂ % off-Daten vom Strap. Importiere eine WHOOP-CSV-Datei für einen tatsächlichen %."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* estimación del dispositivo: la temperatura de la piel muestra una desviación nocturna de ±°C, y los pasos se registran como un conteo bruto (#78). No hay medición de oxígeno arterial % o a través del cinturón; importa un archivo CSV de WHOOP para obtener un porcentaje real."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* estimation sur l'appareil : la température cutanée est un écart nocturne en ±°C, les pas sont un décompte brut de mouvement (#78). Pas de % de SpO₂ depuis le bracelet ; importez un CSV WHOOP pour un % réel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* stima sul dispositivo: la temperatura della pelle è una deviazione notturna in ±°C, i passi sono un conteggio grezzo del movimento (#78). Nessuna % di SpO₂ dalla fascia; importa un CSV WHOOP per una % reale."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* szacunki na urządzeniu: temperatura skóry to nocne odchylenie ±°C, kroki to surowa liczba ruchów (#78). Nie SpO₂ % off pasek; zaimportuj WHOOP CSV za prawdziwy %."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* estimativa da unidade: temperatura da pele é uma variação noturna de ±°C, passos são um contador de movimento bruto (#78). Sem SpO₂ % of na pulseira; importe um arquivo CSV de WHOOP para um valor real."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* оценка на устройстве: температура кожи — это ночное отклонение ±°C, шаги — необработанный подсчёт движений (#78). С браслета не поступает % SpO₂; импортируйте CSV WHOOP, чтобы получить реальный %."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 设备端估算：皮肤温度为每晚 ±°C 偏差，步数为原始运动计数（#78）。手环无法提供 SpO₂ %；导入 WHOOP CSV 可获得真实百分比。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 的偏差值，步數是原始動作計數（#78）。手環無法提供 SpO₂ %；匯入 WHOOP CSV 才能取得真實百分比。"
           }
         }
       }
@@ -755193,64 +755193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "心率 · HRV · 血氧 · 皮膚溫度* · 呼吸頻率* · 步數* · Sleep · Strain · 電量"
-          }
-        }
-      }
-    },
-    "* worked out on this iPhone: skin temp is a nightly ±°C deviation, steps are a raw motion count (#78). Blood oxygen is read at night and shown, never used in a score." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* auf diesem iPhone berechnet: Hauttemperatur ist eine nächtliche Abweichung in ±°C, Schritte sind eine rohe Bewegungszählung (#78). Blutsauerstoff wird nachts gemessen und gezeigt, aber nie in einem Wert verrechnet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* calculado en este iPhone: la temperatura de la piel es una desviación nocturna en ±°C, los pasos son un recuento bruto de movimiento (#78). El oxígeno en sangre se mide de noche y se muestra, nunca se usa en una puntuación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* calculé sur cet iPhone : la température cutanée est un écart nocturne en ±°C, les pas sont un comptage brut de mouvement (#78). L’oxygène sanguin est mesuré la nuit et affiché, jamais utilisé dans un score."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* calcolato su questo iPhone: la temperatura cutanea è uno scostamento notturno in ±°C, i passi sono un conteggio grezzo del movimento (#78). L’ossigeno nel sangue è misurato di notte e mostrato, mai usato in un punteggio."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* obliczane na tym iPhonie: temperatura skóry to nocne odchylenie w ±°C, kroki to surowe zliczenie ruchu (#78). Natlenienie krwi jest mierzone nocą i pokazywane, nigdy nie wliczane do wyniku."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* calculado neste iPhone: a temperatura da pele é um desvio noturno em ±°C, os passos são uma contagem bruta de movimento (#78). O oxigénio no sangue é medido à noite e mostrado, nunca usado numa pontuação."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* рассчитано на этом iPhone: температура кожи — ночное отклонение в ±°C, шаги — сырой подсчёт движения (#78). Кислород в крови измеряется ночью и показывается, но не входит в баллы."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 在此 iPhone 上计算：皮肤温度为夜间 ±°C 偏差，步数为原始运动计数 (#78)。血氧在夜间测量并显示，绝不计入评分。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "* 在此 iPhone 上計算：皮膚溫度為夜間 ±°C 偏差，步數為原始運動計數 (#78)。血氧在夜間測量並顯示，絕不計入評分。"
           }
         }
       }

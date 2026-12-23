@@ -7646,5 +7646,6 @@
   "Your strap is connected": "Ton bracelet est connecté",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Ce qu'il a enregistré entre-temps arrive dans les prochaines minutes. Les données les plus récentes ici : %@. Garde-le près de ton téléphone.",
   "Your strap keeps losing the connection": "Ton bracelet perd sans cesse la connexion",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "La connexion se coupe avant que son historique n'arrive. Garde ton téléphone un moment près du bracelet, recharge-le et ferme les autres apps qui l'utilisent."
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "La connexion se coupe avant que son historique n'arrive. Garde ton téléphone un moment près du bracelet, recharge-le et ferme les autres apps qui l'utilisent.",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* calculé sur cet appareil : la température cutanée est un écart nocturne en ±°C, les pas sont un comptage brut de mouvement. L’oxygène sanguin est mesuré la nuit et affiché, jamais utilisé dans un score."
 }

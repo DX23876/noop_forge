@@ -7746,5 +7746,6 @@
   "Your strap is connected": "你的手环已连接",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "它在此期间保存的数据会在接下来的几分钟内传来。这里最新的数据：%@。请将它放在手机附近。",
   "Your strap keeps losing the connection": "你的手环总是断开连接",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "连接在历史数据传来之前就中断了。请让手机在手环附近停留一会儿，给手环充电，并关闭其他使用它的应用。"
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "连接在历史数据传来之前就中断了。请让手机在手环附近停留一会儿，给手环充电，并关闭其他使用它的应用。",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* 在此设备上计算：皮肤温度为夜间 ±°C 偏差，步数为原始运动计数。血氧在夜间测量并显示，绝不计入评分。"
 }

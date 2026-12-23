@@ -8851,5 +8851,6 @@
   "Your strap is connected": "Twoja opaska jest połączona",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "To, co zapisała w międzyczasie, dotrze w ciągu najbliższych minut. Najnowsze dane tutaj: %@. Trzymaj ją blisko telefonu.",
   "Your strap keeps losing the connection": "Twoja opaska ciągle traci połączenie",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Połączenie urywa się, zanim dotrze historia. Trzymaj przez chwilę telefon blisko opaski, naładuj ją i zamknij inne aplikacje, które z niej korzystają."
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Połączenie urywa się, zanim dotrze historia. Trzymaj przez chwilę telefon blisko opaski, naładuj ją i zamknij inne aplikacje, które z niej korzystają.",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* obliczane na tym urządzeniu: temperatura skóry to nocne odchylenie w ±°C, kroki to surowe zliczenie ruchu. Natlenienie krwi jest mierzone nocą i pokazywane, nigdy nie wliczane do wyniku."
 }
