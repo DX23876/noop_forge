@@ -368,6 +368,8 @@ private fun ForgeLaneRow(lane: TrainingLane, l: CoreTrainingLoad.Lane, verdict: 
             TypicalRangeBar((l.sevenDayTotal / top).toFloat(), (low / top).toFloat(), (high / top).toFloat(),
                 (if (lane == TrainingLane.Strength) ForgeTokens.StrandPalette.forgeTrainingAccent else ForgeTokens.StrandPalette.metricCyan).resolve())
         }
+        // The change against usual in words, as iOS's `TrainingGuidanceText.loadChange`.
+        l.percent?.let { Text(loadChange(it), style = Forge.type.subhead, color = colors.text) }
         evidence?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
         caveat?.let {
             Row(verticalAlignment = Alignment.Top) {
@@ -383,6 +385,15 @@ private fun ForgeLaneRow(lane: TrainingLane, l: CoreTrainingLoad.Lane, verdict: 
                 Text(it, style = Forge.type.caption, color = colors.textTertiary)
             }
         }
+    }
+}
+
+private fun loadChange(percent: Double): String {
+    val n = abs(percent).roundToInt()
+    return when {
+        percent >= 15 -> com.noop.core.StudioText.t("Last seven days: %lld %% more training than usual", n)
+        percent <= -15 -> com.noop.core.StudioText.t("Last seven days: %lld %% less training than usual", n)
+        else -> com.noop.core.StudioText.t("Last seven days: about as much training as usual")
     }
 }
 

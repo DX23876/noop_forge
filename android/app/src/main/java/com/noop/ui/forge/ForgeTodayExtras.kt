@@ -1,8 +1,6 @@
 package com.noop.ui.forge
 
 import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,8 +39,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.noop.R
 import com.noop.analytics.HydrationGoal
 import com.noop.analytics.HydrationStore
-import com.noop.core.CoreRead
-import com.noop.core.CoreTrainingLoad
 import com.noop.data.DailyMetric
 import com.noop.ui.AppViewModel
 import com.noop.ui.BottomBarStyleStore
@@ -59,8 +55,8 @@ import java.time.LocalDate
 /**
  * Fork (DX23876), Android parity plan 2.3: the Today sections iOS can show that Forge Today did not draw (they went
  * with ryanbr's Today in E-3f): the latest workouts, the recovery vitals, Your Cards, the cycle card, the journal
- * card, the cards pulled in from Trends and Sleep, and Training Load. The cards are ryanbr's, taken from his current
- * Today, in the Forge colours; Training Load reads the shared core's lanes as `LiquidTrainingLoadSection` does.
+ * card and the cards pulled in from Trends and Sleep. The cards are ryanbr's, taken from his current Today, in the Forge
+ * colours. Training Load has its own file (`ForgeTrainingLoadCard.kt`).
  */
 @Composable
 private fun Classic(content: @Composable () -> Unit) {
@@ -224,44 +220,6 @@ internal fun TodayAddedCardsForge(viewModel: AppViewModel, onOpenMetric: (String
         com.noop.ui.HostedCardsSection(cards = cards, days = days, viewModel = viewModel,
             effortScale = com.noop.ui.UnitPrefs.effortScale(context), onOpenStress = onOpenStress,
             onOpenSleep = onOpenSleep, onOpenMetric = onOpenMetric)
-    }
-}
-
-/** `LiquidTrainingLoadSection`: TRAINING LOAD with "All", then the strength and cardio lanes from the core. */
-@Composable
-internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
-    val context = LocalContext.current
-    var output by remember { mutableStateOf<CoreTrainingLoad.Output?>(null) }
-    // Read again after each analysis pass, so a workout synced while Today stays open shows in the lanes.
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    LaunchedEffect(coreRevision) {
-        output = withContext(Dispatchers.IO) {
-            CoreRead.open(context)
-            val profile = ProfileStore.from(context)
-            CoreTrainingLoad.read(profile.hrMax.toDouble(), profile.sex, dismissedTrainingWorkouts(context))
-        }
-    }
-    val o = output ?: return
-    val newDesign = ForgeDesign.preview
-    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-        // The new design heads it as the other Today tiles (iOS `ForgeTileHeader`): its mark in the training colour,
-        // the name, the chevron that opens the page.
-        if (newDesign) Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenAll).padding(horizontal = 4.dp)) {
-            ForgeTileHeader(stringResource(R.string.forge_tl_title), Icons.Rounded.BarChart, accent)
-        } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_tl_title), style = Forge.type.overline,
-                 color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_momentum_all), style = Forge.type.caption, color = Forge.colors.accent,
-                 modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAll))
-        }
-        // As iOS's LiquidTrainingLoadSection: a lane with nothing logged in its window has nothing to compare and is
-        // left out; with neither, one quiet sentence says what fills the card.
-        if (newDesign && o.strength.possibleCount == 0 && o.cardio.possibleCount == 0) {
-            ForgeCard(Modifier.fillMaxWidth()) {
-                ForgeTileEmpty(Icons.Rounded.BarChart, stringResource(R.string.forge_tl_empty_today), accent)
-            }
-        } else HeroLanes(o)
     }
 }
 
