@@ -139,6 +139,11 @@ struct Night: Sendable {
                                         stored: session.efficiency)
     }
 
+    /// Where every chart of the night starts, in the seconds its `intervals` are counted in: the onset. The heart
+    /// rate and the clock under the lanes count from there, so the lanes must too; they used to start at the first
+    /// stage, which comes later when the wearer moved the bedtime back. Android counts from the onset as well.
+    static let chartOrigin: TimeInterval = 0
+
     /// The wall-clock start of the night (for the Hypnogram's clock labels).
     var onsetDate: Date { Date(timeIntervalSince1970: TimeInterval(session.effectiveStartTs)) }
 

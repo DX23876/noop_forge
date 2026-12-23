@@ -115,7 +115,7 @@ struct ForgeStageLanes: View {
     /// no panels inside it.
     private var lanes: some View {
         let smoothed = Self.smoothed(night)
-        let origin = smoothed.first?.start ?? 0
+        let origin = Night.chartOrigin
         let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
         let s = night.stages
         return VStack(alignment: .leading, spacing: 16) {
@@ -346,7 +346,7 @@ struct ForgeStageGraph: View {
 
     var body: some View {
         let smoothed = ForgeStageLanes.smoothed(night)
-        let origin = smoothed.first?.start ?? 0
+        let origin = Night.chartOrigin
         let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
         let s = night.stages
         VStack(alignment: .leading, spacing: 10) {
