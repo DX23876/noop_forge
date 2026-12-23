@@ -69,6 +69,8 @@ public struct StrapClockExchange: Codable, Equatable, Sendable {
         public var ended = false
         /// A correlation to decode with from now on; nil when the last one still holds.
         public var correlation: Correlation?
+
+        public init() {}
     }
 
     public enum OffloadGate: String, Codable, Sendable {
