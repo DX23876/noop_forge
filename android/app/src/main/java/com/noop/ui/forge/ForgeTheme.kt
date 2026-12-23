@@ -59,6 +59,8 @@ data class ForgeColors(
     val onAccent: Color = Color.White,
     /** Charge's ink for words and small marks on a pale charge wash (iOS `ForgeColor.chargeInk`). */
     val chargeInk: Color = Color(0xFF0E5C4A),
+    /** Effort's ink for words on a card (iOS `ForgeColor.effortInk`). */
+    val effortInk: Color = Color(0xFF8C3911),
     /** Text on a period-red fill, the cycle page's primary button (iOS `ForgeColor.onCyclePeriod`). */
     val onCyclePeriod: Color = Color.White,
 )
@@ -204,6 +206,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     trendSky = TrendInk.sky.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
     chargeInk = if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
+    effortInk = if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
     onCyclePeriod = CycleInk.onPeriod.pick(dark),
     )
 }
@@ -361,6 +364,13 @@ private val LocalForgeColors = staticCompositionLocalOf { forgeColors(dark = fal
 object Forge {
     val colors: ForgeColors @Composable get() = LocalForgeColors.current
     val type: ForgeType get() = forgeType
+    /**
+     * Secondary text on a see-through card, iOS's `secondaryOnPicture`: the card's own ink with the contrast the
+     * picture behind it takes. Not [sceneInk], which is white over a night scene and all but vanished on the light
+     * card in front of it.
+     */
+    val secondaryOnPicture: Color @Composable get() =
+        if (LocalForgeColors.current.dark) Color.White.copy(alpha = 0.78f) else Color.Black.copy(alpha = 0.72f)
     /** Ink for text straight on the scene (headers, section titles); the normal text colours off a scene. */
     val sceneInk: SceneInk @Composable get() = LocalSceneInk.current
         ?: colors.let { SceneInk(it.text, it.textSecondary, it.textTertiary, it.dark) }

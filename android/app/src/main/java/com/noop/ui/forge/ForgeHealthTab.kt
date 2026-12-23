@@ -282,6 +282,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 tilePick = null
                             }, onDismiss = { tilePick = null })
                         }
+                        // The daily body and mind measures on the tab itself, as iOS (stress, weight, mood, breathing).
+                        if (!editingTiles) ForgeHealthEverydayTiles(viewModel, onWeight = { openMeasure("weight") },
+                            onStress = { openMeasure("stress") }, onMood = { openMeasure("mood") },
+                            onBreathe = { open(MoreDest.Breathe) })
                     }
                     "cycle" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
                         // The cycle at a glance, only while cycle tracking is on and a period is logged (iOS `ForgeCycleSummaryCard`).
@@ -435,7 +439,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                     contentAlignment = Alignment.Center) {
                     HeaderCircle {
                         Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
-                             tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
+                             tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
                     }
                 }
                 Spacer(Modifier.size(ForgeMetrics.space1))
@@ -445,7 +449,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                     contentAlignment = Alignment.Center) {
                     HeaderCircle {
                         Icon(Icons.Rounded.Tune, contentDescription = label,
-                             tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
+                             tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
                     }
                 }
                 Spacer(Modifier.size(ForgeMetrics.space1))
@@ -514,14 +518,12 @@ private fun VitalBadge(v: Vital) {
     val inRange = v.banding.band == VitalBands.Band.IN_RANGE
     val (text, tint) = when {
         v.isEstimate -> stringResource(R.string.forge_h_badge_estimated) to colors.textSecondary
-        inRange -> stringResource(if (personal) R.string.forge_h_badge_in_range else R.string.forge_h_badge_typical) to colors.charge
-        else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to colors.effort
+        inRange -> stringResource(if (personal) R.string.forge_h_badge_in_range else R.string.forge_h_badge_typical) to colors.chargeInk
+        else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to colors.effortInk
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
-    // Never cut at a large font scale (review 2026-12-17: "Abseits der …"): the verdict wraps in a rounded box.
-    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
-         modifier = Modifier.background(tint.copy(alpha = 0.14f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-             .padding(horizontal = 10.dp, vertical = 3.dp))
+    // Words in the state's ink without a chip, as iOS's `ForgeBadge`; a long verdict wraps at a large font scale.
+    Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
 }
 
 /** The wearer's vital tiles in order and the tiles per row, as iOS's `ForgeVitalTileStore` keeps them (same keys). */

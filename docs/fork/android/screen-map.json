@@ -43,7 +43,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSleep*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNightFacts.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFreeDaySleepCard.kt", "android/app/src/main/java/com/noop/ui/Sleep*.kt"]
     },
     "health": {
-      "ios": ["StrandiOS/Forge/ForgeHealthView.swift", "StrandiOS/Forge/ForgeHealthTiles.swift", "Strand/Screens/HealthView.swift", "Strand/Screens/VitalSignsSummary.swift", "Strand/Screens/HRVWeekCard.swift", "Strand/Screens/HRVSnapshotView.swift", "Strand/Screens/SkinTempCardsView.swift"],
+      "ios": ["StrandiOS/Forge/ForgeHealthView.swift", "StrandiOS/Forge/ForgeHealthTiles.swift", "StrandiOS/Forge/ForgeHealthEveryday.swift", "Strand/Screens/HealthView.swift", "Strand/Screens/VitalSignsSummary.swift", "Strand/Screens/HRVWeekCard.swift", "Strand/Screens/HRVSnapshotView.swift", "Strand/Screens/SkinTempCardsView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHealth*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHrvWeekCard.kt", "android/app/src/main/java/com/noop/ui/HealthScreen.kt", "android/app/src/main/java/com/noop/ui/HealthVital*.kt", "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt", "android/app/src/main/java/com/noop/ui/SkinTempCardsScreen.kt"]
     },
     "training": {
@@ -91,7 +91,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeCycle*.kt"]
     },
     "navigation": {
-      "ios": ["StrandiOS/Forge/ForgeNavigation.swift", "StrandiOS/Forge/ForgeSearchView.swift", "StrandiOS/Forge/ForgeHealthEveryday.swift"],
+      "ios": ["StrandiOS/Forge/ForgeNavigation.swift", "StrandiOS/Forge/ForgeSearchView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt"]
     },
     "you": {

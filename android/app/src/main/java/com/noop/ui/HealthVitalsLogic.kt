@@ -528,10 +528,11 @@ private fun latestVital(
     skinTempPreferred: SkinTempDisplay.Kind = SkinTempDisplay.Kind.ABSOLUTE,   // #1846
     hasValue: (DailyMetric) -> Boolean,
 ): Vital {
-    val row = Baselines.freshestCarried(
-        days.filter(hasValue).map { it.day to it },
-        todayKey,
-    )?.second
+    val readings = days.filter(hasValue)
+    // The logical day's own value first, as iOS's `BodyVitalSigns.latest`: between midnight and 04:00 a night that
+    // already ended carries the next date, and the tile then named another figure than Today for the same vital.
+    val row = readings.lastOrNull { it.day == todayKey }
+        ?: Baselines.freshestCarried(readings.map { it.day to it }, todayKey)?.second
     return row
         ?.let { latestRow ->
             vitalsFor(latestRow, days, tempUnit, spo2CandidateByDay, spo2ToggleOn, hrvOverCountByDay,
