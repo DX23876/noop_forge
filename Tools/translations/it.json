@@ -5813,7 +5813,6 @@
   "Last night is missing": "Manca la notte scorsa",
   "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "Da quando ti sei svegliato non è arrivato alcun sonno in NOOP. Se indossavi la fascia, tienila vicino al telefono e apri NOOP perché possa recuperare.",
   "Strap not worn?": "Fascia non indossata?",
-  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Notti senza registrazione: %lld. Indossa la fascia stanotte e NOOP riprenderà da lì.",
   "Resting heart rate is up": "Frequenza cardiaca a riposo in aumento",
   "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "Sopra il tuo solito in %lld delle ultime 4 notti, di circa %lld battiti/min. Stress, alcol, pasti tardivi o allenamenti duri possono causarlo; una giornata più tranquilla aiuta.",
   "Skin temperature is up": "Temperatura cutanea in aumento",
@@ -7732,5 +7731,13 @@
   "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "Sta trasferendo ciò che ha salvato senza connessione, partendo dai dati più vecchi. I dati più recenti qui: %@. Tienila vicino al telefono.",
   "Your strap is not connected right now": "La tua fascia non è connessa al momento",
   "That is no problem. It stores its data and hands it over once it is near your phone again.": "Non è un problema. Conserva i dati e li trasferisce appena torna vicino al telefono.",
-  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Il Bluetooth è spento. La tua fascia conserva i dati e li trasferisce appena riattivi il Bluetooth."
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Il Bluetooth è spento. La tua fascia conserva i dati e li trasferisce appena riattivi il Bluetooth.",
+  "NOOP has set them aside. Until you decide they do not count and are in no backup.": "NOOP li ha messi da parte. Finché non decidi, non contano e non sono in nessun backup.",
+  "You already had data for these days, so the older records were not added. They do not count anywhere and are in no backup.": "Avevi già dati per questi giorni, quindi le registrazioni più vecchie non sono state aggiunte. Non contano da nessuna parte e non sono in nessun backup.",
+  "Several nights are missing": "Mancano diverse notti",
+  "Nights without sleep in NOOP: %lld. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "Notti senza sonno in NOOP: %lld. Se indossavi la fascia, tienila vicino al telefono e apri NOOP perché possa recuperare.",
+  "Your strap is connected": "La tua fascia è collegata",
+  "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Quello che ha salvato nel frattempo arriva nei prossimi minuti. I dati più recenti qui: %@. Tienila vicino al telefono.",
+  "Your strap keeps losing the connection": "La tua fascia continua a perdere la connessione",
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "La connessione si interrompe prima che arrivi la cronologia. Tieni il telefono vicino alla fascia per un po', caricala e chiudi le altre app che la usano."
 }

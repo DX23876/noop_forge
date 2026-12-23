@@ -560,9 +560,14 @@ public enum BackupArchive {
             if hadStore {
                 do {
                     try StrapPairingBackup.carryOver(fromLive: dbPath, into: incoming.path)
+                    // One place only: a later Delete could not reach a second copy in the file kept for a rollback.
+                    try StrapPairingBackup.strip(copyAt: sidecar.path)
+                    // Empty by now; Apple's SQLite leaves them beside the file.
+                    for suffix in ["-wal", "-shm"] { removeIfPresent(URL(fileURLWithPath: sidecar.path + suffix)) }
                 } catch {
                     let code = (error as? DatabaseError)?.resultCode
                     guard code == .SQLITE_CORRUPT || code == .SQLITE_NOTADB else {
+                        removeIfPresent(sidecar)   // nothing is replaced, so there is nothing to roll back to
                         return .failure(.copyFailedKept(cause(error)))
                     }
                 }

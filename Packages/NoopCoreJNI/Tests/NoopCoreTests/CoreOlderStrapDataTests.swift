@@ -126,19 +126,30 @@ final class CoreOlderStrapDataTests: XCTestCase {
         XCTAssertEqual((done["questions"] as? [Any])?.count, 0)
     }
 
-    func testDeleteOverTheBridgeAndTheMomentOfPairing() async throws {
+    func testDeleteOverTheBridgeAndWhichFramesAreSetAside() async throws {
         let store = try startSession(pairedAt: now - 3600)
         let found = try await store.strapPairing(strapId: strap)
         let pairing = try XCTUnwrap(found)
         try await store.holdOlderStrapRecords(
             [HeldStrapRecords(firstTs: start, lastTs: start, family: "whoop4", deviceClockRef: 0, wallClockRef: 0,
                               frames: [frame(start, hr: 60)])], pairingId: pairing.id, now: now)
-        let at = try await answer("older.pairedAt", #"{"deviceId":"my-whoop"}"#)
-        XCTAssertEqual((at["at"] as? NSNumber)?.intValue, now - 3600)
+        // The app's archive of undecodable records asks which of its frames are among them.
+        func hex(_ f: [UInt8]) -> String { f.map { String(format: "%02x", $0) }.joined() }
+        let frames = #"["\#(hex(frame(now, hr: 60)))","\#(hex(frame(start, hr: 60)))","abc"]"#
+        func held(_ id: Int64?) async throws -> [Int]? {
+            let asked = id.map { #","id":\#($0)"# } ?? ""
+            return try await answer("older.held", #"{"frames":\#(frames)\#(asked)}"#)["held"] as? [Int]
+        }
+        let any = try await held(nil), own = try await held(pairing.id), other = try await held(pairing.id + 1)
+        XCTAssertEqual(any, [1])
+        XCTAssertEqual(own, [1])
+        XCTAssertEqual(other, [])
         let deleted = try await answer("older.delete", #"{"id":\#(pairing.id)}"#)
         XCTAssertNil(deleted["error"])
         let left = try await store.heldStrapSpans(pairingId: pairing.id)
         XCTAssertEqual(left, [])
+        let none = try await held(nil)
+        XCTAssertEqual(none, [])
         let status = try await answer("older.status")
         let confirm = try XCTUnwrap(status["confirm"] as? [String: Any])
         XCTAssertEqual(confirm["word"] as? String, "DELETE")

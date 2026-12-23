@@ -30,6 +30,8 @@ public enum StrapHealth {
         case waiting
         /// Connected again after a while apart, and handing over what it stored meanwhile.
         case catchingUp
+        /// Connected, its newest data is hours old and nothing has come in yet.
+        case justBack
         /// Not connected right now and not for long: no fault, whether Bluetooth is off or the phone stayed at home.
         case apart
         case good
@@ -87,12 +89,12 @@ public enum StrapHealth {
         }
         // Before the night is judged: what is still on its way cannot be missing. Without any history yet, what comes in
         // was recorded before the strap was paired.
-        let late = strap.lastHistoryTs.map { strap.nowTs - $0 > Int(StrapSyncHealth.historyGap) } ?? true
-        if facts.connected, late, StrapSyncHealth.isDelivering(
-            lastArrivalAt: strap.lastArrivalTs.map { Date(timeIntervalSince1970: TimeInterval($0)) },
-            now: Date(timeIntervalSince1970: TimeInterval(strap.nowTs))) { return .catchingUp }
+        if facts.connected, StrapSyncHealth.isCatchingUp(lastHistoryTs: strap.lastHistoryTs, lastArrivalTs: strap.lastArrivalTs,
+                                                         nowTs: strap.nowTs) { return .catchingUp }
         guard strap.lastHistoryTs != nil else { return .waiting }
-        let fine: Finding = facts.connected ? .good : .apart
+        // Connected again and nothing has come in yet: too early for a warning, and too early to say that data arrives.
+        let behind = StrapSyncHealth.isBehind(lastHistoryTs: strap.lastHistoryTs, nowTs: strap.nowTs)
+        let fine: Finding = !facts.connected ? .apart : behind ? .justBack : .good
         guard let night else { return fine }
         switch night.reason {
         case .offWrist: return .offWrist

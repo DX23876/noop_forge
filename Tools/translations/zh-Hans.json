@@ -5820,7 +5820,6 @@
   "Last night is missing": "缺少昨晚的睡眠",
   "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "自你醒来后，NOOP 还没有收到睡眠数据。如果你戴着手环，请把它放在手机附近并打开 NOOP，让它补上数据。",
   "Strap not worn?": "手环没有佩戴？",
-  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "没有记录的夜晚：%lld。今晚戴上手环，NOOP 就会从这里继续。",
   "Resting heart rate is up": "静息心率偏高",
   "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "最近 4 晚中有 %lld 晚高于你的平常水平，约高 %lld 次/分。压力、酒精、晚餐过晚或高强度训练都可能导致这种情况；轻松一点的一天会有帮助。",
   "Skin temperature is up": "皮肤温度偏高",
@@ -7739,5 +7738,13 @@
   "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "它正在传输未连接期间存储的数据，从最早的开始。这里最新的数据：%@。请让它靠近手机。",
   "Your strap is not connected right now": "你的手环目前未连接",
   "That is no problem. It stores its data and hands it over once it is near your phone again.": "没有关系。它会存储数据，再次靠近手机时就会传输。",
-  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "蓝牙已关闭。手环会存储数据，重新打开蓝牙后就会传输。"
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "蓝牙已关闭。手环会存储数据，重新打开蓝牙后就会传输。",
+  "NOOP has set them aside. Until you decide they do not count and are in no backup.": "NOOP 已将它们单独存放。在你做出决定之前，它们不计入统计，也不会包含在任何备份中。",
+  "You already had data for these days, so the older records were not added. They do not count anywhere and are in no backup.": "这些天你已有数据，因此较早的记录没有加入。它们不计入任何统计，也不包含在任何备份中。",
+  "Several nights are missing": "缺少多个夜晚",
+  "Nights without sleep in NOOP: %lld. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "NOOP 中没有睡眠的夜晚：%lld。如果你佩戴了手环，请将它放在手机附近并打开 NOOP，以便补传数据。",
+  "Your strap is connected": "你的手环已连接",
+  "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "它在此期间保存的数据会在接下来的几分钟内传来。这里最新的数据：%@。请将它放在手机附近。",
+  "Your strap keeps losing the connection": "你的手环总是断开连接",
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "连接在历史数据传来之前就中断了。请让手机在手环附近停留一会儿，给手环充电，并关闭其他使用它的应用。"
 }

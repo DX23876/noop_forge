@@ -309,6 +309,21 @@ extension WhoopStore {
         }
     }
 
+    /// Which of `frames` are set aside now, byte for byte: for one pairing, or for any when `pairingId` is nil. The host's
+    /// archive of undecodable records asks, since it holds copies of its own.
+    public func heldFrames(among frames: Set<[UInt8]>, pairingId: Int64? = nil) async throws -> Set<[UInt8]> {
+        guard !frames.isEmpty else { return [] }
+        return try syncRead { db in
+            var found = Set<[UInt8]>()
+            let rows = try Data.fetchCursor(db, sql: "SELECT frames FROM olderStrapRecord WHERE ? IS NULL OR pairingId = ?",
+                                            arguments: [pairingId, pairingId])
+            while let packed = try rows.next() {
+                for frame in HeldStrapRecords.unpack(packed) where frames.contains(frame) { found.insert(frame) }
+            }
+            return found
+        }
+    }
+
     /// The wearer said Keep. From here on it is carried to the end, also after the app was closed in between.
     public func beginKeepingHeldRecords(pairingId: Int64, now: Int) async throws {
         try syncWrite { db in
@@ -433,7 +448,7 @@ extension WhoopStore {
 public enum StrapPairingBackup {
     /// Empty the set-aside records out of a finished copy. The pages are overwritten, so the file does not carry them
     /// as free space either.
-    static func strip(copyAt path: String) throws {
+    public static func strip(copyAt path: String) throws {
         let queue = try DatabaseQueue(path: path)
         defer { try? queue.close() }
         try queue.writeWithoutTransaction { db in
@@ -446,6 +461,8 @@ public enum StrapPairingBackup {
                 try db.execute(sql: "UPDATE strapPairing SET keepSince = NULL")
                 return .commit
             }
+            // A copy in WAL mode keeps the old pages in its file until this ran.
+            _ = try Row.fetchOne(db, sql: "PRAGMA wal_checkpoint(TRUNCATE)")
         }
     }
 

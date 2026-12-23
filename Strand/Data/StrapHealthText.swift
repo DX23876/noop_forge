@@ -125,6 +125,11 @@ enum StrapHealthText {
                 String(localized: "It is handing over what it stored while it was not connected, oldest data first. The newest data here: \($0). Keep it near your phone.")
             } ?? String(localized: "Keep the strap near your phone and open NOOP for a few minutes. The strap hands over its oldest data first.")
             return (.neutral, String(localized: "Your strap is catching up"), detail, nil)
+        case .justBack:
+            let detail = reading.strap.lastHistoryTs.map(when).map {
+                String(localized: "What it stored in the meantime comes over in the next minutes. The newest data here: \($0). Keep it near your phone.")
+            } ?? String(localized: "Keep the strap near your phone and open NOOP for a few minutes. The strap hands over its oldest data first.")
+            return (.neutral, String(localized: "Your strap is connected"), detail, nil)
         case .apart:
             let title = String(localized: "Your strap is not connected right now")
             guard reading.facts.radio == .off else {
@@ -249,7 +254,7 @@ enum StrapHealthText {
 }
 
 /// A strap for the demo data, which has a history but no strap: only then does the page have something to show. `kind`
-/// picks the state a screenshot needs (`--demo-strap noPulse`, `outOfRange`, `apart`, `bluetoothOff`, `catchingUp`); the demo itself shows a strap that is fine.
+/// picks the state a screenshot needs (`--demo-strap noPulse`, `outOfRange`, `apart`, `bluetoothOff`, `catchingUp`, `justBack`); the demo itself shows a strap that is fine.
 enum StrapHealthDemo {
     static func facts(_ now: Date, away: Bool = false, radio: StrapRadioState = .ready) -> StrapLinkFacts {
         StrapLinkFacts(hasStrap: true, connected: !away, connectedSince: away ? nil : now, handshakeOff: false, pairingRefused: false,
@@ -266,7 +271,7 @@ enum StrapHealthDemo {
     static func reading(kind: String?, now: Date) -> StrapHealth.Reading {
         let nowTs = Int(now.timeIntervalSince1970), far = kind == "outOfRange"
         let away = far || kind == "apart" || kind == "bluetoothOff", catching = kind == "catchingUp"
-        let contact = nowTs - (far ? 30_000 : away ? 5_400 : catching ? 40_000 : 420)
+        let contact = nowTs - (far ? 30_000 : away ? 5_400 : catching ? 40_000 : kind == "justBack" ? 18_000 : 420)
         let warning = far ? StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: Date(timeIntervalSince1970: TimeInterval(contact)),
                                               urgent: false) : nil
         return StrapHealth.Reading(facts: facts(now, away: away, radio: kind == "bluetoothOff" ? .off : .ready),

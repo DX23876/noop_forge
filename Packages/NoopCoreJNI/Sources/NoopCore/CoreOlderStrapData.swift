@@ -47,15 +47,36 @@ enum CoreOlderStrapData {
             // Whether filled days wait for a pass over the whole history.
             let due = (try? await OlderStrapRecords.scoreDue(store: store)) != nil
             return CoreRead.json(["due": due])
-        case "older.pairedAt":
-            // When this strap was paired, 0 for one that nothing is set aside for. The app's archive of undecodable
-            // records asks before it writes any of them back.
+        case "older.held":
+            // Which of these frames (hex, from the app's archive of undecodable records) are set aside, for one question or
+            // for any: the archive writes none of them back, and drops them when they are deleted. Answers with their places.
+            let frames = (args["frames"] as? [String] ?? []).map(Self.bytes)
             do {
-                let pairing = try await store.strapPairing(strapId: args["deviceId"] as? String ?? "")
-                return CoreRead.json(["at": pairing?.pairedAt ?? 0])
+                let held = try await store.heldFrames(among: Set(frames.compactMap { $0 }), pairingId: id)
+                return CoreRead.json(["held": frames.indices.filter { frames[$0].map(held.contains) ?? false }])
             } catch { return #"{"error":"readFailed"}"# }
         default:
             return nil
         }
+    }
+
+    private static func bytes(_ hex: String) -> [UInt8]? {
+        let digits = Array(hex.utf8)
+        guard digits.count % 2 == 0 else { return nil }
+        func value(_ c: UInt8) -> UInt8? {
+            switch c {
+            case 48...57: return c - 48
+            case 97...102: return c - 87
+            case 65...70: return c - 55
+            default: return nil
+            }
+        }
+        var out: [UInt8] = []
+        out.reserveCapacity(digits.count / 2)
+        for i in stride(from: 0, to: digits.count, by: 2) {
+            guard let high = value(digits[i]), let low = value(digits[i + 1]) else { return nil }
+            out.append(high << 4 | low)
+        }
+        return out
     }
 }

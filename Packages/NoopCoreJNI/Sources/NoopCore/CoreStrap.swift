@@ -17,11 +17,16 @@ enum CoreStrap {
 
     static func wire(_ warning: StrapSyncWarning?) -> String {
         guard let warning else { return "null" }
+        let words: (title: String, detail: String)?
+        switch warning.cause {
+        case .clockWrong: words = (SyncProblemText.clockWrongTitle, SyncProblemText.clockWrongDetail)
+        case .linkDrops: words = (StrapSyncWarningText.linkDropsTitle, StrapSyncWarningText.linkDropsDetail)
+        default: words = nil
+        }
         return CoreRead.json(Warning(kind: warning.kind.rawValue, cause: warning.cause.rawValue,
                                      sinceSec: warning.since.map { Int($0.timeIntervalSince1970) },
                                      urgent: warning.urgent,
-                                     title: warning.cause == .clockWrong ? SyncProblemText.clockWrongTitle : nil,
-                                     detail: warning.cause == .clockWrong ? SyncProblemText.clockWrongDetail : nil))
+                                     title: words?.title, detail: words?.detail))
     }
 
     /// The strap's link facts as Kotlin's `strapLinkFactsJson()` sends them: one parser for the warning card and
@@ -35,7 +40,12 @@ enum CoreStrap {
                        historyAccess: (args["historyAccess"] as? String)
                            .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open,
                        radio: (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)) ?? .unknown,
-                       clock: StrapClockVerdict(stored: args["clock"] as? String))
+                       clock: StrapClockVerdict(stored: args["clock"] as? String),
+                       // Pairs of unix seconds, start and end.
+                       earlierLinks: (args["earlierLinks"] as? [[NSNumber]] ?? []).compactMap {
+                           guard $0.count == 2, let start = date($0[0]), let end = date($0[1]) else { return nil }
+                           return StrapLink(start: start, end: end)
+                       })
     }
 
     static func date(_ value: Any?) -> Date? {

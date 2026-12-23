@@ -5696,7 +5696,6 @@
   "Last night is missing": "Нет прошлой ночи",
   "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "С момента пробуждения в NOOP не поступил сон. Если вы носили браслет, держите его рядом с телефоном и откройте NOOP, чтобы он догнал данные.",
   "Strap not worn?": "Браслет не надет?",
-  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Ночей без записи: %lld. Наденьте браслет сегодня ночью, и NOOP продолжит с этого места.",
   "Resting heart rate is up": "Пульс в покое повышен",
   "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "Выше обычного в %lld из последних 4 ночей, примерно на %lld уд./мин. Так бывает из-за стресса, алкоголя, поздней еды или тяжёлой тренировки; спокойный день поможет.",
   "Skin temperature is up": "Температура кожи повышена",
@@ -7615,5 +7614,13 @@
   "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "Он передаёт то, что сохранил без связи, начиная с самых старых данных. Самые новые данные здесь: %@. Держите его рядом с телефоном.",
   "Your strap is not connected right now": "Браслет сейчас не подключён",
   "That is no problem. It stores its data and hands it over once it is near your phone again.": "Ничего страшного. Он сохраняет данные и передаст их, когда снова окажется рядом с телефоном.",
-  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Bluetooth выключен. Браслет сохраняет данные и передаст их, когда Bluetooth снова включится."
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Bluetooth выключен. Браслет сохраняет данные и передаст их, когда Bluetooth снова включится.",
+  "NOOP has set them aside. Until you decide they do not count and are in no backup.": "NOOP отложил их. Пока вы не решите, они не учитываются и не попадают в резервные копии.",
+  "You already had data for these days, so the older records were not added. They do not count anywhere and are in no backup.": "За эти дни у вас уже были данные, поэтому старые записи не добавлены. Они нигде не учитываются и не попадают в резервные копии.",
+  "Several nights are missing": "Не хватает нескольких ночей",
+  "Nights without sleep in NOOP: %lld. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "Ночей без сна в NOOP: %lld. Если браслет был на вас, держите его рядом с телефоном и откройте NOOP, чтобы он передал данные.",
+  "Your strap is connected": "Ваш браслет подключён",
+  "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Всё, что он сохранил за это время, придёт в ближайшие минуты. Последние данные здесь: %@. Держите его рядом с телефоном.",
+  "Your strap keeps losing the connection": "Ваш браслет постоянно теряет соединение",
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Соединение обрывается раньше, чем приходит история. Подержите телефон какое-то время рядом с браслетом, зарядите браслет и закройте другие приложения, которые его используют."
 }

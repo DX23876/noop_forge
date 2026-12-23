@@ -37,7 +37,7 @@ final class CoreStrapTests: XCTestCase {
     /// The names the Android page reads by: every action, tone and night state it draws, and a headline for each finding.
     func testEveryStateOfStrapHealthHasWordsAndAtMostOneStep() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        for kind in [nil, "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp"] {
+        for kind in [nil, "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack"] {
             let page = StrapHealthText.page(StrapHealthDemo.reading(kind: kind, now: now), now: now)
             XCTAssertFalse(page.headline.isEmpty)
             XCTAssertFalse(page.detail.isEmpty)
@@ -130,6 +130,13 @@ final class CoreStrapTests: XCTestCase {
         let wire = CoreStrap.wire(StrapSyncWarning(kind: .noHistory, cause: .clockWrong, since: nil, urgent: false))
         XCTAssertTrue(wire.contains(#""cause":"clockWrong""#))
         XCTAssertTrue(wire.contains(#""title":"#) && wire.contains("100%"))
+    }
+
+    func testTheEarlierLinksCrossTheBridgeAndTheirWarningBringsItsWords() {
+        let links = CoreStrap.linkFacts(["earlierLinks": [[100, 160], [200], [300, 310]]]).earlierLinks
+        XCTAssertEqual(links.map { $0.end.timeIntervalSince($0.start) }, [60, 10])
+        let wire = CoreStrap.wire(StrapSyncWarning(kind: .noHistory, cause: .linkDrops, since: nil, urgent: false))
+        XCTAssertTrue(wire.contains(#""title":"#) && wire.contains(#""detail":"#), wire)
     }
 
     // MARK: - A sync that brought nothing (`SyncProblemText`)

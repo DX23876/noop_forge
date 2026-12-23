@@ -537,8 +537,14 @@ final class OlderStrapRecordsTests: XCTestCase {
 
         // This phone: the question is still open afterwards.
         try await store.checkpointWAL()
-        guard case .imported = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
-                                                     applySettings: { _ in }) else { return XCTFail("restore failed") }
+        guard case .imported(let rollback) = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
+                                                                   applySettings: { _ in }) else { return XCTFail("restore failed") }
+        // The file kept for a rollback has none of them, or a later Delete would leave a copy behind.
+        let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        XCTAssertEqual(names.filter { $0.hasPrefix(rollback.lastPathComponent) }, [rollback.lastPathComponent])
+        let old = try await WhoopStore(path: rollback.path)
+        let copied = try await held(old)
+        XCTAssertEqual(copied, 0)
         let restored = try await WhoopStore(path: live.path)
         let again = try await OlderStrapRecords.status(store: restored, now: now, calendar: calendar)
         XCTAssertEqual(again.first?.days, q.days)

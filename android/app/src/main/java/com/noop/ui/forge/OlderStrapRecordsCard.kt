@@ -44,8 +44,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -69,54 +71,73 @@ internal object OlderStrapRecordsHolder {
     val state: StateFlow<UiState> = _state
     private val busy = Mutex()
 
+    /** Scoring may reach back months. It runs beside [busy], so an answer given meanwhile is carried out at once. */
+    private val scoring = Mutex()
+
     /** A Keep that stopped is tried again once per start and on the wearer's tap, not every minute. */
     private val stopped = java.util.Collections.synchronizedSet(HashSet<Long>())
 
     /** Read the state, and carry on what an earlier start left unfinished. */
-    suspend fun refresh(context: Context, viewModel: AppViewModel) = exclusively {
-        val now = read() ?: return@exclusively
-        val open = now.unfinished.firstOrNull { it !in stopped }
-        if (open != null) carryOutKeep(context, viewModel, open)
-        else CoreOlderStrapData.scoreKeptDays(context, viewModel.repo, viewModel.deviceId)
+    suspend fun refresh(context: Context, viewModel: AppViewModel) = withContext(Dispatchers.IO) {
+        // A second caller leaves: the first one's result is on the same screen.
+        if (busy.tryLock()) {
+            try {
+                read()?.unfinished?.firstOrNull { it !in stopped }?.let { carryOutKeep(context, it) }
+            } finally { busy.unlock() }
+        }
+        score(context, viewModel)
     }
 
     /** The answer runs in the app's scope: leaving the page does not stop it. */
     fun keep(context: Context, viewModel: AppViewModel, id: Long) {
-        viewModel.viewModelScope.launch { exclusively { carryOutKeep(context, viewModel, id) } }
+        viewModel.viewModelScope.launch(Dispatchers.IO) {
+            answering(id) { carryOutKeep(context, id) }
+            // A pass under way may have started before these days were filled in, so this one waits for it.
+            scoring.withLock { CoreOlderStrapData.scoreKeptDays(context, viewModel.repo, viewModel.deviceId) }
+        }
     }
 
-    fun delete(viewModel: AppViewModel, id: Long) {
-        viewModel.viewModelScope.launch {
-            exclusively {
-                _state.value = _state.value.copy(working = id, notice = null)
-                val outcome = CoreOlderStrapData.delete(id)
+    fun delete(context: Context, viewModel: AppViewModel, id: Long) {
+        viewModel.viewModelScope.launch(Dispatchers.IO) {
+            answering(id) {
+                val outcome = CoreOlderStrapData.delete(id, com.noop.ble.RawHistoryArchive(context))
                 read()
-                _state.value = _state.value.copy(working = null, notice = outcome?.text?.ifEmpty { null })
+                _state.update {
+                    it.copy(working = null, notice = outcome?.text?.ifEmpty { null } ?: com.noop.core.StudioText.t(DELETE_FAILED))
+                }
             }
         }
     }
 
-    fun closeNotice() { _state.value = _state.value.copy(notice = null) }
+    fun closeNotice() { _state.update { it.copy(notice = null) } }
 
-    private fun carryOutKeep(context: Context, viewModel: AppViewModel, id: Long) {
-        _state.value = _state.value.copy(working = id, notice = null)
+    private fun carryOutKeep(context: Context, id: Long) {
+        _state.update { it.copy(working = id, notice = null) }
         val outcome = CoreOlderStrapData.keep(context, id)
         if (outcome?.done == true) stopped.remove(id) else stopped.add(id)
         read()
-        _state.value = _state.value.copy(notice = outcome?.text?.ifEmpty { null })
-        CoreOlderStrapData.scoreKeptDays(context, viewModel.repo, viewModel.deviceId)
-        _state.value = _state.value.copy(working = null)
+        _state.update { it.copy(working = null, notice = outcome?.text?.ifEmpty { null }) }
     }
 
-    private fun read(): CoreOlderStrapData.State? = CoreOlderStrapData.state()?.also {
-        _state.value = _state.value.copy(questions = it.questions, confirm = it.confirm)
+    private suspend fun score(context: Context, viewModel: AppViewModel) {
+        if (!scoring.tryLock()) return
+        try { CoreOlderStrapData.scoreKeptDays(context, viewModel.repo, viewModel.deviceId) } finally { scoring.unlock() }
     }
 
-    /** One at a time, off the main thread. A second caller leaves: the first one's result is on the same screen. */
-    private suspend fun exclusively(work: () -> Unit) = withContext(Dispatchers.IO) {
-        if (!busy.tryLock()) return@withContext
-        try { work() } finally { busy.unlock() }
+    private fun read(): CoreOlderStrapData.State? = CoreOlderStrapData.state()?.also { now ->
+        _state.update { it.copy(questions = now.questions, confirm = now.confirm) }
     }
+
+    /** An answer is shown as being carried out at once, and waits for its turn: it is never dropped. */
+    private suspend fun answering(id: Long, work: () -> Unit) {
+        _state.update { it.copy(working = id, notice = null) }
+        busy.withLock {
+            _state.update { it.copy(working = id, notice = null) }
+            work()
+        }
+    }
+
+    private const val DELETE_FAILED = "The records could not be deleted. Please try again."
 }
 
 /** Keeps the question current while a page with the card is on screen, as iOS's `OlderStrapRecordsTicker`. */
@@ -155,7 +176,7 @@ internal fun OlderStrapRecordsCard(viewModel: AppViewModel, everything: Boolean)
     if (id != null && confirm != null) {
         DeleteDialog(confirm, onDismiss = { deleting = null }) {
             deleting = null
-            OlderStrapRecordsHolder.delete(viewModel, id)
+            OlderStrapRecordsHolder.delete(context, viewModel, id)
         }
     }
 }

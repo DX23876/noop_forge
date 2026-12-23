@@ -51,4 +51,25 @@ final class MissingNightReadTests: XCTestCase {
         let r = try await reason(history([-60...560]))
         XCTAssertNil(r)
     }
+
+    /// Back from days without the phone: the strap hands over its oldest data first, so the nights are on their way.
+    func testNothingIsMissingWhileTheStrapCatchesUp() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertDevice(id: id, mac: nil, name: nil)
+        let bed = midnight - 5 * 86_400 - 3600
+        try await store.upsertSleepSessions([CachedSleepSession(startTs: bed, endTs: bed + 8 * 3600, efficiency: nil, restingHr: nil,
+                                                                avgHrv: nil, stagesJSON: nil)], deviceId: id)
+        try await store.insert(history([-4 * 1440 ... -4 * 1440 + 60]), deviceId: id)
+        let reader = StoreReader(store: store, activeDeviceId: id, registeredWhoopIds: [id])
+        func finding() async -> MissingNightRule.Finding? {
+            await MissingNightRead.check(reader: reader, now: now, window: window, calendar: calendar)?.finding
+        }
+        guard case .notWorn? = await finding() else { return XCTFail("the control: several nights are missing") }
+        try await store.setCursor(WhoopStore.historyArrivedCursor(deviceId: id), now - 60)
+        let arriving = await finding()
+        XCTAssertNil(arriving)
+        try await store.setCursor(WhoopStore.historyArrivedCursor(deviceId: id), now - 7200)
+        let stopped = await finding()
+        XCTAssertNotNil(stopped, "said once nothing more comes in")
+    }
 }

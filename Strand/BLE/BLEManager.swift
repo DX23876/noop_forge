@@ -1531,6 +1531,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // before any BLE data arrives.
         self.collector = nil
         super.init()
+        state.onLinkChange = { [weak self] in self?.noteLink(connected: $0) }
         applyBatteryRatedLife()   // didSet does not run for the initial `.persisted` value
         preferredPeripheralUUID = Self.persistedPreferredPeripheralUUID
         // Deliberately NOT seeded from the global key here. It belongs to whichever strap synced last,
@@ -1787,6 +1788,7 @@ public final class BLEManager: NSObject, ObservableObject {
         self.router = FrameRouter(state: state)
         self.collector = collector
         super.init()
+        state.onLinkChange = { [weak self] in self?.noteLink(connected: $0) }
         applyBatteryRatedLife()   // didSet does not run for the initial `.persisted` value
         preferredPeripheralUUID = Self.persistedPreferredPeripheralUUID
         // Deliberately NOT seeded from the global key here. It belongs to whichever strap synced last,
@@ -1982,6 +1984,10 @@ public final class BLEManager: NSObject, ObservableObject {
     /// The identifier of the strap the last successful connect landed on, for the background path above.
     static let lastConnectedPeripheralKey = "ble.lastConnectedPeripheralUUID"
 
+    /// The ended links of the straps in use since the start, and the one that is up (`noteLink`).
+    private var endedLinks: [(strap: String, link: StrapLink)] = []
+    private var openLink: (strap: String, start: Date)?
+
     /// What the link knows for the Today warning (`StrapSyncHealth`); the store supplies when history last came.
     /// The handshake latch is read for the strap in hand, else the last one connected, else the preferred one.
     @MainActor var strapLinkFacts: StrapLinkFacts {
@@ -1991,7 +1997,20 @@ public final class BLEManager: NSObject, ObservableObject {
                               handshakeOff: HelloSuppressionStore.suppressed(id),
                               pairingRefused: autoReconnectPausedForBondLoop,
                               historyAccess: StrapHistoryAccess.current(state, isWhoop5: selectedModel.deviceFamily == .whoop5),
-                              radio: state.strapRadio, clock: strapClockVerdict(id))
+                              radio: state.strapRadio, clock: strapClockVerdict(id),
+                              earlierLinks: endedLinks.filter { $0.strap == id }.map(\.link))
+    }
+
+    /// Notes each link of a strap when it ends, for `StrapSyncHealth.keepsDropping`. Other sources publish through the same
+    /// `connected` (a ring, a chest strap); without a strap in hand theirs are not counted.
+    private func noteLink(connected: Bool) {
+        if connected {
+            openLink = peripheral.map { ($0.identifier.uuidString, Date()) }
+        } else if let ended = openLink {
+            openLink = nil
+            endedLinks.append((ended.strap, StrapLink(start: ended.start, end: Date())))
+            if endedLinks.count > StrapLink.kept { endedLinks.removeFirst(endedLinks.count - StrapLink.kept) }
+        }
     }
 
     /// What is known about the clock of the strap in hand, or of the last one; also when no link is up. `unchecked`
