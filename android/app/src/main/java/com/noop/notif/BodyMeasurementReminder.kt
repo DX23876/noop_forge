@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -124,7 +125,7 @@ class BodyReminderWorker(context: Context, parameters: WorkerParameters) : Corou
             val localized = AppLanguagePrefs.wrap(context)
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, localized.getString(R.string.forge_body_title), NotificationManager.IMPORTANCE_DEFAULT))
-            val pending = PendingIntent.getActivity(context, 0, appLaunchIntent(context),
+            val pending = PendingIntent.getActivity(context, 0, appLaunchIntent(context).opensVoice("weight"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val notification = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart)

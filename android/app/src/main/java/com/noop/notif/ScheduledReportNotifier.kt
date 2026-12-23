@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -167,7 +168,7 @@ object ScheduledReportNotifier {
                 return
             }
             ensureChannel(context)
-            post(context, MORNING_NOTIF_ID, copy.first, copy.second, answer)
+            post(context, MORNING_NOTIF_ID, copy.first, copy.second, answer, "morning-report")
             // Mark fired only after a successful post, so a notifications-disabled night still notifies
             // once they're re-enabled while the same night's row is showing.
             NoopPrefs.setReportMorningDay(context, reportDay)
@@ -201,7 +202,7 @@ object ScheduledReportNotifier {
                 return
             }
             ensureChannel(context)
-            post(context, WORKOUT_NOTIF_ID, title, body, answer)
+            post(context, WORKOUT_NOTIF_ID, title, body, answer, "workout-summary")
             newestWorkoutTs?.let { NoopPrefs.setReportLastWorkoutTs(context, it) }
         }
     }
@@ -218,10 +219,11 @@ object ScheduledReportNotifier {
     }
 
     @SuppressLint("MissingPermission")
-    private fun post(context: Context, id: Int, title: String, body: String, answer: ConversationGate.Answer) {
+    private fun post(context: Context, id: Int, title: String, body: String, answer: ConversationGate.Answer,
+                     voice: String) {
         val openApp = PendingIntent.getActivity(
             context, 3,
-            appLaunchIntent(context),
+            appLaunchIntent(context).opensVoice(voice),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CHANNEL_ID)

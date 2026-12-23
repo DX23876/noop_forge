@@ -166,7 +166,7 @@ enum CoreConversation {
     static func voicesPage(_ page: ConversationVoices.Page, today: String) -> VoicesPage {
         VoicesPage(level: page.level.rawValue, pausedUntil: page.pausedUntil,
                    paused: page.pausedUntil.map(ConversationVoicesText.pausedUntil),
-                   voices: page.rows.map { row in
+                   voices: page.rows.filter { !ConversationVoices.appleOnly.contains($0.kind) }.map { row in
                        VoiceRow(kind: row.kind, name: ConversationVoicesText.name(row.kind),
                                 line: ConversationVoicesText.line(row.kind), state: row.state.rawValue,
                                 offersRarer: row.offersRarer, stateTitle: ConversationVoicesText.state(row.state),

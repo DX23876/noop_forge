@@ -46,8 +46,7 @@ enum CoachBriefScheduler {
     static let defaultTimeMinutes = CoachDailyLetters.defaultEarliestMinutes
     private static let minutesPerDay = 24 * 60
 
-    /// Category id the posted notification carries, so `NotificationPresenter` can recognise a brief tap
-    /// (as opposed to any other local notification) and route it to Coach.
+    /// Category id the posted notification carries. A tap opens the coach by its voice (`NotificationRoute`).
     nonisolated static let notificationCategoryId = "coach-brief"
     private nonisolated static let requestIdPrefix = "coach-brief-"
 

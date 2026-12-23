@@ -3,14 +3,12 @@ package com.noop.notif
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
 import com.noop.ui.NoopPrefs
-import com.noop.ui.appLaunchIntent
 
 /**
  * Whether a strap NOBODY has heard from is worth warning about (#2556).
@@ -349,15 +347,6 @@ object BatteryAlertNotifier {
         ensureChannel(context)
         return CHANNEL_ID
     }
-
-    internal fun openIntent(context: Context): PendingIntent = openAppIntent(context)
-
-    private fun openAppIntent(context: Context): PendingIntent =
-        PendingIntent.getActivity(
-            context, 3,
-            appLaunchIntent(context),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
 
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

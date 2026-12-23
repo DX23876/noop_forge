@@ -6359,6 +6359,10 @@
     <string name="body_weekly_note">Le circonferenze cambiano lentamente e si misurano con errore. Settimanale è la cadenza alla quale un cambiamento reale supera la dispersione del metro.</string>
     <string name="body_daily">Pesata quotidiana</string>
     <string name="body_reminder_denied">Le notifiche sono disattivate per NOOP nelle impostazioni di sistema, quindi un promemoria non arriverebbe mai. Non è stato programmato nulla.</string>
+    <string name="notif_off_title">Le notifiche sono disattivate</string>
+    <string name="notif_off_line">Le notifiche di NOOP sono disattivate nelle impostazioni di sistema, quindi questi avvisi non possono comparire.</string>
+    <string name="notif_off_why">Consenti le notifiche di NOOP nelle impostazioni di sistema, così questo può raggiungerti.</string>
+    <string name="notif_off_open">Apri Impostazioni</string>
     <string name="body_reminder_measure_title">Giorno della misurazione</string>
     <string name="body_reminder_measure_body">Stesso metro, stessi punti, stessa ora del giorno: è questa costanza a rendere leggibile la tendenza.</string>
     <string name="body_reminder_weigh_title">Pesata</string>

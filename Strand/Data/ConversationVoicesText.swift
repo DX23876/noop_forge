@@ -37,7 +37,8 @@ enum ConversationVoicesText {
         case "body-signals": return String(localized: "Body signals")
         case "sleep-notices": return String(localized: "Sleep notices")
         case "strap-notices": return String(localized: "Strap notices")
-        case "data-notices": return String(localized: "Backups")
+        // Named for what asks it: the backup messages stay in the list and never notify.
+        case "data-notices": return String(localized: "Week and year in review")
         case "sync-reminder": return String(localized: "Strap not synced")
         case "report-answers": return String(localized: "Answers to your reports")
         case "illness": return String(localized: "Signs of getting ill")
@@ -82,7 +83,7 @@ enum ConversationVoicesText {
         case "body-signals": return String(localized: "When resting heart rate or skin temperature is above your usual")
         case "sleep-notices": return String(localized: "When sleep falls short over several nights")
         case "strap-notices": return String(localized: "When the strap runs low or was not worn")
-        case "data-notices": return String(localized: "When a backup stays on this phone or fails")
+        case "data-notices": return String(localized: "The review of your week and the letter about your year")
         case "sync-reminder": return String(localized: "When the strap has not synced for a few hours")
         case "report-answers": return String(localized: "When a report you sent gets an answer")
         case "illness": return String(localized: "When your body shows signs of getting ill")

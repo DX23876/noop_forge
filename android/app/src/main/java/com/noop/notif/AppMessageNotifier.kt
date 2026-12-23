@@ -1,5 +1,8 @@
 package com.noop.notif
 
+import android.app.PendingIntent
+import com.noop.ui.appLaunchIntent
+import com.noop.notif.NotificationOpen.opensMessage
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.app.NotificationCompat
@@ -57,13 +60,13 @@ object AppMessageNotifier {
             return true
         }
         if (sendAt * 1000 <= now) {
-            deliver(context, kind, posted.title, posted.body, notifId)
+            deliver(context, kind, posted.title, posted.body, notifId, posted.id)
         } else {
             // Held for the morning or waiting for the evening: a one-off worker posts it then.
             val request = OneTimeWorkRequestBuilder<HeldMessageWorker>()
                 .setInitialDelay((sendAt * 1000 - now).coerceAtLeast(60_000L), TimeUnit.MILLISECONDS)
                 .setInputData(workDataOf("kind" to kind, "title" to posted.title, "body" to posted.body,
-                                         "notifId" to notifId))
+                                         "notifId" to notifId, "messageId" to posted.id))
                 .addTag(HELD_TAG)
                 .build()
             WorkManager.getInstance(context.applicationContext)
@@ -108,10 +111,12 @@ object AppMessageNotifier {
 
     /**
      * Posts the notification itself: on the battery channel for the battery, on the illness watch's own channel for
-     * the heads-up (with its note that it is no diagnosis) and on the messages channel otherwise.
+     * the heads-up (with its note that it is no diagnosis) and on the messages channel otherwise. A tap opens the page
+     * of the message [messageId] (`NotificationOpen`).
      */
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    internal fun deliver(context: Context, kind: String, title: String, body: String, notifId: Int) {
+    internal fun deliver(context: Context, kind: String, title: String, body: String, notifId: Int,
+                         messageId: String?) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             val channel = when {
@@ -129,7 +134,8 @@ object AppMessageNotifier {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
-                .setContentIntent(BatteryAlertNotifier.openIntent(context))
+                .setContentIntent(PendingIntent.getActivity(context, notifId, appLaunchIntent(context).opensMessage(kind, messageId),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 // The channel is IMPORTANCE_HIGH; an urgent message keeps the heads-up, the rest stay quieter.
@@ -209,7 +215,8 @@ class HeldMessageWorker(context: Context, params: WorkerParameters) : Worker(con
         // Put away or no longer true in the meantime: the message left the page, so the notification stays unsent.
         if (UpdateStore.from(applicationContext).messages.none { it.kind == kind }) return Result.success()
         AppMessageNotifier.deliver(applicationContext, kind, inputData.getString("title") ?: "",
-                                   inputData.getString("body") ?: "", inputData.getInt("notifId", 4299))
+                                   inputData.getString("body") ?: "", inputData.getInt("notifId", 4299),
+                                   inputData.getString("messageId"))
         return Result.success()
     }
 }
@@ -371,7 +378,7 @@ object DailyLetterNotifier {
             // spoke inside gets no push (iOS `AppMessageNotifier.letterMayPush`).
             val morning = letter.kind == "morning-letter"
             if (!ConversationGate.voice(if (morning) "morning-letter" else "evening-letter", "letter.${letter.id}").speak) return
-            AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID)
+            AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID, letter.id)
         }
     }
 

@@ -110,6 +110,20 @@ extension AICoachEngine {
         return false
     }
 
+    /// Whether the note after a workout tells the wearer about `row`: it did already, or its rules let it come. The
+    /// workout summary says nothing then (`ReportSummary`), so one session is not announced twice. A coach that may
+    /// not notify writes its note unheard, and the summary goes out.
+    func speaksAfterWorkout(_ row: WorkoutRow, now: Date = Date()) -> Bool {
+        guard ForgeDesignPrefs.isEnabled(), CoachFeaturePrefs.isEnabled, proactiveLevel != .off, isConfigured, dataConsent,
+              UserDefaults.standard.bool(forKey: CoachFirstUse.acknowledgedKey),
+              ForgeCoachNotes.isEnabled(.afterWorkout), VoiceGate.mayPlan(.coachNote, at: now) else { return false }
+        if UserDefaults.standard.string(forKey: ForgeCoachNotes.lastWorkoutNoteKey) == "\(row.startTs)|\(row.sport)" { return true }
+        return ForgeCoachNotes.isWorthANote(sport: row.sport, minutes: Self.noteMinutes(row),
+                                            isDetected: WorkoutSource.classify(row.source) == .detected)
+            && forgeInitiatedToday(now: now) < ForgeCoachNotes.dailyBudget
+            && !lessOftenHolds(.afterWorkout, origin: .afterWorkout, now: now)
+    }
+
     /// Open the thread an unprompted note lives in, so a reply to it is read with the note in view. A
     /// morning note sits in its own day thread, archived once the day is over; replying brings it back.
     @discardableResult

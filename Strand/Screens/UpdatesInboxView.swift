@@ -241,8 +241,10 @@ struct UpdatesInboxView: View {
     private func openMessage(_ message: AppMessage, accepted: Bool = false) {
         StrandHaptic.selection.play()
         withAnimation(StrandMotion.interactive) { updateStore.markMessageRead(message.id) }
-        // With letters off, a weekly review is an ordinary message.
-        if message.kind.isLetter, CoachLetterMode.current() != .off { openLetter = message; return }
+        // The table a tapped notification reads too (`NotificationRoute`). With letters off, a weekly review is an
+        // ordinary message.
+        let page = NotificationRoute.page(message: message.kind, lettersOn: CoachLetterMode.current() != .off)
+        if page == .letter { openLetter = message; return }
         if let target = HelpTips.topic(ofMessage: message)?.target {
             router.open(help: target)
             onClose()
@@ -252,7 +254,8 @@ struct UpdatesInboxView: View {
             guard coach.openCoachMessage(id: message.id, accepted: accepted) else { return }
             if accepted { updateStore.dismissMessage(message.id) }
         }
-        guard let key = message.kind.destination, let dest = NavRouter.Destination(deepLinkKey: key) else { return }
+        // `.updates` is this list itself: nowhere else to go.
+        guard let dest = NavRouter.Destination(deepLinkKey: page.rawValue) else { return }
         router.requestedDestination = dest
         onClose()
     }

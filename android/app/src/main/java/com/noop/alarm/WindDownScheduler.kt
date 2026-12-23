@@ -1,5 +1,6 @@
 package com.noop.alarm
 
+import com.noop.notif.NotificationOpen.opensVoice
 import com.noop.notif.stage
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -113,7 +114,7 @@ object WindDownScheduler {
         ensureChannel(context)
         runCatching {
             val open = PendingIntent.getActivity(
-                context, 0, appLaunchIntent(context),
+                context, 0, appLaunchIntent(context).opensVoice("wind-down"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = NotificationCompat.Builder(context, CHANNEL_ID)

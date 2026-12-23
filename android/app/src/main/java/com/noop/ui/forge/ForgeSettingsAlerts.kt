@@ -515,6 +515,7 @@ internal fun FeatureShortcut(
 
 @Composable
 internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+    NotificationsOffCard()
     // How much the app says on its own leads the page: every voice below asks it first (iOS `CounterpartSettingsEntry.dial`).
     SettingsCard(title = null, blurb = null) {
         // How much the app says on its own: the coach's topic (ForgeMenuHues).
@@ -889,6 +890,8 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
     val toggleNudge = rememberNotificationToggle(::setAutomatic) { granted ->
         if (stress) setAutomatic(granted)
     }
+    // The watch stays on without the permission: its banner on Today needs none.
+    val toggleIllness = rememberNotificationToggle(viewModel::setIllnessWatchEnabled) { viewModel.setIllnessWatchEnabled(true) }
     SettingsCard(
         stringResource(R.string.nav_health),
         null,
@@ -898,7 +901,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             stringResource(R.string.l10n_automations_screen_illness_early_warning_453ab477),
             stringResource(R.string.fsp3_il_toggle_help),
             illnessWatch,
-            onChange = viewModel::setIllnessWatchEnabled,
+            onChange = toggleIllness,
         )
         if (illnessWatch) Help(stringResource(R.string.fsp3_il_blurb))
         if (illnessWatch) WristChannelShortcut(IllnessAlertNotifier.CHANNEL_ID)
@@ -959,9 +962,10 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
 private fun BatteryCard(viewModel: AppViewModel) {
     val alerts by viewModel.batteryAlertsEnabled.collectAsStateWithLifecycle()
     val predictive by viewModel.predictiveBatteryAlertsEnabled.collectAsStateWithLifecycle()
+    val toggle = rememberNotificationToggle(viewModel::setBatteryAlertsEnabled)
     SettingsCard(stringResource(R.string.l10n_devices_screen_battery_4a9be042), null, active = alerts) {
         ToggleRow(stringResource(R.string.l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8),
-                  stringResource(R.string.fsp3_ba_toggle_help), alerts) { viewModel.setBatteryAlertsEnabled(it) }
+                  stringResource(R.string.fsp3_ba_toggle_help), alerts, onChange = toggle)
         if (alerts) {
             RowDivider()
             ToggleRow(stringResource(R.string.l10n_automations_screen_predictive_runtime_warning_4d85f5a6),
@@ -975,6 +979,10 @@ private fun BatteryCard(viewModel: AppViewModel) {
 private fun DailyReportsCard() {
     val context = LocalContext.current
     var morning by remember { mutableStateOf(NoopPrefs.morningReportEnabled(context)) }
+    val toggle = rememberNotificationToggle({
+        morning = it
+        NoopPrefs.setMorningReportEnabled(context, it)
+    })
     SettingsCard(
         stringResource(R.string.l10n_notifications_settings_screen_daily_reports_c1a22a74),
         stringResource(R.string.notif_daily_reports_detail),
@@ -982,11 +990,8 @@ private fun DailyReportsCard() {
     ) {
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_morning_recap_45ec05c5),
-            stringResource(R.string.notif_morning_recap_detail), morning,
-        ) {
-            morning = it
-            NoopPrefs.setMorningReportEnabled(context, it)
-        }
+            stringResource(R.string.notif_morning_recap_detail), morning, onChange = toggle,
+        )
         if (morning) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
     }
 }
@@ -1028,6 +1033,16 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
         if (value) scope.launch(Dispatchers.IO) { TrainingLoadNotifier.enable(context) } else TrainingLoadNotifier.disable(context)
     }
     val toggleLoad = rememberNotificationToggle(::setLoad)
+    val toggleWorkout = rememberNotificationToggle({
+        workout = it
+        NoopPrefs.setPostWorkoutReportEnabled(context, it)
+        // Enabling summaries should only notify for future workouts.
+        if (it) viewModel.seedWorkoutReportFrontier()
+    })
+    val toggleStrain = rememberNotificationToggle({
+        strain = it
+        NoopPrefs.setStrainTargetEnabled(context, it)
+    })
     SettingsCard(
         stringResource(R.string.nav_notifications),
         null,
@@ -1040,22 +1055,14 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_post_workout_summary_13e488f5),
-            stringResource(R.string.notif_workout_summary_detail), workout,
-        ) {
-            workout = it
-            NoopPrefs.setPostWorkoutReportEnabled(context, it)
-            // Enabling summaries should only notify for future workouts.
-            if (it) viewModel.seedWorkoutReportFrontier()
-        }
+            stringResource(R.string.notif_workout_summary_detail), workout, onChange = toggleWorkout,
+        )
         if (workout) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b),
-            stringResource(R.string.fsp3_st_blurb), strain,
-        ) {
-            strain = it
-            NoopPrefs.setStrainTargetEnabled(context, it)
-        }
+            stringResource(R.string.fsp3_st_blurb), strain, onChange = toggleStrain,
+        )
         if (strain && watch) DependentSettings { Help(stringResource(R.string.fsp3_st_toggle_help_watch)) }
         if (strain) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
         if (!watch) {
@@ -1086,17 +1093,72 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
     }
 }
 
-/** With no callback, only prompt. Food and goals save their choices independently of permission. */
+/**
+ * With no callback, only prompt. Food and goals save their choices independently of permission. When notifications stay
+ * off, a switch says why instead of flipping back without a word, with the way to the system settings (as on iPhone).
+ */
 @Composable
 internal fun rememberNotificationToggle(
     change: (Boolean) -> Unit = {},
     onResult: (Boolean) -> Unit = change,
 ): (Boolean) -> Unit {
     val context = LocalContext.current
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), onResult)
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        onResult(granted)
+        refused = !granted
+    }
+    if (refused) {
+        AlertDialog(
+            onDismissRequest = { refused = false },
+            title = { Text(stringResource(R.string.notif_off_title)) },
+            text = { Text(stringResource(R.string.notif_off_why)) },
+            confirmButton = {
+                TextButton(onClick = { refused = false; openNotificationSettings(context) }) {
+                    Text(stringResource(R.string.notif_off_open))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { refused = false }) { Text(stringResource(R.string.l10n_breathe_screen_not_now_e4571490)) }
+            },
+        )
+    }
     return { enabled ->
         if (enabled && needsNotificationPermission(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else change(enabled)
+        else {
+            change(enabled)
+            // Allowed for the app, yet switched off for it in the system settings.
+            refused = enabled && !notificationsAllowed(context)
+        }
+    }
+}
+
+/** One line with the way to the system settings, shown only while notifications are off and read again whenever the app
+ *  comes back to the front (iOS `NotificationsOffRow`). */
+@Composable
+private fun NotificationsOffCard() {
+    val context = LocalContext.current
+    var off by remember { mutableStateOf(!notificationsAllowed(context)) }
+    LifecycleResumeEffect(context) {
+        off = !notificationsAllowed(context)
+        onPauseOrDispose { }
+    }
+    if (!off) return
+    SettingsCard(null, null) {
+        Help(stringResource(R.string.notif_off_line))
+        TextButton(onClick = { openNotificationSettings(context) }) {
+            Text(stringResource(R.string.notif_off_open), color = Forge.colors.accent)
+        }
+    }
+}
+
+private fun notificationsAllowed(context: Context): Boolean =
+    androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+private fun openNotificationSettings(context: Context) {
+    runCatching {
+        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName))
     }
 }
 

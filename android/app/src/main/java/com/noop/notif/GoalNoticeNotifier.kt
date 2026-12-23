@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.NotificationChannel
@@ -182,7 +183,7 @@ object GoalNoticeNotifier {
             val answer = ConversationGate.voice("goals", "goal.$id.${java.time.LocalDate.now()}.${message.title.hashCode()}")
             if (!answer.speak) return
             ensureChannel(context)
-            val open = PendingIntent.getActivity(context, 7, appLaunchIntent(context),
+            val open = PendingIntent.getActivity(context, 7, appLaunchIntent(context).opensVoice("goals"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_heart)

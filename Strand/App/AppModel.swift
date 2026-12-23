@@ -580,6 +580,11 @@ final class AppModel: ObservableObject {
                 WindDownNudge.adoptSleepNeed(normativeNeedMin: SleepModel.currentNeedMin(days: days, restTraits: self?.repo.restTraits ?? .empty))
             }
         }.store(in: &hrCancellables)
+        // The morning and the workout summary, once the stored night or workout has been read back.
+        repo.onRefreshed = { [weak self] in
+            guard let self, ReportSummaryNotifier.isAnyOn() else { return }
+            Task { await ReportSummaryNotifier.runIfDue(repo: self.repo, coach: self.coach) }
+        }
         // P6: the Training Load alert reads the same lane bands Readiness does, as soon as they are re-read.
         repo.$readinessLoadContext.sink { [weak self] context in
             guard let self else { return }

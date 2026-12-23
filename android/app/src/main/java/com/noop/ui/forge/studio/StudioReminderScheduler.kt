@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.notif.NotificationOpen.opensVoice
 import com.noop.notif.stage
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -126,7 +127,7 @@ class StudioReminderWorker(context: Context, parameters: WorkerParameters) : Cor
             if (!answer.speak) return
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, StudioText.t("Reminders"), NotificationManager.IMPORTANCE_DEFAULT))
-            val pending = PendingIntent.getActivity(context, REQUEST, appLaunchIntent(context),
+            val pending = PendingIntent.getActivity(context, REQUEST, appLaunchIntent(context).opensVoice("training-plan"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val body = inputData.getString(BODY).orEmpty()
             com.noop.notif.WristNotifications.post(context, inputData.getString(ID) ?: "studio-remind", 0, NotificationCompat.Builder(context, CHANNEL)

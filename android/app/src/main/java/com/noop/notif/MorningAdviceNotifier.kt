@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -95,7 +96,7 @@ object MorningAdviceNotifier {
             "noNight" -> R.string.forge_tg_reason_no_night
             else -> R.string.forge_tg_reason_steady
         })
-        val open = PendingIntent.getActivity(context, 5, TrainingNotificationOpen.intent(context, id),
+        val open = PendingIntent.getActivity(context, 5, TrainingNotificationOpen.intent(context, id).opensVoice("morningAdvice"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_heart)

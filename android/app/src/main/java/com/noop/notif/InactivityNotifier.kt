@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -36,7 +37,7 @@ object InactivityNotifier {
             ensureChannel(context)
             val openApp = PendingIntent.getActivity(
                 context, 5,
-                appLaunchIntent(context),
+                appLaunchIntent(context).opensVoice("inactivity"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = NotificationCompat.Builder(context, CHANNEL_ID)

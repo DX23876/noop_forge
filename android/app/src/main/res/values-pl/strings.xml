@@ -6403,6 +6403,10 @@
     <string name="body_weekly_note">Obwody zmieniają się powoli i mierzy się je z błędem. Tygodniowo to rytm, w którym realna zmiana przewyższa rozrzut samej taśmy.</string>
     <string name="body_daily">Codzienne ważenie</string>
     <string name="body_reminder_denied">Powiadomienia dla NOOP są wyłączone w ustawieniach systemu, więc przypomnienie nigdy by nie dotarło. Nic nie zaplanowano.</string>
+    <string name="notif_off_title">Powiadomienia są wyłączone</string>
+    <string name="notif_off_line">Powiadomienia NOOP są wyłączone w ustawieniach systemu, więc te alerty nie mogą się pojawić.</string>
+    <string name="notif_off_why">Zezwól na powiadomienia NOOP w ustawieniach systemu, aby to mogło do Ciebie dotrzeć.</string>
+    <string name="notif_off_open">Otwórz Ustawienia</string>
     <string name="body_reminder_measure_title">Dzień pomiaru</string>
     <string name="body_reminder_measure_body">Ta sama taśma, te same miejsca, ta sama pora dnia — to ta konsekwencja czyni trend czytelnym.</string>
     <string name="body_reminder_weigh_title">Pomiar masy ciała</string>
