@@ -1158,7 +1158,6 @@
     <string name="l10n_fused_record_screen_nothing_to_fuse_yet_30789c4e">Aún no hay nada que fusionar</string>
     <string name="l10n_fused_record_screen_your_data_fused_a740fd4a">Tus datos, fusionados</string>
     <string name="l10n_health_screen_active_energy_2d3288f9">Energía activa</string>
-    <string name="l10n_health_screen_blood_o_9bf5ed9b">O₂ en sangre</string>
     <string name="l10n_health_screen_blood_oxygen_a8ad9ff5">Oxígeno en sangre</string>
     <string name="l10n_health_screen_drives_your_fitness_age_9d0d1219">Determina tu edad de forma física</string>
     <string name="l10n_health_screen_effort_8c974bc6">Strain</string>
@@ -1170,7 +1169,6 @@
     <string name="l10n_health_screen_raw_spo_ccfe80c1">Raw SpO2</string>
     <string name="l10n_health_screen_recovery_ea924f72">Recuperación</string>
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Refresh Fitness Edad ahora</string>
-    <string name="l10n_health_screen_resp_rate_1c48dbd8">Frec. resp.</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Frecuencia respiratoria</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
     <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Frecuencia cardíaca en reposo</string>

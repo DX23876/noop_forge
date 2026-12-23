@@ -353,7 +353,7 @@ internal fun vitalsFor(
         rangeCaption(days.mapNotNull(spo2RawMean), "ADC") { String.format(Locale.US, "%.0f", it) }
     return listOf(
         Vital(
-            key = "resp", label = uiString(R.string.l10n_health_screen_resp_rate_1c48dbd8), unit = perMinute,
+            key = "resp", label = uiString(R.string.today_driver_respiratory), unit = perMinute,
             missingCaption = "No respiratory-rate value",
             value = d?.respRateBpm, format = { String.format("%.1f", it) },
             deltaText = deltaText(d?.respRateBpm, previous { it.respRateBpm }),
@@ -366,7 +366,7 @@ internal fun vitalsFor(
             sparkline = trail(d?.respRateBpm) { it.respRateBpm },
         ),
         Vital(
-            key = "spo2", label = uiString(R.string.l10n_health_screen_blood_o_9bf5ed9b), unit = "%",
+            key = "spo2", label = uiString(R.string.today_metric_blood_oxygen), unit = "%",
             // #103: fall back to the spo2_candidate_82 strap estimate when no calibrated spo2Pct exists
             // and the experimental display toggle is ON (candidate map is non-empty). The candidate is
             // an unverified strap-computed value (split cross-device evidence), so it ships behind a
