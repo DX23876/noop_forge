@@ -148,6 +148,13 @@ enum CoreJournal {
             return CoreRead.json(["due": JournalBook.morningDue(yesterday: p, today: today, shownOn: string("shownOn"),
                                                                  hour: int("hour") ?? 0,
                                                                  hasHistory: recent.contains { $0.provenance == .wearer })])
+        case "journal.sleepRating":
+            // The morning sheet's "How did you sleep?" for the night that ended on `day` (`SleepRating`).
+            var out: [String: Int] = [:]
+            out["rating"] = await SleepRating.stored(store: store, wakeDay: day)
+            return CoreRead.json(out)
+        case "journal.sleepRatingSave":
+            return await done { try await SleepRating.save(store: store, wakeDay: day, answer: int("rating")) }
         case "journal.coachLines":
             // The coach's journal lines, the same words the iPhone's coach reads.
             let rows = (try? await store.behaviourEffects(window: "90")) ?? []

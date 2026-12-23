@@ -11,6 +11,8 @@ import org.json.JSONObject
  * iPhone. Blocking; call off the main thread.
  */
 object CoreJournal {
+    /** The felt sleep scale (`LivelyMoments.sleepScale`), which the morning sheet asks as "How did you sleep?". */
+    const val SLEEP_SCALE = "sleep_quality_felt"
     data class Step(val value: Int, val emoji: String, val word: String)
     data class Preset(val id: String, val amount: Double, val name: String)
     data class Entry(
@@ -232,6 +234,14 @@ object CoreJournal {
     fun morningDue(context: Context, shownOn: String?, hour: Int): Boolean =
         obj("journal.morningDue", base(context).put("hour", hour).apply { if (shownOn != null) put("shownOn", shownOn) })
             ?.optBoolean("due") == true
+
+    /** How the wearer slept in the night that ended on [wakeDay] (1 poorly, 2 okay, 3 rested), wherever they said it. */
+    fun sleepRating(context: Context, wakeDay: String): Int? =
+        obj("journal.sleepRating", base(context, wakeDay))?.int("rating")
+
+    /** Stores it, or takes it back with null. False when it was not stored. */
+    fun saveSleepRating(context: Context, wakeDay: String, rating: Int?): Boolean =
+        ok("journal.sleepRatingSave", base(context, wakeDay).apply { if (rating != null) put("rating", rating) })
 
     /** One answer per behaviour and day as `JournalEntry`-shaped rows keyed by behaviour id (for the experiment). */
     fun answers(context: Context, from: String, to: String): List<Triple<String, String, Boolean>> =
