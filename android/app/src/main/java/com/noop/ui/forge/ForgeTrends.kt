@@ -6,7 +6,6 @@ import com.noop.core.StudioText
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.EventRepeat
-import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
@@ -71,10 +70,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.MonitorHeart
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
@@ -96,10 +91,9 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.Dp
 import com.noop.R
 import com.noop.core.CoreForgeDisplay
-import com.noop.core.CoreImportedHistoryEnd
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrendWindow
-import com.noop.core.CoreTrendsChange
+import com.noop.core.CoreTrendsPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -136,11 +130,11 @@ private enum class TrendRange(val days: Int?, val labelRes: Int, val nameRes: In
 }
 
 /**
- * Fork (DX23876), Android parity plan 2.3: Trends as iOS lays it out (`TrendsView`): the week in review with its week
- * stepper (the three week means as rings with their change against the week before, and the digest's sentences),
- * the range bar (W, M, 3M, 6M, 1Y, ALL with the trailing caption and the reading count), Charge over the range, the
- * daily signals (heart rate variability, resting heart rate, Effort) and the link to the long training history.
- * Every series comes from the shared core; the digest is the same `WeeklyDigestEngine` the classic card used.
+ * The Trends page, which answers one question: how am I developing? (Rebuilt 2026-12-23, as iOS's `ForgeTrendsView`.)
+ * One range for the whole page, then the answer in words, the three scores over that range with what happened in it,
+ * what changed beyond the usual, this week's HRV, the slow values over a year and the week's pattern
+ * ([TrendsPageSections], read and worded by the core in one pass, [CoreTrendsPage]). Under them the calendar, the weeks
+ * one by one back to the first day held, and the way to the training history and the year letter.
  */
 @Composable
 fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.noop.ui.AppViewModel,
@@ -148,6 +142,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     val context = LocalContext.current
     var rangeName by rememberSaveable { mutableStateOf(TrendRange.Quarter.name) }
     val range = TrendRange.valueOf(rangeName)
+    // Strain drawn one day later, so it stands above the Recovery it came before.
+    var dayBefore by rememberSaveable { mutableStateOf(false) }
     var weekOffset by rememberSaveable { mutableIntStateOf(0) }
     // The day picked with "Jump to date", shown as its own card in "Week by week"; null for none.
     var jumpDay by rememberSaveable { mutableStateOf<String?>(null) }
@@ -157,42 +153,47 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     var yearLetterMissing by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
-    var exploreOpen by remember { mutableStateOf(false) }
     // A past day's score page, from the day card or the Charge calendar.
     var scoreDay by remember { mutableStateOf<ForgeScoreDayTarget?>(null) }
-    // The measure whose own page is open over Trends (a score's "More about", a heart tile, a row below).
-    var detail by remember { mutableStateOf<CoreRead.Metric?>(null) }
-    // The change summary's rows (`CoreTrendsChange`): the card under the range bar and the heart tiles read the same
-    // rows, as iOS's `moveBadge` does, so a tile and the summary cannot report one measure's move differently.
-    // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
-    val summaryDays = (range.days ?: 365).coerceAtMost(365)
+    // The measure whose own page is open over Trends, and the name its row wears.
+    var measure by remember { mutableStateOf<CoreTrendsPage.Link?>(null) }
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    // The summary and the series open on what the page last read in this process (`ForgeTabCache`), so Trends opened
-    // again draws its cards at once and reads again behind them; a figure is replaced only when the new read is in.
-    val summaryKey = "trends.summary.$summaryDays.${LocalDate.now()}"
-    var summary by remember(summaryKey) { mutableStateOf(ForgeTabCache.get<CoreTrendsChange.Summary>(summaryKey)) }
-    LaunchedEffect(summaryKey, revision) {
-        // Opening waits for a session the screen may still be starting, so the first read is not refused.
-        summary = ForgeTabCache.put(summaryKey, withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(summaryDays) })
+    val today = LocalDate.now()
+    val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
+    // The page and the series open on what was last read in this process (`ForgeTabCache`), so Trends opened again
+    // draws its cards at once and reads again behind them. A new range keeps the page on screen until its own is in.
+    val question = CoreTrendsPage.Question(
+        span = range.days, today = today.toString(), dayBefore = dayBefore, firstWeekday = firstWeekday,
+        imperial = UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL,
+        fahrenheit = UnitPrefs.temperature(context) == com.noop.ui.TemperatureUnit.FAHRENHEIT,
+        effortScale = UnitPrefs.effortScale(context).raw)
+    val pageKey = "trends.page.$question.${Locale.getDefault().toLanguageTag()}"
+    var page by remember { mutableStateOf(ForgeTabCache.get<CoreTrendsPage.Page>(pageKey)) }
+    LaunchedEffect(pageKey, revision) {
+        ForgeTabCache.get<CoreTrendsPage.Page>(pageKey)?.let { page = it }
+        withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsPage.read(question) }?.let {
+            page = ForgeTabCache.put(pageKey, it)
+        }
     }
-    val seriesKey = "trends.series.${LocalDate.now()}"
+    val seriesKey = "trends.series.$today"
     var series by remember { mutableStateOf(ForgeTabCache.get<Map<CoreRead.Metric, List<CoreRead.Point>>>(seriesKey)) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(seriesKey, revision) {
         series = ForgeTabCache.put(seriesKey, withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            val today = LocalDate.now()
+            // The words the parts below ask for while drawing, so none of them waits for the core on the main thread.
+            TRENDS_WORDS.forEach { StudioText.t(it) }
             listOf(CoreRead.Metric.Charge, CoreRead.Metric.Effort, CoreRead.Metric.Rest, CoreRead.Metric.Hrv,
                    CoreRead.Metric.RestingHr, CoreRead.Metric.SleepMinutes)
                 .associateWith { CoreRead.series(it, "2000-01-01", today.toString()) }
         })
     }
-    // The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`).
-    val importEnds by produceState<Map<String, String>>(emptyMap(), revision) {
-        value = withContext(Dispatchers.IO) { CoreRead.open(context); CoreImportedHistoryEnd.read() }
+    val all = series
+    val hasHistory = all != null && all.values.any { it.isNotEmpty() }
+    val digest = if (all != null && hasHistory) rememberWeekDigest(all, today, weekOffset) else null
+    val share: @Composable () -> Unit = {
+        if (digest != null) TrendsShareMenu(canShareWeek = !digest.isEmpty,
+                                            onShareWeek = { shareWeekRecap(context, digest, weekOffset) }, onReport = { reportOpen = true })
     }
-    val today = LocalDate.now()
-    val colors = Forge.colors
-    val effortFormat = rememberEffortFormat()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
             .padding(horizontal = ForgeMetrics.screenPadding),
@@ -200,131 +201,57 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     ) {
         Column(Modifier.padding(top = ForgeMetrics.space4)) {
             // Opened as a page (from Health) it heads itself with a back arrow, as every page does; as a tab, plainly.
-            if (onBack != null) PageTitle(stringResource(R.string.nav_trends), onBack)
-            else Text(stringResource(R.string.nav_trends), style = Forge.type.title1, color = Forge.sceneInk.text)
+            if (onBack != null) PageTitle(stringResource(R.string.nav_trends), onBack, trailing = share)
+            else Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.nav_trends), style = Forge.type.title1, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
+                share()
+            }
             Text(if (range == TrendRange.TwoYears) stringResource(R.string.forge_lv_last_2_years)
                  else range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
         // The series are kept from the first read on, so none yet means they are being read.
-        val all = series ?: run { ForgePageLoading(cards = 3); return@Column }
-        if (all.values.all { it.isEmpty() }) {
+        if (all == null) { ForgePageLoading(cards = 3); return@Column }
+        if (digest == null) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
-        val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
-        val earliestDay = all.values.mapNotNull { pts -> pts.minOfOrNull { it.day } }.minOrNull()
+        val earliestDay = remember(all) { all.values.mapNotNull { pts -> pts.minOfOrNull { it.day } }.minOrNull() }
         // Two years only where the history reaches past one (the core's `trends.window.jump`).
         val twoYears by produceState(false, earliestDay) {
             value = withContext(Dispatchers.IO) { CoreTrendWindow.jump(null, today.toString(), earliestDay, firstWeekday).twoYears }
         }
         RangeBar(range, twoYears) { rangeName = it.name }
-        ChangeSummaryCard(summaryDays, summary)
-        // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
-        fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
-        // A row below opens its measure as iOS's `TabRoute.metricSourced` does: the measure's own page where Android
-        // has one, else Explore on that measure.
-        fun openMeasure(row: CoreTrendsChange.Row) {
-            val metric = when (row.key) {
-                "sleep_total_min" -> CoreRead.Metric.SleepMinutes
-                "resp_rate" -> CoreRead.Metric.RespRate
-                "steps" -> CoreRead.Metric.Steps
-                "rest", "sleep_performance" -> CoreRead.Metric.Rest
-                else -> null
-            }
-            if (metric != null) detail = metric
-            else {
-                com.noop.ui.ExploreLaunch.pendingKey = row.key
-                com.noop.ui.ExploreLaunch.pendingTitle = row.title
-                exploreOpen = true
-            }
-        }
-        // How much data stands behind each card (iOS `countBasis`), over the window each card actually shows.
-        val context = androidx.compose.ui.platform.LocalContext.current
-        val basis by produceState<CoreDataBasis.Lines?>(null, all, range, today) {
-            value = withContext(Dispatchers.IO) {
-                runCatching {
-                    CoreDataBasis.lines(context, today, listOf(
-                        CoreRead.Metric.Charge to "recovery", CoreRead.Metric.Effort to "strain", CoreRead.Metric.Rest to "rest",
-                        CoreRead.Metric.Hrv to "hrv", CoreRead.Metric.RestingHr to "rhr",
-                    ).map { (m, key) ->
-                        val (pts, eff) = resolveWindow(all[m].orEmpty(), range, today)
-                        CoreDataBasis.Item(key, key, pts.map { it.day }, windowDays = eff.days)
-                    })
-                }.getOrNull()
-            }
-        }
-        val tall = width != ForgeWidth.Compact
-        // iOS `scoreCard`: Charge, Effort and Rest in one card, chosen with the capsules on top.
-        var scoreName by rememberSaveable { mutableStateOf(TrendScore.Charge.name) }
-        ScoreCard(TrendScore.valueOf(scoreName), { scoreName = it.name }, all, range, today, summary, summaryDays,
-                  basis, importEnds, tall, effortFormat, onMore = { detail = it })
-        // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
-        // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line. A tap opens
-        // the measure.
-        SectionHeader(StudioText.t("Heart"))
-        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            listOf(
-                Triple(CoreRead.Metric.Hrv, StudioText.t("HRV") to stringResource(R.string.forge_unit_ms), colors.accent),
-                Triple(CoreRead.Metric.RestingHr, StudioText.t("Resting heart rate") to stringResource(R.string.forge_unit_bpm), colors.heart),
-            ).forEach { (metric, names, tint) ->
-                val pts = window(metric)
-                val shownLine by produceState(pts, pts, range, firstWeekday) {
-                    value = withContext(Dispatchers.IO) { CoreTrendWindow.line(pts, range.days, today.toString(), firstWeekday).points }
-                }
-                val mean = pts.map { it.value }.average().takeIf { pts.isNotEmpty() }
-                val key = if (metric == CoreRead.Metric.Hrv) "hrv" else "rhr"
-                val row = summary?.rows?.firstOrNull { it.key == key }
-                MetricTile(
-                    icon = if (metric == CoreRead.Metric.Hrv) Icons.Rounded.MonitorHeart else Icons.Rounded.Favorite,
-                    tint = tint, label = names.first, value = mean?.roundToInt()?.toString(),
-                    unit = names.second,
-                    // A tile with nothing stored says what is missing (iOS `emptyBadge`), never a bare dash.
-                    noData = basis?.items?.get(key)?.emptyLine ?: stringResource(R.string.forge_no_data),
-                    modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(ForgeMetrics.cardRadius))
-                        .clickable { detail = metric },
-                    delta = row?.let { moveBadge(it) },
-                    below = if (shownLine.size >= 2) {
-                        { com.noop.ui.Sparkline(shownLine.map { it.value }, Modifier.padding(top = ForgeMetrics.space2), tint) }
-                    } else null,
-                )
-            }
-        }
-        // One quiet line under both heart tiles (iOS `heartBasisLine`).
-        basis?.heart?.let {
-            Text(it, style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(horizontal = 4.dp))
-        }
-        // iOS `otherMeasures`: every other measure the summary reads, those that moved first, the steady ones in a line.
-        OtherMeasures(summary) { row -> openMeasure(row) }
-        // iOS `weekSection`: the week in review sits below the measures.
-        WeekReview(all, today, weekOffset, onStep = { weekOffset = it; jumpDay = null }, jumpDay = jumpDay,
-                   onJump = { day ->
-                       jumpDay = day
-                       if (day == null) weekOffset = 0
-                   }, onJumpOffset = { weekOffset = it }, onOpen = { scoreDay = it })
+        val shown = page
+        if (shown == null) ForgePageLoading(cards = 3)
+        else TrendsPageSections(shown, dayBefore, { dayBefore = it }) { measure = it }
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
         YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today) { day ->
             scoreDay = ForgeScoreDayTarget(com.noop.core.CoreScoreDay.Kind.Charge, day)
         }
-        // iOS `moreSection`: the long training history and the one-page report, as two rows.
-        SectionHeader(StudioText.t("More"))
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            TrendsMoreRow(Icons.Rounded.EventRepeat, colors.effort, StudioText.t("Training history"),
-                          StudioText.t("Strength, cardio and session load over months and years")) { history = true }
-            HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = colors.divider)
-            // The year letter on demand (iOS `openYearLetter`): built by the core, kept in the inbox as read, opened.
-            val scope = androidx.compose.runtime.rememberCoroutineScope()
-            TrendsMoreRow(Icons.Rounded.EventAvailable, colors.accent, stringResource(R.string.forge_lv_your_year),
-                          stringResource(R.string.forge_lv_your_year_sub)) {
-                scope.launch {
-                    val id = withContext(Dispatchers.IO) { openYearLetter(context) }
-                    if (id != null) yearLetterId = id else yearLetterMissing = true
+        // iOS `weekSection`: the weeks one by one, under everything the range decides.
+        WeekReview(all, digest, today, weekOffset, onStep = { weekOffset = it; jumpDay = null }, jumpDay = jumpDay,
+                   onJump = { day ->
+                       jumpDay = day
+                       if (day == null) weekOffset = 0
+                   }, onJumpOffset = { weekOffset = it }, onOpen = { scoreDay = it })
+        // iOS `moreSection`: the long training history and the year letter, as two rows.
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            SectionHeader(StudioText.t("More"))
+            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                TrendsMoreRow(Icons.Rounded.EventRepeat, Forge.colors.effort, StudioText.t("Training history"),
+                              StudioText.t("Strength, cardio and session load over months and years")) { history = true }
+                HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = Forge.colors.divider)
+                // The year letter on demand (iOS `openYearLetter`): built by the core, kept in the inbox as read, opened.
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                TrendsMoreRow(Icons.Rounded.EventAvailable, Forge.colors.accent, stringResource(R.string.forge_lv_your_year),
+                              stringResource(R.string.forge_lv_your_year_sub)) {
+                    scope.launch {
+                        val id = withContext(Dispatchers.IO) { openYearLetter(context) }
+                        if (id != null) yearLetterId = id else yearLetterMissing = true
+                    }
                 }
             }
-            HorizontalDivider(Modifier.padding(start = MenuRowLabelInset), color = colors.divider)
-            TrendsMoreRow(Icons.Rounded.Description, colors.accent, StudioText.t("Export trends report"),
-                          StudioText.t("A one-page PDF to keep or share")) { reportOpen = true }
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
@@ -347,16 +274,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             }
         }
     }
-    if (exploreOpen) {
-        ForgeOverlayPage(onDismiss = { exploreOpen = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                Hosted(stringResource(R.string.nav_explore), onBack = { exploreOpen = false }) {
-                    com.noop.ui.TrendsExploreScreen(viewModel)
-                }
-            }
-        }
-    }
-    ForgeMetricDetail(detail, viewModel) { detail = null }
+    ForgeMeasurePage(measure, viewModel, title = page?.title(measure).orEmpty()) { measure = null }
     yearLetterId?.let { id ->
         com.noop.ui.CoachLetterDialog(com.noop.ui.UpdateStore.from(context), id, onTalk = null,
                                       onDismiss = { yearLetterId = null })
@@ -375,237 +293,30 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     }
 }
 
-/** The three scores Trends' score card switches between (iOS `ForgeTrendsView.Score`). */
-private enum class TrendScore(val metric: CoreRead.Metric, val labelRes: Int, val seriesKey: String) {
-    Charge(CoreRead.Metric.Charge, R.string.forge_charge, "recovery"),
-    Effort(CoreRead.Metric.Effort, R.string.forge_effort, "strain"),
-    Rest(CoreRead.Metric.Rest, R.string.forge_rest, "rest"),
-}
+/** The name a measure's row wears, for a page that opens on its key alone. */
+private fun CoreTrendsPage.Page.title(link: CoreTrendsPage.Link?): String? =
+    measures.firstOrNull { it.link == link }?.title ?: changes.firstOrNull { it.link == link }?.title
 
+/** The catalogue texts this page asks for while drawing. */
+private val TRENDS_WORDS = listOf(
+    "Week", "Month", "3 mo.", "6 mo.", "Year", "All", "Share", "Export trends report", "More", "Training history",
+    "Strength, cardio and session load over months and years", "Week by week", "By day", "HRV", "Resting heart rate",
+    "From here calculated by Forge", "Your usual range", "7-day average",
+)
+
+/** The page's two exports in one place (iOS `shareMenu`): the week shown under "Week by week", and the report. */
 @Composable
-private fun TrendScore.tint(): Color = when (this) {
-    TrendScore.Charge -> Forge.colors.charge
-    TrendScore.Effort -> Forge.colors.effort
-    TrendScore.Rest -> Forge.colors.rest
-}
-
-/** A heart signal's move from the summary's own row (iOS `moveBadge`): "Steady", or the arrow and the percent. */
-@Composable
-private fun moveBadge(row: CoreTrendsChange.Row): String {
-    val pct = abs(row.change * 100).roundToInt()
-    return if (row.verdict == CoreTrendsChange.Verdict.Steady) StudioText.t("Steady")
-        else (if (row.change > 0) "↑ " else "↓ ") + "$pct %"
-}
-
-/**
- * iOS `scoreCard`: the chosen score's average over the range, its move against the span before, its line (weekly
- * means from three months on, through the core, so a quarter reads as a shape rather than a comb), how much data
- * stands behind it, and the way to the score's own page.
- */
-@Composable
-private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map<CoreRead.Metric, List<CoreRead.Point>>,
-                      range: TrendRange, today: LocalDate, summary: CoreTrendsChange.Summary?, summaryDays: Int,
-                      basis: CoreDataBasis.Lines?, importEnds: Map<String, String>, tall: Boolean, effortFormat: (Double) -> String,
-                      onMore: (CoreRead.Metric) -> Unit) {
-    val context = LocalContext.current
-    val colors = Forge.colors
-    val locale = Locale.getDefault()
-    // The window falls back to the next wider range that holds a reading; the chart's span and dates follow the
-    // range actually shown, never the one picked, so a widened month is not squeezed into a week's axis.
-    val (pts, shownRange) = resolveWindow(all[score.metric].orEmpty(), range, today)
-    val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
-    // The line as the core draws it (`TrendLongView.line`): days, weekly means from three months, monthly past two years.
-    val line by produceState(CoreTrendWindow.Line("day", pts), pts, shownRange, firstWeekday) {
-        value = withContext(Dispatchers.IO) { CoreTrendWindow.line(pts, shownRange.days, today.toString(), firstWeekday) }
-    }
-    val shown = line.points
-    // Where the imported WHOOP scores end, when both sides show in this range (`ImportedHistoryEnd.line`).
-    val importEnd = importEnds[score.seriesKey]?.takeIf { shown.size >= 2 && it > shown.first().day && it <= shown.last().day }
-    val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
-    val spokenFactor = if (score == TrendScore.Effort) effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current)) else 1.0
-    // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
-    // resolver over the same two spans (iOS `changeBadge`).
-    // The whole Rest series: the span before the window lies outside it, so the windowed points could never answer.
-    val restAll = all[TrendScore.Rest.metric].orEmpty()
-    val restMove by produceState<CoreTrendWindow.Change?>(null, restAll, summaryDays) {
-        value = withContext(Dispatchers.IO) { CoreTrendWindow.span(restAll, summaryDays, today.toString()) }
-    }
-    val change: Pair<Double, Boolean?>? = when (score) {
-        TrendScore.Rest -> restMove?.relative?.let { rel -> rel to (if (abs(rel) < 0.02) null else rel > 0) }
-        else -> summary?.rows?.firstOrNull { it.key == score.seriesKey }?.let { row ->
-            row.change to when (row.verdict) {
-                CoreTrendsChange.Verdict.Better -> true
-                CoreTrendsChange.Verdict.Worse -> false
-                else -> null
-            }
-        }
-    }
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TrendScore.entries.forEach { s ->
-                val on = s == score
-                val tint = s.tint()
-                Row(Modifier.heightIn(min = 34.dp)
-                        .background(if (on) tint.copy(alpha = 0.18f) else Color.Transparent, RoundedCornerShape(percent = 50))
-                        .clip(RoundedCornerShape(percent = 50))
-                        .clickable(role = Role.Tab) { onScore(s) }
-                        .semantics { selected = on }
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).background(tint, CircleShape))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(s.labelRes), style = Forge.type.subhead.copy(
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
-                         color = if (on) colors.text else colors.textSecondary, maxLines = 1)
-                }
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        if (pts.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(format(pts.map { it.value }.average()),
-                     style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
-                Spacer(Modifier.width(8.dp))
-                Text(StudioText.t("average"), style = Forge.type.subhead, color = colors.textSecondary)
-                Spacer(Modifier.weight(1f))
-                change?.let { (rel, good) ->
-                    val pct = abs(rel * 100).roundToInt()
-                    val tone = when (good) { true -> colors.chargeInk; false -> colors.effort; null -> colors.textSecondary }
-                    Row(Modifier.heightIn(min = 28.dp).background(tone.copy(alpha = 0.12f), RoundedCornerShape(percent = 50))
-                            .padding(horizontal = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (pct == 0) "=" else if (rel > 0) "↑" else "↓",
-                             style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = tone)
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.forge_ed_pct, pct), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tone)
-                    }
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-        }
-        if (pts.isEmpty() && basis != null) {
-            // Nothing stored for this score at all: say what is missing rather than draw an empty curve.
-            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).background(colors.heroFill, RoundedCornerShape(ForgeMetrics.space3))
-                    .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                Text(basis.items[score.seriesKey]?.emptyState ?: stringResource(R.string.forge_not_enough_days),
-                     style = Forge.type.body, color = colors.textSecondary, textAlign = TextAlign.Center)
-            }
-        } else if (shown.size >= 2) {
-            val values = pts.map { it.value }
-            val lo = if (score == TrendScore.Effort) floor(values.min() / 5) * 5 else 0.0
-            val hi = if (score == TrendScore.Effort) ceil(values.max() / 5) * 5 + (if (values.max() == values.min()) 5 else 0) else 100.0
-            val first = shownRange.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(pts.first().day)
-            val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
-            Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 170.dp)) {
-                Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
-                    Text(format(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
-                    Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
-                    Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
-                }
-                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize(), boundaryDay = importEnd,
-                          title = stringResource(score.labelRes), figure = ChartFigure.Number(if (spokenFactor < 1) 1 else 0),
-                          spoken = { it * spokenFactor })
-            }
-            val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
-            Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
-                Text(first.format(f), style = Forge.type.caption, color = colors.textTertiary)
-                Spacer(Modifier.weight(1f))
-                Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
-            }
-            if (importEnd != null) ForgeImportedHistoryEndNote(LocalDate.parse(importEnd))
-        } else {
-            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).background(colors.heroFill, RoundedCornerShape(ForgeMetrics.space3)),
-                contentAlignment = Alignment.Center) {
-                Text(StudioText.t("Not enough data for this window."), style = Forge.type.body, color = colors.textSecondary)
-            }
-        }
-        if (pts.isNotEmpty()) {
-            val averages = when (line.granularity) {
-                "week" -> StudioText.t("Weekly averages")
-                "month" -> stringResource(R.string.forge_lv_monthly_averages)
-                else -> null
-            }
-            val parts = listOfNotNull(if (shown.size >= 2) averages else null,
-                                      basis?.items?.get(score.seriesKey)?.line)
-            if (parts.isNotEmpty()) {
-                Spacer(Modifier.height(ForgeMetrics.space2))
-                Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textTertiary)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        val title = stringResource(score.labelRes)
-        Row(Modifier.fillMaxWidth().clickable { onMore(score.metric) }.padding(vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(StudioText.t("More about %@", title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.accent)
-            Spacer(Modifier.weight(1f))
-            Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+private fun TrendsShareMenu(canShareWeek: Boolean, onShareWeek: () -> Unit, onReport: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Rounded.IosShare, StudioText.t("Share"), tint = Forge.colors.accent) }
+        androidx.compose.material3.DropdownMenu(open, { open = false }) {
+            androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.forge_tr_share_recap)) }, enabled = canShareWeek,
+                                                        onClick = { open = false; onShareWeek() })
+            androidx.compose.material3.DropdownMenuItem({ Text(StudioText.t("Export trends report")) }, onClick = { open = false; onReport() })
         }
     }
 }
-
-/**
- * iOS `otherMeasures`: every measure the summary reads beyond the scores and the heart, in one card: those that moved
- * with their before and after and how many readings stand behind the recent span, then the steady ones in one line.
- */
-@Composable
-private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrendsChange.Row) -> Unit) {
-    val colors = Forge.colors
-    val others = summary?.rows.orEmpty().filter { it.key !in TRENDS_SHOWN_ABOVE && it.title.isNotEmpty() }
-    if (others.isEmpty()) return
-    val moved = others.filter { it.verdict != CoreTrendsChange.Verdict.Steady }
-    val steady = others.filter { it.verdict == CoreTrendsChange.Verdict.Steady }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader(StudioText.t("Other measures"))
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            moved.forEachIndexed { i, row ->
-                if (i > 0) HorizontalDivider(Modifier.padding(start = 60.dp), color = colors.divider)
-                val tint = measureTint(row.key)
-                val tone = when (row.verdict) {
-                    CoreTrendsChange.Verdict.Better -> colors.chargeInk
-                    CoreTrendsChange.Verdict.Worse -> colors.effort
-                    else -> colors.textSecondary
-                }
-                val pct = abs(row.change * 100).roundToInt()
-                Row(Modifier.fillMaxWidth().clickable { onOpen(row) }.padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(measureIcon(row.key), null, tint = tint, modifier = Modifier.size(17.dp))
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                             maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
-                        if (row.readingsLine.isNotEmpty()) {
-                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 2)
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Row(Modifier.heightIn(min = 24.dp).background(tone.copy(alpha = 0.12f), RoundedCornerShape(percent = 50))
-                            .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (row.change > 0) "↑" else "↓", style = Forge.type.caption.copy(fontWeight = FontWeight.Bold), color = tone)
-                        Spacer(Modifier.width(3.dp))
-                        Text(stringResource(R.string.forge_ed_pct, pct), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tone)
-                    }
-                    Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-                }
-            }
-            if (steady.isNotEmpty()) {
-                if (moved.isNotEmpty()) HorizontalDivider(Modifier.padding(start = 16.dp), color = colors.divider)
-                val names = android.icu.text.ListFormatter.getInstance(Locale.getDefault()).format(steady.map { it.title })
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
-                    Text("=", style = Forge.type.subhead.copy(fontWeight = FontWeight.Bold), color = colors.textTertiary)
-                    Spacer(Modifier.width(10.dp))
-                    Text(StudioText.t("Holding steady: %@", names), style = Forge.type.subhead, color = colors.textSecondary)
-                }
-            }
-        }
-    }
-}
-
-/** The measures the score card and the heart tiles already show (iOS `ForgeTrendsView.shownAbove`). */
-private val TRENDS_SHOWN_ABOVE = setOf("recovery", "strain", "hrv", "rhr")
 
 /** One row of the "More" card: a tinted symbol, a title, a line under it and a chevron (iOS `ForgeRow`). */
 @Composable
@@ -623,43 +334,48 @@ private fun TrendsMoreRow(icon: ImageVector, tint: Color, title: String, subtitl
     }
 }
 
-/**
- * The points of the smallest window at or wider than [selected] that holds any, and that window (iOS
- * `HostedTrendData.resolve`); all history when none does, so a new wearer never sees an empty card.
- */
-private fun resolveWindow(points: List<CoreRead.Point>, selected: TrendRange, today: LocalDate): Pair<List<CoreRead.Point>, TrendRange> {
-    for (r in TrendRange.entries.drop(selected.ordinal)) {
-        val window = inRange(points, r, today)
-        if (window.isNotEmpty()) return window to r
-    }
-    return inRange(points, TrendRange.All, today) to TrendRange.All
-}
-
-/** The points inside [range] ending today; all of them for all history. */
-private fun inRange(points: List<CoreRead.Point>, range: TrendRange, today: LocalDate): List<CoreRead.Point> {
-    val days = range.days ?: return points.filter { it.day <= today.toString() }
-    val start = today.minusDays(days - 1L).toString()
-    return points.filter { it.day >= start && it.day <= today.toString() }
-}
-
-/** The week in review (`TrendsView.weeklyDigestNav`): the stepper, the rings, the digest's sentences. */
+/** The week [offset] weeks from this one, from the stored days; kept until the days, the week or the Strain scale change. */
 @Composable
-private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int, onStep: (Int) -> Unit,
-                       jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit,
-                       onOpen: (ForgeScoreDayTarget) -> Unit) {
-    val context = LocalContext.current
-    val colors = Forge.colors
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val factor = effortDisplayFactor(UnitPrefs.effortScale(context))
+private fun rememberWeekDigest(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int): com.noop.analytics.WeeklyDigest {
+    val factor = effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current))
     val anchor = today.plusWeeks(offset.toLong()).toString()
-    // The whole history goes through both, so they run for another week or other figures and not for every redraw.
-    val digest = remember(all, anchor, factor) {
+    // The whole history goes through it, so it runs for another week or other figures and not for every redraw.
+    return remember(all, anchor, factor) {
         fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
         WeeklyDigestEngine.build(mapOf(
             WeeklyMetric.CHARGE to map(CoreRead.Metric.Charge), WeeklyMetric.EFFORT to map(CoreRead.Metric.Effort),
             WeeklyMetric.REST to map(CoreRead.Metric.Rest), WeeklyMetric.RHR to map(CoreRead.Metric.RestingHr),
             WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor)
     }
+}
+
+private fun weekTitle(context: android.content.Context, offset: Int): String = when (offset) {
+    0 -> context.getString(R.string.forge_tr_this_week)
+    -1 -> context.getString(R.string.forge_tr_last_week)
+    else -> context.getString(R.string.forge_tr_weeks_ago, -offset)
+}
+
+/** "Share recap": iOS shares the shown week as an image; Android hands the same recap to the share sheet as text. */
+private fun shareWeekRecap(context: android.content.Context, digest: com.noop.analytics.WeeklyDigest, offset: Int) {
+    val text = buildString {
+        appendLine("NOOP · ${weekTitle(context, offset)} (${weekRange(digest.weekStart, digest.weekEnd)})")
+        listOf(R.string.forge_charge to WeeklyMetric.CHARGE, R.string.forge_effort to WeeklyMetric.EFFORT,
+               R.string.forge_rest to WeeklyMetric.REST).forEach { (label, metric) ->
+            digest.summary(metric)?.thisWeek?.takeIf { it.n > 0 }?.let { appendLine("${context.getString(label)}: ${it.mean.roundToInt()}") }
+        }
+    }.trim()
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.forge_tr_share_recap)))
+}
+
+/** The weeks one by one (`TrendsView.weeklyDigestNav`): the stepper, the rings and the week day by day. */
+@Composable
+private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, digest: com.noop.analytics.WeeklyDigest, today: LocalDate,
+                       offset: Int, onStep: (Int) -> Unit, jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit,
+                       onOpen: (ForgeScoreDayTarget) -> Unit) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val earliest = remember(all, today) {
         all.values.flatten().minOfOrNull { it.day }?.let(LocalDate::parse) ?: today
     }
@@ -672,11 +388,7 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                      tint = if (offset > minOffset) colors.accent else colors.textTertiary)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(when (offset) {
-                    0 -> stringResource(R.string.forge_tr_this_week)
-                    -1 -> stringResource(R.string.forge_tr_last_week)
-                    else -> stringResource(R.string.forge_tr_weeks_ago, -offset)
-                }, style = Forge.type.headline, color = Forge.sceneInk.text)
+                Text(weekTitle(context, offset), style = Forge.type.headline, color = Forge.sceneInk.text)
                 val daysLine = joinDot(weekRange(digest.weekStart, digest.weekEnd),
                                        stringResource(R.string.forge_tr_days_of_7, digest.daysWithData))
                 Text(daysLine,
@@ -725,32 +437,6 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
         }
         // iOS `TrendsWeekByDay`: how the week got to its means, one row of seven bars each for the three scores.
         WeekByDay(all, digest.weekStart)
-        // "Share recap": iOS shares the card as an image; Android hands the same recap to the share sheet as text.
-        val title = when (offset) {
-            0 -> stringResource(R.string.forge_tr_this_week)
-            -1 -> stringResource(R.string.forge_tr_last_week)
-            else -> stringResource(R.string.forge_tr_weeks_ago, -offset)
-        }
-        val labels = listOf(stringResource(R.string.forge_charge) to WeeklyMetric.CHARGE,
-                            stringResource(R.string.forge_effort) to WeeklyMetric.EFFORT,
-                            stringResource(R.string.forge_rest) to WeeklyMetric.REST)
-        val chooser = stringResource(R.string.forge_tr_share_recap)
-        // A plain accent link, as iOS draws "Share recap" under the week.
-        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable {
-            val text = buildString {
-                appendLine("NOOP · $title (${weekRange(digest.weekStart, digest.weekEnd)})")
-                labels.forEach { (label, metric) ->
-                    digest.summary(metric)?.thisWeek?.takeIf { it.n > 0 }?.let { appendLine("$label: ${it.mean.roundToInt()}") }
-                }
-            }.trim()
-            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(android.content.Intent.EXTRA_TEXT, text)
-            context.startActivity(android.content.Intent.createChooser(send, chooser))
-        }.padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.IosShare, null, tint = colors.accent, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(chooser, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
-        }
     }
 }
 
@@ -1158,7 +844,7 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
 @Composable
 internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: Double, average: Double?, tint: Color,
                       modifier: Modifier, title: String? = null, figure: ChartFigure = ChartFigure.Number(),
-                      spoken: (Double) -> Double = { it }, boundaryDay: String? = null) {
+                      spoken: (Double) -> Double = { it }) {
     val colors = Forge.colors
     val first = LocalDate.now().minusDays(days - 1L)
     // Without a title the card around it already says the figures (a Today tile), and the line stays quiet.
@@ -1178,12 +864,6 @@ internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: 
         average?.let {
             drawLine(tint.copy(alpha = 0.6f), Offset(0f, y(it)), Offset(size.width, y(it)), strokeWidth = 2f,
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
-        }
-        // The day the series changes its origin at; the caller labels it below the chart.
-        if (boundaryDay != null && days > 1) {
-            val bx = (LocalDate.parse(boundaryDay).toEpochDay() - first.toEpochDay()).toFloat() / (days - 1) * size.width
-            drawLine(colors.textSecondary, Offset(bx, 0f), Offset(bx, size.height), strokeWidth = 1.dp.toPx(),
-                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
         }
         val line = Path()
         points.forEachIndexed { i, p -> if (i == 0) line.moveTo(x(p), y(p.value)) else line.lineTo(x(p), y(p.value)) }
@@ -1474,86 +1154,6 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     }
 }
 
-/**
- * The measure names for the shared summary's keys, from strings the app already carries. They match the iPhone's
- * catalog titles except in letter case and in one wording, "Time asleep" for the iPhone's "Asleep Time".
- */
-private fun changeTitleRes(key: String): Int? = when (key) {
-    "recovery" -> R.string.forge_charge
-    "hrv" -> R.string.forge_tr_hrv
-    "rhr" -> R.string.forge_tr_rhr
-    "sleep_total_min" -> R.string.forge_sl_time_asleep
-    "sleep_consistency" -> R.string.forge_ageless_c_sleepConsistency
-    "resp_rate" -> R.string.today_driver_respiratory
-    "stress" -> R.string.forge_mc_day_stress
-    "steps" -> R.string.forge_steps
-    "strain" -> R.string.forge_effort
-    "weight" -> R.string.forge_body_weight
-    else -> null
-}
-
-/**
- * iOS `TrendsChangeSummary` headline card: every key daily measure against the span before it, the headline and
- * the better, worse and steady tally. The rows, their verdicts, the measure the headline names and the headline's
- * kind all come from the shared core (`CoreTrendsChange`), so this card and the iPhone's cannot disagree; only the
- * words are chosen here.
- */
-@Composable
-private fun ChangeSummaryCard(days: Int, summary: CoreTrendsChange.Summary?) {
-    val colors = Forge.colors
-    val loaded = summary ?: return
-    val rows = loaded.rows
-    if (rows.isEmpty()) return
-    val leadTitle = loaded.lead?.let { changeTitleRes(it.key) }?.let { stringResource(it) }
-    val (title, detail) = when {
-        loaded.headline == CoreTrendsChange.Headline.Strong && leadTitle != null ->
-            stringResource(R.string.forge_tr_strong) to stringResource(R.string.forge_tr_improved_most, leadTitle)
-        loaded.headline == CoreTrendsChange.Headline.Tougher && leadTitle != null ->
-            stringResource(R.string.forge_tr_tougher) to stringResource(R.string.forge_tr_needs_attention, leadTitle)
-        loaded.headline == CoreTrendsChange.Headline.Mixed && leadTitle != null ->
-            stringResource(R.string.forge_tr_mixed) to stringResource(R.string.forge_tr_moved_most, leadTitle)
-        else -> stringResource(R.string.forge_tr_steady_title) to stringResource(R.string.forge_tr_no_change)
-    }
-    val better = loaded.better
-    val worse = loaded.worse
-    val steady = loaded.steady
-    val good = colors.charge
-    val bad = colors.effort
-    val quiet = colors.textTertiary
-    // Washed in Charge when more got better, in Effort when more got worse (iOS `overview`).
-    val wash = when { better > worse -> colors.charge; worse > better -> colors.effort; else -> null }
-    ForgeCard(Modifier.fillMaxWidth(), wash = wash) {
-        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days),
-             style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary)
-        Spacer(Modifier.height(ForgeMetrics.space3))
-        Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
-        Spacer(Modifier.height(4.dp))
-        Text(detail, style = Forge.type.body, color = colors.text)
-        // What the lead's move means, in the iPhone's words for it (`TrendsChangeSummary.meaning`).
-        loaded.lead?.let { lead -> changeMeaning(lead) }?.let {
-            Spacer(Modifier.height(6.dp))
-            Text(it, style = Forge.type.caption, color = colors.textSecondary)
-        }
-        Spacer(Modifier.height(ForgeMetrics.space3))
-        Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            listOf(better to good, worse to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
-                Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(c, RoundedCornerShape(percent = 50)))
-            }
-        }
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            listOf(Triple(better, R.string.forge_tr_better, good), Triple(worse, R.string.forge_tr_worse, bad),
-                   Triple(steady, R.string.forge_tr_steady_word, quiet)).forEach { (n, word, c) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).background(c, CircleShape))
-                    Spacer(Modifier.width(6.dp))
-                    Text(listOf(n.toString(), stringResource(word)).joinToString(" "), style = Forge.type.footnote, color = colors.textSecondary)
-                }
-            }
-        }
-    }
-}
-
 /** The PDF report export in the Forge card: a short blurb, the range, and one accent capsule (iOS `exportReportRow`). */
 @Composable
 private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
@@ -1585,35 +1185,6 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
             }
         }
     }
-}
-
-/** What a measure's move means, by its verdict and direction: the iPhone's sentence for it (`TrendsChangeSummary.meaning`). */
-private fun changeMeaning(row: CoreTrendsChange.Row): String {
-    if (row.verdict == CoreTrendsChange.Verdict.Steady) {
-        return StudioText.t("No real change. Steady is good when the level is where you want it.")
-    }
-    val better = row.verdict == CoreTrendsChange.Verdict.Better
-    val key = when (row.key) {
-        "recovery" -> if (better) "Your body bounced back better on most mornings. Keep the habits that got you here."
-                      else "Your body recovered less on most mornings. An easier day or an earlier night helps it catch up."
-        "hrv" -> if (better) "Higher variability usually means your nervous system is relaxed and recovering well."
-                 else "Lower variability often follows hard training, short sleep, stress or a cold coming on."
-        "rhr" -> if (better) "A lower resting pulse is a classic sign of growing fitness and good recovery."
-                 else "A rising resting pulse can mean fatigue, stress, alcohol or a cold. Worth an easier day."
-        "sleep_total_min" -> if (better) "More sleep gives your body more time to repair. It shows up in your scores."
-                             else "Shorter nights add up. Even 30 minutes earlier to bed makes a difference."
-        "sleep_consistency" -> if (better) "Regular bed and wake times keep your body clock steady and your sleep deeper."
-                               else "Your sleep times drifted. A fixed wake time is the easiest anchor."
-        "stress" -> if (better) "Calmer days: your heart spent less time under strain outside of training."
-                    else "More strain in daily life. Short breaks and slow breathing help your body settle."
-        "steps" -> if (better) "More everyday movement is one of the strongest levers for long-term health."
-                   else "Fewer steps than before. A short walk after meals is an easy way back."
-        "strain" -> if (row.change > 0) "You trained more than before. Make sure your recovery keeps pace."
-                    else "You trained less than before. Fine for a rest week, otherwise a nudge to move."
-        "resp_rate" -> "Breathing rate at night usually stays very stable. A clear, lasting rise can be an early sign of illness."
-        else -> "Day-to-day weight is mostly water. The trend over several weeks is what counts."
-    }
-    return StudioText.t(key)
 }
 
 /** The jump-to-date card's date: weekday, day, month and year in the wearer's locale order. */

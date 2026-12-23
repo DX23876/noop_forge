@@ -2,7 +2,6 @@
 <resources>
     <string name="forge_lv_2y_short">2 年</string>
     <string name="forge_lv_last_2_years">最近 2 年</string>
-    <string name="forge_lv_monthly_averages">月平均值</string>
     <string name="forge_lv_jump">跳转到日期</string>
     <string name="forge_lv_today">今天</string>
     <string name="forge_lv_nothing_recorded">这一天没有任何记录。</string>

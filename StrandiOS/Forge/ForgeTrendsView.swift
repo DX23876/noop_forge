@@ -5,71 +5,48 @@ import StrandAnalytics
 import StrandCore
 import WhoopStore
 
-/// The redesign's Trends page (rebuilt 2026-12-05). One range for the whole page, chosen once at the top, then
-/// in order: what moved over that range, the three scores in one chart you switch between, the two heart
-/// signals, the other measures that moved, the week you can step through, the Charge calendar, and the
-/// history and export at the foot.
+/// The Trends page, which answers one question: how am I developing? (Rebuilt 2026-12-23.) One range for the whole
+/// page, then the answer in words, the three scores over that range with what happened in it, what changed beyond the
+/// usual, this week's HRV, the slow values over a year, the week's pattern and the calendar. Under them the weeks one
+/// by one, back to the first day held.
 ///
-/// The page shows each figure once. The scores and heart signals carry their own averages and changes, so the
-/// list of other measures leaves them out; every change comes from `TrendsChangeSummary.rows`, the same
-/// resolver Today's widget reads, so a chip and the summary above it cannot disagree.
+/// The parts down to the week's pattern are shared with the Mac (`TrendsPageSections`) and worded once with Android
+/// (`TrendsPageModel`). Nothing here is recalculated: every figure is a stored value or a mean of stored values.
 struct ForgeTrendsView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var router: NavRouter
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var range: TrendsView.Range = .quarter
-    @State private var score: Score = .charge
-    /// The last prepared measures of this run when they were for the range the page opens on (`Kept`), so the page
-    /// opened again draws its charts at once; prepared again behind them only when their inputs moved.
-    @State private var metrics: [String: TrendsView.ResolvedMetric] = ForgeTrendsView.keptOpening?.metrics ?? [:]
-    /// How much stored data stands behind each prepared measure, counted once with the metrics and the same
-    /// clock (`DataBasis.count`), so the line under a chart and the chart cannot disagree.
-    @State private var basis: [String: DataBasis] = ForgeTrendsView.keptOpening?.basis ?? [:]
+    @StateObject private var store = TrendsPageStore(kept: ForgeTrendsView.kept?.page)
+    @State private var range: TrendsView.Range = Self.opening
+    @State private var effortFromDayBefore = false
     @State private var calendarMode: CalendarMode = .charge
     /// The wear calendar's days, classified by the core from stored tables once the view is chosen.
     @State private var wearDays: [WearCalendar.Day] = []
-    @State private var metricsKey: String? = ForgeTrendsView.keptOpening?.metricsKey
-    @State private var restByDay: [String: Double] = ForgeTrendsView.kept?.restByDay ?? [:]
-    @State private var rows: [TrendsChangeSummary.Row] = ForgeTrendsView.keptOpening?.rows ?? []
-    @State private var rowsLoaded = ForgeTrendsView.keptOpening?.rows != nil
     @State private var weekOffset = 0
     @State private var showingReport = false
     @State private var scrolledPast = false
     /// The stored days before the app's live window (`repo.days`, the last 120 days), read once per refresh
-    /// (`TrendHistoryRead`, the same merge Android's series read), so a year, two years and all history reach back.
+    /// (`TrendHistoryRead`), so the weeks and the calendar reach back to the first day held.
     @State private var olderDays: [DailyMetric] = ForgeTrendsView.kept?.olderDays ?? []
-    /// The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`).
-    @State private var importEnds: [ImportedHistoryEnd.Score: String] = ForgeTrendsView.kept?.importEnds ?? [:]
 
-    /// What the page last read and prepared in this run, kept in memory (`ForgeLastValues`).
+    private static let opening = TrendsView.Range.quarter
+
+    /// What the page last read in this run, kept in memory (`ForgeLastValues`), so opened again it draws at once.
     private struct Kept {
-        var restByDay: [String: Double] = [:]
-        var importEnds: [ImportedHistoryEnd.Score: String] = [:]
         var olderDays: [DailyMetric] = []
-        var range: TrendsView.Range?
-        var metrics: [String: TrendsView.ResolvedMetric] = [:]
-        var basis: [String: DataBasis] = [:]
-        var metricsKey: String?
-        var span: Int?
-        var rows: [TrendsChangeSummary.Row]?
+        /// The page of the range it opens on.
+        var page: TrendsPageModel?
     }
 
     private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("trends")) }
-
-    /// The kept preparation when it was for the range the page opens on, else only the read inputs.
-    private static var keptOpening: Kept? {
-        guard var k = kept else { return nil }
-        if k.range != .quarter { k.metrics = [:]; k.basis = [:]; k.metricsKey = nil }
-        if k.span != min(TrendsView.Range.quarter.days ?? 365, 365) { k.rows = nil }
-        return k
-    }
 
     private static func keep(_ change: (inout Kept) -> Void) {
         var k = kept ?? Kept()
         change(&k)
         ForgeLastValues.keep(k, ForgeLastValues.dayKey("trends"))
     }
+
     /// All stored days, oldest first: the older history, then the live window, which wins its own days.
     /// Put together once per change of either part (an unchanged array compares by its storage), not at every one of
     /// the many places on this page that ask for it.
@@ -84,18 +61,13 @@ struct ForgeTrendsView: View {
         return memo.history
     }
 
-    /// The measures are not prepared yet, or only over the empty cache before the store's first refresh.
-    private var preparing: Bool { metricsKey == nil || !repo.loaded }
-
-    /// What the page derives from its history and its prepared measures, kept between redraws. A class, so storing into
-    /// it never asks for another redraw.
+    /// What the page derives from its history, kept between redraws. A class, so storing into it never asks for
+    /// another redraw.
     @State private var memo = Memo()
     private final class Memo {
         var older: [DailyMetric] = []
         var live: [DailyMetric] = []
         var history: [DailyMetric] = []
-        var linesKey: String?
-        var lines: [String: [TrendPoint]] = [:]
         var oldestWeek: (key: String, offset: Int)?
         var digest: (key: String, traits: RestTraitLookup, value: WeeklyDigest)?
         var digestOf: [DailyMetric] = []
@@ -113,7 +85,8 @@ struct ForgeTrendsView: View {
     @Namespace private var rangeSpace
 
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
-    @AppStorage(UnitPrefs.trendChartStyleKey) private var trendChartStyleRaw = TrendChartStyle.line.rawValue
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
+    @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
 
     /// The ranges offered, in words rather than the letters of the old bar. Two years only where the history reaches
@@ -123,12 +96,12 @@ struct ForgeTrendsView: View {
         return [.week, .month, .quarter, .half, .year] + (longer ? [.twoYears] : []) + [.all]
     }
 
-    /// The comparison span of the summary: the chosen range against the same span before it. All history has
-    /// no span before it, so it compares the last year with the year before.
-    private var span: Int { min(range.days ?? 365, 365) }
+    private var question: TrendsPageStore.Question {
+        TrendsPageStore.question(range: range, effortFromDayBefore: effortFromDayBefore, effortScaleRaw: effortScaleRaw,
+                                 unitSystemRaw: unitSystemRaw, temperatureRaw: temperatureRaw)
+    }
 
-    /// The measures shown with their own chart or tile above, left out of "Other measures" below.
-    private static let shownAbove: Set<String> = ["recovery", "strain", "hrv", "rhr"]
+    private struct PageKey: Equatable { let question: TrendsPageStore.Question; let data: DataReloadKey }
 
     var body: some View {
         ScrollView {
@@ -139,12 +112,13 @@ struct ForgeTrendsView: View {
                     emptyState
                 } else {
                     rangePicker
-                    overview
-                    scoreCard
-                    heartSignals
-                    otherMeasures
-                    weekSection
+                    if let page = store.page {
+                        TrendsPageSections(page: page, effortFromDayBefore: $effortFromDayBefore)
+                    } else {
+                        ForgePageLoading(cards: 3)
+                    }
                     calendarSection
+                    weekSection
                     moreSection
                 }
             }
@@ -154,6 +128,9 @@ struct ForgeTrendsView: View {
         .scrollIndicators(.hidden)
         .background(ForgeBackground(tab: .health))
         .forgeDetailBar(title: String(localized: "Trends"), showsTitle: scrolledPast)
+        .toolbar {
+            if !history.isEmpty { ToolbarItem(placement: .topBarTrailing) { shareMenu } }
+        }
         .refreshable { await repo.refresh() }
         .sheet(isPresented: $showingReport) { TrendsReportSheet(days: repo.days) }
         .fullScreenCover(item: $yearLetter) { letter in
@@ -164,38 +141,20 @@ struct ForgeTrendsView: View {
         } message: {
             Text("A letter about your year needs at least \(YearReview.soFarMinimumDays) days with data in this year.")
         }
+        .task(id: PageKey(question: question, data: TrendsPageStore.key(repo))) {
+            let asked = question, isOpening = range == Self.opening && !effortFromDayBefore
+            await store.load(asked, repo: repo)
+            guard !Task.isCancelled, isOpening, let page = store.page else { return }
+            Self.keep { $0.page = page }
+        }
         .task(id: "\(repo.refreshSeq)") {
-            // The older history and the Rest series side by side. The charts keep what they show until the new
-            // preparation is ready: its key moves with the refresh, so nothing is cleared first.
-            let repo = repo
-            async let olderRead = Self.readOlderDays(repo: repo)
-            async let restRead = repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource)
-            let (older, series) = await (olderRead, restRead)
-            guard !Task.isCancelled else { return }
-            if let older { olderDays = older }
-            restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            Self.keep { $0.olderDays = olderDays; $0.restByDay = restByDay }
-            await prepareMetrics()
+            guard let older = await Self.readOlderDays(repo: repo), !Task.isCancelled else { return }
+            olderDays = older
+            Self.keep { $0.olderDays = older }
         }
-        .task(id: "\(repo.refreshSeq)-importEnds") {
-            guard let store = await repo.storeHandle() else { return }
-            let ends = await ImportedHistoryEnd.read(reader: repo.storeReader(store), to: Repository.localDayKey(Date()))
-            guard !Task.isCancelled else { return }
-            importEnds = ends
-            Self.keep { $0.importEnds = ends }
-        }
-        .task(id: "\(range.rawValue)") { await prepareMetrics() }
         .task(id: "\(calendarMode.rawValue)-\(repo.refreshSeq)-\(range.rawValue)") {
             guard calendarMode == .worn else { return }
             await prepareWearDays()
-        }
-        .task(id: "\(repo.refreshSeq)-\(span)") {
-            let loaded = await TrendsChangeSummary.rows(repo: repo, span: span)
-            guard !Task.isCancelled else { return }
-            rows = loaded
-            rowsLoaded = true
-            let shownSpan = self.span
-            Self.keep { $0.rows = loaded; $0.span = shownSpan }
         }
     }
 
@@ -203,44 +162,6 @@ struct ForgeTrendsView: View {
     private static func readOlderDays(repo: Repository) async -> [DailyMetric]? {
         guard let first = repo.days.first?.day, let store = await repo.storeHandle() else { return nil }
         return await TrendHistoryRead.days(reader: repo.storeReader(store), before: first)
-    }
-
-    private func prepareMetrics() async {
-        let key = "\(repo.refreshSeq)-\(history.count)-\(range.rawValue)-\(restByDay.count)"
-        guard metricsKey != key else { return }
-        let days = history, rest = restByDay, range = self.range, now = Date()
-        let firstWeekday = TrainingPreferences.firstWeekday
-        let (prepared, counted) = await runUnescalated { () -> ([String: TrendsView.ResolvedMetric], [String: DataBasis]) in
-            let prepared = TrendsView.prepare(days: days, rest: rest, range: range, now: now)
-            return (prepared, Self.countBasis(of: prepared, now: now, firstWeekday: firstWeekday))
-        }
-        guard !Task.isCancelled else { return }
-        metrics = prepared
-        basis = counted
-        metricsKey = key
-        Self.keep { $0.metrics = prepared; $0.basis = counted; $0.metricsKey = key; $0.range = range }
-    }
-
-    /// Each prepared measure's data basis over the window it actually shows (the widened one when the chosen
-    /// range held nothing), ending today on the same clock the points were prepared with.
-    nonisolated private static func countBasis(of prepared: [String: TrendsView.ResolvedMetric], now: Date,
-                                          firstWeekday: Int) -> [String: DataBasis] {
-        let today = Repository.localDayKey(now)
-        let keyFormatter = DateFormatter()
-        keyFormatter.locale = Locale(identifier: "en_US_POSIX")
-        keyFormatter.timeZone = TimeZone(identifier: "UTC")
-        keyFormatter.dateFormat = "yyyy-MM-dd"
-        return prepared.mapValues { metric in
-            // Trend points are dated at UTC midnight of their banked day (`HostedTrendData`), so the day key
-            // comes back out in UTC.
-            DataBasis.count(dayKeys: metric.points.map { keyFormatter.string(from: $0.date) }, today: today,
-                            windowDays: metric.effective.days, firstWeekday: firstWeekday)
-        }
-    }
-
-    /// The quiet basis line for a prepared measure, or nil before it was counted.
-    private func basisLine(_ seriesKey: String, catalogKey: String) -> String? {
-        basis[seriesKey].map { DataBasisWording.line($0, key: catalogKey) }
     }
 
     // MARK: Range
@@ -301,575 +222,26 @@ struct ForgeTrendsView: View {
         }
     }
 
-    // MARK: Overview
+    // MARK: Share
 
-    /// What the range came to in one line, the measure behind it, what that move means, and how many measures
-    /// moved which way as one bar. Washed in Charge when more got better, in Effort when more got worse.
-    private var overview: some View {
-        let better = rows.filter { $0.verdict == .better }
-        let worse = rows.filter { $0.verdict == .worse }
-        let (title, detail) = TrendsChangeSummary.headline(rows)
-        let top = TrendsChangeSummary.lead(rows)
-        let wash: Color? = better.count > worse.count ? ForgeColor.charge
-            : worse.count > better.count ? ForgeColor.effort : nil
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("Compared with the \(span) days before")
-                .font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-            if rows.isEmpty {
-                Text(rowsLoaded ? String(localized: "No data yet") : String(localized: "Reading your history…"))
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-            } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: title).font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
-                    Text(verbatim: detail).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let top {
-                        Text(verbatim: top.meaning).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 2)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                tally(better: better.count, worse: worse.count, total: rows.count)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: wash)
-    }
-
-    private func tally(better: Int, worse: Int, total: Int) -> some View {
-        let steady = total - better - worse
-        let parts: [(Int, Color)] = [(better, ForgeColor.charge), (worse, ForgeColor.effort),
-                                     (steady, ForgeColor.tertiary.opacity(0.45))]
-        return VStack(alignment: .leading, spacing: 10) {
-            GeometryReader { geo in
-                let shown = parts.filter { $0.0 > 0 }
-                let gap: CGFloat = 3
-                let usable = geo.size.width - gap * CGFloat(max(0, shown.count - 1))
-                HStack(spacing: gap) {
-                    ForEach(Array(shown.enumerated()), id: \.offset) { _, part in
-                        Capsule().fill(part.1)
-                            .frame(width: max(8, usable * CGFloat(part.0) / CGFloat(max(1, total))))
-                    }
-                }
-            }
-            .frame(height: 8)
-            .accessibilityHidden(true)
-            HStack(spacing: 16) {
-                tallyLabel(better, Text("better"), ForgeColor.charge)
-                tallyLabel(worse, Text("worse"), ForgeColor.effort)
-                tallyLabel(steady, Text("steady"), ForgeColor.tertiary)
-                Spacer(minLength: 0)
-            }
+    /// The page's two exports in one place: the week shown under "Week by week" as a picture, and the report over a
+    /// range of its own.
+    private var shareMenu: some View {
+        Menu {
+            Button(action: shareWeek) { Label("Share recap", systemImage: "photo") }
+                .disabled(weekDigest.isEmpty)
+            Button { showingReport = true } label: { Label("Export trends report", systemImage: "doc.richtext") }
+        } label: {
+            Label("Share", systemImage: "square.and.arrow.up")
         }
     }
 
-    private func tallyLabel(_ n: Int, _ word: Text, _ color: Color) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 7, height: 7)
-            Text(verbatim: "\(n)").font(.system(.footnote, weight: .semibold).monospacedDigit())
-                .foregroundStyle(ForgeColor.text)
-            word.font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Scores
-
-    enum Score: String, CaseIterable, Identifiable {
-        case charge, effort, rest
-        var id: String { rawValue }
-        /// The score's name as Today's rings say it (`DomainTheme.productName`): the name the wearer chose,
-        /// never the retired Charge, Effort and Rest that `WeeklyMetric.label` still carries for the narration.
-        var title: String {
-            switch self {
-            case .charge: DomainTheme.charge.productName
-            case .effort: DomainTheme.effort.productName
-            case .rest: DomainTheme.rest.productName
-            }
-        }
-        var color: Color {
-            switch self {
-            case .charge: StrandPalette.chargeColor
-            case .effort: StrandPalette.effortColor
-            case .rest: StrandPalette.restColor
-            }
-        }
-        /// The prepared series and the catalog key its detail page opens.
-        var seriesKey: String { switch self { case .charge: "recovery"; case .effort: "strain"; case .rest: "rest" } }
-        var metricKey: String { switch self { case .charge: "recovery"; case .effort: "strain"; case .rest: "sleep_performance" } }
-    }
-
-    private func format(_ s: Score) -> (Double) -> String {
-        switch s {
-        case .effort: { UnitFormatter.effortDisplay($0, scale: effortScale) }
-        default: { "\(Int($0.rounded()))" }
-        }
-    }
-
-    /// The three scores in one card: switch between them with the capsules on top. The chosen score's average
-    /// over the range, its move against the span before, and its line, as weekly averages from three months on and
-    /// monthly ones past two years (`TrendLongView`), so a long range reads as a shape rather than a comb.
-    private var scoreCard: some View {
-        let pts = metrics[score.seriesKey]?.points ?? []
-        let fmt = format(score)
-        let shown = line(score.seriesKey)
-        let importEnd = importEndDate(in: shown)
-        let rangeY: ClosedRange<Double> = score == .effort
-            ? HostedTrendData.valueRange(pts, fallback: 0...100, pad: 0.12) : 0...106
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                ForEach(Score.allCases) { s in
-                    let on = s == score
-                    Button { withAnimation(.snappy) { score = s } } label: {
-                        HStack(spacing: 6) {
-                            Circle().fill(s.color).frame(width: 8, height: 8)
-                            Text(verbatim: s.title)
-                                .font(.system(.subheadline, weight: on ? .semibold : .medium))
-                                .foregroundStyle(on ? ForgeColor.text : ForgeColor.secondary)
-                        }
-                        .padding(.horizontal, 12).frame(minHeight: 34)
-                        .background(Capsule().fill(on ? s.color.opacity(0.18) : Color.clear))
-                        .tapArea(5)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-                Spacer(minLength: 0)
-            }
-            if let avg = mean(pts) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: fmt(avg))
-                        .font(ForgeFont.rounded(40, .semibold)).monospacedDigit()
-                        .foregroundStyle(ForgeColor.text)
-                        .contentTransition(.numericText())
-                    Text("average").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
-                    Spacer(minLength: 8)
-                    changeBadge(for: score)
-                }
-            }
-            if pts.isEmpty, metricsKey != nil {
-                // Nothing stored for this score at all: say what is missing rather than draw an empty curve.
-                Text(DataBasisWording.emptyState(key: score.seriesKey))
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 120)
-                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
-            } else if shown.count >= 2 {
-                TrendChart(points: shown, gradient: Self.gradient(score.color), valueRange: rangeY,
-                           showsArea: true, showsBars: TrendChartStyle(rawValue: trendChartStyleRaw) == .bar,
-                           height: 190, valueFormat: fmt, accessibilityLabel: mean(pts).map(fmt) ?? "",
-                           nowCapColor: score.color, boundaryDate: importEnd)
-                    .id("\(score.rawValue)-\(range.rawValue)")
-                    .transition(.opacity)
-                if let importEnd { ForgeImportedHistoryEndNote(day: importEnd) }
-            } else if preparing {
-                // Not prepared yet: the curve's place, never "not enough days" before it knows (`LoadPhase`).
-                ForgeLinesLoading(lines: 3).frame(minHeight: 120, alignment: .topLeading)
-            } else {
-                Text("Not enough days in this range yet. Choose a longer range, or keep wearing the strap.")
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 120)
-                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
-            }
-            if !pts.isEmpty {
-                let parts = [shown.count >= 2 ? averagesCaption : nil,
-                             basisLine(score.seriesKey, catalogKey: score.seriesKey)].compactMap { $0 }
-                if !parts.isEmpty {
-                    Text(verbatim: parts.joined(separator: " · "))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                }
-            }
-            NavigationLink(value: TabRoute.metric(score.metricKey)) {
-                HStack {
-                    Text("More about \(score.title)").font(.system(.subheadline, weight: .semibold))
-                        .foregroundStyle(ForgeColor.accent)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(ForgeColor.tertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
-        .sensoryFeedback(.selection, trigger: score)
-    }
-
-    /// Where the chosen score's imported WHOOP history ends, when both sides show among `shown`.
-    private func importEndDate(in shown: [TrendPoint]) -> Date? {
-        guard let kind = ImportedHistoryEnd.Score(rawValue: score.seriesKey), let first = shown.first, let last = shown.last,
-              let day = ImportedHistoryEnd.line(at: importEnds[kind], firstShown: Self.dayParser.string(from: first.date),
-                                                lastShown: Self.dayParser.string(from: last.date))
-        else { return nil }
-        return Self.dayParser.date(from: day)
-    }
-
-    /// The score's move as a small badge: up or down, by how much, and whether that is good. Charge and Effort
-    /// read the summary's own rows; Rest, which the summary does not carry, goes through the same resolver
-    /// (`TrendWindow`) over the same two spans.
-    @ViewBuilder private func changeBadge(for s: Score) -> some View {
-        let change: (relative: Double, good: Bool?)? = {
-            switch s {
-            case .charge, .effort:
-                guard let row = rows.first(where: { $0.key == s.seriesKey }) else { return nil }
-                let good: Bool? = row.verdict == .better ? true : row.verdict == .worse ? false : nil
-                return (row.change, row.verdict == .steady ? nil : good)
-            case .rest:
-                let cal = Calendar.current
-                let today = cal.startOfDay(for: Date())
-                guard let cut = cal.date(byAdding: .day, value: -span, to: today),
-                      let start = cal.date(byAdding: .day, value: -2 * span, to: today),
-                      let moved = TrendWindow.change(of: restByDay.map { (key: $0.key, value: $0.value) },
-                                                     after: Repository.localDayKey(start),
-                                                     cut: Repository.localDayKey(cut),
-                                                     minimumReadings: TrendWindow.minimumReadings(forSpan: span)),
-                      let rel = moved.relative else { return nil }
-                return (rel, abs(rel) < 0.02 ? nil : rel > 0)
-            }
-        }()
-        if let change {
-            let pct = Int((abs(change.relative) * 100).rounded())
-            let color: Color = change.good == true ? ForgeColor.chargeInk
-                : change.good == false ? ForgeColor.effortInk : ForgeColor.secondary
-            HStack(spacing: 4) {
-                Image(systemName: pct == 0 ? "equal" : change.relative > 0 ? "arrow.up" : "arrow.down")
-                    .font(.system(size: 11, weight: .bold))
-                Text(verbatim: "\(pct) %")
-            }
-            .font(.system(.subheadline, weight: .semibold).monospacedDigit())
-            .foregroundStyle(color)
-            .padding(.horizontal, 10).frame(minHeight: 28)
-            .background(Capsule().fill(color.opacity(0.12)))
-            .fixedSize()
-            .accessibilityLabel(Text("Change: \(pct) %"))
-        }
-    }
-
-    // MARK: Heart signals
-
-    /// Heart rate variability and resting heart rate side by side, each with its range average and line. In
-    /// the colours the change list gives them, so a measure keeps one colour across the page.
-    private var heartSignals: some View {
-        let hrv = metrics["hrv"]?.points ?? []
-        let rhr = metrics["rhr"]?.points ?? []
-        return VStack(alignment: .leading, spacing: 10) {
-            ForgeSectionTitle(title: "Heart")
-            HStack(alignment: .top, spacing: 10) {
-                NavigationLink(value: TabRoute.metric("hrv")) {
-                    ForgeMetricTile(label: String(localized: "HRV"),
-                                    value: mean(hrv).map { "\(Int($0.rounded()))" }, unit: "ms",
-                                    trend: line("hrv").map(\.value), tint: TrendIllustration.color("hrv"),
-                                    badge: moveBadge("hrv") ?? emptyBadge("hrv", hrv), minHeight: 120,
-                                    loading: preparing)
-                }
-                .buttonStyle(LiquidPressStyle())
-                NavigationLink(value: TabRoute.metric("rhr")) {
-                    ForgeMetricTile(label: String(localized: "Resting heart rate"),
-                                    value: mean(rhr).map { "\(Int($0.rounded()))" }, unit: "bpm",
-                                    trend: line("rhr").map(\.value), tint: TrendIllustration.color("rhr"),
-                                    badge: moveBadge("rhr") ?? emptyBadge("rhr", rhr), minHeight: 120,
-                                    loading: preparing)
-                }
-                .buttonStyle(LiquidPressStyle())
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            if let basisText = heartBasisLine(hrv: hrv, rhr: rhr) {
-                Text(verbatim: basisText)
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
-            }
-        }
-    }
-
-    /// A heart tile with nothing stored says so on its badge, so the tile never shows a bare dash alone.
-    private func emptyBadge(_ key: String, _ pts: [TrendPoint]) -> (text: String, tone: ForgeBadge.Tone)? {
-        guard pts.isEmpty, metricsKey != nil else { return nil }
-        return (DataBasisWording.line(.empty, key: key), .neutral)
-    }
-
-    /// One quiet line under both heart tiles: said once when both rest on the same basis, else per measure.
-    private func heartBasisLine(hrv: [TrendPoint], rhr: [TrendPoint]) -> String? {
-        guard !hrv.isEmpty || !rhr.isEmpty,
-              let h = basisLine("hrv", catalogKey: "hrv"), let r = basisLine("rhr", catalogKey: "rhr") else { return nil }
-        if h == r { return String(localized: "Both: \(h)") }
-        var parts: [String] = []
-        if !hrv.isEmpty { parts.append(String(localized: "HRV: \(h)")) }
-        if !rhr.isEmpty { parts.append(String(localized: "Resting heart rate: \(r)")) }
-        return parts.joined(separator: " · ")
-    }
-
-    /// A heart signal's move over the range from the summary's own row, as the tile's badge: the measure is
-    /// left out of the list below, so this is the one place its change is said.
-    private func moveBadge(_ key: String) -> (text: String, tone: ForgeBadge.Tone)? {
-        guard let row = rows.first(where: { $0.key == key }) else { return nil }
-        let pct = Int((abs(row.change) * 100).rounded())
-        switch row.verdict {
-        case .steady: return (String(localized: "Steady"), .neutral)
-        case .better: return ((row.change > 0 ? "↑ " : "↓ ") + "\(pct) %", .good)
-        case .worse: return ((row.change > 0 ? "↑ " : "↓ ") + "\(pct) %", .attention)
-        case .neutral: return ((row.change > 0 ? "↑ " : "↓ ") + "\(pct) %", .neutral)
-        }
-    }
-
-    // MARK: Other measures
-
-    /// Every other measure the summary reads, in one grouped card: those that moved first with their before
-    /// and after, then the steady ones in one line. A tap opens the measure.
-    @ViewBuilder private var otherMeasures: some View {
-        let others = rows.filter { !Self.shownAbove.contains($0.key) }
-        let moved = others.filter { $0.verdict != .steady }
-        let steady = others.filter { $0.verdict == .steady }
-        if !others.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                ForgeSectionTitle(title: "Other measures")
-                ForgeGroup {
-                    ForEach(Array(moved.enumerated()), id: \.element.id) { i, row in
-                        if i > 0 { ForgeRowDivider(inset: 60) }
-                        NavigationLink(value: TabRoute.metricSourced(key: row.key, source: row.source)) {
-                            measureRow(row)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if !steady.isEmpty {
-                        if !moved.isEmpty { ForgeRowDivider(inset: 16) }
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Image(systemName: "equal.circle.fill")
-                                .foregroundStyle(ForgeColor.tertiary)
-                                .accessibilityHidden(true)
-                            Text("Holding steady: \(steady.map(\.title).formatted(.list(type: .and)))")
-                                .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(16)
-                    }
-                }
-            }
-        }
-    }
-
-    private func measureRow(_ row: TrendsChangeSummary.Row) -> some View {
-        let tint = TrendIllustration.color(row.key)
-        let color: Color = row.verdict == .better ? ForgeColor.chargeInk
-            : row.verdict == .worse ? ForgeColor.effortInk : ForgeColor.secondary
-        let pct = Int((abs(row.change) * 100).rounded())
-        return HStack(spacing: 12) {
-            Image(systemName: TrendIllustration.symbol(row.key, up: row.change > 0))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(tint.opacity(0.14)))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: row.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(2)
-                Text(verbatim: "\(row.before) → \(row.now)").font(.system(.subheadline).monospacedDigit())
-                    .foregroundStyle(ForgeColor.secondary).lineLimit(1).minimumScaleFactor(0.8)
-                // The recent span's readings: the "now" figure above rests on these.
-                Text(verbatim: DataBasisWording.line(DataBasis.count(readings: row.values.count - row.split), key: row.key))
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).lineLimit(2)
-            }
-            Spacer(minLength: 8)
-            HStack(spacing: 3) {
-                Image(systemName: row.change > 0 ? "arrow.up" : "arrow.down").font(.system(size: 10, weight: .bold))
-                Text(verbatim: "\(pct) %")
-            }
-            .font(.system(.footnote, weight: .semibold).monospacedDigit())
-            .foregroundStyle(color)
-            .padding(.horizontal, 8).frame(minHeight: 24)
-            .background(Capsule().fill(color.opacity(0.12)))
-            .fixedSize()
-            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(ForgeColor.tertiary)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Week by week
-
-    private var minWeekOffset: Int {
-        guard let earliest = history.first?.day else { return 0 }
-        let key = "\(earliest)|\(Repository.localDayKey(Date()))|\(TrainingPreferences.firstWeekday)"
-        if let known = memo.oldestWeek, known.key == key { return known.offset }
-        let offset = Self.weeksBack(to: earliest)
-        memo.oldestWeek = (key, offset)
-        return offset
-    }
-
-    private static func weeksBack(to earliest: String) -> Int {
-        guard let earliestStart = WeeklyDigestEngine.weekStart(containing: earliest, firstWeekday: TrainingPreferences.firstWeekday),
-              let thisStart = WeeklyDigestEngine.weekStart(containing: Repository.localDayKey(Date()), firstWeekday: TrainingPreferences.firstWeekday)
-        else { return 0 }
-        var off = 0, start = thisStart
-        while start > earliestStart && off > -520 {
-            start = WeeklyDigestEngine.addDays(start, -7)
-            off -= 1
-        }
-        return off
-    }
-
-    private var weekAnchorDay: String { WeeklyDigestEngine.addDays(Repository.localDayKey(Date()), weekOffset * 7) }
-
-    private var weekTitle: String {
-        switch weekOffset {
-        case 0: String(localized: "This week")
-        case -1: String(localized: "Last week")
-        default: String(localized: "\(-weekOffset) weeks ago")
-        }
-    }
-
-    /// The shown week's digest reads every stored day, so it is kept until the days, the week, the sleep traits or the
-    /// Effort scale change.
-    private var weekDigest: WeeklyDigest {
-        let days = history, anchor = weekAnchorDay
-        let key = "\(anchor)|\(repo.refreshSeq)|\(effortScaleRaw)|\(TrainingPreferences.firstWeekday)"
-        if let known = memo.digest, known.key == key, known.traits == repo.restTraits, memo.digestOf == days { return known.value }
-        let digest = WeeklyDigestSource.digest(from: days, anchorDay: anchor, restTraits: repo.restTraits)
-        memo.digest = (key, repo.restTraits, digest)
-        memo.digestOf = days
-        return digest
-    }
-
-    /// Any week back to the first one held: its three means, how its goals went and its days, with the
-    /// arrows beside the week's name and sharing as a small button, not a slab under the card.
-    private var weekSection: some View {
-        let digest = weekDigest
-        let atOldest = weekOffset <= minWeekOffset, atNewest = weekOffset >= 0
-        return VStack(alignment: .leading, spacing: 12) {
-            ForgeSectionTitle(title: "Week by week")
-            // The week's name between its arrows stands above the cards it steers, not in a card of its own:
-            // the digest and the days are cards already, and a card around them nested one in the other.
-            HStack(spacing: 8) {
-                weekArrow("chevron.left", label: "Previous week", disabled: atOldest) {
-                    weekOffset = max(minWeekOffset, weekOffset - 1)
-                    jumpDay = nil
-                }
-                VStack(spacing: 2) {
-                    Text(verbatim: weekTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                    Text(verbatim: "\(weeklyDigestRangeLabel(digest)) · \(String(localized: "\(digest.daysWithData)/7 days"))")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .lineLimit(1).minimumScaleFactor(0.85)
-                }
-                .frame(maxWidth: .infinity)
-                weekArrow("chevron.right", label: "Next week", disabled: atNewest) {
-                    weekOffset = min(0, weekOffset + 1)
-                    jumpDay = nil
-                }
-            }
-            jumpRow
-            if let jumpDay { dayCard(jumpDay) }
-            if digest.isEmpty {
-                Text("No readings this week").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 80)
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
-            } else {
-                WeeklyDigestContent(digest: digest, compact: true, showsHeader: false, liquidRings: true,
-                                    afterScores: AnyView(GoalsReviewBlock(period: .week, anyDay: digest.weekStart)),
-                                    showsDetail: false)
-                TrendsWeekByDay(days: history, weekStart: digest.weekStart, importedSleep: repo.importedSleep,
-                                restTraits: repo.restTraits, effortScale: effortScale)
-                Button {
-                    let page = WeeklyDigestContent(digest: digest, compact: true, showsHeader: true)
-                        .frame(width: 380).padding(24)
-                        .background(StrandPalette.surfaceBase)
-                        .environment(\.colorScheme, colorScheme)
-                    TrendsReportRenderer.exportPNG(page: page, suggestedName: "noop-recap-\(weekAnchorDay).png")
-                } label: {
-                    Label("Share recap", systemImage: "square.and.arrow.up")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                        .padding(.horizontal, 4)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .animation(.snappy, value: weekOffset)
-    }
-
-    /// "Jump to date": any day from the first one held to today. The week below moves to the week that holds it
-    /// (`TrendLongView.weekOffset`) and the day itself shows as its own card.
-    @ViewBuilder private var jumpRow: some View {
-        if let firstKey = history.first?.day, let first = StoreReader.localDay(fromKey: firstKey) {
-            let today = Date()
-            HStack(spacing: 10) {
-                DatePicker(selection: Binding(get: { jumpDay.flatMap(StoreReader.localDay(fromKey:)) ?? today },
-                                              set: { jump(to: Repository.localDayKey($0)) }),
-                           in: min(first, today)...today, displayedComponents: .date) {
-                    Text("Jump to date").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                }
-                .tint(ForgeColor.accent)
-                if jumpDay != nil {
-                    Button("Today") {
-                        jumpDay = nil
-                        weekOffset = 0
-                    }
-                    .buttonStyle(.bordered)
-                }
-            }
-        }
-    }
-
-    private func jump(to day: String) {
-        weekOffset = TrendLongView.weekOffset(to: day, today: Repository.localDayKey(Date()),
-                                              firstWeekday: TrainingPreferences.firstWeekday,
-                                              earliestDay: history.first?.day)
-        jumpDay = day
-    }
-
-    /// The picked day as it was stored: its three scores, the night and the two heart signals, each a dash where the
-    /// day holds none.
-    private func dayCard(_ key: String) -> some View {
-        let day = history.first { $0.day == key }
-        let date = StoreReader.localDay(fromKey: key) ?? Date()
-        // The scores and the night open their page on that day.
-        let pages: [ScoreDay.Kind?] = [.charge, .effort, .rest, .rest, nil, nil]
-        let figures: [(String, String)] = [
-            (Score.charge.title, day?.recovery.map { "\(Int($0.rounded()))" } ?? "–"),
-            (Score.effort.title, day?.strain.map(format(.effort)) ?? "–"),
-            (Score.rest.title, restByDay[key].map { "\(Int($0.rounded()))" } ?? "–"),
-            (String(localized: "Sleep"), day?.totalSleepMin.flatMap { $0 > 0 ? AppMessageText.clock($0) : nil } ?? "–"),
-            (String(localized: "HRV"), day?.avgHrv.map { "\(Int($0.rounded())) ms" } ?? "–"),
-            (String(localized: "Resting heart rate"), day?.restingHr.map { "\($0) bpm" } ?? "–"),
-        ]
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(AppLanguage.activeLocale)))
-                .font(.system(.headline)).foregroundStyle(ForgeColor.text)
-            if day == nil, restByDay[key] == nil {
-                Text("Nothing was recorded on this day.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: 3),
-                          alignment: .leading, spacing: 12) {
-                    // By position: in English the Rest score and the time asleep are both called "Sleep".
-                    ForEach(Array(figures.enumerated()), id: \.offset) { index, figure in
-                        let (label, value) = figure
-                        ForgeScoreDayLink(kind: pages[index], day: key) {
-                            Text(verbatim: value).font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.text)
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                            Text(verbatim: label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
-                        }
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
-    }
-
-    private func weekArrow(_ symbol: String, label: LocalizedStringKey, disabled: Bool, run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            Image(systemName: symbol).font(.system(.subheadline, weight: .bold))
-                .foregroundStyle(disabled ? ForgeColor.tertiary : ForgeColor.accent)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(StrandPalette.surfaceRaised.opacity(disabled ? 0.4 : 0.9)))
-                .tapArea(4)
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityLabel(Text(label))
+    private func shareWeek() {
+        let page = WeeklyDigestContent(digest: weekDigest, compact: true, showsHeader: true)
+            .frame(width: 380).padding(24)
+            .background(StrandPalette.surfaceBase)
+            .environment(\.colorScheme, colorScheme)
+        TrendsReportRenderer.exportPNG(page: page, suggestedName: "noop-recap-\(weekAnchorDay).png")
     }
 
     // MARK: Calendar
@@ -980,6 +352,176 @@ struct ForgeTrendsView: View {
         }
     }
 
+    // MARK: Week by week
+
+    private var minWeekOffset: Int {
+        guard let earliest = history.first?.day else { return 0 }
+        let key = "\(earliest)|\(Repository.localDayKey(Date()))|\(TrainingPreferences.firstWeekday)"
+        if let known = memo.oldestWeek, known.key == key { return known.offset }
+        let offset = Self.weeksBack(to: earliest)
+        memo.oldestWeek = (key, offset)
+        return offset
+    }
+
+    private static func weeksBack(to earliest: String) -> Int {
+        guard let earliestStart = WeeklyDigestEngine.weekStart(containing: earliest, firstWeekday: TrainingPreferences.firstWeekday),
+              let thisStart = WeeklyDigestEngine.weekStart(containing: Repository.localDayKey(Date()), firstWeekday: TrainingPreferences.firstWeekday)
+        else { return 0 }
+        var off = 0, start = thisStart
+        while start > earliestStart && off > -520 {
+            start = WeeklyDigestEngine.addDays(start, -7)
+            off -= 1
+        }
+        return off
+    }
+
+    private var weekAnchorDay: String { WeeklyDigestEngine.addDays(Repository.localDayKey(Date()), weekOffset * 7) }
+
+    private var weekTitle: String {
+        switch weekOffset {
+        case 0: String(localized: "This week")
+        case -1: String(localized: "Last week")
+        default: String(localized: "\(-weekOffset) weeks ago")
+        }
+    }
+
+    /// The shown week's digest reads every stored day, so it is kept until the days, the week, the sleep traits or the
+    /// Effort scale change.
+    private var weekDigest: WeeklyDigest {
+        let days = history, anchor = weekAnchorDay
+        let key = "\(anchor)|\(repo.refreshSeq)|\(effortScaleRaw)|\(TrainingPreferences.firstWeekday)"
+        if let known = memo.digest, known.key == key, known.traits == repo.restTraits, memo.digestOf == days { return known.value }
+        let digest = WeeklyDigestSource.digest(from: days, anchorDay: anchor, restTraits: repo.restTraits)
+        memo.digest = (key, repo.restTraits, digest)
+        memo.digestOf = days
+        return digest
+    }
+
+    /// Any week back to the first one held: its three means, how its goals went and its days, with the
+    /// arrows beside the week's name. Sharing it is in the page's menu.
+    private var weekSection: some View {
+        let digest = weekDigest
+        let atOldest = weekOffset <= minWeekOffset, atNewest = weekOffset >= 0
+        return VStack(alignment: .leading, spacing: 12) {
+            ForgeSectionTitle(title: "Week by week")
+            // The week's name between its arrows stands above the cards it steers, not in a card of its own:
+            // the digest and the days are cards already, and a card around them nested one in the other.
+            HStack(spacing: 8) {
+                weekArrow("chevron.left", label: "Previous week", disabled: atOldest) {
+                    weekOffset = max(minWeekOffset, weekOffset - 1)
+                    jumpDay = nil
+                }
+                VStack(spacing: 2) {
+                    Text(verbatim: weekTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: "\(weeklyDigestRangeLabel(digest)) · \(String(localized: "\(digest.daysWithData)/7 days"))")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                }
+                .frame(maxWidth: .infinity)
+                weekArrow("chevron.right", label: "Next week", disabled: atNewest) {
+                    weekOffset = min(0, weekOffset + 1)
+                    jumpDay = nil
+                }
+            }
+            jumpRow
+            if let jumpDay { dayCard(jumpDay) }
+            if digest.isEmpty {
+                Text("No readings this week").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 80)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+            } else {
+                WeeklyDigestContent(digest: digest, compact: true, showsHeader: false, liquidRings: true,
+                                    afterScores: AnyView(GoalsReviewBlock(period: .week, anyDay: digest.weekStart)),
+                                    showsDetail: false)
+                TrendsWeekByDay(days: history, weekStart: digest.weekStart, importedSleep: repo.importedSleep,
+                                restTraits: repo.restTraits, effortScale: effortScale)
+            }
+        }
+        .animation(.snappy, value: weekOffset)
+    }
+
+    /// "Jump to date": any day from the first one held to today. The week below moves to the week that holds it
+    /// (`TrendLongView.weekOffset`) and the day itself shows as its own card.
+    @ViewBuilder private var jumpRow: some View {
+        if let firstKey = history.first?.day, let first = StoreReader.localDay(fromKey: firstKey) {
+            let today = Date()
+            HStack(spacing: 10) {
+                DatePicker(selection: Binding(get: { jumpDay.flatMap(StoreReader.localDay(fromKey:)) ?? today },
+                                              set: { jump(to: Repository.localDayKey($0)) }),
+                           in: min(first, today)...today, displayedComponents: .date) {
+                    Text("Jump to date").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                }
+                .tint(ForgeColor.accent)
+                if jumpDay != nil {
+                    Button("Today") {
+                        jumpDay = nil
+                        weekOffset = 0
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+        }
+    }
+
+    private func jump(to day: String) {
+        weekOffset = TrendLongView.weekOffset(to: day, today: Repository.localDayKey(Date()),
+                                              firstWeekday: TrainingPreferences.firstWeekday,
+                                              earliestDay: history.first?.day)
+        jumpDay = day
+    }
+
+    /// The picked day as it was stored: its three scores, the night and the two heart signals, each a dash where the
+    /// day holds none.
+    private func dayCard(_ key: String) -> some View {
+        let day = history.first { $0.day == key }
+        let date = StoreReader.localDay(fromKey: key) ?? Date()
+        // The scores and the night open their page on that day.
+        let pages: [ScoreDay.Kind?] = [.charge, .effort, .rest, .rest, nil, nil]
+        let figures: [(String, String)] = [
+            (DomainTheme.charge.productName, day?.recovery.map { "\(Int($0.rounded()))" } ?? "–"),
+            (DomainTheme.effort.productName, day?.strain.map { UnitFormatter.effortDisplay($0, scale: effortScale) } ?? "–"),
+            (DomainTheme.rest.productName, store.restByDay[key].map { "\(Int($0.rounded()))" } ?? "–"),
+            (String(localized: "Sleep"), day?.totalSleepMin.flatMap { $0 > 0 ? AppMessageText.clock($0) : nil } ?? "–"),
+            (String(localized: "HRV"), day?.avgHrv.map { "\(Int($0.rounded())) ms" } ?? "–"),
+            (String(localized: "Resting heart rate"), day?.restingHr.map { "\($0) bpm" } ?? "–"),
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(AppLanguage.activeLocale)))
+                .font(.system(.headline)).foregroundStyle(ForgeColor.text)
+            if day == nil, store.restByDay[key] == nil {
+                Text("Nothing was recorded on this day.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: 3),
+                          alignment: .leading, spacing: 12) {
+                    // By position: in English the Rest score and the time asleep are both called "Sleep".
+                    ForEach(Array(figures.enumerated()), id: \.offset) { index, figure in
+                        let (label, value) = figure
+                        ForgeScoreDayLink(kind: pages[index], day: key) {
+                            Text(verbatim: value).font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.text)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                            Text(verbatim: label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    private func weekArrow(_ symbol: String, label: LocalizedStringKey, disabled: Bool, run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Image(systemName: symbol).font(.system(.subheadline, weight: .bold))
+                .foregroundStyle(disabled ? ForgeColor.tertiary : ForgeColor.accent)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(StrandPalette.surfaceRaised.opacity(disabled ? 0.4 : 0.9)))
+                .tapArea(4)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(Text(label))
+    }
+
     // MARK: More
 
     private var moreSection: some View {
@@ -999,13 +541,6 @@ struct ForgeTrendsView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(yearLetterLoading)
-                ForgeRowDivider(inset: 56)
-                Button { showingReport = true } label: {
-                    ForgeRow(systemImage: "doc.richtext", tint: ForgeColor.accent,
-                             title: String(localized: "Export trends report"),
-                             subtitle: String(localized: "A one-page PDF to keep or share"))
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -1030,58 +565,6 @@ struct ForgeTrendsView: View {
     }
 
     // MARK: Helpers
-
-    /// How the page's lines are drawn (`TrendLongView.granularity`): every day under three months, weekly means up to
-    /// two years, monthly means beyond. All history takes the span the stored days reach.
-    private var lineGranularity: TrendLongView.Granularity {
-        let today = Repository.localDayKey(Date())
-        let span = range.days ?? history.first.flatMap { first in
-            TrendLongView.epochDay(first.day).flatMap { f in TrendLongView.epochDay(today).map { $0 - f + 1 } }
-        } ?? 0
-        return TrendLongView.granularity(spanDays: span)
-    }
-
-    /// The caption beside a drawn line, nil while it shows every day.
-    private var averagesCaption: String? {
-        switch lineGranularity {
-        case .day: return nil
-        case .week: return String(localized: "Weekly averages")
-        case .month: return String(localized: "Monthly averages")
-        }
-    }
-
-    /// The points as the core draws them: each week's or month's mean, dated at its first reading. Display only: the
-    /// average beside the chart is taken from the daily points.
-    /// Built once per preparation and measure: a long range parses and formats a date for every day of it.
-    private func line(_ seriesKey: String) -> [TrendPoint] {
-        let pts = metrics[seriesKey]?.points ?? []
-        let granularity = lineGranularity
-        guard granularity != .day, let metricsKey else { return bucketed(pts, granularity) }
-        let key = "\(metricsKey)|\(granularity)|\(TrainingPreferences.firstWeekday)"
-        if memo.linesKey != key { memo.linesKey = key; memo.lines = [:] }
-        if let known = memo.lines[seriesKey] { return known }
-        let built = bucketed(pts, granularity)
-        memo.lines[seriesKey] = built
-        return built
-    }
-
-    private func bucketed(_ pts: [TrendPoint], _ granularity: TrendLongView.Granularity) -> [TrendPoint] {
-        guard granularity != .day else { return pts }
-        let keyed = pts.map { (day: Self.dayParser.string(from: $0.date), value: $0.value) }
-        let segments = Dictionary(zip(keyed.map(\.day), pts.map(\.segment)), uniquingKeysWith: { first, _ in first })
-        return TrendLongView.buckets(keyed, granularity: granularity, firstWeekday: TrainingPreferences.firstWeekday)
-            .compactMap { b in
-                Self.dayParser.date(from: b.day).map { TrendPoint(date: $0, value: b.value, segment: segments[b.day] ?? "default") }
-            }
-    }
-
-    private func mean(_ pts: [TrendPoint]) -> Double? {
-        pts.isEmpty ? nil : pts.map(\.value).reduce(0, +) / Double(pts.count)
-    }
-
-    private static func gradient(_ color: Color) -> Gradient {
-        Gradient(stops: [.init(color: color.opacity(0.55), location: 0), .init(color: color, location: 1)])
-    }
 
     private static let dayParser: DateFormatter = {
         let f = DateFormatter()

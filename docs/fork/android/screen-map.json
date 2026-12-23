@@ -32,7 +32,7 @@
     },
     "today": {
       "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "StrandiOS/Forge/StrapSyncWarningCard.swift", "StrandiOS/Forge/ForgeWhatIsComing.swift", "StrandiOS/Forge/ForgeFirstSyncLine.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWhatIsComing.kt", "android/app/src/main/java/com/noop/ui/forge/StrapSyncWarningCard.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeChangeSummary.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWhatIsComing.kt", "android/app/src/main/java/com/noop/ui/forge/StrapSyncWarningCard.kt"]
     },
     "jet-lag": {
       "ios": ["StrandiOS/Forge/ForgeJetLag*.swift"],
@@ -76,7 +76,7 @@
     },
     "trends": {
       "ios": ["StrandiOS/Forge/ForgeImportedHistoryEndNote.swift", "StrandiOS/Forge/ForgeTrendsView.swift", "Strand/Screens/Trends*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeImportedHistoryEnd.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeTrends.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeImportedHistoryEnd.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeTrends*.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt"]
     },
     "ageless": {
       "ios": ["StrandiOS/Forge/ForgeAge*.swift", "StrandiOS/Forge/ForgeAgingSpeed.swift", "Strand/Screens/AgeLess*.swift", "Strand/Screens/Healthspan*.swift"],

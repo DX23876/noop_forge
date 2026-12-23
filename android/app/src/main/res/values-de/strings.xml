@@ -2541,7 +2541,6 @@
     <string name="forge_blood_oxygen">SpO₂</string>
     <string name="forge_breathing">Atmung</string>
     <string name="forge_sleep">Schlaf</string>
-    <string name="forge_steps">Schritte</string>
     <string name="forge_no_data">Noch keine Daten</string>
     <string name="forge_previous_day">Vorheriger Tag</string>
     <string name="forge_next_day">Nächster Tag</string>
@@ -4428,21 +4427,6 @@
     <string name="forge_tr_hrv">Herzfrequenzvariabilität</string>
     <string name="forge_tr_rhr">Ruhepuls</string>
     <string name="forge_tr_trend">Trend</string>
-    <string name="forge_tr_no_change">Keine echte Veränderung. Gleichbleibend ist gut, wenn der Wert dort liegt, wo du ihn haben willst.</string>
-    <string name="forge_tr_steady_word">stabil</string>
-    <string name="forge_tr_worse">schlechter</string>
-    <string name="forge_tr_better">besser</string>
-    <string name="forge_tr_moved_most">%1$s hat sich am stärksten verändert.</string>
-    <string name="forge_tr_needs_attention">%1$s braucht gerade die meiste Aufmerksamkeit.</string>
-    <string name="forge_tr_improved_most">%1$s hat sich am stärksten verbessert.</string>
-    <string name="forge_tr_steady_title">Stabil</string>
-    <string name="forge_tr_mixed">Gemischtes Bild</string>
-    <string name="forge_tr_tougher">Anstrengendere Phase</string>
-    <string name="forge_tr_strong">Starke Phase</string>
-    <plurals name="forge_tr_compared">
-        <item quantity="one">Verglichen mit dem %1$d Tag davor</item>
-        <item quantity="other">Verglichen mit den %1$d Tagen davor</item>
-    </plurals>
     <string name="forge_tr_changed">Was sich geändert hat</string>
     <string name="forge_tr_training_history">Trainingsverlauf</string>
     <string name="forge_tr_training_history_sub">Kraft, Cardio und Einheitslast über Monate und Jahre</string>

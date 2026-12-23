@@ -5,7 +5,6 @@
     <!-- Trends ranges -->
     <string name="forge_lv_2y_short">2 года</string>
     <string name="forge_lv_last_2_years">Последние 2 года</string>
-    <string name="forge_lv_monthly_averages">Средние за месяц</string>
     <!-- Jump to a date -->
     <string name="forge_lv_jump">Перейти к дате</string>
     <string name="forge_lv_today">Сегодня</string>

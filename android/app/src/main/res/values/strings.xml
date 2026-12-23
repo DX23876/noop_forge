@@ -2591,7 +2591,6 @@
     <string name="forge_blood_oxygen">SpO₂</string>
     <string name="forge_breathing">Breathing</string>
     <string name="forge_sleep">Sleep</string>
-    <string name="forge_steps">Steps</string>
     <string name="forge_no_data">No data yet</string>
     <string name="forge_previous_day">Previous day</string>
     <string name="forge_next_day">Next day</string>
@@ -4490,21 +4489,6 @@
     <string name="forge_tr_hrv">Heart rate variability</string>
     <string name="forge_tr_rhr">Resting heart rate</string>
     <string name="forge_tr_trend">Trend</string>
-    <string name="forge_tr_no_change">No real change. Steady is good when the level is where you want it.</string>
-    <string name="forge_tr_steady_word">steady</string>
-    <string name="forge_tr_worse">worse</string>
-    <string name="forge_tr_better">better</string>
-    <string name="forge_tr_moved_most">%1$s moved the most.</string>
-    <string name="forge_tr_needs_attention">%1$s needs the most attention.</string>
-    <string name="forge_tr_improved_most">%1$s improved the most.</string>
-    <string name="forge_tr_steady_title">Steady</string>
-    <string name="forge_tr_mixed">Mixed picture</string>
-    <string name="forge_tr_tougher">Tougher stretch</string>
-    <string name="forge_tr_strong">Strong stretch</string>
-    <plurals name="forge_tr_compared">
-        <item quantity="one">Compared with the %1$d day before</item>
-        <item quantity="other">Compared with the %1$d days before</item>
-    </plurals>
     <string name="forge_tr_changed">What changed</string>
     <string name="forge_tr_training_history">Training history</string>
     <string name="forge_tr_training_history_sub">Strength, cardio and session load over months and years</string>

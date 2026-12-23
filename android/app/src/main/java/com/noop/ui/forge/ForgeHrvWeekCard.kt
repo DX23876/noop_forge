@@ -45,33 +45,37 @@ import kotlin.math.roundToInt
 /**
  * The week's HRV on the HRV page (iOS `HRVWeekCard`): one line saying where the week's average sits against the wearer's
  * usual, and that average over four weeks with the usual range behind it, on its own ms scale. Reading and words are
- * the core's ([CoreHrvWeek]). Draws nothing until the core has answered.
+ * the core's ([CoreHrvWeek]). Draws nothing until the core has answered. The hosted HRV page gives it the classic card;
+ * Trends draws it on its own ([onForgePage]).
  */
 @Composable
-internal fun ForgeHrvWeekCard(nights: List<Pair<String, Double>>, tint: Color) {
+internal fun ForgeHrvWeekCard(nights: List<Pair<String, Double>>, tint: Color, onForgePage: Boolean = false) {
     val today = logicalDayNow().toString()
     val reading by produceState<CoreHrvWeek.Reading?>(null, nights, today) {
         value = withContext(Dispatchers.Default) { CoreHrvWeek.read(nights, today) }
     }
     val r = reading ?: return
+    if (onForgePage) ForgeCard(Modifier.fillMaxWidth()) { WeekReading(r, tint) } else NoopCard { WeekReading(r, tint) }
+}
+
+@Composable
+private fun WeekReading(r: CoreHrvWeek.Reading, tint: Color) {
     val colors = Forge.colors
-    NoopCard {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Text(r.line, style = Forge.type.headline, color = colors.text, modifier = Modifier.semantics { heading() })
-            val low = r.lowMs
-            val high = r.highMs
-            if (low != null && high != null) {
-                if (r.trail.size > 1) WeekBandChart(r.trail, low, high, tint, r.line)
-                Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Key(StudioText.t("Your usual range")) {
-                        Box(Modifier.width(16.dp).height(10.dp).background(colors.charge.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
-                    }
-                    Key(StudioText.t("7-day average")) { Box(Modifier.width(16.dp).height(2.dp).background(tint)) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Text(r.line, style = Forge.type.headline, color = colors.text, modifier = Modifier.semantics { heading() })
+        val low = r.lowMs
+        val high = r.highMs
+        if (low != null && high != null) {
+            if (r.trail.size > 1) WeekBandChart(r.trail, low, high, tint, r.line)
+            Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Key(StudioText.t("Your usual range")) {
+                    Box(Modifier.width(16.dp).height(10.dp).background(colors.charge.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
                 }
+                Key(StudioText.t("7-day average")) { Box(Modifier.width(16.dp).height(2.dp).background(tint)) }
             }
-            r.detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
         }
+        r.detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
     }
 }
 
