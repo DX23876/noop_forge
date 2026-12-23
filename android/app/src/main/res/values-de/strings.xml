@@ -8735,7 +8735,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="coach_setup_server_url">Server-URL</string>
     <string name="coach_setup_key_optional">API-Schlüssel (optional)</string>
     <string name="jb_how_was_yesterday">Wie war gestern?</string>
-    <string name="jb_morning_lead">Bevor du auf die heutigen Werte schaust: ein paar Tipps zu gestern.</string>
+    <string name="jb_morning_lead">Bevor du auf die heutigen Werte schaust: Tippe kurz an, wie gestern war.</string>
     <string name="data_sources_intro">Alles bleibt auf diesem Telefon. Hol deinen Verlauf einmal herein, dann gehört er dir.</string>
     <string name="data_sources_whoop_subtitle">Erholung, Belastung, Schlaf und Trainings, lokal gespeichert. Importiere einen vollständigen WHOOP-Datenexport (.zip) von app.whoop.com → Data Management, dann ist dein ganzer Verlauf in etwa einer Minute da.</string>
     <string name="data_sources_apple_subtitle">Importiere Puls, HRV, Schlaf, SpO₂ und Schritte aus einem Apple-Health-Export. Auf einem iPhone: Health-App → Foto antippen → Alle Gesundheitsdaten exportieren, dann die .zip hier importieren.</string>
