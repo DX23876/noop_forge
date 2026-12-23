@@ -1167,26 +1167,6 @@ struct ForgeWeekPlanWidget: View {
     }
 }
 
-/// The coach's latest stored brief line, the same one the Home Screen widget quotes.
-struct ForgeCoachNoteWidget: View {
-    private var note: String? {
-        guard let text = UserDefaults(suiteName: WidgetSnapshot.suiteName)?.string(forKey: "coachBrief.widgetText")?
-            .replacingOccurrences(of: "**", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-        return text.split(separator: "\n").first.map(String.init)
-    }
-
-    var body: some View {
-        ForgePictureTile(symbol: "sparkles", accent: "text.bubble.fill", tint: StrandPalette.metricPurple) {
-            Text("Coach note").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            Text(note ?? String(localized: "No note yet."))
-                .font(.system(.subheadline, weight: .medium))
-                .foregroundStyle(note == nil ? ForgeColor.secondary : ForgeColor.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
 /// Momentum on Today, drawn as what it is: the app's messages, not a measure (owner 2026-12-07). The open messages lie
 /// as a stack of cards: the first one whole, with its check mark, and the next ones peeking out under it. Ticking the
 /// first one off puts it away for today and the next slides up; a swipe to the left hides it from the tile only; a tap
@@ -2110,13 +2090,13 @@ struct ForgeAgeLessWideWidget: View {
 /// The latest session: sport, when and how long, and its Effort. Opens the workout.
 struct ForgeLastWorkoutWidget: View {
     @EnvironmentObject private var repo: Repository
-    @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     /// The latest session as the last read found it, kept for the next build of the card (`ForgeLastValues`).
     @State private var row: WorkoutRow? = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey)
     @State private var loaded = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey) as WorkoutRow? != nil
     private static let memoryKey = "lastWorkout.row"
     /// Small: how long it was. Over two columns: the sport beside it.
     var compact: TileSize? = nil
+    @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     var body: some View {
         Group {
@@ -2137,7 +2117,7 @@ struct ForgeLastWorkoutWidget: View {
                               } : nil)
             } else if let row {
                 ForgeWidgetCard(title: String(localized: "Latest workout"), symbol: "figure.run", tint: ForgeColor.effort,
-                                route: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) { card(row) }
+                                route: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) { ForgeLastWorkoutCard(row: row) }
             } else {
                 ForgeWidgetCard(title: String(localized: "Latest workout"), symbol: "figure.run", tint: ForgeColor.effort,
                                 route: ForgeRoute.workouts) {
@@ -2161,7 +2141,7 @@ struct ForgeLastWorkoutWidget: View {
 
     /// "56 min" under an hour, "1:12 h" from there.
     private static func length(_ row: WorkoutRow) -> (value: String, unit: String) {
-        let minutes = (row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60
+        let minutes = ((row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60).rounded()
         return minutes < 60 ? (String(Int(minutes)), String(localized: "min"))
             : (ForgeTodayView.hoursMinutes(minutes), String(localized: "h"))
     }
@@ -2171,41 +2151,6 @@ struct ForgeLastWorkoutWidget: View {
         return LiquidTodayView.workoutDayText(start) + " "
             + start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
     }
-
-    private func card(_ row: WorkoutRow) -> some View {
-        let tint = AppleInspiredColors.role(forSport: row.sport).color
-        let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
-        let minutes = (row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                // The sport's symbol in its colour, no square behind it (calm-chrome round, 2026-12-14).
-                WorkoutTypeIcon(workoutType: row.sport, size: 22, weight: .semibold, color: tint)
-                    .frame(width: 32, height: 40)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                        .font(.system(.headline)).foregroundStyle(ForgeColor.text).lineLimit(1)
-                    Text(verbatim: LiquidTodayView.workoutDayText(start) + " "
-                         + start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
-                         + " · " + String(localized: "\(Int(minutes)) min"))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                if let strain = row.strain {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(ForgeToday.effortText(strain, scale: UnitPrefs.resolveEffortScale(effortScaleRaw)))
-                            .font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
-                        Text(DomainTheme.effort.productName).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
-                    }
-                }
-            }
-            // Where the effort went: the heart-rate zones of the session, when it stored them.
-            if let zones = WorkoutZones.percents(row.zonesJSON) {
-                ForgeZoneBar(percents: zones, minutes: minutes)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
 }
 
 /// Today's burn against a usual day: the total, one bar of its parts and each part with its figure. What was eaten is
@@ -2459,26 +2404,3 @@ struct ForgeWidgetGallery: View {
     }
 }
 #endif
-
-/// A Today tile with its picture: the subject drawn small in its colour on the left, the words on the
-/// right, the card washed in the same colour, as Trends' coach cards are.
-struct ForgePictureTile<Content: View>: View {
-    let symbol: String
-    let accent: String
-    let tint: Color
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            CoachPicture(main: symbol, accentA: accent, accentB: "sparkle", tint: tint)
-                .frame(width: CoachPictureSize.small, height: CoachPictureSize.small)
-            VStack(alignment: .leading, spacing: 4) { content() }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // The colour stays in the picture: Today holds many tiles side by side, and a wash on each
-        // card in its own colour turned the board into a rainbow.
-        .background(ForgeCardSurface(radius: ForgeRadius.card))
-    }
-}

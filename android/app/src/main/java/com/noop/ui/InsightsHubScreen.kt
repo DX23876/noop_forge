@@ -635,7 +635,7 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
 
 /** A behaviour's colour by what it is about (iOS `BehaviourLook.of`), matched on its id and its name. */
 @Composable
-private fun behaviourTint(question: String): Color {
+internal fun behaviourTint(question: String): Color {
     val q = question.lowercase(Locale.ROOT)
     fun has(vararg words: String) = words.any { q.contains(it) }
     return when {

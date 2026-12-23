@@ -77,6 +77,8 @@ public enum CoreGoals {
         public var projected: Double? = nil
         /// The line a days goal's readings are drawn against: its own threshold or the tracker's default.
         public var weekLine: Double? = nil
+        /// How Today's goals card draws and words this goal (`GoalTodayShape`), the same as on the iPhone.
+        var shape: GoalTodayShape? = nil
     }
 
     /// A long-term goal as `GoalTrackingSnapshot` reads it.
@@ -91,12 +93,17 @@ public enum CoreGoals {
         public var kind: String = ""
         /// Whether the page offers "Edit goal": a weight goal with a start and a target, not one that keeps a weight.
         public var canEdit: Bool = false
+        /// The goal's symbol as the iPhone names it, and its picture on Today's goals card (`GoalTodayShape`).
+        public var icon: String = ""
+        var shape: GoalTodayShape? = nil
     }
 
     /// One daily goal on one day (`GoalActionOccurrence`).
     public struct Action: Encodable {
         public var id: String, actionId: String, title: String, kind: String, day: String
         public var isCompleted: Bool, isAutomatic: Bool, measured: Double?, measuredTarget: Double?
+        /// The words of the goal's chip on Today ("7,328 / 10,000", "Creatine"), as the iPhone's chip says them.
+        public var chip: String = ""
     }
 
     /// A metric the setup can offer: available once its source has delivered data, with its own target range.
@@ -553,7 +560,8 @@ public enum CoreGoals {
             contexts: GoalContext.contexts(of: goal).map(\.rawValue), isProrated: s.result.isProrated,
             dayReadings: s.dayReadings, todayClosed: s.todayClosed, rampSuggestion: s.rampSuggestion,
             projected: s.result.projected,
-            weekLine: goal.metric.aggregation == .hitDays ? goal.threshold ?? goal.metric.defaultThreshold : nil)
+            weekLine: goal.metric.aggregation == .hitDays ? goal.threshold ?? goal.metric.defaultThreshold : nil,
+            shape: GoalTodayShape(s))
     }
 
     @MainActor
@@ -575,7 +583,8 @@ public enum CoreGoals {
                         currentStreak: s.currentStreak, bestStreak: s.bestStreak,
                         periodGoalIds: children.map(\.id.uuidString),
                         statusText: word?.text, statusTone: word?.tone.rawValue, kind: s.goal.kind.rawValue,
-                        canEdit: s.goal.kind == .weight && s.goal.measure?.band == nil)
+                        canEdit: s.goal.kind == .weight && s.goal.measure?.band == nil,
+                        icon: GoalCatalog.template(for: s.goal)?.icon ?? s.goal.kind.icon, shape: GoalTodayShape(s))
     }
 
     @MainActor
@@ -623,7 +632,7 @@ public enum CoreGoals {
         }
         return Action(id: o.id, actionId: o.action.id.uuidString, title: o.action.title, kind: kind, day: o.day,
                       isCompleted: o.isCompleted, isAutomatic: o.isAutomatic, measured: o.measured,
-                      measuredTarget: o.measuredTarget)
+                      measuredTarget: o.measuredTarget, chip: o.chipText)
     }
 
     // MARK: Host

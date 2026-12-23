@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -25,10 +23,8 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -41,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -343,65 +338,6 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                              if (entry.routine == null) ForgeWeekDay.State.Open else ForgeWeekDay.State.Planned,
                              isToday = entry.day == today)
             }, trainingAccent)
-        }
-    }
-}
-
-/**
- * Fork (DX23876), Forge parity 2026-11: Today's "What works for your Charge" card, as iOS's `ForgeWhatWorksWidget`:
- * the three journal habits that moved Charge the most, from the same ranking the Insights page draws, each on a bar
- * out from the middle (right raised it, left lowered it) in the colours of better and worse. Opens Insights. iOS
- * gives each habit its own symbol; Android has no such table yet, so every row carries the journal's.
- */
-@Composable
-internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
-    val colors = Forge.colors
-    val days by viewModel.recentDays.collectAsState()
-    val hub = remember { com.noop.ui.InsightsHubViewModel() }
-    val state by hub.state.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(days) { hub.load(context.applicationContext, viewModel, days) }
-    val top = remember(state) { hub.rankFor(state, com.noop.ui.InsightsOutcome.Recovery).take(3) }
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        WidgetHead(stringResource(R.string.forge_w_what_works), Icons.Rounded.TravelExplore, colors.charge)
-        if (top.isEmpty()) {
-            if (state.loaded) ForgeTileEmpty(Icons.Rounded.EditNote, stringResource(R.string.forge_ww_empty), colors.charge)
-        } else {
-            val widest = top.maxOf { kotlin.math.abs(it.row.shownDelta ?: 0.0) }.coerceAtLeast(1.0)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                top.forEach { r ->
-                    // The stored difference in Charge points, adjusted for the day's strain, sleep and weekend.
-                    val pct = r.row.shownDelta ?: 0.0
-                    val tint = if (pct >= 0) colors.charge else colors.effort
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(24.dp).background(colors.accent.copy(alpha = 0.16f), RoundedCornerShape(6.dp)),
-                                contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.EditNote, contentDescription = null, tint = colors.accent, modifier = Modifier.size(14.dp))
-                            }
-                            Text(r.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.text,
-                                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-                            Text((if (pct >= 0) "+" else "−") + Math.round(kotlin.math.abs(pct)),
-                                 style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-                        }
-                        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(6.dp)
-                                .background(colors.textSecondary.copy(alpha = 0.14f), CircleShape)) {
-                            val half = maxWidth / 2
-                            val width = maxOf(4.dp, half * (kotlin.math.abs(pct) / widest).toFloat())
-                            Box(Modifier.padding(start = half).width(1.dp).height(6.dp).background(colors.textSecondary.copy(alpha = 0.4f)))
-                            Box(Modifier.padding(start = if (pct >= 0) half else half - width).width(width).height(6.dp)
-                                    .drawBehind {
-                                        drawRoundRect(tint.copy(alpha = ForgeGlow.alpha(colors.dark) * 0.5f),
-                                                      topLeft = androidx.compose.ui.geometry.Offset(-2f, -3f),
-                                                      size = androidx.compose.ui.geometry.Size(size.width + 4f, size.height + 6f),
-                                                      cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height))
-                                    }
-                                    .background(tint, CircleShape))
-                        }
-                    }
-                }
-            }
         }
     }
 }
