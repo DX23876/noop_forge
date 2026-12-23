@@ -156,7 +156,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreDietPlan.loadLinked(context) }?.let { dietPlan = it }
     }
     var planResolved by remember { mutableStateOf<CoreDietPlan.Resolved?>(null) }
-    var keepFailed by remember { mutableStateOf(false) }
+    var keepFailed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var planWeek by remember { mutableStateOf<CoreDietPlan.Outcome?>(null) }
     var planWeekApplied by remember { mutableStateOf(false) }
     var planInputs by remember { mutableStateOf<Pair<Double?, Double?>>(null to null) }

@@ -754,11 +754,11 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
         CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
             contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
-        var ending by remember { mutableStateOf(false) }
+        var ending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         TextButton(onClick = { ending = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.diet_end_plan), color = colors.effort)
         }
-        // As iOS's end dialog: the plan's goal of today can stay as the wearer's own, or the goals from before act again.
+        // As iOS's end dialog: the plan's average day can stay as the wearer's own goal, or the goals from before act again.
         if (ending) androidx.compose.material3.AlertDialog(onDismissRequest = { ending = false },
             title = { Text(stringResource(R.string.diet_end_question)) },
             text = { Text(stringResource(R.string.diet_end_message)) },
