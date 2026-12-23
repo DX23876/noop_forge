@@ -7593,5 +7593,9 @@
   "Your plan is still running. Try again in a moment.": "你的計畫仍在進行。請稍後再試。",
   "%@ longer than usual": "比平常多 %@",
   "%@ shorter than usual": "比平常少 %@",
-  "Wide · seven nights against your usual": "寬 · 七晚與平常對比"
+  "Wide · seven nights against your usual": "寬 · 七晚與平常對比",
+  "Alarm": "鬧鐘",
+  "Set an alarm": "設定鬧鐘",
+  "for %@ h of sleep": "可睡 %@ 小時",
+  "Wide · what you burned today and its parts": "寬 · 今日消耗及其組成"
 }

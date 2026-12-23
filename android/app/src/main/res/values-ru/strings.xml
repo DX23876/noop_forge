@@ -4849,12 +4849,9 @@
     <string name="forge_tl_empty_today">Запишите тренировку, и NOOP сравнит её с вашей обычной нагрузкой.</string>
     <string name="forge_ew_energy">Энергия</string>
     <string name="forge_ew_nothing">Сегодня пока ничего не записано.</string>
-    <string name="forge_ew_resting">регулярное восстановление</string>
-    <string name="forge_ew_active">Активно</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Сегодня ничего примечательного.</string>
     <string name="forge_mw_all_seen">На сегодня всё просмотрено. Страница Momentum их хранит.</string>
-    <string name="forge_mw_open">%1$d к просмотру</string>
     <string name="forge_wp_of7">%1$d из 7</string>
     <string name="forge_nx_none">На ближайшие дни тренировок не запланировано.</string>
     <string name="forge_ch_wait">Пока мало дней. Через две недели здесь появится, что изменилось.</string>
@@ -4867,9 +4864,7 @@
     <string name="forge_ln_none">Пока нет ночи.</string>
     <string name="forge_w_tonight">Сегодня ночью</string>
     <string name="forge_w_tonight_sub">Широкий · время отхода ко сну для полной ночи и будильник</string>
-    <string name="forge_tn_in_bed">в постели</string>
     <string name="forge_tn_now">Пора спать</string>
-    <string name="forge_tn_full">Время сна для полной ночи</string>
     <string name="forge_tn_in_min">Через %1$d мин</string>
     <string name="forge_tn_in_h">Через %1$s ч</string>
     <string name="forge_w_week_plan">План на эту неделю</string>
@@ -6011,7 +6006,6 @@
     <string name="forge_g_goals">Цели</string>
     <string name="forge_g_goals_sub">Широкий · цели этой недели</string>
     <string name="forge_g_energy">Энергия</string>
-    <string name="forge_g_energy_sub">Широкий · потрачено и съедено сегодня</string>
     <string name="forge_g_last_workout">Последняя тренировка</string>
     <string name="forge_g_last_workout_sub">Широкий · последняя тренировка и её Strain</string>
     <string name="forge_g_last_night">Последняя ночь</string>
@@ -7185,7 +7179,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sec_food">Питание</string>
     <string name="forge_sec_mind">Разум</string>
     <string name="forge_g_measure_wide_sub">Широко · его тридцать дней</string>
-    <string name="forge_m_sleep_debt">Долг сна</string>
     <string name="forge_m_zones13">Пульсовые зоны 1-3</string>
     <string name="forge_m_zones45">Пульсовые зоны 4-5</string>
     <string name="forge_m_body_fat">Жир в организме</string>
@@ -7208,14 +7201,9 @@ NOOP не задаёт фиксированный порог, а берёт ег
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% дня спокойно</string>
     <string name="forge_nut_title">Питание</string>
-    <string name="forge_nut_left">осталось сегодня</string>
     <string name="forge_nut_eaten_of">Съедено %1$s из %2$s ккал</string>
-    <string name="forge_nut_macros">Б %1$d · У %2$d · Ж %3$d г</string>
-    <string name="forge_nut_macros_goal">Б %1$d/%2$d · У %3$d/%4$d · Ж %5$d/%6$d г</string>
     <string name="forge_nut_week">Эта неделя</string>
     <string name="forge_g_nutrition_sub">Маленький · сколько осталось сегодня</string>
-    <string name="forge_nut_grams">%1$d г</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d г</string>
     <string name="forge_as_end">Завершить</string>
     <string name="forge_as_holds_today">На сегодня</string>
     <string name="forge_as_holds_until_changed">Пока не измените</string>

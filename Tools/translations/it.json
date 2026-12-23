@@ -7532,5 +7532,9 @@
   "Your plan is still running. Try again in a moment.": "Il tuo piano continua. Riprova tra poco.",
   "%@ longer than usual": "%@ in più del solito",
   "%@ shorter than usual": "%@ in meno del solito",
-  "Wide · seven nights against your usual": "Largo · sette notti rispetto al solito"
+  "Wide · seven nights against your usual": "Largo · sette notti rispetto al solito",
+  "Alarm": "Sveglia",
+  "Set an alarm": "Imposta una sveglia",
+  "for %@ h of sleep": "per %@ h di sonno",
+  "Wide · what you burned today and its parts": "Largo · quanto hai bruciato oggi e le sue parti"
 }

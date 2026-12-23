@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Air
@@ -47,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,6 +56,7 @@ import com.noop.R
 import com.noop.alarm.WindDownStore
 import com.noop.core.CoreCoach
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
@@ -74,71 +77,64 @@ internal fun WidgetHead(title: String, icon: androidx.compose.ui.graphics.vector
 }
 
 /**
- * Fork (DX23876), Forge parity 2026-11: Today's "Tonight" card, as iOS's `ForgeTonightWidget`. Tonight's bedtime is
- * tomorrow's wake time minus the sleep need, the same inputs the wind-down nudge counts back from (the phone alarm's
- * wake time, its per-day override and the wind-down sleep need), so the card and the reminder name one bedtime.
- * A band runs from the moon to the sun, and under it how long until bed and the next alarm. Opens the alarms.
+ * Today's "Tonight" card, as iOS's `ForgeTonightWidget`: when to be in bed for a full night, and beside it the alarm
+ * that will ring. The bedtime is the planned wake time minus the sleep need, the inputs the wind-down nudge counts back
+ * from, so the card and the reminder name one bedtime. Opens the alarms.
  */
 @Composable
 internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, compact: TileSize? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
-    val wakeBase by viewModel.phoneAlarmTargetMinutes.collectAsState()
-    val overrides by viewModel.phoneAlarmDayOverrides.collectAsState()
     var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis() / 1000) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() / 1000 } }
     val need = remember(now) { WindDownStore.from(context).sleepNeedMinutes }
-    val zone = ZoneId.systemDefault()
-    val tomorrow = java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate().plusDays(1)
-    // Calendar.DAY_OF_WEEK, the key the per-day wake overrides use: Sunday 1 through Saturday 7.
-    val dow = tomorrow.dayOfWeek.value % 7 + 1
-    val wake: ZonedDateTime = tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
-    val bed = wake.minusMinutes(need.toLong())
+    val bed = rememberTomorrowWake(viewModel).minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
     // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.
     val alarm = rememberAlarmStatement(viewModel)
     if (compact != null) {
-        // Over two columns: the bedtime, and the next alarm (owner's table, 2026-11-19).
-        ForgeCardTile(Icons.Rounded.Bedtime, stringResource(R.string.forge_w_tonight),
-                      bed.format(clock), "",
-                      if (compact == TileSize.Medium) alarm?.line else null,
-                      colors.rest, onOpen)
+        ForgeCardTile(Icons.Rounded.Bedtime, stringResource(R.string.forge_w_tonight), bed.format(clock), "",
+                      StudioText.t("Bedtime"), colors.rest, trailing = alarm?.line.takeIf { compact == TileSize.Medium }, onOpen = onOpen)
         return
     }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         WidgetHead(stringResource(R.string.forge_w_tonight), Icons.Rounded.Bedtime, colors.rest)
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(bed.format(clock), style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.SemiBold),
-                 color = colors.text)
-            Text(stringResource(R.string.forge_tn_in_bed), style = Forge.type.subhead, color = colors.textSecondary,
-                 modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.forge_pair_words, TodayTimeline.hoursMinutes(need.toDouble()), stringResource(R.string.forge_goals_u_h)),
-                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.rest,
-                 modifier = Modifier.padding(bottom = 4.dp))
+        val minutes = ((bed.toEpochSecond() - now) / 60).toInt()
+        // In the evening how long until bed, past it that it is time; earlier in the day the sleep the time makes room for.
+        val bedLine = when {
+            minutes <= 0 -> stringResource(R.string.forge_tn_now)
+            minutes < 60 -> stringResource(R.string.forge_tn_in_min, minutes)
+            minutes <= 4 * 60 -> stringResource(R.string.forge_tn_in_h, TodayTimeline.hoursMinutes(minutes.toDouble()))
+            else -> StudioText.t("for %@ h of sleep", TodayTimeline.hoursMinutes(need.toDouble()))
         }
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics { }) {
-            Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = colors.rest, modifier = Modifier.size(15.dp))
-            Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(8.dp).background(
-                Brush.horizontalGradient(listOf(colors.rest, colors.rest.copy(alpha = 0.45f), colors.effort.copy(alpha = 0.7f))),
-                CircleShape))
-            Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = colors.effort, modifier = Modifier.size(15.dp))
-        }
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Row {
-            val minutes = ((bed.toEpochSecond() - now) / 60).toInt()
-            val left = when {
-                minutes <= 0 -> stringResource(R.string.forge_tn_now)
-                minutes > 4 * 60 -> stringResource(R.string.forge_tn_full)
-                minutes < 60 -> stringResource(R.string.forge_tn_in_min, minutes)
-                else -> stringResource(R.string.forge_tn_in_h, TodayTimeline.hoursMinutes(minutes.toDouble()))
+        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+            TonightHalf(StudioText.t("Bedtime"), bed.format(clock), bedLine, Modifier.weight(1f))
+            Box(Modifier.padding(horizontal = 16.dp).width(1.dp).fillMaxHeight().background(colors.divider))
+            val fire = alarm?.fireAt
+            when {
+                alarm == null -> Spacer(Modifier.weight(1f))
+                fire != null -> TonightHalf(StudioText.t("Alarm"), fire.format(clock), alarmDay(fire), Modifier.weight(1f))
+                else -> TonightHalf(StudioText.t("Alarm"), StudioText.t("Off"), StudioText.t("Set an alarm"), Modifier.weight(1f))
             }
-            Text(left, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.rest,
-                 modifier = Modifier.weight(1f))
-            Text(alarm?.line.orEmpty(), style = Forge.type.caption, color = colors.textSecondary)
         }
     }
+}
+
+/** One half of the Tonight card: what it is, the time and a line about it. */
+@Composable
+private fun TonightHalf(title: String, figure: String, line: String, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) { }) {
+        Text(title, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        ShrinkText(figure, Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal), Forge.colors.text, minScale = 0.7f)
+        Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
+    }
+}
+
+/** The day it rings: a time alone would read as tomorrow's when the next alarm is days away. */
+private fun alarmDay(fire: ZonedDateTime): String = when (fire.toLocalDate()) {
+    LocalDate.now() -> StudioText.t("Today")
+    LocalDate.now().plusDays(1) -> StudioText.t("Tomorrow")
+    else -> fire.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.getDefault())
 }
 
 /**

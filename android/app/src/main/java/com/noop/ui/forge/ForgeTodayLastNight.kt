@@ -82,7 +82,7 @@ internal fun TodayLastNightForge(days: List<DailyMetric>, onOpen: () -> Unit, co
                       if (compact == TileSize.Medium && night != null)
                           listOfNotNull("${clockOf(night.startTs)} – ${clockOf(night.endTs)}", againstUsual).joinToString(" · ")
                       else null,
-                      colors.rest, onOpen)
+                      colors.rest, onOpen = onOpen)
         return
     }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {

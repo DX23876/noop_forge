@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Bedtime
@@ -93,6 +94,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreDietPlan
 import com.noop.core.CoreEnergyPlan
@@ -120,9 +122,7 @@ import java.util.UUID
  * moves and resizes them in place. Measures are the Key Metrics tiles (`rememberKeyTiles`), so a widget never shows
  * a number differently from Key Metrics; wide widgets are the Today cards Android already draws.
  *
- * Kept as JSON under iOS's key, `forge.today.widgets`. Android carries the kinds it has cards for; iOS's other
- * kinds (water, last night, the week's plan, coach note, AgeLess, tonight, next session, what changed, what works,
- * breathe, strap) are listed in docs/fork/android/FORGE-PARITY.md.
+ * Kept as JSON under iOS's key, `forge.today.widgets`, with the same kinds.
  */
 internal data class TodayWidget(
     val id: String = UUID.randomUUID().toString(),
@@ -947,17 +947,36 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
         }
     } else null
     // Over two columns a night vital shows where it lies in the wearer's own range instead of its line, as iOS's tile.
+    val steps = metric == KeyMetric.STEPS
+    // Steps are asked against a goal: today's bar in the small form, the seven days with the goal line over two columns.
+    // Without a goal both show the seven days and claim nothing.
+    val stepFacts = if (steps) rememberFacts(key, factSeries[key], today) else null
+    val stepGoal = stepFacts?.target?.takeIf { it > 0 }
+    val stepFoot = if (!steps || t.value == null) null
+                   else if (!detailed && stepGoal != null) stepFacts.today?.let { ForgeTileFoot.Share(it / stepGoal) }
+                   else factSeries[key]?.let { ForgeTileFoot.Days(weekValues(it, today), stepGoal) }
     val mark = if (detailed) rememberUsualMark(vitals.firstOrNull { it.key == vitalKeyOf(key) }, t.value) else null
     ForgeTodayTile(metric.icon, metric.tileTint(), metric.tileLabel(), t.value, t.unit.orEmpty(),
                    if (detailed) (mark?.second ?: weightLine ?: facts ?: change?.summary?.let { summaryLine(it, t.unit.orEmpty()) }) else null, noData, dense,
                    // Weight opens its own page (trend, forecast, dates, reports), as on iOS.
                    modifier.then(base.opens?.let { m -> Modifier.clickable { onOpen(m) } } ?: openSelf),
                    delta = change?.text, deltaTone = change?.tone, trend = spark?.takeLast(30),
+                   foot = stepFoot, goalText = stepGoal?.let(::wholeNumber),
                    below = mark?.takeUnless { LocalNumbersOnly.current }?.let { (band, _) ->
                        { Box(Modifier.fillMaxWidth().height(if (dense) 22.dp else 28.dp), contentAlignment = Alignment.BottomCenter) {
                            UsualBandTrack(band, usesAccent = false)
                        } }
                    })
+}
+
+private fun wholeNumber(v: Double): String =
+    java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault()).format(kotlin.math.round(v).toLong())
+
+/** The seven days ending [today], oldest first, each with its value where there is one (iOS `ForgeWeekBars.week`). */
+private fun weekValues(history: CoreTile.History, today: String): List<Double?> {
+    val byDay = history.days.zip(history.values).toMap()
+    val end = runCatching { LocalDate.parse(today) }.getOrNull() ?: return emptyList()
+    return (6 downTo 0).map { byDay[end.minusDays(it.toLong()).toString()] }
 }
 
 /** The Health tab's key of a night vital a tile shows, null for every other measure (iOS `ForgeVitalsReadout.readingKey`). */
@@ -1097,24 +1116,47 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
     // one thing the strip beside them does not already carry (iOS's `wideCaption`, 2026-11-19).
     val caption = if (isDayTotal(key)) facts?.weekAverageText?.let {
         stringResource(R.string.forge_tile_a_day, if (unit.isEmpty() || unit.startsWith("/")) it else "$it $unit")
-    } else change?.summary?.let { summaryLine(it, unit) }
-    ForgeTodayTile(measureIcon(key.orEmpty()), tint, measureLabel(key.orEmpty()),
-                   value, unit, caption, noData, dense = false,
-                   modifier = modifier, delta = change?.text, deltaTone = change?.tone,
-                   // The row-wide form draws the dated chart below instead of the tile's own sparkline:
-                   // "the whole row shows the course" includes WHEN it was, which a bare curve does not say.
-                   trend = null,
-                   below = if (value != null && shown.size > 1) ({
-                       if (isDayTotal(key)) {
-                           // A day total asks which DAYS, so its row-wide picture is the week.
-                           ForgeWeekBars(days, catalog, today, facts?.target, tint)
-                       } else {
-                           WideMeasureChart(days.takeLast(shown.size), shown, tint)
-                       }
-                       // The kit's floor for this size (owner, 2026-11-19): a chart and two more blocks,
-                       // never under five things said. Figure, change, caption and chart are four.
-                       ForgeFactStrip(key, facts)
-                   }) else null)
+    } else change?.summary?.let {
+        // Where the strip under the chart names the range, the caption leaves it out: one card said it twice.
+        summaryLine(it, unit, namesRange = facts?.strip?.any { e -> e.item == "range" } != true)
+    }
+    ForgeCard(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ForgeTileHeader(measureLabel(key.orEmpty()), measureIcon(key.orEmpty()), tint)
+            if (value == null) {
+                if (LocalForgeLoading.current) ForgeLoadingBar(120.dp, 12.dp)
+                else Text(noData, style = Forge.type.caption, color = Forge.colors.textSecondary)
+            } else Column {
+                val goal = facts?.target?.takeIf { key == KeyMetric.STEPS.raw && it > 0 }?.let(::wholeNumber)
+                val beside = listOfNotNull(goal?.let { "/ $it" }, unit.takeIf { it.isNotEmpty() }).joinToString(" ")
+                ForgeLeadFigure(value, beside, trailing = change?.text)
+                if (caption != null) Text(caption, style = Forge.type.caption, color = Forge.colors.textSecondary)
+            }
+            if (value != null && shown.size > 1) {
+                if (isDayTotal(key)) {
+                    // A day total asks which DAYS, so its row-wide picture is the week.
+                    ForgeWeekBars(days, catalog, today, facts?.target, tint)
+                } else {
+                    WideMeasureChart(days.takeLast(shown.size), shown, tint)
+                }
+                // The kit's floor for this size (owner, 2026-11-19): a chart and two more blocks,
+                // never under five things said. Figure, change, caption and chart are four.
+                ForgeFactStrip(key, facts)
+            }
+        }
+    }
+}
+
+/** A wide card's figure: large and light at the left, what it is beside it, a change at the right (iOS's wide cards). */
+@Composable
+internal fun ForgeLeadFigure(value: String, beside: String, trailing: String? = null) {
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(value, style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal), color = Forge.colors.text)
+        Text(beside, style = Forge.type.subhead, color = Forge.colors.textSecondary,
+             modifier = Modifier.weight(1f).padding(start = 5.dp, bottom = 4.dp))
+        if (trailing != null) Text(trailing, style = Forge.type.caption, color = Forge.colors.textSecondary,
+                                   modifier = Modifier.padding(start = 8.dp, bottom = 5.dp))
+    }
 }
 
 /**
@@ -1204,9 +1246,10 @@ internal enum class TileSize { Small, Medium }
  */
 @Composable
 internal fun ForgeCardTile(icon: ImageVector, label: String, value: String?, unit: String, caption: String?,
-                           tint: Color, onOpen: () -> Unit) {
+                           tint: Color, foot: ForgeTileFoot? = null, trailing: String? = null, onOpen: () -> Unit) {
     ForgeTodayTile(icon, tint, label, value, unit, caption, stringResource(R.string.forge_no_data),
-                   dense = false, modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen), trend = null)
+                   dense = false, modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen), delta = trailing, trend = null,
+                   foot = foot)
 }
 
 /**
@@ -1219,7 +1262,8 @@ internal fun ForgeCardTile(icon: ImageVector, label: String, value: String?, uni
  * the week keeps its shape and a gap reads as a gap.
  */
 @Composable
-private fun ForgeWeekBars(days: List<String>, values: List<Double>, today: String, goal: Double?, tint: Color) {
+internal fun ForgeWeekBars(days: List<String>, values: List<Double>, today: String, goal: Double?, tint: Color,
+                           height: androidx.compose.ui.unit.Dp = 96.dp) {
     val colors = Forge.colors
     val byDay = days.zip(values).toMap()
     val week = (6 downTo 0).map { back ->
@@ -1230,7 +1274,7 @@ private fun ForgeWeekBars(days: List<String>, values: List<Double>, today: Strin
     val top = maxOf(week.mapNotNull { it.second }.maxOrNull() ?: 0.0, goal ?: 0.0)
     val letters = remember { java.time.format.DateTimeFormatter.ofPattern("EEEEE", java.util.Locale.getDefault()) }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-        Canvas(Modifier.fillMaxWidth().height(96.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height)) {
             val slot = size.width / week.size
             val w = slot * 0.62f
             week.forEachIndexed { i, (day, value) ->
@@ -1241,12 +1285,8 @@ private fun ForgeWeekBars(days: List<String>, values: List<Double>, today: Strin
                               Offset(i * slot + (slot - w) / 2, size.height - h), Size(w, h),
                               CornerRadius(4.dp.toPx(), 4.dp.toPx()))
             }
-            if (goal != null && top > 0 && goal <= top) {
-                // One dashed rule for the goal, so "over the goal" can be SEEN and not only read below.
-                val y = (size.height - goal / top * size.height).toFloat()
-                drawLine(colors.textSecondary, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(),
-                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
-            }
+            // One dashed rule for the goal, so "over the goal" can be SEEN and not only read below.
+            if (goal != null && goal > 0 && top > 0) goalRule(colors.textSecondary, goal / top)
         }
         Row(Modifier.fillMaxWidth()) {
             week.forEach { (day, _) ->
@@ -1313,11 +1353,7 @@ private fun StressDayWideCard(open: Modifier) {
     val dayRead = ForgeTabCache.isRead(dayKey)
     ForgeCard(Modifier.fillMaxWidth().then(open)) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Forge.colors.effort, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.forge_vt_stress), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = Forge.colors.text)
-            }
+            ForgeTileHeader(com.noop.core.StudioText.t("Stress through the day"), Icons.Rounded.Bolt, Forge.colors.effort)
             val hours = day?.result?.timeline.orEmpty()
             // The honest blank: only waking hours score, and an hour needs enough heart rate. Before the first read
             // the line's place is held by quiet bars, never "No data yet" (W2-7).
@@ -1343,9 +1379,9 @@ private fun measureLabel(key: String): String = when (key) {
     "vo2max", "vo2max_est" -> stringResource(R.string.forge_th_vo2max)
     "stress" -> stringResource(R.string.forge_vt_stress)
     "fitness_age" -> stringResource(R.string.today_card_fitness_age)
-    "calories_in" -> stringResource(R.string.forge_mc_calories_in)
+    "calories_in" -> com.noop.core.StudioText.t("Calories")
     "protein_g" -> stringResource(R.string.food_protein)
-    "sleep_debt_min" -> stringResource(R.string.forge_m_sleep_debt)
+    "sleep_debt_min" -> com.noop.core.StudioText.t("Sleep Debt")
     "hr_zones13_min" -> stringResource(R.string.forge_m_zones13)
     "hr_zones45_min" -> stringResource(R.string.forge_m_zones45)
     "body_fat" -> stringResource(R.string.forge_m_body_fat)
@@ -1566,9 +1602,10 @@ private fun rememberFactsLine(key: String?, history: CoreTile.History?, today: S
 
 /** "usually 53 bpm · range 51 to 58", from the shared `MeasureTileReading.summary`, as iOS's `summaryLine`. */
 @Composable
-private fun summaryLine(s: com.noop.core.CoreTile.Summary, unit: String): String {
+private fun summaryLine(s: com.noop.core.CoreTile.Summary, unit: String, namesRange: Boolean = true): String {
     val usual = if (unit.isEmpty() || unit.startsWith("/")) s.usual else "${s.usual} $unit"
-    return stringResource(R.string.forge_tile_usually, usual) + " · " + stringResource(R.string.forge_tile_range, s.low, s.high)
+    val line = stringResource(R.string.forge_tile_usually, usual)
+    return if (namesRange) line + " · " + stringResource(R.string.forge_tile_range, s.low, s.high) else line
 }
 
 /**
@@ -1614,7 +1651,7 @@ private fun WidgetGallery(cycleOn: Boolean, onAdd: (TodayWidget) -> Unit, onClos
             val cards = listOfNotNull(
                 Entry(Icons.Rounded.BarChart, stringResource(R.string.forge_g_training_load), stringResource(R.string.forge_g_training_load_sub), w(TodayWidget.Kind.TrainingLoad)),
                 Entry(Icons.Rounded.Flag, stringResource(R.string.forge_g_goals), stringResource(R.string.forge_g_goals_sub), w(TodayWidget.Kind.Goals)),
-                Entry(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_g_energy), stringResource(R.string.forge_g_energy_sub), w(TodayWidget.Kind.Energy)),
+                Entry(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_g_energy), com.noop.core.StudioText.t("Wide · what you burned today and its parts"), w(TodayWidget.Kind.Energy)),
                 Entry(Icons.Rounded.DirectionsRun, stringResource(R.string.forge_g_last_workout), stringResource(R.string.forge_g_last_workout_sub), w(TodayWidget.Kind.LastWorkout)),
                 if (ageless) Entry(Icons.Rounded.HourglassBottom, agelessTitle, stringResource(R.string.forge_al_small_sub), w(TodayWidget.Kind.AgeLess)) else null,
                 if (ageless) Entry(Icons.Rounded.HourglassBottom, agelessTitle, stringResource(R.string.forge_al_wide_sub), w(TodayWidget.Kind.AgeLess, wide = true)) else null,
@@ -1631,7 +1668,7 @@ private fun WidgetGallery(cycleOn: Boolean, onAdd: (TodayWidget) -> Unit, onClos
                 Entry(Icons.Rounded.Air, stringResource(R.string.forge_g_breathe), stringResource(R.string.forge_g_breathe_sub), w(TodayWidget.Kind.Breathe)),
                 Entry(Icons.Rounded.BatteryFull, stringResource(R.string.forge_g_strap), stringResource(R.string.forge_g_strap_sub), w(TodayWidget.Kind.Strap)),
                 if (cycleOn) Entry(Icons.Rounded.WaterDrop, stringResource(R.string.forge_g_cycle), stringResource(R.string.forge_g_cycle_sub), w(TodayWidget.Kind.Cycle)) else null,
-                Entry(Icons.Rounded.Bolt, stringResource(R.string.forge_g_momentum), stringResource(R.string.forge_g_momentum_sub), w(TodayWidget.Kind.Momentum)),
+                Entry(Icons.Rounded.AutoAwesome, stringResource(R.string.forge_g_momentum), stringResource(R.string.forge_g_momentum_sub), w(TodayWidget.Kind.Momentum)),
                 Entry(Icons.Rounded.WaterDrop, stringResource(R.string.forge_g_hydration), stringResource(R.string.forge_g_hydration_sub), w(TodayWidget.Kind.Water)),
                 Entry(Icons.Rounded.Favorite, stringResource(R.string.forge_g_live), stringResource(R.string.forge_g_live_sub), w(TodayWidget.Kind.LiveHeart)),
                 Entry(Icons.Rounded.MonitorHeart, stringResource(R.string.forge_g_live), stringResource(R.string.forge_g_live_wide_sub), w(TodayWidget.Kind.LiveHeart, wide = true)),
@@ -1655,8 +1692,8 @@ private fun GalleryRow(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onAdd).padding(horizontal = ForgeMetrics.space4, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(36.dp).background(colors.accent.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+        Box(Modifier.width(30.dp).height(36.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -1719,15 +1756,19 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
     val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(com.noop.ui.ProfileStore.from(context).sex, today?.strain)
     val litres = { ml: Double -> String.format(java.util.Locale.getDefault(), "%.1f", ml / 1000) }
     val total = read?.first ?: if (ForgeTabCache.isRead(readKey)) 0.0 else null
+    val week = read?.second.orEmpty()
+    val drunk = week.filter { it > 0 }
+    val goal = goalMl.toDouble().takeIf { it > 0 }
     androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides (total == null)) {
         ForgeTodayTile(Icons.Rounded.WaterDrop, ForgeTokens.StrandPalette.metricCyan.resolve(), stringResource(R.string.forge_w_hydration),
                        total?.let(litres), "L",
-                       total?.let {
-                           stringResource(R.string.forge_w_of_litres, litres(goalMl.toDouble())) +
-                               (if (detailed && goalMl > 0) " · " + java.text.NumberFormat.getPercentInstance(java.util.Locale.getDefault())
-                                   .format(it / goalMl.toDouble()) else "")
-                       }, "", dense,
-                       modifier.clickable(onClick = onOpen), trend = read?.second?.takeIf { it.size > 1 })
+                       // Over two columns the week's drinks per day, over the days that have any.
+                       if (detailed && drunk.isNotEmpty())
+                           com.noop.core.StudioText.t("%@ a day", litres(drunk.average()) + " L") else null, "", dense,
+                       modifier.clickable(onClick = onOpen), trend = week.takeIf { it.size > 1 },
+                       foot = if (detailed && week.size > 1) ForgeTileFoot.Days(week, goal)
+                              else goal?.let { ForgeTileFoot.Share((total ?: 0.0) / it) },
+                       goalText = goal?.let(litres))
     }
 }
 

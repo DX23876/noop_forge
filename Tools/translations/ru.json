@@ -7415,5 +7415,9 @@
   "Your plan is still running. Try again in a moment.": "План продолжается. Попробуй ещё раз чуть позже.",
   "%@ longer than usual": "на %@ дольше обычного",
   "%@ shorter than usual": "на %@ короче обычного",
-  "Wide · seven nights against your usual": "Широкий · семь ночей против обычного"
+  "Wide · seven nights against your usual": "Широкий · семь ночей против обычного",
+  "Alarm": "Будильник",
+  "Set an alarm": "Поставить будильник",
+  "for %@ h of sleep": "на %@ ч сна",
+  "Wide · what you burned today and its parts": "Широкий · сколько сожжено сегодня и из чего это сложилось"
 }

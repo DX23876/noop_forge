@@ -291,10 +291,31 @@ private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact:
     val now = System.currentTimeMillis() / 1000
     val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
     val minutes = row?.let { ((it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60) }
+    val short = minutes != null && minutes < 60
+    val effort = rememberEffortFormat()
     ForgeCardTile(Icons.Rounded.DirectionsRun, stringResource(R.string.forge_lw_title),
-                  minutes?.let { TodayTimeline.hoursMinutes(it) }, "",
-                  if (compact == TileSize.Medium) row?.let { com.noop.ui.WorkoutEditing.shownSport(it.sport) } else null,
-                  Forge.colors.effort) { onOpen(row) }
+                  minutes?.let { if (short) it.toInt().toString() else TodayTimeline.hoursMinutes(it) },
+                  when { minutes == null -> ""; short -> com.noop.core.StudioText.t("min"); else -> com.noop.core.StudioText.t("h") },
+                  row?.let { rememberSessionName(it) + if (compact == TileSize.Medium) " · " + dayAndTime(it.startTs) else "" },
+                  Forge.colors.effort,
+                  foot = row?.let { com.noop.ui.parseZonePercents(it.zonesJSON) }?.let { ForgeTileFoot.Zones(it) },
+                  trailing = if (compact == TileSize.Medium) row?.strain?.let { stringResource(R.string.forge_effort) + " " + effort(it) }
+                             else null) { onOpen(row) }
+}
+
+/** "Today 17:20", "Yesterday 17:20", else the day and month, as iOS's `workoutDayText` with the time. */
+@Composable
+private fun dayAndTime(ts: Long): String {
+    val at = java.time.Instant.ofEpochSecond(ts).atZone(java.time.ZoneId.systemDefault())
+    val today = LocalDate.now()
+    val locale = java.util.Locale.getDefault()
+    val day = when (at.toLocalDate()) {
+        today -> com.noop.core.StudioText.t("Today")
+        today.minusDays(1) -> com.noop.core.StudioText.t("Yesterday")
+        else -> at.format(java.time.format.DateTimeFormatter.ofPattern(
+            android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale))
+    }
+    return day + " " + clockText(ts)
 }
 
 /**

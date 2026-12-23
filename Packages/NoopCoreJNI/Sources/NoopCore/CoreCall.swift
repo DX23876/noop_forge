@@ -462,7 +462,9 @@ public enum CoreCall {
             // sections is a display question, and a trap inside the core would answer it by taking the
             // app down on the first tile that asks for its unit.
             return CoreRead.json(Dictionary(TileMeasures.keys.compactMap { key in
-                MetricCatalog.all.first { $0.key == key }.map { (key, $0.unit) }
+                MetricCatalog.all.first { $0.key == key }.map {
+                    (key, MeasureTileReading.clockKeys.contains(key) ? "h" : $0.unit)
+                }
             }, uniquingKeysWith: { first, _ in first }))
         case "tile.retiredAges":
             // Measures whose saved Today tile becomes the AgeLess card (Q32).

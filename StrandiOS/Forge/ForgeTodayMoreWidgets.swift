@@ -60,78 +60,84 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
     }
 }
 
-/// Tonight: bedtime for the full night and the next alarm, drawn as the night they span. Opens Alarms.
+/// Tonight: when to be in bed for a full night, and beside it the alarm that will ring. Opens Alarms.
 struct ForgeTonightWidget: View {
-    /// Small: the bedtime. Over two columns: the alarm beside it.
+    /// Over two columns: the bedtime, with the alarm at its right.
     var compact: TileSize? = nil
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let now = Date()
-        let bed = ForgeToday.plannedBedtime(now: now)
-        let wake = ForgeToday.plannedWake(now: now) ?? now
-        if let compact {
-            return AnyView(NextAlarmStatement { alarm in
-                ForgeCardTile(
-                    symbol: "moon.stars.fill", label: String(localized: "Tonight"),
-                    value: bed.map { $0.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
-                                                      .locale(AppLanguage.activeLocale)) },
-                    caption: compact == .medium ? alarm : nil,
-                    tint: ForgeColor.rest, route: Optional<ForgeRoute>.none)
-            })
-        }
-        return AnyView(fullBody(bed: bed, wake: wake))
-    }
-
-    @ViewBuilder private func fullBody(bed: Date?, wake: Date) -> some View {
-        ForgeWidgetCard(title: String(localized: "Tonight"), symbol: "moon.stars.fill", tint: ForgeColor.rest,
-                        route: MoreDestination.alarms) {
-            if let bed {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(bed, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale))
-                        .font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                    Text("in bed").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
-                    Spacer(minLength: 0)
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(verbatim: ForgeTodayView.hoursMinutes(max(0, wake.timeIntervalSince(bed)) / 60))
-                        Text("h")
-                    }
-                    .font(.system(.subheadline, weight: .semibold).monospacedDigit()).foregroundStyle(ForgeColor.restInk)
-                }
-                // The night as one band from bedtime to the alarm.
-                HStack(spacing: 8) {
-                    Image(systemName: "moon.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(ForgeColor.rest)
-                    Capsule().fill(LinearGradient(colors: [ForgeColor.rest, ForgeColor.rest.opacity(0.45), ForgeColor.effort.opacity(0.7)],
-                                                  startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 8)
-                        .shadow(color: ForgeColor.rest.opacity(ForgeGlow.opacity(scheme)), radius: ForgeGlow.radius - 1)
-                    Image(systemName: "sun.max.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(ForgeColor.effort)
-                }
-                .accessibilityHidden(true)
-                HStack {
-                    Text(verbatim: Self.countdown(to: bed)).font(ForgeFont.caption.weight(.semibold))
-                        .foregroundStyle(ForgeColor.restInk)
-                    Spacer(minLength: 8)
-                    // The alarm that will ring, or that none is set: never the planned wake time.
-                    NextAlarmStatement { alarm in
-                        Text(verbatim: alarm).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    }
-                }
+        NextAlarmMoment { fire, now in
+            let bed = ForgeToday.plannedBedtime(now: now)
+            if let compact {
+                let alarm = NextStrapAlarm.statement(for: fire, now: now)
+                // Without a bedtime there is no figure for the alarm to stand beside: it takes the line, unless none is set.
+                ForgeCardTile(symbol: "moon.stars.fill", label: String(localized: "Tonight"),
+                              value: bed.map { Self.clock($0) },
+                              caption: bed != nil ? String(localized: "Bedtime")
+                                  : fire != nil ? alarm : String(localized: "Set a wake time to plan the night."),
+                              tint: ForgeColor.rest, route: nil, more: .alarms,
+                              trailing: compact == .medium ? alarm : nil)
             } else {
-                ForgeTileEmpty(symbol: "alarm", text: String(localized: "Set a wake time to plan the night."), tint: ForgeColor.rest)
+                full(bed: bed, wake: ForgeToday.plannedWake(now: now), fire: fire, now: now)
             }
         }
     }
 
-    /// How long until bedtime, in the evening; past it, that it is time; earlier in the day, what the
-    /// time is for.
-    private static func countdown(to bed: Date, now: Date = Date()) -> String {
+    private func full(bed: Date?, wake: Date?, fire: Date?, now: Date) -> some View {
+        ForgeWidgetCard(title: String(localized: "Tonight"), symbol: "moon.stars.fill", tint: ForgeColor.rest,
+                        route: MoreDestination.alarms) {
+            HStack(alignment: .top, spacing: 16) {
+                if let bed {
+                    half(String(localized: "Bedtime"), figure: Self.clock(bed), line: Self.bedLine(bed: bed, wake: wake, now: now))
+                } else {
+                    half(String(localized: "Bedtime"), figure: nil, line: String(localized: "Set a wake time to plan the night."))
+                }
+                Divider().overlay(ForgeColor.hairline)
+                // The alarm that will ring, or that none is set: never the planned wake time.
+                if let fire {
+                    half(String(localized: "Alarm"), figure: NextStrapAlarm.Style.app.format(fire), line: Self.alarmLine(fire, now: now))
+                } else {
+                    half(String(localized: "Alarm"), figure: String(localized: "Off"), line: String(localized: "Set an alarm"))
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func half(_ title: String, figure: String?, line: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            if let figure {
+                Text(verbatim: figure).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func clock(_ date: Date) -> String { NextStrapAlarm.Style.app.format(date) }
+
+    /// In the evening how long until bed, past it that it is time; earlier in the day the sleep the time makes room for.
+    private static func bedLine(bed: Date, wake: Date?, now: Date) -> String {
         let minutes = Int(bed.timeIntervalSince(now) / 60)
         if minutes <= 0 { return String(localized: "Time for bed") }
-        if minutes > 4 * 60 { return String(localized: "Bedtime for a full night") }
         if minutes < 60 { return String(localized: "In \(minutes) min") }
-        let left = ForgeTodayView.hoursMinutes(Double(minutes))
-        return String(localized: "In \(left) h")
+        if minutes <= 4 * 60 { return String(localized: "In \(ForgeTodayView.hoursMinutes(Double(minutes))) h") }
+        guard let wake else { return String(localized: "Bedtime for a full night") }
+        let sleep = ForgeTodayView.hoursMinutes(max(0, wake.timeIntervalSince(bed)) / 60)
+        return String(localized: "for \(sleep) h of sleep")
+    }
+
+    /// The day it rings: a time alone would read as tomorrow's when the next alarm is days away.
+    private static func alarmLine(_ fire: Date, now: Date) -> String {
+        if Calendar.current.isDate(fire, inSameDayAs: now) { return String(localized: "Today") }
+        if let next = Calendar.current.date(byAdding: .day, value: 1, to: now), Calendar.current.isDate(fire, inSameDayAs: next) {
+            return String(localized: "Tomorrow")
+        }
+        return fire.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))
     }
 }
 

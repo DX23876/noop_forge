@@ -4961,12 +4961,9 @@
     <string name="forge_tl_empty_today">Log a workout and NOOP compares your training with your usual load.</string>
     <string name="forge_ew_energy">Energy</string>
     <string name="forge_ew_nothing">Nothing recorded today yet.</string>
-    <string name="forge_ew_resting">Resting</string>
-    <string name="forge_ew_active">Active</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Nothing stands out today.</string>
     <string name="forge_mw_all_seen">All seen for today. The Momentum page keeps them.</string>
-    <string name="forge_mw_open">%1$d open</string>
     <string name="forge_wp_of7">%1$d of 7</string>
     <string name="forge_nx_none">No routine planned for the coming days.</string>
     <string name="forge_ch_wait">Not enough days yet. After two weeks this shows what moved.</string>
@@ -4979,9 +4976,7 @@
     <string name="forge_ln_none">No night yet.</string>
     <string name="forge_w_tonight">Tonight</string>
     <string name="forge_w_tonight_sub">Wide · bedtime for a full night and the alarm</string>
-    <string name="forge_tn_in_bed">in bed</string>
     <string name="forge_tn_now">Time for bed</string>
-    <string name="forge_tn_full">Bedtime for a full night</string>
     <string name="forge_tn_in_min">In %1$d min</string>
     <string name="forge_tn_in_h">In %1$s h</string>
     <string name="forge_w_week_plan">This week\'s plan</string>
@@ -6073,7 +6068,6 @@
     <string name="forge_g_goals">Goals</string>
     <string name="forge_g_goals_sub">Wide · this week\'s goals</string>
     <string name="forge_g_energy">Energy</string>
-    <string name="forge_g_energy_sub">Wide · burned and eaten today</string>
     <string name="forge_g_last_workout">Latest workout</string>
     <string name="forge_g_last_workout_sub">Wide · your last session and its Strain</string>
     <string name="forge_g_last_night">Last night</string>
@@ -7218,7 +7212,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_sec_food">Food</string>
     <string name="forge_sec_mind">Mind</string>
     <string name="forge_g_measure_wide_sub">Wide · its thirty days</string>
-    <string name="forge_m_sleep_debt">Sleep Debt</string>
     <string name="forge_m_zones13">HR Zones 1-3</string>
     <string name="forge_m_zones45">HR Zones 4-5</string>
     <string name="forge_m_body_fat">Body Fat</string>
@@ -7237,14 +7230,9 @@ Plotting each series as change from its own first reading puts them on one scale
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% of today calm</string>
     <string name="forge_nut_title">Nutrition</string>
-    <string name="forge_nut_left">left today</string>
     <string name="forge_nut_eaten_of">%1$s of %2$s kcal eaten</string>
-    <string name="forge_nut_macros">P %1$d · C %2$d · F %3$d g</string>
-    <string name="forge_nut_macros_goal">P %1$d/%2$d · C %3$d/%4$d · F %5$d/%6$d g</string>
     <string name="forge_nut_week">This week</string>
     <string name="forge_g_nutrition_sub">Small · what is left of today</string>
-    <string name="forge_nut_grams">%1$d g</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d g</string>
     <!-- Food notes, badges, favourites and reminders (owner, 2026-11-21) -->
     <string name="food_add_a_food">Add a food</string>
     <string name="food_add_again">Add %1$s g again</string>

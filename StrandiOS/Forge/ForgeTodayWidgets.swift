@@ -675,6 +675,10 @@ struct ForgeTodayTile: View {
     var loading = false
     /// Where the value lies in the wearer's own usual range, drawn at the foot in the trend line's place.
     var usualBand: UsualMark? = nil
+    /// The small picture at the foot in the trend line's place: a goal bar, the day's burn, a session's zones.
+    var foot: ForgeTileFoot? = nil
+    /// The goal as the tile writes it ("8.000"): beside the figure, or in three columns on the line under it.
+    var goalText: String? = nil
 
     /// A value on its usual range, placed on the 0 to 100 track `ForgeUsualBandTrack` draws.
     struct UsualMark {
@@ -704,22 +708,25 @@ struct ForgeTodayTile: View {
         // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
         let phase = LoadPhase.of(read: !loading, hasValue: value != nil)
         let band = value == nil || numbersOnly ? nil : usualBand
+        let foot = value == nil || numbersOnly ? nil : foot
+        let goalLine = goalText.map { String(localized: "of \([$0, unit].filter { !$0.isEmpty }.joined(separator: " "))") }
+        let besideFigure = goalText.map { ["/ " + $0, unit].filter { !$0.isEmpty }.joined(separator: " ") }
         // Sentence case: small tracked capitals over a picture were the hardest words on the page to read.
         // An empty tile says so in a quiet line instead of a lone dash in the large figure's place.
         TodayMetricTile(label: Text(verbatim: label),
                         systemImage: symbol,
                         value: value ?? "",
-                        unit: value == nil ? "" : unit,
+                        unit: value == nil ? "" : dense ? unit : besideFigure ?? unit,
                         // A tile that knows why it is empty ("Strap not connected") says so; the rest say no data yet.
                         // While loading the caption is not drawn, only spoken.
                         caption: phase == .loading ? String(localized: "loading")
                             : value == nil
                             ? (caption ?? ((trend?.count ?? 0) > 1 && !numbersOnly ? String(localized: "Nothing yet today") : String(localized: "No data yet")))
-                            : caption,
+                            : dense ? goalLine ?? caption : caption,
                         tint: tint,
                         delta: value == nil ? nil : delta,
                         deltaColor: deltaColor ?? StrandPalette.textTertiary,
-                        sparkline: numbersOnly || band != nil ? nil : trend,
+                        sparkline: numbersOnly || band != nil || foot != nil ? nil : trend,
                         // One colour for every line on the page (owner, 2026-12-18); the symbol keeps the measure's.
                         sparkColor: ForgeColor.tabTint(.today),
                         sparklineHeight: numbersOnly ? nil : (dense ? 18 : 24),
@@ -733,6 +740,9 @@ struct ForgeTodayTile: View {
                 if let band {
                     ForgeUsualBandTrack(position: band.position, band: band.band, usual: band.usual, inside: band.inside)
                         .padding(.horizontal, dense ? 12 : 14).padding(.bottom, dense ? 10 : 12)
+                } else if let foot {
+                    foot.view(tint: tint, height: dense ? 18 : 24)
+                        .padding(.horizontal, dense ? 12 : 14).padding(.bottom, dense ? 10 : 12)
                 }
             }
     }
@@ -740,7 +750,7 @@ struct ForgeTodayTile: View {
 
 /// The day's water against its goal. Opens the Hydration page, where drinks are added.
 struct ForgeWaterWidget: View {
-    /// Over two columns: the share of the goal beside it.
+    /// Over two columns: the seven days against the goal instead of today's bar.
     var detailed = false
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
@@ -751,13 +761,17 @@ struct ForgeWaterWidget: View {
 
     var body: some View {
         NavigationLink(value: TabRoute.hydration) {
+            let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
             ForgeTodayTile(label: String(localized: "Hydration"), symbol: "drop.fill",
-                           value: totalML.map { UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: $0))) },
+                           value: totalML.map(Self.litres),
                            unit: "L",
-                           caption: caption,
+                           caption: detailed && average > 0 ? String(localized: "\(Self.litres(average) + " L") a day") : nil,
                            tint: StrandPalette.metricCyan,
                            trend: week.count > 1 ? week : nil,
-                           loading: totalML == nil)
+                           loading: totalML == nil,
+                           foot: detailed && week.count > 1 ? .days(week, goal: goal > 0 ? goal : nil)
+                               : goal > 0 ? .share((totalML ?? 0) / goal) : nil,
+                           goalText: goal > 0 ? Self.litres(goal) : nil)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.reloadKey(.series)) {
@@ -772,12 +786,14 @@ struct ForgeWaterWidget: View {
         }
     }
 
-    private var caption: String? {
-        guard let totalML else { return nil }
-        let goal = Double(repo.hydrationGoalML(profileSex: profile.sex))
-        let of = String(localized: "of \(UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: goal)))) L")
-        guard detailed, goal > 0 else { return of }
-        return of + " · " + (totalML / goal).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
+    /// The week's drinks per day, over the days that have any.
+    private var average: Double {
+        let days = week.filter { $0 > 0 }
+        return days.isEmpty ? 0 : days.reduce(0, +) / Double(days.count)
+    }
+
+    private static func litres(_ ml: Double) -> String {
+        UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: ml)))
     }
 }
 
@@ -908,9 +924,18 @@ struct ForgeLiveHeartWideWidget: View {
     @State private var banked: [HRBucket] = ForgeLastValues.value(ForgeLastValues.dayKey("liveHeart.bankedBuckets")) ?? []
 
     var body: some View {
-        LiquidLiveHR(tint: StrandPalette.metricRose, fallback: banked.map(\.bpm),
-                     fallbackTimes: banked.map { Date(timeIntervalSince1970: TimeInterval($0.ts)) },
-                     animated: !reduceMotion, headerRoute: .fullDayChart)
+        VStack(alignment: .leading, spacing: 12) {
+            // Only the head opens the day: the curve under it takes the finger to be read.
+            NavigationLink(value: TabRoute.fullDayChart) {
+                ForgeTileHeader(symbol: "heart.fill", title: String(localized: "Live heart rate"), tint: StrandPalette.metricRose)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens the full-day heart rate timeline"))
+            LiquidLiveHR(tint: StrandPalette.metricRose, fallback: banked.map(\.bpm),
+                         fallbackTimes: banked.map { Date(timeIntervalSince1970: TimeInterval($0.ts)) },
+                         animated: !reduceMotion, underTitle: true)
+        }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
             .task(id: repo.derivedReload) {
                 let now = Date()
@@ -990,16 +1015,23 @@ struct ForgeCardTile: View {
     let tint: Color
     let route: ForgeRoute?
     var tabRoute: TabRoute? = nil
+    var more: MoreDestination? = nil
     /// The card's first read has not finished: placeholders, not an empty tile (W2-7).
     var loading = false
+    /// The one picture the small form keeps of its card.
+    var foot: ForgeTileFoot? = nil
+    /// A second figure at the right of the first, where two columns leave room for it.
+    var trailing: String? = nil
 
     var body: some View {
         let tile = ForgeTodayTile(label: label, symbol: symbol, value: value, unit: unit,
-                                  caption: caption, tint: tint, loading: loading)
+                                  caption: caption, delta: trailing, tint: tint, loading: loading, foot: foot)
         if let route {
             NavigationLink(value: route) { tile }.buttonStyle(LiquidPressStyle())
         } else if let tabRoute {
             NavigationLink(value: tabRoute) { tile }.buttonStyle(LiquidPressStyle())
+        } else if let more {
+            NavigationLink(value: more) { tile }.buttonStyle(LiquidPressStyle())
         } else {
             tile
         }
@@ -1164,7 +1196,6 @@ struct ForgeMomentumWidget: View {
     @ObservedObject private var store = MomentumStore.shared
     @AppStorage(MomentumResolver.tileHiddenKey) private var tileHiddenRaw = ""
     @AppStorage(MomentumDoneToday.key) private var doneRaw = ""
-    @Environment(\.colorScheme) private var scheme
 
     /// Momentum's own colour: the amber of its marks, so the stack reads as Momentum at a glance.
     static let identity = StrandPalette.metricAmber
@@ -1175,72 +1206,72 @@ struct ForgeMomentumWidget: View {
         let rows = open.filter { !hidden.contains($0.kind.rawValue) }
         VStack(alignment: .leading, spacing: 12) {
             NavigationLink(value: MoreDestination.momentum) {
-                ForgeTileHeader(symbol: "sparkles", title: String(localized: "Momentum"), tint: Self.identity,
-                                trailing: rows.count > 1 ? String(localized: "\(rows.count) open") : nil)
+                ForgeTileHeader(symbol: "sparkles", title: String(localized: "Momentum"), tint: Self.identity)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             if let first = rows.first {
-                stack(first: first, rest: Array(rows.dropFirst()))
+                MomentumSwipeToHide(onHide: {
+                    withAnimation(.snappy) { tileHiddenRaw = MomentumResolver.snoozing(first.kind, into: tileHiddenRaw) }
+                }) {
+                    message(first)
+                }
+                .id(first.kind)
+                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                        removal: .move(edge: .leading).combined(with: .opacity)))
+                MomentumSwipeHint()
+                if rows.count > 1 {
+                    Divider().overlay(ForgeColor.hairline)
+                    NavigationLink(value: MoreDestination.momentum) {
+                        Text("\(rows.count - 1) more").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             } else {
                 ForgeTileEmpty(symbol: open.isEmpty && !store.messages.isEmpty ? "checkmark.circle.fill" : "sparkles",
                                text: emptyLine(open: open), tint: Self.identity)
             }
         }
-        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: Self.identity)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
         .animation(.snappy, value: rows.map(\.kind))
     }
 
-    /// The open messages as cards lying on each other (owner 2026-12-07: not a list that folds out): the first one
-    /// whole, the edges of the next ones under it. Swiping the top card away or ticking it brings the next one up.
-    @ViewBuilder private func stack(first: MomentumMessage, rest: [MomentumMessage]) -> some View {
-        let peeks = min(rest.count, 2)
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .top) {
-                // The edges of the next messages, each a little narrower and lower.
-                ForEach(Array(rest.prefix(peeks).enumerated().reversed()), id: \.element.kind) { index, _ in
-                    let depth = CGFloat(index + 1)
-                    RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous)
-                        .fill(ForgeColor.raised.opacity(scheme == .dark ? 0.9 - 0.25 * Double(depth) : 1 - 0.2 * Double(depth)))
-                        .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous)
-                            .strokeBorder(Self.identity.opacity(0.30 - 0.08 * Double(depth)), lineWidth: 1))
-                        .padding(.horizontal, 14 * depth)
-                        .offset(y: 10 * depth)
-                        .transition(.opacity)
-                }
-                MomentumSwipeToHide(onHide: {
-                    withAnimation(.snappy) { tileHiddenRaw = MomentumResolver.snoozing(first.kind, into: tileHiddenRaw) }
-                }) {
-                    frontCard(first)
-                }
-                .id(first.kind)
-                .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity),
-                                        removal: .move(edge: .leading).combined(with: .opacity)))
-            }
-            .padding(.bottom, 10 * CGFloat(peeks))
-            MomentumSwipeHint().padding(.top, 8)
-        }
-    }
-
-    /// The message on top: its mark and subject, the headline, the reason, and the check that puts it away for today.
-    private func frontCard(_ m: MomentumMessage) -> some View {
+    /// The message on the card itself: its mark and subject, the headline, the reason, and the check that puts it away
+    /// for today. Swiping it away or ticking it brings the next one up.
+    private func message(_ m: MomentumMessage) -> some View {
         let tint = Self.tint(m)
         // Not a link: as one, it took the swipe and opened the page instead of putting the card away (simulator,
         // 2026-12-07). The tile's head opens the Momentum page.
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 36)
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: MomentumSymbol.name(for: m.kind))
+                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(tint)
+                    .frame(width: 28, height: 36).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: ForgeTodayView.momentumTopic(m.kind))
-                        .font(.system(.caption, weight: .semibold)).foregroundStyle(tint)
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     Text(m.headline)
                         .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // Room for the check, which sits over this corner as its own control.
-                Color.clear.frame(width: 36, height: 36)
+                Button {
+                    withAnimation(.snappy) {
+                        doneRaw = MomentumDoneToday.raw(adding: m.kind, to: doneRaw, day: Repository.logicalDayKey(Date()))
+                    }
+                } label: {
+                    Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(ForgeColor.fill))
+                        .padding(4).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(.success, trigger: doneRaw)
+                .accessibilityLabel(Text("Done"))
+                .padding(.vertical, -4).padding(.trailing, -4)
             }
             if !m.detail.isEmpty {
                 Text(m.detail)
@@ -1253,30 +1284,8 @@ struct ForgeMomentumWidget: View {
             }
             MomentumAnswers(message: m, tint: tint)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous).fill(ForgeColor.raised))
-        .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous)
-            .strokeBorder(LinearGradient(colors: [tint.opacity(0.45), ForgeColor.hairline], startPoint: .top, endPoint: .bottom),
-                          lineWidth: 1))
-        .shadow(color: ForgeColor.shadowTint.opacity(scheme == .dark ? 0.35 : 0.10), radius: 8, y: 4)
         .contentShape(Rectangle())
-        .overlay(alignment: .topTrailing) {
-            Button {
-                withAnimation(.snappy) {
-                    doneRaw = MomentumDoneToday.raw(adding: m.kind, to: doneRaw, day: Repository.logicalDayKey(Date()))
-                }
-            } label: {
-                Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(tint)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().strokeBorder(tint.opacity(0.55), lineWidth: 1.5))
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .sensoryFeedback(.success, trigger: doneRaw)
-            .accessibilityLabel(Text("Done"))
-            .padding(6)
-        }
     }
 
     /// Momentum's own colour for a message without a verdict; a neutral grey made the symbol look switched off.
@@ -1443,16 +1452,20 @@ struct ForgeMeasureWidget: View {
         let series = Array(values.suffix(30))
         NavigationLink(value: route(m)) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: m?.icon ?? "chart.xyaxis.line")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Self.tint(key))
-                    Text(verbatim: Self.shortTitle(key) ?? m?.title ?? key)
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    Spacer(minLength: 6)
-                    // No stress branch here: stress has its own row-wide card and never reaches this one.
-                    if let value = leadFigure(m) {
-                        Text(verbatim: value).font(.system(.title3, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                        if !unit.isEmpty { Text(verbatim: unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+                ForgeTileHeader(symbol: m?.icon ?? "chart.xyaxis.line", title: Self.shortTitle(key) ?? m?.title ?? key,
+                                tint: Self.tint(key))
+                // No stress branch here: stress has its own row-wide card and never reaches this one.
+                if let value = leadFigure(m) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(verbatim: value).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                        let beside = goalText.map { ["/ " + $0, unit].filter { !$0.isEmpty }.joined(separator: " ") } ?? unit
+                        if !beside.isEmpty {
+                            Text(verbatim: beside).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        }
+                        Spacer(minLength: 6)
+                        if let delta = Self.delta(key: key, values: values) {
+                            Text(verbatim: delta).font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
+                        }
                     }
                 }
                 // The caption describes the picture under it, so it is scoped to what that picture
@@ -1473,7 +1486,7 @@ struct ForgeMeasureWidget: View {
                 } else if series.count > 1 {
                     TrendChart(points: Self.points(Array(dayPoints.suffix(series.count))),
                                gradient: Gradient(colors: [Self.tint(key).opacity(0.35), Self.tint(key)]),
-                               valueRange: (series.min() ?? 0)...(max(series.max() ?? 1, (series.min() ?? 0) + 1)),
+                               valueRange: Self.paddedRange(series),
                                showsArea: true,
                                // No second reference drawn in here. The usual and the range are already in
                                // the caption above, from one resolver; a dashed rule re-derived from the
@@ -1514,6 +1527,13 @@ struct ForgeMeasureWidget: View {
     /// The list lives with the facts, because the drawn window also decides which best mark the strip under
     /// it may name — seen on screen as "highest 13,729 on 26 Oct" under seven bars that begin on a Friday.
     static func isDayTotal(_ key: String) -> Bool { MeasureFacts.drawsTheWeek(forKey: key) }
+
+    /// The drawn values with a little air above and below, so the highest and lowest day are not cut by the card.
+    static func paddedRange(_ values: [Double]) -> ClosedRange<Double> {
+        let low = values.min() ?? 0, high = values.max() ?? 1
+        let air = max((high - low) * 0.12, 0.5)
+        return (low - air)...(high + air)
+    }
 
     /// A fixed height, not the row's: a row-wide tile has its row to itself, so nothing else is stretched
     /// by it, and the curve is then the same height on every phone instead of depending on its neighbour.
@@ -1576,7 +1596,9 @@ struct ForgeMeasureWidget: View {
                            numbersOnly: numbersOnly,
                            loading: loading,
                            usualBand: detailed ? ownBand.flatMap { band in
-                               vitalReading?.reading.value.map { .init(value: $0, in: band) } } : nil)
+                               vitalReading?.reading.value.map { .init(value: $0, in: band) } } : nil,
+                           foot: goalFoot,
+                           goalText: goalText)
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityHint(key == "stress"
@@ -1587,6 +1609,19 @@ struct ForgeMeasureWidget: View {
             guard vitalKey != nil else { return }
             await vitals.resolve(repo: repo)
         }
+    }
+
+    /// Steps are asked against a goal, so the tile shows the way to it: today's bar in the small form, the seven days
+    /// with the goal line over two columns. Without a goal both show the seven days and claim nothing.
+    private var goalFoot: ForgeTileFoot? {
+        guard key == "steps", let today = storedPoints.last, Repository.isRunningDay(today.day) else { return nil }
+        if !detailed, let target, target > 0 { return .share(today.value / target) }
+        return .days(ForgeWeekBars.week(points: storedPoints, today: today.day).map(\.value), goal: target)
+    }
+
+    private var goalText: String? {
+        guard key == "steps", let target, target > 0 else { return nil }
+        return MeasureTileReading.figure(key: key, value: target)
     }
 
     /// What the tile says under its figure over two columns: the measure's own fact first, and the
@@ -1786,7 +1821,10 @@ struct ForgeMeasureWidget: View {
     /// does not already say. Thirty days of line keep the usual and the range; the week's seven bars take
     /// the daily average, because the strip beside them already carries the week's total and its best.
     static func wideCaption(key: String, points: [MeasureFacts.Point], values: [Double], unit: String) -> String? {
-        guard isDayTotal(key) else { return summaryLine(key: key, values: values, unit: unit) }
+        // Where the strip under the chart names the range, the caption leaves it out: one card said it twice.
+        guard isDayTotal(key) else {
+            return summaryLine(key: key, values: values, unit: unit, namesRange: !MeasureFacts.stripNamesRange(key: key))
+        }
         let facts = MeasureFacts.read(points: points, today: Repository.localDayKey(Date()))
         guard let average = facts.weekAverage else { return nil }
         let text = MeasureTileReading.figure(key: key, value: average)
@@ -1800,10 +1838,11 @@ struct ForgeMeasureWidget: View {
         return date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
     }
 
-    static func summaryLine(key: String, values: [Double], unit: String) -> String? {
+    static func summaryLine(key: String, values: [Double], unit: String, namesRange: Bool = true) -> String? {
         guard let s = MeasureTileReading.summary(key: key, values: values) else { return nil }
         let usual = unit.isEmpty || unit.hasPrefix("/") ? s.usual : "\(s.usual) \(unit)"
-        return String(localized: "usually \(usual)") + " · " + String(localized: "range \(s.low) to \(s.high)")
+        let line = String(localized: "usually \(usual)")
+        return namesRange ? line + " · " + String(localized: "range \(s.low) to \(s.high)") : line
     }
 
     static func deltaTone(key: String, values: [Double]) -> Color? {
@@ -1834,6 +1873,7 @@ struct ForgeMeasureWidget: View {
         case "spo2": return "SpO₂"
         case "skin_temp": return String(localized: "Skin Temp")
         case "resp_rate": return String(localized: "Respiratory")
+        case "calories_in": return String(localized: "Calories")
         default: return nil
         }
     }
@@ -1963,13 +2003,9 @@ struct ForgeWeekBars: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                if let goal, top > 0, goal <= top {
-                    // One dashed rule for the goal, over the bars, so "over the goal" can be seen and not
-                    // only read in the strip below.
-                    Rectangle().fill(ForgeColor.secondary)
-                        .frame(height: 1)
-                        .offset(y: -height * CGFloat(goal / top))
-                }
+                // One dashed rule for the goal, over the bars, so "over the goal" can be seen and not
+                // only read in the strip below.
+                if let goal, goal > 0, top > 0 { ForgeGoalRule().offset(y: -height * CGFloat(goal / top)) }
             }
             .frame(height: height, alignment: .bottom)
             HStack(spacing: 6) {
@@ -2086,11 +2122,19 @@ struct ForgeLastWorkoutWidget: View {
         Group {
             if let compact {
                 ForgeCardTile(symbol: "figure.run", label: String(localized: "Latest workout"),
-                              value: row?.durationS.map { ForgeTodayView.hoursMinutes($0 / 60) },
-                              caption: compact == .medium ? row?.sport : nil,
+                              value: row.map { Self.length($0).value }, unit: row.map { Self.length($0).unit } ?? "",
+                              caption: row.map { row in
+                                  let name = Repository.sessionName(row, titles: repo.sessionTitles)
+                                  return compact == .medium ? name + " · " + Self.when(row) : name
+                              },
                               tint: ForgeColor.effort,
                               route: row.map { ForgeRoute.workout(startTs: $0.startTs, sport: $0.sport) } ?? ForgeRoute.workouts,
-                              loading: !loaded)
+                              loading: !loaded,
+                              foot: row.flatMap { WorkoutZones.percents($0.zonesJSON) }.map { .zones($0) },
+                              trailing: compact == .medium ? row?.strain.map {
+                                  DomainTheme.effort.productName + " "
+                                      + ForgeToday.effortText($0, scale: UnitPrefs.resolveEffortScale(effortScaleRaw))
+                              } : nil)
             } else if let row {
                 ForgeWidgetCard(title: String(localized: "Latest workout"), symbol: "figure.run", tint: ForgeColor.effort,
                                 route: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) { card(row) }
@@ -2113,6 +2157,19 @@ struct ForgeLastWorkoutWidget: View {
             loaded = true
             ForgeLastValues.keep(latest, Self.memoryKey)
         }
+    }
+
+    /// "56 min" under an hour, "1:12 h" from there.
+    private static func length(_ row: WorkoutRow) -> (value: String, unit: String) {
+        let minutes = (row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60
+        return minutes < 60 ? (String(Int(minutes)), String(localized: "min"))
+            : (ForgeTodayView.hoursMinutes(minutes), String(localized: "h"))
+    }
+
+    private static func when(_ row: WorkoutRow) -> String {
+        let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
+        return LiquidTodayView.workoutDayText(start) + " "
+            + start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
     }
 
     private func card(_ row: WorkoutRow) -> some View {
@@ -2151,8 +2208,8 @@ struct ForgeLastWorkoutWidget: View {
 
 }
 
-/// Today's energy as the Energy page opens: the same ring, burned against a usual day, with resting, active
-/// and eaten beside it. Opens the Energy page.
+/// Today's burn against a usual day: the total, one bar of its parts and each part with its figure. What was eaten is
+/// the Nutrition tile's to say. Opens the Energy page.
 struct ForgeEnergyWidget: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
@@ -2160,9 +2217,8 @@ struct ForgeEnergyWidget: View {
     /// card (`ForgeLastValues`), so the ring and the small tile draw on the first frame.
     @State private var summary: DailyEnergySummary? = ForgeEnergyWidget.kept?.summary
     @State private var usual: Double? = ForgeEnergyWidget.kept?.usual
-    @State private var eaten: Double? = ForgeEnergyWidget.kept?.eaten
     @State private var loaded = ForgeEnergyWidget.kept != nil
-    private struct Kept { let summary: DailyEnergySummary?; let usual: Double?; let eaten: Double? }
+    private struct Kept { let summary: DailyEnergySummary?; let usual: Double? }
     private static var kept: Kept? { ForgeLastValues.value(ForgeLastValues.dayKey("energy.today")) }
     /// Over two columns: what the day has burned, with the resting and active parts that make it up.
     ///
@@ -2173,10 +2229,11 @@ struct ForgeEnergyWidget: View {
     var body: some View {
         if let compact {
             ForgeCardTile(symbol: "flame.fill", label: String(localized: "Energy"),
-                          value: summary?.totalBurnedSoFar.map { String(Int($0.rounded())) }, unit: "kcal",
-                          caption: compact == .medium ? Self.partsLine(summary) : nil,
-                          tint: ForgeColor.effort, route: Optional<ForgeRoute>.none, tabRoute: TabRoute.energy,
-                          loading: !loaded)
+                          value: summary?.totalBurnedSoFar.map(Self.whole), unit: "kcal",
+                          caption: compact == .medium ? Self.partsLine(summary) : String(localized: "Burned so far"),
+                          tint: StrandPalette.forgeEnergyActive, route: Optional<ForgeRoute>.none, tabRoute: TabRoute.energy,
+                          loading: !loaded,
+                          foot: ForgeEnergyParts(summary, usual: usual).map { .energy($0) })
                 .task(id: repo.derivedReload) { await loadEnergy() }
         } else {
             full
@@ -2187,65 +2244,63 @@ struct ForgeEnergyWidget: View {
     static func partsLine(_ summary: DailyEnergySummary?) -> String? {
         guard let summary, let resting = summary.basalBurnedSoFar, let active = summary.activeBurnedSoFar
         else { return nil }
-        // Grouped as every other figure ("1.612", not "1612"), as Android's card prints them.
-        let number = { (v: Double) in Int(v.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) }
-        var parts = [String(localized: "Resting") + " " + number(resting)]
+        var parts = [String(localized: "Resting") + " " + whole(resting)]
         if let everyday = summary.everydayBurnedSoFar, everyday > 0 {
-            parts.append(String(localized: "Everyday") + " " + number(everyday))
+            parts.append(String(localized: "Everyday") + " " + whole(everyday))
         }
-        parts.append(String(localized: "Active") + " " + number(active))
+        parts.append(String(localized: "Active") + " " + whole(active))
         return parts.joined(separator: " · ")
     }
+
+    /// Grouped as every other figure ("1.612", not "1612").
+    private static func whole(_ v: Double) -> String { Int(v.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) }
 
     @ViewBuilder private var full: some View {
         NavigationLink(value: TabRoute.energy) {
             VStack(alignment: .leading, spacing: 12) {
-                ForgeTileHeader(symbol: "flame.fill", title: String(localized: "Energy"), tint: StrandPalette.forgeEnergyActive,
-                                trailing: summary?.totalBurnedSoFar.map {
-                                    Int($0.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) + " kcal"
-                                })
-                if let summary, summary.totalBurnedSoFar == nil, eaten == nil {
-                    // Nothing measured yet: one quiet line, not a large empty ring taking the tile's height.
-                    // The flame stands in the header right above; a second one here said it twice.
+                ForgeTileHeader(symbol: "flame.fill", title: String(localized: "Energy"), tint: StrandPalette.forgeEnergyActive)
+                if let summary, let total = summary.totalBurnedSoFar {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            Text(verbatim: Self.whole(total)).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                            Text(verbatim: "kcal").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        }
+                        Text("Burned so far").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                    if let parts = ForgeEnergyParts(summary, usual: usual) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForgeEnergyBar(parts: parts)
+                            if let usual = parts.usual {
+                                Text("Usual day \(Self.whole(usual)) kcal")
+                                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
+                            }
+                        }
+                    }
+                    VStack(spacing: 0) {
+                        figure(StrandPalette.forgeEnergyResting, String(localized: "Resting"), summary.basalBurnedSoFar)
+                        if let everyday = summary.everydayBurnedSoFar, everyday > 0 {
+                            Divider().overlay(ForgeColor.hairline)
+                            figure(StrandPalette.forgeEnergyEveryday, String(localized: "Everyday"), everyday)
+                        }
+                        Divider().overlay(ForgeColor.hairline)
+                        figure(StrandPalette.forgeEnergyActive, String(localized: "Active"), summary.activeBurnedSoFar)
+                    }
+                } else if summary != nil {
+                    // Nothing measured yet: one quiet line. The flame stands in the head right above.
                     ForgeTileEmpty(symbol: nil, text: String(localized: "Nothing recorded today yet."),
                                    tint: StrandPalette.forgeEnergyActive)
-                } else if let summary {
-                    HStack(spacing: 16) {
-                        ForgeEnergyRing(resting: summary.basalBurnedSoFar, everyday: summary.everydayBurnedSoFar,
-                                        active: summary.activeBurnedSoFar,
-                                        total: summary.totalBurnedSoFar, usual: usual,
-                                        totalText: ForgeEnergyView.plainTotal(summary), selectedDay: summary.day, compact: true)
-                            .frame(width: 104, height: 104)
-                        VStack(alignment: .leading, spacing: 6) {
-                            if summary.totalBurnedSoFar == nil {
-                                // Before the first sync of the day: one sentence, not two rows of dashes.
-                                Text("Nothing recorded today yet.")
-                                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            } else {
-                                figure(StrandPalette.forgeEnergyResting, String(localized: "Resting"), summary.basalBurnedSoFar)
-                                if let everyday = summary.everydayBurnedSoFar, everyday > 0 {
-                                    figure(StrandPalette.forgeEnergyEveryday, String(localized: "Everyday"), everyday)
-                                }
-                                figure(StrandPalette.forgeEnergyActive, String(localized: "Active"), summary.activeBurnedSoFar)
-                            }
-                            if let eaten { figure(ForgeColor.charge, String(localized: "Eaten"), eaten) }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
                 } else if loaded {
                     ForgeTileEmpty(symbol: "flame.fill",
                                    text: String(localized: "Energy appears as soon as a connected source records activity."),
                                    tint: StrandPalette.forgeEnergyActive)
                 } else {
-                    // Still reading: the ring's and the figures' places, never an empty card (W2-7).
-                    HStack(spacing: 16) {
-                        Circle().strokeBorder(StrandPalette.surfaceInset, lineWidth: 10).frame(width: 104, height: 104)
-                        VStack(alignment: .leading, spacing: 10) {
-                            LoadingBar(width: 110, height: 10)
-                            LoadingBar(width: 90, height: 10)
-                            LoadingBar(width: 100, height: 10)
-                        }
+                    // Still reading: the figure's, the bar's and the rows' places, never an empty card (W2-7).
+                    VStack(alignment: .leading, spacing: 12) {
+                        LoadingBar(width: 110, height: 24)
+                        LoadingBar(width: 240, height: 10)
+                        LoadingBar(width: 160, height: 10)
                     }
                     .accessibilityElement()
                     .accessibilityLabel(Text("loading"))
@@ -2260,27 +2315,23 @@ struct ForgeEnergyWidget: View {
     /// One loader for both forms, so the small tile and the card can never show different burns.
     private func loadEnergy() async {
         let today = Repository.logicalDayKey(Date())
-        // The burn and the intake do not depend on each other.
-        let analytics = Repository.analyticsProfile(profile)
-        async let summaries = repo.energySummaries(days: 30, profile: analytics)
-        async let intake = repo.intakeByDay(from: today, to: today)
-        let (all, intakeByDay) = await (summaries, intake)
+        let all = await repo.energySummaries(days: 30, profile: Repository.analyticsProfile(profile))
         guard !Task.isCancelled else { return }
         summary = all.first { $0.day == today }
         usual = ForgeEnergyView.usualTotal(all, today: today)
-        eaten = intakeByDay[today]
         loaded = true
-        ForgeLastValues.keep(Kept(summary: summary, usual: usual, eaten: eaten), ForgeLastValues.dayKey("energy.today"))
+        ForgeLastValues.keep(Kept(summary: summary, usual: usual), ForgeLastValues.dayKey("energy.today"))
     }
 
     private func figure(_ color: Color, _ title: String, _ value: Double?) -> some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            Text(title).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
             Spacer(minLength: 4)
-            Text(verbatim: value.map { Int($0.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) } ?? "–")
-                .font(.system(.subheadline, weight: .semibold).monospacedDigit()).foregroundStyle(ForgeColor.text)
+            Text(verbatim: value.map(Self.whole) ?? "–")
+                .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.text)
         }
+        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
 }
@@ -2323,7 +2374,7 @@ struct ForgeWidgetGallery: View {
                     row(symbol: "flag.fill", title: String(localized: "Goals"),
                         subtitle: String(localized: "Wide · this week's goals")) { store.add(.init(kind: .goals)) }
                     row(symbol: "flame.fill", title: String(localized: "Energy"),
-                        subtitle: String(localized: "Wide · burned and eaten today")) { store.add(.init(kind: .energy)) }
+                        subtitle: String(localized: "Wide · what you burned today and its parts")) { store.add(.init(kind: .energy)) }
                     // Offered only once something has been eaten, as the cycle card is offered only to the
                     // people it is for: an empty Nutrition tile is a goal with nothing to weigh against it.
                     if foodLogged {
@@ -2350,7 +2401,7 @@ struct ForgeWidgetGallery: View {
                         row(symbol: "bubble.left.fill", title: String(localized: "Coach note"),
                             subtitle: String(localized: "Wide · the coach's latest line")) { store.add(.init(kind: .coachNote)) }
                     }
-                    row(symbol: "moon.fill", title: String(localized: "Tonight"),
+                    row(symbol: "moon.stars.fill", title: String(localized: "Tonight"),
                         subtitle: String(localized: "Wide · bedtime for a full night and the alarm")) { store.add(.init(kind: .tonight)) }
                     row(symbol: "dumbbell.fill", title: String(localized: "Next session"),
                         subtitle: String(localized: "Wide · your next planned routine, ready to start")) { store.add(.init(kind: .nextSession)) }
@@ -2366,7 +2417,7 @@ struct ForgeWidgetGallery: View {
                         row(symbol: "drop.fill", title: String(localized: "Cycle"),
                             subtitle: String(localized: "Wide · cycle day and phase")) { store.add(.init(kind: .cycle)) }
                     }
-                    row(symbol: "bolt.fill", title: String(localized: "Momentum"),
+                    row(symbol: "sparkles", title: String(localized: "Momentum"),
                         subtitle: String(localized: "Wide · what matters most right now")) { store.add(.init(kind: .momentum)) }
                     row(symbol: "drop.fill", title: String(localized: "Hydration"),
                         subtitle: String(localized: "Small · water today against your goal")) { store.add(.init(kind: .water)) }
@@ -2394,8 +2445,8 @@ struct ForgeWidgetGallery: View {
             dismiss()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                    .frame(width: 36, height: 36).background(Circle().fill(ForgeColor.accent.opacity(ForgeOpacity.wash)))
+                Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    .frame(width: 30, height: 36)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

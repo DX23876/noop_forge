@@ -4896,12 +4896,9 @@
     <string name="forge_tl_empty_today">Regista um treino e o NOOP compara o teu treino com a tua carga habitual.</string>
     <string name="forge_ew_energy">Energia</string>
     <string name="forge_ew_nothing">Ainda nada registado hoje.</string>
-    <string name="forge_ew_resting">Descanso.</string>
-    <string name="forge_ew_active">Ativo</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Hoje nada se destaca.</string>
     <string name="forge_mw_all_seen">Tudo visto por hoje. A página Momentum guarda-os.</string>
-    <string name="forge_mw_open">%1$d por ver</string>
     <string name="forge_wp_of7">%1$d de 7</string>
     <string name="forge_nx_none">Nenhuma rotina planeada para os próximos dias.</string>
     <string name="forge_ch_wait">Ainda não há dias suficientes. Após duas semanas, aqui aparece o que mudou.</string>
@@ -4914,9 +4911,7 @@
     <string name="forge_ln_none">Ainda sem noite.</string>
     <string name="forge_w_tonight">Esta noite</string>
     <string name="forge_w_tonight_sub">Largo · hora de deitar para uma noite completa e o alarme</string>
-    <string name="forge_tn_in_bed">na cama</string>
     <string name="forge_tn_now">Hora de deitar</string>
-    <string name="forge_tn_full">Hora de deitar para uma noite completa</string>
     <string name="forge_tn_in_min">Daqui a %1$d min</string>
     <string name="forge_tn_in_h">Daqui a %1$s h</string>
     <string name="forge_w_week_plan">Plano desta semana</string>
@@ -5998,7 +5993,6 @@
     <string name="forge_g_goals">Objetivos</string>
     <string name="forge_g_goals_sub">Largo · os objetivos desta semana</string>
     <string name="forge_g_energy">Energia</string>
-    <string name="forge_g_energy_sub">Largo · gasto e ingerido hoje</string>
     <string name="forge_g_last_workout">Último treino</string>
     <string name="forge_g_last_workout_sub">Largo · a tua última sessão e o seu Strain</string>
     <string name="forge_g_last_night">Noite passada</string>
@@ -7156,7 +7150,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_sec_food">Alimentação</string>
     <string name="forge_sec_mind">Mente</string>
     <string name="forge_g_measure_wide_sub">Largo · os seus trinta dias</string>
-    <string name="forge_m_sleep_debt">Dívida de sono</string>
     <string name="forge_m_zones13">Zonas FC 1-3</string>
     <string name="forge_m_zones45">Zonas FC 4-5</string>
     <string name="forge_m_body_fat">Gordura corporal</string>
@@ -7177,14 +7170,9 @@ Traçar cada série como variação face à sua própria primeira medição colo
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% do dia em calma</string>
     <string name="forge_nut_title">Alimentação</string>
-    <string name="forge_nut_left">falta hoje</string>
     <string name="forge_nut_eaten_of">%1$s de %2$s kcal comidas</string>
-    <string name="forge_nut_macros">P %1$d · H %2$d · G %3$d g</string>
-    <string name="forge_nut_macros_goal">P %1$d/%2$d · H %3$d/%4$d · G %5$d/%6$d g</string>
     <string name="forge_nut_week">Esta semana</string>
     <string name="forge_g_nutrition_sub">Pequeno · o que falta hoje</string>
-    <string name="forge_nut_grams">%1$d g</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d g</string>
     <string name="forge_as_end">Terminar</string>
     <string name="forge_as_holds_today">Por hoje</string>
     <string name="forge_as_holds_until_changed">Até o alterares</string>

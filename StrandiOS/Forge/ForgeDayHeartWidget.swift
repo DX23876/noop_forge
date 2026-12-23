@@ -105,6 +105,8 @@ struct ForgeDayHeartWidget: View {
                     }
                 }
             }
+            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
         }
     }
 

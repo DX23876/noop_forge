@@ -59,8 +59,14 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                              * same series, given the room to be read rather than glanced at. Null keeps the
                              * tile's height.
                              */
-                            sparkHeightOverride: androidx.compose.ui.unit.Dp? = null) {
+                            sparkHeightOverride: androidx.compose.ui.unit.Dp? = null,
+                            /** The small picture at the foot in the line's place: a goal bar, the day's burn, a session's zones. */
+                            foot: ForgeTileFoot? = null,
+                            /** The goal as the tile writes it ("8.000"): beside the figure, or in three columns under it. */
+                            goalText: String? = null) {
     val colors = Forge.colors
+    val goalWithUnit = goalText?.let { listOf(it, unit).filter { part -> part.isNotEmpty() }.joinToString(" ") }
+    val shownUnit = if (dense || goalWithUnit == null) unit else "/ $goalWithUnit"
     // Loading is not empty (`ForgeLoadPhase`, W2-7): before the page's first read a tile without a value draws calm
     // bars where its figure and line will be, and "No data yet" waits until the read finished with nothing.
     val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = value != null)
@@ -69,7 +75,7 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
     val sparkHeight = sparkHeightOverride ?: if (dense) 22.dp else 28.dp
     Box(modifier.heightIn(min = ForgeTokens.NoopMetrics.tileHeight.dp)) {
         ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp, wash = tint) {
-            Column(Modifier.fillMaxWidth().then(if (figureOnly) Modifier.fillMaxHeight() else Modifier)
+            Column(Modifier.fillMaxWidth().then(if (figureOnly || (foot != null && value != null)) Modifier.fillMaxHeight() else Modifier)
                        .padding(horizontal = if (dense) 12.dp else 14.dp, vertical = if (dense) 11.dp else 12.dp),
                    verticalArrangement = if (figureOnly) Arrangement.spacedBy(if (dense) 5.dp else 6.dp, Alignment.Top)
                                          else Arrangement.spacedBy(if (dense) 5.dp else 6.dp)) {
@@ -102,14 +108,15 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
                             // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
                             ShrinkText(value ?: " ", number, colors.text, minScale = 0.58f, modifier = Modifier.weight(1f, fill = false))
-                            if (value != null && unit.isNotEmpty()) {
-                                Text(" " + unit, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
+                            if (value != null && shownUnit.isNotEmpty()) {
+                                Text(" " + shownUnit, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
                                      modifier = Modifier.padding(bottom = 3.dp))
                             }
                         }
                         if (delta != null && value != null && !dense) DeltaText(delta, Modifier.padding(bottom = 3.dp))
                     }
-                    val line = if (value == null) caption ?: noData else caption
+                    val line = if (value == null) caption ?: noData
+                               else if (dense && goalWithUnit != null) com.noop.core.StudioText.t("of %@", goalWithUnit) else caption
                     if (dense && delta != null && value != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             DeltaText(delta)
@@ -120,6 +127,11 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                         ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.fillMaxWidth(), maxLines = 2)
                     }
                     if (below != null) below()
+                    else if (foot != null && value != null && !figureOnly) {
+                        // At the foot of the tile, however tall its row is, as the iPhone's.
+                        Spacer(Modifier.weight(1f))
+                        ForgeTileFootView(foot, tint, sparkHeight)
+                    }
                     else if (figureOnly) Unit
                     // A thin line in the Today page's accent; the symbol above keeps the measure's colour (calm round).
                     else if (trend != null && trend.size > 1) KeyTileSpark(trend, forgeTabTint(ForgeTab.Today), sparkHeight,
@@ -147,7 +159,7 @@ private fun DeltaText(text: String, modifier: Modifier = Modifier) {
  * `lineLimit` with `minimumScaleFactor`.
  */
 @Composable
-private fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: Float, modifier: Modifier = Modifier,
+internal fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: Float, modifier: Modifier = Modifier,
                        maxLines: Int = 1) {
     var scale by remember(text, style) { mutableFloatStateOf(1f) }
     Text(text, style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = maxLines,

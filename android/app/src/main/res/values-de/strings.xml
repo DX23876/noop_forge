@@ -4882,12 +4882,9 @@
     <string name="forge_tl_empty_today">Erfasse ein Training, dann vergleicht NOOP dein Training mit deiner üblichen Belastung.</string>
     <string name="forge_ew_energy">Energie</string>
     <string name="forge_ew_nothing">Heute noch nichts erfasst.</string>
-    <string name="forge_ew_resting">Ruhend</string>
-    <string name="forge_ew_active">Aktiv</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Heute sticht nichts heraus.</string>
     <string name="forge_mw_all_seen">Für heute alles gesehen. Die Momentum-Seite behält alle.</string>
-    <string name="forge_mw_open">%1$d offen</string>
     <string name="forge_wp_of7">%1$d von 7</string>
     <string name="forge_nx_none">Für die nächsten Tage ist keine Routine geplant.</string>
     <string name="forge_ch_wait">Noch zu wenige Tage. Nach zwei Wochen zeigt sich hier, was sich bewegt hat.</string>
@@ -4900,9 +4897,7 @@
     <string name="forge_ln_none">Noch keine Nacht.</string>
     <string name="forge_w_tonight">Heute Nacht</string>
     <string name="forge_w_tonight_sub">Breit · Schlafenszeit für eine volle Nacht und der Wecker</string>
-    <string name="forge_tn_in_bed">im Bett</string>
     <string name="forge_tn_now">Zeit fürs Bett</string>
-    <string name="forge_tn_full">Schlafenszeit für eine volle Nacht</string>
     <string name="forge_tn_in_min">In %1$d min</string>
     <string name="forge_tn_in_h">In %1$s h</string>
     <string name="forge_w_week_plan">Plan dieser Woche</string>
@@ -5986,7 +5981,6 @@
     <string name="forge_g_goals">Ziele</string>
     <string name="forge_g_goals_sub">Breit · die Ziele dieser Woche</string>
     <string name="forge_g_energy">Energie</string>
-    <string name="forge_g_energy_sub">Breit · heute verbraucht und gegessen</string>
     <string name="forge_g_last_workout">Letztes Workout</string>
     <string name="forge_g_last_workout_sub">Breit · deine letzte Einheit und ihr Strain</string>
     <string name="forge_g_last_night">Letzte Nacht</string>
@@ -7128,7 +7122,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_sec_food">Ernährung</string>
     <string name="forge_sec_mind">Kopf</string>
     <string name="forge_g_measure_wide_sub">Breit · die dreißig Tage</string>
-    <string name="forge_m_sleep_debt">Schlafschuld</string>
     <string name="forge_m_zones13">Pulszonen 1-3</string>
     <string name="forge_m_zones45">Pulszonen 4-5</string>
     <string name="forge_m_body_fat">Körperfett</string>
@@ -7147,14 +7140,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% des Tages ruhig</string>
     <string name="forge_nut_title">Ernährung</string>
-    <string name="forge_nut_left">heute übrig</string>
     <string name="forge_nut_eaten_of">%1$s von %2$s kcal gegessen</string>
-    <string name="forge_nut_macros">E %1$d · K %2$d · F %3$d g</string>
-    <string name="forge_nut_macros_goal">E %1$d/%2$d · K %3$d/%4$d · F %5$d/%6$d g</string>
     <string name="forge_nut_week">Diese Woche</string>
     <string name="forge_g_nutrition_sub">Klein · was heute übrig ist</string>
-    <string name="forge_nut_grams">%1$d g</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d g</string>
     <string name="forge_as_end">Beenden</string>
     <string name="forge_as_holds_today">Für heute</string>
     <string name="forge_as_holds_until_changed">Bis du es änderst</string>

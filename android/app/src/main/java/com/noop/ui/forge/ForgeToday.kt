@@ -92,6 +92,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.StudioText
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -1010,24 +1011,14 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
         }
     }
     ForgeCard(Modifier.fillMaxWidth().clickable { open = true }.semantics(mergeDescendants = true) { contentDescription = spoken }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Favorite, contentDescription = null, tint = colors.heart, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_heart_rate), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.textSecondary, modifier = Modifier.weight(1f))
-            Text(if (streaming) stringResource(R.string.forge_live)
-                 else stringResource(R.string.forge_hr_at, at ?: ""),
-                 style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = if (streaming) colors.heart else colors.textTertiary)
-        }
+        ForgeTileHeader(stringResource(R.string.forge_heart_rate), Icons.Rounded.Favorite, colors.heart)
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(value.toString(), style = Forge.type.title1.copy(fontSize = Forge.type.heroNumber.fontSize),
-                 color = colors.text)
-            Spacer(Modifier.width(ForgeMetrics.space1))
-            Text(stringResource(R.string.forge_unit_bpm), style = Forge.type.subhead, color = colors.textSecondary,
-                 modifier = Modifier.padding(bottom = 6.dp))
-            Spacer(Modifier.width(ForgeMetrics.space4))
-            Canvas(Modifier.weight(1f).height(44.dp)) {
+        Column {
+            ForgeLeadFigure(value.toString(), stringResource(R.string.forge_unit_bpm))
+            Text(if (streaming) stringResource(R.string.forge_live) else stringResource(R.string.forge_hr_at, at ?: ""),
+                 style = Forge.type.caption, color = colors.textSecondary)
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            Canvas(Modifier.fillMaxWidth().height(72.dp)) {
                 if (points.size < 2) return@Canvas
                 val lo = points.min() - 3f; val hi = points.max() + 3f
                 // Live: two minutes fill the width from the right. A day: its own span fills it.
@@ -1086,26 +1077,26 @@ internal fun TodayEnergy(compact: TileSize? = null) {
     val whole = java.text.NumberFormat.getIntegerInstance(Locale.getDefault())
     fun kcal(v: Double?) = v?.let { whole.format(kotlin.math.round(it).toLong()) } ?: "—"
     if (compact != null) {
-        // Over two columns: what the day has burned, and under it the resting and active parts that make it
-        // up (owner's table, 2026-11-18). Not what was eaten: the Nutrition tile carries the eating, so the
-        // day's intake is not stated twice on one page.
+        // Over two columns: what the day has burned, its parts in words and as one bar against a usual day. Not what was
+        // eaten: the Nutrition tile carries the eating, so the day's intake is not stated twice on one page.
+        val resting = s.basal; val active = s.active
         ForgeCardTile(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_ew_energy),
                       s.total?.let { kcal(it) }, stringResource(R.string.forge_unit_kcal),
-                      if (compact == TileSize.Medium && s.total != null)
-                          stringResource(R.string.forge_pair_words,
-                                         stringResource(R.string.forge_ew_resting) + " " + kcal(s.basal ?: s.bmr24h),
-                                         "· " + stringResource(R.string.forge_ew_active) + " " + kcal(s.active))
-                      else null,
-                      Forge.colors.effort) { open = true }
+                      if (compact == TileSize.Medium && s.total != null && resting != null && active != null)
+                          listOfNotNull(StudioText.t("Resting") + " " + kcal(resting),
+                                        s.everyday?.takeIf { it > 0 }?.let { StudioText.t("Everyday") + " " + kcal(it) },
+                                        StudioText.t("Active") + " " + kcal(active)).joinToString(" · ")
+                      else if (s.total != null) StudioText.t("Burned so far") else null,
+                      ForgeTokens.StrandPalette.forgeEnergyActive.resolve(),
+                      foot = ForgeEnergyParts.of(s)?.let { ForgeTileFoot.Energy(it) }) { open = true }
         if (open) ForgeOverlayPage(onDismiss = { open = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeEnergyDetailPage(onBack = { open = false }) }
         }
         return
     }
     if (ForgeDesign.preview) {
-        // The new design's card, as iOS's ForgeEnergyWidget: the name with its arrow, then before anything is
-        // measured one quiet line with the flame, else the resting and active burn so far, each beside its colour.
-        val restingTint = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
+        // The new design's card, as iOS's ForgeEnergyWidget: the total, one bar of its parts against a usual day, and each
+        // part with its figure; before anything is measured one quiet line.
         val activeTint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
         ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
             ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
@@ -1114,16 +1105,31 @@ internal fun TodayEnergy(compact: TileSize? = null) {
                 // The flame stands in the header right above; a second one here said it twice (as iOS).
                 ForgeTileEmpty(null, stringResource(R.string.forge_ew_nothing), activeTint)
             } else {
-                Text(stringResource(R.string.forge_ed_kcal, kcal(s.total)), style = Forge.type.title1, color = Forge.colors.text)
+                ForgeLeadFigure(kcal(s.total), stringResource(R.string.forge_unit_kcal))
+                Text(StudioText.t("Burned so far"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                ForgeEnergyParts.of(s)?.let { parts ->
+                    Spacer(Modifier.height(ForgeMetrics.space3))
+                    ForgeEnergyBar(parts)
+                    parts.usual?.let {
+                        Text(StudioText.t("Usual day %@ kcal", kcal(it)), style = Forge.type.caption,
+                             color = Forge.colors.textSecondary, textAlign = TextAlign.End,
+                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+                    }
+                }
                 Spacer(Modifier.height(ForgeMetrics.space2))
-                listOf(Triple(restingTint, stringResource(R.string.forge_ew_resting), s.basal),
-                       Triple(activeTint, stringResource(R.string.forge_ew_active), s.active)).forEach { (tint, label, v) ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                listOfNotNull(
+                    Triple(ForgeTokens.StrandPalette.forgeEnergyResting.resolve(), StudioText.t("Resting"), s.basal),
+                    s.everyday?.takeIf { it > 0 }?.let {
+                        Triple(ForgeTokens.StrandPalette.forgeEnergyEveryday.resolve(), StudioText.t("Everyday"), it)
+                    },
+                    Triple(activeTint, StudioText.t("Active"), s.active),
+                ).forEachIndexed { i, (tint, label, v) ->
+                    if (i > 0) HubDivider(0.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
                         Box(Modifier.size(8.dp).background(tint, CircleShape))
                         Spacer(Modifier.width(ForgeMetrics.space2))
-                        Text(label, style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.forge_ed_kcal, kcal(v)), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                             color = Forge.colors.text)
+                        Text(label, style = Forge.type.subhead, color = Forge.colors.textSecondary, modifier = Modifier.weight(1f))
+                        Text(kcal(v), style = Forge.type.subhead, color = Forge.colors.text)
                     }
                 }
             }

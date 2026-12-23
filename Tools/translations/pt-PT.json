@@ -7437,5 +7437,9 @@
   "Your plan is still running. Try again in a moment.": "O teu plano continua. Tenta de novo daqui a pouco.",
   "%@ longer than usual": "%@ mais do que o habitual",
   "%@ shorter than usual": "%@ menos do que o habitual",
-  "Wide · seven nights against your usual": "Largo · sete noites face ao habitual"
+  "Wide · seven nights against your usual": "Largo · sete noites face ao habitual",
+  "Alarm": "Alarme",
+  "Set an alarm": "Definir um alarme",
+  "for %@ h of sleep": "para %@ h de sono",
+  "Wide · what you burned today and its parts": "Largo · o que gastaste hoje e as suas partes"
 }
