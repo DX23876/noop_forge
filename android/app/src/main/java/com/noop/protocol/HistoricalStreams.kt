@@ -143,6 +143,9 @@ private fun ByteArray.histU32(off: Int, limit: Int): Long? {
         ((this[off + 3].toLong() and 0xFFL) shl 24)
 }
 
+/** Signed little-endian i32 (two's complement) -> Long. null when out of range. Mirrors Swift `readI32`. */
+private fun ByteArray.histI32(off: Int, limit: Int): Long? = histU32(off, limit)?.toInt()?.toLong()
+
 /**
  * Re-widen a 32-bit value that was narrowed to `Int` back into the UNSIGNED 0..4294967295 domain.
  *
@@ -759,11 +762,10 @@ private fun decodeWhoop5HistoricalV26(frame: ByteArray, limit: Int): V26Record? 
     // #2019: the ABSOLUTE optical code the 24 values below are deltas FROM. The window is 25 samples,
     // not 24: sample 0 is this code and delta i produces sample i+1. Reading only the deltas and calling
     // them the waveform stored a derivative as if it were a signal, and threw away the DC level, which
-    // is the half an SpO2 ratio-of-ratios needs. Verified on the captured frame in
-    // `Whoop5PpgWaveformStreamTest`: 378,307 here, a valid 20-bit code, against 24 deltas that are every
-    // one NEGATIVE, which no absolute optical reading can be. Long, not Int: unsigned 32-bit, see
-    // [histU32].
-    val baseCode = frame.histU32(23, limit)
+    // is the half an SpO2 ratio-of-ratios needs. The captured frame in `Whoop5PpgWaveformStreamTest`
+    // reads 378,307. SIGNED: read unsigned, a code just below zero comes out near 4.29 billion. The
+    // evidence is in the Swift twin.
+    val baseCode = frame.histI32(23, limit)
     val samples = ArrayList<Int>(24)
     var off = 27
     while (off < 75) {

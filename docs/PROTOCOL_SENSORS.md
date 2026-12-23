@@ -564,7 +564,7 @@ wavelength and calibrated sample units remain unresolved.
 | 15 | u32 | Retained Unix-seconds timestamp |
 | 19 | u16 | Additional timestamp word; tick scale unresolved |
 | 21 | u16 | Burst counter; wraps modulo 65536 |
-| 23 | u32 | Absolute first optical code, retained raw |
+| 23 | i32 | Absolute first optical code, retained raw; signed, and codes below zero occur |
 | 27+2i | i16, i=0…23 | Adjacent delta for sample i+1 |
 | 75 | f32 | Summary motion value; physical conversion not established here |
 | 79 | u16 | Summary status, raw |
