@@ -51,7 +51,7 @@ enum TrendsPageText {
             parts.append(String(localized: "Compared with the \(spanDays) days before") + ".")
         }
         if [.below, .normal, .above].contains(s.recovery) {
-            parts.append(String(localized: "Usual is the middle half of your last \(TrendsRank.referenceDays) days."))
+            parts.append(String(localized: "Usual is the middle half of your last three months."))
         }
         return parts.joined(separator: " ")
     }

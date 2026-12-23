@@ -102,6 +102,8 @@ struct TrendsPageModel: Codable, Equatable, Sendable {
     let markers: [Marker]
     /// "Weekly averages" or "Monthly averages"; nil where every day is drawn.
     let averaging: String?
+    /// Said where the wearer reads Strain from 0 to 21, since its line stands on the shared 0 to 100 axis.
+    let scaleNote: String?
     let averages: [Average]
     let chartTitle: String
     let chartSpoken: String
@@ -148,6 +150,7 @@ extension TrendsPageModel {
             markers: markers(input, summary, today: today),
             averaging: summary.granularity == .day ? nil : summary.granularity == .week
                 ? String(localized: "Weekly averages") : String(localized: "Monthly averages"),
+            scaleNote: units.effortScale == .whoop ? String(localized: "In this chart Effort runs from 0 to 100, like the other two.") : nil,
             averages: [average(.charge, summary.charge, words), average(.effort, summary.effort, words),
                        average(.rest, summary.rest, words)],
             chartTitle: String(localized: "Your scores over this time"),

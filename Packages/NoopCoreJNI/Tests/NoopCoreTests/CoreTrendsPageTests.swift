@@ -51,12 +51,16 @@ final class CoreTrendsPageTests: XCTestCase {
         XCTAssertTrue(metric.slow.last?.value.hasSuffix("kg") ?? false, metric.slow.last?.value ?? "")
         XCTAssertTrue(pounds.slow.last?.value.hasSuffix("lb") ?? false, pounds.slow.last?.value ?? "")
         XCTAssertNotEqual(metric.averages[1].value, pounds.averages[1].value)
+        // The axis stays 0 to 100, so the 0 to 21 reader is told what the line is drawn on.
+        XCTAssertNil(metric.scaleNote)
+        XCTAssertNotNil(pounds.scaleNote)
     }
 
     func testAShortHistoryIsShownAndSaysSo() {
         var input = TrendsPageInput()
         let days = (0..<12).map { WeeklyDigestEngine.addDays("2026-10-10", -$0) }
         input.scores.charge = Dictionary(uniqueKeysWithValues: days.map { ($0, 60) })
+        input.dataDays = Set(days)
         let page = TrendsPageModel.make(input, spanDays: 30, today: "2026-10-10")
         XCTAssertTrue(page.headlineNote.contains("12"))
         XCTAssertTrue(page.headlineNote.contains("28"))
