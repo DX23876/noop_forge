@@ -5232,15 +5232,39 @@
     "The strap handed over no stored data. Its newest entry is about %lld days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The strap handed over no stored data. Its newest entry is about %lld days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The strap handed over no stored data. Its newest entry is about %lld day old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The strap handed over no stored data. Its newest entry is about %lld days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Strap hat keine gespeicherten Daten übergeben. Sein neuester Eintrag ist etwa %lld Tage alt. Falls du ihn seitdem getragen hast, speichert er nicht mehr. Lade ihn ganz auf und verbinde ihn wieder. Hilft das nicht, starte ihn unter Geräte neu."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Strap hat keine gespeicherten Daten übergeben. Sein neuester Eintrag ist etwa %lld Tag alt. Falls du ihn seitdem getragen hast, speichert er nicht mehr. Lade ihn ganz auf und verbinde ihn wieder. Hilft das nicht, starte ihn unter Geräte neu."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Strap hat keine gespeicherten Daten übergeben. Sein neuester Eintrag ist etwa %lld Tage alt. Falls du ihn seitdem getragen hast, speichert er nicht mehr. Lade ihn ganz auf und verbinde ihn wieder. Hilft das nicht, starte ihn unter Geräte neu."
+                }
+              }
+            }
           }
         },
         "es" : {
