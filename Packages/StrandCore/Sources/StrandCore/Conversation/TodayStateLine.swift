@@ -130,10 +130,14 @@ public enum TodayStateLine {
         public let lastContactTs: Int?
         /// The newest moment of the strap's stored history that has arrived.
         public let lastHistoryTs: Int?
+        /// When history last came in, whenever it was recorded.
+        public let lastArrivalTs: Int?
         public let nowTs: Int
 
-        public init(warning: StrapSyncWarning?, lastContactTs: Int?, lastHistoryTs: Int? = nil, nowTs: Int) {
-            self.warning = warning; self.lastContactTs = lastContactTs; self.lastHistoryTs = lastHistoryTs; self.nowTs = nowTs
+        public init(warning: StrapSyncWarning?, lastContactTs: Int?, lastHistoryTs: Int? = nil,
+                    lastArrivalTs: Int? = nil, nowTs: Int) {
+            self.warning = warning; self.lastContactTs = lastContactTs; self.lastHistoryTs = lastHistoryTs
+            self.lastArrivalTs = lastArrivalTs; self.nowTs = nowTs
         }
 
         /// Since when the line calls the strap silent, by `strapSilentSince` on this reading's clock.
@@ -161,9 +165,10 @@ public enum TodayStateLine {
         let lastHistory = [times.history, heldAt].compactMap { $0 }.max()
         let warning = StrapSyncHealth.warning(
             facts, lastHistoryAt: lastHistory.map { Date(timeIntervalSince1970: TimeInterval($0)) },
-            lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
-        return StrapReading(warning: warning, lastContactTs: [times.history, times.live].compactMap { $0 }.max(),
-                            lastHistoryTs: times.history, nowTs: nowTs)
+            lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+            lastArrivalAt: times.arrived.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
+        return StrapReading(warning: warning, lastContactTs: [times.history, times.live, times.arrived].compactMap { $0 }.max(),
+                            lastHistoryTs: times.history, lastArrivalTs: times.arrived, nowTs: nowTs)
     }
 
     /// Since when the strap has been silent, or nil: a strap set up, not connected now, its last contact longer ago

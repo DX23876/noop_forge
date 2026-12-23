@@ -7788,5 +7788,10 @@
   "The strap did not say its time when asked (%@). That alone is no fault.": "詢問時間時（%@）手環沒有回應。僅此一點並不代表故障。",
   "Last read: %@": "上次讀取：%@",
   "Newest stored data: %@": "最新儲存的資料：%@",
-  "Last contact: %@": "上次連接：%@"
+  "Last contact: %@": "上次連接：%@",
+  "Your strap is catching up": "你的手環正在補傳資料",
+  "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "它正在傳輸未連線期間儲存的資料，從最早的開始。這裡最新的資料：%@。請讓它靠近手機。",
+  "Your strap is not connected right now": "你的手環目前未連線",
+  "That is no problem. It stores its data and hands it over once it is near your phone again.": "沒有關係。它會儲存資料，再次靠近手機時就會傳輸。",
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "藍牙已關閉。手環會儲存資料，重新開啟藍牙後就會傳輸。"
 }

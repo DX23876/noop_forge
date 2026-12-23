@@ -117,6 +117,7 @@ private fun rememberStrapHealth(viewModel: AppViewModel): StrapHealthPage? {
                     for (key in listOf("alarmWakeMinute", "sleepNeedMinutes")) alarm.opt(key)?.let { args.put(key, it) }
                     args.put("nowSec", System.currentTimeMillis() / 1000).put("active", activeIsWhoop)
                         .put("searching", live.scanning && !live.connected).put("demo", BuildConfig.ENABLE_DEMO)
+                        .put("demoKind", ForgeDemoStart.strapKind)
                         .put("host", if (android.os.Build.VERSION.SDK_INT < 31) "androidLocation" else "android")
                     live.batteryPct?.let { args.put("livePercent", it) }
                     live.charging?.let { args.put("liveCharging", it) }

@@ -64,7 +64,7 @@ private struct StrapHealthReader: View {
                                              battery: demo ? StrapHealthDemo.battery(now) : battery, window: window, now: now)
         if demo {
             let kind = args.firstIndex(of: "--demo-strap").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-            reading = StrapHealthDemo.reading(kind: kind, night: reading.night, now: now)
+            reading = StrapHealthDemo.reading(kind: kind, now: now)
         }
         guard !Task.isCancelled else { return }
         page = StrapHealthText.page(reading, now: now)

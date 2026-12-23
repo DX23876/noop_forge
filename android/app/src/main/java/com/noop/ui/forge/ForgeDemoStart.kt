@@ -30,6 +30,11 @@ object ForgeDemoStart {
     const val EXTRA_ROUTE = "demo_route"
     /** Boolean extra, iOS `--demo-fresh`: past the terms, onboarding and What's New, with nothing seeded. */
     const val EXTRA_FRESH = "demo_fresh"
+    /** The state Strap Health shows in the demo flavour (iOS `--demo-strap noPulse`, `StrapHealthDemo`). */
+    const val EXTRA_STRAP = "demo_strap"
+    @Volatile
+    var strapKind: String? = null
+        private set
     private const val TAG = "ForgeDemoStart"
 
     /**
@@ -44,7 +49,9 @@ object ForgeDemoStart {
 
     /** Reads [EXTRA_FRESH] once from the launching intent and marks the first-run gates as passed (debug only). */
     fun acceptFresh(context: Context, intent: android.content.Intent?) {
-        if (!BuildConfig.DEMO_ROUTES || intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
+        if (!BuildConfig.DEMO_ROUTES) return
+        strapKind = intent?.getStringExtra(EXTRA_STRAP)
+        if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
         fresh = true
         com.noop.ui.NoopPrefs.of(context).edit()
             .putString(com.noop.ui.NoopPrefs.KEY_ACCEPTED_TERMS_VERSION, com.noop.ui.Terms.CURRENT_VERSION)

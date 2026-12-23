@@ -62,18 +62,19 @@ enum StrapHealthText {
     static func page(_ reading: StrapHealth.Reading, now: Date, host: StrapRadioText.Host = .current,
                      calendar: Calendar = .current) -> StrapHealthPage {
         func when(_ ts: Int) -> String { moment(ts, now: now, calendar: calendar) }
-        let lead = lead(reading, host: host)
+        let lead = lead(reading, host: host, when: when)
         let rows = reading.finding == .noStrap ? [] : [contact(reading), clock(reading, when), battery(reading, when),
-                                                       connection(reading, when)].compactMap { $0 }
+                                                       connection(reading, lead.tone, when)].compactMap { $0 }
         var radio: String?
         if case .sync(let warning) = reading.finding { radio = warning.radio?.rawValue }
+        if reading.finding == .apart, reading.facts.radio == .off { radio = StrapRadioState.off.rawValue }
         return StrapHealthPage(tone: lead.tone, headline: lead.headline, detail: lead.detail, step: lead.step, radio: radio,
                                night: reading.night.map(night), rows: rows)
     }
 
     // MARK: - The verdict
 
-    private static func lead(_ reading: StrapHealth.Reading, host: StrapRadioText.Host)
+    private static func lead(_ reading: StrapHealth.Reading, host: StrapRadioText.Host, when: (Int) -> String)
         -> (tone: StrapHealthPage.Tone, headline: String, detail: String, step: StrapHealthPage.Step?) {
         let devices = StrapHealthPage.Step(label: String(localized: "Open Devices"), action: .devices)
         let connect = StrapHealthPage.Step(label: String(localized: "Reconnect strap"), action: .connect)
@@ -94,7 +95,7 @@ enum StrapHealthText {
             } else {
                 step = connect
             }
-            return (warning.kind == .outOfRange && !warning.urgent ? .attention : .problem,
+            return ((warning.kind == .outOfRange || warning.cause == .bluetoothOff) && !warning.urgent ? .attention : .problem,
                     StrapSyncWarningText.title(warning, host: host), StrapSyncWarningText.detail(warning, host: host), step)
         case .flat(let percent):
             return (.problem, String(localized: "Your strap may be empty"),
@@ -104,7 +105,8 @@ enum StrapHealthText {
             return (.attention, String(localized: "Charge your strap before tonight"),
                     String(localized: "\(percent)% may not last through the night. An empty strap records nothing."), nil)
         case .offWrist:
-            return (.attention, String(localized: "Your strap was off your wrist last night"), missing(.offWrist), nil)
+            // Taken off on purpose or not, the strap itself is fine.
+            return (.neutral, String(localized: "Your strap was off your wrist last night"), missing(.offWrist), nil)
         case .noPulse:
             return (.attention, String(localized: "Your strap hardly found your pulse last night"),
                     String(localized: "It was recording, but the sensor saw almost no pulse. Clean the sensor and your skin, then wear it a little tighter above the wrist bone."), nil)
@@ -118,6 +120,18 @@ enum StrapHealthText {
             return (.neutral, String(localized: "Waiting for the first data"),
                     String(localized: "Your strap has not handed over any stored data yet. The first time can take a while, so keep it near your phone."),
                     reading.facts.connected ? nil : connect)
+        case .catchingUp:
+            let detail = reading.strap.lastHistoryTs.map(when).map {
+                String(localized: "It is handing over what it stored while it was not connected, oldest data first. The newest data here: \($0). Keep it near your phone.")
+            } ?? String(localized: "Keep the strap near your phone and open NOOP for a few minutes. The strap hands over its oldest data first.")
+            return (.neutral, String(localized: "Your strap is catching up"), detail, nil)
+        case .apart:
+            let title = String(localized: "Your strap is not connected right now")
+            guard reading.facts.radio == .off else {
+                return (.neutral, title, String(localized: "That is no problem. It stores its data and hands it over once it is near your phone again."), nil)
+            }
+            return (.neutral, title, String(localized: "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again."),
+                    StrapRadioText.words(.off, host: host)?.button.map { StrapHealthPage.Step(label: $0, action: .bluetooth) })
         case .good:
             return (.good, String(localized: "Your strap is doing well"),
                     String(localized: "Its data arrives and there is nothing for you to do."), nil)
@@ -208,11 +222,11 @@ enum StrapHealthText {
                      tone: status.charging ? .good : percent < StrapHealth.lowPercent ? .problem : percent < 35 ? .attention : .good)
     }
 
-    private static func connection(_ reading: StrapHealth.Reading, _ when: (Int) -> String) -> StrapHealthPage.Row {
+    private static func connection(_ reading: StrapHealth.Reading, _ lead: StrapHealthPage.Tone, _ when: (Int) -> String) -> StrapHealthPage.Row {
         let detail = reading.strap.lastHistoryTs.map { String(localized: "Newest stored data: \(when($0))") }
             ?? reading.strap.lastContactTs.map { String(localized: "Last contact: \(when($0))") }
         let tone: StrapHealthPage.Tone
-        if case .sync = reading.finding { tone = .problem } else { tone = reading.facts.connected ? .good : .neutral }
+        if case .sync = reading.finding { tone = lead } else { tone = reading.facts.connected ? .good : .neutral }
         return .init(id: "connection", title: String(localized: "Connection"),
                      value: reading.facts.connected ? String(localized: "Connected") : String(localized: "Not connected"),
                      detail: detail, tone: tone)
@@ -235,11 +249,11 @@ enum StrapHealthText {
 }
 
 /// A strap for the demo data, which has a history but no strap: only then does the page have something to show. `kind`
-/// picks the state a screenshot needs (`--demo-strap noPulse`); the demo itself shows a strap that is fine.
+/// picks the state a screenshot needs (`--demo-strap noPulse`, `outOfRange`, `apart`, `bluetoothOff`, `catchingUp`); the demo itself shows a strap that is fine.
 enum StrapHealthDemo {
-    static func facts(_ now: Date, away: Bool = false) -> StrapLinkFacts {
+    static func facts(_ now: Date, away: Bool = false, radio: StrapRadioState = .ready) -> StrapLinkFacts {
         StrapLinkFacts(hasStrap: true, connected: !away, connectedSince: away ? nil : now, handshakeOff: false, pairingRefused: false,
-                       clock: StrapClockVerdict(standing: .good, evidence: .readBack, observedAt: Int(now.timeIntervalSince1970) - 1_260))
+                       radio: radio, clock: StrapClockVerdict(standing: .good, evidence: .readBack, observedAt: Int(now.timeIntervalSince1970) - 1_260))
     }
 
     static func battery(_ now: Date, away: Bool = false) -> StrapBatteryStatus {
@@ -249,21 +263,26 @@ enum StrapHealthDemo {
                         now: nowTs, calendar: .current)
     }
 
-    static func reading(kind: String?, night: StrapNight?, now: Date) -> StrapHealth.Reading {
-        let nowTs = Int(now.timeIntervalSince1970), away = kind == "outOfRange"
-        let contact = nowTs - (away ? 30_000 : 420)
-        let warning = away ? StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: Date(timeIntervalSince1970: TimeInterval(contact)),
+    static func reading(kind: String?, now: Date) -> StrapHealth.Reading {
+        let nowTs = Int(now.timeIntervalSince1970), far = kind == "outOfRange"
+        let away = far || kind == "apart" || kind == "bluetoothOff", catching = kind == "catchingUp"
+        let contact = nowTs - (far ? 30_000 : away ? 5_400 : catching ? 40_000 : 420)
+        let warning = far ? StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: Date(timeIntervalSince1970: TimeInterval(contact)),
                                               urgent: false) : nil
-        return StrapHealth.Reading(facts: facts(now, away: away),
-                                   strap: .init(warning: warning, lastContactTs: contact, lastHistoryTs: contact, nowTs: nowTs),
-                                   battery: battery(now, away: away), night: kind == "noPulse" ? thinNight(nowTs) : night)
+        return StrapHealth.Reading(facts: facts(now, away: away, radio: kind == "bluetoothOff" ? .off : .ready),
+                                   strap: .init(warning: warning, lastContactTs: contact, lastHistoryTs: contact,
+                                                lastArrivalTs: catching ? nowTs - 60 : contact, nowTs: nowTs),
+                                   battery: battery(now, away: away), night: demoNight(kind, nowTs))
     }
 
-    /// Recorded from end to end, with a pulse in two short stretches only.
-    private static func thinNight(_ now: Int) -> StrapNight? {
+    /// Recorded from end to end: `noPulse` with a pulse in two short stretches only, else in all of it. Out of reach or
+    /// catching up, the last stretch is still on the strap.
+    private static func demoNight(_ kind: String?, _ now: Int) -> StrapNight? {
         let start = Int(Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(now))).timeIntervalSince1970) - 3_600
-        let all = (0..<96).map { start + $0 * 300 }
-        return StrapNight.resolve(start: start, end: start + 8 * 3_600, isSleep: false, arrivedUntil: start + 9 * 3_600,
-                                  pulse: Set(all[12..<19] + all[60..<70]), motion: Set(all), offWrist: [])
+        let all = (0..<96).map { start + $0 * 300 }, slots = kind == "outOfRange" ? 84 : kind == "catchingUp" ? 54 : 96
+        let arrived = Array(all.prefix(slots))
+        return StrapNight.resolve(start: start, end: start + 8 * 3_600, isSleep: false, arrivedUntil: slots < 96 ? start + slots * 300 : start + 9 * 3_600,
+                                  pulse: kind == "noPulse" ? Set(all[12..<19] + all[60..<70]) : Set(arrived),
+                                  motion: Set(arrived), offWrist: [])
     }
 }

@@ -355,6 +355,64 @@
         }
       }
     },
+    "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth ist aus. Dein Strap speichert seine Daten und überträgt sie, sobald Bluetooth wieder an ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Bluetooth está desactivado. Tu pulsera guarda sus datos y los transfiere cuando vuelvas a activarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Bluetooth est désactivé. Ton bracelet garde ses données et les transfère dès que le Bluetooth est réactivé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Bluetooth è spento. La tua fascia conserva i dati e li trasferisce appena riattivi il Bluetooth."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth jest wyłączony. Twoja opaska zapisuje dane i prześle je, gdy znów go włączysz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Bluetooth está desligado. A tua pulseira guarda os dados e transfere-os quando o voltares a ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth выключен. Браслет сохраняет данные и передаст их, когда Bluetooth снова включится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝牙已关闭。手环会存储数据，重新打开蓝牙后就会传输。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍牙已關閉。手環會儲存資料，重新開啟藍牙後就會傳輸。"
+          }
+        }
+      }
+    },
     "Carbohydrate, with %@ to drink" : {
       "localizations" : {
         "de" : {
@@ -1454,6 +1512,64 @@
         }
       }
     },
+    "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er überträgt, was er ohne Verbindung gespeichert hat, die ältesten Daten zuerst. Die neuesten Daten hier: %@. Lass ihn in der Nähe deines Handys."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está transfiriendo lo que guardó sin conexión, empezando por los datos más antiguos. Los datos más recientes aquí: %@. Mantenla cerca de tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il transfère ce qu'il a enregistré sans connexion, en commençant par les données les plus anciennes. Données les plus récentes ici : %@. Garde-le près de ton téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta trasferendo ciò che ha salvato senza connessione, partendo dai dati più vecchi. I dati più recenti qui: %@. Tienila vicino al telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesyła to, co zapisała bez połączenia, zaczynając od najstarszych danych. Najnowsze dane tutaj: %@. Trzymaj ją blisko telefonu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está a transferir o que guardou sem ligação, a começar pelos dados mais antigos. Os dados mais recentes aqui: %@. Mantém-na perto do telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Он передаёт то, что сохранил без связи, начиная с самых старых данных. Самые новые данные здесь: %@. Держите его рядом с телефоном."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它正在传输未连接期间存储的数据，从最早的开始。这里最新的数据：%@。请让它靠近手机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它正在傳輸未連線期間儲存的資料，從最早的開始。這裡最新的資料：%@。請讓它靠近手機。"
+          }
+        }
+      }
+    },
     "It stays in Hevy. NOOP removes its sets too and will not import it again." : {
       "localizations" : {
         "de" : {
@@ -2014,6 +2130,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟手環鬧鐘"
+          }
+        }
+      }
+    },
+    "That is no problem. It stores its data and hands it over once it is near your phone again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das macht nichts. Er speichert seine Daten und überträgt sie, sobald er wieder in der Nähe deines Handys ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pasa nada. Guarda sus datos y los transfiere cuando vuelve a estar cerca de tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas un problème. Il garde ses données et les transfère dès qu'il est de nouveau près de ton téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un problema. Conserva i dati e li trasferisce appena torna vicino al telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nic takiego. Zapisuje dane i prześle je, gdy znów będzie blisko telefonu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há problema. Guarda os dados e transfere-os quando voltar a estar perto do telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего страшного. Он сохраняет данные и передаст их, когда снова окажется рядом с телефоном."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有关系。它会存储数据，再次靠近手机时就会传输。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有關係。它會儲存資料，再次靠近手機時就會傳輸。"
           }
         }
       }
@@ -2698,6 +2872,64 @@
         }
       }
     },
+    "Your strap is catching up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap überträgt gerade ältere Daten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera se está poniendo al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet rattrape son retard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia si sta aggiornando"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska nadrabia zaległości"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está a pôr-se em dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет передаёт накопленное"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环正在补传数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環正在補傳資料"
+          }
+        }
+      }
+    },
     "Your strap is handing over records from before you paired it on %@. NOOP sets them aside and asks you what to do with them once they are all here." : {
       "localizations" : {
         "de" : {
@@ -2758,6 +2990,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的手環正在傳送 %@ 配對之前的記錄。NOOP 會先把它們放在一邊，全部到齊後再問你如何處理。"
+          }
+        }
+      }
+    },
+    "Your strap is not connected right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist gerade nicht verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera no está conectada ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet n'est pas connecté pour le moment"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia non è connessa al momento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska nie jest teraz połączona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira não está ligada neste momento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет сейчас не подключён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环目前未连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環目前未連線"
           }
         }
       }

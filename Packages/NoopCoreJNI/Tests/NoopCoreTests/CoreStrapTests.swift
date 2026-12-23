@@ -27,7 +27,9 @@ final class CoreStrapTests: XCTestCase {
 
     // MARK: - Strap Health
 
-    func testStrapHealthNeedsAStore() async {
+    func testStrapHealthNeedsAStore() async throws {
+        // The session is one per process, and another suite may have opened its store already.
+        try XCTSkipIf(ShadowSession.reader != nil, "a session is open in this process")
         let answer = await CoreCall.run("strap.health", #"{"hasStrap":true,"nowSec":1800000000}"#)
         XCTAssertEqual(answer, "null")
     }
@@ -35,15 +37,15 @@ final class CoreStrapTests: XCTestCase {
     /// The names the Android page reads by: every action, tone and night state it draws, and a headline for each finding.
     func testEveryStateOfStrapHealthHasWordsAndAtMostOneStep() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        for kind in [nil, "noPulse", "outOfRange"] {
-            let page = StrapHealthText.page(StrapHealthDemo.reading(kind: kind, night: nil, now: now), now: now)
+        for kind in [nil, "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp"] {
+            let page = StrapHealthText.page(StrapHealthDemo.reading(kind: kind, now: now), now: now)
             XCTAssertFalse(page.headline.isEmpty)
             XCTAssertFalse(page.detail.isEmpty)
             XCTAssertEqual(Set(page.rows.map(\.id)).count, page.rows.count)
             let json = CoreRead.json(page)
             XCTAssertTrue(json.contains("\"headline\""), json)
         }
-        let thin = StrapHealthText.page(StrapHealthDemo.reading(kind: "noPulse", night: nil, now: now), now: now)
+        let thin = StrapHealthText.page(StrapHealthDemo.reading(kind: "noPulse", now: now), now: now)
         let night = try XCTUnwrap(thin.night)
         XCTAssertEqual(night.parts.map(\.share).reduce(0, +), 1, accuracy: 0.001)
         XCTAssertEqual(Set(night.parts.map(\.state)), Set(night.keys.map(\.state)))

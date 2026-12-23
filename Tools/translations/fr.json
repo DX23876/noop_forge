@@ -7634,5 +7634,10 @@
   "The strap did not say its time when asked (%@). That alone is no fault.": "Le bracelet n'a pas donné son heure quand on l'a demandée (%@). Cela seul n'est pas un défaut.",
   "Last read: %@": "Dernière lecture : %@",
   "Newest stored data: %@": "Données enregistrées les plus récentes : %@",
-  "Last contact: %@": "Dernier contact : %@"
+  "Last contact: %@": "Dernier contact : %@",
+  "Your strap is catching up": "Ton bracelet rattrape son retard",
+  "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "Il transfère ce qu'il a enregistré sans connexion, en commençant par les données les plus anciennes. Données les plus récentes ici : %@. Garde-le près de ton téléphone.",
+  "Your strap is not connected right now": "Ton bracelet n'est pas connecté pour le moment",
+  "That is no problem. It stores its data and hands it over once it is near your phone again.": "Ce n'est pas un problème. Il garde ses données et les transfère dès qu'il est de nouveau près de ton téléphone.",
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Le Bluetooth est désactivé. Ton bracelet garde ses données et les transfère dès que le Bluetooth est réactivé."
 }

@@ -61,6 +61,12 @@ final class OlderStrapRecordsTests: XCTestCase {
         await b.ingest(historyEnd(trim: trim))
     }
 
+    /// The end of a chunk as a WHOOP 5.0 or MG frames it.
+    private func historyEnd5(trim: UInt32) -> [UInt8] {
+        func le32(_ v: UInt32) -> [UInt8] { (0..<4).map { UInt8((v >> (8 * UInt32($0))) & 0xff) } }
+        return puffinCommandFrame(cmd: 2, seq: 0, payload: le32(1_781_000_000) + [0, 0] + le32(0) + le32(trim), type: 49)
+    }
+
     private func hr(_ store: WhoopStore) async throws -> [Int] {
         try await store.registryWriter.read { try Int.fetchAll($0, sql: "SELECT ts FROM hrSample ORDER BY ts") }
     }
@@ -128,6 +134,51 @@ final class OlderStrapRecordsTests: XCTestCase {
         XCTAssertEqual(lines.count, 2, lines.joined(separator: "\n"))
         XCTAssertTrue(lines[1].contains("61 set aside, dated 2026-06-07 to 2026-06-10"), lines[1])
         XCTAssertFalse(lines.contains { $0.contains("AA:01") })
+    }
+
+    /// Days without the phone, or with Bluetooth off: what was recorded since the pairing is the wearer's however late
+    /// it comes, over as many connections as it takes. Nothing is set aside and nothing is asked. WHOOP 4.0.
+    func testDaysWithoutThePhoneAreStoredWhenTheyArriveLate() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await paired(store, at: day(9))
+        let own = [8, 5, 2].map(day)
+        for (i, start) in own.enumerated() {
+            // Bluetooth comes back: the same strap connects again, which opens no new pairing.
+            _ = try WhoopRowFold.takeOver(writer: store.registryWriter, peripheralId: "AA:01", model: "4.0",
+                                          nickname: nil, makeActive: true)
+            let (b, log) = backfiller(store)
+            await send(b, stretch(start, minutes: 5), trim: UInt32(i + 1))
+            XCTAssertEqual(log.acked, [UInt32(i + 1)], log.lines.joined(separator: "\n"))
+        }
+        let rows = try await hr(store)
+        XCTAssertEqual(rows, own.flatMap { start in (0..<5).map { start + $0 * 60 } })
+        // When it was recorded and when it came in are two things.
+        let times = try await store.latestStrapTimes(deviceId: strap)
+        XCTAssertEqual(times.live, own[2] + 240)
+        XCTAssertEqual(Double(times.arrived ?? 0), Date().timeIntervalSince1970, accuracy: 120)
+        let count = try await held(store)
+        XCTAssertEqual(count, 0)
+        let questions = try await OlderStrapRecords.status(store: store, now: now, calendar: calendar)
+        XCTAssertEqual(questions, [])
+    }
+
+    /// The same two rules on a WHOOP 5.0 and MG: older than the pairing is set aside, since then is stored, however late.
+    func testAWhoop5FollowsTheSameRule() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await paired(store, at: day(4))
+        let log = Log()
+        for (trim, back) in [(UInt32(1), 6), (2, 3), (3, 1)] {
+            let b = Backfiller(store: store, deviceId: strap, ackTrim: { trim, _ in log.acked.append(trim) },
+                               log: { log.lines.append($0) })
+            b.begin(family: .whoop5)
+            for i in 0..<5 { await b.ingest(syntheticV18Frame(unix: day(back) + i * 60)) }
+            await b.ingest(historyEnd5(trim: trim))
+        }
+        XCTAssertEqual(log.acked, [1, 2, 3], log.lines.joined(separator: "\n"))
+        let rows = try await hr(store)
+        XCTAssertEqual(rows, [3, 1].flatMap { back in (0..<5).map { day(back) + $0 * 60 } })
+        let count = try await held(store)
+        XCTAssertEqual(count, 5)
     }
 
     /// The store that refuses exactly one of the calls.
@@ -356,7 +407,8 @@ final class OlderStrapRecordsTests: XCTestCase {
         await send(b, stretch(day(2), minutes: 5), trim: 1)
         let arriving = await TodayStateLine.strapReading(store: store, deviceId: strap, facts: facts, now: Date())
         XCTAssertNil(arriving.warning)
-        XCTAssertNil(arriving.lastContactTs, "and nothing claims a contact from them")
+        XCTAssertNil(arriving.lastHistoryTs, "none of them is the wearer's history")
+        XCTAssertEqual(Double(arriving.lastContactTs ?? 0), Date().timeIntervalSince1970, accuracy: 120, "it was in contact now, not in June")
     }
 
     // MARK: another strap, or none, while the question is open

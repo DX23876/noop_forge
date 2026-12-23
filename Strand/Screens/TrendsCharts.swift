@@ -58,8 +58,8 @@ private struct TrendsScrub: ViewModifier {
 }
 
 /// Recovery, Strain and Sleep as three lines on one axis from 0 to 100, with what happened marked in it. A day without
-/// a value breaks its line. A stretch (ill, travelling, no data) is a pale band, a single day a dashed line; up to three
-/// carry their name above the plot, where the names cannot sit on a line.
+/// a value breaks its line. A stretch (ill, travelling, no data) is a pale band. Up to three carry their name above
+/// the plot, where the names cannot sit on a line; a single day among them is a dashed line, any other a tick on the axis.
 struct TrendsThreadChart: View {
     let page: TrendsPageModel
     @Binding var selection: Int?
@@ -114,7 +114,10 @@ struct TrendsThreadChart: View {
                                   width: slot * CGFloat(marker.endIndex - marker.index + 1), height: plot.height)
                 context.fill(Path(band), with: .color(StrandPalette.textTertiary.opacity(0.14)))
             } else {
-                rule(&context, x(marker.index), plot, StrandPalette.textTertiary, dash: [2, 3])
+                // A drink every weekend would fill the chart with lines: what has no name is a short tick on the axis.
+                rule(&context, x(marker.index),
+                     marker.named ? plot : CGRect(x: plot.minX, y: plot.maxY - 7, width: plot.width, height: 7),
+                     marker.named ? StrandPalette.textTertiary : StrandPalette.textSecondary, dash: marker.named ? [2, 3] : [])
             }
             guard marker.named else { continue }
             let label = text(marker.label, StrandPalette.textSecondary)

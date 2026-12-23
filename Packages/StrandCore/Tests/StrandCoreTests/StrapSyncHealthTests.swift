@@ -187,20 +187,36 @@ final class StrapSyncHealthTests: XCTestCase {
 
     // MARK: - No Bluetooth
 
-    /// Bluetooth switched off is named at once, not after six hours as "out of reach".
-    func testBluetoothOffIsNamedAtOnceAndNotAsOutOfReach() {
-        for age in [0.1, 7.0] {
-            let warning = StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, radio: .off),
-                                                  lastHistoryAt: ago(hours: age), lastSeenAt: nil, now: now)
-            XCTAssertEqual(warning, StrapSyncWarning(kind: .noBluetooth, cause: .bluetoothOff,
-                                                     since: ago(hours: age), urgent: false))
-            XCTAssertEqual(warning?.radio, .off)
+    /// Bluetooth switched off for a while is no fault: the strap stores its data. After as long as a strap may be away
+    /// it is named, and then as Bluetooth and not as "out of reach".
+    func testBluetoothOffWaitsAsLongAsAWalkAndIsNotNamedOutOfReach() {
+        let off = facts(connected: false, connectedFor: nil, radio: .off)
+        XCTAssertNil(StrapSyncHealth.warning(off, lastHistoryAt: ago(hours: 0.1), lastSeenAt: nil, now: now))
+        XCTAssertNil(StrapSyncHealth.warning(off, lastHistoryAt: ago(hours: 9), lastSeenAt: ago(hours: 5), now: now))
+        let warning = StrapSyncHealth.warning(off, lastHistoryAt: ago(hours: 7), lastSeenAt: nil, now: now)
+        XCTAssertEqual(warning, StrapSyncWarning(kind: .noBluetooth, cause: .bluetoothOff, since: ago(hours: 7), urgent: false))
+        XCTAssertEqual(warning?.radio, .off)
+        XCTAssertEqual(StrapSyncHealth.warning(off, lastHistoryAt: nil, lastSeenAt: nil, now: now)?.cause, .bluetoothOff)
+    }
+
+    /// Back after days without the phone: the oldest data comes first, so the newest stored moment stays days old for
+    /// hours. No fault while something new keeps coming; one again when it stops.
+    func testAStrapThatIsStillHandingOverIsNotBlamed() {
+        func warning(arrived hours: Double?) -> StrapSyncWarning? {
+            StrapSyncHealth.warning(facts(connectedFor: 2), lastHistoryAt: ago(hours: 60), lastSeenAt: ago(hours: 0),
+                                    lastArrivalAt: hours.map { ago(hours: $0) }, now: now)
         }
+        XCTAssertNil(warning(arrived: 0.05))
+        XCTAssertEqual(warning(arrived: 1)?.kind, .noHistory)
+        XCTAssertEqual(warning(arrived: nil)?.kind, .noHistory)
+        // The link dropped while it was at it: contact was a moment ago, not sixty hours.
+        XCTAssertNil(StrapSyncHealth.warning(facts(connected: false, connectedFor: nil), lastHistoryAt: ago(hours: 60),
+                                             lastSeenAt: nil, lastArrivalAt: ago(hours: 0.5), now: now))
     }
 
     func testEveryNamedCauseHasItsOwnWarningAndTheRestClaimsNothing() {
         let causes = StrapRadioState.allCases.map {
-            StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, radio: $0), lastHistoryAt: ago(hours: 1),
+            StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, radio: $0), lastHistoryAt: ago(hours: 7),
                                     lastSeenAt: nil, now: now)?.radio
         }
         XCTAssertEqual(causes, StrapRadioState.allCases.map { $0.isProblem ? $0 : nil })

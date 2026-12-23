@@ -28,6 +28,10 @@ public enum StrapHealth {
         case nightPending
         /// Nothing has ever been handed over.
         case waiting
+        /// Connected again after a while apart, and handing over what it stored meanwhile.
+        case catchingUp
+        /// Not connected right now and not for long: no fault, whether Bluetooth is off or the phone stayed at home.
+        case apart
         case good
     }
 
@@ -81,14 +85,21 @@ public enum StrapHealth {
         if battery.isLive, !battery.charging, let percent = battery.percent, percent < lowPercent {
             return .batteryLow(percent: Int(percent.rounded()))
         }
+        // Before the night is judged: what is still on its way cannot be missing. Without any history yet, what comes in
+        // was recorded before the strap was paired.
+        let late = strap.lastHistoryTs.map { strap.nowTs - $0 > Int(StrapSyncHealth.historyGap) } ?? true
+        if facts.connected, late, StrapSyncHealth.isDelivering(
+            lastArrivalAt: strap.lastArrivalTs.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+            now: Date(timeIntervalSince1970: TimeInterval(strap.nowTs))) { return .catchingUp }
         guard strap.lastHistoryTs != nil else { return .waiting }
-        guard let night else { return .good }
+        let fine: Finding = facts.connected ? .good : .apart
+        guard let night else { return fine }
         switch night.reason {
         case .offWrist: return .offWrist
         case .hardlyRecorded:
             let judged = night.end - night.start - night.seconds(.pending)
             return Double(night.recordedSeconds) >= Double(judged) * MissingNightRule.recordedShare ? .noPulse : .hardlyRecorded
-        case nil: return night.mostlyPending ? .nightPending : .good
+        case nil: return night.mostlyPending && (facts.connected || facts.radio != .off) ? .nightPending : fine
         }
     }
 

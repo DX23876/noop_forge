@@ -7610,5 +7610,10 @@
   "The strap did not say its time when asked (%@). That alone is no fault.": "Браслет не назвал своё время при запросе (%@). Само по себе это не неисправность.",
   "Last read: %@": "Последнее считывание: %@",
   "Newest stored data: %@": "Последние сохранённые данные: %@",
-  "Last contact: %@": "Последняя связь: %@"
+  "Last contact: %@": "Последняя связь: %@",
+  "Your strap is catching up": "Браслет передаёт накопленное",
+  "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "Он передаёт то, что сохранил без связи, начиная с самых старых данных. Самые новые данные здесь: %@. Держите его рядом с телефоном.",
+  "Your strap is not connected right now": "Браслет сейчас не подключён",
+  "That is no problem. It stores its data and hands it over once it is near your phone again.": "Ничего страшного. Он сохраняет данные и передаст их, когда снова окажется рядом с телефоном.",
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Bluetooth выключен. Браслет сохраняет данные и передаст их, когда Bluetooth снова включится."
 }

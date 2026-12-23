@@ -26,8 +26,9 @@ public struct StrapNight: Equatable, Sendable {
     public let segments: [Segment]
     /// Why the night holds hardly any pulse, by `MissingNightRule`, so this page and the missing-night message agree.
     public let reason: MissingNightRule.Reason?
-    /// The strap's history has not passed the middle of the night: nothing can be said about the rest.
-    public let mostlyPending: Bool
+    /// More than half of the night has not arrived: nothing can be said about it. Also for a night another source found
+    /// (a watch, an import), since this is about the strap.
+    public var mostlyPending: Bool { seconds(.pending) * 2 > end - start }
 
     public func seconds(_ state: State) -> Int {
         segments.reduce(0) { $0 + ($1.state == state ? $1.end - $1.start : 0) }
@@ -73,7 +74,6 @@ public struct StrapNight: Equatable, Sendable {
         let reason = isSleep ? nil : arrivedUntil.flatMap {
             MissingNightRule.reason(night: (start, end), arrivedUntil: $0, coveredSeconds: covered, offWrist: offWrist)
         }
-        return StrapNight(start: start, end: end, isSleep: isSleep, segments: segments, reason: reason,
-                          mostlyPending: !isSleep && arrived - start < (end - start) / 2)
+        return StrapNight(start: start, end: end, isSleep: isSleep, segments: segments, reason: reason)
     }
 }

@@ -15,10 +15,11 @@ final class StrapHealthTests: XCTestCase {
     private let midnight = 1_797_897_600
     private var now: Int { midnight + 10 * 3_600 }
 
-    private func facts(hasStrap: Bool = true, connected: Bool = true, clock: StrapClockVerdict = .unchecked) -> StrapLinkFacts {
+    private func facts(hasStrap: Bool = true, connected: Bool = true, clock: StrapClockVerdict = .unchecked,
+                       radio: StrapRadioState = .unknown) -> StrapLinkFacts {
         StrapLinkFacts(hasStrap: hasStrap, connected: connected,
                        connectedSince: connected ? Date(timeIntervalSince1970: TimeInterval(now - 60)) : nil,
-                       handshakeOff: false, pairingRefused: false, clock: clock)
+                       handshakeOff: false, pairingRefused: false, radio: radio, clock: clock)
     }
 
     private func battery(_ percent: Double? = 80, connected: Bool = true, charging: Bool = false, active: Bool = true) -> StrapBatteryStatus {
@@ -26,9 +27,10 @@ final class StrapHealthTests: XCTestCase {
                  liveCharging: charging, stored: nil, wristThisLink: true, now: now, calendar: calendar)
     }
 
-    private func strap(_ warning: StrapSyncWarning? = nil, history: Int? = nil, none: Bool = false) -> TodayStateLine.StrapReading {
+    private func strap(_ warning: StrapSyncWarning? = nil, history: Int? = nil, arrived: Int? = nil,
+                       none: Bool = false) -> TodayStateLine.StrapReading {
         let history = none ? nil : history ?? now - 600
-        return .init(warning: warning, lastContactTs: history, lastHistoryTs: history, nowTs: now)
+        return .init(warning: warning, lastContactTs: history, lastHistoryTs: history, lastArrivalTs: arrived ?? history, nowTs: now)
     }
 
     private func night(pulse: ClosedRange<Int>?, motion: ClosedRange<Int>?, arrived: Int?, off: [(start: Int, end: Int)] = [],
@@ -71,11 +73,33 @@ final class StrapHealthTests: XCTestCase {
     func testALowLevelCountsOnlyWhileItIsCurrentAndNotCharging() {
         XCTAssertEqual(finding(battery: battery(12)), .batteryLow(percent: 12))
         XCTAssertEqual(finding(battery: battery(12, charging: true)), .good)
-        XCTAssertEqual(finding(facts: facts(connected: false), battery: battery(12, connected: false)), .good)
+        XCTAssertEqual(finding(facts: facts(connected: false), battery: battery(12, connected: false)), .apart)
     }
 
     func testNothingEverHandedOverIsWaiting() {
         XCTAssertEqual(finding(strap: strap(none: true)), .waiting)
+    }
+
+    /// A walk without the phone or Bluetooth switched off: the page says so calmly and names no fault.
+    func testAStrapApartForAWhileIsNoFault() {
+        let full = night(pulse: -60...420, motion: -60...420, arrived: 590)
+        for radio in [StrapRadioState.off, .ready] {
+            let away = facts(connected: false, radio: radio)
+            XCTAssertEqual(finding(facts: away, battery: battery(connected: false), night: full), .apart)
+        }
+        // A night still on the strap: Bluetooth is the step, else bringing the phone near.
+        let pending = night(pulse: nil, motion: nil, arrived: nil)
+        XCTAssertEqual(finding(facts: facts(connected: false, radio: .off), battery: battery(connected: false), night: pending), .apart)
+        XCTAssertEqual(finding(facts: facts(connected: false, radio: .ready), battery: battery(connected: false), night: pending), .nightPending)
+    }
+
+    /// Back again: it hands over its oldest data first, so nothing may be called missing or fine yet.
+    func testAStrapHandingOverIsCatchingUp() {
+        let behind = strap(history: now - 60 * 3_600, arrived: now - 60)
+        XCTAssertEqual(finding(strap: behind, night: night(pulse: nil, motion: nil, arrived: nil)), .catchingUp)
+        XCTAssertEqual(finding(strap: strap(history: now - 60 * 3_600, arrived: now - 7_200),
+                               night: night(pulse: nil, motion: nil, arrived: nil)), .nightPending)
+        XCTAssertEqual(finding(strap: strap(history: now - 600, arrived: now - 60)), .good)
     }
 
     // MARK: - The night
@@ -96,6 +120,12 @@ final class StrapHealthTests: XCTestCase {
         XCTAssertEqual(n?.seconds(.pending), 7 * 3_600)
         XCTAssertEqual(n?.seconds(.empty), 0)
         XCTAssertEqual(finding(night: night(pulse: nil, motion: nil, arrived: nil)), .nightPending)
+    }
+
+    /// A night a watch or an import supplied says nothing about the strap, whose own data is still on it.
+    func testANightFromAnotherSourceStillWaitsForTheStrap() {
+        XCTAssertEqual(finding(night: night(pulse: nil, motion: nil, arrived: nil, sleep: true)), .nightPending)
+        XCTAssertEqual(finding(night: night(pulse: -60...420, motion: nil, arrived: nil, sleep: true)), .good)
     }
 
     /// The rule of the missing-night message: a night the app found is not missing, however thin its pulse.

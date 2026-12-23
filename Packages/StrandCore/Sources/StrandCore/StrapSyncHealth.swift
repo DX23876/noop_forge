@@ -132,17 +132,22 @@ public enum StrapSyncHealth {
     /// From here on the warning asks the wearer to act soon.
     public static let urgentAfter: TimeInterval = 24 * 3_600
 
+    /// `lastHistoryAt` is when the newest history was recorded, `lastArrivalAt` when some last came in. A walk without the
+    /// phone, a night with Bluetooth off or a week away is no fault: the strap stores its data and hands it over later,
+    /// oldest first, which can take hours. While something new keeps coming, nothing is wrong.
     public static func warning(_ facts: StrapLinkFacts, lastHistoryAt: Date?, lastSeenAt: Date?,
-                               now: Date) -> StrapSyncWarning? {
+                               lastArrivalAt: Date? = nil, now: Date) -> StrapSyncWarning? {
         guard facts.hasStrap else { return nil }
         let historyAge = lastHistoryAt.map { now.timeIntervalSince($0) } ?? .infinity
         let historyLate = historyAge > historyGap
         let urgent = historyAge >= urgentAfter
-        // Without Bluetooth nothing else about the strap can be known, so this comes first and at once: no other
-        // cause may stand in for it, and "out of reach" would send the wearer looking for the strap. A held link
-        // proves the radio works, whatever was last heard about it.
+        let contact = [lastHistoryAt, lastSeenAt, lastArrivalAt].compactMap { $0 }.max()
+        // Without Bluetooth nothing else about the strap can be known, so this comes first: no other cause may stand in
+        // for it, and "out of reach" would send the wearer looking for the strap. A held link proves the radio works,
+        // whatever was last heard about it. Switched off, it is the wearer's choice and gets the hours a walk gets; an
+        // app that may not use it, or a device without it, will not mend by waiting and is named at once.
         if !facts.connected, let cause = bluetoothCause(facts.radio) {
-            let contact = [lastHistoryAt, lastSeenAt].compactMap { $0 }.max()
+            if cause == .bluetoothOff, let contact, now.timeIntervalSince(contact) <= outOfRangeAfter { return nil }
             return StrapSyncWarning(kind: .noBluetooth, cause: cause, since: contact,
                                     urgent: contact.map { now.timeIntervalSince($0) >= urgentAfter } ?? false)
         }
@@ -164,15 +169,18 @@ public enum StrapSyncHealth {
             return StrapSyncWarning(kind: .noHistory, cause: .clockWrong, since: lastHistoryAt, urgent: false)
         }
         if facts.connected {
-            guard historyLate, let since = facts.connectedSince, now.timeIntervalSince(since) >= settle else {
-                return nil
-            }
+            guard historyLate, let since = facts.connectedSince, now.timeIntervalSince(since) >= settle,
+                  !isDelivering(lastArrivalAt: lastArrivalAt, now: now) else { return nil }
             return StrapSyncWarning(kind: .noHistory, cause: .unknown, since: lastHistoryAt, urgent: urgent)
         }
-        let lastContact = [lastHistoryAt, lastSeenAt].compactMap { $0 }.max()
-        guard let lastContact, now.timeIntervalSince(lastContact) > outOfRangeAfter else { return nil }
-        return StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: lastContact,
-                                urgent: now.timeIntervalSince(lastContact) >= urgentAfter)
+        guard let contact, now.timeIntervalSince(contact) > outOfRangeAfter else { return nil }
+        return StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: contact,
+                                urgent: now.timeIntervalSince(contact) >= urgentAfter)
+    }
+
+    /// Whether new history came in just now, by the clock it arrived at and not by when it was recorded.
+    public static func isDelivering(lastArrivalAt: Date?, now: Date) -> Bool {
+        lastArrivalAt.map { now.timeIntervalSince($0) < settle } ?? false
     }
 
     private static func bluetoothCause(_ radio: StrapRadioState) -> StrapSyncWarning.Cause? {
@@ -190,6 +198,7 @@ public enum StrapSyncHealth {
         guard facts.hasStrap else { return nil }
         guard let times = try? await store.latestStrapTimes(deviceId: deviceId) else { return nil }
         return warning(facts, lastHistoryAt: times.history.map { Date(timeIntervalSince1970: TimeInterval($0)) },
-                       lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
+                       lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+                       lastArrivalAt: times.arrived.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
     }
 }

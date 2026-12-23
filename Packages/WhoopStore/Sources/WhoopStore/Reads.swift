@@ -1121,16 +1121,20 @@ extension WhoopStore {
     /// History is what only an offload brings (motion and skin temperature, either is enough: a WHOOP 4.0 banks no
     /// motion stream every minute). Live heart rate keeps arriving over the standard profile while the offload is
     /// stalled, which is exactly the state `StrapSyncHealth` exists to name. Each MAX seeks the `(deviceId, ts)` key.
-    public func latestStrapTimes(deviceId: String) async throws -> (history: Int?, live: Int?) {
+    ///
+    /// `history` and `live` are when the data was recorded, `arrived` is when an offload last stored something new. After
+    /// days apart the two lie days apart: the strap hands over its oldest data first.
+    public func latestStrapTimes(deviceId: String) async throws -> (history: Int?, live: Int?, arrived: Int?) {
         try syncRead { db in
             let row = try Row.fetchOne(db, sql: """
                 SELECT MAX(COALESCE((SELECT MAX(ts) FROM gravitySample WHERE deviceId = :d), 0),
                            COALESCE((SELECT MAX(ts) FROM skinTempSample WHERE deviceId = :d), 0)) AS h,
-                       COALESCE((SELECT MAX(ts) FROM hrSample WHERE deviceId = :d), 0) AS l
-                """, arguments: ["d": deviceId])
+                       COALESCE((SELECT MAX(ts) FROM hrSample WHERE deviceId = :d), 0) AS l,
+                       (SELECT value FROM cursors WHERE name = :c) AS a
+                """, arguments: ["d": deviceId, "c": Self.historyArrivedCursor(deviceId: deviceId)])
             let history: Int = row?["h"] ?? 0
             let live: Int = row?["l"] ?? 0
-            return (history > 0 ? history : nil, live > 0 ? live : nil)
+            return (history > 0 ? history : nil, live > 0 ? live : nil, row?["a"])
         }
     }
 }

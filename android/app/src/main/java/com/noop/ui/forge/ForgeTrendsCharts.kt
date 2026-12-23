@@ -98,7 +98,9 @@ internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, se
             if (marker.endIndex > marker.index) {
                 drawRect(colors.textTertiary.copy(alpha = 0.14f), Offset(x(marker.index) - slot / 2, top),
                          Size(slot * (marker.endIndex - marker.index + 1), bottom - top))
-            } else rule(x(marker.index), colors.textTertiary, floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+            } else if (marker.named) rule(x(marker.index), colors.textTertiary, floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+            // What has no name is a short tick on the axis, as on the iPhone: a drink every weekend would fill the chart.
+            else drawLine(colors.textSecondary, Offset(x(marker.index), bottom - 7.dp.toPx()), Offset(x(marker.index), bottom), 1.dp.toPx())
             if (!marker.named) return@forEach
             val half = paint.measureText(marker.label) / 2
             if (half * 2 > size.width - left) return@forEach

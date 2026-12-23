@@ -76,7 +76,7 @@ private fun scoreTints(): List<Color> = listOf(Forge.colors.charge, Forge.colors
 private fun figure(size: Int): TextStyle = Forge.type.title1.copy(fontSize = size.sp)
 
 @Composable
-private fun RowDivider() = HorizontalDivider(Modifier.padding(start = ForgeMetrics.cardPadding), color = Forge.colors.divider)
+private fun TrendsRowDivider() = HorizontalDivider(Modifier.padding(start = ForgeMetrics.cardPadding), color = Forge.colors.divider)
 
 @Composable
 private fun RowChevron() = Icon(Icons.Rounded.ChevronRight, null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
@@ -212,11 +212,11 @@ private fun TrendsChanges(page: CoreTrendsPage.Page, onOpen: (CoreTrendsPage.Lin
                 Text(it, style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(ForgeMetrics.cardPadding))
             }
             page.changes.forEachIndexed { i, change ->
-                if (i > 0) RowDivider()
+                if (i > 0) TrendsRowDivider()
                 MeasureRow(change.title, change.now, null, change.sentence, change.history, change.reference, change.spoken) { onOpen(change.link) }
             }
             if (page.measures.isEmpty()) return@ForgeCard
-            RowDivider()
+            TrendsRowDivider()
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { showsAll = !showsAll }
                     .semantics { stateDescription = if (showsAll) page.words.expanded else page.words.collapsed }
                     .heightIn(min = ForgeMetrics.minHitTarget).padding(horizontal = ForgeMetrics.cardPadding, vertical = ForgeMetrics.space3),
@@ -225,7 +225,7 @@ private fun TrendsChanges(page: CoreTrendsPage.Page, onOpen: (CoreTrendsPage.Lin
                 Icon(Icons.Rounded.ExpandMore, null, tint = colors.textTertiary, modifier = Modifier.size(20.dp).rotate(if (showsAll) 180f else 0f))
             }
             if (showsAll) page.measures.forEach { measure ->
-                RowDivider()
+                TrendsRowDivider()
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(measure.link) }.semantics(mergeDescendants = true) {}
                         .padding(horizontal = ForgeMetrics.cardPadding, vertical = ForgeMetrics.space3),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -252,7 +252,7 @@ private fun TrendsSlow(page: CoreTrendsPage.Page, onOpen: (CoreTrendsPage.Link) 
         SectionHeader(page.words.longTerm)
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             page.slow.forEachIndexed { i, slow ->
-                if (i > 0) RowDivider()
+                if (i > 0) TrendsRowDivider()
                 MeasureRow(slow.title, slow.value, slow.`when`, slow.sentence, slow.months, null, slow.spoken) { onOpen(slow.link) }
             }
         }

@@ -2,6 +2,9 @@ import Foundation
 import GRDB
 
 extension WhoopStore {
+    /// Holds when an offload last stored something new from this strap, in unix seconds.
+    public static func historyArrivedCursor(deviceId: String) -> String { "historyArrivedAt." + deviceId }
+
     public func setCursor(_ name: String, _ value: Int) async throws {
         try syncWrite { db in
             try db.execute(sql: """

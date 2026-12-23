@@ -22,3 +22,19 @@ func syntheticV24Frame(unix: Int, hr: UInt8, rr: [Int], flag: UInt8 = 0) -> [UIn
     for k in 0..<4 { f[90 + k] = UInt8((crc >> (8 * UInt32(k))) & 0xFF) }
     return f
 }
+
+/// One WHOOP 5.0 history record (v18) at another time: the fixture of `DeepCaptureChannelsTests` with a new stamp and
+/// checksum.
+func syntheticV18Frame(unix: Int) -> [UInt8] {
+    let hex = "aa01740001003fb12f1280733d8401b69f266a66460066025a0265020000000000007b0a8d656463ff0012163cf6a439bf2924fd3ed763fe"
+        + "3e3200aa000000000000000000f7000901f10b0007010c020c00000000000000000000000000000000000000000000000100656f1e1e0000"
+        + "009d61a7c00000003e862817"
+    var f = stride(from: 0, to: hex.count, by: 2).map { i -> UInt8 in
+        let a = hex.index(hex.startIndex, offsetBy: i)
+        return UInt8(hex[a..<hex.index(a, offsetBy: 2)], radix: 16)!
+    }
+    for k in 0..<4 { f[15 + k] = UInt8((unix >> (8 * k)) & 0xFF) }
+    let end = f.count - 4, crc = crc32(f, 8, end)
+    for k in 0..<4 { f[end + k] = UInt8((crc >> (8 * UInt32(k))) & 0xFF) }
+    return f
+}

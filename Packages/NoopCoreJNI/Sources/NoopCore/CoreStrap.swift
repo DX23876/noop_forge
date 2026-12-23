@@ -115,7 +115,7 @@ enum CoreStrap {
                 sleepNeedMinutes: (args["sleepNeedMinutes"] as? NSNumber)?.intValue)
             var reading = await StrapHealth.read(reader: reader, facts: demo ? StrapHealthDemo.facts(now) : linkFacts(args),
                                                  battery: battery, window: window, now: now)
-            if demo { reading = StrapHealthDemo.reading(kind: args["demoKind"] as? String, night: reading.night, now: now) }
+            if demo { reading = StrapHealthDemo.reading(kind: args["demoKind"] as? String, now: now) }
             return CoreRead.json(StrapHealthText.page(reading, now: now, host: host))
         case "strap.radioText":
             // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.

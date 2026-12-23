@@ -93,6 +93,8 @@ public final class Backfiller {
     public var olderRecordsLog: ((String) -> Void)?
     /// The line is written once per session while they arrive, and once when the strap has got past the pairing.
     private var loggedOlderRecords = false
+    /// When the arrival of new history was last noted, so a long offload notes it once a minute and not per chunk.
+    private var arrivalNotedAt = 0
     /// Whether a restore has replaced the database under this process. The app wires it to
     /// `LiveStoreReplacement`; a seam so the held-ack path is testable without latching the test host for good.
     public var storeReplaced: () -> Bool = { false }
@@ -629,6 +631,7 @@ public final class Backfiller {
         let received = chunk
         chunk.removeAll(keepingCapacity: true)   // next records accumulate into the next chunk
 
+        var broughtSomethingNew = false
         if !received.isEmpty {
             // When this strap was paired. Nil for one paired before that was noted: nothing of it is set aside. Asked
             // before anything is decoded, and an answer that cannot be had holds the chunk like a failed write: the
@@ -705,6 +708,7 @@ public final class Backfiller {
                 if outlived(token, trim: trim, stored: true) { return }
                 // They are records the strap handed over, so the session was not empty and may go on by itself.
                 sessionRowsPersisted += held
+                if held > 0 { broughtSomethingNew = true }
                 if let newest = d.older.map(\.lastTs).max() {
                     historyFrontierUnix = max(historyFrontierUnix ?? newest, newest)
                 }
@@ -974,6 +978,7 @@ public final class Backfiller {
             // "persisted N rows (M with motion) across K night(s)" — the win-rate signal a log never had.
             let tally = Backfiller.chunkTally(counts: counts, timestamps: decoded.gravity.map(\.ts) + decoded.hr.map(\.ts))
             sessionRowsPersisted += tally.rows
+            if tally.rows > 0 { broughtSomethingNew = true }
             if let newest = decoded.hr.map(\.ts).max() { historyFrontierUnix = max(historyFrontierUnix ?? newest, newest) }
             // #1008/#1118 census accumulation (pre-storage `offered` vs post-key `inserted`).
             sessionRrOffered += rrCensus.intervals
@@ -1067,6 +1072,13 @@ public final class Backfiller {
         if persistStalled {
             log?("Backfill: persist stalled earlier this session — NOT acking trim=\(trim) so the strap can't trim past un-stored history. Reconnect once the store is healthy (#57).")
             return
+        }
+
+        // Only for the readouts (`StrapSyncHealth`): a failure holds nothing. A chunk sent again brings nothing new.
+        let noted = Int(Date().timeIntervalSince1970)
+        if broughtSomethingNew, abs(noted - arrivalNotedAt) >= 60 {
+            arrivalNotedAt = noted
+            try? await store.setCursor(WhoopStore.historyArrivedCursor(deviceId: deviceId), noted)
         }
 
         do { try await store.setCursor("strap_trim", Int(trim)) } catch {

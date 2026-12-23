@@ -7632,5 +7632,10 @@
   "The strap did not say its time when asked (%@). That alone is no fault.": "A pulseira não indicou a hora quando lhe foi pedida (%@). Só por si, isso não é uma falha.",
   "Last read: %@": "Última leitura: %@",
   "Newest stored data: %@": "Dados guardados mais recentes: %@",
-  "Last contact: %@": "Último contacto: %@"
+  "Last contact: %@": "Último contacto: %@",
+  "Your strap is catching up": "A tua pulseira está a pôr-se em dia",
+  "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "Está a transferir o que guardou sem ligação, a começar pelos dados mais antigos. Os dados mais recentes aqui: %@. Mantém-na perto do telemóvel.",
+  "Your strap is not connected right now": "A tua pulseira não está ligada neste momento",
+  "That is no problem. It stores its data and hands it over once it is near your phone again.": "Não há problema. Guarda os dados e transfere-os quando voltar a estar perto do telemóvel.",
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "O Bluetooth está desligado. A tua pulseira guarda os dados e transfere-os quando o voltares a ligar."
 }

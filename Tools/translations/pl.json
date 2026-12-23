@@ -8839,5 +8839,10 @@
   "The strap did not say its time when asked (%@). That alone is no fault.": "Opaska nie podała godziny na pytanie (%@). Samo w sobie to nie usterka.",
   "Last read: %@": "Ostatni odczyt: %@",
   "Newest stored data: %@": "Najnowsze zapisane dane: %@",
-  "Last contact: %@": "Ostatni kontakt: %@"
+  "Last contact: %@": "Ostatni kontakt: %@",
+  "Your strap is catching up": "Twoja opaska nadrabia zaległości",
+  "It is handing over what it stored while it was not connected, oldest data first. The newest data here: %@. Keep it near your phone.": "Przesyła to, co zapisała bez połączenia, zaczynając od najstarszych danych. Najnowsze dane tutaj: %@. Trzymaj ją blisko telefonu.",
+  "Your strap is not connected right now": "Twoja opaska nie jest teraz połączona",
+  "That is no problem. It stores its data and hands it over once it is near your phone again.": "To nic takiego. Zapisuje dane i prześle je, gdy znów będzie blisko telefonu.",
+  "Bluetooth is off. Your strap stores its data and hands it over once Bluetooth is on again.": "Bluetooth jest wyłączony. Twoja opaska zapisuje dane i prześle je, gdy znów go włączysz."
 }
