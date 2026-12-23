@@ -204,7 +204,11 @@ public enum ThemeFonts {
                              theme: Theme = ThemeStore.active) -> Font {
         let style: Font.TextStyle = size >= 20 ? .title3 : size >= 16 ? .body : size >= 13 ? .subheadline : .caption
         let role: Role = design == .rounded ? .figure : self.role(style: style, weight: weight, design: design)
-        return font(role, size: size, weight: weight, defaultDesign: design, theme: theme)
+        // A themed figure takes the theme's figure weight for its size, as `ForgeFont.figure` does; the default
+        // figure keeps the call site's weight.
+        let themedFigure = role == .figure && !isDefault(.figure, theme: theme)
+        let drawn = themedFigure ? figureWeight(size: size, theme: theme).fontWeight : weight
+        return font(role, size: size, weight: drawn, defaultDesign: design, theme: theme)
     }
 
     /// A role at a fixed point size (already scaled by the caller), with the weight the call site asks for.

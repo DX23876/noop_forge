@@ -141,8 +141,10 @@ enum ForgeTab: Int, CaseIterable {
 enum ForgeFont {
     /// SF Rounded at `size`, grown with the reader's text size. Figures under 34 points follow Dynamic Type
     /// up to half again their size; larger ones sit inside rings of a fixed diameter and keep their size.
+    /// A theme that sets the figure role draws it in its face at the figure weight for the size.
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
-        .system(size: scaled(size), weight: weight, design: .rounded)
+        guard !ThemeFonts.isDefault(.figure) else { return .system(size: scaled(size), weight: weight, design: .rounded) }
+        return ThemeFonts.font(.figure, size: scaled(size), weight: ThemeFonts.figureWeight(size: size).fontWeight)
     }
 
     /// The point size for the current text size. Read per body evaluation, so a change of text size reaches
@@ -421,7 +423,7 @@ struct ForgeCardSurface: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(tone.opacity(reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100))
+            }
     }
 }
 
@@ -601,7 +603,7 @@ struct ForgeHeaderIcon: View {
     }
 
     /// The colour of the new-items dot.
-    static let glow = StrandPalette.metricAmber
+    static var glow: Color { StrandPalette.metricAmber }
 }
 
 private struct ForgeHeaderGlass: ViewModifier {
@@ -691,7 +693,7 @@ struct ForgeLargeHeader<Trailing: View>: View {
 
     private var dateText: some View {
         Text(subtitle ?? Repository.logicalDay(Date()).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
-            .font(.system(.footnote, design: .rounded, weight: .medium))
+            .font(ForgeFont.roundedText(.footnote, .medium))
             .foregroundStyle(ForgeColor.text.opacity(0.75))
             .lineLimit(1)
     }
@@ -718,12 +720,17 @@ struct ForgeSectionTitle: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+            // The theme's section label (`ThemeSectionLabel`): the bold title3 in primary text unless the theme sets
+            // its own case, tracking, size and tone.
+            let label = ThemeSectionLabel.active
+            Text(title).font(label.font).tracking(label.tracking)
+                .textCase(label.uppercase ? .uppercase : nil)
+                .foregroundStyle(label.isStandard ? ForgeColor.text : label.color).legibleOnPhoto()
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let action {
                 Button(action: action.run) {
-                    Text(action.label).font(.system(.subheadline)).foregroundStyle(ForgeColor.accent)
+                    Text(action.label).font(ForgeFont.body).foregroundStyle(ForgeColor.accent)
                 }
                 .buttonStyle(.plain)
             }
@@ -743,16 +750,19 @@ struct ForgeChip: View {
     var tint: Color = ForgeColor.accent
     let action: () -> Void
 
+    /// A prominent chip under a theme with filled buttons (`ThemeButtonFill.filledPill`): the tint fills the capsule.
+    private var filled: Bool { prominent && ThemeControls.active.buttons == .filledPill }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.system(.subheadline, weight: .semibold)) }
                 Text(title).font(.system(.subheadline, weight: .medium)).lineLimit(1)
             }
-            .foregroundStyle(prominent ? tint : ForgeColor.text)
+            .foregroundStyle(filled ? ForgeColor.onAccent : prominent ? tint : ForgeColor.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(Capsule().fill(ForgeColor.fill))
+            .background(Capsule().fill(filled ? tint : ForgeColor.fill))
         }
         .buttonStyle(.plain)
     }

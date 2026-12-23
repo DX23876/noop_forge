@@ -60,6 +60,23 @@ FORGE_STYLE_FONT = re.compile(r"^\s+(?:public\s+)?static\s+var\s+([A-Za-z_][A-Za
 # the token is the new design's value, as for the fonts above.
 FORGE_DIMENSION = re.compile(r"^\s+(?:public\s+)?static\s+var\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*CGFloat\s*\{\s*"
                              r"NoopVisualStyle\.skin\s*==\s*\.forge\s*\?\s*(-?[0-9]+(?:\.[0-9]+)?)\s*:")
+# A token a theme may restyle in the new design wraps its literal once (`static var body: Font { themedOr(.body,
+# .subheadline, nil, Font.subheadline) }`, `static var organicRest: Color { themedOr(\.ringRest, Color(light: ...)) }`):
+# the token is the literal, so the wrapper is unwrapped to the plain declaration before the patterns above read it.
+THEMED_WRAP = re.compile(r"^(\s+(?:public\s+)?)static\s+var\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(Font|Color)\s*\{\s*"
+                         r"themedOr\((?:[^,()]+,\s*){1,3}(.*)\)\s*\}\s*$")
+
+
+def unwrap_themed(line: str) -> str:
+    m = THEMED_WRAP.match(line)
+    if not m:
+        return line
+    indent, name, kind, literal = m.groups()
+    if literal.startswith("NoopVisualStyle.skin"):
+        return f"{indent}static var {name}: {kind} {{ {literal} }}"
+    return f"{indent}static let {name} = {literal}"
+
+
 WEIGHTS = {"ultraLight": 100, "thin": 200, "light": 300, "regular": 400, "medium": 500, "semibold": 600,
            "bold": 700, "heavy": 800, "black": 900}
 
@@ -103,6 +120,7 @@ def extract() -> dict:
         scope = None
         styled = None   # the `static var …: Color` whose switch the following lines are in
         for line in source_lines(path.read_text()):
+            line = unwrap_themed(line)
             m = SCOPE.match(line)
             if m:
                 scope = m.group(1)

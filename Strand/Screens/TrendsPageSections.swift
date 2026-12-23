@@ -94,7 +94,7 @@ struct TrendsThreadCard: View {
     @State private var point: Int?
     @State private var week: Int?
 
-    private static let colors = [StrandPalette.chargeColor, StrandPalette.effortColor, StrandPalette.restColor]
+    private static var colors: [Color] { [StrandPalette.chargeColor, StrandPalette.effortColor, StrandPalette.restColor] }
 
     var body: some View {
         TrendsCard {
@@ -374,7 +374,7 @@ struct TrendsSlowSection: View {
 struct TrendsWeekdaySection: View {
     let page: TrendsPageModel
     @State private var chosen = 0
-    private static let colors = [StrandPalette.chargeColor, StrandPalette.effortColor, StrandPalette.restColor]
+    private static var colors: [Color] { [StrandPalette.chargeColor, StrandPalette.effortColor, StrandPalette.restColor] }
 
     var body: some View {
         if page.weekdays.indices.contains(chosen) {

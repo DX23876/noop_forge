@@ -163,8 +163,14 @@ public enum StrandPalette {
     public static let organicHeroChamber = Color(light: "#090B12", dark: "#07080D")
     public static let organicHeroChamberLift = Color(light: "#171B25", dark: "#11141C")
     public static let organicHeroBorder = Color(light: "#FFFFFF29", dark: "#FFFFFF24")
-    public static let organicEffort = Color(light: "#FF8A1F", dark: "#FF9F36")
-    public static let organicRest = Color(light: "#7265FF", dark: "#8B80FF")
+    /// The living Effort and Rest rings; a theme's `palette.ringEffort` / `ringRest` in the new design.
+    public static var organicEffort: Color { themedOr(\.ringEffort, Color(light: "#FF8A1F", dark: "#FF9F36")) }
+    public static var organicRest: Color { themedOr(\.ringRest, Color(light: "#7265FF", dark: "#8B80FF")) }
+    /// `literal`, or in the new design the active theme's palette colour for `key`. One wrapper around the literal, so
+    /// `Tools/design_tokens.py` still reads the literal as the token.
+    static func themedOr(_ key: KeyPath<ThemePalette, ThemeColorPair?>, _ literal: Color) -> Color {
+        ThemePalette.active(key) ?? literal
+    }
     public static let organicMissing = Color(light: "#AAB2C0", dark: "#8A94A4")
 
     // MARK: Coloured score rings (Settings, Style, Rings: Colored) — flat rings in fixed, clear colours on a
@@ -661,6 +667,7 @@ public enum StrandPalette {
     // MARK: Per-metric accents — HRV / SpO₂ / energy / risk. Classic leans the traditional hues
     // (purple HRV, red risk); Apple Health uses Apple's own teal/indigo/orange/pink system colours.
     public static var metricCyan: Color {
+        if let themed = ThemePalette.active(\.metricCyan) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#2E92B4", dark: "#3FA9C9")
         case .health:  return Color(light: "#30B0C7", dark: "#40C8E0")
@@ -671,6 +678,7 @@ public enum StrandPalette {
         }
     }
     public static var metricPurple: Color {
+        if let themed = ThemePalette.active(\.metricPurple) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#6A4FC0", dark: "#8E6FD6")
         case .health:  return Color(light: "#5856D6", dark: "#5E5CE6")
@@ -681,6 +689,7 @@ public enum StrandPalette {
         }
     }
     public static var metricAmber: Color {
+        if let themed = ThemePalette.active(\.metricAmber) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#CFA528", dark: "#F2C53D")
         case .health:  return Color(light: "#FF9500", dark: "#FF9F0A")
@@ -691,6 +700,7 @@ public enum StrandPalette {
         }
     }
     public static var metricRose: Color {
+        if let themed = ThemePalette.active(\.metricRose) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#CB3A2F", dark: "#E5483B")
         case .health:  return Color(light: "#FF2D55", dark: "#FF375F")
@@ -765,6 +775,7 @@ public enum StrandPalette {
 
     /// Charge (recovery) — gold world / Classic green / Apple Health systemGreen.
     public static var chargeColor: Color {
+        if let themed = ThemePalette.active(\.chargeLine) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#2E9E4F", dark: "#46B45A")
         case .health:  return Color(light: "#34C759", dark: "#30D158")
@@ -776,6 +787,7 @@ public enum StrandPalette {
         }
     }
     public static var chargeDeep: Color {
+        if let themed = ThemePalette.activeTone(\.chargeLine, deeper: true) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#207A3C", dark: "#2E9E4F")
         case .health:  return Color(light: "#238A45", dark: "#1F7A3D")
@@ -787,6 +799,7 @@ public enum StrandPalette {
         }
     }
     public static var chargeBright: Color {
+        if let themed = ThemePalette.activeTone(\.chargeLine, deeper: false) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#5FBE6E", dark: "#86D98E")
         case .health:  return Color(light: "#6FDB8E", dark: "#7BE89E")
@@ -803,6 +816,7 @@ public enum StrandPalette {
 
     /// Effort (strain) — amber world / Classic blue / Apple Health systemOrange.
     public static var effortColor: Color {
+        if let themed = ThemePalette.active(\.effortLine) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#3A74C4", dark: "#4A90E2")
         case .health:  return Color(light: "#FF9500", dark: "#FF9F0A")
@@ -814,6 +828,7 @@ public enum StrandPalette {
         }
     }
     public static var effortDeep: Color {
+        if let themed = ThemePalette.activeTone(\.effortLine, deeper: true) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#284F9C", dark: "#2F6FCB")
         case .health:  return Color(light: "#C97400", dark: "#D68200")
@@ -825,6 +840,7 @@ public enum StrandPalette {
         }
     }
     public static var effortBright: Color {
+        if let themed = ThemePalette.activeTone(\.effortLine, deeper: false) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#5E92D6", dark: "#7FB2E8")
         case .health:  return Color(light: "#FFB454", dark: "#FFC670")
@@ -840,6 +856,7 @@ public enum StrandPalette {
 
     /// Rest (sleep) — blue world / Classic indigo / Apple Health systemIndigo (Apple's own Sleep colour).
     public static var restColor: Color {
+        if let themed = ThemePalette.active(\.restLine) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#3A80D6", dark: "#6FA8E8")
         case .health:  return Color(light: "#5856D6", dark: "#5E5CE6")
@@ -851,6 +868,7 @@ public enum StrandPalette {
         }
     }
     public static var restDeep: Color {
+        if let themed = ThemePalette.activeTone(\.restLine, deeper: true) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#203E73", dark: "#2A4C8F")
         case .health:  return Color(light: "#403DB0", dark: "#4644B8")
@@ -862,6 +880,7 @@ public enum StrandPalette {
         }
     }
     public static var restBright: Color {
+        if let themed = ThemePalette.activeTone(\.restLine, deeper: false) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#6A4FC0", dark: "#8E6FD6")
         case .health:  return Color(light: "#8987E8", dark: "#9492F0")
@@ -873,6 +892,7 @@ public enum StrandPalette {
         }
     }
     public static var restGlow: Color {
+        if let themed = ThemePalette.active(\.restLine) { return themed }
         switch chartStyle {
         case .classic: return Color(light: "#3A80D6", dark: "#6FA8E8")
         case .health:  return restColor
@@ -1200,6 +1220,9 @@ public enum StrandPalette {
     /// sparkline or a trend line should keep blending smoothly between samples. Only the flat-fill case
     /// wants a discrete swatch.
     public static func chargeBandColor(_ band: ChargeBand) -> Color {
+        // A theme's own band colours in the new design (`palette.chargeDepleted` ...); the coloured ring style keeps
+        // its fixed traffic light (`coloredRingCharge`).
+        if let themed = ThemePalette.activeCharge(band) { return themed }
         switch chartStyle {
         case .classic:
             switch band {

@@ -23,12 +23,40 @@ public enum StrandFont {
         .system(size: size, weight: weight, design: .rounded)
     }
 
+    // MARK: Theme roles
+    //
+    // In the new design a token whose role the active theme sets draws in the theme's face (`ThemeFonts`); a role the
+    // theme leaves at its default draws exactly the literal below, so the older themes and the shipped design are
+    // unchanged.
+
+    /// Whether the new design draws `role` in a theme's own face.
+    static func themes(_ role: ThemeFonts.Role) -> Bool {
+        NoopVisualStyle.skin == .forge && !ThemeFonts.isDefault(role)
+    }
+
+    /// `literal`, or in the new design the theme's face for `role` at `style` when the theme sets that role. Written as
+    /// one wrapper around the literal, so `Tools/design_tokens.py` still reads the literal as the token.
+    static func themedOr(_ role: ThemeFonts.Role, _ style: Font.TextStyle, _ weight: Font.Weight?, _ literal: Font) -> Font {
+        guard themes(role) else { return literal }
+        if role == .figure {
+            return ThemeFonts.font(.figure, style: style, defaultWeight: weight, defaultDesign: .rounded,
+                                   themedWeight: ThemeFonts.figureWeight(size: ThemeFonts.baseSize(style))).monospacedDigit()
+        }
+        return ThemeFonts.font(role, style: style, defaultWeight: weight)
+    }
+
+    /// A figure at a fixed size in the theme's figure face and the figure weight for that size.
+    static func themedFigure(_ size: CGFloat) -> Font {
+        ThemeFonts.font(.figure, size: size, weight: ThemeFonts.figureWeight(size: size).fontWeight).monospacedDigit()
+    }
+
     // MARK: Scale (§9.2)
 
     /// Display 64–80 / Bold — the SF Rounded gauge score number. Fixed geometry and tabular digits
     /// keep a changing live value from reflowing its ring or tile.
     public static func display(_ size: CGFloat = 72) -> Font {
-        roundedSystem(size, weight: .bold).monospacedDigit()
+        if themes(.figure) { return themedFigure(size) }
+        return roundedSystem(size, weight: .bold).monospacedDigit()
     }
 
     /// The tight tracking for big display numbers (≈ -0.04em). Apply alongside
@@ -40,33 +68,34 @@ public enum StrandFont {
     /// SF Rounded at an arbitrary fixed size/weight — the house score numeral.
     /// Without a weight the new design writes large figures regular and small ones medium, the classic one bold.
     public static func rounded(_ size: CGFloat, weight: Font.Weight? = nil) -> Font {
-        roundedSystem(size, weight: weight ?? (NoopVisualStyle.skin == .forge ? (size >= 28 ? .regular : .medium) : .bold)).monospacedDigit()
+        if themes(.figure) { return themedFigure(size) }
+        return roundedSystem(size, weight: weight ?? (NoopVisualStyle.skin == .forge ? (size >= 28 ? .regular : .medium) : .bold)).monospacedDigit()
     }
 
     /// Native rounded title. Scales through the complete Dynamic Type curve.
     /// The new design writes headings in SF Pro, as Apple's apps do; the rounded face stays for figures.
-    public static var title1: Font { NoopVisualStyle.skin == .forge ? Font.title.weight(.bold) : Font.system(.title, design: .rounded).weight(.bold) }
+    public static var title1: Font { themedOr(.title, .title, .bold, NoopVisualStyle.skin == .forge ? Font.title.weight(.bold) : Font.system(.title, design: .rounded).weight(.bold)) }
 
     /// The one figure a detail screen exists for. A step above `title1` and monospaced, for the
     /// single number a screen is opened to read — not for headings, which `title1` still owns.
     /// The new design sets it light: the one large number on the page, large rather than heavy.
-    public static var heroNumber: Font { NoopVisualStyle.skin == .forge ? Font.system(.largeTitle, design: .rounded).weight(.light).monospacedDigit() : Font.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit() }
+    public static var heroNumber: Font { themedOr(.figure, .largeTitle, .light, NoopVisualStyle.skin == .forge ? Font.system(.largeTitle, design: .rounded).weight(.light).monospacedDigit() : Font.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit()) }
 
     /// Native rounded secondary title. The new design sets section headings one step down, as Apple's
     /// apps do, so the one large figure in a card is the loudest thing under them.
-    public static var title2: Font { NoopVisualStyle.skin == .forge ? Font.title3.weight(.bold) : Font.system(.title2, design: .rounded).weight(.semibold) }
+    public static var title2: Font { themedOr(.section, .title3, .bold, NoopVisualStyle.skin == .forge ? Font.title3.weight(.bold) : Font.system(.title2, design: .rounded).weight(.semibold)) }
 
     /// Native UI headline.
-    public static let headline = Font.headline.weight(.semibold)
+    public static var headline: Font { themedOr(.headline, .headline, .semibold, Font.headline.weight(.semibold)) }
 
     #if os(iOS)
     /// Compact iPhone body text (15pt at the default content-size category). Mapping the app's body
     /// role to Apple's next smaller semantic role restores the denser phone layout while preserving
     /// Dynamic Type, locale fallback and the user's Larger Text setting.
-    public static let body = Font.subheadline
+    public static var body: Font { themedOr(.body, .subheadline, nil, Font.subheadline) }
 
     /// Compact iPhone secondary prose (13pt at the default content-size category).
-    public static let subhead = Font.footnote
+    public static var subhead: Font { themedOr(.body, .footnote, nil, Font.footnote) }
     #else
     /// Native platform body text. watchOS and macOS keep their platform-tuned semantic scale.
     public static let body = Font.body
@@ -76,12 +105,12 @@ public enum StrandFont {
     #endif
 
     /// Native caption.
-    public static let caption = Font.caption
+    public static var caption: Font { themedOr(.caption, .caption, nil, Font.caption) }
 
     #if os(iOS)
     /// Compact iPhone footnote (11pt at the default content-size category). The new design reads it at
     /// 13 pt: 11 pt explanations under every setting sat below the readable minimum on a phone.
-    public static var footnote: Font { NoopVisualStyle.skin == .forge ? Font.footnote : Font.caption2 }
+    public static var footnote: Font { themedOr(.caption, .footnote, nil, NoopVisualStyle.skin == .forge ? Font.footnote : Font.caption2) }
     #else
     /// Native platform footnote.
     public static let footnote = Font.footnote
@@ -109,7 +138,8 @@ public enum StrandFont {
     /// A rounded numeric style at an arbitrary size/weight for live values.
     /// Without a weight the new design writes figures at medium weight, the classic one semibold.
     public static func number(_ size: CGFloat, weight: Font.Weight? = nil) -> Font {
-        roundedSystem(size, weight: weight ?? (NoopVisualStyle.skin == .forge ? .medium : .semibold)).monospacedDigit()
+        if themes(.figure) { return themedFigure(size) }
+        return roundedSystem(size, weight: weight ?? (NoopVisualStyle.skin == .forge ? .medium : .semibold)).monospacedDigit()
     }
 
     #if os(iOS)
@@ -145,6 +175,13 @@ public extension Text {
         // Under the redesign's chrome an overline reads as a quiet label in sentence case: its uppercase
         // kicker over every block was one of the patterns the redesign drops.
         let forge = NoopVisualStyle.skin == .forge
+        // A theme with its own section label (`ThemeSectionLabel`) sets the overline the same way.
+        let label = ThemeSectionLabel.active
+        if forge && !label.isStandard {
+            return self.font(label.font).tracking(CGFloat(label.tracking))
+                .textCase(label.uppercase ? .uppercase : nil)
+                .foregroundStyle(label.color)
+        }
         return self.font(forge ? StrandFont.overline.weight(.semibold) : StrandFont.overline)
             .tracking(forge ? 0 : StrandFont.overlineTracking)
             .textCase(forge ? nil : .uppercase)

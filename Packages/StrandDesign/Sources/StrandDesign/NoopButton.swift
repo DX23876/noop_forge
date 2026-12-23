@@ -107,8 +107,13 @@ extension NoopButtonAppearance {
         // The label darkens in light appearance until it reads on its own wash (`legibleText`): a bright
         // accent (pink, orange) on a pale wash of itself fell below a readable contrast.
         case .primary:
-            self.init(fill: accent.opacity(NoopButtonMetrics.forgeTintOpacity), label: accent.legibleText,
-                      border: nil, usesPanelSurface: false)
+            // A theme with filled buttons (`ThemeButtonFill.filledPill`) fills the capsule with the accent.
+            if ThemeControls.active.buttons == .filledPill {
+                self.init(fill: accent, label: StrandPalette.forgeOnAccent, border: nil, usesPanelSurface: false)
+            } else {
+                self.init(fill: accent.opacity(NoopButtonMetrics.forgeTintOpacity), label: accent.legibleText,
+                          border: nil, usesPanelSurface: false)
+            }
         case .destructive:
             self.init(fill: StrandPalette.statusCritical.opacity(NoopButtonMetrics.forgeTintOpacity),
                       label: StrandPalette.statusCritical.legibleText, border: nil, usesPanelSurface: false)
@@ -286,7 +291,11 @@ public struct NoopProminentButtonStyle: PrimitiveButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         #if os(iOS)
-        if NoopVisualStyle.skin == .forge {
+        if NoopVisualStyle.skin == .forge && ThemeControls.active.buttons == .filledPill {
+            // A theme with filled buttons: the accent fills the capsule, its text in the theme's ink.
+            Button(configuration).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                .foregroundStyle(StrandPalette.forgeOnAccent)
+        } else if NoopVisualStyle.skin == .forge {
             Button(configuration).buttonStyle(.bordered).buttonBorderShape(.capsule)
         } else {
             Button(configuration).buttonStyle(.borderedProminent)

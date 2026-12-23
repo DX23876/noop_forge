@@ -182,6 +182,7 @@ public extension View {
 public extension View {
     func noopForgeProfile(_ raw: String) -> some View {
         NoopVisualStyle.forgeProfile = NoopVisualStyle.ForgeColorProfile.resolve(raw)
+        ThemeControlChrome.apply()
         return self.id("noop.forgeProfile.\(raw)")
     }
 }

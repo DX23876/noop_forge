@@ -1178,7 +1178,7 @@ struct ForgeMomentumWidget: View {
     @AppStorage(MomentumDoneToday.key) private var doneRaw = ""
 
     /// Momentum's own colour: the amber of its marks, so the stack reads as Momentum at a glance.
-    static let identity = StrandPalette.metricAmber
+    static var identity: Color { StrandPalette.metricAmber }
 
     var body: some View {
         let open = MomentumDoneToday.open(store.messages, raw: doneRaw, day: Repository.logicalDayKey(Date()))
