@@ -300,7 +300,9 @@ private fun WeekNumbers(week: List<WorkoutRow>, loading: Boolean) {
 private fun Stat(value: String?, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         if (value == null) ForgeLoadingBar(44.dp, 22.dp, Modifier.padding(vertical = 3.dp))
-        else Text(value, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text, maxLines = 1)
+        // Shrinks before it is cut, as iOS's `minimumScaleFactor(0.5)`: "1 Std. 45 Min." lost its last word in a third
+        // of the card.
+        else ForgeFitText(value, Forge.type.title2.copy(fontWeight = FontWeight.Bold), Forge.colors.text, minScale = 0.5f)
         Text(label, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
