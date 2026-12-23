@@ -137,7 +137,7 @@ private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolea
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, textAlign = TextAlign.Center,
-             color = if (primary) Color.White else colors.accent)
+             color = if (primary) colors.onAccentFixed else colors.accent)
     }
 }
 

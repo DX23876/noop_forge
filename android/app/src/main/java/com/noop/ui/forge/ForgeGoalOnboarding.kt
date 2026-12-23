@@ -220,7 +220,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
                     .clickable(enabled = s.canAdvance, role = Role.Button) { if (last) attemptCommit() else call(d, "advance") }
                     .padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text(when { last -> l["set"]; d.step == 0 -> l["start"]; else -> l["next"] }.orEmpty(),
-                     style = Forge.type.headline, color = Color.White)
+                     style = Forge.type.headline, color = Forge.colors.onAccentFixed)
             }
         }
     }

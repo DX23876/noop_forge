@@ -253,11 +253,12 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
                     listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.18f), Color.Transparent))))  // theme-ok: scrim over picture
             }
             else -> {
-                val sky = LiquidSky.at(hour + Calendar.getInstance().get(Calendar.MINUTE) / 60.0, light = !colors.dark)
+                val sky = LiquidSky.at(hour + Calendar.getInstance().get(Calendar.MINUTE) / 60.0, light = !colors.dark,
+                                       keys = colors.sceneSky)
                 Box(Modifier.fillMaxWidth().height(SKY_HEIGHT).background(Brush.verticalGradient(
                     0f to sky.top, 0.45f to sky.mid, 0.9f to sky.horizon, 1f to sky.horizon)))
                 Box(Modifier.fillMaxWidth().height(SKY_HEIGHT).background(Brush.verticalGradient(
-                    0f to Color.Transparent, 0.45f to Color.Transparent, 1f to LiquidSky.settle(!colors.dark))))
+                    0f to Color.Transparent, 0.45f to Color.Transparent, 1f to colors.sceneSettle)))
             }
         }
         // Glass shows the scene behind it wherever the scene is drawn; over a photo or the plain canvas it stays frosted.
@@ -267,42 +268,24 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
 }
 
 /**
- * The time-of-day sky of the iOS scaffold (`liquidSkyAt` in `LiquidSky.swift`): ten keyframes per appearance,
- * interpolated by the hour, and the colour it settles into at the bottom.
+ * The time-of-day sky of the iOS scaffold (`liquidSkyAt` in `LiquidSky.swift`), interpolated by the hour. The
+ * keyframes are the theme's (`ForgeColors.sceneSky`, defaults in [ThemeCatalog.defaultScene]); the colour it settles
+ * into at the bottom is `ForgeColors.sceneSettle`.
  */
 object LiquidSky {
-    data class Stop(val h: Double, val top: Long, val mid: Long, val hor: Long)
     data class Sky(val top: Color, val mid: Color, val horizon: Color)
 
-    private val dark = listOf(
-        Stop(0.0, 0x191A1F, 0x1D1E23, 0x22242B), Stop(5.0, 0x1A1B20, 0x1D1F24, 0x23252C),
-        Stop(6.5, 0x1B1C21, 0x1F2026, 0x25272E), Stop(8.5, 0x1C1D22, 0x202229, 0x272A31),
-        Stop(11.0, 0x1D1E23, 0x21232A, 0x292C33), Stop(14.0, 0x1D1E23, 0x22242B, 0x292C34),
-        Stop(17.5, 0x1C1D22, 0x202229, 0x272930), Stop(19.5, 0x1B1C21, 0x1F2026, 0x24262D),
-        Stop(22.0, 0x191A1F, 0x1D1E23, 0x22242B), Stop(24.0, 0x191A1F, 0x1D1E23, 0x22242B),
-    )
-    private val light = listOf(
-        Stop(0.0, 0xDCE3ED, 0xE5EAF1, 0xEEF1F5), Stop(5.0, 0xDDE5EE, 0xE7EBF1, 0xEFF2F5),
-        Stop(6.5, 0xE1E8EF, 0xE9EDF2, 0xF0F2F5), Stop(8.5, 0xE3EBF1, 0xEAF0F3, 0xF1F3F5),
-        Stop(11.0, 0xE1EAF0, 0xE9EEF2, 0xF1F3F5), Stop(14.0, 0xDFE8EF, 0xE8EDF2, 0xF0F2F5),
-        Stop(17.5, 0xE1E7ED, 0xE8ECF1, 0xEFF1F4), Stop(19.5, 0xDDE4EC, 0xE6EAF0, 0xEEF1F4),
-        Stop(22.0, 0xDAE2EC, 0xE4E9F0, 0xEDF0F4), Stop(24.0, 0xDCE3ED, 0xE5EAF1, 0xEEF1F5),
-    )
-
-    fun at(hour: Double, light: Boolean): Sky {
-        val keys = if (light) this.light else dark
+    fun at(hour: Double, light: Boolean, keys: List<ThemeSkyKeyframe> = ThemeCatalog.defaultScene.sky.orEmpty()): Sky {
+        if (keys.isEmpty()) return Sky(Color.Transparent, Color.Transparent, Color.Transparent)
+        // `light` alone is the parameter; the pair's own sides are `this.light` and `this.dark`.
+        fun ForgeColor.side() = Color(if (light) this.light else this.dark)
         var i = 0
-        while (i < keys.size - 2 && keys[i + 1].h <= hour) i++
-        val a = keys[i]; val b = keys[i + 1]
-        val t = ((hour - a.h) / (b.h - a.h)).coerceIn(0.0, 1.0).toFloat()
-        return Sky(mix(a.top, b.top, t), mix(a.mid, b.mid, t), mix(a.hor, b.hor, t))
+        while (i < keys.size - 2 && keys[i + 1].hour <= hour) i++
+        val a = keys[i]; val b = keys[minOf(i + 1, keys.size - 1)]
+        val t = if (b.hour > a.hour) ((hour - a.hour) / (b.hour - a.hour)).coerceIn(0.0, 1.0).toFloat() else 0f
+        return Sky(lerp(a.top.side(), b.top.side(), t), lerp(a.middle.side(), b.middle.side(), t),
+                   lerp(a.horizon.side(), b.horizon.side(), t))
     }
-
-    /** The colour the sky settles into at its foot (`LiquidSkyStatic.settle`). */
-    fun settle(light: Boolean): Color = if (light) Color(0xFFF2F2F7) else Color(0xFF1D1E23)
-
-    private fun mix(a: Long, b: Long, t: Float): Color =
-        lerp(Color(0xFF000000 or a), Color(0xFF000000 or b), t)
 }
 
 /**
@@ -311,9 +294,11 @@ object LiquidSky {
  */
 @Composable
 private fun BoxScope.EmberAtmosphere() {
+    val colors = Forge.colors
     Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-        0f to Color.Transparent, 0.5f to Color.Transparent, 1f to Color(0xFFDBBD8F).copy(alpha = 0.38f))))
+        0f to Color.Transparent, 0.5f to Color.Transparent,
+        1f to colors.atmosphereFoot.let { it.copy(alpha = it.alpha * 0.38f) })))
     Box(Modifier.matchParentSize().background(Brush.radialGradient(
-        listOf(Color(0xFFFFC77A).copy(alpha = 0.34f), Color.Transparent),
+        listOf(colors.atmosphereGlow.let { it.copy(alpha = it.alpha * 0.34f) }, Color.Transparent),
         center = Offset(540f, 0f), radius = 1100f)))
 }

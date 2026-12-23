@@ -104,6 +104,19 @@ dark, so it does not match), `ForgeCycle.kt:767`, `ForgeDashboards.kt:294` (syst
 
 - `ringHighlight` white at 0.18 to 0.53 on the dark ring edge: `OrganicRing.kt:240`.
 
+## Follow-up: scene and chrome tokens (2026-12-23, second round)
+
+The class 5 colours became theme tokens in two optional groups of the theme schema (`Packages/StrandDesign/Themes/SCHEMA.md`
+"Scene and chrome"): `scene.sky`, `scene.settle`, `scene.atmosphereGlow`, `scene.atmosphereFoot`, and `chrome.shadowTint`,
+`cardHighlight`, `switchThumb`, `segmentThumb`, `tabBarBorder`, `tileGloss`, `tileEdge`, `ringHighlight`, `onAccentFixed`,
+`tabSleep`, `tabHealth`, `tabOther`. Each default is the literal above, and the five older themes carry neither group, so
+they draw as before; a token's alpha multiplies the call site's opacity. Android reads them from `ForgeColors`; the sky
+table moved into the generated `ThemeCatalog.defaultScene`. 90 of the 92 class 5 literals moved; `cardShadow` (the
+shipped design's card) and `onAccentRim` (the coach bubble's rim) stay. The 17 white-on-accent sites read
+`onAccentFixed`: white in every older theme, Lumen's own dark ink, since white on Lumen's accent reads at 2.9:1. On iOS
+only `ForgeColor.tabTint` reads the tokens; the shadow tint and Ember's atmosphere are float colours there, a hair off
+the hex values, and stay.
+
 ## Not verified
 
 No Gradle build ran; the edits were read back for syntax. `ForgeColor.resolve()` reads `Forge.colors.dark`, the same

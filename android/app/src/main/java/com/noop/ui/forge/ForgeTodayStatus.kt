@@ -255,7 +255,7 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
                     DURATIONS.forEach { (raw, label) ->
                         val on = duration == raw
                         Text(stringResource(label), style = Forge.type.footnote,
-                             color = if (on) Color.White else colors.text,
+                             color = if (on) colors.onAccentFixed else colors.text,
                              modifier = Modifier.background(if (on) colors.accent else colors.inset, CircleShape)
                                  .clickable(role = Role.RadioButton) { duration = raw }
                                  .padding(horizontal = 12.dp, vertical = 7.dp))

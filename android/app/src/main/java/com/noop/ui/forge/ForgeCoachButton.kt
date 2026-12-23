@@ -146,7 +146,7 @@ internal fun ForgeCoachButton(viewModel: AppViewModel) {
                 .clickable(role = Role.Button, onClickLabel = label) { open = true },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = colors.onAccentFixed, modifier = Modifier.size(24.dp))
         }
         if (unseen) {
             Box(

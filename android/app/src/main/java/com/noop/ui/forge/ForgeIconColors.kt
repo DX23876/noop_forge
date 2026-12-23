@@ -59,8 +59,8 @@ internal fun ForgeMenuIcon(icon: ImageVector, tint: Color, size: Dp = MenuTileSi
         // `MenuSymbolTile.tile`).
         val shape = RoundedCornerShape(size * 0.225f)
         Box(Modifier.size(size).background(tint, shape)
-                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0f))), shape)
-                .border(0.5.dp, Color.Black.copy(alpha = 0.08f), shape),
+                .background(Brush.verticalGradient(Forge.colors.tileGloss.let { listOf(it.copy(alpha = it.alpha * 0.24f), it.copy(alpha = 0f)) }), shape)
+                .border(0.5.dp, Forge.colors.tileEdge.let { it.copy(alpha = it.alpha * 0.08f) }, shape),
             contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = glyphOn(tint), modifier = Modifier.size(size * 0.6f))
         }

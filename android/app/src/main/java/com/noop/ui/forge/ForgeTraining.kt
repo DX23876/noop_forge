@@ -800,7 +800,7 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
             Box(Modifier.weight(1f).heightIn(min = 36.dp)
                     // A white thumb on a grey track, as iOS's segmented control: white on white said nothing.
                     .then(if (sel) Modifier.shadow(2.dp, CircleShape)
-                              .background(if (colors.dark) colors.surfaceTop else Color.White, CircleShape) else Modifier)
+                              .background(colors.segmentThumb, CircleShape) else Modifier)
                     .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
                 Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
@@ -1057,7 +1057,7 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
         }
         Box(Modifier.size(44.dp).clickable(onClick = onStart), contentAlignment = Alignment.Center) {
             Box(Modifier.size(32.dp).background(Forge.colors.accent, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onAccentFixed, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -1114,7 +1114,7 @@ private fun RoutineCard(routine: CoreTraining.Routine, onStart: () -> Unit, onEd
             Box(Modifier.height(34.dp).width(44.dp).background(Forge.colors.accent, RoundedCornerShape(17.dp))
                     .clickable(onClick = onStart), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PlayArrow, stringResource(R.string.forge_training_start_routine, routine.title),
-                     tint = Color.White, modifier = Modifier.size(18.dp))
+                     tint = Forge.colors.onAccentFixed, modifier = Modifier.size(18.dp))
             }
             Box {
                 Box(Modifier.size(28.dp).border(BorderStroke(1.5.dp, Forge.colors.textSecondary), CircleShape)

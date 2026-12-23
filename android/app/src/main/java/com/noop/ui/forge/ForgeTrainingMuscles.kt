@@ -74,7 +74,7 @@ fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Mo
             val chosen = i == selected
             Box(Modifier.weight(1f).fillMaxWidthHeight()
                     .then(if (chosen) Modifier.shadow(2.dp, RoundedCornerShape(7.dp))
-                              .background(if (colors.dark) colors.surfaceTop else Color.White, RoundedCornerShape(7.dp))
+                              .background(colors.segmentThumb, RoundedCornerShape(7.dp))
                           else Modifier)
                     // Which one is chosen is said, not only shown.
                     .selectable(chosen, role = Role.Tab) { onSelect(i) },

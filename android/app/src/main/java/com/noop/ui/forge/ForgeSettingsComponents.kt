@@ -470,18 +470,18 @@ internal fun forgeFieldColors(container: androidx.compose.ui.graphics.Color = Fo
  */
 @Composable
 internal fun settingsSwitchColors() = SwitchDefaults.colors(
-    checkedTrackColor = Forge.colors.accent, checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+    checkedTrackColor = Forge.colors.accent, checkedThumbColor = Forge.colors.switchThumb,
     checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-    uncheckedTrackColor = Forge.colors.textTertiary.copy(alpha = 0.35f), uncheckedThumbColor = androidx.compose.ui.graphics.Color.White,
+    uncheckedTrackColor = Forge.colors.textTertiary.copy(alpha = 0.35f), uncheckedThumbColor = Forge.colors.switchThumb,
     uncheckedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
 )
 
 /** The switch as iOS draws it: green when on, a quiet grey track when off, a white thumb and no outline. */
 @Composable
 internal fun forgeSwitchColors() = SwitchDefaults.colors(
-    checkedTrackColor = ForgeTokens.Color.systemGreen.resolve(), checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+    checkedTrackColor = ForgeTokens.Color.systemGreen.resolve(), checkedThumbColor = Forge.colors.switchThumb,
     checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-    uncheckedTrackColor = Forge.colors.textTertiary.copy(alpha = 0.35f), uncheckedThumbColor = androidx.compose.ui.graphics.Color.White,
+    uncheckedTrackColor = Forge.colors.textTertiary.copy(alpha = 0.35f), uncheckedThumbColor = Forge.colors.switchThumb,
     uncheckedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
 )
 

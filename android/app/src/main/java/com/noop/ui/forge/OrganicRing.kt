@@ -237,7 +237,8 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                 }
                 drawParticles(f, color, onLight, blend, density.density)
                 if (!model.missing && !onLight) {
-                    drawPath(f.primary, Color.White.copy(alpha = (0.18 + glow * 0.35).toFloat()), style = Stroke(0.6f.pt()))
+                    drawPath(f.primary, colors.ringHighlight.let { it.copy(alpha = it.alpha * (0.18 + glow * 0.35).toFloat()) },
+                             style = Stroke(0.6f.pt()))
                 }
             }
         }

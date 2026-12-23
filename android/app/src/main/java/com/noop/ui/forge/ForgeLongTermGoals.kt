@@ -231,7 +231,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
                         if (last) create(null, false, null) else step = nextStep
                     }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(if (last) R.string.forge_goals_create else R.string.forge_lt_next),
-                     style = Forge.type.headline, color = Color.White)
+                     style = Forge.type.headline, color = Forge.colors.onAccentFixed)
             }
         }
     }
