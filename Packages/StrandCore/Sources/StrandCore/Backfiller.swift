@@ -660,7 +660,7 @@ public final class Backfiller {
                 sessionUsedIdentityRef = (clockRef == nil)
             }
             // PERF (2026-07-03): the heavy decode — parseFrame ×N, extractHistoricalStreams, and the
-            // reject-classifier's SECOND full parse — runs OFF the main actor so a long history offload no
+            // reject classifier — runs OFF the main actor so a long history offload no
             // longer freezes the UI (was ~54K parseFrame calls on main for a 27K-row import). Pure functions
             // only; every @Published write, the store insert, and the ack/cursor sequence below stay on the
             // main actor in the SAME order, so the persist→archive→cursor→ack trim-safety is untouched.
@@ -687,7 +687,7 @@ public final class Backfiller {
                     }
                 }
                 let decoded = extractFn(parsed, dev, wall, fam, oldest, newest)
-                let rejected = rejectedHistoricalRecords(frames, family: fam)
+                let rejected = rejectedHistoricalRecords(frames, parsed: parsed, family: fam)
                 return DecodedChunk(frames: frames, older: older, reachedPairing: reachedPairing,
                                     parsed: parsed, decoded: decoded, rejected: rejected)
             }.value
