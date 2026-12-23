@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import WhoopProtocol
 
 /// When a WHOOP was paired with this app, and the records on it that are older than that.
 ///

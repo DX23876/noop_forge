@@ -34,7 +34,7 @@ final class Whoop4RRStandInNightTests: XCTestCase {
         }
         let frames = (0..<7200).map { second -> [UInt8] in
             let rows = due[second] ?? []
-            return v24Frame(unix: t0 + second, hr: UInt8(60_000 / mean), rr: rows.map(\.ms), flag: rows.contains { $0.standIn } ? 1 : 0)
+            return syntheticV24Frame(unix: t0 + second, hr: UInt8(60_000 / mean), rr: rows.map(\.ms), flag: rows.contains { $0.standIn } ? 1 : 0)
         }
         let diffs = zip(beats.dropFirst(), beats).map { $0 - $1 }
         return Night(frames: frames, trueRmssd: (diffs.map { $0 * $0 }.reduce(0, +) / Double(diffs.count)).squareRoot())
@@ -80,26 +80,5 @@ final class Whoop4RRStandInNightTests: XCTestCase {
             let after = try await rmssd(store)
             XCTAssertEqual(after, night.trueRmssd, accuracy: night.trueRmssd * 0.05, "spread \(spread)")
         }
-    }
-
-    private func v24Frame(unix: Int, hr: UInt8, rr: [Int], flag: UInt8) -> [UInt8] {
-        let hex = "aa5a008e2f18000000000000f153650000000000003f0152030000000000000000dc053075"
-            + "000000cdcc4c3dcdcccc3d5a657e3f00000040cdcc4c3dcdcccc3d5a657e3f504668428403"
-            + "200364006400b80bb80b000000000000c25c1a88"
-        var f = stride(from: 0, to: hex.count, by: 2).map { i -> UInt8 in
-            let a = hex.index(hex.startIndex, offsetBy: i)
-            return UInt8(hex[a..<hex.index(a, offsetBy: 2)], radix: 16)!
-        }
-        for k in 0..<4 { f[11 + k] = UInt8((unix >> (8 * k)) & 0xFF) }
-        f[21] = hr
-        f[22] = UInt8(rr.count)
-        for i in 0..<4 {
-            let v = i < rr.count ? rr[i] : 0
-            f[23 + 2 * i] = UInt8(v & 0xFF); f[24 + 2 * i] = UInt8(v >> 8)
-        }
-        f[32] = flag
-        let crc = crc32(f, 4, 90)
-        for k in 0..<4 { f[90 + k] = UInt8((crc >> (8 * UInt32(k))) & 0xFF) }
-        return f
     }
 }

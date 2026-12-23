@@ -224,56 +224,23 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
         guard let d = deviceTs else { return nil }
         return wallClockRef + (d - deviceClockRef)
     }
-    // FIX #72: type-47 `unix` and EVENT `event_timestamp` are the strap RTC's own real-unix seconds.
-    // When the strap RTC is grossly stale (it sat unused for months, so its clock is months behind),
-    // those land far in the past — live HR works but all offloaded history is misdated. Correct them by
-    // the (wall - device) clock offset, but ONLY when the strap is grossly stale, and SNAPPED to a 5-min
-    // grid so the same record re-syncs to the SAME corrected ts (offloaded rows dedupe by (deviceId, ts);
-    // an un-snapped, slightly-different offset on re-sync would duplicate every row). For a normal or
-    // identity clockRef the offset is ~0 (< threshold) → rawTs is returned unchanged (current behavior).
-    let staleThreshold = histStaleClockThresholdSec
-    let snapGranularity = 300            // 5 min
-    let clockOffset = wallClockRef - deviceClockRef
-    // The wall "now" the plausibility gate's FUTURE bound measures against. A record genuinely can't
-    // post-date its own capture, so the ground truth for "future" is the LIVE wall clock. We take the
-    // LATER of the live clock and `wallClockRef` so neither a synthetic/older ref (RawHistoryArchive's
-    // identity `wallClockRef == 0`, unit fixtures, or a session ref a hair behind a just-captured record)
-    // nor a paused live clock wrongly rejects a real record. The MIN_PLAUSIBLE_UNIX floor is unconditional
-    // and still catches the far-past garbage in every caller. Genuine future garbage (pikapik's records
-    // dated beyond now, the field's year-2081 overshoot) is still > now + FUTURE_MARGIN → dropped. (#547)
-    let wallNow = wallNowOverride ?? max(wallClockRef, Int(Date().timeIntervalSince1970))
+    // The stale-clock correction (#72) and the plausibility bounds (#547), in one place with the rule that divides
+    // a chunk at a strap's pairing, so the two can never date one record differently.
+    let clock = HistoricalRecordClock(deviceClockRef: deviceClockRef, wallClockRef: wallClockRef,
+                                      sessionOldestUnix: sessionOldestUnix, sessionNewestUnix: sessionNewestUnix,
+                                      wallNow: wallNowOverride)
     // PRIMARY FIX (#547): a record's own decoded ts must be near "now". A bad-clock strap emits records
     // whose unix is scattered garbage (far-past, a bogus 2027, even future dates); trusted verbatim, one
     // polluted block was re-attributed to every day and a future row surfaced as "last night". Returns
     // nil for an out-of-bounds ts so EVERY call site can skip the record. Applied to BOTH the raw
     // pass-through branch and the corrected branch, so a clock-correction can never re-introduce a bad ts.
     func correctedWall(_ rawTs: Int) -> Int? {
-        let candidate: Int
-        if abs(clockOffset) <= staleThreshold {
-            candidate = rawTs
-        } else {
-            // sign-aware round-half-up snap to the nearest `snapGranularity`
-            let snapped = (clockOffset >= 0
-                ? (clockOffset + snapGranularity / 2)
-                : (clockOffset - snapGranularity / 2)) / snapGranularity * snapGranularity
-            let corrected = rawTs + snapped
-            // A fully-drained strap whose RTC has reset to ~epoch (year ~1971) reports a near-zero
-            // deviceClockRef while its offloaded frames still carry the true-unix rawTs. clockOffset is
-            // then ~decades, and this "correction" hurls every historical sample into the future
-            // (observed in the field: year 2081), which silently breaks sleep & recovery because the
-            // night never lands on the right day. A historical record can never post-date its own
-            // capture, so when corrected overshoots wall time the offset was bogus — keep the raw ts.
-            // The genuine stale case (strap behind real time) has corrected <= wallClockRef, so this
-            // guard is a no-op there. (PR #471, @cataboysbusiness-debug)
-            candidate = corrected <= wallClockRef + snapGranularity ? corrected : rawTs
-        }
+        let candidate = clock.candidate(rawTs)
         // Final ingest gate (#547): drop the record if the resolved ts is implausible — either by the
         // absolute floor OR, when the strap's GET_DATA_RANGE markers are known, by sitting months outside
         // the strap's OWN banked window (wandering-clock pollution that clears the absolute floor). Counted
         // once per session via `droppedImplausible` so a bad-clock strap is visible in the diag/strap-log seam.
-        guard isPlausibleHistoricalUnix(candidate, wallNow: wallNow,
-                                        sessionOldestUnix: sessionOldestUnix,
-                                        sessionNewestUnix: sessionNewestUnix) else {
+        guard clock.isPlausible(candidate) else {
             droppedImplausible += 1
             // #324: track the epoch SPAN of the dropped (bad-clock) records — the strap's OWN dated value,
             // so the Backfiller can log whether the whole poisoned range is future-dated or mixed.
@@ -499,9 +466,7 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
             // drop the row unless the resulting wall ts is plausible (mirrors the type-47/EVENT gate).
             var rtTs: Int?
             if let w = wall(p["timestamp"]?.intValue) {
-                if isPlausibleHistoricalUnix(w, wallNow: wallNow,
-                                             sessionOldestUnix: sessionOldestUnix,
-                                             sessionNewestUnix: sessionNewestUnix) { rtTs = w }
+                if clock.isPlausible(w) { rtTs = w }
                 else { droppedImplausible += 1 }
             }
             if let ts = rtTs, let bpm = p["heart_rate"]?.intValue, bpm > 0 {

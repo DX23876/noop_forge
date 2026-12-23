@@ -153,8 +153,12 @@ public enum TodayStateLine {
               let times = try? await store.latestStrapTimes(deviceId: deviceId) else {
             return StrapReading(warning: nil, lastContactTs: nil, nowTs: nowTs)
         }
+        // A newly paired strap can spend an hour handing over records from before the pairing. They are set aside, not
+        // missing: "no history has arrived" would be wrong while they come in.
+        let heldAt = (try? await store.strapPairing(strapId: deviceId))?.lastHeldAt
+        let lastHistory = [times.history, heldAt].compactMap { $0 }.max()
         let warning = StrapSyncHealth.warning(
-            facts, lastHistoryAt: times.history.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+            facts, lastHistoryAt: lastHistory.map { Date(timeIntervalSince1970: TimeInterval($0)) },
             lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
         return StrapReading(warning: warning, lastContactTs: [times.history, times.live].compactMap { $0 }.max(),
                             nowTs: nowTs)
