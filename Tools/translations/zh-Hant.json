@@ -7584,5 +7584,15 @@
   "No longer in your plan and taken off: %lld": "已不在計畫中，將移除：%lld",
   "Sessions sent: %lld": "已傳送的訓練：%lld",
   "After that Forge keeps the calendar up to date. It changes only the sessions it sent itself.": "之後 Forge 會保持日曆更新。它只更改自己傳送的訓練。",
-  "Goes without its steps, so a device cannot guide it.": "傳送時不含步驟，因此裝置無法引導。"
+  "Goes without its steps, so a device cannot guide it.": "傳送時不含步驟，因此裝置無法引導。",
+  "%@ (%@ of your body weight every week)": "%1$@（每週為體重的 %2$@）",
+  "%@ sets/week": "%@ 組/週",
+  "Add your body weight in your profile and I can check this pace.": "在個人資料中填寫體重，我就能檢查這個速度。",
+  "That works out to %@, well beyond the pace usually considered sustainable. There are good reasons to lose weight faster than usual (a deliberate cut, a high starting weight, medical supervision), so this is your call. Tell me why and I'll note it. Either way, I plan your training, not your nutrition, and that is where most of this is decided.": "算下來是 %@，遠超通常認為可持續的速度。比平常更快減重可以有充分的理由（有計畫的減脂期、起始體重較高、醫師監督），所以由你決定。告訴我原因，我會記下來。無論如何，我規劃的是你的訓練，而不是飲食，而大部分結果取決於飲食。",
+  "That works out to %@, well beyond the pace usually considered sustainable. There are good reasons to gain weight faster than usual (getting lost weight back, medical supervision), so this is your call. Tell me why and I'll note it. Either way, I plan your training, not your nutrition, and that is where most of this is decided.": "算下來是 %@，遠超通常認為可持續的速度。比平常更快增重可以有充分的理由（恢復失去的體重、醫師監督），所以由你決定。告訴我原因，我會記下來。無論如何，我規劃的是你的訓練，而不是飲食，而大部分結果取決於飲食。",
+  "That's %@, on the brisk side. Doable, but keep an eye on your recovery and remember that I plan your training, not your nutrition.": "這是 %@，速度偏快。可以做到，但要留意恢復，也請記住我規劃的是你的訓練，而不是飲食。",
+  "That means about %@ more sets every week (%@), a steep climb for tendons and ligaments, which adapt more slowly than muscle. If that is deliberate, tell me and I'll note it. Otherwise a later date helps a lot.": "這代表每週大約多做 %1$@ 的組數（%2$@），對肌腱和韌帶來說增長太陡，它們的適應比肌肉慢。如果這是有意的，告訴我，我會記下來。否則把日期延後會很有幫助。",
+  "That means about %@ more sets every week (%@), a little above the rule of thumb of a tenth more each week. Workable while you recover well. I'll keep an eye on your weekly sets.": "這代表每週大約多做 %1$@ 的組數（%2$@），略高於每週增加十分之一的經驗法則。只要恢復良好就可行。我會留意你每週的組數。",
+  "That needs about %@ more running every week (%@), a steep climb, and climbing too fast is where running injuries usually come from. If you have a reason to push it anyway, tell me and I'll note it. Otherwise a later date adds a lot of safety.": "這需要每週大約多跑 %1$@（%2$@），增長很陡，而跑步受傷通常正是因為加量太快。如果你仍有理由這樣做，告訴我，我會記下來。否則把日期延後會安全得多。",
+  "That means about %@ more running every week (%@), a touch above the rule of thumb of a tenth more each week. Workable if you feel good. I'll keep an eye on your load.": "這代表每週大約多跑 %1$@（%2$@），略高於每週增加十分之一的經驗法則。感覺良好就可行。我會留意你的負荷。"
 }

@@ -216,6 +216,29 @@ final class CoreGoalEditorTests: XCTestCase {
         }
     }
 
+    /// The pace warning speaks the app's language, in the wearer's unit.
+    func testAPaceWarningIsInTheAppsLanguage() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("l10n-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: file); CoreLocalization.load(nil, language: nil) }
+        try JSONEncoder().encode([
+            "%@/week": "%@/Woche",
+            "%@ (%@ of your body weight every week)": "%1$@ (%2$@ deines Körpergewichts jede Woche)",
+            "That's %@, on the brisk side. Doable, but keep an eye on your recovery and remember that I plan your training, not your nutrition.": "Das sind %@, eher zügig.",
+        ]).write(to: file)
+        CoreLocalization.load(file, language: "de")
+        var goal = weightGoal()
+        goal.baseline = 100
+        goal.target = 90
+        goal.targetDate = Date().addingTimeInterval(70 * 86_400)
+        let pace = GoalSafetyGate.assess(goal: goal, bodyWeightKg: 100)
+        XCTAssertEqual(pace.verdict, .aggressive)
+        XCTAssertEqual(pace.warning, "Das sind 1,00 kg/Woche (1,0 % deines Körpergewichts jede Woche), eher zügig."
+            .replacingOccurrences(of: "0 %", with: "0" + UnitFormatter.percentSuffix(language: "de")))
+        CoreLocalization.load(nil, language: nil)
+        XCTAssertTrue(try XCTUnwrap(GoalSafetyGate.assess(goal: goal, bodyWeightKg: 100).warning)
+            .hasPrefix("That's 1.00 kg/week (1.0% of your body weight every week), on the brisk side."))
+    }
+
     func testAGoalThatKeepsAWeightHasNoStart() {
         let goal = weightGoal(band: 1)
         CoachGoalStore.shared.goals = [goal]
