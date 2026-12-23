@@ -30,10 +30,16 @@ automatically, so nobody restyles each design by hand.
 8. **Editor in the app first.** Appearance gets a theme editor with a live preview on the real cards, rings and
    fonts, plus JSON export and import. A gallery website with images and JSON downloads may follow, generated
    from the same files.
-9. **Fonts.** The app ships a curated set of about 50 to 100 freely licensed fonts (OFL or similar) with a preview
-   in the picker. The user may also import a font file from Files; it stays on the device (app folder, and the
-   App Group for widgets), a notice says the user answers for its licence. An exported theme names a font and
-   never contains the file. A theme imported without that font falls back to a bundled one and says which is missing.
+9. **Fonts.** The app bundles 75 freely licensed families (OFL 1.1, manifest and licence files under
+   `Resources/Fonts/Bundled`, source commit pinned); size is no concern (owner, 2026-12-23). The picker shows a preview
+   per font and marks fonts that lack the app language's script (Cyrillic for Russian, Latin Extended-A for Polish)
+   or tabular figures (needed for figure roles). There is no download inside the app. More fonts come by import: the
+   user picks a `.ttf` or `.otf` from Files, the app reads its name, weights, variable axes and glyph coverage and
+   warns about missing characters; the file stays on the device (app folder, App Group for widgets) and a notice says
+   the user answers for its licence. The import dialog links web pages where free fonts can be browsed and loaded
+   (opens the browser, the app itself makes no request). An exported theme names a font and never contains the file; an
+   imported theme without that font falls back to a bundled one and says which is missing. The reader for name and
+   glyph tables lives in the core (Android reaches it through JNI).
 10. **Import safety.** A fixed schema, values clamped (radius 0 to 32 and so on), no network, and a contrast check
     (4.5:1 for text) that warns about an unreadable theme.
 11. **Stages.** 1 engine core and Lumen on iOS. 2 Android and widgets. 3 editor, import, export, custom and bundled
