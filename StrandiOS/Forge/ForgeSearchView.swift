@@ -105,9 +105,9 @@ struct ForgeSearchView: View {
         // One matcher for all three lists, in the reader's language (`SearchWords`, shared with Android).
         let words = SearchMatch.query(q)
         let metrics = MetricCatalog.all.filter { words.matches([$0.title, $0.category]) }.prefix(8)
-        // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
-        let screens = Self.screens(switches).filter { words.matches([$0.title] + $0.keywords) }
-            .filter { !(repo.activeDeviceIsAppleWatch && $0.target == .more(.rhythm)) }
+        let pages = Self.screens(switches).filter { words.matches([$0.title] + $0.keywords) }
+        // A page called what was typed stands before one that only knows the word, as on Android.
+        let screens = pages.filter { $0.title.localizedCaseInsensitiveContains(q) } + pages.filter { !$0.title.localizedCaseInsensitiveContains(q) }
         let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
         if metrics.isEmpty && screens.isEmpty && settings.isEmpty {
             Text("Nothing found for “\(q)”.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)

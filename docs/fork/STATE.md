@@ -3,9 +3,19 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-23 afternoon (the big round is on `origin/main` as 12499ff61; the strap and trends round is on `feature/forge-next`, not pushed)
+Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
 
-## Strap and trends round (2026-12-23, branch `feature/forge-next`, goes into 13.2)
+## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
+
+- One page table for both phones, `AppPages` (Strand/Data, reaches Android through `pages.all`): titles, explaining lines,
+  search words, places, and the five "All in" lists with order and colours. Each app adds the symbol and the route. Before
+  this, seven rows were missing from Android's lists and neither search found seven pages, "Weekly report" among them.
+- Android: a tab asked for by a page over the tabs (search, "You", the coach) now opens; it did nothing before.
+- Checked: `CoreAppPagesTests`, `SearchWordsTests` and the touched `Tools/` tests pass, the iPhone app builds at 906d48e98,
+  its search and Health's list were tried in the simulator in German. A full `Tools/local-tests.sh` is still to come.
+- Open, for the owner: a race and the Training Studio have no row in a list and no search result of their own.
+
+## Strap and trends round (2026-12-23, on `origin/main` as 0377b8258, goes into 13.2)
 
 - Merged locally: heartbeat placeholders of the WHOOP 4.0 no longer count (AI-42, the one bump of 13.2); the 4.0's clock is
   set step by step and read back, with a replay of a synthetic strap for tests; the page Strap Health on both phones;

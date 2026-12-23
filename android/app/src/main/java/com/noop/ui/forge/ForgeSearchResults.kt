@@ -40,7 +40,9 @@ internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchR
         val firstSetting = metrics.size + screens.size
         return SearchResults(
             query, metrics.filterIndexed { i, _ -> hit(i) }.take(8),
-            screens.filterIndexed { i, _ -> hit(metrics.size + i) },
+            // A page called what was typed stands before one that only knows the word, as on the iPhone.
+            screens.filterIndexed { i, _ -> hit(metrics.size + i) }
+                .sortedByDescending { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) },
             settings.filterIndexed { i, _ -> hit(firstSetting + i) }.take(6), settled)
     }
     val plain = remember(query, rows) {
