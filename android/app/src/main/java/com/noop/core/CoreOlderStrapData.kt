@@ -51,15 +51,12 @@ object CoreOlderStrapData {
 
     /**
      * Scores the days a Keep filled in, if any still wait for it: the whole history with unchanged days reused, since
-     * the filled days may lie further back than the daily pass looks. The note is only given back after the pass.
+     * the filled days may lie further back than the daily pass looks. The core takes them off its list itself, and
+     * only when that pass ran to its end and stored them.
      */
     fun scoreKeptDays(context: Context, repo: WhoopRepository, deviceId: String) {
-        if (!SwiftCore.available) return
-        val note = SwiftCore.call("older.toScore", "{}") ?: return
-        if (!note.startsWith("{") || note.contains("\"error\"")) return
-        if (CoreAnalysisMaintenance.rescore(context, repo, deviceId, wholeHistory = true)) {
-            answer("older.scored", JSONObject().put("note", note))
-        }
+        if (answer("older.toScore")?.optBoolean("due") != true) return
+        CoreAnalysisMaintenance.rescore(context, repo, deviceId, wholeHistory = true)
     }
 
     /** When this strap was paired (Unix seconds), 0 when nothing of it is ever set aside, null when it cannot be told. */

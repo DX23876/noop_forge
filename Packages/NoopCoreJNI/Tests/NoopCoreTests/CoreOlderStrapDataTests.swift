@@ -112,17 +112,16 @@ final class CoreOlderStrapDataTests: XCTestCase {
         let id = try XCTUnwrap((questions.first?["id"] as? NSNumber)?.int64Value)
         let kept = try await answer("older.keep", #"{"id":\#(id)}"#)
         XCTAssertEqual(kept["text"] as? String, "Days added: 1.")
-        let note = await CoreCall.run("older.toScore", "{}")
-        XCTAssertNotEqual(note, "null")
-        ShadowSession.send(.analyze(profile, .standard))
+        var due = try await answer("older.toScore")
+        XCTAssertEqual(due["due"] as? Bool, true)
+        var whole = CoreAnalysis.Settings.standard
+        whole.historyRescore = true
+        ShadowSession.send(.analyze(profile, whole))
         await settle()
         let after = try await scoredDays(store)
         XCTAssertEqual(after, scored, "a kept day is scored like any other")
-        let args = try XCTUnwrap(String(data: JSONSerialization.data(withJSONObject: ["note": note]), encoding: .utf8))
-        let noted = try await answer("older.scored", args)
-        XCTAssertEqual(noted["ok"] as? Bool, true)
-        let rest = await CoreCall.run("older.toScore", "{}")
-        XCTAssertEqual(rest, "null")
+        due = try await answer("older.toScore")
+        XCTAssertEqual(due["due"] as? Bool, false, "the pass notes the days itself")
         let done = try await answer("older.status")
         XCTAssertEqual((done["questions"] as? [Any])?.count, 0)
     }
@@ -140,7 +139,8 @@ final class CoreOlderStrapDataTests: XCTestCase {
         XCTAssertNil(deleted["error"])
         let left = try await store.heldStrapSpans(pairingId: pairing.id)
         XCTAssertEqual(left, [])
-        let confirm = try XCTUnwrap(try await answer("older.status")["confirm"] as? [String: Any])
+        let status = try await answer("older.status")
+        let confirm = try XCTUnwrap(status["confirm"] as? [String: Any])
         XCTAssertEqual(confirm["word"] as? String, "DELETE")
     }
 }

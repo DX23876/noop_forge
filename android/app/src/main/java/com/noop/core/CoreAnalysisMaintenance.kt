@@ -69,17 +69,18 @@ object CoreAnalysisMaintenance {
      * Scores the recent days again after the wearer re-anchored the Charge baseline (the daily pass with the current
      * choices; it is not a repair and does not appear as one on the page). Blocks until the pass stored its rows,
      * so call it off the main thread. [wholeHistory] makes it reach back to the first day with strap data, unchanged
-     * days reused, for days that were filled in further back. False when the pass did not run to its end.
+     * days reused, for days that were filled in further back.
      */
-    fun rescore(context: Context, repo: WhoopRepository, deviceId: String, wholeHistory: Boolean = false): Boolean =
+    fun rescore(context: Context, repo: WhoopRepository, deviceId: String, wholeHistory: Boolean = false) {
         runCatching {
-            if (!CoreShadow.openStore(context)) return@runCatching false
+            if (!CoreShadow.openStore(context)) return
             CoreShadow.ensureStarted(context, deviceId)
             val r = Request.read(context, repo, deviceId, wholeHistory)
             CoreShadow.analyze(r.age, r.sex, r.weightKg, r.heightCm, r.hrMaxOverride, r.effortBanister, r.sleepStagerV2,
                                r.motionAwareWake, r.deepHrvWindow, r.dayCycleMode, r.healthspan, r.rhythmAge, r.extras)
             CoreShadow.awaitQueuedAnalysis()
-        }.getOrDefault(false)
+        }
+    }
 
     private fun start(context: Context, repo: WhoopRepository, deviceId: String, op: String): Boolean = runCatching {
         if (!CoreShadow.openStore(context)) return@runCatching false

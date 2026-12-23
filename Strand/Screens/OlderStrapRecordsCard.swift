@@ -77,10 +77,12 @@ final class OlderStrapRecordsModel: ObservableObject {
 
     /// The filled days, scored by the ordinary pass; unchanged days are reused.
     private func score(_ store: WhoopStore, app: AppModel) async {
-        guard let due = try? await OlderStrapRecords.toScore(store: store) else { return }
-        await app.intelligence.analyzeRecent(maxDays: due.maxDays, force: true, allowDayReuse: true,
-                                             reason: .rawMutation, triggerLabel: "older-strap-days")
-        try? await OlderStrapRecords.noteScored(due, store: store)
+        guard let due = try? await OlderStrapRecords.scoreDue(store: store) else { return }
+        let engine = app.intelligence
+        await engine.scoringKeptOlderDays(store: store) {
+            await engine.analyzeRecent(maxDays: due.maxDays, force: true, allowDayReuse: true,
+                                       reason: .rawMutation, triggerLabel: "older-strap-days")
+        }
         await app.repo.refresh()
     }
 }

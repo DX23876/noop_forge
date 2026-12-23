@@ -4,7 +4,7 @@ import WhoopStore
 
 /// Records from before a strap was paired, for Android: the question with its words, Keep, Delete and what an
 /// interrupted Keep still has to do (`OlderStrapRecords`). The scoring of filled days is a pass with the app's own
-/// choices, so Kotlin starts it between `older.toScore` and `older.scored`.
+/// choices, so Kotlin starts it when `older.toScore` says so; the pass itself notes them (`CoreAnalysis.run`).
 enum CoreOlderStrapData {
     struct Question: Encodable {
         let id: Int64
@@ -44,14 +44,9 @@ enum CoreOlderStrapData {
                 return CoreRead.json(["text": OlderStrapRecordsText.deleted])
             } catch { return CoreRead.json(["error": "deleteFailed", "text": OlderStrapRecordsText.deleteFailed]) }
         case "older.toScore":
-            // "null" when no filled day waits for a pass; else a note to hand back to `older.scored`.
-            guard let due = try? await OlderStrapRecords.toScore(store: store) else { return "null" }
-            return CoreRead.json(due)
-        case "older.scored":
-            guard let note = args["note"] as? String,
-                  let due = try? JSONDecoder().decode(OlderStrapRecords.ToScore.self, from: Data(note.utf8)),
-                  (try? await OlderStrapRecords.noteScored(due, store: store)) != nil else { return #"{"ok":false}"# }
-            return #"{"ok":true}"#
+            // Whether filled days wait for a pass over the whole history.
+            let due = (try? await OlderStrapRecords.scoreDue(store: store)) != nil
+            return CoreRead.json(["due": due])
         case "older.pairedAt":
             // When this strap was paired, 0 for one that nothing is set aside for. The app's archive of undecodable
             // records asks before it writes any of them back.

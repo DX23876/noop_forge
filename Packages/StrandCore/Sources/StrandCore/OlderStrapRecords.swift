@@ -138,6 +138,7 @@ public enum OlderStrapRecords {
                 result.filledDays += 1
             }
             try await store.endKeepingHeldRecords(pairingId: pairingId)
+            scoreFailedAt.at = nil
             return result
         }
     }
@@ -173,6 +174,24 @@ public enum OlderStrapRecords {
 
     public static func noteScored(_ scored: ToScore, store: WhoopStore) async throws {
         for (id, from) in scored.pairings { try await store.noteKeptDaysScored(pairingId: id, from: from) }
+    }
+
+    /// `toScore` for a host that asks every minute: nothing for an hour after a pass that did not get through, since
+    /// one may reach back months. A finished Keep and a new start ask again at once.
+    public static func scoreDue(store: WhoopStore, now: Date = Date()) async throws -> ToScore? {
+        if let last = scoreFailedAt.at, abs(now.timeIntervalSince(last)) < 3600 { return nil }
+        return try await toScore(store: store, now: now)
+    }
+
+    static let scoreFailedAt = Moment()
+
+    final class Moment: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value: Date?
+        var at: Date? {
+            get { lock.withLock { value } }
+            set { lock.withLock { value = newValue } }
+        }
     }
 
     // MARK: decoding
@@ -232,5 +251,29 @@ public enum OlderStrapRecords {
             last = Task { _ = try? await task.value }
             return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
         }
+    }
+}
+
+extension DailyAnalysis {
+    /// Runs `pass`, and takes the days a Keep filled in off the list only when it ran to its end and stored them.
+    /// Otherwise they stay on it for a later pass. A pass dropped for a data delete needs no care here: the queue
+    /// runs it again, with its window, before `pass` returns.
+    @discardableResult
+    public func scoringKeptOlderDays(store: WhoopStore, now: Date = Date(), _ pass: () async -> Void) async -> Bool {
+        guard let due = try? await OlderStrapRecords.toScore(store: store, now: now),
+              let oldest = due.pairings.values.min() else { await pass(); return false }
+        let unfinishedBefore = unfinishedPasses
+        // A day whose raw data cannot be read is scored from the rest once it failed this often, so it is only
+        // waited for until then.
+        let givenUp = Self.failedReads(host.storedString(Self.failedReadsKey)).filter { $0.value >= Self.maxFailedReads }
+        await pass()
+        let first = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(oldest)))
+        let owed = Self.owedDays(host.storedString(Self.owedDaysKey)).contains { $0 >= first && givenUp[$0] == nil }
+        guard unfinishedPasses == unfinishedBefore, !owed,
+              (try? await OlderStrapRecords.noteScored(due, store: store)) != nil else {
+            OlderStrapRecords.scoreFailedAt.at = now
+            return false
+        }
+        return true
     }
 }
