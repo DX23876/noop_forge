@@ -13,7 +13,10 @@ Last updated: 2026-12-23 afternoon (the big round is on `origin/main` as 12499ff
   for Keep or Delete (migration v132, `strapPairing` and `olderStrapRecord`, left out of backups).
 - Checked narrowly: the touched tests of WhoopProtocol, WhoopStore, StrandAnalytics, StrandCore and NoopCoreJNI pass on
   their own branches; `Tools/` tests, i18n gate and doc comment lint on the merged tree.
-- Not checked: the merged apps on either phone before the build that follows, any real strap. Open for a real strap: the
+- Strap Health and Today's warning stay calm while the strap is apart for under six hours or still handing over (de8e97e5d).
+- Photo round of the merged apps on both phones: Trends, Devices, Strap Health in every state, the Keep or Delete card. It
+  found an Android crash on Today's first drawing, fixed for every shared object in 921aaa547 (`SharedUiState`).
+- Not checked: any real strap, the Mac app by eye. The full `Tools/local-tests.sh` runs on the commit after this note. Open for a real strap: the
   4.0 clock sequence (issue 165), the set-aside sync of a strap with older records.
 - `12499ff61` on GitHub: Core Linux, i18n and Source Hygiene passed. Android CI failed only on missing plural forms (fixed
   in 1dd721a8d), Tools Python CI on the parity line of PR 155's own commit.
