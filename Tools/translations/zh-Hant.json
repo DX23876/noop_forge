@@ -3869,7 +3869,6 @@
   "Compare metrics": "比較指標",
   "Logged": "已記錄",
   "Going well": "進展順利",
-  "What NOOP reads from each strap, worked out on this iPhone without an account.": "NOOP 從每條錶帶讀取的內容，在這台 iPhone 上計算，無需帳戶。",
   "Calendar age %lld": "實際年齡 %lld",
   "Beta, not a medical value": "測試版，非醫學數值",
   "Shortcuts": "捷徑",
@@ -5457,7 +5456,6 @@
   "Worn and active": "已佩戴且活躍",
   "From your heart rate": "根據心率",
   "Last %@ · %@": "上次 %1$@ · %2$@",
-  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP 會顯示：從手環讀取，在此 iPhone 上計算",
   "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "此手環不提供。血氧也可來自 WHOOP 或健康匯出。",
   "Daily backups start once you choose a folder.": "選擇資料夾後即開始每日備份。",
   "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "5.0 和 MG 在夜間測量。僅顯示，絕不計入評分。4.0 只能來自你選擇的匯入。",
@@ -7801,5 +7799,11 @@
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "它在此期間儲存的資料會在接下來的幾分鐘內傳來。這裡最新的資料：%@。請將它放在手機附近。",
   "Your strap keeps losing the connection": "你的手環總是中斷連線",
   "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "連線在歷史資料傳來之前就中斷了。請讓手機在手環附近停留一會兒，為手環充電，並關閉其他使用它的 App。",
-  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* 在此裝置上計算：皮膚溫度為夜間 ±°C 偏差，步數為原始運動計數。血氧在夜間測量並顯示，絕不計入評分。"
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* 在此裝置上計算：皮膚溫度為夜間 ±°C 偏差，步數為原始運動計數。血氧在夜間測量並顯示，絕不計入評分。",
+  "What NOOP reads from each strap, worked out on this device without an account.": "NOOP 從每條錶帶讀取的內容，在此裝置 上計算，無需帳戶。",
+  "NOOP shows it, read from the strap and worked out on this device": "NOOP 會顯示：從手環讀取，在此裝置 上計算",
+  "Backup restored. NOOP restarts now.": "備份已還原。NOOP 即將重新啟動。",
+  "NOOP %@ is here. Tap to read what is new.": "NOOP %@ 已推出。點一下查看新內容。",
+  "You met your sleep target over %@. Nothing extra carries into tonight.": "你在%@達到了睡眠目標。今晚不需要補眠。",
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "今晚比平時所需多睡約 %@，就能補上顯示的睡眠債。"
 }

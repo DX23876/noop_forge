@@ -3815,7 +3815,6 @@
   "Compare metrics": "比较指标",
   "Logged": "已记录",
   "Going well": "进展顺利",
-  "What NOOP reads from each strap, worked out on this iPhone without an account.": "NOOP 从每条腕带读取的内容，在这台 iPhone 上计算，无需账户。",
   "Calendar age %lld": "实际年龄 %lld",
   "Beta, not a medical value": "测试版，非医学数值",
   "Shortcuts": "快捷指令",
@@ -5403,7 +5402,6 @@
   "Worn and active": "已佩戴且活跃",
   "From your heart rate": "根据心率",
   "Last %@ · %@": "上次 %1$@ · %2$@",
-  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP 会显示：从手环读取，在此 iPhone 上计算",
   "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "此手环不提供。血氧也可来自 WHOOP 或健康导出。",
   "Daily backups start once you choose a folder.": "选择文件夹后即开始每日备份。",
   "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "5.0 和 MG 在夜间测量。仅显示，绝不计入评分。4.0 只能来自你选择的导入。",
@@ -7747,5 +7745,11 @@
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "它在此期间保存的数据会在接下来的几分钟内传来。这里最新的数据：%@。请将它放在手机附近。",
   "Your strap keeps losing the connection": "你的手环总是断开连接",
   "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "连接在历史数据传来之前就中断了。请让手机在手环附近停留一会儿，给手环充电，并关闭其他使用它的应用。",
-  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* 在此设备上计算：皮肤温度为夜间 ±°C 偏差，步数为原始运动计数。血氧在夜间测量并显示，绝不计入评分。"
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* 在此设备上计算：皮肤温度为夜间 ±°C 偏差，步数为原始运动计数。血氧在夜间测量并显示，绝不计入评分。",
+  "What NOOP reads from each strap, worked out on this device without an account.": "NOOP 从每条腕带读取的内容，在此设备 上计算，无需账户。",
+  "NOOP shows it, read from the strap and worked out on this device": "NOOP 会显示：从手环读取，在此设备 上计算",
+  "Backup restored. NOOP restarts now.": "备份已恢复。NOOP 即将重新启动。",
+  "NOOP %@ is here. Tap to read what is new.": "NOOP %@ 已发布。点按查看新内容。",
+  "You met your sleep target over %@. Nothing extra carries into tonight.": "你在%@达到了睡眠目标。今晚无需补觉。",
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "今晚比平时所需多睡约 %@，即可补上所显示的睡眠债。"
 }

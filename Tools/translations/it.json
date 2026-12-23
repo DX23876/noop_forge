@@ -3808,7 +3808,6 @@
   "Compare metrics": "Confronta le metriche",
   "Logged": "Registrato",
   "Going well": "Va bene",
-  "What NOOP reads from each strap, worked out on this iPhone without an account.": "Ciò che NOOP legge da ogni strap, calcolato su questo iPhone e senza account.",
   "Calendar age %lld": "Età anagrafica %lld",
   "Beta, not a medical value": "Beta, non è un valore medico",
   "Shortcuts": "Comandi rapidi",
@@ -5396,7 +5395,6 @@
   "Worn and active": "Indossato e attivo",
   "From your heart rate": "Dalla tua frequenza cardiaca",
   "Last %@ · %@": "Ultimo: %1$@ · %2$@",
-  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP lo mostra, letto dal cinturino e calcolato su questo iPhone",
   "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "Non da questo cinturino. L’ossigeno nel sangue può arrivare anche da un’esportazione WHOOP o Salute.",
   "Daily backups start once you choose a folder.": "I backup giornalieri partono appena scegli una cartella.",
   "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "Misurato di notte da 5.0 e MG. Viene mostrato, mai usato in un punteggio. Su un 4.0 arriva solo da un’importazione che scegli tu.",
@@ -7740,5 +7738,11 @@
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Quello che ha salvato nel frattempo arriva nei prossimi minuti. I dati più recenti qui: %@. Tienila vicino al telefono.",
   "Your strap keeps losing the connection": "La tua fascia continua a perdere la connessione",
   "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "La connessione si interrompe prima che arrivi la cronologia. Tieni il telefono vicino alla fascia per un po', caricala e chiudi le altre app che la usano.",
-  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* calcolato su questo dispositivo: la temperatura cutanea è uno scostamento notturno in ±°C, i passi sono un conteggio grezzo del movimento. L’ossigeno nel sangue è misurato di notte e mostrato, mai usato in un punteggio."
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* calcolato su questo dispositivo: la temperatura cutanea è uno scostamento notturno in ±°C, i passi sono un conteggio grezzo del movimento. L’ossigeno nel sangue è misurato di notte e mostrato, mai usato in un punteggio.",
+  "What NOOP reads from each strap, worked out on this device without an account.": "Ciò che NOOP legge da ogni strap, calcolato su questo dispositivo e senza account.",
+  "NOOP shows it, read from the strap and worked out on this device": "NOOP lo mostra, letto dal cinturino e calcolato su questo dispositivo",
+  "Backup restored. NOOP restarts now.": "Backup ripristinato. NOOP si riavvia ora.",
+  "NOOP %@ is here. Tap to read what is new.": "NOOP %@ è arrivato. Tocca per leggere le novità.",
+  "You met your sleep target over %@. Nothing extra carries into tonight.": "Hai raggiunto il tuo obiettivo di sonno in %@. Stanotte non devi recuperare nulla.",
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Stanotte punta a circa %@ in più del tuo bisogno abituale. Così azzeri il debito di sonno mostrato."
 }

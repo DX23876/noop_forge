@@ -812,7 +812,7 @@ private fun HeroChartCard(
 }
 
 /** ISO "yyyy-MM-dd" to the same compact date used by both the axis and selection label. */
-private fun prettyExploreDate(day: String?): String =
+internal fun prettyExploreDate(day: String?): String =
     day?.let {
         runCatching { LocalDate.parse(it).format(DateTimeFormatter.ofPattern(displayDatePattern("dMMM"), Locale.getDefault())) }
             .getOrDefault(it)

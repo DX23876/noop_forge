@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import android.content.Context
 import android.content.Intent
@@ -676,7 +677,7 @@ object TrendsReportShare {
             val generatedOn = LocalDate.now().format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
             val file = TrendsReportRenderer.renderPdf(context, report, range, series, generatedOn, units, records)
                 ?: run {
-                    Toast.makeText(context, "Couldn't build the report.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, StudioText.t("The export file could not be created or shared."), Toast.LENGTH_LONG).show()
                     return
                 }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -686,9 +687,9 @@ object TrendsReportShare {
                 putExtra(Intent.EXTRA_SUBJECT, "NOOP trends report")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(send, "Share trends report"))
+            context.startActivity(Intent.createChooser(send, null))
         }.onFailure {
-            Toast.makeText(context, "Couldn't share the report: ${it.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, StudioText.t("The export file could not be created or shared."), Toast.LENGTH_LONG).show()
         }
     }
 }

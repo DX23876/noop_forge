@@ -57,14 +57,6 @@
       "r = %+.2f"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/NoopLimitationsScreen.kt",
-      "${row.feature}: WHOOP 4.0 ${row.whoop4.spoken}, 5.0/MG ${row.whoop5.spoken}"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/NoopLimitationsScreen.kt",
-      "5.0/MG"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/PipBar.kt",
       "$label: $valueText"
     ],
@@ -87,10 +79,6 @@
     [
       "android/app/src/main/java/com/noop/ui/TestCentreScreen.kt",
       "Share captured log"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/UpdateStore.kt",
-      "What's new in NOOP $version"
     ],
     [
       "android/app/src/main/java/com/noop/ui/UpdatesInboxScreen.kt",

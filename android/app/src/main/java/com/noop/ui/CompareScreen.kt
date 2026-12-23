@@ -1377,16 +1377,16 @@ private fun PairScatter(points: List<kotlin.Pair<Double, Double>>, tint: Color, 
 // MARK: - Insight language (ported from CompareView)
 
 private fun insightSentence(p: PairResult): String {
-    val head = ("${p.a.metric.title} ↔ ${p.b.metric.title}: r = ${signedR(p.r)} " +
-        "(${strengthWord(p.r)} ${directionWord(p.r)}) over ${p.n} shared days.")
+    val head = StudioText.t("%@ ↔ %@: r = %@ (%@ %@) over %lld shared days.", p.a.metric.title, p.b.metric.title,
+        signedR(p.r), strengthWord(p.r), directionWord(p.r), p.n)
         .replace("  ", " ").replace(" )", ")")
     if (!p.clear) {
-        return "$head No clear relationship - they move largely independently."
+        return StudioText.t("%@ No clear relationship. They move largely independently.", head)
     }
     val aT = p.a.metric.title.lowercase()
     val bT = p.b.metric.title.lowercase()
-    val verb = if (p.r < 0) "tends to fall" else "tends to rise"
-    return "$head When $aT rises, $bT $verb - a ${strengthWord(p.r)} ${directionWord(p.r)} link."
+    return StudioText.t(if (p.r < 0) "%@ When %@ rises, %@ tends to fall, a %@ %@ link." else "%@ When %@ rises, %@ tends to rise, a %@ %@ link.",
+        head, aT, bT, strengthWord(p.r), directionWord(p.r))
 }
 
 private fun signedR(r: Double): String {
@@ -1397,17 +1397,17 @@ private fun signedR(r: Double): String {
 private fun strengthWord(r: Double): String {
     val a = abs(r)
     return when {
-        a < 0.1 -> "negligible"
-        a < 0.3 -> "weak"
-        a < 0.5 -> "moderate"
-        a < 0.7 -> "strong"
-        else -> "very strong"
+        a < 0.1 -> StudioText.t("negligible")
+        a < 0.3 -> StudioText.t("weak")
+        a < 0.5 -> StudioText.t("moderate")
+        a < 0.7 -> StudioText.t("strong")
+        else -> StudioText.t("very strong")
     }
 }
 
 private fun directionWord(r: Double): String {
     if (abs(r) < 0.1) return ""
-    return if (r >= 0) "positive" else "negative"
+    return StudioText.t(if (r >= 0) "positive" else "negative")
 }
 
 // MARK: - Empty-state note (replaces the macOS ComingSoon placeholder inline)

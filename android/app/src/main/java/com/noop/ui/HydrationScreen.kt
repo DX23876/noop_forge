@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -448,7 +449,7 @@ private fun LiquidLogTile(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClickLabel = "Log $label",
+                onClickLabel = StudioText.t("Log %@", label),
                 onClick = onLog,
             )
             .padding(vertical = 14.dp),

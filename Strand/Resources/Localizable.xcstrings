@@ -355,6 +355,64 @@
         }
       }
     },
+    "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf heute Nacht etwa %@ mehr als deinen üblichen Bedarf. Damit ist das gezeigte Schlafdefizit ausgeglichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenta dormir esta noche unos %@ más de lo que necesitas normalmente. Así saldas la deuda de sueño mostrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vise environ %@ de plus que ton besoin habituel cette nuit. Cela comble la dette de sommeil affichée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stanotte punta a circa %@ in più del tuo bisogno abituale. Così azzeri il debito di sonno mostrato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prześpij tej nocy około %@ więcej niż zwykle potrzebujesz. To wyrówna pokazany dług snu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noite tenta dormir cerca de %@ além da tua necessidade habitual. Isso salda a dívida de sono mostrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой ночью поспите примерно на %@ больше обычной нормы. Это закроет показанный недосып."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚比平时所需多睡约 %@，即可补上所显示的睡眠债。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚比平時所需多睡約 %@，就能補上顯示的睡眠債。"
+          }
+        }
+      }
+    },
     "Another ride" : {
       "localizations" : {
         "de" : {
@@ -409,6 +467,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "換一次騎乘"
+          }
+        }
+      }
+    },
+    "Backup restored. NOOP restarts now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung wiederhergestellt. NOOP startet jetzt neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia restaurada. NOOP se reinicia ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde restaurée. NOOP redémarre maintenant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup ripristinato. NOOP si riavvia ora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia zapasowa przywrócona. NOOP uruchamia się teraz ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópia de segurança restaurada. O NOOP reinicia agora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия восстановлена. NOOP сейчас перезапустится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份已恢复。NOOP 即将重新启动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份已還原。NOOP 即將重新啟動。"
           }
         }
       }
@@ -1936,6 +2052,64 @@
         }
       }
     },
+    "NOOP %@ is here. Tap to read what is new." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ ist da. Tippe, um zu lesen, was neu ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ ya está aquí. Toca para leer las novedades."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ est là. Touche pour lire les nouveautés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ è arrivato. Tocca per leggere le novità."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ już jest. Dotknij, aby przeczytać, co nowego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP %@ chegou. Toca para ler as novidades."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вышел NOOP %@. Нажмите, чтобы узнать, что нового."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ 已发布。点按查看新内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP %@ 已推出。點一下查看新內容。"
+          }
+        }
+      }
+    },
     "NOOP has set them aside. Until you decide they do not count and are in no backup." : {
       "localizations" : {
         "de" : {
@@ -1990,6 +2164,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP 已將它們單獨存放。在你做出決定之前，它們不計入統計，也不會包含在任何備份中。"
+          }
+        }
+      }
+    },
+    "NOOP shows it, read from the strap and worked out on this device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP zeigt es, vom Strap gelesen und auf diesem Gerät berechnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lo muestra, leído de la correa y calculado en este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP l’affiche, lu sur le bracelet et calculé sur cet appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lo mostra, letto dal cinturino e calcolato su questo dispositivo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP to pokazuje, odczytane z opaski i obliczone na tym urządzeniu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP mostra-o, lido da pulseira e calculado neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP показывает это: данные с браслета, расчёт на этом устройстве"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 会显示：从手环读取，在此设备 上计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 會顯示：從手環讀取，在此裝置 上計算"
           }
         }
       }
@@ -2790,6 +3022,64 @@
         }
       }
     },
+    "What NOOP reads from each strap, worked out on this device without an account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was NOOP von jedem Strap liest, berechnet auf diesem Gerät und ohne Konto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que NOOP lee de cada strap, calculado en este dispositivo y sin cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que NOOP lit de chaque strap, calculé sur cet appareil et sans compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che NOOP legge da ogni strap, calcolato su questo dispositivo e senza account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co NOOP odczytuje z każdego strapa, obliczone na tym urządzeniu i bez konta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o NOOP lê de cada strap, calculado neste dispositivo e sem conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что NOOP считывает с каждого стрэпа: расчёт на этом устройстве и без аккаунта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 从每条腕带读取的内容，在此设备 上计算，无需账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 從每條錶帶讀取的內容，在此裝置 上計算，無需帳戶。"
+          }
+        }
+      }
+    },
     "You already had data for these days, so the older records were not added. They do not count anywhere and are in no backup." : {
       "localizations" : {
         "de" : {
@@ -2908,6 +3198,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這些天你都已有資料，所以「保留」不會加入任何內容，記錄會繼續放在一邊。"
+          }
+        }
+      }
+    },
+    "You met your sleep target over %@. Nothing extra carries into tonight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über %@ hast du dein Schlafziel erreicht. Heute Nacht musst du nichts nachholen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has cumplido tu objetivo de sueño en %@. No arrastras nada a esta noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as atteint ton objectif de sommeil sur %@. Rien à rattraper cette nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai raggiunto il tuo obiettivo di sonno in %@. Stanotte non devi recuperare nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cel snu osiągnięty: %@. Tej nocy nie musisz nic nadrabiać."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atingiste a tua meta de sono em %@. Não tens nada a recuperar esta noite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель сна выполнена: %@. Этой ночью навёрстывать нечего."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在%@达到了睡眠目标。今晚无需补觉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在%@達到了睡眠目標。今晚不需要補眠。"
           }
         }
       }
@@ -675394,64 +675742,6 @@
         }
       }
     },
-    "What NOOP reads from each strap, worked out on this iPhone without an account." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was NOOP von jedem Strap liest, berechnet auf diesem iPhone und ohne Konto."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que NOOP lee de cada strap, calculado en este iPhone y sin cuenta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que NOOP lit de chaque strap, calculé sur cet iPhone et sans compte."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciò che NOOP legge da ogni strap, calcolato su questo iPhone e senza account."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co NOOP odczytuje z każdego strapa, obliczone na tym iPhonie i bez konta."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que o NOOP lê de cada strap, calculado neste iPhone e sem conta."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Что NOOP считывает с каждого стрэпа: расчёт на этом iPhone и без аккаунта."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 从每条腕带读取的内容，在这台 iPhone 上计算，无需账户。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 從每條錶帶讀取的內容，在這台 iPhone 上計算，無需帳戶。"
-          }
-        }
-      }
-    },
     "Calendar age %lld" : {
       "localizations" : {
         "de" : {
@@ -754845,64 +755135,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次 %1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "NOOP shows it, read from the strap and worked out on this iPhone" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP zeigt es, vom Strap gelesen und auf diesem iPhone berechnet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP lo muestra, leído de la correa y calculado en este iPhone"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP l’affiche, lu sur le bracelet et calculé sur cet iPhone"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP lo mostra, letto dal cinturino e calcolato su questo iPhone"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP to pokazuje, odczytane z opaski i obliczone na tym iPhonie"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O NOOP mostra-o, lido da pulseira e calculado neste iPhone"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP показывает это: данные с браслета, расчёт на этом iPhone"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 会显示：从手环读取，在此 iPhone 上计算"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 會顯示：從手環讀取，在此 iPhone 上計算"
           }
         }
       }
