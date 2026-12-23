@@ -69,7 +69,7 @@ struct NOOPTonightWidgetView: View {
 
     private func figure(_ size: CGFloat) -> some View {
         Text(verbatim: bedtime.flatMap { bed in entry.tonight.map { $0.clock(bed, now: bed) } } ?? "–")
-            .font(.system(size: size, weight: .bold, design: .rounded)).monospacedDigit()
+            .font(WidgetTheme.font(.figure, size: size, weight: .bold, design: .rounded)).monospacedDigit()
             .foregroundStyle(StrandPalette.textPrimary)
             .lineLimit(1).minimumScaleFactor(0.6)
     }
@@ -143,7 +143,7 @@ struct NOOPTonightWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NOOPTonightProvider()) { entry in
             NOOPTonightWidgetView(entry: entry)
-                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
         .configurationDisplayName("NOOP Tonight")
         .description("Bedtime for a full night, the next alarm and a note when the strap needs charging first.")

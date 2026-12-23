@@ -77,11 +77,11 @@ struct NOOPWidgetView: View {
     /// Fixed domain accent — same as `TodayView.effortRing` (`StrandPalette.effortColor`), not the
     /// value-sampled `effortTint` ramp the old footer bolt used.
     private var effortColor: Color {
-        snap.effort != nil ? StrandPalette.effortColor : StrandPalette.textTertiary
+        snap.effort != nil ? WidgetTheme.effort : StrandPalette.textTertiary
     }
 
     private var restColor: Color {
-        snap.rest != nil ? StrandPalette.restColor : StrandPalette.textTertiary
+        snap.rest != nil ? WidgetTheme.rest : StrandPalette.textTertiary
     }
 
     /// Effort centre/accessory text: pre-formatted #313 display when present, else whole-number 0–100.
@@ -167,7 +167,7 @@ struct NOOPWidgetView: View {
                                  ? AnyShapeStyle(StrandPalette.textTertiary)
                                  : AnyShapeStyle(HierarchicalShapeStyle.secondary))
             Text(text ?? "–")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(WidgetTheme.font(.figure, size: 15, weight: .semibold, design: .rounded))
                 .foregroundStyle(scoreStyle(hasValue: text != nil, tint: tint))
                 .minimumScaleFactor(0.7)
         }
@@ -253,7 +253,7 @@ struct NOOPWidgetView: View {
     private var headerRow: some View {
         HStack {
             Text("NOOP")
-                .font(.system(size: 13, weight: .bold))
+                .font(WidgetTheme.font(.headline, size: 13, weight: .bold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             WidgetScoreAge(snapshot: snap, now: entry.date)
@@ -367,7 +367,7 @@ struct NOOPWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value ?? "–")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 20, weight: .semibold, design: .rounded))
                     .foregroundStyle(value == nil ? StrandPalette.textTertiary : tint)
                 if let unit, value != nil {
                     Text(unit).font(.caption2).foregroundStyle(StrandPalette.textTertiary)
@@ -448,7 +448,7 @@ struct NOOPWidget: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             if #available(iOS 17.0, *) {
                 NOOPWidgetView(entry: entry)
-                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
             } else {
                 NOOPWidgetView(entry: entry)
                     .padding()

@@ -132,7 +132,7 @@ struct NOOPWeightTrendWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "NOOPWeightTrendWidget", intent: WeightTintIntent.self, provider: WeightTintProvider<WeightTintIntent>()) { entry in
             WeightTrendWidgetView(entry: entry).appGroupNotice()
-                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }
+                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }.widgetThemeScheme()
         }
         .configurationDisplayName("Weight trend")
         .description("The trend behind the daily ups and downs, and how fast it moves.")
@@ -158,7 +158,7 @@ struct WeightTrendWidgetView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         WeightWidgetPill(text: String(localized: "Trend"), tint: entry.tint, fullColor: mode == .fullColor)
                         HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Text(s.trend).font(.system(size: 34, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
+                            Text(s.trend).font(WidgetTheme.font(.figure, size: 34, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
                             Text(s.unit).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                         }
                         .lineLimit(1)
@@ -183,7 +183,7 @@ struct NOOPWeightMonthWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "NOOPWeightMonthWidget", intent: WeightMonthTintIntent.self, provider: WeightTintProvider<WeightMonthTintIntent>()) { entry in
             WeightMonthWidgetView(entry: entry).appGroupNotice()
-                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }
+                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }.widgetThemeScheme()
         }
         .configurationDisplayName("Weight this month")
         .description("This month's lowest weigh-in and average against last month.")
@@ -228,7 +228,7 @@ struct NOOPWeightFiguresWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "NOOPWeightFiguresWidget", intent: WeightFiguresTintIntent.self, provider: WeightTintProvider<WeightFiguresTintIntent>()) { entry in
             WeightFiguresWidgetView(entry: entry).appGroupNotice()
-                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }
+                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }.widgetThemeScheme()
         }
         .configurationDisplayName("Weight figures")
         .description("Latest weigh-in, trend, weekly change and your progress at a glance.")
@@ -319,7 +319,7 @@ struct NOOPWeightEventWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "NOOPWeightEventWidget", intent: WeightEventIntent.self, provider: WeightEventProvider()) { entry in
             WeightEventWidgetView(entry: entry).appGroupNotice()
-                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }
+                .containerBackground(for: .widget) { WeightWidgetBackground(tint: entry.tint) }.widgetThemeScheme()
         }
         .configurationDisplayName("Weight on a date")
         .description("What you are likely to weigh on a date you set, counting down.")
@@ -346,7 +346,7 @@ struct WeightEventWidgetView: View {
                     WeightWidgetPill(text: e.name, tint: entry.tint, fullColor: mode == .fullColor)
                     Spacer(minLength: 0)
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(e.expected ?? "—").font(.system(size: 32, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
+                        Text(e.expected ?? "—").font(WidgetTheme.font(.figure, size: 32, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
                         Text(s.unit).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                     }
                     .lineLimit(1)

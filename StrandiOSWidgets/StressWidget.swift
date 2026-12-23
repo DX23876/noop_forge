@@ -149,16 +149,16 @@ struct StressWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Stress")
-                .font(.system(size: 13, weight: .medium))
+                .font(WidgetTheme.font(.body, size: 13, weight: .medium))
                 .foregroundStyle(StrandPalette.textPrimary)
 
             HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Text(latest.map { StressTrace.formatLevel($0) } ?? "—")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 30, weight: .bold, design: .rounded))
                     .foregroundStyle(StrandPalette.textPrimary)
                 if latest != nil {
                     Text("of 3")
-                        .font(.system(size: 12))
+                        .font(WidgetTheme.font(.caption, size: 12, weight: .regular))
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
                 if let stats, let peak = stats.peak.level {
@@ -172,7 +172,7 @@ struct StressWidgetView: View {
                         Text("Peak")
                         Text(verbatim: StressTrace.formatLevel(peak) + " · " + peakTime)
                     }
-                    .font(.system(size: 11))
+                    .font(WidgetTheme.font(.caption, size: 11, weight: .regular))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -191,7 +191,7 @@ struct StressWidgetView: View {
                     VStack(alignment: .trailing) {
                         ForEach(Array(ticks.enumerated()), id: \.offset) { index, tick in
                             Text("\(tick)")
-                                .font(.system(size: 10))
+                                .font(WidgetTheme.font(.caption, size: 10, weight: .regular))
                                 .foregroundStyle(StrandPalette.textSecondary)
                             if index < ticks.count - 1 { Spacer(minLength: 0) }
                         }
@@ -217,11 +217,11 @@ struct StressWidgetView: View {
                             Text(verbatim: " · ")
                             Text("Updated \(updated, format: .dateTime.hour().minute())")
                         }
-                        .font(.system(size: 10))
+                        .font(WidgetTheme.font(.caption, size: 10, weight: .regular))
                         .foregroundStyle(StrandPalette.textSecondary)
                     } else {
                         Text("Updated \(updated, format: .dateTime.hour().minute())")
-                            .font(.system(size: 10))
+                            .font(WidgetTheme.font(.caption, size: 10, weight: .regular))
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     Spacer()
@@ -297,7 +297,7 @@ private struct StressTimeAxis: View {
                 ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in
                     Text(Date(timeIntervalSince1970: TimeInterval(ts)),
                          format: .dateTime.hour().minute())
-                        .font(.system(size: 9))
+                        .font(WidgetTheme.font(.caption, size: 9, weight: .regular))
                         .foregroundStyle(StrandPalette.textSecondary)
                     if i < ticks.count - 1 { Spacer(minLength: 0) }
                 }
@@ -314,7 +314,7 @@ struct StressWidget: Widget {
             if #available(iOS 17.0, *) {
                 StressWidgetView(entry: entry)
                     .widgetURL(URL(string: "noop://stress"))
-                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
             } else {
                 StressWidgetView(entry: entry)
                     .padding()

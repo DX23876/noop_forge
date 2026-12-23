@@ -15,9 +15,9 @@ struct WorkoutActivityControls: View {
             Button(intent: ToggleWorkoutPauseIntent()) {
                 Label(isPaused ? "Resume" : "Pause", systemImage: isPaused ? "play.fill" : "pause.fill")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(StrandPalette.effortColor)
+                    .foregroundStyle(WidgetTheme.effort)
                     .frame(maxWidth: .infinity, minHeight: 40)
-                    .background(StrandPalette.effortColor.opacity(0.22), in: Capsule())
+                    .background(WidgetTheme.effort.opacity(0.22), in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -53,7 +53,7 @@ struct StrengthActivityControls: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: NoopMetrics.controlHeight)
                         .foregroundStyle(StrandPalette.textPrimary)
-                        .background(StrandPalette.chargeColor, in: Capsule())
+                        .background(WidgetTheme.charge, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

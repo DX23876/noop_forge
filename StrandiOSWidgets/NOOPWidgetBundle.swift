@@ -14,13 +14,12 @@ import StrandDesign
 struct NOOPWidgetBundle: WidgetBundle {
     /// The widgets follow the app's design choice, which the app mirrors into the App Group.
     init() {
+        ThemeFonts.registerBundled()
         // The scores' translated names when the wearer chose them in the app, which mirrors the switch into the
         // App Group (`ScoreNaming`).
         if let group = UserDefaults(suiteName: WidgetSnapshot.suiteName) { ScoreNamesBundle.installIfChosen(group) }
-        let on = UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?.bool(forKey: WatchScoreSnapshot.forgeDesignKey) ?? false
-        NoopVisualStyle.skin = on ? .forge : .standard
-        NoopVisualStyle.forgeProfile = NoopVisualStyle.ForgeColorProfile.resolve(
-            UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?.string(forKey: NoopVisualStyle.ForgeColorProfile.storageKey))
+        // The design switch and the chosen theme, before the first widget is drawn (`WidgetTheme`).
+        WidgetTheme.applyStored()
     }
 
     var body: some Widget {

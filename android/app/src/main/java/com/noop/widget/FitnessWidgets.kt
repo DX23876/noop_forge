@@ -193,15 +193,22 @@ class VitalsFitnessWidgetReceiver : GlanceAppWidgetReceiver() { override val gla
 
 // MARK: - Drawing
 
-/** The widgets' colours: the app's Forge hues, light and dark. */
-internal class WidgetInk(val dark: Boolean) {
+/**
+ * The widgets' colours, light and dark. The chrome, Effort, Rest and the accent are the selected theme's
+ * ([WidgetPalette]); the metric hues below have no theme role and stay the app's own.
+ */
+internal class WidgetInk(val dark: Boolean, palette: WidgetPalette = WidgetTheme.palette(dark)) {
     private fun pick(light: Long, dark: Long) = Color(if (this.dark) dark else light)
-    val surface = pick(0xFFF4F1EA, 0xFF0A1322)
-    val text = pick(0xFF1A2230, 0xFFF4F6F8)
-    val secondary = pick(0xFF7C8696, 0xFF8A94A4)
-    val track = pick(0xFFE2E6EC, 0xFF243044)
-    val effort = pick(0xFFFF9500, 0xFFFF9F0A)
-    val rest = pick(0xFF5856D6, 0xFF5E5CE6)
+    val surface = palette.canvas
+    val text = palette.text
+    val secondary = palette.secondary
+    val track = palette.inset
+    val effort = palette.effort
+    val rest = palette.rest
+    /** The widget's outer corner. */
+    val panelRadius = palette.panelRadius
+    /** The theme's ring stroke against the size a ring asks for. */
+    val ringThickness = palette.theme.ring.thickness
     val hrv = pick(0xFF0A9DB5, 0xFF2EE6F5)
     val heart = pick(0xFFFF2D55, 0xFFFF375F)
     val steps = pick(0xFF30B0C7, 0xFF40C8E0)
@@ -209,7 +216,7 @@ internal class WidgetInk(val dark: Boolean) {
     val deep = pick(0xFF3634A3, 0xFF5E5CE6)
     val rem = pick(0xFFAF52DE, 0xFFBF5AF2)
     val light = pick(0xFF8987E8, 0xFF9492F0)
-    val accent = pick(0xFF007AFF, 0xFF0A84FF)
+    val accent = palette.accent
     val green = pick(0xFF34C759, 0xFF30D158)
     val weight = pick(0xFFFF2D55, 0xFFFF375F)
     /** The iPhone widgets' `chargeRingColor`: the colour of the score's band in the default chart style, which the
@@ -310,7 +317,7 @@ internal fun FitnessWidgetContent(kind: FitnessWidgets.Kind, payload: FitnessWid
     val wide = size.width >= 250.dp
     val dims = Dims(size.width.value, size.height.value, context.resources.displayMetrics.density)
     Column(
-        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
+        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
             .clickable(openPageAction(context, kind.page)).padding(12.dp),
         verticalAlignment = Alignment.Top,
     ) {

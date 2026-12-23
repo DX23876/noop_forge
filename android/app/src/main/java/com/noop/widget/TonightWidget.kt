@@ -220,7 +220,7 @@ private fun TonightContent(facts: TonightWidget.Facts, dark: Boolean) {
         Text(text, maxLines = lines, style = TextStyle(color = ColorProvider(color), fontSize = sizeSp.sp, fontWeight = weight))
 
     Column(
-        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
+        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
             .clickable(openPageAction(context, WidgetPage.Sleep)).padding(12.dp),
     ) {
         line(context.getString(R.string.fw_tonight), ink.sleep, 13, FontWeight.Bold, lines = 1)

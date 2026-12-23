@@ -33,13 +33,13 @@ private struct RingGauge: View {
                     .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text(shown ?? value.map(String.init) ?? "–")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 18, weight: .bold, design: .rounded))
                     .foregroundStyle(value == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
                     .minimumScaleFactor(0.7)
             }
             .frame(width: 52, height: 52)
             Text(label)
-                .font(.system(size: 9, weight: .semibold))
+                .font(WidgetTheme.font(.label, size: 9, weight: .semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
@@ -56,7 +56,7 @@ struct NOOPRingsWidgetView: View {
     /// hero and the watch complication instead of painting every score the same green. No score = no
     /// colour to sample; the ring keeps the domain accent for its empty track.
     private var chargeTint: Color {
-        snap.recovery.map { StrandPalette.chargeRingColor(Double($0)) } ?? StrandPalette.chargeColor
+        snap.recovery.map { StrandPalette.chargeRingColor(Double($0)) } ?? WidgetTheme.charge
     }
 
     var body: some View {
@@ -70,13 +70,13 @@ struct NOOPRingsWidgetView: View {
                     }
                     .frame(maxWidth: .infinity)
                     Link(destination: WidgetScoreLink.effort) {
-                        RingGauge(value: snap.effort, maxValue: 100, tint: StrandPalette.effortColor,
+                        RingGauge(value: snap.effort, maxValue: 100, tint: WidgetTheme.effort,
                                   label: DomainTheme.effort.productName,
                                   shown: snap.effort == nil ? nil : snap.effortDisplay)
                     }
                     .frame(maxWidth: .infinity)
                     Link(destination: WidgetScoreLink.rest) {
-                        RingGauge(value: snap.rest, maxValue: 100, tint: StrandPalette.restColor, label: DomainTheme.rest.productName)
+                        RingGauge(value: snap.rest, maxValue: 100, tint: WidgetTheme.rest, label: DomainTheme.rest.productName)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -89,7 +89,7 @@ struct NOOPRingsWidgetView: View {
             VStack(spacing: 2) {
                 RingGauge(value: snap.recovery, maxValue: 100, tint: chargeTint, label: DomainTheme.charge.productName)
                 if let age = snap.chargeAge(now: entry.date) ?? snap.chargeWaitShort {
-                    Text(age).font(.system(size: 9, weight: .semibold)).foregroundStyle(StrandPalette.textTertiary)
+                    Text(age).font(WidgetTheme.font(.label, size: 9, weight: .semibold)).foregroundStyle(StrandPalette.textTertiary)
                 }
             }
             .padding(12)
@@ -105,7 +105,7 @@ struct NOOPRingsWidget: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             if #available(iOS 17.0, *) {
                 NOOPRingsWidgetView(entry: entry)
-                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
             } else {
                 NOOPRingsWidgetView(entry: entry)
                     .padding()

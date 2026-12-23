@@ -264,8 +264,9 @@ abstract class WeightGlanceWidget(private val fallback: WeightWidgets.Tint) : Gl
     abstract fun content(p: WeightWidgets.Payload, tint: Color, dark: Boolean, chosenEvent: String?)
 }
 
-private fun ink(dark: Boolean) = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-private fun inkSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFA3ACBA) else Color(0xFF5E6878))
+// The selected theme's text (`WidgetTheme`); the widget's own tint stays the wearer's choice.
+private fun ink(dark: Boolean) = ColorProvider(WidgetTheme.palette(dark).text)
+private fun inkSecondary(dark: Boolean) = ColorProvider(WidgetTheme.palette(dark).secondary)
 
 @Composable
 private fun openWeightIntent(): android.content.Intent =
@@ -275,13 +276,13 @@ private fun openWeightIntent(): android.content.Intent =
 @Composable
 private fun WeightWidgetFrame(tint: Color, dark: Boolean, body: @Composable () -> Unit) {
     // A soft wash of the widget's colour over the page surface, as iOS's `WeightWidgetBackground`.
-    val surface = if (dark) Color(0xFF0A1322) else Color(0xFFF7F5F0)
+    val surface = WidgetTheme.palette(dark).canvas
     val wash = Color(
         red = surface.red + (tint.red - surface.red) * (if (dark) 0.28f else 0.20f),
         green = surface.green + (tint.green - surface.green) * (if (dark) 0.28f else 0.20f),
         blue = surface.blue + (tint.blue - surface.blue) * (if (dark) 0.28f else 0.20f),
     )
-    Column(GlanceModifier.fillMaxSize().background(wash).cornerRadius(18.dp)
+    Column(GlanceModifier.fillMaxSize().background(wash).cornerRadius(WidgetTheme.palette(dark).panelRadius)
                .clickable(actionStartActivity(openWeightIntent())).padding(horizontal = 14.dp, vertical = 12.dp),
            horizontalAlignment = Alignment.Start, verticalAlignment = Alignment.Top) { body() }
 }

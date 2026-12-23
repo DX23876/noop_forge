@@ -191,7 +191,7 @@ private fun Ring(value: Int?, shown: String?, label: String, tint: Color, ink: W
         Box(GlanceModifier.size(size.dp), contentAlignment = Alignment.Center) {
             // The stroke grows with the ring, as the app's rings keep their proportion.
             WidgetCharts.ring(value?.let { it / 100.0 }, tint.toArgb(), ink.track.toArgb(), (size * density).toInt(), density,
-                              stroke = (size * 0.085f).coerceIn(4f, 12f))?.let {
+                              stroke = (size * 0.085f).coerceIn(4f, 12f) * ink.ringThickness)?.let {
                 Image(ImageProvider(it), contentDescription = null, modifier = GlanceModifier.size(size.dp), contentScale = ContentScale.Fit)
             }
             Text(shown ?: value?.toString() ?: "–", maxLines = 1, style = TextStyle(color = ColorProvider(ink.text),
@@ -266,7 +266,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
     val effortShown = effortText(snap.effortScore)
     Column(
         // The small widget is Charge alone, so all of it opens Charge (iOS `widgetURL(WidgetScoreLink.charge)`).
-        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
+        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
             .clickable(if (wide) actionStartActivity<MainActivity>()
                        else openScoreAction(context, "charge"))
             .padding(6.dp),
@@ -308,7 +308,7 @@ private fun EnergyContent(energy: DayWidgets.Energy?, dark: Boolean) {
     val ink = WidgetInk(dark)
     val wide = LocalSize.current.width >= 250.dp
     Column(
-        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
+        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
             .clickable(openPageAction(context, WidgetPage.Energy)).padding(12.dp),
     ) {
         Text(context.getString(R.string.fw_energy), style = TextStyle(color = ColorProvider(ink.effort), fontSize = 13.sp, fontWeight = FontWeight.Bold))
@@ -339,7 +339,7 @@ private fun FoodContent(food: DayWidgets.Food?, dark: Boolean) {
     val carbs = Color(if (dark) 0xFFFFD166 else 0xFFE0A100)
     val fat = Color(if (dark) 0xFF4FC3F7 else 0xFF0A84C6)
     Column(
-        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
+        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
             .clickable(openPageAction(context, WidgetPage.Food)).padding(12.dp),
     ) {
         Text(context.getString(R.string.fw_nutrition), style = TextStyle(color = ColorProvider(ink.green), fontSize = 13.sp, fontWeight = FontWeight.Bold))

@@ -43,23 +43,6 @@ struct ForgeTodayProvider: TimelineProvider {
     }
 }
 
-/// The Forge palette for the widget (the app's `ForgeColor` lives in the app target).
-private enum ForgeWidgetColor {
-    static func pick(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(UIColor { trait in
-            let hex = trait.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        })
-    }
-    static var canvas: Color { NoopVisualStyle.canvas }
-    static let text = pick(0x000000, 0xFFFFFF)
-    static let secondary = pick(0x6B6B70, 0xA8A8B0)
-    static var accent: Color { StrandPalette.forgeAccent }
-    static let effort = pick(0xD45F28, 0xFF8A3D)
-    static let rest = pick(0x5B4DBF, 0xA996FF)
-}
-
 private struct ForgeWidgetRing: View {
     let value: Int?
     let tint: Color
@@ -73,18 +56,23 @@ private struct ForgeWidgetRing: View {
         VStack(spacing: 4) {
             ZStack {
                 Circle().fill(tint.opacity(0.10))
+                // A theme with its own ring track draws it under the arc (Lumen's faint white).
+                if let track = WidgetTheme.theme.ring.trackOpacity {
+                    Circle().stroke(Color.white.opacity(track), lineWidth: 5 * CGFloat(WidgetTheme.theme.ring.thickness))
+                }
                 Circle()
                     .trim(from: 0, to: Double(value ?? 0) / 100)
-                    .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 5 * CGFloat(WidgetTheme.theme.ring.thickness),
+                                                     lineCap: WidgetTheme.theme.ring.cap.lineCap))
                     .rotationEffect(.degrees(-90))
                     .shadow(color: tint.opacity(0.55), radius: 5)
                 Text(shown ?? value.map(String.init) ?? "–")
-                    .font(.system(size: size * 0.34, weight: .bold, design: .rounded))
-                    .foregroundStyle(ForgeWidgetColor.text)
+                    .font(WidgetTheme.font(.figure, size: size * 0.34, weight: .bold, design: .rounded))
+                    .foregroundStyle(WidgetTheme.text)
                     .minimumScaleFactor(0.6)
             }
             .frame(width: size, height: size)
-            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(ForgeWidgetColor.secondary)
+            Text(label).font(WidgetTheme.font(.label, size: 11, weight: .semibold)).foregroundStyle(WidgetTheme.secondary)
         }
     }
 }
@@ -95,7 +83,7 @@ struct ForgeTodayWidgetView: View {
 
     private var snap: WidgetSnapshot { entry.snapshot }
     private var chargeTint: Color {
-        snap.recovery.map { StrandPalette.chargeRingColor(Double($0)) } ?? StrandPalette.chargeColor
+        snap.recovery.map { StrandPalette.chargeRingColor(Double($0)) } ?? WidgetTheme.charge
     }
 
     var body: some View {
@@ -105,12 +93,12 @@ struct ForgeTodayWidgetView: View {
                 // The day the scores are about: "Today", or their age by the watch's rule (`ScoreFreshness`). In the first
                 // nights, how many are left until Charge.
                 Text(snap.scoresAge(now: entry.date) ?? snap.chargeWait ?? String(localized: "Today"))
-                    .font(.system(size: 12, weight: .semibold)).widgetAccentable()
+                    .font(WidgetTheme.font(.label, size: 12, weight: .semibold)).widgetAccentable()
                 Text("\(snap.recovery.map(String.init) ?? "–") · \(snap.effortDisplay ?? snap.effort.map(String.init) ?? "–") · \(snap.rest.map(String.init) ?? "–")")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded))
                 Text(verbatim: [DomainTheme.charge.productName, DomainTheme.effort.productName,
                                 DomainTheme.rest.productName].joined(separator: " · "))
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                    .font(WidgetTheme.font(.caption, size: 11, weight: .regular)).foregroundStyle(.secondary)
             }
         case .systemLarge, .systemMedium:
             VStack(alignment: .leading, spacing: 10) {
@@ -120,19 +108,19 @@ struct ForgeTodayWidgetView: View {
                         ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName)
                     }.frame(maxWidth: .infinity)
                     Link(destination: WidgetScoreLink.effort) {
-                        ForgeWidgetRing(value: snap.effort, tint: ForgeWidgetColor.effort, label: DomainTheme.effort.productName,
+                        ForgeWidgetRing(value: snap.effort, tint: WidgetTheme.effort, label: DomainTheme.effort.productName,
                                         shown: snap.effort == nil ? nil : snap.effortDisplay)
                     }.frame(maxWidth: .infinity)
                     Link(destination: WidgetScoreLink.rest) {
-                        ForgeWidgetRing(value: snap.rest, tint: ForgeWidgetColor.rest, label: DomainTheme.rest.productName)
+                        ForgeWidgetRing(value: snap.rest, tint: WidgetTheme.rest, label: DomainTheme.rest.productName)
                     }.frame(maxWidth: .infinity)
                 }
                 WidgetScoreAge(snapshot: snap, now: entry.date)
                 if let brief = entry.brief {
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "sparkles").font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(ForgeWidgetColor.accent)
-                        Text(brief).font(.system(size: 13, weight: .medium)).foregroundStyle(ForgeWidgetColor.text)
+                            .foregroundStyle(WidgetTheme.accent)
+                        Text(brief).font(WidgetTheme.font(.body, size: 13, weight: .medium)).foregroundStyle(WidgetTheme.text)
                             .lineLimit(family == .systemLarge ? 4 : 2)
                     }
                 }
@@ -142,7 +130,7 @@ struct ForgeTodayWidgetView: View {
             VStack(spacing: 2) {
                 ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName, size: 86)
                 if let age = snap.chargeAge(now: entry.date) ?? snap.chargeWaitShort {
-                    Text(age).font(.system(size: 10, weight: .semibold)).foregroundStyle(ForgeWidgetColor.secondary)
+                    Text(age).font(WidgetTheme.font(.caption, size: 10, weight: .semibold)).foregroundStyle(WidgetTheme.secondary)
                 }
             }
             .widgetURL(WidgetScoreLink.charge)
@@ -157,7 +145,8 @@ struct ForgeTodayWidget: Widget {
         StaticConfiguration(kind: kind, provider: ForgeTodayProvider()) { entry in
             ForgeTodayWidgetView(entry: entry)
                 .appGroupNotice()
-                .containerBackground(ForgeWidgetColor.canvas, for: .widget)
+                .containerBackground(WidgetTheme.canvas, for: .widget)
+                .widgetThemeScheme()
         }
         .configurationDisplayName("Forge Today")
         .description("Charge, Effort and Rest in the new design, with the coach's latest line.")

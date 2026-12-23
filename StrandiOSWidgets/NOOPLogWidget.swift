@@ -94,7 +94,7 @@ struct NOOPLogWidget: Widget {
         AppIntentConfiguration(kind: QuickLogWidgetSnapshot.widgetKind, intent: SelectLogEntriesIntent.self,
                                provider: LogWidgetProvider()) { entry in
             LogWidgetView(entry: entry)
-                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
         .configurationDisplayName("Log")
         .description("Coffee, water, mood, a medication: log up to four entries with one tap.")
@@ -149,7 +149,7 @@ private struct LogTileButton: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceRaised))
+            .background(RoundedRectangle(cornerRadius: WidgetTheme.cardRadius, style: .continuous).fill(StrandPalette.surfaceRaised))
             .invalidatableContent()
         }
         .buttonStyle(.plain)
@@ -191,6 +191,6 @@ private struct LogMoodRow: View {
             }
         }
         .padding(.horizontal, 4)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceRaised))
+        .background(RoundedRectangle(cornerRadius: WidgetTheme.cardRadius, style: .continuous).fill(StrandPalette.surfaceRaised))
     }
 }

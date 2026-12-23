@@ -14,11 +14,6 @@ struct NOOPLiveActivity: Widget {
         context.isStale ? nil : context.state.bpm
     }
 
-    /// The phone's "New design (preview)" switch, mirrored into the app group by the app.
-    static var forgeDesign: Bool {
-        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?.bool(forKey: WatchScoreSnapshot.forgeDesignKey) ?? false
-    }
-
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: NOOPActivityAttributes.self) { context in
             Group {
@@ -29,10 +24,13 @@ struct NOOPLiveActivity: Widget {
                 }
             }
             .padding()
-            .activityBackgroundTint(Self.forgeDesign ? ForgeActivityColor.canvas : StrandPalette.surfaceBase)
+            // The selected theme's canvas in the new design, the shipped one otherwise (`WidgetTheme`).
+            .activityBackgroundTint(WidgetTheme.canvas)
             .activitySystemActionForegroundColor(StrandPalette.textPrimary)
             .widgetURL(context.state.workout == nil ? nil : WorkoutActivityLink.url)
+            .widgetThemeScheme()
         } dynamicIsland: { context in
+            WidgetTheme.applyStored()
             if let workout = context.state.workout {
                 return workoutIsland(workout, bpm: NOOPLiveActivity.shownBpm(context))
             }
@@ -61,12 +59,12 @@ struct NOOPLiveActivity: Widget {
             }
         } compactLeading: {
             Image(systemName: WorkoutActivityLink.symbol(for: workout))
-                .foregroundStyle(NOOPLiveActivity.forgeDesign ? ForgeActivityColor.accent : StrandPalette.accent)
+                .foregroundStyle(WidgetTheme.accent)
         } compactTrailing: {
             WorkoutClock(workout: workout, style: .compact)
         } minimal: {
             Image(systemName: WorkoutActivityLink.symbol(for: workout))
-                .foregroundStyle(NOOPLiveActivity.forgeDesign ? ForgeActivityColor.accent : StrandPalette.accent)
+                .foregroundStyle(WidgetTheme.accent)
         }
         .widgetURL(WorkoutActivityLink.url)
     }
@@ -126,7 +124,7 @@ private struct LiveHeartRateBanner: View {
                 Text(context.attributes.title)
                     .font(.caption).foregroundStyle(StrandPalette.textSecondary)
                 Text("\(NOOPLiveActivity.shownBpm(context).map(String.init) ?? "–") bpm")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 26, weight: .bold, design: .rounded))
                     .foregroundStyle(StrandPalette.textPrimary)
             }
             Spacer()
@@ -155,7 +153,7 @@ private struct WorkoutActivityBanner: View {
                 if let next = workout.nextSet {
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                         HStack(spacing: NoopMetrics.space2) {
-                            Text(next.heading).foregroundStyle(StrandPalette.chargeColor)
+                            Text(next.heading).foregroundStyle(WidgetTheme.charge)
                             Text(next.label).foregroundStyle(StrandPalette.textSecondary)
                             Spacer(minLength: 0)
                             if let target = next.target {
@@ -186,7 +184,7 @@ private struct WorkoutActivityBanner: View {
         HStack(alignment: .center, spacing: 14) {
             Image(systemName: WorkoutActivityLink.symbol(for: workout))
                 .font(.title2)
-                .foregroundStyle(NOOPLiveActivity.forgeDesign ? ForgeActivityColor.accent : StrandPalette.accent)
+                .foregroundStyle(WidgetTheme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(workout.title)
                     .font(.caption).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
@@ -219,11 +217,11 @@ private struct WorkoutClock: View {
                     Text(timerInterval: start...restEnds, countsDown: true)
                         .monospacedDigit()
                         .font(font)
-                        .foregroundStyle(NOOPLiveActivity.forgeDesign ? ForgeActivityColor.accent : StrandPalette.accent)
+                        .foregroundStyle(WidgetTheme.accent)
                         .frame(maxWidth: style == .compact ? 52 : nil)
                 } else {
                     Text(verbatim: "0:00").monospacedDigit().font(font)
-                        .foregroundStyle(NOOPLiveActivity.forgeDesign ? ForgeActivityColor.accent : StrandPalette.accent)
+                        .foregroundStyle(WidgetTheme.accent)
                 }
             }
         } else if let paused = workout.pausedElapsedSeconds {
@@ -324,18 +322,4 @@ private func statColumn(label: String, value: String) -> some View {
     }
     .multilineTextAlignment(.center)
     .fixedSize()
-}
-
-/// The redesign's colours for the Live Activity, used only while the phone's preview switch is on.
-private enum ForgeActivityColor {
-    static let canvas = Color(UIColor { trait in
-        trait.userInterfaceStyle == .dark
-            ? UIColor(red: 0x0A / 255, green: 0x0D / 255, blue: 0x12 / 255, alpha: 1)
-            : UIColor(red: 0xF4 / 255, green: 0xEF / 255, blue: 0xE8 / 255, alpha: 1)
-    })
-    static let accent = Color(UIColor { trait in
-        trait.userInterfaceStyle == .dark
-            ? UIColor(red: 0xE8 / 255, green: 0xB6 / 255, blue: 0x4A / 255, alpha: 1)
-            : UIColor(red: 0x9A / 255, green: 0x3E / 255, blue: 0x1C / 255, alpha: 1)
-    })
 }

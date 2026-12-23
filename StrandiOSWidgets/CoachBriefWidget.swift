@@ -71,7 +71,7 @@ struct CoachBriefWidgetView: View {
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(StrandPalette.accent)
                 Text("Coach")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(WidgetTheme.font(.label, size: 11, weight: .bold))
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer(minLength: 0)
                 if let stamp = entry.stamp {
@@ -81,7 +81,7 @@ struct CoachBriefWidgetView: View {
                 }
             }
             Text(briefDisplay)
-                .font(.system(size: 11))
+                .font(WidgetTheme.font(.caption, size: 11, weight: .regular))
                 .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
@@ -103,23 +103,23 @@ struct CoachBriefWidgetView: View {
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(StrandPalette.accent)
                 Text("Coach Brief")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(WidgetTheme.font(.headline, size: 13, weight: .bold))
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
             }
             if entry.brief == nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("No brief yet")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(WidgetTheme.font(.body, size: 14, weight: .medium))
                         .foregroundStyle(StrandPalette.textTertiary)
                     Text("Enable Morning Brief in Coach settings to see today's readiness here.")
-                        .font(.system(size: 11))
+                        .font(WidgetTheme.font(.caption, size: 11, weight: .regular))
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Text(briefDisplay)
-                    .font(.system(size: 12))
+                    .font(WidgetTheme.font(.caption, size: 12, weight: .regular))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(5)
                     .minimumScaleFactor(0.8)
@@ -164,7 +164,7 @@ struct CoachBriefWidget: Widget {
             if #available(iOS 17.0, *) {
                 CoachBriefWidgetView(entry: entry)
                     .widgetURL(URL(string: "noop://coach"))
-                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
             } else {
                 CoachBriefWidgetView(entry: entry)
                     .padding()

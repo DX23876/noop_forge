@@ -40,7 +40,7 @@ struct NOOPEnergyWidgetView: View {
             Label("Energy", systemImage: "flame.fill")
                 .font(.caption2.weight(.semibold))
             Text(energy?.totalKcal.map { "\(number($0)) kcal" } ?? "—")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded))
                 .monospacedDigit()
             HStack(spacing: 8) {
                 if let projected = energy?.projectedKcal {
@@ -51,7 +51,7 @@ struct NOOPEnergyWidgetView: View {
                     Text("No energy data today")
                 }
             }
-            .font(.system(size: 9))
+            .font(WidgetTheme.font(.caption, size: 9, weight: .regular))
             .foregroundStyle(StrandPalette.textSecondary)
         }
     }
@@ -61,7 +61,7 @@ struct NOOPEnergyWidgetView: View {
             header
             Spacer(minLength: 0)
             Text(energy?.totalKcal.map(number) ?? "—")
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(WidgetTheme.font(.figure, size: 34, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .minimumScaleFactor(0.65)
             Text(energy == nil ? "No energy data today" : "kcal total so far")
@@ -70,7 +70,7 @@ struct NOOPEnergyWidgetView: View {
             if let active = energy?.activeKcal {
                 Label("\(number(active)) active", systemImage: "figure.run")
                     .font(.caption2)
-                    .foregroundStyle(StrandPalette.effortColor)
+                    .foregroundStyle(WidgetTheme.effort)
             }
             quality
             calibration
@@ -84,7 +84,7 @@ struct NOOPEnergyWidgetView: View {
                 header
                 Spacer(minLength: 0)
                 Text(energy?.totalKcal.map { "\(number($0)) kcal" } ?? "—")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 30, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .minimumScaleFactor(0.7)
                 Text("total burned so far")
@@ -138,7 +138,7 @@ struct NOOPEnergyWidgetView: View {
             Image(systemName: "flame.fill")
                 .foregroundStyle(StrandPalette.metricAmber)
             Text("ENERGY")
-                .font(.system(size: 11, weight: .bold))
+                .font(WidgetTheme.font(.label, size: 11, weight: .bold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 0)
         }
@@ -204,7 +204,7 @@ struct NOOPEnergyWidget: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             if #available(iOS 17.0, *) {
                 NOOPEnergyWidgetView(entry: entry)
-                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
             } else {
                 NOOPEnergyWidgetView(entry: entry)
                     .padding()

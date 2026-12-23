@@ -125,22 +125,22 @@ struct HeartRateWidgetView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(accent)
                 Text("Heart rate")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(WidgetTheme.font(.body, size: 13, weight: .medium))
                     .foregroundStyle(StrandPalette.textPrimary)
             }
 
             HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Text(shown.bpm.map(String.init) ?? "—")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.font(.figure, size: 30, weight: .bold, design: .rounded))
                     .foregroundStyle(shown.stale ? StrandPalette.textSecondary : StrandPalette.textPrimary)
                 if shown.bpm != nil {
                     Text("bpm")
-                        .font(.system(size: 12))
+                        .font(WidgetTheme.font(.caption, size: 12, weight: .regular))
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
                 if let stats {
                     Text("Min \(stats.min) • Max \(stats.max)")
-                        .font(.system(size: 11))
+                        .font(WidgetTheme.font(.caption, size: 11, weight: .regular))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -162,7 +162,7 @@ struct HeartRateWidgetView: View {
                         VStack(alignment: .trailing) {
                             ForEach(Array(ticks.enumerated()), id: \.offset) { index, tick in
                                 Text("\(tick)")
-                                    .font(.system(size: 10))
+                                    .font(WidgetTheme.font(.caption, size: 10, weight: .regular))
                                     .foregroundStyle(StrandPalette.textSecondary)
                                 if index < ticks.count - 1 { Spacer(minLength: 0) }
                             }
@@ -179,7 +179,7 @@ struct HeartRateWidgetView: View {
                 HStack {
                     Spacer()
                     Text("Updated \(updated, format: .dateTime.hour().minute())")
-                        .font(.system(size: 10))
+                        .font(WidgetTheme.font(.caption, size: 10, weight: .regular))
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                 }
@@ -235,7 +235,7 @@ private struct HrTimeAxis: View {
                 ForEach(Array(ticks.enumerated()), id: \.offset) { i, ts in
                     Text(Date(timeIntervalSince1970: TimeInterval(ts)),
                          format: .dateTime.hour().minute())
-                        .font(.system(size: 9))
+                        .font(WidgetTheme.font(.caption, size: 9, weight: .regular))
                         .foregroundStyle(StrandPalette.textSecondary)
                     if i < ticks.count - 1 { Spacer(minLength: 0) }
                 }
@@ -252,7 +252,7 @@ struct HeartRateWidget: Widget {
             if #available(iOS 17.0, *) {
                 HeartRateWidgetView(entry: entry)
                     .widgetURL(URL(string: "noop://heart"))
-                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                    .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
             } else {
                 HeartRateWidgetView(entry: entry)
                     .padding()

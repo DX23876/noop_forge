@@ -85,8 +85,8 @@ struct NOOPFoodWidgetView: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
             Label("Nutrition", systemImage: "fork.knife").font(.caption2.weight(.semibold))
-            Text(verbatim: headline).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
-            Text(caption).font(.system(size: 9)).foregroundStyle(StrandPalette.textSecondary)
+            Text(verbatim: headline).font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(caption).font(WidgetTheme.font(.caption, size: 9, weight: .regular)).foregroundStyle(StrandPalette.textSecondary)
         }
     }
 
@@ -95,7 +95,7 @@ struct NOOPFoodWidgetView: View {
             Label("Nutrition", systemImage: "fork.knife")
                 .font(.caption.weight(.semibold)).foregroundStyle(FoodWidgetInk.food)
             Spacer(minLength: 0)
-            Text(verbatim: headline).font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(verbatim: headline).font(WidgetTheme.font(.figure, size: 32, weight: .bold, design: .rounded)).monospacedDigit()
                 .minimumScaleFactor(0.6)
             Text(caption).font(.caption).foregroundStyle(StrandPalette.textSecondary)
             if let food { bars(food) }
@@ -109,7 +109,7 @@ struct NOOPFoodWidgetView: View {
                 Label("Nutrition", systemImage: "fork.knife")
                     .font(.caption.weight(.semibold)).foregroundStyle(FoodWidgetInk.food)
                 Spacer(minLength: 0)
-                Text(verbatim: headline).font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(verbatim: headline).font(WidgetTheme.font(.figure, size: 34, weight: .bold, design: .rounded)).monospacedDigit()
                 Text(caption).font(.caption).foregroundStyle(StrandPalette.textSecondary)
             }
             if let food {
@@ -167,7 +167,7 @@ struct NOOPFoodWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NOOPFoodProvider()) { entry in
             NOOPFoodWidgetView(entry: entry)
-                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
         .configurationDisplayName("NOOP Nutrition")
         .description("Calories left today, with protein, carbohydrate and fat.")

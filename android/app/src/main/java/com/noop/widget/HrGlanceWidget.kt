@@ -78,14 +78,13 @@ class HrGlanceWidget : GlanceAppWidget() {
     }
 }
 
-// Local widget colours, mirroring the siblings rather than reading Palette: Glance composes outside the
-// app theme, so every widget in this package carries its own copy on purpose.
+// The selected theme's colours (`WidgetTheme`); Glance composes outside the app theme, so they are resolved here.
 /** The card colour as a raw Color, so the renderer can paint it as the bitmap's ground. */
-private fun hrSurfaceColor(dark: Boolean) = if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA)
+private fun hrSurfaceColor(dark: Boolean) = WidgetTheme.palette(dark).canvas
 
 private fun hrSurface(dark: Boolean) = ColorProvider(hrSurfaceColor(dark))
-private fun hrTextPrimary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-private fun hrTextSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+private fun hrTextPrimary(dark: Boolean) = ColorProvider(WidgetTheme.palette(dark).text)
+private fun hrTextSecondary(dark: Boolean) = ColorProvider(WidgetTheme.palette(dark).secondary)
 
 /** Card padding, both sides. The chart and the axis under it must subtract the SAME figure or the
  *  labels drift out of line with the trace they annotate. */
@@ -126,7 +125,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(hrSurface(dark))
-            .cornerRadius(16.dp)
+            .cornerRadius(WidgetTheme.palette(dark).panelRadius)
             .padding(14.dp)
             .clickable(openPageAction(LocalContext.current, WidgetPage.Heart)),
     ) {
@@ -193,7 +192,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                     style = TextStyle(color = hrTextPrimary(dark), fontSize = 11.sp),
                     modifier = GlanceModifier
                         .background(ColorProvider(hrAccent(dark).copy(alpha = 0.18f)))
-                        .cornerRadius(10.dp)
+                        .cornerRadius(WidgetTheme.palette(dark).innerRadius)
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }

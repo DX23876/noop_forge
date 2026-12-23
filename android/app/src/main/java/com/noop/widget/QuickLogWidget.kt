@@ -221,7 +221,7 @@ class QuickLogWidget : GlanceAppWidget() {
     private fun Content(tiles: List<QuickLogWidgets.Tile>, dark: Boolean) {
         val context = LocalContext.current
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        Column(GlanceModifier.fillMaxSize().background(if (dark) Color(0xFF0A1322) else Color(0xFFF7F5F0)).cornerRadius(18.dp)
+        Column(GlanceModifier.fillMaxSize().background(WidgetTheme.palette(dark).canvas).cornerRadius(WidgetTheme.palette(dark).panelRadius)
                    .clickable(actionStartActivity(open)).padding(10.dp)) {
             if (tiles.isEmpty()) {
                 Text(AppLanguagePrefs.wrap(context).getString(R.string.ql_widget_empty),
@@ -243,11 +243,11 @@ class QuickLogWidget : GlanceAppWidget() {
             }
             if (mood != null) {
                 if (rows.isNotEmpty()) Spacer(GlanceModifier.height(8.dp))
-                Row(GlanceModifier.fillMaxWidth().height(48.dp).background(tileColour(dark)).cornerRadius(14.dp),
+                Row(GlanceModifier.fillMaxWidth().height(48.dp).background(tileColour(dark)).cornerRadius(WidgetTheme.palette(dark).cardRadius),
                     verticalAlignment = Alignment.CenterVertically) {
                     mood.faces.forEach { face ->
                         val on = mood.scale == face.value
-                        Box(GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(14.dp)
+                        Box(GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(WidgetTheme.palette(dark).cardRadius)
                                 .background(if (on) accent(dark).copy(alpha = 0.28f) else Color.Transparent)
                                 .semantics { contentDescription = listOf(mood.name, face.word).joinToString(": ") }
                                 .clickable(actionSendBroadcast(QuickLogTapReceiver.intent(context, mood, face.value))),
@@ -276,21 +276,21 @@ class QuickLogWidget : GlanceAppWidget() {
             tile.medication -> R.drawable.ic_log_medication
             else -> R.drawable.ic_log_entry
         }
-        Column(modifier.background(tileColour(dark)).cornerRadius(14.dp).padding(10.dp)
+        Column(modifier.background(tileColour(dark)).cornerRadius(WidgetTheme.palette(dark).cardRadius).padding(10.dp)
                    .clickable(actionSendBroadcast(QuickLogTapReceiver.intent(context, tile, null)))) {
             Image(ImageProvider(icon), contentDescription = null, modifier = GlanceModifier.size(20.dp),
                   colorFilter = ColorFilter.tint(ColorProvider(accent(dark))))
             Spacer(GlanceModifier.defaultWeight())
-            Text(tile.name, maxLines = 1, style = TextStyle(color = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230)),
+            Text(tile.name, maxLines = 1, style = TextStyle(color = ColorProvider(WidgetTheme.palette(dark).text),
                                                             fontSize = 13.sp, fontWeight = FontWeight.Bold))
             Text(line, maxLines = 1, style = TextStyle(color = secondary(dark), fontSize = 11.sp))
         }
     }
 
-    // The widgets' own colours, as in `WeightWidgets`: Glance reads no Compose theme.
-    private fun tileColour(dark: Boolean) = if (dark) Color(0xFF16233A) else Color(0xFFFFFFFF)
-    private fun accent(dark: Boolean) = if (dark) Color(0xFF60A0E0) else Color(0xFF2F6FB3)
-    private fun secondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFA3ACBA) else Color(0xFF5E6878))
+    // The selected theme's colours (`WidgetTheme`), as in `WeightWidgets`: Glance reads no Compose theme.
+    private fun tileColour(dark: Boolean) = WidgetTheme.palette(dark).surface
+    private fun accent(dark: Boolean) = WidgetTheme.palette(dark).accent
+    private fun secondary(dark: Boolean) = ColorProvider(WidgetTheme.palette(dark).secondary)
 }
 
 class QuickLogWidgetReceiver : GlanceAppWidgetReceiver() {

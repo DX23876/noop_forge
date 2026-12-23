@@ -19,7 +19,7 @@ struct SyncLiveActivity: Widget {
                     Text(context.attributes.title)
                         .font(.caption).foregroundStyle(StrandPalette.textSecondary)
                     Text(context.state.status)
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded))
                         .foregroundStyle(StrandPalette.textPrimary)
                     if let detail = context.state.detail {
                         Text(detail).font(.caption2).foregroundStyle(StrandPalette.textSecondary)
@@ -35,6 +35,7 @@ struct SyncLiveActivity: Widget {
             .padding()
             .activityBackgroundTint(StrandPalette.surfaceBase)
             .activitySystemActionForegroundColor(StrandPalette.textPrimary)
+            .widgetThemeScheme()
         } dynamicIsland: { context in
             // ONE line, deliberately. iOS shows the expanded layout for a few seconds whenever an activity
             // starts and offers no way to start compact, so the only lever on that flash is how tall the

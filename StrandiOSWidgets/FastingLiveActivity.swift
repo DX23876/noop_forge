@@ -17,7 +17,7 @@ struct FastingLiveActivity: Widget {
                     Text(context.attributes.title)
                         .font(.caption).foregroundStyle(StrandPalette.textSecondary)
                     fastingElapsed(context.state.startedAt)
-                        .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(WidgetTheme.font(.figure, size: 22, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 Spacer()
@@ -28,6 +28,7 @@ struct FastingLiveActivity: Widget {
             .padding()
             .activityBackgroundTint(StrandPalette.surfaceBase)
             .activitySystemActionForegroundColor(StrandPalette.textPrimary)
+            .widgetThemeScheme()
         } dynamicIsland: { context in
             // One line, as the sync activity's: no bottom region, so the expanded flash at the start stays short.
             DynamicIsland {

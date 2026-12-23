@@ -1,5 +1,8 @@
 import Foundation
 import StrandDesign
+#if canImport(WidgetKit) && os(iOS)
+import WidgetKit
+#endif
 
 /// The "New design (preview)" switch (2026-11 redesign). **On by default since 2026-11-18**, when the
 /// owner decided the new design ships to everyone; `flipOnce` carries over the installs that had it off.
@@ -89,13 +92,31 @@ enum ForgeDesignPrefs {
         launchOverride || (defaults.object(forKey: previewKey) as? Bool ?? defaultPreview)
     }
 
-    /// Mirror the switch into the shared app group, where the watch and the Live Activity read it (they
-    /// cannot see the app's own defaults). Called at launch and whenever the switch changes.
+    /// Mirror the switch and the chosen theme into the shared app group, where the watch, the widgets and the Live
+    /// Activity read them (they cannot see the app's own defaults). Called at launch and whenever the switch
+    /// changes; from the first call on it also follows every later change of the stored theme, wherever a picker
+    /// writes it. When either value moved, the widgets are drawn again, so they take the new theme at once.
     static func mirrorToAppGroup(_ defaults: UserDefaults = .standard) {
-        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?
-            .set(isEnabled(defaults), forKey: WatchScoreSnapshot.forgeDesignKey)
-        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?
-            .set(defaults.string(forKey: NoopVisualStyle.ForgeColorProfile.storageKey),
-                 forKey: NoopVisualStyle.ForgeColorProfile.storageKey)
+        _ = themeObserver
+        guard let group = UserDefaults(suiteName: WatchScoreSnapshot.appGroupId) else { return }
+        let design = isEnabled(defaults)
+        let profileKey = NoopVisualStyle.ForgeColorProfile.storageKey
+        let profile = defaults.string(forKey: profileKey)
+        let changed = (group.object(forKey: WatchScoreSnapshot.forgeDesignKey) as? Bool) != design
+            || group.string(forKey: profileKey) != profile
+        guard changed else { return }
+        group.set(design, forKey: WatchScoreSnapshot.forgeDesignKey)
+        group.set(profile, forKey: profileKey)
+        #if canImport(WidgetKit) && os(iOS)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
+
+    /// Mirrors again whenever the app's own defaults change, so a theme chosen in any picker reaches the widgets.
+    /// A no-op when nothing the widgets read moved (`mirrorToAppGroup` compares first).
+    private static let themeObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
+        forName: UserDefaults.didChangeNotification, object: UserDefaults.standard, queue: .main
+    ) { _ in
+        ForgeDesignPrefs.mirrorToAppGroup()
     }
 }

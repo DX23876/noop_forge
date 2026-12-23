@@ -20,7 +20,7 @@ struct WeekBarsWidgetView: View {
     /// The colours the app's own rings use: Charge by its band, Effort one fixed accent (as the NOOP
     /// widget and Today draw them), so a day reads the same here and there.
     private var tint: Color {
-        metric == .charge ? StrandPalette.chargeRingColor(series.last.flatMap { $0 } ?? 70) : StrandPalette.effortColor
+        metric == .charge ? StrandPalette.chargeRingColor(series.last.flatMap { $0 } ?? 70) : WidgetTheme.effort
     }
     private var series: [Double?] { (metric == .charge ? entry.snapshot?.charge : entry.snapshot?.effort) ?? [] }
     private var week: [Double?] { FitnessWidgetSnapshot.tail(series, 7) }
@@ -35,7 +35,7 @@ struct WeekBarsWidgetView: View {
     }
 
     private func color(_ value: Double) -> Color {
-        metric == .charge ? StrandPalette.chargeRingColor(value) : StrandPalette.effortColor
+        metric == .charge ? StrandPalette.chargeRingColor(value) : WidgetTheme.effort
     }
 
     var body: some View {
@@ -151,7 +151,7 @@ struct NOOPChargeWeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NOOPChargeWeekWidget", provider: FitnessProvider()) { entry in
             WeekBarsWidgetView(entry: entry, metric: .charge)
-                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
         .configurationDisplayName("Charge week")
         .description("Today's Charge and the last seven days at a glance.")
@@ -163,7 +163,7 @@ struct NOOPEffortWeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NOOPEffortWeekWidget", provider: FitnessProvider()) { entry in
             WeekBarsWidgetView(entry: entry, metric: .effort)
-                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+                .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
         .configurationDisplayName("Effort week")
         .description("Today's Effort and the load of the last seven days.")

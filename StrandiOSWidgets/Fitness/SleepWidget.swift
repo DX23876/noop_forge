@@ -6,7 +6,7 @@ import StrandDesign
 struct NOOPSleepWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NOOPSleepWidget", provider: FitnessProvider()) { entry in
-            SleepWidgetView(entry: entry).appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
+            SleepWidgetView(entry: entry).appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
         .configurationDisplayName("Sleep")
         .description("Last night against your sleep need, with its stages and the past week.")
@@ -20,7 +20,7 @@ struct SleepWidgetView: View {
     let entry: FitnessEntry
 
     private var fullColor: Bool { renderingMode == .fullColor }
-    private let tint = StrandPalette.restColor
+    private let tint = WidgetTheme.rest
 
     var body: some View {
         Group {

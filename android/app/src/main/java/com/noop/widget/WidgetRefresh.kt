@@ -48,6 +48,8 @@ object WidgetRefresh {
     fun start(context: Context) {
         if (job?.isActive == true) return
         val app = context.applicationContext
+        // A new theme redraws the placed widgets at once, whatever the store does.
+        WidgetTheme.follow(app)
         job = CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { follow(CoreRevisions.kinds) { refresh(app, it) } }
     }
 
