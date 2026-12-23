@@ -116,7 +116,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Build debug APKs
-        run: ./gradlew --stacktrace assembleFullDebug assembleDemoDebug assembleFullDebugAndroidTest
+        # One flavour at a time, as in android.yml: both at once outgrow the Kotlin daemon's heap.
+        run: |
+          ./gradlew --stacktrace assembleFullDebug assembleFullDebugAndroidTest
+          ./gradlew --stacktrace assembleDemoDebug
 
       - name: Upload the demo APK
         uses: actions/upload-artifact@v4

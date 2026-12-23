@@ -120,7 +120,11 @@ jobs:
       - name: Build debug APKs
         # `--stacktrace`: AGP's packaging worker wraps its failure, and without this Gradle prints the
         # wrapper and drops the cause, which is the one line anybody reading the failure needs.
-        run: ./gradlew --stacktrace assembleFullDebug assembleDemoDebug assembleFullDebugAndroidTest
+        # One flavour at a time: compiling both beside each other filled the Kotlin daemon's 6 GB on 2026-12-23,
+        # and it then collected garbage for 46 minutes instead of failing.
+        run: |
+          ./gradlew --stacktrace assembleFullDebug assembleFullDebugAndroidTest
+          ./gradlew --stacktrace assembleDemoDebug
 
       # `always()`: a build that failed for want of room is exactly the one whose free space matters, and
       # it is the run that does not reach this step that leaves the next person guessing.
