@@ -107,16 +107,10 @@ internal fun rememberTomorrowWake(viewModel: AppViewModel): ZonedDateTime {
     return tomorrowWake(ZonedDateTime.now(ZoneId.systemDefault()), wakeBase, overrides)
 }
 
-/**
- * The wake time the night ahead ends with. From the logical day (04:00 rollover), as iOS's `ForgeToday.wake`: at 01:00
- * the night ahead is the one just begun, so it ends this morning.
- */
-internal fun tomorrowWake(now: ZonedDateTime, wakeBase: Int, overrides: Map<Int, Int>): ZonedDateTime {
-    val tomorrow = com.noop.ui.logicalDay(now).plusDays(1)
-    // Calendar.DAY_OF_WEEK, the key the per-day wake overrides use: Sunday 1 through Saturday 7.
-    val dow = tomorrow.dayOfWeek.value % 7 + 1
-    return tomorrow.atStartOfDay(now.zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
-}
+/** The wake time the night ahead ends with, from the app's day (04:00 rollover): `PlannedNight`, which the Tonight
+ *  widget reads too. */
+internal fun tomorrowWake(now: ZonedDateTime, wakeBase: Int, overrides: Map<Int, Int>): ZonedDateTime =
+    com.noop.alarm.PlannedNight.wake(com.noop.ui.logicalDay(now), wakeBase, overrides, now.zone)
 
 /** Tonight's bedtime for full recovery, as iOS's `tonightCard`: the planner's bedtime, the need and the alarm. */
 @Composable
@@ -125,7 +119,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
     val colors = Forge.colors
     val planned = remember { WindDownStore.from(context).sleepNeedMinutes.toDouble() }
     val wake = rememberTomorrowWake(viewModel)
-    val bed = wake.minusMinutes(planned.toLong())
+    val bed = com.noop.alarm.PlannedNight.bedtime(wake, planned.toInt())
     val clock = rememberClockFormatter()
     val alarm = rememberAlarmStatement(viewModel)
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {

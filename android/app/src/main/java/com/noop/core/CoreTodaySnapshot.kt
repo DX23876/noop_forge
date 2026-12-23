@@ -32,6 +32,8 @@ object CoreTodaySnapshot {
         /** Whose night a carried Charge or Rest is ("Last night · 16 Dec"), worded by the core. */
         val chargeCaption: String? = null,
         val restCaption: String? = null,
+        /** While calibrating, the nights still missing before the first Charge. */
+        val nightsLeft: Int? = null,
     )
 
     /** The rings for [day] (`yyyy-MM-dd`), or today's when null. Null without a core. */
@@ -67,6 +69,7 @@ object CoreTodaySnapshot {
             basisLine = str("basisLine"),
             chargeCaption = str("chargeCaption"),
             restCaption = str("restCaption"),
+            nightsLeft = if (o.has("nightsLeft") && !o.isNull("nightsLeft")) o.getInt("nightsLeft") else null,
         )
     }.getOrNull()
 

@@ -15,7 +15,9 @@ enum FitnessWidgetPublisher {
         let calendar = Calendar.current
         let repo = model.repo
         let byDay = Dictionary(repo.days.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
-        let keys = FitnessWidgetMath.dayKeys(endingAt: now, count: 14, calendar: calendar)
+        // The day Today is about, not the calendar's: until 04:00 the evening's Effort and steps are today's.
+        let anchor = TodaySnapshot.anchorDate(days: repo.days, now: now)
+        let keys = FitnessWidgetMath.dayKeys(endingAt: anchor, count: 14, calendar: calendar)
         let rows = keys.map { byDay[$0] }
         let letters = keys.map { key -> String in
             guard let date = dayDate(key, calendar: calendar) else { return "" }
@@ -34,7 +36,7 @@ enum FitnessWidgetPublisher {
         }
 
         // The usual range is read from the last 30 days, not only the 14 the charts draw.
-        let month = FitnessWidgetMath.dayKeys(endingAt: now, count: 30, calendar: calendar).map { byDay[$0] }
+        let month = FitnessWidgetMath.dayKeys(endingAt: anchor, count: 30, calendar: calendar).map { byDay[$0] }
         let hrvUsual = FitnessWidgetMath.usual(month.map { $0?.avgHrv })
         let rhrUsual = FitnessWidgetMath.usual(month.map { $0?.restingHr.map(Double.init) })
 
@@ -69,7 +71,7 @@ enum FitnessWidgetPublisher {
             steps: keys.map { stepsByDay[$0] },
             hrvUsual: hrvUsual, rhrUsual: rhrUsual,
             sleep: sleep,
-            stepsGoal: stepsGoal(today: keys.last ?? ""),
+            stepsGoal: stepsGoal(today: activeKeys.last ?? ""),
             weight: weight,
             workouts: workouts,
             activeDays: activeDays,

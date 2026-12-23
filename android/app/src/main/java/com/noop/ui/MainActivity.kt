@@ -90,6 +90,7 @@ class MainActivity : ComponentActivity() {
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.widget.ScoreNavigation.accept(intent)
+        com.noop.widget.WidgetPageNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
@@ -146,6 +147,8 @@ class MainActivity : ComponentActivity() {
         Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
         // What was logged in the app shows on the Log widget the wearer returns to.
         com.noop.widget.QuickLogWidgets.refreshSoon(applicationContext)
+        // An alarm or wake time changed in the app shows on the Tonight widget.
+        com.noop.widget.TonightWidget.refreshSoon(applicationContext)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -155,6 +158,7 @@ class MainActivity : ComponentActivity() {
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.widget.ScoreNavigation.accept(intent)
+        com.noop.widget.WidgetPageNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)

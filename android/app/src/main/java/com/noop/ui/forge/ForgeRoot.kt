@@ -152,6 +152,10 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 }
                 com.noop.notif.NotificationOpen.pending.value = null
             }
+            // Every other widget's tap: its page over the tabs, or its tab (`WidgetPage`).
+            ForgeWidgetPageHost(viewModel, close = { moreOpen = false; settingsOpen = false; coachOpen = false; tappedPage = null
+                                                              while (tapped.stack.isNotEmpty()) tapped.pop() },
+                                onOpenSettings = { settingsOpen = true }, onOpenCoach = openCoach?.let { open -> { open(null) } })
             ForgeDemoStart.SelectTab()
             when (tab) {
                 // The four tabs a connected source feeds carry the pull gesture (`ForgePullToRefresh`),

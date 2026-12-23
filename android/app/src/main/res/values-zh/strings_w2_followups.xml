@@ -29,4 +29,20 @@
     <string name="w2_missed_no">否</string>
     <string name="w2_missed_answered">已回答：%s</string>
     <string name="w2_missed_not_saved">未保存。你的回答仍待处理。</string>
+    <!-- The first nights on the home screen, before there is a Recovery: when it comes. -->
+    <plurals name="fw_in_nights">
+        <item quantity="other">%1$d 晚后</item>
+    </plurals>
+    <!-- %1$s is the name of the score. -->
+    <plurals name="fw_score_in_nights">
+        <item quantity="other">%1$s：%2$d 晚后</item>
+    </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP 今晚</string>
+    <string name="fw_desc_tonight">睡满一整晚的就寝时间、下一个闹钟，以及需要先给手环充电时的提醒。</string>
+    <string name="fw_tonight">今晚</string>
+    <string name="fw_tonight_full">睡满一整晚的就寝时间</string>
+    <string name="fw_tonight_now">该睡觉了</string>
+    <string name="fw_tonight_alarm">闹钟 %1$s</string>
+    <string name="fw_tonight_charge">睡前给手环充电</string>
 </resources>

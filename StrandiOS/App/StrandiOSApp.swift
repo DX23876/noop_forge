@@ -541,6 +541,8 @@ struct StrandiOSApp: App {
                         router.openEnergy()
                     } else if url.scheme == "noop", url.host == "food" {
                         router.openFood()
+                    } else if url.scheme == "noop", url.host == "coach" {
+                        router.openCoach()
                     } else if url.scheme == "noop", url.host == "goals" {
                         // noop://goals or noop://goals/<uuid> from the goal widget and accessories.
                         router.openGoals(goalId: UUID(uuidString: url.lastPathComponent))

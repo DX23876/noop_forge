@@ -40,4 +40,22 @@
     <!-- %s is the goal and the answer, for example "Meditate, Yes". -->
     <string name="w2_missed_answered">Respondido: %s</string>
     <string name="w2_missed_not_saved">No se guardó. Tu respuesta sigue pendiente.</string>
+    <!-- The first nights on the home screen, before there is a Recovery: when it comes. -->
+    <plurals name="fw_in_nights">
+        <item quantity="one">en %1$d noche</item>
+        <item quantity="other">en %1$d noches</item>
+    </plurals>
+    <!-- %1$s is the name of the score. -->
+    <plurals name="fw_score_in_nights">
+        <item quantity="one">%1$s en %2$d noche</item>
+        <item quantity="other">%1$s en %2$d noches</item>
+    </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Esta noche</string>
+    <string name="fw_desc_tonight">La hora de dormir para una noche completa, la próxima alarma y un aviso si antes hay que cargar la pulsera.</string>
+    <string name="fw_tonight">Esta noche</string>
+    <string name="fw_tonight_full">Hora de dormir para una noche completa</string>
+    <string name="fw_tonight_now">Hora de dormir</string>
+    <string name="fw_tonight_alarm">Alarma %1$s</string>
+    <string name="fw_tonight_charge">Carga la pulsera antes de dormir</string>
 </resources>

@@ -157,6 +157,8 @@ enum CoachBriefScheduler {
         // without waiting for the next scheduled refresh. The kind string must match the widget's
         // `kind` property (see CoachBriefWidget.swift in StrandiOSWidgets).
         WidgetCenter.shared.reloadTimelines(ofKind: Self.widgetKind)
+        // Forge Today carries the brief's first sentence too.
+        WidgetCenter.shared.reloadTimelines(ofKind: "ForgeTodayWidget")
     }
     #endif
 

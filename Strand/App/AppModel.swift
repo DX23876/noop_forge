@@ -566,6 +566,10 @@ final class AppModel: ObservableObject {
                 usableRemainingHours: self.live.batteryEstimate.map(BatteryEstimator.usableRemainingHours),
                 charging: self.live.charging,
                 enabled: self.behavior.batteryAlerts && self.behavior.batteryPredictiveAlerts)
+            #if os(iOS)
+            // The Tonight widget says the same with the app closed: this reading arrives in the background too.
+            TonightWidgetPublisher.publish(from: self)
+            #endif
         }
         // Illness/strain early-warning recomputes when the daily history changes.
         repo.$days.sink { [weak self] days in
@@ -3478,6 +3482,24 @@ final class AppModel: ObservableObject {
         let cal = Calendar.current
         let c = cal.dateComponents([.hour, .minute, .second], from: now)
         return (c.hour ?? 0) * 3600 + (c.minute ?? 0) * 60 + (c.second ?? 0)
+    }
+
+    /// The bedtime until which the strap should be charged because it will not last the coming night; nil when it will,
+    /// while it charges, or when that is unknown. The night guard's own question with the inputs `onBatteryUpdate` gives
+    /// it, without the once-a-night gate: a widget states what is so for as long as it is so. To the minute, so two
+    /// readings of one evening name one moment.
+    func strapFallsShortUntil(now: Date = Date()) -> Date? {
+        let answer = BatteryEstimator.bedtimeAlert(
+            nowSecOfDay: Self.localSecOfDayNow(now),
+            habitualMidsleepSec: habitualMidsleepCache,
+            typicalSleepHours: BatteryEstimator.typicalSleepHours(
+                nightlyHours: repo.days.compactMap { $0.totalSleepMin.map { $0 / 60.0 } }),
+            usableRemainingHours: live.batteryEstimate.map(BatteryEstimator.usableRemainingHours),
+            charging: live.charging,
+            alerted: false)
+        guard answer.fire, let runway = answer.runway else { return nil }
+        let bedtime = now.timeIntervalSince1970 + runway.hoursUntilBedtime * 3600
+        return Date(timeIntervalSince1970: (bedtime / 60).rounded() * 60)
     }
 
     /// Publishes only a real change. The illness reading runs after every refresh and mostly finds what it found before;
