@@ -138,7 +138,7 @@ struct ForgeWatchSettingsView: View {
         let rows = content()
         return VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(.footnote, weight: .semibold))
+                .font(ForgeFont.overDate)
                 .textCase(.uppercase)
                 .foregroundStyle(ForgeColor.secondary)
                 .padding(.leading, 16)

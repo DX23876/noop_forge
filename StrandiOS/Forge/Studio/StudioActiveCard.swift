@@ -152,7 +152,7 @@ struct StudioActiveCard: View {
                         .foregroundStyle(ForgeColor.onDarkPhoto)
                         .lineLimit(2)
                     Text(current.map(weekLine) ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(ForgeFont.overDate)
                         .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }
                 Spacer(minLength: 8)

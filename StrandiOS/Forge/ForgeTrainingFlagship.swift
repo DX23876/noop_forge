@@ -91,7 +91,7 @@ struct ForgeTrainingFlagship: View {
                 sectionTitle(TrainingFlagshipText.yourPlans)
                 Spacer()
                 NavigationLink(value: ForgeRoute.weekPlan) {
-                    Text("Week").font(.system(.subheadline)).foregroundStyle(ForgeColor.trainingAccent)
+                    Text("Week").font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
                 }
                 .padding(.horizontal, 4).padding(.top, 12)
             }
@@ -353,7 +353,7 @@ struct ForgePlanTodayCard: View {
                         ForgeSymbolTile(symbol: symbol, tint: ForgeColor.trainingAccent, size: 44)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
-                            Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            Text(headline).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(TrainingFlagshipText.planLine(state.plan, step: state.step, today: today))
                                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -387,7 +387,7 @@ struct ForgePlanTodayCard: View {
                     Button(TrainingFlagshipText.markPainful) { answer(entry, .painful) }
                     Button(TrainingFlagshipText.markSkipped) { answer(entry, .skipped) }
                 } label: {
-                    Text(TrainingFlagshipText.otherAnswer).font(.system(.subheadline, weight: .semibold))
+                    Text(TrainingFlagshipText.otherAnswer).font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.trainingAccent).frame(minHeight: 44)
                 }
             }
@@ -512,7 +512,7 @@ struct ForgeLadderPlanPage: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(TrainingFlagshipText.planProgress(s.plan, step: s.step, today: today))
-                    .font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                 if race, let raw = s.plan.raceDistance, let d = RunAnchor.RaceDistance(rawValue: raw),
                    let day = s.plan.raceDay {
                     Text("\(RunTimesText.distance(d)) · \(TrainingFlagshipText.shortDate(day))").font(ForgeFont.body)
@@ -538,7 +538,7 @@ struct ForgeLadderPlanPage: View {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(entry.day == today ? TrainingFlagshipText.today : Self.dayName(entry.day))
-                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                             .frame(width: 92, alignment: .leading)
                         Text(LadderProgress.step(of: entry).map(TrainingFlagshipText.session) ?? "")
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -671,7 +671,7 @@ struct ForgeStrengthPlanCard: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
-                            Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            Text(headline).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let caption {
                                 Text(caption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -773,7 +773,7 @@ struct ForgeNewPlanSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(TrainingFlagshipText.newPlanQuestion).font(.system(.title3, weight: .bold))
+            Text(TrainingFlagshipText.newPlanQuestion).font(ForgeFont.section)
                 .foregroundStyle(ForgeColor.text)
                 .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
@@ -845,7 +845,7 @@ struct ForgeFitnessProfileCard: View {
                 VStack(alignment: .leading, spacing: 12) {
                     // The headline as a plain sentence (critique 2026-12-02): a filled direction disc beside it was the
                     // card's one remaining tile, and the rows under it already carry the direction in colour.
-                    Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                    Text(FitnessProfileText.headline(profile)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                     // The areas as compact tiles side by side (design round 2026-12-02, third pass): three short
                     // answers read at a glance, where three full-width rows made a list of them.
@@ -894,7 +894,7 @@ struct ForgeFitnessProfileCard: View {
                 .padding(.bottom, 4)
             // The short name in a tile: "Everyday movement" broke into two hyphenated lines at a third of the width.
             Text(c.dimension == .movement ? String(localized: "Movement") : FitnessProfileText.name(c.dimension))
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.8)
             // Plain words in the direction's colour, no capsule or symbol (design round 2026-12-02). Endurance reads
             // measured VO₂max only. "Too few measurements" there read as a contradiction beside the heart-rate
@@ -1018,7 +1018,7 @@ struct ForgeWhatWorksCard: View {
             ForgeSymbolTile(symbol: look.symbol, tint: look.tint, size: 36)
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(WhatWorksText.factor(id)).font(.system(.subheadline, weight: .semibold))
+                    Text(WhatWorksText.factor(id)).font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.text)
                     Label(WhatWorksText.outcome(id), systemImage: "arrow.turn.down.right")
                         .labelStyle(OutcomeLabel())
@@ -1151,7 +1151,7 @@ struct ForgeEnoughWeekCard: View {
             Button { editing = true } label: {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(TrainingGuidanceText.enoughTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                        Text(TrainingGuidanceText.enoughTitle).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                         Spacer(minLength: 8)
                         // Where the target comes from, in a word, so it never reads as fixed (owner 2026-12-02).
                         Text(week.target.fromOwnGoal ? TrainingGuidanceText.ownGoalShort : TrainingGuidanceText.recommendedShort)
@@ -1247,7 +1247,7 @@ struct ForgeSelfTestsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(SelfTestText.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                Text(SelfTestText.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
                 // The how-often note behind the info symbol (design round 2026-12-02).
@@ -1283,7 +1283,7 @@ struct ForgeSelfTestsSection: View {
             HStack(spacing: 12) {
                 ForgeSymbolTile(symbol: symbol(kind), tint: ForgeColor.trainingAccent, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(SelfTestText.name(kind, age: age)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(SelfTestText.name(kind, age: age)).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                         .multilineTextAlignment(.leading)
                     Text([last.map { SelfTestText.value(kind, $0.result.value) }, last.map { SelfTestText.direction($0.direction) }
                           ?? SelfTestText.notYet].compactMap { $0 }.joined(separator: " · "))
@@ -1291,7 +1291,7 @@ struct ForgeSelfTestsSection: View {
                 }
                 Spacer(minLength: 8)
                 Text(kind == .sixMinuteWalk ? SelfTestText.start : SelfTestText.enter)
-                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary).lineLimit(1).fixedSize()
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).lineLimit(1).fixedSize()
                 Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
                     .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
             }

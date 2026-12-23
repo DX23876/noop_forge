@@ -416,7 +416,7 @@ struct StudioBuilderView: View {
                             .frame(height: symbolHeight)
                             .accessibilityHidden(true)
                         Text(name)
-                            .font(.system(.subheadline, weight: .semibold))
+                            .font(ForgeFont.rowLabel)
                             .foregroundStyle(chosen ? ForgeColor.onTrainingAccent : ForgeColor.text)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -586,7 +586,7 @@ struct StudioBuilderView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text(String(localized: "Compare three ways"))
-                            .font(.system(.subheadline, weight: .semibold))
+                            .font(ForgeFont.rowLabel)
                         Spacer()
                         Image(systemName: "chevron.down")
                             .font(.system(.footnote, weight: .semibold))

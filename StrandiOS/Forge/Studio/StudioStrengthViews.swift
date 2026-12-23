@@ -147,7 +147,7 @@ struct StudioStrengthPrefsCard: View {
     private func chip(_ title: String, picked: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(.footnote, weight: .semibold))
+                .font(ForgeFont.overDate)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.horizontal, 8)

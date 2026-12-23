@@ -71,7 +71,7 @@ struct StudioPlanHero: View {
                     .foregroundStyle(ForgeColor.onDarkPhoto)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
             }
             .accessibilityElement(children: .combine)
@@ -200,7 +200,7 @@ struct StudioPhotoHeader: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let eyebrow {
                     Text(eyebrow)
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }
             }

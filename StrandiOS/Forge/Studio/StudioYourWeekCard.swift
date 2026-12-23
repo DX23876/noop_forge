@@ -118,7 +118,7 @@ struct StudioYourWeekCard: View {
     @ViewBuilder private var question: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "This week was …"))
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(ForgeColor.text)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) { chips }

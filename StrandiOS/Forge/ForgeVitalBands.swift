@@ -116,7 +116,7 @@ struct ForgeVitalBandRow: View {
                 Text(verbatim: reading.unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
                 Spacer(minLength: 8)
                 Text(verbatim: deviationText)
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.overDate)
                     .foregroundStyle(band.map { $0.isInside ? ForgeColor.secondary : verdictInk(false) } ?? ForgeColor.secondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }

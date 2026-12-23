@@ -70,7 +70,7 @@ struct ForgeCycleFertileInfo: View {
             return (lo, hi)
         }
         return VStack(alignment: .leading, spacing: 14) {
-            Text("How NOOP estimates your fertile days").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+            Text("How NOOP estimates your fertile days").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             step(1, String(localized: "Your temperature rises a day or two after ovulation."),
                  range.map { r in
                      String(localized: "In your last \(f?.pastRiseDays.count ?? 0) cycles it rose between day \(r.0) and day \(r.1).")

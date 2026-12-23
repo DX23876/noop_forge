@@ -103,7 +103,7 @@ struct ForgeAllInFooter: View {
                 ForEach(shown) { group in
                     VStack(alignment: .leading, spacing: 8) {
                         if let title = group.title {
-                            Text(title).font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                            Text(title).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                                 .padding(.horizontal, 4)
                                 .accessibilityAddTraits(.isHeader)
                         }

@@ -66,7 +66,7 @@ struct ForgeStrengthView: View {
         if let next = nextPlanned {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text("Next up").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Next up").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Spacer()
                     Text(Self.dayText(next.day)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
@@ -117,7 +117,7 @@ struct ForgeStrengthView: View {
             let top = max(tonnes.max() ?? 1, 0.1)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Volume").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Volume").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Spacer()
                     Text("tonnes lifted per week").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }

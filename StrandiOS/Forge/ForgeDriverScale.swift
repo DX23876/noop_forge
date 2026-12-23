@@ -95,7 +95,7 @@ struct ForgeDriverScale: View {
                 .font(.system(size: 10)).foregroundStyle(ForgeColor.text)
                 .position(x: x, y: above ? 22 : 52)
             HStack(spacing: 4) {
-                Text(format(value)).font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(format(value)).font(ForgeFont.overDate).foregroundStyle(ForgeColor.text)
                 Text(above ? String(localized: "now") : String(localized: "six-month average"))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }

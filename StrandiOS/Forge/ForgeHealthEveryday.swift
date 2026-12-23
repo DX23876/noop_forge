@@ -52,7 +52,7 @@ struct ForgeHealthEverydayTiles: View {
     /// Breathing has no figure to show, so its tile is an invitation with the length of a session.
     private var breatheTile: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Breathe").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            Text("Breathe").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
             Spacer(minLength: 0)
             Image(systemName: "wind").font(.system(size: 30, weight: .medium)).foregroundStyle(.teal)
                 .accessibilityHidden(true)

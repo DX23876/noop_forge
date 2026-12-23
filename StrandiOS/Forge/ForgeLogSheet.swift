@@ -242,7 +242,7 @@ struct ForgeLogSheet: View {
                 withAnimation(.smooth) { waterML = total }
             }
         } label: {
-            Text(title).font(.system(.subheadline, weight: .semibold))
+            Text(title).font(ForgeFont.rowLabel)
                 .foregroundStyle(StrandPalette.metricCyan)
                 .padding(.horizontal, 12).frame(minHeight: 36)
                 .background(Capsule().fill(StrandPalette.metricCyan.opacity(0.14)))
@@ -264,7 +264,7 @@ struct ForgeLogSheet: View {
                 .foregroundStyle(ForgeColor.accent)
                 .frame(width: 60, height: 60)
                 .background(Circle().fill(ForgeColor.fill))
-            Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
         }
     }
 

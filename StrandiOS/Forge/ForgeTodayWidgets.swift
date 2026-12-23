@@ -443,10 +443,10 @@ struct ForgeTodayWidgetArea: View {
                     // On a card of its own: the picture behind it changes with the hour.
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text("Edit Today").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            Text("Edit Today").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                             Spacer()
                             Button { withAnimation(.snappy) { editing = false } } label: {
-                                Text("Done").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
+                                Text("Done").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.onAccent)
                                     .padding(.horizontal, 16).frame(minHeight: 36)
                                     .background(Capsule().fill(ForgeColor.accent))
                                     .tapArea(4)
@@ -505,7 +505,7 @@ struct ForgeTodayWidgetArea: View {
                 }
             }
             Toggle(isOn: $showsTimeline.animation(.snappy)) {
-                Text("Show the timeline").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text("Show the timeline").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             }
             .tint(ForgeColor.accent)
             if showsTimeline {
@@ -521,7 +521,7 @@ struct ForgeTodayWidgetArea: View {
 
     private func layoutChoice<Choice: View>(_ title: LocalizedStringKey, @ViewBuilder choice: () -> Choice) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            Text(title).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
             choice().pickerStyle(.segmented).labelsHidden()
         }
     }
@@ -1203,7 +1203,7 @@ struct ForgeMomentumWidget: View {
                 if rows.count > 1 {
                     Divider().overlay(ForgeColor.hairline)
                     NavigationLink(value: MoreDestination.momentum) {
-                        Text("\(rows.count - 1) more").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        Text("\(rows.count - 1) more").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -1440,7 +1440,7 @@ struct ForgeMeasureWidget: View {
                         Text(verbatim: value).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
                         let beside = goalText.map { ["/ " + $0, unit].filter { !$0.isEmpty }.joined(separator: " ") } ?? unit
                         if !beside.isEmpty {
-                            Text(verbatim: beside).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                            Text(verbatim: beside).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         }
                         Spacer(minLength: 6)
                         if let delta = Self.delta(key: key, values: values) {
@@ -2208,7 +2208,7 @@ struct ForgeEnergyWidget: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
                             Text(verbatim: Self.whole(total)).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                            Text(verbatim: "kcal").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                            Text(verbatim: "kcal").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         }
                         Text("Burned so far").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
@@ -2271,7 +2271,7 @@ struct ForgeEnergyWidget: View {
     private func figure(_ color: Color, _ title: String, _ value: Double?) -> some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(title).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+            Text(title).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             Spacer(minLength: 4)
             Text(verbatim: value.map(Self.whole) ?? "–")
                 .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.text)

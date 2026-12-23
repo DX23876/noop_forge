@@ -241,7 +241,7 @@ struct StudioPlanView: View {
             Label(String(localized: "Ready for the next level?"), systemImage: "figure.stand")
                 .font(.system(.headline, design: .rounded)).foregroundStyle(ForgeColor.text)
             Text(StudioBalanceText.level(next))
-                .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
                 Button(String(localized: "Step up")) {
@@ -332,7 +332,7 @@ struct StudioPlanView: View {
             Spacer()
             if let phase = plan.phase(ofWeek: selected)?.phase {
                 Text(StudioPhaseText.name(phase))
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.overDate)
                     .foregroundStyle(ForgeColor.text)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 4)
@@ -465,7 +465,7 @@ struct StudioOutlookRow: View {
             }
             Spacer(minLength: 0)
             Text(StudioGoalText.coverageWord(outlook.coverage))
-                .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
         }
         .forgeCard()
         .accessibilityElement(children: .combine)

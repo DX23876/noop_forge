@@ -124,7 +124,7 @@ struct ForgeScoreDayBar: View {
             arrow("chevron.left", label: ScoreDayText.previous, to: control.navigation?.previousDay)
             Button { picking = true } label: {
                 HStack(spacing: 6) {
-                    Text(verbatim: control.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: control.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Image(systemName: "calendar").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
                         .accessibilityHidden(true)
@@ -230,7 +230,7 @@ struct ForgeCalendarDayRow: View {
     var body: some View {
         NavigationLink(value: ForgeRoute.scoreDay(.charge, day: day)) {
             HStack(spacing: 8) {
-                Text(verbatim: ForgeScoreDayBar.title(day)).font(.system(.subheadline, weight: .semibold))
+                Text(verbatim: ForgeScoreDayBar.title(day)).font(ForgeFont.rowLabel)
                 Spacer(minLength: 8)
                 Text(verbatim: charge.map { "\(Int($0.rounded())) %" } ?? "–").font(ForgeFont.figure(17))
                 Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
@@ -522,7 +522,7 @@ struct ForgeDayWorkoutRow: View {
                 Text(Repository.sessionName(row, titles: repo.sessionTitles))
                     .font(.system(.callout)).foregroundStyle(ForgeColor.text)
                 Text("\(start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))) · \(minutes) min")
-                    .font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)
             if let strain = row.strain {

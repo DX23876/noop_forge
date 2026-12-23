@@ -101,7 +101,7 @@ struct FoodProductEditSheet: View {
                 if check.isMissing || check.disagrees {
                     Button(action: takeComputed) {
                         Text("Use \(FoodText.kcal(check.computed)) kcal")
-                            .font(.system(.subheadline, weight: .semibold))
+                            .font(ForgeFont.rowLabel)
                             .foregroundStyle(ForgeColor.accent)
                             .padding(.horizontal, 14).frame(minHeight: 36)
                             .background(Capsule().fill(ForgeColor.accent.opacity(ForgeOpacity.wash)))
@@ -217,7 +217,7 @@ struct FoodProductEditSheet: View {
     private var saveButton: some View {
         Button(action: save) {
             Text(saving ? String(localized: "Saving") : String(localized: "Save values"))
-                .font(.system(.headline))
+                .font(ForgeFont.cardTitle)
                 .foregroundStyle(ForgeColor.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(Capsule().fill(complete ? ForgeColor.accent : ForgeColor.fill))

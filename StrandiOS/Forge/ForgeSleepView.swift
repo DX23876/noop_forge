@@ -388,7 +388,7 @@ struct ForgeSleepView: View {
                 Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
                 NextAlarmStatement { alarm in
                     Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · \(alarm)")
-                        .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -628,7 +628,7 @@ struct ForgeSleepView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "\(Night.clockString(nap.effectiveStartTs)) – \(Night.clockString(nap.endTs))")
-                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Text(ForgeTodayView.hoursMinutes(Double(nap.endTs - nap.effectiveStartTs) / 60))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }

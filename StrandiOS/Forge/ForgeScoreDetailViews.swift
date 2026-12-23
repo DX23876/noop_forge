@@ -354,7 +354,7 @@ struct ForgeDailyChart: View {
                 Spacer()
                 if let history {
                     NavigationLink(value: history) {
-                        Text("History").font(.system(.subheadline)).foregroundStyle(ForgeColor.accent)
+                        Text("History").font(ForgeFont.body).foregroundStyle(ForgeColor.accent)
                     }
                 }
             }
@@ -414,7 +414,7 @@ struct ForgeDailyChart: View {
                         (at: Double(i), when: spokenLabel(i), value: p.1)
                     }), as: .number(decimals: maxValue <= 21 ? 1 : 0))
                     if let caption {
-                        Text(caption).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                        Text(caption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else if loading {
@@ -466,7 +466,7 @@ struct ForgeDetailHeader: View {
                 // Which day the page is about, in sentence case under the title: tracked capitals above
                 // it read as a label from another app.
                 if let overline, overline != scoreDay?.title {
-                    Text(overline).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    Text(overline).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
                 if let scoreDay { ForgeScoreDayBar(control: scoreDay).padding(.top, 4) }
             }
@@ -520,7 +520,7 @@ struct ForgeWhyRow: View {
 
     // Driver labels come from the analytics package in English; the catalog carries their translations.
     private var labelText: some View {
-        Text(LocalizedStringKey(label)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+        Text(LocalizedStringKey(label)).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
     }
 
     private var valueText: some View {
@@ -539,7 +539,7 @@ struct ForgeWhyRow: View {
                 valueText
                 Spacer(minLength: 8)
                 if let usual {
-                    Text(usual).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                    Text(usual).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }

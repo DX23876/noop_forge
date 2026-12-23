@@ -59,7 +59,7 @@ struct StudioEnduranceEditor: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(String(localized: "Session profile"))
-                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .font(ForgeFont.headerTitle)
                     .foregroundStyle(ForgeColor.text)
                 Spacer()
                 Text(String(localized: "Tap a bar to change it"))
@@ -107,7 +107,7 @@ struct StudioEnduranceEditor: View {
                 StudioEnduranceEdit.setRepeats(group: index, value, in: &session)
             }), in: StudioEnduranceEdit.repeatsRange) {
                 Text(String(localized: "Repeat \(group.repeats)×"))
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.text)
                     .textCase(nil)
             }
@@ -138,7 +138,7 @@ struct StudioEnduranceEditor: View {
                 }
                 Spacer(minLength: 8)
                 Text(StudioStepText.length(step.length))
-                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .font(ForgeFont.headerTitle)
                     .foregroundStyle(ForgeColor.text)
                     .monospacedDigit()
             }

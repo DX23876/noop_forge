@@ -98,7 +98,7 @@ struct ForgeQuickLogCard: View {
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.text).lineLimit(2)
             Spacer(minLength: 8)
             Button { Task { await undo() } } label: {
-                Text("Undo").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                Text("Undo").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
                     .frame(minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)

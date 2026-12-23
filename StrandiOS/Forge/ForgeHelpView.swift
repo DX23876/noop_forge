@@ -30,7 +30,7 @@ struct ForgeHelpView: View {
                     }
                     .buttonStyle(.bordered)
                     Spacer()
-                    Toggle(isOn: $tipsOn) { Text("Tips").font(.system(.subheadline)) }
+                    Toggle(isOn: $tipsOn) { Text("Tips").font(ForgeFont.body) }
                         .fixedSize()
                         .onChange(of: tipsOn) { _, on in HelpTips.setEnabled(on) }
                 }
@@ -46,7 +46,7 @@ struct ForgeHelpView: View {
                     if !rows.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(section.title)
-                                .font(.system(.footnote, weight: .semibold))
+                                .font(ForgeFont.overDate)
                                 .textCase(.uppercase)
                                 .foregroundStyle(ForgeColor.secondary)
                                 .padding(.leading, 16)
@@ -119,7 +119,7 @@ struct ForgeHelpRow: View {
                     .foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(topic.body)
-                    .font(.system(.footnote))
+                    .font(ForgeFont.caption)
                     .foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if topic.target != nil {
