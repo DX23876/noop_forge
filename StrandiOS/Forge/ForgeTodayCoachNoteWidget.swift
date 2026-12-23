@@ -7,11 +7,12 @@ import StrandDesign
 struct ForgeCoachNoteWidget: View {
     @Environment(\.forgeOpenCoach) private var openCoach
 
+    /// The stored brief with the moment it was written, so one from an earlier day says which.
+    private let brief = WidgetCoachBrief.load()
+
     private var note: String? {
-        guard let text = UserDefaults(suiteName: WidgetSnapshot.suiteName)?.string(forKey: "coachBrief.widgetText")?
-            .replacingOccurrences(of: "**", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-        return text.split(separator: "\n").first.map(String.init)
+        brief?.text.replacingOccurrences(of: "**", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(separator: "\n").first.map(String.init)
     }
 
     var body: some View {
@@ -36,6 +37,9 @@ struct ForgeCoachNoteWidget: View {
                 Text(verbatim: note).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                if let age = brief?.age(at: Date()) {
+                    Text(verbatim: age).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
             } else {
                 ForgeTileEmpty(symbol: nil, text: String(localized: "No note yet. The coach writes one with its morning brief."),
                                tint: StrandPalette.metricPurple)

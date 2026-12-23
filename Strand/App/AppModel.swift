@@ -4263,7 +4263,6 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Stores the completed import summary (and typed failure flag) on the matching source card.
     /// A picker that could not hand the file over.
     func failImport(_ kind: DataSourceImportKind, error: Error) { failImport(kind, ImportFailure(error)) }
 
@@ -4281,6 +4280,7 @@ final class AppModel: ObservableObject {
         finishImport(kind, summary: ImportProblemText.message(failure.problem, source ?? named), failed: true)
     }
 
+    /// Stores the completed import summary (and typed failure flag) on the matching source card.
     private func finishImport(_ source: DataSourceImportKind, summary: String, failed: Bool = false) {
         switch source {
         case .whoop:
