@@ -113,7 +113,10 @@ extension IntervalsICUSync {
     private func planOutChanges(_ input: IntervalsICUPlanOutInput,
                                 settings: IntervalsICUSettings) async throws -> IntervalsICUPlanOut.Changes {
         // A failed read throws: an empty plan here would take every session off the calendar.
-        let plan = try await reader.store.studioPlans(status: .active).first?.plan
+        let row = try await reader.store.studioPlans(status: .active).first
+        let plan = row?.plan
+        // The same for a plan this version cannot read (written by a newer one).
+        if row != nil, plan == nil { throw IntervalsICUError.decode }
         let today = IntervalsICUEvents.dayKey(clock())
         var names: [String: String] = [:]
         if let plan, plan.totalWeeks > 0 {

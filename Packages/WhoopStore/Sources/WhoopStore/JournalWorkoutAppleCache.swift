@@ -172,24 +172,28 @@ extension WhoopStore {
     public func upsertWorkoutKeepingDaySteps(_ row: WorkoutRow, deviceId: String, day: String,
                                              dayFrom: Int, dayTo: Int) async throws -> Int? {
         try syncWrite { db in
-            let replacedSteps = try Int.fetchOne(db, sql: """
-                SELECT COALESCE(steps, 0) FROM workout WHERE deviceId = ? AND startTs = ? AND sport = ?
-                """, arguments: [deviceId, row.startTs, row.sport]) ?? 0
+            func daySum() throws -> Int {
+                try Int.fetchOne(db, sql: """
+                    SELECT COALESCE(SUM(steps), 0) FROM workout
+                    WHERE deviceId = ? AND steps IS NOT NULL AND startTs >= ? AND startTs < ?
+                    """, arguments: [deviceId, dayFrom, dayTo]) ?? 0
+            }
+            let stored = try Int.fetchOne(db, sql: "SELECT steps FROM dailyMetric WHERE deviceId = ? AND day = ?",
+                                          arguments: [deviceId, day])
+            let unaccounted = max(0, (stored ?? 0) - (try daySum()))
+            // The replaced session is one of those from before its own `steps`: its steps are in the day's total already.
+            let replacesCounted = try Bool.fetchOne(db, sql: """
+                SELECT steps IS NULL FROM workout WHERE deviceId = ? AND startTs = ? AND sport = ?
+                """, arguments: [deviceId, row.startTs, row.sport]) ?? false
             try Self.writeWorkout(row, deviceId: deviceId, in: db)
-            let total = try Int.fetchOne(db, sql: """
-                SELECT COALESCE(SUM(steps), 0) FROM workout
-                WHERE deviceId = ? AND steps IS NOT NULL AND startTs >= ? AND startTs < ?
-                """, arguments: [deviceId, dayFrom, dayTo]) ?? 0
+            let sum = try daySum()
+            let total = replacesCounted ? max(sum, stored ?? 0) : sum + unaccounted
             if total > 0 {
                 try db.execute(sql: """
                     INSERT INTO dailyMetric (deviceId, day, steps) VALUES (?, ?, ?)
                     ON CONFLICT(deviceId, day) DO UPDATE SET steps = excluded.steps
                     """, arguments: [deviceId, day, total])
                 return total
-            }
-            guard replacedSteps > 0 else {
-                return try Int.fetchOne(db, sql: "SELECT steps FROM dailyMetric WHERE deviceId = ? AND day = ?",
-                                        arguments: [deviceId, day])
             }
             try db.execute(sql: "UPDATE dailyMetric SET steps = NULL WHERE deviceId = ? AND day = ? AND steps IS NOT NULL",
                            arguments: [deviceId, day])

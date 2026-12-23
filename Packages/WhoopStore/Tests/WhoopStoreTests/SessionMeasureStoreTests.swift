@@ -47,6 +47,19 @@ final class SessionMeasureStoreTests: XCTestCase {
         XCTAssertEqual(all, [power(1_000_000, [200]), power(1_000_000, [210], .file)])
     }
 
+    /// A corrected file no longer has the broken power channel or the wrong lengths: both go, a sensor's own copy stays.
+    func testACorrectedFileReplacesEverythingItBroughtBefore() async throws {
+        let store = try await store(ride)
+        try await store.saveSessionSeries([power(1_000_000, [200])], for: ride)
+        let length = PoolLength(startTs: 1_000_000, seconds: 30, meters: 25, strokes: 12, style: nil)
+        try await store.replaceSessionMeasures([power(1_000_000, [2_000], .file)], poolLengths: [length], source: .file, for: ride)
+        try await store.replaceSessionMeasures([], poolLengths: [], source: .file, for: ride)
+        let all = try await store.sessionSeries(for: ride)
+        XCTAssertEqual(all, [power(1_000_000, [200])])
+        let lengths = try await store.poolLengths(for: ride)
+        XCTAssertTrue(lengths.isEmpty)
+    }
+
     func testAMeasurementWithoutItsWorkoutIsRefused() async throws {
         let store = try await store()
         do {

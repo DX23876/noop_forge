@@ -80,6 +80,16 @@ final class LabBloodPressureTests: XCTestCase {
         XCTAssertFalse(refused)
     }
 
+    func testAReadingMovedIntoTheWindowLeavesNothingOnItsOldDay() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.replaceHealthBloodPressureSnapshot([health("a", "2026-10-01", 1_000, 120, 80)],
+                                                           source: "health-connect", from: "2026-01-01", to: "2026-12-31")
+        try await store.replaceHealthBloodPressureSnapshot([health("a", "2026-12-01", 2_000, 120, 80)],
+                                                           source: "health-connect", from: "2026-11-15", to: "2026-12-31")
+        let systolic = try await projected(store, "bp_systolic")
+        XCTAssertEqual(systolic, ["2026-12-01": 120])
+    }
+
     func testUnreadableNumbersStayOutAndTheAxisHoldsEveryReading() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.replaceHealthBloodPressureSnapshot(

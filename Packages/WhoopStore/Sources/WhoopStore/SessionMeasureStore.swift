@@ -29,6 +29,17 @@ extension WhoopStore {
         try syncWrite { db in for s in series { try Self.write(s, key: key, now: now, in: db) } }
     }
 
+    /// Everything one source measured in a workout, series and pool lengths, in place of what it brought before.
+    public func replaceSessionMeasures(_ series: [SessionSeries], poolLengths: [PoolLength], source: MeasureSource,
+                                       for key: WorkoutKey, now: Date = Date()) async throws {
+        try syncWrite { db in
+            try db.execute(sql: "DELETE FROM sessionSeries WHERE deviceId = ? AND startTs = ? AND sport = ? AND source = ?",
+                           arguments: [key.deviceId, key.startTs, key.sport, source.rawValue])
+            for s in series { try Self.write(s, key: key, now: now, in: db) }
+            try Self.write(poolLengths, source: source, key: key, in: db)
+        }
+    }
+
     private static func write(_ s: SessionSeries, key: WorkoutKey, now: Date, in db: Database) throws {
         try db.execute(sql: """
             INSERT INTO sessionSeries (deviceId, startTs, sport, kind, source, firstTs, measuredSeconds, updatedAtTs, samples)

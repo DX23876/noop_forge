@@ -78,6 +78,23 @@ final class ActivityFileDayStepsTests: XCTestCase {
         XCTAssertEqual(total, 8_000)
     }
 
+    /// On such a day a second walk adds its steps, and importing the old walk again counts it once.
+    func testAWalkAddsToATotalNoSessionAccountsFor() async throws {
+        let store = try await store()
+        let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(morning)))
+        await importFit(store, start: morning, strides: 4_000)
+        try await store.registryWriter.write { db in
+            try db.execute(sql: "UPDATE workout SET steps = NULL WHERE deviceId = ?",
+                           arguments: [ActivityFileImporter.sourceId])
+        }
+        await importFit(store, start: morning + 7_200, strides: 1_000)
+        var total = try await fileTotal(store, day: day)
+        XCTAssertEqual(total, 10_000)
+        await importFit(store, start: morning, strides: 4_000)
+        total = try await fileTotal(store, day: day)
+        XCTAssertEqual(total, 10_000, "the old walk's steps are in the total already")
+    }
+
     func testACorrectedStepCountReplacesTheOldOne() async throws {
         let store = try await store()
         await importFit(store, start: morning, strides: 2_000)
@@ -117,7 +134,7 @@ final class ActivityFileDayStepsTests: XCTestCase {
         _ = try await store.upsertDailyMetrics([DailyMetric(
             day: day, totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
             disturbances: nil, restingHr: 51, avgHrv: nil, recovery: nil, strain: nil, exerciseCount: nil,
-            steps: 100, activeKcalEst: 250)], deviceId: ActivityFileImporter.sourceId)
+            steps: nil, activeKcalEst: 250)], deviceId: ActivityFileImporter.sourceId)
         await importFit(store, start: morning, strides: 2_000)
         var row = try await store.dailyMetrics(deviceId: ActivityFileImporter.sourceId, from: day, to: day).first
         XCTAssertEqual(row?.steps, 4_000)

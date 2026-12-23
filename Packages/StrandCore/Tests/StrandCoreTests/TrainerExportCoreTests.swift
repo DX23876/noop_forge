@@ -169,6 +169,20 @@ final class TrainerExportCoreTests: XCTestCase {
                          clock: { StoreReader.localDay(fromKey: "2026-12-21")!.addingTimeInterval(12 * 3_600) })
     }
 
+    /// A plan written by a newer version cannot be read here. That is not "no plan": nothing comes off the calendar.
+    func testAPlanThatCannotBeReadTakesNothingOffTheCalendar() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertStudioPlan(StoredStudioPlan(id: "p", json: "{}", status: .active, createdAt: 0, updatedAt: 0))
+        try await store.upsertIntervalsICULink(kind: .planOut, localKey: "forge-plan-p-0-s1", remoteID: "7",
+                                               day: "2099-12-21", payloadHash: "h", updatedAt: 0)
+        let wire = IntervalsICUFacadeTests.ScriptedTransport([:])
+        do {
+            _ = try await sync(store, wire).sendPlan(IntervalsICUPlanOutInput(profile: athlete()) { _ in "Ride" })
+            XCTFail("an unreadable plan must not be sent as an empty one")
+        } catch {}
+        XCTAssertEqual(wire.keys, [])
+    }
+
     func testThePlanGoesOnlyWithTheSwitchIsRememberedAndComesOffAgain() async throws {
         let store = try await WhoopStore.inMemory()
         let saved = try await store.saveStudioPlan(plan([ride()]), status: .active)

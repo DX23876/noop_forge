@@ -79,8 +79,10 @@ extension WhoopStore {
                 }
             guard old != new else { return false }
             try db.execute(sql: "DELETE FROM labMarker WHERE \(filter)", arguments: window)
+            var left = Set<String>()
             for row in new {
                 // A reading moved to another day in the health store keeps its id; the window it left was not read.
+                left.formUnion(try String.fetchAll(db, sql: "SELECT day FROM labMarker WHERE id = ?", arguments: [row.id]))
                 try db.execute(sql: "DELETE FROM labMarker WHERE id = ?", arguments: [row.id])
                 try db.execute(sql: """
                     INSERT INTO labMarker(id, deviceId, markerKey, category, day, takenAt, value, unit, source)
@@ -89,7 +91,7 @@ extension WhoopStore {
                         id = excluded.id, day = excluded.day, value = excluded.value
                     """, arguments: [row.id, row.deviceId, row.markerKey, row.category, row.day, row.takenAt, row.value, row.unit, row.source])
             }
-            try reprojectBloodPressure(db, days: Set((old + new).map(\.day)))
+            try reprojectBloodPressure(db, days: Set((old + new).map(\.day)).union(left))
             return true
         }
     }

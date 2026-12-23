@@ -430,6 +430,13 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         await engine.analyzeRecent(maxDays: 3, force: true, allowDayReuse: false)
         let day = StoreReader.localDayKey(yesterday)
         let todayKey = StoreReader.localDayKey(today)
+        let scored = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: todayKey, to: todayKey).first
+        // A watch's import has a figure for every one of these days, enough of them for a score of its own.
+        try await store.upsertDailyMetrics((0..<14).map { back in
+            DailyMetric(day: StoreReader.localDayKey(Calendar.current.date(byAdding: .day, value: -back, to: today)!),
+                        totalSleepMin: 111, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil,
+                        restingHr: 60 + back % 3, avgHrv: 40 + Double(back % 5), recovery: nil, strain: nil, exerciseCount: nil)
+        }, deviceId: MetricResolver.healthConnectSource)
         let before = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: day, to: todayKey).map(\.day)
         XCTAssertTrue(before.contains(day) && before.contains(todayKey), "both days scored first: \(before)")
 
@@ -444,8 +451,10 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         let host = Host()
         let second = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: host,
                                    messages: { "\($0)" })
-        await second.analyzeRecent(maxDays: 3, force: true, allowDayReuse: true)
+        await second.analyzeRecent(maxDays: 14, force: true, allowDayReuse: true)
 
+        let kept = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: todayKey, to: todayKey).first
+        XCTAssertEqual(kept, scored, "the import's figures do not take the strap's place on a day that could not be read")
         XCTAssertTrue(host.lines.contains { $0.contains("reused 1 ") || $0.contains("reused 2 ") }, "\(host.lines)")
         let after = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: day, to: todayKey).map(\.day)
         XCTAssertTrue(after.contains(todayKey), "a day whose raw could not be read keeps its stored row: \(host.lines)")

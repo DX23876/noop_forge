@@ -3380,10 +3380,11 @@ public final class DailyAnalysis {
         let oldestDay = AnalyticsEngine.dayString(nowLocalMidnight - (maxDays - 1) * 86_400,
                                                   offsetSec: tzOffset)
         let newestDay = AnalyticsEngine.dayString(nowLocalMidnight, offsetSec: tzOffset)
+        // A day of this pass whose raw read failed counts with its stored row too, or later days would forget its night.
         let priorOwnRows = ((try? await store.dailyMetrics(
             deviceId: computedId,
             from: HealthspanWindow.dayKey(oldestDay, plus: -ChargeBaselines.windowDays),
-            to: HealthspanWindow.dayKey(oldestDay, plus: -1))) ?? [])
+            to: HealthspanWindow.dayKey(oldestDay, plus: -1))) ?? []) + unreadDays.compactMap { persistedRowsByDay[$0] }
         func importedNights(_ value: (DailyMetric) -> Double?) -> [(day: String, value: Double?)] {
             hist.map { (day: $0.day, value: value($0)) }
         }
@@ -4033,7 +4034,9 @@ public final class DailyAnalysis {
         // rather than faking a number. The strap and a real WHOOP/Apple import keep winning , we skip any day
         // already scored this pass (`dailies`) or owned by a WHOOP/Apple import. The window matches the
         // computed reconcile below, so the fold's rows survive the stale-row eviction.
+        // A day whose raw read failed keeps its stored strap row: an import's figures must not take its place.
         var importScoredDays = Set(dailies.map { $0.day }).union(importedWhoopDays).union(appleHealthDays)
+            .union(unreadDays.filter { persistedRowsByDay[$0] != nil })
         for source in MetricResolver.wearableImportSources {
             let rows = ((try? await store.dailyMetrics(deviceId: source, from: oldestDay, to: newestDay)) ?? [])
                 .sorted { $0.day < $1.day }

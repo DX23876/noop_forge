@@ -96,10 +96,8 @@ public enum ActivityFileImport {
                 try await store.insert(Streams(hr: hr), deviceId: source)
             }
             // What the file's sensors measured, beside its own row (`SessionMeasures` decides which copy of a ride counts).
-            try await store.saveSessionSeries(activity.series, for: key)
-            if !activity.poolLengths.isEmpty {
-                try await store.savePoolLengths(activity.poolLengths, source: .file, for: key)
-            }
+            // A corrected file replaces all of it: a channel or length it no longer has goes too.
+            try await store.replaceSessionMeasures(activity.series, poolLengths: activity.poolLengths, source: .file, for: key)
             return .imported(sport: sport, startTs: row.startTs)
         } catch {
             return .failed(String(describing: error))
