@@ -1505,7 +1505,7 @@ private fun TimeInBandRow(band: StressTotalsBand, hours: Int, total: Double) {
 private fun timelineTrailing(day: DaytimeStress.Result): String {
     val n = day.scored.size
     val mean = day.dayMean ?: return "${n}h"
-    return "avg " + String.format(Locale.getDefault(), "%.1f", mean) + " · ${n}h"
+    return StudioText.t("avg %@", String.format(Locale.getDefault(), "%.1f", mean)) + " · ${n}h"
 }
 
 /**

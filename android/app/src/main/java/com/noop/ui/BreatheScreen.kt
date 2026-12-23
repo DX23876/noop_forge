@@ -925,7 +925,7 @@ private fun CoherenceCard(rmssd: Double?) {
 }
 
 private fun coherenceState(rmssd: Double?): Pair<String, StrandTone> = when {
-    rmssd == null -> "No data" to StrandTone.Neutral
+    rmssd == null -> StudioText.t("No data") to StrandTone.Neutral
     rmssd < 20 -> StudioText.t("Building") to StrandTone.Warning
     rmssd < 45 -> StudioText.t("Settling") to StrandTone.Neutral
     rmssd < 80 -> StudioText.t("Coherent") to StrandTone.Positive

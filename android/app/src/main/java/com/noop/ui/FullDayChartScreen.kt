@@ -578,9 +578,9 @@ fun downsampleTimeline(points: List<TimelinePoint>, bucketSeconds: Long): List<T
 
 private fun resolutionSubtitle(points: List<TimelinePoint>, isRaw: Boolean, bucketSeconds: Long): String {
     if (points.isEmpty()) return "—"
-    if (isRaw) return "Raw · per second"
+    if (isRaw) return com.noop.core.StudioText.t("Raw · per second")
     val m = bucketSeconds / 60
-    return if (m >= 1) "$m-minute average" else "${bucketSeconds}-second average"
+    return if (m >= 1) com.noop.core.StudioText.t("%lld-minute average", m) else com.noop.core.StudioText.t("%lld-second average", bucketSeconds)
 }
 
 private fun metricColor(metric: TimelineMetric): Color = when (metric) {

@@ -345,7 +345,7 @@ private fun headsUpConfidenceLine(
 ): String? {
     if (level != IllnessSignalEngine.Level.RAISED) return null
     val d = distance ?: return null
-    return "Confidence: ${illnessConfidenceBand(d.distance)} (distance ${illnessConfidenceFormatted(d.distance)})"
+    return StudioText.t("Confidence: %@ (distance %@)", illnessConfidenceBand(d.distance), illnessConfidenceFormatted(d.distance))
 }
 
 /**
@@ -354,14 +354,14 @@ private fun headsUpConfidenceLine(
  * moderate, else slight. Identical to the Swift twin (IllnessConfidence.band).
  */
 private fun illnessConfidenceBand(distance: Double): String = when {
-    distance >= 3.5 -> "strong"
-    distance >= 2.5 -> "moderate"
-    else -> "slight"
+    distance >= 3.5 -> StudioText.t("strong")
+    distance >= 2.5 -> StudioText.t("moderate")
+    else -> StudioText.t("slight")
 }
 
-/** One-decimal display value for the distance, locale-independent. Mirrors iOS String(format: "%.1f"). */
+/** One-decimal display value for the distance, in the app's number format as on iOS. */
 private fun illnessConfidenceFormatted(distance: Double): String =
-    String.format(java.util.Locale.US, "%.1f", distance)
+    String.format(java.util.Locale.getDefault(), "%.1f", distance)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
