@@ -87,6 +87,7 @@ private fun compactEffortColor(dark: Boolean): ColorProvider =
 
 @Composable
 private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
+    val context = androidx.glance.LocalContext.current
     val surface = compactWidgetSurface(dark)
     val textPrimary = compactWidgetTextPrimary(dark)
     val textSecondary = compactWidgetTextSecondary(dark)
@@ -112,14 +113,14 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 iconRes = R.drawable.ic_widget_rest,
                 pct = snap.restPct,
                 color = snap.restPct?.let { compactBandColor(it, dark) } ?: textSecondary,
-                modifier = GlanceModifier.defaultWeight(),
+                modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "rest")),
             )
             CompactScoreCell(
                 label = uiString(R.string.fw_charge),
                 iconRes = R.drawable.ic_widget_charge,
                 pct = snap.recoveryPct,
                 color = snap.recoveryPct?.let { compactBandColor(it, dark) } ?: textSecondary,
-                modifier = GlanceModifier.defaultWeight(),
+                modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "charge")),
             )
             CompactScoreCell(
                 label = uiString(R.string.fw_effort),
@@ -127,7 +128,7 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 pct = snap.effortPct,
                 shown = effortText(snap.effortScore),
                 color = snap.effortPct?.let { compactEffortColor(dark) } ?: textSecondary,
-                modifier = GlanceModifier.defaultWeight(),
+                modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "effort")),
             )
         }
         Spacer(modifier = GlanceModifier.height(6.dp))

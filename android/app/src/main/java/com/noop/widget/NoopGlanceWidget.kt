@@ -103,6 +103,7 @@ private fun effortColor(dark: Boolean): ColorProvider =
 
 @Composable
 private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
+    val context = androidx.glance.LocalContext.current
     val surface = widgetSurface(dark)
     val textPrimary = widgetTextPrimary(dark)
     val textSecondary = widgetTextSecondary(dark)
@@ -131,7 +132,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 color = snap.restPct?.let { bandColor(it, dark) } ?: textSecondary,
                 valueSize = 22.sp,
                 textSecondary = textSecondary,
-                modifier = GlanceModifier.defaultWeight(),
+                modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "rest")),
             )
             ScoreCell(
                 label = uiString(R.string.fw_charge),
@@ -139,7 +140,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 color = snap.recoveryPct?.let { bandColor(it, dark) } ?: textSecondary,
                 valueSize = 30.sp,
                 textSecondary = textSecondary,
-                modifier = GlanceModifier.defaultWeight(),
+                modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "charge")),
             )
             ScoreCell(
                 label = uiString(R.string.fw_effort),
@@ -148,7 +149,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 color = snap.effortPct?.let { effortColor(dark) } ?: textSecondary,
                 valueSize = 22.sp,
                 textSecondary = textSecondary,
-                modifier = GlanceModifier.defaultWeight(),
+                modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "effort")),
             )
         }
         Spacer(modifier = GlanceModifier.height(8.dp))

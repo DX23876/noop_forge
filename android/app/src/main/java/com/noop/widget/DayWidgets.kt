@@ -218,7 +218,7 @@ object ScoreNavigation {
     }
 }
 
-private fun openScoreIntent(context: Context, key: String): android.content.Intent =
+internal fun openScoreIntent(context: Context, key: String): android.content.Intent =
     android.content.Intent(context, MainActivity::class.java).putExtra(ScoreNavigation.EXTRA, key)
         // A distinct data per ring, so the three taps stay three intents and do not collapse into one.
         .setData(android.net.Uri.parse("noop://metric/$key"))
@@ -253,7 +253,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
         // The small widget is Charge alone, so all of it opens Charge (iOS `widgetURL(WidgetScoreLink.charge)`).
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
             .clickable(if (wide) actionStartActivity<MainActivity>()
-                       else androidx.glance.appwidget.action.actionStartActivity(openScoreIntent(context, "charge")))
+                       else openScoreAction(context, "charge"))
             .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -262,7 +262,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
             ScoreAge(snap.chargeAge, ink, 9)
         } else {
             // Each ring opens its own score's page.
-            fun open(key: String) = androidx.glance.appwidget.action.actionStartActivity(openScoreIntent(context, key))
+            fun open(key: String) = openScoreAction(context, key)
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(GlanceModifier.defaultWeight().clickable(open("charge")), contentAlignment = Alignment.Center) {
                     Ring(charge, null, context.getString(R.string.fw_charge), chargeTint, ink, ringSize)
@@ -294,7 +294,7 @@ private fun EnergyContent(energy: DayWidgets.Energy?, dark: Boolean) {
     val wide = LocalSize.current.width >= 250.dp
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
-            .clickable(actionStartActivity<MainActivity>()).padding(12.dp),
+            .clickable(openPageAction(context, WidgetPage.Energy)).padding(12.dp),
     ) {
         Text(context.getString(R.string.fw_energy), style = TextStyle(color = ColorProvider(ink.effort), fontSize = 13.sp, fontWeight = FontWeight.Bold))
         val total = energy?.total
@@ -325,7 +325,7 @@ private fun FoodContent(food: DayWidgets.Food?, dark: Boolean) {
     val fat = Color(if (dark) 0xFF4FC3F7 else 0xFF0A84C6)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
-            .clickable(actionStartActivity<MainActivity>()).padding(12.dp),
+            .clickable(openPageAction(context, WidgetPage.Food)).padding(12.dp),
     ) {
         Text(context.getString(R.string.fw_nutrition), style = TextStyle(color = ColorProvider(ink.green), fontSize = 13.sp, fontWeight = FontWeight.Bold))
         Text(food?.let { kcal(it.left ?: it.eaten) } ?: "–", style = TextStyle(color = ColorProvider(ink.text),

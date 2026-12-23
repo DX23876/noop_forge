@@ -103,6 +103,9 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 coachOpen = false
                 if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
+            // Every other widget's tap: its page over the tabs, or its tab (`WidgetPage`).
+            ForgeWidgetPageHost(viewModel, close = { moreOpen = false; settingsOpen = false; coachOpen = false },
+                                onOpenSettings = { settingsOpen = true }, onOpenCoach = openCoach?.let { open -> { open(null) } })
             ForgeDemoStart.SelectTab()
             when (tab) {
                 // The four tabs a connected source feeds carry the pull gesture (`ForgePullToRefresh`),

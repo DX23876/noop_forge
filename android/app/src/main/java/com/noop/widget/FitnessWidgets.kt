@@ -19,7 +19,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
@@ -40,7 +39,6 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.noop.R
 import com.noop.ui.EffortScale
-import com.noop.ui.MainActivity
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
 import com.noop.ui.isRunningDay
@@ -312,7 +310,7 @@ internal fun FitnessWidgetContent(kind: FitnessWidgets.Kind, payload: FitnessWid
     val dims = Dims(size.width.value, size.height.value, context.resources.displayMetrics.density)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
-            .clickable(actionStartActivity<MainActivity>()).padding(12.dp),
+            .clickable(openPageAction(context, kind.page)).padding(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
         when (kind) {

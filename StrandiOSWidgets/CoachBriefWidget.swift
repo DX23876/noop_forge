@@ -163,6 +163,7 @@ struct CoachBriefWidget: Widget {
         StaticConfiguration(kind: Self.kind, provider: CoachBriefProvider()) { entry in
             if #available(iOS 17.0, *) {
                 CoachBriefWidgetView(entry: entry)
+                    .widgetURL(URL(string: "noop://coach"))
                     .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget)
             } else {
                 CoachBriefWidgetView(entry: entry)
