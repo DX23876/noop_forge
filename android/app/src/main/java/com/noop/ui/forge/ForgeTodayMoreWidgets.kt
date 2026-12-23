@@ -88,6 +88,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
     var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis() / 1000) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() / 1000 } }
     val need = remember(now) { WindDownStore.from(context).sleepNeedMinutes }
+    // The Sleep tab's own reading, so both cards name the same night between midnight and 04:00.
     val bed = rememberTomorrowWake(viewModel).minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
     // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.

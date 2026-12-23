@@ -22,6 +22,8 @@ struct JournalDayCard: View {
     var title: String?
     /// One short line under the title, in place of the date.
     var subtitle: String?
+    /// Entries the host asks itself, right beside this card: they count in the ring but are not asked again here.
+    var askedElsewhere: Set<String> = []
 
     @State private var editing: JournalEditTarget?
     @State private var showCatalog = false
@@ -40,7 +42,10 @@ struct JournalDayCard: View {
                 }
                 JournalCard { dayCheck(page) }
                 if !model.stacks.isEmpty { JournalCard { stackRow } }
-                ForEach(page.groups, id: \.category) { group in groupSection(group, page: page) }
+                ForEach(page.groups, id: \.category) { group in
+                    let rows = group.rows.filter { !askedElsewhere.contains($0.id) }
+                    if !rows.isEmpty { groupSection(group, rows: rows, page: page) }
+                }
                 if !page.mostlySame.isEmpty { mostlySame(page) }
                 // Below the questions: the morning's task comes first, and the hint sits beside the actions that
                 // act on it (what to ask about).
@@ -321,14 +326,14 @@ struct JournalDayCard: View {
 
     // MARK: - Groups
 
-    private func groupSection(_ group: JournalBook.Group, page: JournalBook.DayPage) -> some View {
+    private func groupSection(_ group: JournalBook.Group, rows: [JournalBook.Row], page: JournalBook.DayPage) -> some View {
         let tint = JournalTint.category(group.category)
         return VStack(alignment: .leading, spacing: 8) {
             JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category),
                             hue: JournalTint.menuRole(group.category))
                 .padding(.horizontal, 4)
                 .padding(.top, 8)
-            tiles(group.rows, tint: tint, page: page)
+            tiles(rows, tint: tint, page: page)
         }
     }
 

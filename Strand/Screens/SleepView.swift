@@ -1297,7 +1297,7 @@ struct SleepView: View {
         // Light display smoothing (90s) keeps WHOOP's fine tick texture while dropping epoch noise;
         // the hypnogram needed 300s because stages shared one staircase — rows tolerate detail.
         let smoothed = Hypnogram.displaySmoothed(intervals.sorted { $0.start < $1.start }, minDuration: 90)
-        let origin = smoothed.first?.start ?? 0
+        let origin = Night.chartOrigin
         let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             // WHOOP's hero pair: HOURS OF SLEEP + RESTORATIVE SLEEP (deep + REM), each against

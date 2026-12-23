@@ -59,122 +59,6 @@
         }
       }
     },
-    "%@ longer than usual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ länger als üblich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ más de lo habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de plus que d’habitude"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in più del solito"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ dłużej niż zwykle"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ mais do que o habitual"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "на %@ дольше обычного"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "比平常多 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "比平常多 %@"
-          }
-        }
-      }
-    },
-    "%@ shorter than usual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kürzer als üblich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ menos de lo habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de moins que d’habitude"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in meno del solito"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ krócej niż zwykle"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ menos do que o habitual"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "на %@ короче обычного"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "比平常少 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "比平常少 %@"
-          }
-        }
-      }
-    },
     "A heavy leg day came right after a hard session; it moved." : {
       "localizations" : {
         "de" : {
@@ -345,64 +229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比不騎車時慢約 %lld %%"
-          }
-        }
-      }
-    },
-    "Alarm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wecker"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réveil"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sveglia"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Budzik"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarme"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Будильник"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "闹钟"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鬧鐘"
           }
         }
       }
@@ -1163,64 +989,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找到平穩的節奏，不要追第一集團"
-          }
-        }
-      }
-    },
-    "for %@ h of sleep" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "für %@ h Schlaf"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "para %@ h de sueño"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pour %@ h de sommeil"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "per %@ h di sonno"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "na %@ h snu"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "para %@ h de sono"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "на %@ ч сна"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可睡 %@ 小时"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可睡 %@ 小時"
           }
         }
       }
@@ -4121,64 +3889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跑步、騎車、鐵人三項和鐵人兩項有此頁面。你的計畫仍會為那一天訓練。"
-          }
-        }
-      }
-    },
-    "Set an alarm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wecker stellen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pon una alarma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Régler un réveil"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imposta una sveglia"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ustaw budzik"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Definir um alarme"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поставить будильник"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置闹钟"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定鬧鐘"
           }
         }
       }
@@ -17611,122 +17321,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為什麼我今天的Recovery低？"
-          }
-        }
-      }
-    },
-    "Wide · seven nights against your usual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breit · sieben Nächte gegenüber deinem Üblichen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancho · siete noches frente a lo habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large · sept nuits par rapport à ton habitude"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largo · sette notti rispetto al solito"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szeroki · siedem nocy wobec twojej normy"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largo · sete noites face ao habitual"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Широкий · семь ночей против обычного"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "宽 · 七晚与平常对比"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "寬 · 七晚與平常對比"
-          }
-        }
-      }
-    },
-    "Wide · what you burned today and its parts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breit · was du heute verbraucht hast und woraus es besteht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancho · lo que quemaste hoy y sus partes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large · ce que tu as brûlé aujourd’hui et ses parts"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largo · quanto hai bruciato oggi e le sue parti"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szeroki · ile dziś spalono i z czego się to składa"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largo · o que gastaste hoje e as suas partes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Широкий · сколько сожжено сегодня и из чего это сложилось"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "宽 · 今日消耗及其构成"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "寬 · 今日消耗及其組成"
           }
         }
       }
@@ -954867,6 +954461,1052 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已收回"
+          }
+        }
+      }
+    },
+    "%@ (%@ of your body weight every week)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ deines Körpergewichts jede Woche)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@ of your body weight every week)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ de tu peso corporal cada semana)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ de ton poids chaque semaine)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ del tuo peso corporeo ogni settimana)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ masy ciała co tydzień)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ do teu peso corporal por semana)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@ от массы тела каждую неделю)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（每周为体重的 %2$@）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（每週為體重的 %2$@）"
+          }
+        }
+      }
+    },
+    "%@ sets/week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Sätze/Woche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sets/week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ series/semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ séries/semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ serie/settimana"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ serii/tydzień"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ séries/semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ подходов/неделя"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 组/周"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 組/週"
+          }
+        }
+      }
+    },
+    "Add your body weight in your profile and I can check this pace." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag dein Körpergewicht in deinem Profil ein, dann kann ich dieses Tempo prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your body weight in your profile and I can check this pace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu peso corporal en tu perfil y podré comprobar este ritmo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute ton poids dans ton profil et je pourrai vérifier ce rythme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il tuo peso corporeo nel profilo e potrò controllare questo ritmo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj masę ciała w profilu, a sprawdzę to tempo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona o teu peso corporal no perfil e poderei verificar este ritmo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте массу тела в профиль, и я смогу проверить этот темп."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在个人资料中填写体重，我就能检查这个速度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在個人資料中填寫體重，我就能檢查這個速度。"
+          }
+        }
+      }
+    },
+    "That works out to %@, well beyond the pace usually considered sustainable. There are good reasons to lose weight faster than usual (a deliberate cut, a high starting weight, medical supervision), so this is your call. Tell me why and I'll note it. Either way, I plan your training, not your nutrition, and that is where most of this is decided." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ergibt %@, deutlich mehr als das Tempo, das üblicherweise als auf Dauer machbar gilt. Es gibt gute Gründe, schneller als üblich abzunehmen (eine bewusste Diätphase, ein hohes Startgewicht, ärztliche Begleitung), die Entscheidung liegt also bei dir. Sag mir den Grund und ich merke ihn mir. So oder so plane ich dein Training, nicht deine Ernährung, und dort entscheidet sich das meiste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That works out to %@, well beyond the pace usually considered sustainable. There are good reasons to lose weight faster than usual (a deliberate cut, a high starting weight, medical supervision), so this is your call. Tell me why and I'll note it. Either way, I plan your training, not your nutrition, and that is where most of this is decided."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso supone %@, muy por encima del ritmo que suele considerarse sostenible. Hay buenas razones para perder peso más rápido de lo habitual (una definición planificada, un peso inicial alto, supervisión médica), así que la decisión es tuya. Dime el motivo y lo anotaré. En cualquier caso, planifico tu entrenamiento, no tu alimentación, y ahí se decide la mayor parte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait %@, bien au-delà du rythme généralement jugé tenable. Il y a de bonnes raisons de perdre du poids plus vite que d'habitude (une sèche voulue, un poids de départ élevé, un suivi médical), c'est donc à toi de décider. Dis-moi pourquoi et je le noterai. Dans tous les cas, je planifie ton entraînement, pas ton alimentation, et c'est là que presque tout se joue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Significa %@, ben oltre il ritmo di solito considerato sostenibile. Ci sono buone ragioni per perdere peso più in fretta del solito (una fase di definizione voluta, un peso iniziale alto, un controllo medico), quindi la scelta è tua. Dimmi perché e lo annoterò. In ogni caso pianifico il tuo allenamento, non la tua alimentazione, ed è lì che si decide quasi tutto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To daje %@, znacznie więcej niż tempo zwykle uznawane za możliwe do utrzymania. Są dobre powody, by chudnąć szybciej niż zwykle (celowa redukcja, wysoka masa początkowa, nadzór lekarski), więc decyzja należy do Ciebie. Powiedz mi dlaczego, a to zapiszę. Tak czy inaczej planuję Twój trening, nie odżywianie, a to tam rozstrzyga się większość."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso dá %@, bem acima do ritmo que costuma ser considerado sustentável. Há boas razões para perder peso mais depressa do que o habitual (uma fase de definição planeada, um peso inicial elevado, supervisão médica), por isso a decisão é tua. Diz-me porquê e eu registo. De qualquer forma, planeio o teu treino, não a tua alimentação, e é aí que quase tudo se decide."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получается %@, намного быстрее темпа, который обычно считают посильным надолго. Есть веские причины худеть быстрее обычного (намеренная сушка, большой начальный вес, врачебное наблюдение), так что решать вам. Скажите мне причину, и я её запишу. В любом случае я планирую ваши тренировки, а не питание, а именно там решается почти всё."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "算下来是 %@，远超通常认为可持续的速度。比平常更快减重可以有充分的理由（有计划的减脂期、起始体重较高、医生监督），所以由你决定。告诉我原因，我会记下来。无论如何，我规划的是你的训练，而不是饮食，而大部分结果取决于饮食。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "算下來是 %@，遠超通常認為可持續的速度。比平常更快減重可以有充分的理由（有計畫的減脂期、起始體重較高、醫師監督），所以由你決定。告訴我原因，我會記下來。無論如何，我規劃的是你的訓練，而不是飲食，而大部分結果取決於飲食。"
+          }
+        }
+      }
+    },
+    "That works out to %@, well beyond the pace usually considered sustainable. There are good reasons to gain weight faster than usual (getting lost weight back, medical supervision), so this is your call. Tell me why and I'll note it. Either way, I plan your training, not your nutrition, and that is where most of this is decided." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ergibt %@, deutlich mehr als das Tempo, das üblicherweise als auf Dauer machbar gilt. Es gibt gute Gründe, schneller als üblich zuzunehmen (verlorenes Gewicht zurückholen, ärztliche Begleitung), die Entscheidung liegt also bei dir. Sag mir den Grund und ich merke ihn mir. So oder so plane ich dein Training, nicht deine Ernährung, und dort entscheidet sich das meiste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That works out to %@, well beyond the pace usually considered sustainable. There are good reasons to gain weight faster than usual (getting lost weight back, medical supervision), so this is your call. Tell me why and I'll note it. Either way, I plan your training, not your nutrition, and that is where most of this is decided."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso supone %@, muy por encima del ritmo que suele considerarse sostenible. Hay buenas razones para ganar peso más rápido de lo habitual (recuperar peso perdido, supervisión médica), así que la decisión es tuya. Dime el motivo y lo anotaré. En cualquier caso, planifico tu entrenamiento, no tu alimentación, y ahí se decide la mayor parte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait %@, bien au-delà du rythme généralement jugé tenable. Il y a de bonnes raisons de prendre du poids plus vite que d'habitude (retrouver un poids perdu, un suivi médical), c'est donc à toi de décider. Dis-moi pourquoi et je le noterai. Dans tous les cas, je planifie ton entraînement, pas ton alimentation, et c'est là que presque tout se joue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Significa %@, ben oltre il ritmo di solito considerato sostenibile. Ci sono buone ragioni per aumentare di peso più in fretta del solito (recuperare peso perso, un controllo medico), quindi la scelta è tua. Dimmi perché e lo annoterò. In ogni caso pianifico il tuo allenamento, non la tua alimentazione, ed è lì che si decide quasi tutto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To daje %@, znacznie więcej niż tempo zwykle uznawane za możliwe do utrzymania. Są dobre powody, by przybierać na wadze szybciej niż zwykle (odzyskanie utraconej masy, nadzór lekarski), więc decyzja należy do Ciebie. Powiedz mi dlaczego, a to zapiszę. Tak czy inaczej planuję Twój trening, nie odżywianie, a to tam rozstrzyga się większość."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso dá %@, bem acima do ritmo que costuma ser considerado sustentável. Há boas razões para ganhar peso mais depressa do que o habitual (recuperar peso perdido, supervisão médica), por isso a decisão é tua. Diz-me porquê e eu registo. De qualquer forma, planeio o teu treino, não a tua alimentação, e é aí que quase tudo se decide."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получается %@, намного быстрее темпа, который обычно считают посильным надолго. Есть веские причины набирать вес быстрее обычного (возврат потерянного веса, врачебное наблюдение), так что решать вам. Скажите мне причину, и я её запишу. В любом случае я планирую ваши тренировки, а не питание, а именно там решается почти всё."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "算下来是 %@，远超通常认为可持续的速度。比平常更快增重可以有充分的理由（恢复失去的体重、医生监督），所以由你决定。告诉我原因，我会记下来。无论如何，我规划的是你的训练，而不是饮食，而大部分结果取决于饮食。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "算下來是 %@，遠超通常認為可持續的速度。比平常更快增重可以有充分的理由（恢復失去的體重、醫師監督），所以由你決定。告訴我原因，我會記下來。無論如何，我規劃的是你的訓練，而不是飲食，而大部分結果取決於飲食。"
+          }
+        }
+      }
+    },
+    "That's %@, on the brisk side. Doable, but keep an eye on your recovery and remember that I plan your training, not your nutrition." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind %@, eher zügig. Machbar, aber achte auf deine Erholung und denk daran, dass ich dein Training plane, nicht deine Ernährung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's %@, on the brisk side. Doable, but keep an eye on your recovery and remember that I plan your training, not your nutrition."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son %@, un ritmo algo rápido. Es factible, pero vigila tu recuperación y recuerda que planifico tu entrenamiento, no tu alimentación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait %@, un rythme plutôt soutenu. Faisable, mais surveille ta récupération et n'oublie pas que je planifie ton entraînement, pas ton alimentation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %@, un ritmo piuttosto veloce. Fattibile, ma tieni d'occhio il recupero e ricorda che pianifico il tuo allenamento, non la tua alimentazione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To %@, dość szybkie tempo. Wykonalne, ale pilnuj regeneracji i pamiętaj, że planuję Twój trening, nie odżywianie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São %@, um ritmo algo rápido. É possível, mas vigia a tua recuperação e lembra-te de que planeio o teu treino, não a tua alimentação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это %@, довольно быстрый темп. Выполнимо, но следите за восстановлением и помните, что я планирую ваши тренировки, а не питание."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 %@，速度偏快。可以做到，但要留意恢复，也请记住我规划的是你的训练，而不是饮食。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是 %@，速度偏快。可以做到，但要留意恢復，也請記住我規劃的是你的訓練，而不是飲食。"
+          }
+        }
+      }
+    },
+    "That means about %@ more sets every week (%@), a steep climb for tendons and ligaments, which adapt more slowly than muscle. If that is deliberate, tell me and I'll note it. Otherwise a later date helps a lot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das heißt jede Woche etwa %1$@ mehr Sätze (%2$@), ein steiler Anstieg für Sehnen und Bänder, die sich langsamer anpassen als Muskeln. Wenn das Absicht ist, sag es mir und ich merke es mir. Sonst hilft ein späteres Datum sehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That means about %@ more sets every week (%@), a steep climb for tendons and ligaments, which adapt more slowly than muscle. If that is deliberate, tell me and I'll note it. Otherwise a later date helps a lot."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso significa cerca de un %1$@ más de series cada semana (%2$@), una subida brusca para tendones y ligamentos, que se adaptan más despacio que el músculo. Si es a propósito, dímelo y lo anotaré. Si no, una fecha más tardía ayuda mucho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela veut dire environ %1$@ de séries en plus chaque semaine (%2$@), une hausse brutale pour les tendons et les ligaments, qui s'adaptent plus lentement que les muscles. Si c'est voulu, dis-le-moi et je le noterai. Sinon, une date plus lointaine aide beaucoup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Significa circa il %1$@ di serie in più ogni settimana (%2$@), una salita ripida per tendini e legamenti, che si adattano più lentamente dei muscoli. Se è voluto, dimmelo e lo annoterò. Altrimenti una data più lontana aiuta molto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oznacza co tydzień około %1$@ więcej serii (%2$@), stromy wzrost dla ścięgien i więzadeł, które przystosowują się wolniej niż mięśnie. Jeśli to celowe, powiedz mi, a to zapiszę. W przeciwnym razie późniejsza data bardzo pomoże."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso significa cerca de %1$@ mais séries todas as semanas (%2$@), uma subida acentuada para tendões e ligamentos, que se adaptam mais devagar do que o músculo. Se for de propósito, diz-me e eu registo. Caso contrário, uma data mais tardia ajuda muito."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это значит примерно на %1$@ больше подходов каждую неделю (%2$@), крутой рост для сухожилий и связок, которые привыкают медленнее мышц. Если это намеренно, скажите мне, и я это запишу. Иначе очень поможет более поздняя дата."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这意味着每周大约多做 %1$@ 的组数（%2$@），对肌腱和韧带来说增长太陡，它们的适应比肌肉慢。如果这是有意的，告诉我，我会记下来。否则把日期推后会很有帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這代表每週大約多做 %1$@ 的組數（%2$@），對肌腱和韌帶來說增長太陡，它們的適應比肌肉慢。如果這是有意的，告訴我，我會記下來。否則把日期延後會很有幫助。"
+          }
+        }
+      }
+    },
+    "That means about %@ more sets every week (%@), a little above the rule of thumb of a tenth more each week. Workable while you recover well. I'll keep an eye on your weekly sets." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das heißt jede Woche etwa %1$@ mehr Sätze (%2$@), etwas über der Faustregel von einem Zehntel mehr pro Woche. Machbar, solange du dich gut erholst. Ich behalte deine Sätze pro Woche im Blick."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That means about %@ more sets every week (%@), a little above the rule of thumb of a tenth more each week. Workable while you recover well. I'll keep an eye on your weekly sets."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso significa cerca de un %1$@ más de series cada semana (%2$@), un poco por encima de la regla práctica de una décima parte más por semana. Es factible mientras te recuperes bien. Estaré atento a tus series semanales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela veut dire environ %1$@ de séries en plus chaque semaine (%2$@), un peu au-dessus de la règle empirique d'un dixième de plus par semaine. Faisable tant que tu récupères bien. Je garde un œil sur tes séries de la semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Significa circa il %1$@ di serie in più ogni settimana (%2$@), un po' sopra la regola pratica di un decimo in più a settimana. Fattibile finché recuperi bene. Terrò d'occhio le tue serie settimanali."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oznacza co tydzień około %1$@ więcej serii (%2$@), trochę ponad praktyczną zasadę jednej dziesiątej więcej na tydzień. Wykonalne, dopóki dobrze się regenerujesz. Będę mieć na oku Twoje serie w tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso significa cerca de %1$@ mais séries todas as semanas (%2$@), um pouco acima da regra prática de um décimo a mais por semana. É possível enquanto recuperares bem. Vou vigiar as tuas séries semanais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это значит примерно на %1$@ больше подходов каждую неделю (%2$@), немного выше практического правила: на одну десятую больше в неделю. Выполнимо, пока вы хорошо восстанавливаетесь. Я буду следить за вашими подходами за неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这意味着每周大约多做 %1$@ 的组数（%2$@），略高于每周增加十分之一的经验法则。只要恢复良好就可行。我会留意你每周的组数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這代表每週大約多做 %1$@ 的組數（%2$@），略高於每週增加十分之一的經驗法則。只要恢復良好就可行。我會留意你每週的組數。"
+          }
+        }
+      }
+    },
+    "That needs about %@ more running every week (%@), a steep climb, and climbing too fast is where running injuries usually come from. If you have a reason to push it anyway, tell me and I'll note it. Otherwise a later date adds a lot of safety." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür müsstest du jede Woche etwa %1$@ mehr laufen (%2$@), ein steiler Anstieg. Zu schnelles Steigern ist meist die Ursache von Laufverletzungen. Wenn du trotzdem einen Grund dafür hast, sag ihn mir und ich merke ihn mir. Sonst bringt ein späteres Datum viel Sicherheit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That needs about %@ more running every week (%@), a steep climb, and climbing too fast is where running injuries usually come from. If you have a reason to push it anyway, tell me and I'll note it. Otherwise a later date adds a lot of safety."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para eso hace falta correr cerca de un %1$@ más cada semana (%2$@), una subida brusca, y subir demasiado rápido es de donde suelen venir las lesiones al correr. Si tienes un motivo para hacerlo de todos modos, dímelo y lo anotaré. Si no, una fecha más tardía aporta mucha seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faudrait courir environ %1$@ de plus chaque semaine (%2$@), une hausse brutale, et c'est en augmentant trop vite qu'on se blesse le plus souvent en courant. Si tu as une raison de le faire quand même, dis-la-moi et je la noterai. Sinon, une date plus lointaine apporte beaucoup de sécurité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovresti correre circa il %1$@ in più ogni settimana (%2$@), una salita ripida, ed è dall'aumentare troppo in fretta che di solito nascono gli infortuni nella corsa. Se hai un motivo per farlo comunque, dimmelo e lo annoterò. Altrimenti una data più lontana dà molta sicurezza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To wymaga co tydzień około %1$@ więcej biegania (%2$@), a to stromy wzrost. Właśnie ze zbyt szybkiego zwiększania zwykle biorą się kontuzje biegowe. Jeśli mimo to masz powód, powiedz mi, a to zapiszę. W przeciwnym razie późniejsza data da dużo bezpieczeństwa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para isso terias de correr cerca de %1$@ mais todas as semanas (%2$@), uma subida acentuada, e é de aumentar depressa demais que costumam vir as lesões na corrida. Se tiveres uma razão para o fazer mesmo assim, diz-me e eu registo. Caso contrário, uma data mais tardia dá muita segurança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого нужно бегать примерно на %1$@ больше каждую неделю (%2$@), это крутой рост, а беговые травмы обычно появляются именно от слишком быстрого роста. Если у вас всё же есть причина, скажите мне, и я её запишу. Иначе более поздняя дата заметно безопаснее."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这需要每周大约多跑 %1$@（%2$@），增长很陡，而跑步受伤通常正是因为加量太快。如果你仍有理由这样做，告诉我，我会记下来。否则把日期推后会安全得多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這需要每週大約多跑 %1$@（%2$@），增長很陡，而跑步受傷通常正是因為加量太快。如果你仍有理由這樣做，告訴我，我會記下來。否則把日期延後會安全得多。"
+          }
+        }
+      }
+    },
+    "That means about %@ more running every week (%@), a touch above the rule of thumb of a tenth more each week. Workable if you feel good. I'll keep an eye on your load." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das heißt jede Woche etwa %1$@ mehr laufen (%2$@), knapp über der Faustregel von einem Zehntel mehr pro Woche. Machbar, wenn du dich gut fühlst. Ich behalte deine Belastung im Blick."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That means about %@ more running every week (%@), a touch above the rule of thumb of a tenth more each week. Workable if you feel good. I'll keep an eye on your load."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso significa correr cerca de un %1$@ más cada semana (%2$@), apenas por encima de la regla práctica de una décima parte más por semana. Es factible si te sientes bien. Estaré atento a tu carga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela veut dire courir environ %1$@ de plus chaque semaine (%2$@), juste au-dessus de la règle empirique d'un dixième de plus par semaine. Faisable si tu te sens bien. Je garde un œil sur ta charge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Significa correre circa il %1$@ in più ogni settimana (%2$@), appena sopra la regola pratica di un decimo in più a settimana. Fattibile se ti senti bene. Terrò d'occhio il tuo carico."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oznacza co tydzień około %1$@ więcej biegania (%2$@), odrobinę ponad praktyczną zasadę jednej dziesiątej więcej na tydzień. Wykonalne, jeśli dobrze się czujesz. Będę mieć na oku Twoje obciążenie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso significa correr cerca de %1$@ mais todas as semanas (%2$@), ligeiramente acima da regra prática de um décimo a mais por semana. É possível se te sentires bem. Vou vigiar a tua carga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это значит бегать примерно на %1$@ больше каждую неделю (%2$@), чуть выше практического правила: на одну десятую больше в неделю. Выполнимо, если вы хорошо себя чувствуете. Я буду следить за вашей нагрузкой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这意味着每周大约多跑 %1$@（%2$@），略高于每周增加十分之一的经验法则。感觉良好就可行。我会留意你的负荷。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這代表每週大約多跑 %1$@（%2$@），略高於每週增加十分之一的經驗法則。感覺良好就可行。我會留意你的負荷。"
+          }
+        }
+      }
+    },
+    "%@ longer than usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ länger als üblich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ más de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de plus que d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in più del solito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dłużej niż zwykle"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mais do que o habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "на %@ дольше обычного"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比平常多 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比平常多 %@"
+          }
+        }
+      }
+    },
+    "%@ shorter than usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kürzer als üblich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ menos de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de moins que d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in meno del solito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ krócej niż zwykle"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ menos do que o habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "на %@ короче обычного"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比平常少 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比平常少 %@"
+          }
+        }
+      }
+    },
+    "Alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘"
+          }
+        }
+      }
+    },
+    "for %@ h of sleep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für %@ h Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para %@ h de sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pour %@ h de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per %@ h di sonno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "na %@ h snu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para %@ h de sono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "на %@ ч сна"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可睡 %@ 小时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可睡 %@ 小時"
+          }
+        }
+      }
+    },
+    "Set an alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecker stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon una alarma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler un réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta una sveglia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw budzik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir um alarme"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставить будильник"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定鬧鐘"
+          }
+        }
+      }
+    },
+    "Wide · seven nights against your usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breit · sieben Nächte gegenüber deinem Üblichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancho · siete noches frente a lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large · sept nuits par rapport à ton habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largo · sette notti rispetto al solito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szeroki · siedem nocy wobec twojej normy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largo · sete noites face ao habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Широкий · семь ночей против обычного"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽 · 七晚与平常对比"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寬 · 七晚與平常對比"
+          }
+        }
+      }
+    },
+    "Wide · what you burned today and its parts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breit · was du heute verbraucht hast und woraus es besteht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancho · lo que quemaste hoy y sus partes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large · ce que tu as brûlé aujourd’hui et ses parts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largo · quanto hai bruciato oggi e le sue parti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szeroki · ile dziś spalono i z czego się to składa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largo · o que gastaste hoje e as suas partes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Широкий · сколько сожжено сегодня и из чего это сложилось"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽 · 今日消耗及其构成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寬 · 今日消耗及其組成"
           }
         }
       }

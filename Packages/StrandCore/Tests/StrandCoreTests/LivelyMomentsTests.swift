@@ -244,6 +244,27 @@ final class LivelyMomentsTests: XCTestCase {
         XCTAssertNil(none)
     }
 
+    /// The morning sheet, Today's card and the journal page keep one answer for one night.
+    func testTheMorningSheetAndTheCardShareOneAnswer() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await SleepRating.save(store: store, wakeDay: "2026-12-13", answer: 1)
+        let card = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-12", wakeDay: "2026-12-13")
+        XCTAssertEqual(card, 1)
+        let journal = try await store.journalEvents(from: "2026-12-12", to: "2026-12-13", behaviourId: LivelyMoments.sleepScale)
+        XCTAssertEqual(journal.map(\.day), ["2026-12-12"])
+
+        try await LivelyMoments.answerMorning(store: store, day: "2026-12-12", answer: 3)
+        let sheet = await SleepRating.stored(store: store, wakeDay: "2026-12-13")
+        XCTAssertEqual(sheet, 3)
+
+        // Taken back, the older rating of the same night does not stand in for it.
+        try await store.upsertJournal([JournalEntry(day: "2026-12-13", question: "How did you sleep?", answeredYes: true,
+                                                    notes: nil, numericValue: 2)], deviceId: "noop-journal")
+        try await SleepRating.save(store: store, wakeDay: "2026-12-13", answer: nil)
+        let gone = await SleepRating.stored(store: store, wakeDay: "2026-12-13")
+        XCTAssertNil(gone)
+    }
+
     func testTheOlderMorningRatingCountsAsAnAnswer() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertJournal([JournalEntry(day: "2026-12-12", question: "How did you sleep?", answeredYes: true,
