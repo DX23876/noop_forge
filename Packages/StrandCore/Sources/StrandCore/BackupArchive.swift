@@ -554,6 +554,20 @@ public enum BackupArchive {
                 }
             }
 
+            // Records set aside from before a strap was paired are in no backup, and the strap was already told they
+            // are safe here. They move along into the restored store, under the lock: a chunk acknowledged after this
+            // copy would be in neither. A store too damaged to read must stay replaceable, so only that is passed over.
+            if hadStore {
+                do {
+                    try StrapPairingBackup.carryOver(fromLive: dbPath, into: incoming.path)
+                } catch {
+                    let code = (error as? DatabaseError)?.resultCode
+                    guard code == .SQLITE_CORRUPT || code == .SQLITE_NOTADB else {
+                        return .failure(.copyFailedKept(cause(error)))
+                    }
+                }
+            }
+
             // The swap: one rename, which replaces the live file in a single step, so there is a whole store at
             // the live path at every moment. The old `-wal` must be gone before it, because SQLite would replay
             // it into the new file. It is set aside rather than deleted, and goes back if the rename fails.

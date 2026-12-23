@@ -2831,6 +2831,14 @@ extension WhoopStore {
                 )
                 """)
         }
+
+        // A WHOOP that was worn before it was paired here (2026-12-23): when each strap was paired, and the records on
+        // it from before that, set aside until the wearer decides. See `StrapPairingStore`. A strap paired before this
+        // migration has no row, and nothing changes for it.
+        // Analysis migration required: no. The records are outside every table the analysis reads.
+        migrator.registerMigration("v132-older-strap-records") { db in
+            try StrapPairingSchema.create(db)
+        }
         return migrator
     }
 }

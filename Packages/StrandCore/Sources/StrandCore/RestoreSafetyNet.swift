@@ -67,6 +67,8 @@ public enum RestoreSafetyNet {
     static let machineryTables: Set<String> = [
         "grdb_migrations", "cursors", "rawStreamCounter", "device", "pairedDevice", "analysisInputRevision",
         "analysisDeviceRevision", "dayScanFingerprint", "hostInputOwnership", "dayOwnership",
+        // Records from before a strap was paired: no copy holds them, and a restore carries them over by itself.
+        "strapPairing", "olderStrapRecord",
     ]
 
     /// The one unnamed, empty training plan a migration seeds in every store (v90-training-program): it counts as the
