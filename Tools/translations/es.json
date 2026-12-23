@@ -7650,5 +7650,10 @@
   "Backup restored. NOOP restarts now.": "Copia restaurada. NOOP se reinicia ahora.",
   "NOOP %@ is here. Tap to read what is new.": "NOOP %@ ya está aquí. Toca para leer las novedades.",
   "You met your sleep target over %@. Nothing extra carries into tonight.": "Has cumplido tu objetivo de sueño en %@. No arrastras nada a esta noche.",
-  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Intenta dormir esta noche unos %@ más de lo que necesitas normalmente. Así saldas la deuda de sueño mostrada."
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Intenta dormir esta noche unos %@ más de lo que necesitas normalmente. Así saldas la deuda de sueño mostrada.",
+  "All your training in one plan": "Todo tu entrenamiento en un plan",
+  "Target time, course and fuelling": "Tiempo objetivo, recorrido y avituallamiento",
+  "Plan a race": "Planificar una carrera",
+  "Put a race into your training plan. This page then shows what time you can reach, how to pace it, what to eat and what weather to expect.": "Añade una carrera a tu plan de entrenamiento. Aquí verás entonces qué tiempo puedes lograr, qué ritmo llevar, qué comer y qué tiempo hará.",
+  "Your current plan has no race. It stays as it is until you start a new one.": "Tu plan actual no tiene ninguna carrera. Se queda como está hasta que empieces uno nuevo."
 }

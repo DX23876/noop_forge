@@ -30,6 +30,13 @@ extension StudioController {
         return races.first { ($0.dueDay ?? "9") >= today } ?? races.last
     }
 
+    /// The race the app's own race page shows: the leading one, until a month after its day.
+    func shownRace(_ plan: StudioPlan) -> StudioGoal? {
+        guard let goal = leadingRace(plan) else { return nil }
+        guard let day = goal.dueDay, let left = StudioDay.days(from: today, to: day) else { return goal }
+        return left >= -30 ? goal : nil
+    }
+
     /// Everything stored about one race. `plan` gives the forecast of form on the day.
     func raceSources(_ goal: StudioGoal, setup: StudioSetup, plan: StudioPlan?, repo: any StudioRepository) async -> RaceSources? {
         guard let store = await repo.studioStore() else { return nil }
@@ -109,7 +116,7 @@ extension StudioController {
 
     /// The one line on the plan's page and the Training tab: how long until the race and the time to expect.
     func raceLine(_ plan: StudioPlan) -> RaceLine? {
-        guard let goal = leadingRace(plan), let day = goal.dueDay, let left = StudioDay.days(from: today, to: day), left >= -30 else { return nil }
+        guard let goal = shownRace(plan), let day = goal.dueDay, let left = StudioDay.days(from: today, to: day) else { return nil }
         let title = left < 0 ? String(localized: "After the race") : String(localized: "Your race \(RaceText.countdown(left))")
         return RaceLine(id: goal.id, title: title, detail: left < 0 ? StudioGoalText.title(goal) : raceTimes[goal.id].map(RaceUnits.range) ?? StudioGoalText.title(goal),
                         symbol: "flag.checkered")

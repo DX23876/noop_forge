@@ -22,6 +22,14 @@ final class SearchWordsTests: XCTestCase {
         XCTAssertEqual(hits("Kalorien"), [1])
     }
 
+    func testARaceIsFoundInEveryOfferedLanguage() {
+        let race = [["Your page", "race", "competition", "marathon", "triathlon"]]
+        for (language, word) in ["de": "Wettkampf", "es": "maratón", "fr": "semi-marathon", "it": "gara", "pl": "zawody", "pt-PT": "prova",
+                                 "ru": "забег", "zh-Hans": "马拉松", "zh-Hant": "馬拉松", "en": "race"] {
+            XCTAssertEqual(SearchWords(word, language: language).hits(in: race), [0], "\(language): \(word)")
+        }
+    }
+
     func testEveryOfferedLanguageFindsBloodPressureAndCalories() {
         let words = ["de": ("Blutdruck", "Kalorien"), "es": ("presión arterial", "calorías"), "fr": ("tension artérielle", "calories"),
                      "it": ("pressione arteriosa", "calorie"), "pl": ("ciśnienie", "kalorie"), "pt-PT": ("tensão arterial", "calorias"),

@@ -100,27 +100,7 @@ struct ForgeTrainingFlagship: View {
                                  onStartRoutine: onStartRoutine, onStartRoutineFromSheet: onStartRoutineFromSheet,
                                  advice: guidance?.advice)
             }
-            ForEach(studio.drafts) { draft in
-                NavigationLink {
-                    StudioDraftReview(studio: studio, plan: draft, limits: limits, onAsk: onAsk)
-                } label: {
-                    HStack(spacing: 12) {
-                        ForgeSymbolTile(symbol: draft.origin == .coach || draft.origin == .imported ? "sparkles" : "doc.text",
-                                        tint: ForgeColor.tabTint(.training), size: 32)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(StudioPlanText.title(draft)).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                            Text(StudioOriginText.line(draft.origin)).font(ForgeFont.caption)
-                                .foregroundStyle(ForgeColor.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 16).frame(minHeight: 56)
-                    .background(ForgeCardSurface(radius: ForgeRadius.card))
-                }
-                .buttonStyle(.plain)
-            }
+            StudioDraftRows(studio: studio, limits: limits, onAsk: onAsk)
             if hasStrength {
                 ForgeStrengthPlanCard(program: strengthProgram, todayRoutines: todayRoutines, next: nextStrength,
                                       muscles: (todayRoutines.first ?? nextStrength?.routine).map {
@@ -215,9 +195,9 @@ struct ForgeTrainingFlagship: View {
         case .system(let system):
             buildingStudio = StudioBuildRequest(system: system)
         case .coach:
-            onAsk?(String(localized: "Let us build a new training plan in the Training Studio together. Look at my data first and only ask me what you cannot find there."))
+            onAsk?(StudioCoachTexts.build)
         case .importText(let text):
-            onAsk?(String(localized: "Import this training plan into the Training Studio as a draft:") + "\n\n" + text)
+            onAsk?(StudioCoachTexts.importing(text))
         case .strength: buildingStrength = true
         case .walk: setup = .walk
         case .run: setup = .run
@@ -1351,4 +1331,6 @@ struct StudioBuildRequest: Identifiable {
     let id = UUID()
     let system: StudioSystem?
     var quick = false
+    /// Starts with a race as its goal.
+    var race = false
 }

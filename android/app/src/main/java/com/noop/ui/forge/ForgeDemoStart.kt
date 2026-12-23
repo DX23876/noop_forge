@@ -113,6 +113,7 @@ object ForgeDemoStart {
         "live" to MoreDest.Live, "breathe" to MoreDest.Breathe,
         "hydration" to MoreDest.Hydration, "alarms" to MoreDest.Alarms,
         "intelligence" to MoreDest.Scoring, "journal" to MoreDest.Journal,
+        "trainingstudio" to MoreDest.TrainingStudio, "race" to MoreDest.Race,
     )
 
     private val settingsSubs: Map<String, ForgeSettingsSub> = mapOf(

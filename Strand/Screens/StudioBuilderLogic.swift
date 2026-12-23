@@ -51,6 +51,9 @@ struct StudioBuilderState {
     var quick = false
     /// "Plan it in the Studio" from an AgeLess lever without a plan (round-2 plan C.P2.3, S48).
     var fromAgeLess = false
+    /// "Plan a race" from the race page: the goal card opens with a race.
+    var fromRace = false
+    static let raceGoalId = "race"
     /// The wearer's week start, for the plan's first day.
     var weekStart: TrainingWeekStart = .monday
 
@@ -85,10 +88,11 @@ struct StudioBuilderState {
     /// Days of the device calendar read for a solve.
     static let calendarDays = 28
 
-    init(system: StudioSystem? = nil, quick: Bool = false, fromAgeLess: Bool = false, weekStart: TrainingWeekStart = .monday) {
+    init(system: StudioSystem? = nil, quick: Bool = false, fromAgeLess: Bool = false, fromRace: Bool = false, weekStart: TrainingWeekStart = .monday) {
         self.system = system
         self.quick = quick
         self.fromAgeLess = fromAgeLess
+        self.fromRace = fromRace
         self.weekStart = weekStart
     }
 
@@ -107,6 +111,7 @@ struct StudioBuilderState {
             goals = StudioGoalStack([StudioGoal(id: "health", kind: .health)])
             motives = StudioMotive.picked([.ageLess] + motives)
         }
+        if fromRace, goals.goals.isEmpty { goals = StudioGoalStack([StudioGoal(id: Self.raceGoalId, kind: .race)]) }
         if let system, goals.goals.isEmpty {
             goals = system.goalStack(startDay: startDay(today: today))
             availability = system.availability

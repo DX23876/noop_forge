@@ -104,6 +104,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Handyman
+import androidx.compose.material.icons.rounded.SportsScore
 import com.noop.R
 import com.noop.ui.AppViewModel
 import com.noop.ui.BreatheScreen
@@ -189,6 +190,8 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     // Every other page of the tabs' "All in" lists, so that what has a home there is found by the search too
     // (`Tools/test_all_in_lists.py`). They have no row on a category page.
     Charge(null, R.string.forge_charge, Icons.Rounded.Favorite, page = "charge", searchOnly = true),
+    TrainingStudio(MoreCategory.HealthBody, R.string.forge_page_studio, Icons.Rounded.AutoFixHigh, page = "trainingStudio", searchOnly = true),
+    Race(MoreCategory.HealthBody, R.string.forge_page_race, Icons.Rounded.SportsScore, page = "race", searchOnly = true),
     WeekPlan(MoreCategory.HealthBody, R.string.forge_w_week_plan, Icons.Rounded.CalendarMonth, page = "weekPlan", searchOnly = true),
     Routines(MoreCategory.HealthBody, R.string.forge_so_routines, Icons.Rounded.FitnessCenter, page = "routines", searchOnly = true),
     Muscles(MoreCategory.HealthBody, R.string.forge_so_muscles, Icons.Rounded.Accessibility, page = "muscles", searchOnly = true),
@@ -511,7 +514,7 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Fused -> MenuTopic.water.hue
         // Health and body
         MoreDest.Training, MoreDest.Workouts, MoreDest.Strength, MoreDest.TrainingLoad, MoreDest.WeekPlan,
-        MoreDest.Routines, MoreDest.Fitness -> MenuTopic.training.hue
+        MoreDest.Routines, MoreDest.Fitness, MoreDest.TrainingStudio, MoreDest.Race -> MenuTopic.training.hue
         MoreDest.Body, MoreDest.Weight, MoreDest.Muscles, MoreDest.Cycle -> MenuTopic.body.hue
         MoreDest.Food, MoreDest.EnergyDay -> MenuTopic.food.hue
         MoreDest.Energy -> MenuHue.yellow            // food green is Food's
@@ -599,6 +602,20 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             return
         }
         MoreDest.JetLag -> { ForgeJetLagPage(onBack = onBack); return }
+        MoreDest.TrainingStudio, MoreDest.Race -> {
+            val select = LocalForgeTabSelect.current
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            val context = LocalContext.current
+            com.noop.ui.forge.studio.StudioHomePage(dest == MoreDest.Race, title, onBack, onStartRoutine = { id ->
+                scope.launch {
+                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context)) }
+                    onBack(); select(ForgeTab.Training)
+                }
+            }, onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
+                com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
+            } else null, heartRate = { viewModel.bpm.value })
+            return
+        }
         MoreDest.Cycle -> { ForgeCyclePage(viewModel, onBack = onBack, startLogging = false); return }
         MoreDest.HeartDay -> { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = onBack); return }
         MoreDest.EnergyDay -> { ForgeEnergyDetailPage(onBack); return }
@@ -716,7 +733,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Health, MoreDest.Vitals, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox,
             MoreDest.Charge, MoreDest.WeekPlan, MoreDest.Routines, MoreDest.Muscles, MoreDest.Fitness, MoreDest.EnergyDay,
-            MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.Devices -> Unit
+            MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.TrainingStudio, MoreDest.Race, MoreDest.Devices -> Unit
         }
     }
 }

@@ -17,4 +17,6 @@
     <string name="f_journal_experiments_sub">Your experiments, what each entry went with, the cost of each activity and caffeine</string>
     <string name="f_energy_plan">Energy plan</string>
     <string name="f_fitness_progress">Fitness and progress</string>
+    <string name="forge_page_studio" translatable="false">Training Studio</string>
+    <string name="forge_page_race">Race</string>
 </resources>

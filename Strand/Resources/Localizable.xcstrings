@@ -968198,6 +968198,296 @@
           }
         }
       }
+    },
+    "All your training in one plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein ganzes Training in einem Plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo tu entrenamiento en un plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ton entraînement dans un seul plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto il tuo allenamento in un piano"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały trening w jednym planie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo o teu treino num só plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все тренировки в одном плане"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有训练，一个计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有訓練，一個計畫"
+          }
+        }
+      }
+    },
+    "Target time, course and fuelling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zielzeit, Strecke und Verpflegung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo objetivo, recorrido y avituallamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps visé, parcours et ravitaillement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo obiettivo, percorso e alimentazione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docelowy czas, trasa i odżywianie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo-alvo, percurso e abastecimento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Целевое время, трасса и питание"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标时间、路线与补给"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標時間、路線與補給"
+          }
+        }
+      }
+    },
+    "Plan a race" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wettkampf planen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificar una carrera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planifier une course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pianifica una gara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplanuj zawody"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planear uma prova"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланировать старт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规划一场比赛"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規劃一場比賽"
+          }
+        }
+      }
+    },
+    "Put a race into your training plan. This page then shows what time you can reach, how to pace it, what to eat and what weather to expect." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm einen Wettkampf in deinen Trainingsplan auf. Dann siehst du hier, welche Zeit du schaffen kannst, wie du ihn dir einteilst, was du isst und welches Wetter dich erwartet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una carrera a tu plan de entrenamiento. Aquí verás entonces qué tiempo puedes lograr, qué ritmo llevar, qué comer y qué tiempo hará."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une course à ton plan d'entraînement. Tu verras alors ici quel temps tu peux viser, comment gérer ton allure, quoi manger et quelle météo t'attend."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una gara al tuo piano di allenamento. Qui vedrai quale tempo puoi raggiungere, come gestire il ritmo, cosa mangiare e che meteo aspettarti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj zawody do planu treningowego. Zobaczysz tu wtedy, jaki czas możesz osiągnąć, jak rozłożyć tempo, co jeść i jakiej pogody się spodziewać."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona uma prova ao teu plano de treino. Vês então aqui que tempo podes atingir, como gerir o ritmo, o que comer e que meteorologia esperar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте старт в свой план тренировок. Тогда здесь будет видно, какое время вам по силам, как распределить темп, что есть и какой погоды ждать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把一场比赛加入你的训练计划。这里就会显示你能达到的成绩、如何分配配速、吃什么以及预计的天气。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把一場比賽加入你的訓練計畫。這裡就會顯示你能達到的成績、如何分配配速、吃什麼以及預計的天氣。"
+          }
+        }
+      }
+    },
+    "Your current plan has no race. It stays as it is until you start a new one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinem jetzigen Plan steht kein Wettkampf. Er bleibt, wie er ist, bis du einen neuen startest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan actual no tiene ninguna carrera. Se queda como está hasta que empieces uno nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton plan actuel ne contient pas de course. Il reste tel quel jusqu'à ce que tu en commences un nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano attuale non ha gare. Resta com'è finché non ne inizi uno nuovo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W twoim obecnym planie nie ma zawodów. Pozostanie bez zmian, dopóki nie zaczniesz nowego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano atual não tem nenhuma prova. Fica como está até começares um novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В вашем текущем плане нет старта. Он останется прежним, пока вы не начнёте новый."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你当前的计划里没有比赛。在你开始新计划之前，它保持不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前的計畫裡沒有比賽。在你開始新計畫之前，它保持不變。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

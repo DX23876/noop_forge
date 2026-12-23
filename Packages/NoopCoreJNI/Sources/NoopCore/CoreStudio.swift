@@ -90,6 +90,8 @@ enum CoreStudio {
         var out: [String: Any] = ["loaded": studio.loaded, "solving": studio.solving,
                                   "drafts": studio.drafts.compactMap { encode($0) }, "today": studio.today]
         out["active"] = studio.active.flatMap { encode($0) }
+        // The race the app's own race page opens on, for the page that has no plan in hand yet.
+        out["race"] = studio.active.flatMap { studio.shownRace($0)?.id }
         out["profile"] = encode(studio.profile)
         out["lastError"] = studio.lastError
         let limits = host.limits

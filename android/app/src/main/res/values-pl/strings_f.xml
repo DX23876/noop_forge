@@ -16,4 +16,5 @@
     <string name="f_journal_experiments_sub">Twoje eksperymenty, z czym szedł każdy wpis, koszt każdej aktywności i kofeina</string>
     <string name="f_energy_plan">Plan energii</string>
     <string name="f_fitness_progress">Kondycja i postępy</string>
+    <string name="forge_page_race">Zawody</string>
 </resources>

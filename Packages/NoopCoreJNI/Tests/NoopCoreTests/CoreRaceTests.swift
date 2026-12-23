@@ -70,6 +70,31 @@ final class CoreRaceTests: XCTestCase {
         XCTAssertTrue(urls.allSatisfy { $0.contains("open-meteo.com") && !$0.contains("48.13") }, "the place is rounded")
     }
 
+    /// The race page of its own opens on the plan's race, until a month after it, and on none without a race.
+    func testTheLoadNamesTheRaceForItsOwnPage() async throws {
+        let reader = try await reader()
+        let none = try await run("studio.load", [:], reader)
+        XCTAssertNil(none["race"] as? String)
+        var stored = plan()
+        _ = try await reader.store.saveStudioPlan(stored, status: .active)
+        let coming = try await run("studio.load", [:], reader)
+        XCTAssertEqual(coming["race"] as? String, "r")
+        var old = stored.goals.goals[0]
+        old.dueDay = StudioDay.add(StoreReader.localDayKey(Date()), -31)
+        stored.goals = StudioGoalStack([old])
+        _ = try await reader.store.saveStudioPlan(stored, status: .active)
+        let past = try await run("studio.load", [:], reader)
+        XCTAssertNil(past["race"] as? String)
+    }
+
+    func testPlanARaceOpensTheBuilderWithARace() async throws {
+        let page = try await run("studio.builder.open", ["fromRace": true], try await reader())
+        let state = try XCTUnwrap(CoreStudioBuilder.builders[try XCTUnwrap(page["id"] as? String)])
+        XCTAssertEqual(state.goals.goals.map(\.kind), [.race])
+        XCTAssertEqual(state.goals.goals.first?.id, StudioBuilderState.raceGoalId)
+        XCTAssertEqual(state.card, .goals)
+    }
+
     func testABuilderRaceKeepsItsAnswersWithoutAStoredPlan() async throws {
         let reader = try await reader()
         let page = try await run("studio.builder.open", [:], reader)

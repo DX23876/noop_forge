@@ -403,7 +403,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun SafetyNotes(s: CoreTrainingGuidance.Safety, t: CoreTrainingFlagship.Texts, onUpdate: (JSONObject) -> Unit) {
+internal fun SafetyNotes(s: CoreTrainingGuidance.Safety, t: CoreTrainingFlagship.Texts, onUpdate: (JSONObject) -> Unit) {
     val critical = ForgeTokens.StrandPalette.statusCritical.resolve()
     val warning = ForgeTokens.StrandPalette.statusWarningForeground.resolve()
     if (s.doctorNote) Note(Icons.Rounded.LocalHospital, critical, t.doctorNoteTitle, t.doctorNoteBody) {

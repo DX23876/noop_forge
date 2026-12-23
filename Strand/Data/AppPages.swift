@@ -13,7 +13,7 @@ enum AppPages {
         // Today
         case charge, momentum, messages, arrangeToday
         // Training
-        case weekPlan, routines, goals, workouts, strength, muscles, endurance, trainingLoad, fitness, trainingSettings
+        case trainingStudio, race, weekPlan, routines, goals, workouts, strength, muscles, endurance, trainingLoad, fitness, trainingSettings
         // Nutrition
         case energyDay, energyPlan, water, foodData
         // Sleep
@@ -80,6 +80,8 @@ enum AppPages {
         case .momentum: return String(localized: "Momentum")
         case .messages: return String(localized: "Messages")
         case .arrangeToday: return String(localized: "Arrange Today")
+        case .trainingStudio: return "Training Studio"
+        case .race: return String(localized: "Race")
         case .weekPlan: return String(localized: "This week's plan")
         case .routines: return String(localized: "Routines and exercises")
         case .goals: return String(localized: "Goals")
@@ -141,7 +143,8 @@ enum AppPages {
     static func place(_ id: ID) -> String {
         switch id {
         case .charge, .momentum, .messages, .arrangeToday: return String(localized: "Today")
-        case .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness, .trainingSettings:
+        case .trainingStudio, .race, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
+             .trainingSettings:
             return String(localized: "Training")
         case .energyDay, .energyPlan, .water, .foodData, .food: return String(localized: "Nutrition")
         case .alarms, .addSleep, .jetLag: return String(localized: "Sleep")
@@ -162,6 +165,9 @@ enum AppPages {
         case .charge: return ["recovery", "charge", "readiness"]
         case .momentum: return ["priority", "what matters", "levers", "today"]
         case .messages: return ["inbox", "letters", "coach letter", "updates", "notifications", "news", "messages"]
+        case .trainingStudio: return ["studio", "plan builder", "training plan", "new plan", "hybrid", "periodization"]
+        case .race: return ["race", "competition", "marathon", "half marathon", "triathlon", "target time", "pacing", "taper",
+                            "fuelling", "running shoes", "sweat test"]
         case .weekPlan: return ["plan", "schedule", "week"]
         case .routines: return ["routine", "exercise library", "import", "hevy", "training plan"]
         case .goals: return ["target", "milestone", "weekly goal", "monthly goal", "journey", "progress"]
@@ -243,6 +249,8 @@ enum AppPages {
             ])]
         case .training:
             return [Group(title: String(localized: "Train"), rows: [
+                Row(id: .trainingStudio, subtitle: String(localized: "All your training in one plan"), topic: .training, hue: .purple),
+                Row(id: .race, subtitle: String(localized: "Target time, course and fuelling"), topic: .training, hue: .red),
                 Row(id: .weekPlan, subtitle: String(localized: "What is planned for each day"), topic: .training),
                 Row(id: .routines, subtitle: String(localized: "Plans, library and imports"), topic: .training, hue: .brown),
                 Row(id: .goals, subtitle: String(localized: "Week, month and long term"), topic: .goals),

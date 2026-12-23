@@ -1022,6 +1022,24 @@
       "android": {"status": "missing", "reason": "no start route; the body map sits on Strength"}
     },
     {
+      "id": "trainingstudio",
+      "title": "Training Studio",
+      "group": "training",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:trainingstudio"},
+      "android": {"status": "opens", "launch": "route:trainingstudio"}
+    },
+    {
+      "id": "race",
+      "title": "Race",
+      "group": "training",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:race"},
+      "android": {"status": "opens", "launch": "route:race"}
+    },
+    {
       "id": "strengthchanges",
       "title": "Changes to your plan",
       "group": "training",

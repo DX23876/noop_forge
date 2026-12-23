@@ -13,7 +13,12 @@ Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main`
 - Android: a tab asked for by a page over the tabs (search, "You", the coach) now opens; it did nothing before.
 - Checked: `CoreAppPagesTests`, `SearchWordsTests` and the touched `Tools/` tests pass, the iPhone app builds at 906d48e98,
   its search and Health's list were tried in the simulator in German. A full `Tools/local-tests.sh` is still to come.
-- Open, for the owner: a race and the Training Studio have no row in a list and no search result of their own.
+- The Training Studio and the race are pages of their own (`StudioHomePage` on both phones), first in Training's list and found
+  by the search. With a followed plan they show it or its race (until a month after its day, `StudioController.shownRace`);
+  without one they say what they are for and open the chooser or the builder with a race. No jump button on Today or Health
+  (owner's decision).
+- Android's backup copy could hold remains of records set aside from before pairing; pages built in reused memory are now
+  cleared (defc99cfc). Core Linux is red on 0377b8258 for this and stays so until the next push.
 
 ## Strap and trends round (2026-12-23, on `origin/main` as 0377b8258, goes into 13.2)
 

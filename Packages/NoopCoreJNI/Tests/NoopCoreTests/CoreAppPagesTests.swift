@@ -33,6 +33,11 @@ final class CoreAppPagesTests: XCTestCase {
         }
     }
 
+    /// The two largest parts of Training were reached only through the followed plan's card (navigation round 2026-12-23).
+    func testTheStudioAndTheRaceLeadTrainingsList() {
+        XCTAssertEqual(AppPages.list(.training).first?.rows.prefix(2).map(\.id), [.trainingStudio, .race])
+    }
+
     func testASwitchTakesItsRowOutOfTheListAndTheSearch() {
         let off = AppPages.Switches(cycle: false, ageless: false, dailyRhythm: false, beatToBeat: false, coach: false)
         let gone: Set<AppPages.ID> = [.cycle, .ageless, .dailyRhythm, .heartRhythm, .coach]

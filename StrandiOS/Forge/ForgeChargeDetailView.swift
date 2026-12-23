@@ -48,6 +48,10 @@ enum ForgeRoute: Hashable, Codable {
     case strengthChanges
     /// Strength beside running or cycling, by the distance to the race.
     case enduranceStrength
+    /// The followed Studio plan, or the way to one.
+    case trainingStudio
+    /// The race of the followed plan, or the way to one.
+    case race
 }
 
 extension View {
@@ -79,6 +83,8 @@ extension View {
             case .foodAdd: ForgeFoodView(onAsk: onAsk, opensAdd: true)
             case .fitnessProgress: TrainingLoadView(page: .fitness)
             case .jetLag: ForgeJetLagView()
+            case .trainingStudio: StudioHomePage(kind: .studio, onAsk: onAsk)
+            case .race: StudioHomePage(kind: .race, onAsk: onAsk)
             }
         }
     }

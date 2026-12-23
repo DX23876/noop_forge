@@ -7627,5 +7627,10 @@
   "Backup restored. NOOP restarts now.": "Резервная копия восстановлена. NOOP сейчас перезапустится.",
   "NOOP %@ is here. Tap to read what is new.": "Вышел NOOP %@. Нажмите, чтобы узнать, что нового.",
   "You met your sleep target over %@. Nothing extra carries into tonight.": "Цель сна выполнена: %@. Этой ночью навёрстывать нечего.",
-  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Этой ночью поспите примерно на %@ больше обычной нормы. Это закроет показанный недосып."
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Этой ночью поспите примерно на %@ больше обычной нормы. Это закроет показанный недосып.",
+  "All your training in one plan": "Все тренировки в одном плане",
+  "Target time, course and fuelling": "Целевое время, трасса и питание",
+  "Plan a race": "Запланировать старт",
+  "Put a race into your training plan. This page then shows what time you can reach, how to pace it, what to eat and what weather to expect.": "Добавьте старт в свой план тренировок. Тогда здесь будет видно, какое время вам по силам, как распределить темп, что есть и какой погоды ждать.",
+  "Your current plan has no race. It stays as it is until you start a new one.": "В вашем текущем плане нет старта. Он останется прежним, пока вы не начнёте новый."
 }

@@ -23,6 +23,8 @@ struct StudioBuilderView: View {
     /// "Plan it in the Studio" from an AgeLess lever without a plan (round-2 plan C.P2.3, S48): the goal card opens
     /// with a health goal and the AgeLess reason picked, all of it changeable.
     var fromAgeLess = false
+    /// "Plan a race": the goal card opens with a race and its details.
+    var fromRace = false
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -149,6 +151,7 @@ struct StudioBuilderView: View {
                 b.system = system
                 b.quick = quick
                 b.fromAgeLess = fromAgeLess
+                b.fromRace = fromRace
                 b.weekStart = .stored()
                 b.open(experience: studio.profile.experience,
                        motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today)
@@ -156,6 +159,7 @@ struct StudioBuilderView: View {
             .task {
                 b.hasEatingPlan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) != nil
                 b.hasWeight = await repo.latestWeightKg() != nil
+                if fromRace, card == .goals { editing = goals.goals.first { $0.id == StudioBuilderState.raceGoalId } }
             }
             .onChange(of: chosen) { _, kind in
                 if let plan = studio.candidates.first(where: { $0.strategy == kind })?.plan { studio.simulate(plan) }

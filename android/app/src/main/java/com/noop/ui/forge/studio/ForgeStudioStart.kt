@@ -163,7 +163,7 @@ private sealed interface StartPage {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, onDismiss: () -> Unit,
+fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, onDismiss: () -> Unit, offerSingle: Boolean = true,
                      onPick: (choice: JSONObject) -> Unit) {
     var stack by remember { mutableStateOf(listOf<StartPage>(StartPage.Start)) }
     val push: (StartPage) -> Unit = { stack = stack + it }
@@ -174,7 +174,7 @@ fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, o
         BackHandler(enabled = stack.size > 1) { pop() }
         Box(Modifier.fillMaxSize().imePadding()) {
             when (val page = stack.last()) {
-                StartPage.Start -> StartContent(hasCoach, offerWalk, offerRun, onPick, push)
+                StartPage.Start -> StartContent(hasCoach, offerWalk, offerRun, offerSingle, onPick, push)
                 StartPage.Systems -> StudioSystemsList(onPick = onPick, onOpen = { push(StartPage.System(it)) }, onBack = pop)
                 is StartPage.System -> StudioSystemDetail(systemId = page.id, onPick = onPick, onBack = pop)
                 StartPage.Import -> StudioImportView(onPick = onPick, onBack = pop)
@@ -184,8 +184,8 @@ fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, o
 }
 
 @Composable
-private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, onPick: (JSONObject) -> Unit,
-                         push: (StartPage) -> Unit) {
+private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, offerSingle: Boolean,
+                         onPick: (JSONObject) -> Unit, push: (StartPage) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val accent = studioTint("trainingAccent")
@@ -246,7 +246,8 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The plans of one kind only; the Studio's own page leaves them to the Training tab.
+        if (offerSingle) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(StudioText.t("Just one kind"), style = Forge.type.title2, color = colors.text,
                  modifier = Modifier.semantics { heading() })
             ForgeCard(Modifier.fillMaxWidth(), radius = studioCardRadius, contentPadding = 0.dp) {

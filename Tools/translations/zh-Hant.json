@@ -7805,5 +7805,10 @@
   "Backup restored. NOOP restarts now.": "備份已還原。NOOP 即將重新啟動。",
   "NOOP %@ is here. Tap to read what is new.": "NOOP %@ 已推出。點一下查看新內容。",
   "You met your sleep target over %@. Nothing extra carries into tonight.": "你在%@達到了睡眠目標。今晚不需要補眠。",
-  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "今晚比平時所需多睡約 %@，就能補上顯示的睡眠債。"
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "今晚比平時所需多睡約 %@，就能補上顯示的睡眠債。",
+  "All your training in one plan": "所有訓練，一個計畫",
+  "Target time, course and fuelling": "目標時間、路線與補給",
+  "Plan a race": "規劃一場比賽",
+  "Put a race into your training plan. This page then shows what time you can reach, how to pace it, what to eat and what weather to expect.": "把一場比賽加入你的訓練計畫。這裡就會顯示你能達到的成績、如何分配配速、吃什麼以及預計的天氣。",
+  "Your current plan has no race. It stays as it is until you start a new one.": "你目前的計畫裡沒有比賽。在你開始新計畫之前，它保持不變。"
 }

@@ -16,4 +16,5 @@
     <string name="f_journal_experiments_sub">Tes expériences, ce qui allait avec chaque entrée, le coût de chaque activité et la caféine</string>
     <string name="f_energy_plan">Plan d\'énergie</string>
     <string name="f_fitness_progress">Forme et progression</string>
+    <string name="forge_page_race">Course</string>
 </resources>
