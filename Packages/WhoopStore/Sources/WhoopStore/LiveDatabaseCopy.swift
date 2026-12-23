@@ -54,6 +54,8 @@ public enum LiveDatabaseCopy {
             // Outside any transaction: `VACUUM INTO` opens its own read transaction on the source and
             // cannot run inside one. `unsafeRead` is GRDB's read with no transaction around it.
             try reader.unsafeRead { db in try db.execute(sql: "VACUUM INTO ?", arguments: [destinationPath]) }
+            // Records from before a strap was paired may be somebody else's: they stay on the phone.
+            try StrapPairingBackup.strip(copyAt: destinationPath)
         } catch {
             // A copy that stopped part way (most often a full disk) is not a database to hand on.
             for suffix in ["", "-wal", "-shm", "-journal"] { try? files.removeItem(atPath: destinationPath + suffix) }

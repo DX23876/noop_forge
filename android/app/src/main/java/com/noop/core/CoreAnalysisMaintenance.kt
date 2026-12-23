@@ -68,13 +68,14 @@ object CoreAnalysisMaintenance {
     /**
      * Scores the recent days again after the wearer re-anchored the Charge baseline (the daily pass with the current
      * choices; it is not a repair and does not appear as one on the page). Blocks until the pass stored its rows,
-     * so call it off the main thread.
+     * so call it off the main thread. [wholeHistory] makes it reach back to the first day with strap data, unchanged
+     * days reused, for days that were filled in further back.
      */
-    fun rescore(context: Context, repo: WhoopRepository, deviceId: String) {
+    fun rescore(context: Context, repo: WhoopRepository, deviceId: String, wholeHistory: Boolean = false) {
         runCatching {
             if (!CoreShadow.openStore(context)) return
             CoreShadow.ensureStarted(context, deviceId)
-            val r = Request.read(context, repo, deviceId)
+            val r = Request.read(context, repo, deviceId, wholeHistory)
             CoreShadow.analyze(r.age, r.sex, r.weightKg, r.heightCm, r.hrMaxOverride, r.effortBanister, r.sleepStagerV2,
                                r.motionAwareWake, r.deepHrvWindow, r.dayCycleMode, r.healthspan, r.rhythmAge, r.extras)
             CoreShadow.awaitQueuedAnalysis()
@@ -104,7 +105,7 @@ object CoreAnalysisMaintenance {
             .put("healthspan", healthspan).put("rhythmAge", rhythmAge).put("extras", extras)
 
         companion object {
-            fun read(context: Context, repo: WhoopRepository, deviceId: String): Request {
+            fun read(context: Context, repo: WhoopRepository, deviceId: String, wholeHistory: Boolean = false): Request {
                 val store = ProfileStore.from(context)
                 val profile = store.toUserProfile()
                 val experiment = PuffinExperiment.from(context)
@@ -113,7 +114,8 @@ object CoreAnalysisMaintenance {
                         context, store,
                         dismissedSleep = repo.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repo.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(context))
+                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(context),
+                        historyRescore = wholeHistory)
                 }
                 return Request(
                     age = profile.age.toInt(), sex = profile.sex, weightKg = profile.weightKg,

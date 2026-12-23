@@ -263,6 +263,8 @@ public enum ShadowSession {
             })
         // A restore swaps the store file under this session (`Bridge.importBackup`); from then on every ack is held.
         backfiller.storeReplaced = { ShadowSession.storeReplaced }
+        // The one line about records from before the pairing, into the strap log Kotlin keeps.
+        backfiller.olderRecordsLog = { CoreAnalysis.PassLog.append($0) }
         let passForTesting = state.lock.withLock { state.analysisPassForTesting }
         // While the strap is handing history over, the daily pass waits: it would otherwise hold this actor
         // for longer than the client waits for a chunk to be banked (#53, finding 1).

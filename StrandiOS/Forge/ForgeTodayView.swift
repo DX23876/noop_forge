@@ -247,6 +247,8 @@ struct ForgeTodayView: View {
                             ForgeIllnessHintCard()
                             // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
                             StrapSyncWarningCard()
+                            // Records from before the strap was paired: Keep or Delete, until it is answered.
+                            OlderStrapRecordsCard(place: .today)
                             // A trip's plan while the phone's zone moved, through the conversation ledger (wave 2).
                             ForgeJetLagCard()
                             // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
@@ -376,6 +378,7 @@ struct ForgeTodayView: View {
         .background(ForgeBackground(tab: .today, showsMotif: true))
         // Reads the strap for the warning card and the line under the rings while Today is on screen.
         .background { ForgeStrapClockTicker() }
+        .background { OlderStrapRecordsTicker() }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh(); await load() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         // `task` also starts over each time Today comes back into view, so what was just logged on another page

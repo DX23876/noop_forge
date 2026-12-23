@@ -233,6 +233,8 @@ public enum CoreCall {
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
         if op.hasPrefix("export.readable."), let answer = await CoreReadableExport.run(op, args) { return answer }
         if op.hasPrefix("strap."), let answer = await CoreStrap.run(op, args) { return answer }
+        // Records from before a strap was paired: the question and its two answers.
+        if op.hasPrefix("older."), let answer = await CoreOlderStrapData.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }

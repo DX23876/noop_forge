@@ -144,7 +144,14 @@ class RawHistoryArchive(
     suspend fun replayIfNeeded(repository: WhoopRepository, deviceId: String, appVersion: String): Int {
         val prefs = context.getSharedPreferences(REPLAY_PREFS, Context.MODE_PRIVATE)
         if (prefs.getString(KEY_REPLAYED_APP_VERSION, null) == appVersion) return 0
-        val archived = readAll()
+        // Records from before the strap was paired are not this wearer's history until they say Keep (the core's
+        // `OlderStrapRecords`); the archive must not bring them in by another door. When the core cannot say when that
+        // was, the replay waits for the next start.
+        val pairedAt = if (com.noop.core.SwiftCore.available) {
+            com.noop.core.CoreShadow.openStore(context)
+            com.noop.core.CoreOlderStrapData.pairedAt(deviceId) ?: return 0
+        } else 0L
+        val archived = readAll().filter { (frame, family) -> isFromAfter(pairedAt, frame, family) }
         var rows = 0
         for (family in archived.map { it.second }.toSet()) {
             val frames = archived.filter { it.second == family }.map { it.first }
@@ -171,6 +178,13 @@ class RawHistoryArchive(
     }
 
     companion object {
+        /** Whether a record is dated at or after [pairedAt]; one without a readable time cannot be placed and stays out. */
+        internal fun isFromAfter(pairedAt: Long, frame: ByteArray, family: DeviceFamily): Boolean {
+            if (pairedAt <= 0) return true
+            val unix = com.noop.protocol.decodeHistorical(frame, family)?.get("unix") as? Number ?: return false
+            return unix.toLong() >= pairedAt
+        }
+
         /** Archive filename in the app-private filesDir. */
         const val REJECTED_ARCHIVE_FILE = "rejected_history.jsonl"
 

@@ -640,6 +640,58 @@ final class DailyAnalysisSmokeTests: XCTestCase {
                        "nothing is owed any more, so the next ordinary pass stops at the gate: \(calm.lines)")
     }
 
+    /// Days a Keep filled in stay on the list until a pass has stored their scores: not after a pass whose scores the
+    /// store refused, not after one that could not read them, and not before a pass dropped for a data delete ran again.
+    @MainActor
+    func testKeptOlderDaysAreNotedOnlyWhenAPassStoredThem() async throws {
+        let rig = try await retryRig()
+        defer { OlderStrapRecords.scoreFailedAt.at = nil }
+        try await rig.raw.write {
+            try $0.execute(sql: "INSERT INTO strapPairing (strapId, peripheralId, pairedAt, scoreFrom) VALUES ('my-whoop', 'AA:01', ?, ?)",
+                           arguments: [rig.start + 86_400, rig.start])
+        }
+        let engine = DailyAnalysis(services: rig.services, profile: Profile(), deviceId: "my-whoop", host: rig.host,
+                                   messages: { "\($0)" })
+        func score() async -> Bool {
+            await engine.scoringKeptOlderDays(store: rig.store) {
+                await engine.analyzeRecent(maxDays: 3, force: true, allowDayReuse: true)
+            }
+        }
+        func waits() async throws -> Bool { try await OlderStrapRecords.toScore(store: rig.store) != nil }
+
+        try await rig.refuseScores()
+        var noted = await score()
+        XCTAssertFalse(noted)
+        var waiting = try await waits()
+        XCTAssertTrue(waiting, "the store took no score")
+        let paused = try await OlderStrapRecords.scoreDue(store: rig.store)
+        XCTAssertNil(paused, "and the next minute does not run the pass again")
+        let later = try await OlderStrapRecords.scoreDue(store: rig.store, now: Date().addingTimeInterval(3_601))
+        XCTAssertNotNil(later)
+        try await rig.acceptScores()
+
+        try await rig.breakGravity()
+        noted = await score()
+        XCTAssertFalse(noted, "the days could not be read")
+        try await rig.mendGravity()
+
+        // A data delete drops the running pass; it runs again before the caller goes on.
+        engine.launchRescoreAfterDataDelete = { [weak engine] days in
+            Task { await engine?.analyzeRecent(maxDays: days, force: true, allowDayReuse: true) }
+        }
+        var waitingAtDelete: Bool?
+        rig.services.onStoreHandle = { [weak engine] in
+            Task { await engine?.withScoringHeld { waitingAtDelete = try? await waits() } }
+        }
+        noted = await score()
+        XCTAssertEqual(waitingAtDelete, true, "the dropped pass noted nothing")
+        XCTAssertTrue(noted)
+        waiting = try await waits()
+        XCTAssertFalse(waiting)
+        let rows = try await rig.rows()
+        XCTAssertTrue(rows.contains { $0.day == StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(rig.start))) })
+    }
+
     /// A table that stays unreadable must not run a pass on every tick for ever. After three failed passes the days
     /// stop holding the watermark back; stored rows of earlier days stay, and once the table reads again the next
     /// pass scores them.

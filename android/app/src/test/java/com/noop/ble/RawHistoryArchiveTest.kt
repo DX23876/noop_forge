@@ -3,7 +3,9 @@ package com.noop.ble
 import com.noop.protocol.DeviceFamily
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -36,5 +38,19 @@ class RawHistoryArchiveTest {
         assertNull(RawHistoryArchive.parseArchiveLine("""{"frameHex":"aabb"}"""))  // no family
         assertNull(RawHistoryArchive.parseArchiveLine("""{"family":"whoop4","frameHex":"abc"}""")) // odd hex
         assertNull(RawHistoryArchive.parseArchiveLine("not json at all"))
+    }
+
+    /** Records from before the strap was paired stay out of the replay until the wearer keeps them. */
+    @Test fun theReplaySkipsRecordsFromBeforeThePairing() {
+        // The published v25 record above; its own time is 1781206292.
+        val frame = bytes("aa50000c2f190013390000140d2b6a4075010068a2010032fdbcfd98fdd3fdccfd47ffb00366064f073e06" +
+            "c103d3016cffa2fc87fa2ffae5fdbe03140675060c0510012dff1bfec0018f3c500500010068dc8f44")
+        val at = 1_781_206_292L
+        assertTrue(RawHistoryArchive.isFromAfter(0, frame, DeviceFamily.WHOOP4))
+        assertTrue(RawHistoryArchive.isFromAfter(at, frame, DeviceFamily.WHOOP4))
+        assertFalse(RawHistoryArchive.isFromAfter(at + 1, frame, DeviceFamily.WHOOP4))
+        // One whose time cannot be read is not guessed about, except where nothing is ever set aside.
+        assertFalse(RawHistoryArchive.isFromAfter(at, byteArrayOf(1, 2, 3), DeviceFamily.WHOOP4))
+        assertTrue(RawHistoryArchive.isFromAfter(0, byteArrayOf(1, 2, 3), DeviceFamily.WHOOP4))
     }
 }

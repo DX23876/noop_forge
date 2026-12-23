@@ -224,7 +224,7 @@ public enum CoreAnalysis {
         Background.passRunning(true)
         defer { watcher.cancel(); AnalysisMaintenanceState.finish(unless: .today); Background.passRunning(false) }
         if settings.historyRescore {
-            await engine.reanalyzeHistoryReusingUnchangedDays()
+            await engine.scoringKeptOlderDays(store: store) { await engine.reanalyzeHistoryReusingUnchangedDays() }
         } else if settings.afterOffload {
             // Apple's post-offload pass, argument for argument: deriving all 21 days again after every sync
             // is most of a pass's cost, about 70 times a day on a phone that offloads every quarter hour.
