@@ -113,7 +113,7 @@ internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
     Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
         contentAlignment = Alignment.Center) {
         HeaderCircle {
-            Icon(Icons.Rounded.Notifications, contentDescription = label, tint = Forge.sceneInk.text, modifier = Modifier.size(HEADER_GLYPH))
+            Icon(Icons.Rounded.Notifications, contentDescription = label, tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
         }
         if (unread > 0) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)

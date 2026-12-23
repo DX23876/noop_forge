@@ -123,7 +123,8 @@ private fun RacePageBody(plan: JSONObject, goalId: String?, onClose: () -> Unit,
         }
     }
 
-    StudioPhotoPage(title = page?.optString("title") ?: "", photoGone = photoGone || page == null, onClose = onClose) {
+    StudioPhotoPage(title = page?.optString("title") ?: "", photoGone = photoGone || page == null, onClose = onClose,
+                    action = page?.let { p -> Triple("slider.horizontal.3", p.optString("editTitle"), { setupStep = 0 }) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             val p = page
             if (p == null) {
@@ -144,8 +145,6 @@ private fun RacePageBody(plan: JSONObject, goalId: String?, onClose: () -> Unit,
                         scope.launch { store(CoreRace.call(context, "strategy", args().put("strategy", k))?.optJSONObject("plan")) }
                     })
                 }
-                // The iPhone's button in the bar; the shared photo bar here has no place for one.
-                RaceButton(p.optString("editTitle")) { setupStep = 0 }
             }
         }
     }

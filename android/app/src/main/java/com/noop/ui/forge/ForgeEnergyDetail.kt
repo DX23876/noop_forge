@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Bolt
 import com.noop.core.ChartReference
 import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
@@ -126,7 +127,8 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
     }
     SettingsColumn {
         // The explaining picture in the title row, as iOS's Energy page carries it in its toolbar.
-        PageTitle(stringResource(R.string.forge_en_title), onBack) {
+        PageTitle(stringResource(R.string.forge_en_title), onBack,
+                  picture = PagePicture(Icons.Rounded.LocalFireDepartment, Icons.Rounded.Bolt, ForgeTokens.StrandPalette.forgeEnergyActive.resolve())) {
             ExplainerInfoButton(R.string.forge_ex_energy_title, R.string.forge_ex_energy_text) { ExplainerEnergyBars() }
         }
         val d = detail

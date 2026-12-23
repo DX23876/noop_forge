@@ -491,10 +491,13 @@ fun StudioPhotoFigure(value: String, label: String, modifier: Modifier = Modifie
 
 /**
  * iOS `.studioPhotoPage(title:photoGone:)`: a page that opens on an edge-to-edge photo under a clear bar; the bar takes
- * its surface and the page's name back once the photo has scrolled away ([photoGone]).
+ * its surface and the page's name back once the photo has scrolled away ([photoGone]). [action] is the bar's one button
+ * at the end: its symbol, the words a screen reader says and what it does.
  */
 @Composable
-fun StudioPhotoPage(title: String, photoGone: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+fun StudioPhotoPage(title: String, photoGone: Boolean, onClose: () -> Unit, action: Triple<String, String, () -> Unit>? = null,
+                    content: @Composable () -> Unit) {
+    PhotoStatusBar(onPhoto = !photoGone)
     Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
         content()
         Row(Modifier.fillMaxWidth()
@@ -509,9 +512,28 @@ fun StudioPhotoPage(title: String, photoGone: Boolean, onClose: () -> Unit, cont
             }
             Text(if (photoGone) title else "", modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 color = Forge.colors.text, maxLines = 1, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold))
-            Spacer(Modifier.size(44.dp))
+            if (action == null) Spacer(Modifier.size(44.dp))
+            else Box(Modifier.size(44.dp).clip(CircleShape)
+                .background(if (photoGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
+                .semantics { contentDescription = action.second }
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = action.third), contentAlignment = Alignment.Center) {
+                Icon(studioSymbol(action.first), null, tint = if (photoGone) builderAccent() else ForgePhoto.ink)
+            }
         }
     }
+}
+
+/** The clock and battery in white while a dark photo lies under them, and as they were before once the page is left. */
+@Composable
+private fun PhotoStatusBar(onPhoto: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val dark = Forge.colors.dark
+    fun bars() = (view.context as? android.app.Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+    androidx.compose.runtime.DisposableEffect(view) {
+        val before = bars()?.isAppearanceLightStatusBars
+        onDispose { if (before != null) bars()?.isAppearanceLightStatusBars = before }
+    }
+    androidx.compose.runtime.SideEffect { bars()?.isAppearanceLightStatusBars = !onPhoto && !dark }
 }
 
 /** A photo with a bold title, an optional short line under it and up to three figures: the head of a session sheet. */

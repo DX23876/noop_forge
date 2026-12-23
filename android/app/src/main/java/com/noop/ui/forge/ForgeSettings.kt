@@ -552,9 +552,10 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     }
 }
 
-/** A page title with its back arrow, as the pages and the hosted screens open. */
+/** A page title with its back arrow, as the pages and the hosted screens open, and the page's [picture] at its end. */
 @Composable
-internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+internal fun PageTitle(title: String?, onBack: () -> Unit,
+                       picture: PagePicture? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.forge_settings_back),
@@ -568,6 +569,7 @@ internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composabl
             Spacer(Modifier.weight(1f))
         }
         if (trailing != null) trailing()
+        if (picture != null) ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
     }
 }
 
@@ -649,7 +651,7 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
                         ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
                     }
                 }
-                PageTitle(title ?: pageTitle, onBack, end)
+                PageTitle(title ?: pageTitle, onBack, trailing = end)
                 // A Settings page says what it is for in its head, which replaces the classic subtitle.
                 if (head != null) {
                     SettingsPageHead(head)

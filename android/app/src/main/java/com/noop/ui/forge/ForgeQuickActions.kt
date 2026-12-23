@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.platform.LocalContext
 import com.noop.R
@@ -85,15 +86,24 @@ enum class QuickAction { Battery, Live, Workout, Journal, Food, Breathe, Goals, 
 internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Unit, modifier: Modifier = Modifier,
                                 viewModel: AppViewModel? = null, onBattery: (() -> Unit)? = null,
                                 coach: (@Composable () -> Unit)? = null,
-                                bell: (@Composable () -> Unit)? = null,
+                                bell: (@Composable () -> Unit)? = null, search: (() -> Unit)? = null,
                                 quickLabelRes: Int = R.string.forge_qa_quick_actions) {
     val colors = Forge.colors
     val profileLabel = stringResource(R.string.forge_qa_profile_settings)
     val quickLabel = stringResource(quickLabelRes)
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+    // With the search six controls can stand beside the title, so they sit as close as the other tabs' do.
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(if (search != null) 0.dp else ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
         if (viewModel != null && onBattery != null) TodayHeaderBattery(viewModel, onBattery)
         // Bell, add, coach, then the profile, as iOS's header orders them (owner 2026-11-28).
         bell?.invoke()
+        // Search sits in the same place on every tab, Today included, as on iOS.
+        if (search != null) Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = search),
+                                contentAlignment = Alignment.Center) {
+            HeaderCircle {
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
+                     tint = colors.text, modifier = Modifier.size(HEADER_GLYPH))
+            }
+        }
         // The plus on the same glass circle as the other controls, its glyph in the accent (calm round, 2026-12-18, as
         // iOS), inside the 44 dp target.
         Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onQuickActions)

@@ -115,7 +115,7 @@ internal fun ForgeTodayGoalsLine(onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Flag, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
-        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary,
+        Text(text, style = Forge.type.caption, color = colors.textSecondary,
              modifier = Modifier.weight(1f).padding(vertical = ForgeMetrics.space2).clearAndSetSemantics {})
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
     }

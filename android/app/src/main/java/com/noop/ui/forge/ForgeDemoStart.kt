@@ -44,7 +44,7 @@ object ForgeDemoStart {
 
     /** Reads [EXTRA_FRESH] once from the launching intent and marks the first-run gates as passed (debug only). */
     fun acceptFresh(context: Context, intent: android.content.Intent?) {
-        if (!BuildConfig.DEBUG || intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
+        if (!BuildConfig.DEMO_ROUTES || intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
         fresh = true
         com.noop.ui.NoopPrefs.of(context).edit()
             .putString(com.noop.ui.NoopPrefs.KEY_ACCEPTED_TERMS_VERSION, com.noop.ui.Terms.CURRENT_VERSION)
@@ -190,10 +190,10 @@ object ForgeDemoStart {
 
     /** A debug launch that names a tab or a route (the screen captures): nothing should open over it by itself. */
     internal fun requested(context: Context): Boolean =
-        BuildConfig.DEBUG && parse(context).let { it.tab != null || it.target != null }
+        BuildConfig.DEMO_ROUTES && parse(context).let { it.tab != null || it.target != null }
 
     private fun takeTab(context: Context): ForgeTab? {
-        if (!BuildConfig.DEBUG) return null
+        if (!BuildConfig.DEMO_ROUTES) return null
         val tab = parse(context).tab
         if (tabTaken) return null
         tabTaken = true
@@ -201,7 +201,7 @@ object ForgeDemoStart {
     }
 
     private fun takeTarget(context: Context): Target? {
-        if (!BuildConfig.DEBUG) return null
+        if (!BuildConfig.DEMO_ROUTES) return null
         val target = parse(context).target
         if (targetTaken) return null
         targetTaken = true
@@ -211,7 +211,7 @@ object ForgeDemoStart {
     /** Selects the requested tab once. Placed inside the shell, where the tab selection is provided. */
     @Composable
     internal fun SelectTab() {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.DEMO_ROUTES) return
         val context = LocalContext.current
         val select = LocalForgeTabSelect.current
         LaunchedEffect(Unit) {
@@ -224,7 +224,7 @@ object ForgeDemoStart {
     /** Opens the requested page once, over the tabs. Placed inside the overlay host. */
     @Composable
     internal fun Host(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.DEMO_ROUTES) return
         val context = LocalContext.current
         val nav = rememberMoreNavigator()
         var open by remember { mutableStateOf<Target?>(null) }

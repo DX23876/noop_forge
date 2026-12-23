@@ -100,7 +100,7 @@ internal fun ForgeEcgPage(viewModel: AppViewModel, onBack: () -> Unit) {
         EcgDetail(current, readings.orEmpty(), onBack = { open = null }, infoButton)
     } else {
         SettingsColumn {
-            PageTitle(stringResource(R.string.forge_ecg_page_title), onBack, infoButton)
+            PageTitle(stringResource(R.string.forge_ecg_page_title), onBack, trailing = infoButton)
             if (enabled) {
                 ForgeCard(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).clickable { capture = true },
                           radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
@@ -261,7 +261,7 @@ private fun EcgDetail(reading: CoreEcg.Reading, all: List<CoreEcg.Reading>, onBa
     if (choosing) {
         androidx.activity.compose.BackHandler { choosing = false }
         SettingsColumn {
-            PageTitle(stringResource(R.string.forge_ecg_choose), onBack = { choosing = false }, infoButton)
+            PageTitle(stringResource(R.string.forge_ecg_choose), onBack = { choosing = false }, trailing = infoButton)
             EcgReadingRows(all.filter { it.id != reading.id }, onOpen = { other = it })
         }
         return
@@ -317,7 +317,7 @@ private fun EcgComparisonPage(reading: CoreEcg.Reading, other: CoreEcg.Reading, 
         read = true
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_ecg_compare_title), onBack, infoButton)
+        PageTitle(stringResource(R.string.forge_ecg_compare_title), onBack, trailing = infoButton)
         val r = result ?: run { if (!read) ForgePageLoading(); return@SettingsColumn }
         val second = ForgeTokens.Color.systemOrange.resolve()
         Column {

@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.Icons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,7 +49,8 @@ internal fun ForgeStrengthChangesPage(onClose: () -> Unit) {
     LaunchedEffect(revision) { rows = core(context) { CoreStrengthRound.changes().orEmpty() } }
     BackHandler(onBack = onClose)
     SettingsColumn {
-        PageTitle(StudioText.t("Changes to your plan"), onClose)
+        PageTitle(StudioText.t("Changes to your plan"), onClose,
+                  picture = PagePicture(Icons.Rounded.Undo, Icons.Rounded.FitnessCenter, ForgeTokens.StrandPalette.trainingData.resolve()))
         val shown = rows
         when {
             shown == null -> ForgePageLoading(cards = 1)

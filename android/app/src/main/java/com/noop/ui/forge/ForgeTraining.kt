@@ -89,6 +89,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -310,9 +311,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             return@Column
         }
         if (ForgeDesign.preview) {
+            // The column's own gap is the room under the switch (owner 2026-12-09); a spacer here counted it twice.
             TrainingPagePicker(tab) { tab = it }
-            // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09), as iOS.
-            Spacer(Modifier.height(14.dp))
         }
         // Everything under the picker, in one column so a swiped page can arrive with a small push (not indented: the
         // whole page is inside).
@@ -760,7 +760,7 @@ private object QuickStartPrefs {
 internal fun Section(title: String, overline: String?, trailing: (@Composable () -> Unit)? = null,
                     content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(horizontal = ForgeMetrics.space1),
                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The new design heads a section with its title alone, as iOS's Training tab.
@@ -781,12 +781,14 @@ private const val TRAINING_PAGES = 3
 private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
-    Row(Modifier.fillMaxWidth().background(colors.heroFill, CircleShape).padding(3.dp).selectableGroup()) {
+    Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(3.dp).selectableGroup()) {
         names.forEachIndexed { i, res ->
             val sel = i == selected
             // At least as tall as drawn, so a large text size is not cut; Compose widens the touch to 48 dp.
             Box(Modifier.weight(1f).heightIn(min = 36.dp)
-                    .background(if (sel) colors.surfaceTop else Color.Transparent, CircleShape)
+                    // A white thumb on a grey track, as iOS's segmented control: white on white said nothing.
+                    .then(if (sel) Modifier.shadow(2.dp, CircleShape)
+                              .background(if (colors.dark) colors.surfaceTop else Color.White, CircleShape) else Modifier)
                     .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
                 Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
@@ -876,11 +878,11 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
 @Composable
 private fun StartChip(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(modifier.heightIn(min = 46.dp).background(Forge.colors.surface.copy(alpha = 0.75f), CircleShape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1,
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 2,
              overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }

@@ -779,7 +779,7 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
                                // The bell only while something is unread (calm round, 2026-12-18, as iOS); the inbox
                                // stays in the search and behind the help's "Show me".
                                bell = if (unreadUpdates > 0) ({ ForgeHeaderBellButton(unreadUpdates, onUpdates) }) else null,
-                               quickLabelRes = R.string.forge_log_add_entry)
+                               search = rememberOpenSearch(), quickLabelRes = R.string.forge_log_add_entry)
         }
         // The date with the wearer's status on its own line under the title row: beside the header's buttons the
         // chip was cut to "Ak" on a phone (design review 2026-11-28).
@@ -866,14 +866,6 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
                         ScoreSlot(R.string.forge_rest, day?.rest, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f), onHold = onHold,
                                   band = restBand, night = scores?.restCaption, loading = loading) { open = CoreRead.Metric.Rest }
                     }
-                }
-                // The hero's provenance, a quiet caption in its top corner as on iOS: who supplied the inputs, from the
-                // core's resolver (`ScoreProvenance`). Each ring already speaks its value, so screen readers skip it.
-                heroSourceLabel(day?.heroSource.orEmpty())?.let { label ->
-                    Text(label, style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
-                         modifier = Modifier.align(Alignment.TopEnd)
-                             .padding(top = ForgeMetrics.space2, end = ForgeMetrics.space4)
-                             .clearAndSetSemantics {})
                 }
             }
             if (stateLine != null) {
@@ -962,10 +954,10 @@ private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: andr
         Spacer(Modifier.height(ForgeMetrics.space2))
         // Sentence case, no tracking (calm-chrome round, 2026-12-14, as iOS's ring labels).
         // Over the page's photo: the picture-safe grey, as iOS's `secondaryOnPicture` (Forge round 2026-12-17).
-        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.sceneInk.secondary, maxLines = 1,
+        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.secondaryOnPicture, maxLines = 1,
              overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         if (score != null && band != null) {
-            Text(band, style = Forge.type.caption, color = Forge.sceneInk.secondary,
+            Text(band, style = Forge.type.caption, color = Forge.secondaryOnPicture,
                  textAlign = TextAlign.Center,
                  modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1)
                      .clearAndSetSemantics {})

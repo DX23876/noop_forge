@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,7 +104,8 @@ private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolea
     val round = rememberStrengthRound()
     val colors = Forge.colors
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_so_strength), onClose)
+        PageTitle(stringResource(R.string.forge_so_strength), onClose,
+                  picture = PagePicture(Icons.Rounded.FitnessCenter, Icons.Rounded.LocalFireDepartment, ForgeTokens.StrandPalette.trainingData.resolve()))
         val s = snapshot ?: run { if (!read) ForgePageLoading(cards = 3); return@SettingsColumn }
         NextUp(s, onStart, onOpenPlan)
         StrengthOffersCard(round)

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Check
 import org.json.JSONArray
 
 import org.json.JSONObject
@@ -121,7 +122,8 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
     val completed = days.associateWith(::done)
     val next = days.firstOrNull { !it.isBefore(today) && plans[it].orEmpty().any { row -> row.open } }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_tr_week_plan), onBack)
+        PageTitle(stringResource(R.string.forge_tr_week_plan), onBack,
+                  picture = PagePicture(Icons.Rounded.CalendarMonth, Icons.Rounded.Check, ForgeTokens.Color.systemBlue.resolve()))
         // Strength and running together (Q73), as iOS: heavy leg days too close before a key run, from the core.
         val hints by produceState(emptyList<String>(), coreRevision) {
             value = withContext(Dispatchers.IO) {

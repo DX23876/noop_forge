@@ -1150,7 +1150,9 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
 @Composable
 private fun SleepShortcut(@androidx.annotation.StringRes title: Int, icon: androidx.compose.ui.graphics.vector.ImageVector,
                           onClick: () -> Unit) {
-    TextButton(onClick = onClick) {
+    // A quiet capsule, as iOS's shortcuts: bare words beside a card did not read as something to tap.
+    TextButton(onClick = onClick, shape = CircleShape, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+        containerColor = Forge.colors.inset)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = Forge.colors.rest)
         Spacer(Modifier.width(ForgeMetrics.space2))
         Text(stringResource(title), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.rest)

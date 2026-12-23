@@ -671,7 +671,7 @@ object StudioDemoPage {
 
     /** The requested page, once per launch; null in a release build, without the extra or for an unknown name. */
     fun requested(context: Context): String? {
-        if (!com.noop.BuildConfig.DEBUG || opened) return null
+        if (!com.noop.BuildConfig.DEMO_ROUTES || opened) return null
         var c: Context? = context
         while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
         val name = (c as? android.app.Activity)?.intent?.getStringExtra(EXTRA) ?: return null
