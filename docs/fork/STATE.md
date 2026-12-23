@@ -24,8 +24,9 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   88ef90edb. One is intended: today is scored on what can be read when a sensor value stays unreadable.
 - Checked after those fixes: StrandTraining 967 and NoopCoreJNI 981 tests pass, the touched parts of StrandCore,
   WhoopStore and WhoopProtocol too, and Kotlin compiles.
-- Not checked yet: StrandTests, the other full suites since the screens, turning an Android phone by eye, "Calm me" on a
-  strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
+- Photo round of 2026-12-23 on both phones: about 30 Android and 17 iPhone pages, dark mode and turning on Android. Its
+  findings are fixed in 2d0c692e6 and the commit after it.
+- Not checked yet: the full `Tools/local-tests.sh` run on this tree, "Calm me" on a strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
 - A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
   that way did not load.
 

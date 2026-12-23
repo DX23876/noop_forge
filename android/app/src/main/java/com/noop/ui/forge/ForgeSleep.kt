@@ -367,7 +367,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             }
         }
         if (ForgeDesign.preview) {
-            NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
+            NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need, ::needOf,
                            changes = changes, notificationsCard = notificationsCard,
                            latest = i == nights.lastIndex,
                            onAlarms = { alarms = true },
@@ -883,7 +883,7 @@ internal suspend fun nightSteadiness(viewModel: com.noop.ui.AppViewModel, night:
 @Composable
 private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night?,
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
-                           tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
+                           tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double, needOf: (String) -> Double,
                            changes: SleepChangeHost, notificationsCard: @Composable () -> Unit,
                            latest: Boolean = false,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
