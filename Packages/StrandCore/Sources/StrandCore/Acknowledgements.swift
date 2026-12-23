@@ -90,6 +90,7 @@ public enum Acknowledgements {
         Contributor(handle: "@platypus45", work: "Indoor rides of the Training Studio's session library (Domestique)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@jandroav", work: "Volume limits per kind of run (idea, vtrain)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@garvit-pandia", work: "Calm me on Android that ends on time and slows its pace"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@xdozh", work: "Setting a WHOOP 4.0's clock step by step and reading it back (design)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@jmwhelan", work: "Weight goals that start at a typed weight or on an earlier day"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@fadkeprasad", work: "Power-saving cadence for automatic syncs"),
         Contributor(handle: "@paradix86", work: "Italian WHOOP exports"),

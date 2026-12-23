@@ -10,13 +10,18 @@ enum CoreStrap {
         let cause: String
         let sinceSec: Int?
         let urgent: Bool
+        /// The shared words for a cause whose text lives in the core; nil where Android has its own.
+        var title: String?
+        var detail: String?
     }
 
     static func wire(_ warning: StrapSyncWarning?) -> String {
         guard let warning else { return "null" }
         return CoreRead.json(Warning(kind: warning.kind.rawValue, cause: warning.cause.rawValue,
                                      sinceSec: warning.since.map { Int($0.timeIntervalSince1970) },
-                                     urgent: warning.urgent))
+                                     urgent: warning.urgent,
+                                     title: warning.cause == .clockWrong ? SyncProblemText.clockWrongTitle : nil,
+                                     detail: warning.cause == .clockWrong ? SyncProblemText.clockWrongDetail : nil))
     }
 
     /// The strap's link facts as Kotlin's `strapLinkFactsJson()` sends them: one parser for the warning card and
@@ -29,11 +34,56 @@ enum CoreStrap {
                        pairingRefused: args["pairingRefused"] as? Bool ?? false,
                        historyAccess: (args["historyAccess"] as? String)
                            .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open,
-                       radio: (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)) ?? .unknown)
+                       radio: (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)) ?? .unknown,
+                       clock: StrapClockVerdict(stored: args["clock"] as? String))
     }
 
     static func date(_ value: Any?) -> Date? {
         (value as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+    }
+
+    /// What Android gets back from one step of the clock exchange.
+    struct ClockStep: Codable, Equatable {
+        /// The exchange after the step, to be handed back with the next one. Not for reading.
+        let exchange: String
+        let output: StrapClockExchange.Output
+        let wakeAt: Double?
+        /// Only for `due`.
+        let gate: StrapClockExchange.OffloadGate?
+        /// `StrapClockVerdict.stored`, for the preferences and `linkFacts`.
+        let verdict: String
+        let standing: StrapClockVerdict.Standing
+    }
+
+    /// `strap.clock`: one step of `StrapClockExchange` for Android, which keeps the exchange as text between two steps
+    /// and only transports. Pure, so `CoreCall` answers it without the settings snapshot. nil for an unknown event.
+    static func clockStep(_ args: [String: Any]) -> String? {
+        func number(_ key: String) -> NSNumber? { args[key] as? NSNumber }
+        var exchange = (args["exchange"] as? String)
+            .flatMap { try? JSONDecoder().decode(StrapClockExchange.self, from: Data($0.utf8)) }
+            ?? StrapClockExchange(last: StrapClockVerdict(stored: args["last"] as? String))
+        let now = number("now")?.doubleValue ?? Date().timeIntervalSince1970
+        var output = StrapClockExchange.Output()
+        var gate: StrapClockExchange.OffloadGate?
+        switch args["event"] as? String {
+        case "begin":
+            output = exchange.begin(leadIn: (args["leadIn"] as? [NSNumber] ?? []).map(\.uint8Value), now: now)
+        case "tick": output = exchange.tick(now: now)
+        case "reply":
+            guard let command = number("command")?.uint8Value else { return nil }
+            output = exchange.reply(command: command, number: number("number")?.intValue,
+                                    clock: number("clock")?.intValue, now: now)
+        case "live":
+            guard let time = number("time")?.intValue else { return nil }
+            output = exchange.liveTime(time, now: now)
+        case "newest":
+            guard let time = number("time")?.intValue else { return nil }
+            output = exchange.newestRecord(time, now: now)
+        case "due": gate = exchange.offloadDue()
+        default: return nil
+        }
+        return CoreRead.json(ClockStep(exchange: CoreRead.json(exchange), output: output, wakeAt: exchange.wakeAt,
+                                       gate: gate, verdict: exchange.verdict.stored, standing: exchange.verdict.standing))
     }
 
     static func run(_ op: String, _ args: [String: Any]) async -> String? {

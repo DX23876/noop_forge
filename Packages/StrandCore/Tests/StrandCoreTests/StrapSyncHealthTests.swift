@@ -67,6 +67,32 @@ final class StrapSyncHealthTests: XCTestCase {
         XCTAssertEqual(warning?.urgent, false)
     }
 
+    func testAWrongClockIsNamedAtOnceAndBetweenLinks() {
+        let read = Int(now.timeIntervalSince1970) - 60
+        var f = facts(connectedFor: 0.1)
+        f.clock = StrapClockVerdict(standing: .wrong, evidence: .readBack, observedAt: read, strapTime: 31_541_335)
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: ago(hours: 0), now: now),
+                       StrapSyncWarning(kind: .noHistory, cause: .clockWrong, since: ago(hours: 30), urgent: false))
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: nil, lastSeenAt: nil, now: now)?.cause, .clockWrong)
+        f.connected = false; f.connectedSince = nil
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: ago(hours: 1), now: now)?.cause,
+                       .clockWrong)
+    }
+
+    func testAClockThatIsUnknownOrWasRightSinceIsNotBlamed() {
+        var f = facts()
+        f.clock = StrapClockVerdict(standing: .unknown, evidence: .noAnswer, observedAt: 1_799_999_000)
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: ago(hours: 0), now: now)?.cause,
+                       .unknown)
+        // History came in after the wrong reading.
+        f.clock = StrapClockVerdict(standing: .wrong, evidence: .liveTime, observedAt: Int(ago(hours: 40).timeIntervalSince1970))
+        XCTAssertEqual(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 30), lastSeenAt: ago(hours: 0), now: now)?.cause,
+                       .unknown)
+        f.clock.observedAt = Int(now.timeIntervalSince1970)
+        XCTAssertNil(StrapSyncHealth.warning(f, lastHistoryAt: ago(hours: 1), lastSeenAt: ago(hours: 0), now: now),
+                     "history is arriving")
+    }
+
     func testARefusedPairingNamesItsCause() {
         let warning = StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, pairingRefused: true),
                                               lastHistoryAt: ago(hours: 8), lastSeenAt: ago(hours: 8), now: now)

@@ -60,10 +60,55 @@ final class CoreStrapTests: XCTestCase {
         XCTAssertEqual([ready, unknown], ["null", "null"])
     }
 
+    // MARK: - The strap's clock (`StrapClockExchange`)
+
+    /// One connect as Android drives it: the exchange goes back and forth as text, and only text.
+    func testAndroidDrivesTheClockExchangeOverTheBridge() async throws {
+        var exchange: String?
+        func step(_ event: String, _ more: [String: Any] = [:], at now: Double) async throws -> CoreStrap.ClockStep {
+            var args: [String: Any] = ["event": event, "now": now]
+            exchange.map { args["exchange"] = $0 }
+            args.merge(more) { $1 }
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self)
+            let answer = try JSONDecoder().decode(CoreStrap.ClockStep.self,
+                                                  from: Data(await CoreCall.run("strap.clock", json).utf8))
+            exchange = answer.exchange
+            return answer
+        }
+        let t = 1_790_000_000.0
+        var answer = try await step("begin", ["leadIn": [35]], at: t)
+        XCTAssertEqual(answer.output.writes.map(\.command), [35])
+        XCTAssertEqual(answer.wakeAt, t + 0.5)
+        answer = try await step("tick", at: t + 0.5)
+        XCTAssertEqual(answer.output.writes.first?.payload.count, 8)
+        XCTAssertEqual(answer.output.writes.first?.confirmed, true)
+        answer = try await step("reply", ["command": 10, "number": 2], at: t + 0.6)
+        answer = try await step("due", at: t + 0.6)
+        XCTAssertEqual(answer.gate, .wait)
+        answer = try await step("reply", ["command": 10, "number": 3], at: t + 0.7)
+        answer = try await step("reply", ["command": 11, "number": 4, "clock": 1_790_000_000], at: t + 0.8)
+        XCTAssertTrue(answer.output.ended)
+        XCTAssertEqual(answer.output.correlation?.device, 1_790_000_000)
+        XCTAssertEqual(answer.standing, .good)
+        answer = try await step("due", at: t + 3)
+        XCTAssertEqual(answer.gate, .go)
+        XCTAssertEqual(CoreStrap.linkFacts(["clock": answer.verdict]).clock,
+                       StrapClockVerdict(standing: .good, evidence: .readBack, observedAt: 1_790_000_000, strapTime: 1_790_000_000))
+        XCTAssertEqual(CoreStrap.linkFacts([:]).clock, .unchecked)
+        let unknown = await CoreCall.run("strap.clock", #"{"event":"other"}"#)
+        XCTAssertTrue(unknown.contains("error"))
+    }
+
+    func testTheClockWarningBringsItsWords() {
+        let wire = CoreStrap.wire(StrapSyncWarning(kind: .noHistory, cause: .clockWrong, since: nil, urgent: false))
+        XCTAssertTrue(wire.contains(#""cause":"clockWrong""#))
+        XCTAssertTrue(wire.contains(#""title":"#) && wire.contains("100%"))
+    }
+
     // MARK: - A sync that brought nothing (`SyncProblemText`)
 
     func testEverySyncProblemHasItsOwnWords() {
-        let all: [SyncProblemText.Problem] = [.strapQuiet, .clockAhead, .silentFor(days: 24), .clockLost, .noMeasurements,
+        let all: [SyncProblemText.Problem] = [.strapQuiet, .clockAhead, .silentFor(days: 24), .clockLost, .clockWrong, .noMeasurements,
                                               .unreadable(lost: false), .unreadable(lost: true)]
         XCTAssertEqual(Set(all.map(SyncProblemText.message)).count, all.count)
         // Charging helps a stopped clock, so only those cases advise it (#1754), and nobody is sent to another app.
@@ -85,6 +130,8 @@ final class CoreStrapTests: XCTestCase {
             (#"{"problem":"empty","nowSec":1787820941,"newestSec":1785692420,"noFlashCursor":true}"#, .silentFor(days: 24)),
             (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":true}"#, .clockLost),
             (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":false}"#, .noMeasurements),
+            (#"{"problem":"empty","nowSec":1787820941,"newestSec":1785692420,"noFlashCursor":true,"clock":"wrong"}"#, .clockWrong),
+            (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":true,"clock":"good"}"#, .noMeasurements),
         ]
         for (args, problem) in cases {
             let answer = await CoreCall.run("strap.syncProblem", args)

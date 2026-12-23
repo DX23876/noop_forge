@@ -28,6 +28,11 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreWrist.run(op, args) ?? #"{"error":"unknownOp"}"#
         }
+        // The strap's clock exchange steps on every reply while a link comes up: pure as well.
+        if op == "strap.clock" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreStrap.clockStep(args) ?? #"{"error":"unknownEvent"}"#
+        }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         guard sharesReads(op) else { return await perform(op, argsJSON) }

@@ -55,9 +55,12 @@ public struct StrapLinkFacts: Equatable, Sendable {
     public var historyAccess: StrapHistoryAccess
     /// What the system says about Bluetooth: a radio that is off explains a strap that is not reached.
     public var radio: StrapRadioState
+    /// What is known about the strap's own clock: with the wrong time it stores nothing.
+    public var clock: StrapClockVerdict
 
     public init(hasStrap: Bool, connected: Bool, connectedSince: Date?, handshakeOff: Bool, pairingRefused: Bool,
-                historyAccess: StrapHistoryAccess = .open, radio: StrapRadioState = .unknown) {
+                historyAccess: StrapHistoryAccess = .open, radio: StrapRadioState = .unknown,
+                clock: StrapClockVerdict = .unchecked) {
         self.hasStrap = hasStrap
         self.connected = connected
         self.connectedSince = connectedSince
@@ -65,6 +68,7 @@ public struct StrapLinkFacts: Equatable, Sendable {
         self.pairingRefused = pairingRefused
         self.historyAccess = historyAccess
         self.radio = radio
+        self.clock = clock
     }
 }
 
@@ -82,6 +86,8 @@ public struct StrapSyncWarning: Equatable, Codable, Sendable {
     public enum Cause: String, Codable, Sendable {
         /// `locked`: the strap's firmware holds the history back; reconnecting does not help.
         case handshakeOff, pairingRefused, locked, unknown
+        /// The strap gave a wrong time after it was set, so it stores nothing (`StrapClockVerdict`).
+        case clockWrong
         /// What the system said about Bluetooth (`StrapRadioState`).
         case bluetoothOff, bluetoothNotAllowed, bluetoothUnsupported
     }
@@ -106,7 +112,7 @@ public struct StrapSyncWarning: Equatable, Codable, Sendable {
         case .bluetoothOff: return .off
         case .bluetoothNotAllowed: return .notAllowed
         case .bluetoothUnsupported: return .unsupported
-        case .handshakeOff, .pairingRefused, .locked, .unknown: return nil
+        case .handshakeOff, .pairingRefused, .locked, .unknown, .clockWrong: return nil
         }
     }
 }
@@ -150,6 +156,12 @@ public enum StrapSyncHealth {
         // empty offload has other causes (a clock never set) and keeps the plain no-history warning below.
         if historyLate, facts.historyAccess == .locked {
             return StrapSyncWarning(kind: .noHistory, cause: .locked, since: lastHistoryAt, urgent: false)
+        }
+        // The strap gave its time and it is wrong: known at once, and between links too. History that arrived after
+        // that reading means the clock has been right since. Not urgent: nothing is waiting on the strap.
+        if historyLate, facts.clock.standing == .wrong,
+           (lastHistoryAt.map { Int($0.timeIntervalSince1970) } ?? 0) <= facts.clock.observedAt {
+            return StrapSyncWarning(kind: .noHistory, cause: .clockWrong, since: lastHistoryAt, urgent: false)
         }
         if facts.connected {
             guard historyLate, let since = facts.connectedSince, now.timeIntervalSince(since) >= settle else {

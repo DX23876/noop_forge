@@ -5845,6 +5845,134 @@
         }
       }
     },
+    "Your strap's clock is wrong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap's clock is wrong"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Uhr deines Straps geht falsch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de tu pulsera va mal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'horloge de ton bracelet est fausse"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio da tua pulseira está errado"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegar twojej opaski źle chodzi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'orologio della tua fascia è sbagliato"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы твоего браслета идут неверно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环时钟不准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環時鐘不準"
+          }
+        }
+      }
+    },
+    "NOOP could not set it. Until the time is right, the strap only sends live heart rate and saves nothing for sleep, steps and recovery. Charge it to 100%, then connect it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP could not set it. Until the time is right, the strap only sends live heart rate and saves nothing for sleep, steps and recovery. Charge it to 100%, then connect it again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte sie nicht stellen. Solange die Zeit nicht stimmt, sendet der Strap nur Live-Puls und speichert nichts für Schlaf, Schritte und Erholung. Lade ihn auf 100% und verbinde ihn wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no ha podido ponerlo en hora. Hasta que la hora sea correcta, la pulsera solo envía el pulso en directo y no guarda nada para el sueño, los pasos y la recuperación. Cárgala al 100% y conéctala de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'a pas pu la régler. Tant que l'heure n'est pas juste, le bracelet n'envoie que le pouls en direct et n'enregistre rien pour le sommeil, les pas et la récupération. Charge-le à 100%, puis reconnecte-le."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu acertá-lo. Enquanto a hora não estiver certa, a pulseira só envia o pulso em direto e não guarda nada para o sono, os passos e a recuperação. Carrega-a até 100% e liga-a de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie mógł go ustawić. Dopóki czas się nie zgadza, opaska wysyła tylko tętno na żywo i nie zapisuje niczego dla snu, kroków i regeneracji. Naładuj ją do 100% i połącz ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito a regolarlo. Finché l'ora non è giusta, la fascia invia solo il battito in diretta e non salva nulla per sonno, passi e recupero. Caricala al 100% e ricollegala."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не удалось их настроить. Пока время неверное, браслет передаёт только пульс в реальном времени и ничего не сохраняет для сна, шагов и восстановления. Заряди его до 100% и подключи снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法校准它。在时间正确之前，手环只发送实时心率，不会为睡眠、步数和恢复保存任何数据。请充电至 100%，然后重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法校準它。在時間正確之前，手環只傳送即時心率，不會為睡眠、步數和恢復儲存任何資料。請充電至 100%，然後重新連線。"
+          }
+        }
+      }
+    },
     "The strap handed over no measured data. If this keeps happening, report the problem in Settings." : {
       "localizations" : {
         "en" : {
