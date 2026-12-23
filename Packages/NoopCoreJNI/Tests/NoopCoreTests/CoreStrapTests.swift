@@ -54,17 +54,10 @@ final class CoreStrapTests: XCTestCase {
     func testAndroidGetsTheWordsOrNothing() async {
         let off = await CoreCall.run("strap.radioText", #"{"radio":"off","host":"android"}"#)
         XCTAssertEqual(off, CoreRead.json(StrapRadioText.words(.off, host: .android)))
-        XCTAssertTrue(off?.contains("\"button\"") == true)
+        XCTAssertTrue(off.contains("\"button\""))
         let ready = await CoreCall.run("strap.radioText", #"{"radio":"ready","host":"android"}"#)
         let unknown = await CoreCall.run("strap.radioText", #"{"radio":"blue","host":"android"}"#)
         XCTAssertEqual([ready, unknown], ["null", "null"])
-    }
-}
-
-private enum StrapSyncWarningFixture {
-    static func make() -> StrapSyncWarning {
-        StrapSyncWarning(kind: .noHistory, cause: .handshakeOff,
-                         since: Date(timeIntervalSince1970: 1_799_838_000), urgent: true)
     }
 
     // MARK: - A sync that brought nothing (`SyncProblemText`)
@@ -99,5 +92,12 @@ private enum StrapSyncWarningFixture {
         }
         let unknown = await CoreCall.run("strap.syncProblem", #"{"problem":"other"}"#)
         XCTAssertEqual(unknown, "null")
+    }
+}
+
+private enum StrapSyncWarningFixture {
+    static func make() -> StrapSyncWarning {
+        StrapSyncWarning(kind: .noHistory, cause: .handshakeOff,
+                         since: Date(timeIntervalSince1970: 1_799_838_000), urgent: true)
     }
 }
