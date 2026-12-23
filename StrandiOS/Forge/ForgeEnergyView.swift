@@ -95,8 +95,8 @@ struct ForgeEnergyView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Energy"), scrolledPast: $scrolledPast, picture: PagePicture(symbol: "flame.fill", accent: "bolt.fill", tint: StrandPalette.forgeEnergyActive))
+            VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
+                ForgeDetailHeader(overline: nil, title: String(localized: "Energy"), scrolledPast: $scrolledPast, picture: PagePicture(symbol: "flame.fill", accent: "bolt.fill", tint: ThemeArea.energy.accent(or: StrandPalette.forgeEnergyActive)))
                 dayStepper
                 if !loaded {
                     HStack(spacing: 10) {
@@ -132,7 +132,7 @@ struct ForgeEnergyView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health, wash: ForgeColor.energyWash))
@@ -608,8 +608,9 @@ struct ForgeEnergyView: View {
 
     private var emptyCard: some View {
         HStack(spacing: 14) {
-            Image(systemName: "flame.fill").font(.title2).foregroundStyle(StrandPalette.forgeEnergyActive)
-                .frame(width: 48, height: 48).background(Circle().fill(StrandPalette.forgeEnergyActive.opacity(ForgeOpacity.wash)))
+            let tint = ThemeArea.energy.accent(or: StrandPalette.forgeEnergyActive)
+            Image(systemName: "flame.fill").font(.title2).foregroundStyle(tint)
+                .frame(width: 48, height: 48).background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
             VStack(alignment: .leading, spacing: 3) {
                 Text(isToday ? "Nothing recorded yet today." : "Nothing was recorded on this day.")
                     .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)

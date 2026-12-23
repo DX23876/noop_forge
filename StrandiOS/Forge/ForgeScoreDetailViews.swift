@@ -349,7 +349,7 @@ struct ForgeDailyChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                Text(title).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if let history {

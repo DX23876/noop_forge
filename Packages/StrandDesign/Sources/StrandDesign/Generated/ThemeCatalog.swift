@@ -81,7 +81,7 @@ public enum ThemeCatalog {
                 caption: .init(family: "system", weight: .regular, tracking: 0),
                 editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
-        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
+        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
         ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
         washes: ThemeWashes(
@@ -124,7 +124,7 @@ public enum ThemeCatalog {
                 caption: .init(family: "system", weight: .regular, tracking: 0),
                 editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
-        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
+        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
         ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
         washes: ThemeWashes(
@@ -167,7 +167,7 @@ public enum ThemeCatalog {
                 caption: .init(family: "system", weight: .regular, tracking: 0),
                 editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
-        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
+        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
         ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
         washes: ThemeWashes(
@@ -210,7 +210,7 @@ public enum ThemeCatalog {
                 caption: .init(family: "system", weight: .regular, tracking: 0),
                 editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
-        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
+        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
         ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
         washes: ThemeWashes(
@@ -253,7 +253,7 @@ public enum ThemeCatalog {
                 caption: .init(family: "system", weight: .regular, tracking: 0),
                 editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
-        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
+        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
         ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
         washes: ThemeWashes(
@@ -295,8 +295,8 @@ public enum ThemeCatalog {
                 label: .init(family: "Instrument Sans", weight: .medium, tracking: 0),
                 caption: .init(family: "Instrument Sans", weight: .regular, tracking: 0),
                 editorial: .init(family: "Instrument Serif", weight: .regular, tracking: 0)),
-        radii: ThemeRadii(card: 22, inner: 12, control: 12, button: 16, panel: 22, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 24, xl: 22, feature: 22, xxl: 24),
-        spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12),
+        radii: ThemeRadii(card: 22, inner: 12, control: 12, button: 16, panel: 22, xs: 4, s: 6, m: 8, l: 16, tile: 22, sheet: 26, xl: 22, feature: 24, xxl: 26),
+        spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12, gutterToday: 20, gutterDetail: 20, cardGapTab: 12, cardGapDetail: 12),
         card: ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.08, shadow: false, topHighlight: false, glass: .init(top: 0.025, bottom: 0)),
         ring: ThemeRingStyle(trackOpacity: 0.06, cap: .round, thickness: 1),
         washes: ThemeWashes(
@@ -330,11 +330,23 @@ public enum ThemeCatalog {
             metricCyan: .init(light: "#5CC6D4", dark: "#5CC6D4"),
             metricPurple: .init(light: "#8B99D6", dark: "#8B99D6"),
             metricAmber: .init(light: "#F2B45C", dark: "#F2B45C"),
-            metricRose: .init(light: "#E07A88", dark: "#E07A88")),
+            metricRose: .init(light: "#E07A88", dark: "#E07A88"),
+            areas: ThemeAreas(
+                weight: ThemeAreaColor(accent: .init(light: "#8B99D6", dark: "#8B99D6"), ink: .init(light: "#B4BEE6", dark: "#B4BEE6"), on: .init(light: "#04121A", dark: "#04121A")),
+                training: ThemeAreaColor(accent: .init(light: "#17A2E6", dark: "#17A2E6"), ink: .init(light: "#4FB3EA", dark: "#4FB3EA"), on: .init(light: "#04121A", dark: "#04121A")),
+                stress: ThemeAreaColor(accent: .init(light: "#4FB3EA", dark: "#4FB3EA"), ink: .init(light: "#9BD3F2", dark: "#9BD3F2"), on: .init(light: "#04121A", dark: "#04121A")),
+                energy: ThemeAreaColor(accent: .init(light: "#F2B45C", dark: "#F2B45C"), ink: .init(light: "#F7CD8F", dark: "#F7CD8F"), on: .init(light: "#04121A", dark: "#04121A")),
+                insights: ThemeAreaColor(accent: .init(light: "#5CC6D4", dark: "#5CC6D4"), ink: .init(light: "#9BDDE6", dark: "#9BDDE6"), on: .init(light: "#04121A", dark: "#04121A")),
+                cycle: ThemeAreaColor(accent: .init(light: "#E07A88", dark: "#E07A88"), ink: .init(light: "#EBA3AD", dark: "#EBA3AD"), on: .init(light: "#04121A", dark: "#04121A")),
+                health: ThemeAreaColor(accent: .init(light: "#17A2E6", dark: "#17A2E6"), ink: .init(light: "#4FB3EA", dark: "#4FB3EA"), on: .init(light: "#04121A", dark: "#04121A"))),
+            status: ThemeStatusColors(warning: .init(light: "#F2B45C", dark: "#F2B45C"), alert: .init(light: "#E07A88", dark: "#E07A88")),
+            chartRange: .init(light: "#4FB3EA", dark: "#4FB3EA")),
         controls: ThemeControls(buttons: .filledPill, icons: .plain),
         sectionLabel: ThemeSectionLabel(uppercase: true, tracking: 1.4, style: .caption, role: .label, tone: .tertiary),
         pageGlow: ThemePageGlow(color: .init(light: "#0F6E96", dark: "#0F6E96"), height: 0.55, opacity: 0.42, tabs: ThemePageGlowTabs(sleep: .init(light: "#2F4AA8", dark: "#2F4AA8"))),
-        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, selectedPill: .accent, contentFade: 56))
+        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, selectedPill: .accent, contentFade: 56),
+        scriptFallbacks: ["cyrillic": "Onest"],
+        typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .light, unitTone: .secondary, figureWeightStep: 0))
 }
 
 /// The ranges an imported theme's numbers are clamped to.
@@ -347,4 +359,6 @@ public enum ThemeLimits {
     public static let ringThickness: ClosedRange<Double> = 0.5...2
     public static let glowHeight: ClosedRange<Double> = 0.1...1
     public static let contentFade: ClosedRange<Double> = 0...160
+    public static let titleScale: ClosedRange<Double> = 1...2
+    public static let unitScale: ClosedRange<Double> = 0.3...1
 }

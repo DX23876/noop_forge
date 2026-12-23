@@ -106,7 +106,10 @@ struct ForgeRow: View {
             if let value {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(value).font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
-                    if let unit { Text(unit).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary) }
+                    if let unit {
+                        Text(unit).font(ForgeFont.unit(figure: 19, otherwise: ForgeFont.text(.caption2)))
+                            .foregroundStyle(ForgeColor.secondary.forgeUnit)
+                    }
                 }
             }
             if showsChevron {
@@ -131,14 +134,15 @@ struct ForgeBadge: View {
     @Environment(\.forgeQuietSymbols) private var quiet
 
     var body: some View {
+        // Off range takes the theme's warning chrome (`palette.status.warning`) where it has one.
         let color: Color = switch tone {
         case .good: ForgeColor.chargeInk
-        case .attention: ForgeColor.effortInk
+        case .attention: ThemePalette.warning(or: ForgeColor.effortInk)
         case .neutral: ForgeColor.secondary
         }
         let fill: Color = switch tone {
         case .good: ForgeColor.charge.opacity(ForgeOpacity.wash)
-        case .attention: ForgeColor.effort.opacity(ForgeOpacity.wash)
+        case .attention: ThemePalette.warning(or: ForgeColor.effort).opacity(ForgeOpacity.wash)
         case .neutral: ForgeColor.fill
         }
         // The verdict is never cut (review 2026-12-17: "Abseits der …" at the largest text size). It stays one capsule
@@ -197,7 +201,8 @@ struct ForgeMetricTile: View {
                     Text(value ?? "–").font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     if value != nil {
-                        Text(unit).font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
+                        Text(unit).font(ForgeFont.unit(figure: 22, otherwise: ForgeFont.text(.footnote, .medium)))
+                            .foregroundStyle(ForgeColor.secondary.forgeUnit)
                     }
                 }
             }

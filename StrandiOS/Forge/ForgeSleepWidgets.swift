@@ -132,10 +132,12 @@ struct ForgeDurationFigure: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(verbatim: "\(minutes / 60)").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-            Text("h").font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
+            Text("h").font(ForgeFont.unit(figure: 28, otherwise: ForgeFont.text(.footnote, .medium)))
+                .foregroundStyle(ForgeColor.secondary.forgeUnit)
             Text(verbatim: String(minutes % 60)).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
                 .padding(.leading, 4)
-            Text("min").font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
+            Text("min").font(ForgeFont.unit(figure: 28, otherwise: ForgeFont.text(.footnote, .medium)))
+                .foregroundStyle(ForgeColor.secondary.forgeUnit)
         }
         .accessibilityElement(children: .combine)
     }

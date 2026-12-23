@@ -40,7 +40,7 @@ struct InsightsHubView: View {
                 }
             }
         }
-        .pagePicture("lightbulb.fill", accent: "sparkles", tint: .yellow)
+        .pagePicture("lightbulb.fill", accent: "sparkles", tint: ThemeArea.insights.accent(or: .yellow))
         .task(id: repo.refreshSeq) { await model.load(repo: repo) }
         .onChangeCompat(of: outcome) { model.rankFor($0) }
     }
@@ -97,7 +97,10 @@ struct InsightsHubView: View {
         return NoopCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    TrendsChangeSummary.categoryMark(look.symbol, tint: look.tint)
+                    // A theme with plain symbols (Lumen) draws every behaviour's mark in its insights colour
+                    // instead of one hue per behaviour; the hue names no measure, so nothing is lost.
+                    TrendsChangeSummary.categoryMark(look.symbol, tint: ThemeControls.active.icons == .plain
+                        ? ThemeArea.insights.accent(or: StrandPalette.forgeAccent) : look.tint)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: r.name).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)

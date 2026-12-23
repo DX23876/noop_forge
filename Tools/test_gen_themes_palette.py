@@ -29,7 +29,7 @@ class PaletteControlsSectionLabelTest(unittest.TestCase):
         self.assertEqual(t["controls"], {"buttons": "filledPill", "icons": "plain"})
         self.assertEqual(t["sectionLabel"]["tone"], "tertiary")
         self.assertTrue(t["sectionLabel"]["uppercase"])
-        self.assertEqual(set(t["palette"]), set(g.PALETTE_KEYS))
+        self.assertEqual(set(t["palette"]), set(g.PALETTE_KEYS) | set(g.PALETTE_GROUPS))
 
     def test_missing_keys_take_defaults(self):
         doc = raw("stone")

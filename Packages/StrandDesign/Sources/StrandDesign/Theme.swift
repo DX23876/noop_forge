@@ -227,19 +227,64 @@ public struct ThemeRadii: Hashable, Codable, Sendable {
     }
 }
 
-/// The three spacing tokens; every other spacing stays a number at its call site.
+/// The spacing tokens; every other spacing stays a number at its call site. `gutter`, `cardPadding` and `cardGap` are
+/// required; the per-page steps beside them default to the numbers the pages drew before themes (`SPACING_LADDER` in
+/// `Tools/gen_themes.py`), since the pages did not share one margin: Today 22, the other tabs `gutter` (16), a pushed
+/// page 16; the stack of cards 14 on a tab, 16 on a pushed page.
 public struct ThemeSpacing: Hashable, Codable, Sendable {
-    /// The page's side margin.
+    /// The page's side margin on a tab (Training, Sleep, Health, Nutrition).
     public let gutter: Double
     /// Inside a card.
     public let cardPadding: Double
     /// Between two cards.
     public let cardGap: Double
+    /// Today's side margin (22).
+    public let gutterToday: Double
+    /// A pushed page's side margin (Trends, Energy, AgeLess, Cycle: 16).
+    public let gutterDetail: Double
+    /// The gap between the cards of a tab's page (14).
+    public let cardGapTab: Double
+    /// The gap between the cards of a pushed page (16).
+    public let cardGapDetail: Double
 
-    public init(gutter: Double, cardPadding: Double, cardGap: Double) {
+    /// The per-page steps' defaults.
+    public static let ladderDefaults: [String: Double] =
+        ["gutterToday": 22, "gutterDetail": 16, "cardGapTab": 14, "cardGapDetail": 16]
+
+    public init(gutter: Double, cardPadding: Double, cardGap: Double, gutterToday: Double = 22,
+                gutterDetail: Double = 16, cardGapTab: Double = 14, cardGapDetail: Double = 16) {
         self.gutter = gutter
         self.cardPadding = cardPadding
         self.cardGap = cardGap
+        self.gutterToday = gutterToday
+        self.gutterDetail = gutterDetail
+        self.cardGapTab = cardGapTab
+        self.cardGapDetail = cardGapDetail
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case gutter, cardPadding, cardGap, gutterToday, gutterDetail, cardGapTab, cardGapDetail
+    }
+
+    /// The three base tokens are required; a per-page step a theme file leaves out takes its default.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func step(_ key: CodingKeys) throws -> Double {
+            try c.decodeIfPresent(Double.self, forKey: key) ?? Self.ladderDefaults[key.stringValue] ?? 0
+        }
+        self.init(gutter: try c.decode(Double.self, forKey: .gutter),
+                  cardPadding: try c.decode(Double.self, forKey: .cardPadding),
+                  cardGap: try c.decode(Double.self, forKey: .cardGap),
+                  gutterToday: try step(.gutterToday), gutterDetail: try step(.gutterDetail),
+                  cardGapTab: try step(.cardGapTab), cardGapDetail: try step(.cardGapDetail))
+    }
+
+    /// Every spacing moved into `range`.
+    func clamped(to range: ClosedRange<Double>) -> ThemeSpacing {
+        func c(_ v: Double) -> Double { min(max(v, range.lowerBound), range.upperBound) }
+        return ThemeSpacing(gutter: c(gutter), cardPadding: c(cardPadding), cardGap: c(cardGap),
+                            gutterToday: c(gutterToday), gutterDetail: c(gutterDetail), cardGapTab: c(cardGapTab),
+                            cardGapDetail: c(cardGapDetail))
     }
 }
 
@@ -452,6 +497,13 @@ public struct ThemePalette: Hashable, Codable, Sendable {
     public let ringEffort, ringRest: ThemeColorPair?
     public let chargeDepleted, chargeLow, chargeModerate, chargePrimed, chargePeak: ThemeColorPair?
     public let metricCyan, metricPurple, metricAmber, metricRose: ThemeColorPair?
+    /// A screen area's own chrome colour (a page picture, a badge, an icon, a button, a ring that names the area),
+    /// per area; nil keeps each call site's colour.
+    public let areas: ThemeAreas?
+    /// The chrome of a warning and an alert (a notification dot, an "outside your normal range" hint, a chip's tint).
+    public let status: ThemeStatusColors?
+    /// The band behind a chart line that marks the wearer's normal range.
+    public let chartRange: ThemeColorPair?
 
     public init(chargeLine: ThemeColorPair? = nil, effortLine: ThemeColorPair? = nil, restLine: ThemeColorPair? = nil,
                 ringEffort: ThemeColorPair? = nil, ringRest: ThemeColorPair? = nil,
@@ -459,7 +511,11 @@ public struct ThemePalette: Hashable, Codable, Sendable {
                 chargeModerate: ThemeColorPair? = nil, chargePrimed: ThemeColorPair? = nil,
                 chargePeak: ThemeColorPair? = nil, metricCyan: ThemeColorPair? = nil,
                 metricPurple: ThemeColorPair? = nil, metricAmber: ThemeColorPair? = nil,
-                metricRose: ThemeColorPair? = nil) {
+                metricRose: ThemeColorPair? = nil, areas: ThemeAreas? = nil, status: ThemeStatusColors? = nil,
+                chartRange: ThemeColorPair? = nil) {
+        self.areas = areas
+        self.status = status
+        self.chartRange = chartRange
         self.chargeLine = chargeLine
         self.effortLine = effortLine
         self.restLine = restLine
@@ -499,6 +555,108 @@ public struct ThemePalette: Hashable, Codable, Sendable {
         guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?[keyPath: key] else { return nil }
         let toward = ThemeColorPair(light: deeper ? "#000000" : "#FFFFFF", dark: deeper ? "#000000" : "#FFFFFF")
         return pair.mixed(with: toward, amount: deeper ? 0.22 : 0.28).color
+    }
+}
+
+/// One screen area's chrome colours: `accent` for fills, rings, badges and symbols, `ink` for words and small marks on a
+/// card (4.5:1 on the surface; falls back to `accent`), `on` for text on an `accent` fill. Every key is optional.
+public struct ThemeAreaColor: Hashable, Codable, Sendable {
+    public let accent, ink, on: ThemeColorPair?
+
+    public init(accent: ThemeColorPair? = nil, ink: ThemeColorPair? = nil, on: ThemeColorPair? = nil) {
+        self.accent = accent
+        self.ink = ink
+        self.on = on
+    }
+}
+
+/// The areas whose chrome a theme may recolour. Colours that carry meaning in them (macronutrients, heart-rate zones,
+/// sleep stages, cycle phase dots, the stress traffic light, good and bad status) are not part of an area.
+public enum ThemeArea: String, CaseIterable, Sendable {
+    case weight, training, nutrition, stress, energy, insights, cycle, health
+}
+
+/// The per-area chrome colours; an area a theme leaves out keeps its call sites' colours.
+public struct ThemeAreas: Hashable, Codable, Sendable {
+    public let weight, training, nutrition, stress, energy, insights, cycle, health: ThemeAreaColor?
+
+    public init(weight: ThemeAreaColor? = nil, training: ThemeAreaColor? = nil, nutrition: ThemeAreaColor? = nil,
+                stress: ThemeAreaColor? = nil, energy: ThemeAreaColor? = nil, insights: ThemeAreaColor? = nil,
+                cycle: ThemeAreaColor? = nil, health: ThemeAreaColor? = nil) {
+        self.weight = weight
+        self.training = training
+        self.nutrition = nutrition
+        self.stress = stress
+        self.energy = energy
+        self.insights = insights
+        self.cycle = cycle
+        self.health = health
+    }
+
+    public subscript(area: ThemeArea) -> ThemeAreaColor? {
+        switch area {
+        case .weight: return weight
+        case .training: return training
+        case .nutrition: return nutrition
+        case .stress: return stress
+        case .energy: return energy
+        case .insights: return insights
+        case .cycle: return cycle
+        case .health: return health
+        }
+    }
+}
+
+/// A warning's and an alert's chrome colour; each is used as words on a card too (4.5:1 on the surface).
+public struct ThemeStatusColors: Hashable, Codable, Sendable {
+    public let warning, alert: ThemeColorPair?
+
+    public init(warning: ThemeColorPair? = nil, alert: ThemeColorPair? = nil) {
+        self.warning = warning
+        self.alert = alert
+    }
+}
+
+public extension ThemeArea {
+    /// The area's chrome colour in the active theme, else `literal` (every older theme and the shipped design).
+    func accent(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge,
+              let pair = ThemeStore.active.palette?.areas?[self]?.accent else { return literal }
+        return pair.color
+    }
+
+    /// The area's colour for words and small marks on a card: its `ink`, else its `accent`, else `literal`.
+    func ink(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let area = ThemeStore.active.palette?.areas?[self],
+              let pair = area.ink ?? area.accent else { return literal }
+        return pair.color
+    }
+
+    /// Text on the area's accent fill: its `on` when the theme recolours the accent, else `literal`.
+    func onAccent(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let area = ThemeStore.active.palette?.areas?[self],
+              area.accent != nil, let pair = area.on else { return literal }
+        return pair.color
+    }
+}
+
+public extension ThemePalette {
+    /// A warning's chrome colour (a notification dot, an off-normal hint) from the active theme, else `literal`.
+    static func warning(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?.status?.warning else { return literal }
+        return pair.color
+    }
+
+    /// An alert's chrome colour from the active theme, else `literal`.
+    static func alert(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?.status?.alert else { return literal }
+        return pair.color
+    }
+
+    /// The normal-range band behind a chart line from the active theme, else `literal`.
+    static func chartRange(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?.chartRange else { return literal }
+        return pair.color
     }
 }
 
@@ -656,12 +814,20 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let pageGlow: ThemePageGlow?
     /// The tab bar's look; nil is `ThemeTabBar.standard` (`ThemeShell.swift`).
     public let tabBar: ThemeTabBar?
+    /// A bundled family per script (`ThemeFontScript` raw value, "cyrillic"), drawn instead of a role's family when
+    /// the app language needs that script and the role's family lacks it (`ThemeFonts.choice`); nil for none.
+    public let scriptFallbacks: [String: String]?
+    /// Figure weights, a figure's unit and the header title's size; nil is `ThemeTypography.standard`.
+    public let typography: ThemeTypography?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
                 radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
                 washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil,
                 palette: ThemePalette? = nil, controls: ThemeControls? = nil, sectionLabel: ThemeSectionLabel? = nil,
-                pageGlow: ThemePageGlow? = nil, tabBar: ThemeTabBar? = nil) {
+                pageGlow: ThemePageGlow? = nil, tabBar: ThemeTabBar? = nil, scriptFallbacks: [String: String]? = nil,
+                typography: ThemeTypography? = nil) {
+        self.typography = typography
+        self.scriptFallbacks = scriptFallbacks
         self.pageGlow = pageGlow
         self.tabBar = tabBar
         self.palette = palette
@@ -722,8 +888,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                 headline: role(fonts.headline), body: role(fonts.body), label: role(fonts.label),
                                 caption: role(fonts.caption), editorial: role(fonts.editorial)),
             radii: radii.clamped(to: rad),
-            spacing: ThemeSpacing(gutter: c(spacing.gutter, sp), cardPadding: c(spacing.cardPadding, sp),
-                                  cardGap: c(spacing.cardGap, sp)),
+            spacing: spacing.clamped(to: sp),
             card: ThemeCardStyle(borderWidth: c(card.borderWidth, ThemeLimits.borderWidth),
                                  borderOpacity: c(card.borderOpacity, op), shadow: card.shadow,
                                  topHighlight: card.topHighlight,
@@ -735,8 +900,12 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                 ThemeSectionLabel(uppercase: $0.uppercase, tracking: c($0.tracking, ThemeLimits.tracking), style: $0.style,
                                   role: $0.role, tone: $0.tone)
             },
-            pageGlow: pageGlow?.clamped(), tabBar: tabBar?.clamped())
+            pageGlow: pageGlow?.clamped(), tabBar: tabBar?.clamped(), scriptFallbacks: scriptFallbacks,
+            typography: typography?.clamped())
     }
+
+    /// The family this theme draws `script` in when a role's own family lacks it; nil when it names none.
+    public func fallbackFamily(for script: ThemeFontScript) -> String? { scriptFallbacks?[script.rawValue] }
 }
 
 /// The way in to the themes: lookup by id with the fallback, and the theme the app draws with now.

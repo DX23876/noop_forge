@@ -113,7 +113,7 @@ struct ForgeTrainingView: View {
                     .padding(.horizontal, ForgeSpacing.gutter)
                     // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09).
                     .padding(.bottom, 14)
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                         switch page {
                         case .workouts:
                             // Start (with the plans and their library), the body's state, the week.
@@ -378,7 +378,7 @@ struct ForgeTrainingView: View {
 
     private func sectionHeader<R: Hashable>(_ title: LocalizedStringKey, link: LocalizedStringKey, route: R) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+            Text(title).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
             Spacer()
             NavigationLink(value: route) {
                 Text(link).font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
@@ -415,7 +415,7 @@ struct ForgeTrainingView: View {
     @ViewBuilder private var bodyCard: some View {
         if let history = muscleHistory {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Muscles").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                Text("Muscles").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, 4).padding(.top, 12)
                 MuscleAnalyticsSurface(history: history, compact: true, mode: .balance)
@@ -448,7 +448,7 @@ struct ForgeTrainingView: View {
     @ViewBuilder private var history: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Last 30 days").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                Text("Last 30 days").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                 Spacer()
                 NavigationLink(value: ForgeRoute.workouts) {
                     Text("All").font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)

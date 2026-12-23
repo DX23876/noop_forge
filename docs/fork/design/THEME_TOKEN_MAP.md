@@ -135,9 +135,12 @@ ForgeDisplaySize.caption2)`; `Forge.type.title1.copy(fontSize = 52.sp, fontWeigh
 
 ## Radii (both platforms)
 
-The theme's `radii` carries five roles and a ladder. The ladder's defaults are the numbers the screens drew; the
-bundled themes, Lumen included, keep them, so only the roles (`card`, `inner`, `control`, `button`, `panel`) differ
-by theme today.
+The theme's `radii` carries five roles and a ladder. The ladder's defaults are the numbers the screens drew; the five
+older themes keep them. Lumen rounds its larger steps toward the reference (`tile` 22, `sheet` 26, `feature` 24,
+`xxl` 26, `card` 22). The rule for a card-like shape: a hero card or a large picture is `feature` (`xxl` for the
+largest stage), a tile in a grid and a stat tile are `card` (a board tile `tile`), a hand-drawn sheet is `sheet`
+(`panel` for a large panel). Every Forge card and tile now reads a token (`ForgeCardSurface(radius:)` included); the
+system sheet's own corner is the platform's.
 
 | Literal | iOS `ForgeRadius.` | Android `ForgeMetrics.` | Use |
 |---|---|---|---|
@@ -178,9 +181,49 @@ A pill only when its height is fixed at twice the radius; otherwise keep the num
   in a `Canvas` or `GraphicsContext`.
 - A shadow's `radius:` and a blur radius: not a corner.
 
+## Area and status colours (iOS, 2026-12-23)
+
+A theme's `palette.areas`, `palette.status` and `palette.chartRange` (`Packages/StrandDesign/Themes/SCHEMA.md`) reach
+these sites; a theme without them draws every site as before.
+
+| Site | Token |
+|---|---|
+| Weight page (picture, ring, milestones, filter symbol, trend line): `WeightDetailView.weightTint` | `areas.weight.accent` |
+| Training's orange everywhere: `ForgeColor.trainingAccent`, `onTrainingAccent` | `areas.training.accent`, `.on` |
+| Nutrition's sand: `ForgeColor.nutritionAccent`, `onNutritionAccent`, `nutritionInk` (Lumen leaves it) | `areas.nutrition` |
+| Stress page picture (`StressView`) | `areas.stress.accent` |
+| Energy page picture and its empty card's flame (`ForgeEnergyView`) | `areas.energy.accent` |
+| Insights and "Learned about you" page pictures; Insights behaviour marks under plain symbols | `areas.insights.accent` |
+| Cycle: "Turn on cycle tracking" button, the topic cards' and the topic page's symbol | `areas.cycle.accent`, `.on` |
+| Health: the Live readings row's symbol | `areas.health.accent` |
+| The header's new-items dot (`ForgeHeaderIcon.glow`) | `status.warning` |
+| `ForgeBadge` attention ("Off baseline" on Health), the metric page's off-range chip, the cycle guide's "easy today" headlines | `status.warning` |
+| Momentum's mark on Today under plain symbols: caution / critical | `status.warning` / `status.alert` |
+| `TrendChart`'s normal-range band (the HRV page) | `chartRange` |
+| You's bedtime symbol under plain symbols | the accent |
+| `SegmentedPillControl`'s chosen segment under `controls.buttons: filledPill` (Insights, the metric page's range) | the accent, text in `onAccent` |
+
+## Meaning colours kept fixed
+
+Every theme draws these as before: the colour is the information.
+
+- Nutrition: calories and macronutrients (`ForgeColor.food`, `protein`, `carbs`, `fat`) and the nutrient hues: each ring and row is read by its colour.
+- Heart-rate zones and sport colours (`AppleInspiredColors`): the zone and sport legends name them.
+- Sleep stages (hypnogram, stage lanes): the stage legend.
+- Cycle phase dots, the dial's legend, the phase's name and its capsule on the topic page, the "Period" log button and the mind headline in the phase's colour (`ForgeColor.cyclePeriod`, `cycleFollicular`, `cycleShift`, `cycleFertile`, Rest for luteal): they say which phase a day is.
+- Stress: the ring, the level word ("High"), the calm / some / high bar and the 14-day bars: the stress traffic light.
+- The marker delta chips on Stress (green / yellow "to your usual") and the Insights verdict chip ("Recovery" in Charge or Effort): good or worse than usual.
+- Charge bands, the coloured ring style's traffic light (`StrandPalette.coloredRingTint`) and the in-range green of the metric page's chip: recovery bands and "in range".
+- The Energy ring's three parts and its legend dots (resting, everyday, active, eaten): data series named by the legend.
+- Momentum's positive and critical tones outside plain-symbol themes, and `StatePill` tones: status words share one colour scale.
+- A destructive action's red (`ForgeColor.destructive`).
+
 ## Not covered by this map
 
 - Android `copy(fontWeight = ...)`, `fontFamily = roundedFamily` and `.merge(rounded)` on a `Forge.type` role set the
   weight or the face past the theme. They draw the same as before, but a theme's weight or face does not reach them;
   moving them needs a role that carries its own weight (a later round).
-- Spacing: still numbers except `ForgeSpacing` (`gutter`, `cardPadding`, `cardGap`) and Android's `ForgeMetrics.space*`.
+- Spacing: still numbers except `ForgeSpacing` (`gutter`, `cardPadding`, `cardGap`, and the per-page steps
+  `gutterToday`, `gutterDetail`, `cardGapTab`, `cardGapDetail`, each defaulting to the page's earlier number) and
+  Android's `ForgeMetrics.space*`. The page containers of Today, the four other tabs, Trends, Energy, AgeLess and Cycle
+  read them; the Settings pages keep their 20.

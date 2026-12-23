@@ -144,8 +144,15 @@ data class ThemeRadii(
     val sheet: Float = 20f, val xl: Float = 22f, val feature: Float = 24f, val xxl: Float = 28f,
 )
 
+/**
+ * The spacing tokens (iOS `ThemeSpacing`). The per-page steps default to the numbers the pages drew before themes:
+ * Today's margin 22, a pushed page's 16, the stack of cards 14 on a tab and 16 on a pushed page.
+ */
 @Immutable
-data class ThemeSpacing(val gutter: Float, val cardPadding: Float, val cardGap: Float)
+data class ThemeSpacing(
+    val gutter: Float, val cardPadding: Float, val cardGap: Float,
+    val gutterToday: Float = 22f, val gutterDetail: Float = 16f, val cardGapTab: Float = 14f, val cardGapDetail: Float = 16f,
+)
 
 @Immutable
 data class ThemeGlass(val top: Float, val bottom: Float)
@@ -265,7 +272,29 @@ data class ThemePalette(
     val chargePrimed: ForgeColor? = null, val chargePeak: ForgeColor? = null,
     val metricCyan: ForgeColor? = null, val metricPurple: ForgeColor? = null, val metricAmber: ForgeColor? = null,
     val metricRose: ForgeColor? = null,
+    /** A screen area's chrome colour per area (iOS `ThemeAreas`); null keeps each call site's colour. */
+    val areas: ThemeAreas? = null,
+    /** A warning's and an alert's chrome colour (iOS `ThemeStatusColors`). */
+    val status: ThemeStatusColors? = null,
+    /** The normal-range band behind a chart line. */
+    val chartRange: ForgeColor? = null,
 )
+
+/** One area's chrome colours (iOS `ThemeAreaColor`): `accent` for fills, `ink` for words (else `accent`), `on` on it. */
+@Immutable
+data class ThemeAreaColor(val accent: ForgeColor? = null, val ink: ForgeColor? = null, val on: ForgeColor? = null)
+
+/** The areas a theme may recolour (iOS `ThemeAreas`); meaning colours (zones, stages, macros, phases) are not here. */
+@Immutable
+data class ThemeAreas(
+    val weight: ThemeAreaColor? = null, val training: ThemeAreaColor? = null, val nutrition: ThemeAreaColor? = null,
+    val stress: ThemeAreaColor? = null, val energy: ThemeAreaColor? = null, val insights: ThemeAreaColor? = null,
+    val cycle: ThemeAreaColor? = null, val health: ThemeAreaColor? = null,
+)
+
+/** A warning's and an alert's chrome colour (iOS `ThemeStatusColors`). */
+@Immutable
+data class ThemeStatusColors(val warning: ForgeColor? = null, val alert: ForgeColor? = null)
 
 /** How a screen's main button is filled (iOS `ThemeButtonFill`): tinted as before themes, or a filled accent capsule. */
 enum class ThemeButtonFill { TINTED, FILLED_PILL }
@@ -296,6 +325,22 @@ data class ThemeSectionLabel(
     }
 }
 
+/**
+ * Figure weights, a figure's unit and the header title's size (iOS `ThemeTypography`): the header title against its
+ * own size, the unit as a share of the figure (null keeps the call site's), its weight and tone by schema name, and
+ * how many weights heavier a figure draws per size step. The standard values are the drawing before themes. Tokens
+ * only; the Android screens do not read them yet.
+ */
+@Immutable
+data class ThemeTypography(
+    val headerTitleScale: Float = 1f, val unitScale: Float? = null, val unitWeight: String? = null,
+    val unitTone: String? = null, val figureWeightStep: Int = 1,
+) {
+    companion object {
+        val STANDARD = ThemeTypography()
+    }
+}
+
 @Immutable
 data class Theme(
     val id: String, val name: String, val scheme: ThemeScheme,
@@ -317,6 +362,13 @@ data class Theme(
     val controls: ThemeControls? = null,
     /** A section's title (iOS `ThemeSectionLabel`); null is [ThemeSectionLabel.STANDARD]. */
     val sectionLabel: ThemeSectionLabel? = null,
+    /**
+     * A bundled family per script (`cyrillic` to `Onest`), drawn instead of a role's family when the app language
+     * needs that script and the role's family lacks it ([themeFontChoice]; iOS `Theme.scriptFallbacks`).
+     */
+    val scriptFallbacks: Map<String, String> = emptyMap(),
+    /** Figure weights, a figure's unit and the header title's size; null is [ThemeTypography.STANDARD]. */
+    val typography: ThemeTypography? = null,
     /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
@@ -587,7 +639,58 @@ data class ThemeFontFamily(
     /** The weights it draws, 100 to 900: every step of a variable range, a static family's files. */
     val weights: List<Int> get() =
         if (variable) (100..900 step 100).filter { it in weightMin..weightMax } else files.mapNotNull { it.weight }.sorted()
+
+    /** The weight of [weights] nearest to [weight] (the lighter one on a tie); [weight] itself when it draws it. */
+    fun nearestWeight(weight: ThemeFontWeight): ThemeFontWeight {
+        val available = weights
+        if (available.isEmpty() || weight.value in available) return weight
+        val nearest = available.minByOrNull { kotlin.math.abs(it - weight.value) } ?: return weight
+        return ThemeFontWeight.entries.firstOrNull { it.value == nearest } ?: weight
+    }
 }
+
+/** The scripts a bundled font covers, in the manifest's order, and those an app language needs (iOS `ThemeFontScript`). */
+object ThemeFontScripts {
+    val all = listOf("latin", "latin-ext", "cyrillic", "greek", "vietnamese")
+
+    /** By language code ("pl", "ru", "pt-BR"): Latin always, with the extended Latin, Cyrillic, Greek or Vietnamese letters. */
+    fun required(language: String): Set<String> =
+        when (language.lowercase().split('-', '_').firstOrNull().orEmpty()) {
+            "ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "mn", "tg" -> setOf("latin", "cyrillic")
+            "el" -> setOf("latin", "greek")
+            "vi" -> setOf("latin", "vietnamese")
+            "pl", "cs", "sk", "sl", "hr", "bs", "hu", "ro", "tr", "lv", "lt", "et", "mt", "eo", "cy", "az" ->
+                setOf("latin", "latin-ext")
+            else -> setOf("latin")
+        }
+}
+
+/** The family and weight a themed role draws in (iOS `ThemeFontChoice`). */
+@Immutable
+data class ThemeFontChoice(val family: String, val weight: ThemeFontWeight)
+
+/**
+ * The family and weight a themed [role] draws in for an app [language], the rule of iOS `ThemeFonts.choice`: its own,
+ * unless the language needs a script its bundled family lacks and the theme names a bundled fallback covering that
+ * script (the first such script in [ThemeFontScripts.all]); then the fallback at the same weight, moved to the nearest
+ * weight it has. A system face, an unbundled family and a role at its [default] keep their own family.
+ */
+fun themeFontChoice(theme: Theme, role: ThemeFontRole, default: ThemeFontRole, language: String,
+                    weight: ThemeFontWeight = role.weight): ThemeFontChoice {
+    val own = ThemeFontChoice(role.family, weight)
+    if (role == default || theme.scriptFallbacks.isEmpty()) return own
+    val family = ThemeFontCatalog.byFamily(role.family) ?: return own
+    val missing = ThemeFontScripts.required(language) - family.scripts.toSet()
+    for (script in ThemeFontScripts.all) {
+        if (script !in missing) continue
+        val fallback = theme.scriptFallbacks[script]?.let { ThemeFontCatalog.byFamily(it) } ?: continue
+        if (script in fallback.scripts) return ThemeFontChoice(fallback.family, fallback.nearestWeight(weight))
+    }
+    return own
+}
+
+/** The app's text language: the default locale, which `AppLanguagePrefs` sets to the chosen UI language. */
+internal fun appFontLanguage(): String = java.util.Locale.getDefault().toLanguageTag()
 
 /**
  * The bundled fonts as Compose families, loaded from the assets on first use (iOS `ThemeFonts.registerBundled`).
@@ -636,34 +739,46 @@ private fun themeFamily(family: String, fallback: String): FontFamily = when (fa
     else -> ThemeFontFiles.family(family) ?: if (fallback == family) textFamily else themeFamily(fallback, fallback)
 }
 
-/** A style in a themed role: the role's face, weight and tracking at the style's own size. */
-private fun TextStyle.inRole(role: ThemeFontRole, default: ThemeFontRole, weight: ThemeFontWeight = role.weight): TextStyle =
+/**
+ * A style in a themed role: the role's face ([themeFontChoice], so a script its family lacks draws in the theme's
+ * fallback), weight and tracking at the style's own size.
+ */
+private fun TextStyle.inRole(theme: Theme, language: String, role: ThemeFontRole, default: ThemeFontRole,
+                             weight: ThemeFontWeight = role.weight): TextStyle =
     if (role == default) this
-    else copy(fontFamily = themeFamily(role.family, default.family), fontWeight = FontWeight(weight.value),
-              letterSpacing = role.tracking.sp)
+    else themeFontChoice(theme, role, default, language, weight).let { drawn ->
+        copy(fontFamily = themeFamily(drawn.family, default.family), fontWeight = FontWeight(drawn.weight.value),
+             letterSpacing = role.tracking.sp)
+    }
 
-/** A figure's weight at [size]: the theme's from 40 sp up, one step heavier from 24, two below (as iOS). */
-private fun figureWeight(role: ThemeFontRole, size: Float): ThemeFontWeight =
-    if (size >= 40f) role.weight else if (size >= 24f) role.weight.stepped(1) else role.weight.stepped(2)
+/**
+ * A figure's weight at [size]: the theme's from 40 sp up, [step] weights heavier from 24, twice that below (as iOS;
+ * [step] is `ThemeTypography.figureWeightStep`, 1 unless the theme sets it).
+ */
+private fun figureWeight(role: ThemeFontRole, size: Float, step: Int = 1): ThemeFontWeight =
+    if (size >= 40f) role.weight else if (size >= 24f) role.weight.stepped(step) else role.weight.stepped(2 * step)
 
-/** The type of one theme, as iOS's `ForgeFont` roles resolve through `ThemeFonts`. */
-internal fun forgeTypeFor(theme: Theme): ForgeType {
+/** The type of one theme in an app [language], as iOS's `ForgeFont` roles resolve through `ThemeFonts`. */
+internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): ForgeType {
     val f = theme.fonts
     val d = ThemeCatalog.defaultFonts
     if (f == d) return forgeType
+    val figureStep = (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep
     val t = forgeType
+    fun TextStyle.role(role: ThemeFontRole, default: ThemeFontRole, weight: ThemeFontWeight = role.weight) =
+        inRole(theme, language, role, default, weight)
     return ForgeType(
-        title1 = t.title1.inRole(f.title, d.title), title2 = t.title2.inRole(f.title, d.title),
-        headline = t.headline.inRole(f.headline, d.headline), body = t.body.inRole(f.body, d.body),
-        bodyNumber = t.bodyNumber.inRole(f.figure, d.figure, figureWeight(f.figure, ForgeTokens.StrandFont.bodyNumber.size)),
-        subhead = t.subhead.inRole(f.body, d.body), caption = t.caption.inRole(f.caption, d.caption),
-        captionNumber = t.captionNumber.inRole(f.figure, d.figure, figureWeight(f.figure, ForgeTokens.StrandFont.captionNumber.size)),
-        footnote = t.footnote.inRole(f.caption, d.caption), overline = t.overline.inRole(f.label, d.label),
-        heroNumber = t.heroNumber.inRole(f.figure, d.figure, figureWeight(f.figure, ForgeTokens.StrandFont.heroNumber.size)),
+        title1 = t.title1.role(f.title, d.title), title2 = t.title2.role(f.title, d.title),
+        headline = t.headline.role(f.headline, d.headline), body = t.body.role(f.body, d.body),
+        bodyNumber = t.bodyNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.bodyNumber.size)),
+        subhead = t.subhead.role(f.body, d.body), caption = t.caption.role(f.caption, d.caption),
+        captionNumber = t.captionNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.captionNumber.size)),
+        footnote = t.footnote.role(f.caption, d.caption), overline = t.overline.role(f.label, d.label),
+        heroNumber = t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)),
     )
 }
 
-/** Built once per theme, so [Forge.type] costs a lookup. */
+/** Built once per theme and app language, so [Forge.type] costs a lookup and a new locale builds its own type. */
 private val forgeTypeCache = java.util.concurrent.ConcurrentHashMap<String, ForgeType>()
 
 /** The active theme's type in the new design, the shipped type otherwise. */
@@ -672,8 +787,9 @@ internal fun activeForgeType(): ForgeType {
     val theme = ForgeColorProfile.current.theme
     // Before the fonts can load (no asset manager yet) a theme's type is built but not kept, so it is built again
     // with its own faces once they can.
-    if (!ThemeFontFiles.ready) return forgeTypeFor(theme)
-    return forgeTypeCache.getOrPut(theme.id) { forgeTypeFor(theme) }
+    val language = appFontLanguage()
+    if (!ThemeFontFiles.ready) return forgeTypeFor(theme, language)
+    return forgeTypeCache.getOrPut("${theme.id}|$language") { forgeTypeFor(theme, language) }
 }
 
 /** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */
@@ -740,6 +856,13 @@ object ForgeMetrics {
     val gutter: Dp get() = ForgeColorProfile.current.theme.spacing.gutter.dp
     val themeCardPadding: Dp get() = ForgeColorProfile.current.theme.spacing.cardPadding.dp
     val cardGap: Dp get() = ForgeColorProfile.current.theme.spacing.cardGap.dp
+    /** The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's, the card gap on a tab and a pushed page. */
+    val gutterToday: Dp get() = ForgeColorProfile.current.theme.spacing.gutterToday.dp
+    val gutterDetail: Dp get() = ForgeColorProfile.current.theme.spacing.gutterDetail.dp
+    val cardGapTab: Dp get() = ForgeColorProfile.current.theme.spacing.cardGapTab.dp
+    val cardGapDetail: Dp get() = ForgeColorProfile.current.theme.spacing.cardGapDetail.dp
+    /** Figure weights, a figure's unit and the header title's size (iOS `ThemeTypography.active`). */
+    val typography: ThemeTypography get() = ForgeColorProfile.current.theme.typography ?: ThemeTypography.STANDARD
     private val themeRadii: ThemeRadii get() = ForgeColorProfile.current.theme.radii
     val heroRadius = ForgeTokens.NoopMetrics.heroRadius.dp
     val gap = ForgeTokens.NoopMetrics.gap.dp

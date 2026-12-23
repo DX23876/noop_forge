@@ -498,11 +498,13 @@ struct RootTabView: View {
             router.presentTodayCustomization = true
         }) { action in
             quickActionDestination(action)
+                .forgeSheetChrome(forge: forgeDesign)
         }
         // Live's "Manage devices" affordance (and any future cross-screen link to Devices) routes here:
         // present the Devices manager in its own nav stack, the same way the quick-action screens do.
         .sheet(isPresented: $showDevices) {
             devicesScreen
+                .forgeSheetChrome(forge: forgeDesign)
         }
         .sheet(isPresented: $showMorningJournal) {
             JournalMorningSheet()
@@ -590,6 +592,8 @@ struct RootTabView: View {
             }
             .onChangeCompat(of: tabPaths[4].count) { _ in moreSearchFocused = false }
             .presentationDragIndicator(.visible)
+            // One sheet look: a theme's faint glow behind every page of the sheet (`ForgeSheetBackdrop`).
+            .forgeSheetChrome(forge: forgeDesign)
         }
         // Activity detection: a notification tap or "Other kind…" opens the logging sheet from any tab.
         .activitySuggestionSheetHost(repo)
@@ -604,6 +608,7 @@ struct RootTabView: View {
         // their own nav stack — the same idiom the quick-action + Devices screens use on iPhone.
         .sheet(item: $routedPillar) { dest in
             pillarScreen(dest)
+                .forgeSheetChrome(forge: forgeDesign)
         }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.

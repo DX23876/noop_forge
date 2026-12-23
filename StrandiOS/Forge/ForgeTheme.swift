@@ -45,18 +45,25 @@ enum ForgeColor {
     /// The Training area's one accent, a strong orange (#F05A00 light, #FF7A00 dark; trial 2026-12-05, was OpenGym's
     /// green #248A3D / #30D158): everything to press in Training wears it, on neutral cards. It matches the tab's own
     /// colour, and it is more saturated than Effort's orange so the two are not mistaken.
-    static let trainingAccent = dyn(0xF05A00, 0xFF7A00)
+    /// A theme may recolour it as the training area's chrome (`palette.areas.training`); every older theme keeps it.
+    static var trainingAccent: Color { ThemeArea.training.accent(or: trainingOrange) }
+    private static let trainingOrange = dyn(0xF05A00, 0xFF7A00)
     /// Text on the training accent: white on the light-mode orange, black on the bright dark-mode one.
-    static let onTrainingAccent = dyn(0xFFFFFF, 0x000000)
+    static var onTrainingAccent: Color { ThemeArea.training.onAccent(or: onTrainingOrange) }
+    private static let onTrainingOrange = dyn(0xFFFFFF, 0x000000)
     /// A destructive action's word or symbol (remove, delete): Apple's accessible system red, never a fill.
     static let destructive = dyn(0xD70015, 0xFF6961)
     /// Nutrition's action colour, a warm sand like the oats and almonds of its picture: the app's blue read as
     /// foreign on the page, and yellow is the fat ring's (owner, 2026-11-28). Text on it is dark in both
     /// appearances. Android's Forge palette (`FoodInk.actionSand`) carries the same values.
-    static let nutritionAccent = dyn(0xE6D5B8, 0xE3CFA8)
-    static let onNutritionAccent = dyn(0x3A2A14, 0x2A1E0C)
+    /// A theme may recolour the three as the nutrition area's chrome (`palette.areas.nutrition`).
+    static var nutritionAccent: Color { ThemeArea.nutrition.accent(or: nutritionSand) }
+    private static let nutritionSand = dyn(0xE6D5B8, 0xE3CFA8)
+    static var onNutritionAccent: Color { ThemeArea.nutrition.onAccent(or: onNutritionSand) }
+    private static let onNutritionSand = dyn(0x3A2A14, 0x2A1E0C)
     /// The same sand as text or tint on a card, dark enough to read on white.
-    static let nutritionInk = dyn(0x7A5A2A, 0xE3CFA8)
+    static var nutritionInk: Color { ThemeArea.nutrition.ink(or: nutritionSandInk) }
+    private static let nutritionSandInk = dyn(0x7A5A2A, 0xE3CFA8)
     /// Training's data colour beside the orange: graphite for strength (volume, muscles, routines).
     /// Controls stay orange; data and pictures take their own matched colours, Effort and energy orange.
     static let trainingData = dyn(0x3A3A3F, 0xC7C7CC)
@@ -163,8 +170,17 @@ enum ForgeFont {
     static var largeTitle: Font {
         ThemeFonts.isDefault(.title) ? StrandFont.title1 : ThemeFonts.font(.title, style: .title, defaultWeight: .bold)
     }
-    /// A tab's title in its one-row header: small, the picture and the rings are the page.
-    static var headerTitle: Font { ThemeFonts.font(.title, style: .title3, defaultWeight: .bold, defaultDesign: .rounded) }
+    /// A tab's title in its one-row header: small, the picture and the rings are the page. A theme's
+    /// `ThemeTypography.headerTitleScale` grows it (Lumen's large title); at 1 it is the title3 it always was.
+    static var headerTitle: Font {
+        let scale = ThemeTypography.active.headerTitleScale
+        guard scale != 1 else {
+            return ThemeFonts.font(.title, style: .title3, defaultWeight: .bold, defaultDesign: .rounded)
+        }
+        let size = UIFont.preferredFont(forTextStyle: .title3).pointSize * CGFloat(scale)
+        let weight: Font.Weight = ThemeFonts.isDefault(.title) ? .bold : ThemeStore.active.fonts.title.weight.fontWeight
+        return ThemeFonts.font(.title, size: size, weight: weight, defaultDesign: .rounded)
+    }
     static var section: Font { ThemeFonts.font(.section, style: .title3, defaultWeight: .bold) }
     static var cardTitle: Font { ThemeFonts.font(.headline, style: .headline, defaultWeight: .semibold) }
     /// A value in a card: SF Rounded at medium weight, so the figure is large without shouting; its unit
@@ -215,6 +231,12 @@ enum ForgeFont {
     static var microStrong: Font { text(.caption2, .semibold) }
     /// A card's headline figure or short title in SF Rounded: headline at bold.
     static var headlineFigure: Font { roundedText(.headline, .bold) }
+
+    /// A figure's unit (ms, bpm, h) beside a figure of `size` points (as passed to `figure(_:)`): the theme's unit
+    /// (`ThemeTypography.unitScale`, in the figure face) when it sets one, else exactly `literal`.
+    static func unit(figure size: CGFloat, otherwise literal: Font) -> Font {
+        ThemeTypography.active.unitFont(figureSize: scaled(size), otherwise: literal)
+    }
 }
 
 /// The three spacing tokens of the active theme; every other spacing stays a number at its call site.
@@ -225,6 +247,16 @@ enum ForgeSpacing {
     static var cardPadding: CGFloat { CGFloat(ThemeStore.active.spacing.cardPadding) }
     /// Between two cards.
     static var cardGap: CGFloat { CGFloat(ThemeStore.active.spacing.cardGap) }
+    // The pages did not share one margin before themes, so each class of page has its own step, defaulting to its
+    // own number: `gutter` (16) on Training, Sleep, Health and Nutrition, 22 on Today, 16 on a pushed page.
+    /// Today's side margin (22 before themes).
+    static var gutterToday: CGFloat { CGFloat(ThemeStore.active.spacing.gutterToday) }
+    /// A pushed page's side margin (Trends, Energy, AgeLess, Cycle; 16 before themes).
+    static var gutterDetail: CGFloat { CGFloat(ThemeStore.active.spacing.gutterDetail) }
+    /// The gap between the cards of a page's stack where it was 14 (the tabs, Trends).
+    static var cardGapTab: CGFloat { CGFloat(ThemeStore.active.spacing.cardGapTab) }
+    /// The gap between the cards of a page's stack where it was 16 (Energy, AgeLess, Cycle, Nutrition).
+    static var cardGapDetail: CGFloat { CGFloat(ThemeStore.active.spacing.cardGapDetail) }
 }
 
 // MARK: - Background
@@ -245,6 +277,9 @@ extension EnvironmentValues {
     @Entry var forgeOpenCoach: ForgeCoachOpener? = nil
     /// Today sets how solid its surfaces are over the picture; nil leaves a card to Card transparency.
     @Entry var forgeSurfaceOpacity: Double? = nil
+    /// Set by the tab shell on its sheets (`forgeSheetChrome()`): a page's backdrop draws the theme's glow fainter
+    /// there, so every sheet has one look.
+    @Entry var forgeSheet: Bool = false
 }
 
 /// `ForgeBackground` for shared screens: the tab comes from the environment.
@@ -272,6 +307,7 @@ struct ForgeBackground: View {
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var behindCards = false
     @ObservedObject private var photo = BackgroundImageStore.shared
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
+    @Environment(\.forgeSheet) private var inSheet
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -282,7 +318,7 @@ struct ForgeBackground: View {
             }
             // A theme's glow at the top of the page (`ThemePageGlow`); none for a theme without one.
             if !photo.isActive, let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
-                ForgePageGlow(glow: glow, tab: tab)
+                ForgePageGlow(glow: glow, tab: tab, strength: inSheet ? ForgePageGlow.sheetStrength : 1)
             }
             if photo.isActive {
                 // Today's own page keeps the photo clear; every other page veils it for its text.
@@ -303,18 +339,37 @@ struct ForgeBackground: View {
 
 /// A theme's tinted wash from the top of a page (`ThemePageGlow`): the tab's colour at the glow's opacity at the top
 /// edge, fading out by the glow's share of the screen's height. It carries no information.
+///
+/// The fade to the canvas is a vertical mask that reaches nothing exactly at the glow's height. The elliptical
+/// gradient alone did not: its radius is a share of its frame's full size, so it was still lit where the frame was
+/// clipped and the glow ended in a hard line across the page (photo round 2026-12-23, about 45 % down).
 struct ForgePageGlow: View {
     let glow: ThemePageGlow
     let tab: ForgeTab
+    /// A share of the glow's own opacity: 1 on a page, `sheetStrength` on a sheet.
+    var strength: Double = 1
+
+    /// How strong the glow is on a sheet: a faint version of the page's.
+    static let sheetStrength = 0.5
 
     var body: some View {
         let color = glow.color(forTab: Self.key(tab)).color
+        let top = glow.opacity * strength
         GeometryReader { proxy in
             let height = proxy.size.height * glow.height
-            EllipticalGradient(colors: [color.opacity(glow.opacity), color.opacity(glow.opacity * 0.45), color.opacity(0)],
-                               center: .top, startRadiusFraction: 0, endRadiusFraction: 1)
+            EllipticalGradient(colors: [color.opacity(top), color.opacity(top * 0.6), color.opacity(top * 0.25)],
+                               center: .top, startRadiusFraction: 0, endRadiusFraction: 0.5)
                 .frame(width: proxy.size.width * 1.6, height: height * 2)
-                .frame(width: proxy.size.width, height: height, alignment: .center)
+                .frame(width: proxy.size.width, height: height, alignment: .top)
+                .mask {
+                    // An eased fade (smoothstep), so no step can be seen where it ends.
+                    LinearGradient(stops: [.init(color: .black, location: 0),
+                                           .init(color: .black.opacity(0.84), location: 0.25),
+                                           .init(color: .black.opacity(0.5), location: 0.5),
+                                           .init(color: .black.opacity(0.16), location: 0.75),
+                                           .init(color: .black.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
                 .clipped()
         }
     }
@@ -644,8 +699,8 @@ struct ForgeHeaderIcon: View {
             .contentShape(Rectangle())
     }
 
-    /// The colour of the new-items dot.
-    static var glow: Color { StrandPalette.metricAmber }
+    /// The colour of the new-items dot: the theme's warning chrome (`palette.status.warning`), else the amber.
+    static var glow: Color { ThemePalette.warning(or: StrandPalette.metricAmber) }
 }
 
 private struct ForgeHeaderGlass: ViewModifier {
@@ -753,6 +808,11 @@ extension ForgeLargeHeader where Trailing == EmptyView {
     init(title: LocalizedStringKey, subtitle: String? = nil, onProfile: @escaping () -> Void) {
         self.init(title: title, subtitle: subtitle, showsStatus: false, onDate: nil, onProfile: onProfile, trailing: { EmptyView() })
     }
+}
+
+extension Color {
+    /// A figure's unit colour: the theme's unit tone (`ThemeTypography.unitTone`) when it sets one, else this colour.
+    var forgeUnit: Color { ThemeTypography.active.unitColor(otherwise: self) }
 }
 
 /// A section title in the redesign: bold, with an optional trailing link in the accent colour.

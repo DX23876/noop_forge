@@ -457,7 +457,7 @@ struct ForgeTodayWidgetArea: View {
                     }
                     .padding(16)
                     // The same see-through surface as every card on Today, so the editor does not stand solid.
-                    .background(ForgeCardSurface(radius: 14))
+                    .background(ForgeCardSurface(radius: ForgeRadius.card))
                 }
                 VStack(alignment: .leading, spacing: Self.gap) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -486,7 +486,7 @@ struct ForgeTodayWidgetArea: View {
                         Label("Add a widget", systemImage: "plus.circle.fill")
                             .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(ForgeCardSurface(radius: 14))
+                            .background(ForgeCardSurface(radius: ForgeRadius.card))
                     }
                     .buttonStyle(.plain)
                 }

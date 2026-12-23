@@ -143,7 +143,11 @@
   "spacing": {
     "gutter": 16,
     "cardPadding": 16,
-    "cardGap": 12
+    "cardGap": 12,
+    "gutterToday": 22,
+    "gutterDetail": 16,
+    "cardGapTab": 14,
+    "cardGapDetail": 16
   },
   "card": {
     "borderWidth": 0,

@@ -241,7 +241,7 @@ struct ForgeTodayView: View {
                             }
                         }
                             .id("forge-today-top")
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                             // The illness hint as an observation with the signals that moved and "Doesn't fit"
                             // (Forge round 2026-12-17, item 10), in place of the shared banner's diagnosis words.
                             ForgeIllnessHintCard()
@@ -330,9 +330,9 @@ struct ForgeTodayView: View {
                             }
                             ActivitySuggestionPrompt(compact: true)
                         }
-                        .padding(.horizontal, NoopMetrics.todayMargin)
+                        .padding(.horizontal, ForgeSpacing.gutterToday)
                     }
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
                         if ForgeProto.today {
                             ForgeProtoMeasures()
                         } else if ForgeProto.variant == "d" || ForgeProto.variant == "f" {
@@ -342,14 +342,14 @@ struct ForgeTodayView: View {
                             ForgeTodayWidgetArea(editing: $editingWidgets)
                         }
                     }
-                    .padding(.horizontal, NoopMetrics.todayMargin)
+                    .padding(.horizontal, ForgeSpacing.gutterToday)
                     .padding(.top, NoopMetrics.gap)
                     .padding(.bottom, 16)
                     dayList
                     // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
                     // The room for the tab bar's fade (`ForgeTodayEdges`) ends the page here, under the list, not
                     // between the day and the list, where an empty day left a third of a screen blank.
-                    ForgeTodayAllIn().padding(.horizontal, NoopMetrics.todayMargin).padding(.bottom, 130)
+                    ForgeTodayAllIn().padding(.horizontal, ForgeSpacing.gutterToday).padding(.bottom, 130)
                 }
                 .padding(.top, 6)
                 .environment(\.forgeSurfaceOpacity, surfaceOpacity)
@@ -682,7 +682,7 @@ struct ForgeTodayView: View {
                 ForgeTodayWidgetArea(editing: $editingWidgets)
             }
         }
-        .padding(.horizontal, NoopMetrics.todayMargin)
+        .padding(.horizontal, ForgeSpacing.gutterToday)
         .padding(.bottom, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1510,7 +1510,7 @@ struct ForgeTodayView: View {
                 if let m = feed.first {
                     NavigationLink(value: MoreDestination.momentum) {
                         protoLine(symbol: MomentumSymbol.name(for: m.kind),
-                                  tint: m.tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: m.tone),
+                                  tint: Self.momentumMarkTint(m.tone),
                                   title: m.headline, line: Self.momentumTopic(m.kind))
                     }
                     .buttonStyle(.plain)
@@ -1635,7 +1635,7 @@ struct ForgeTodayView: View {
     @ViewBuilder private func momentumSection(_ m: MomentumMessage, waiting: Int, target adviceTarget: ClosedRange<Double>?) -> some View {
         // The one target (`TodaySnapshot.effortTarget`): the advice's first, none from a carried Charge.
         let range = TodaySnapshot.effortTarget(advice: adviceTarget, ownCharge: snapshot.ringsReady ? snapshot.ownCharge : nil)
-        let tint = m.tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: m.tone)
+        let tint = Self.momentumMarkTint(m.tone)
         HStack(alignment: .center, spacing: 12) {
             NavigationLink(value: MoreDestination.momentum) {
                 HStack(spacing: 12) {
@@ -1695,6 +1695,20 @@ struct ForgeTodayView: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The colour of a Momentum message's mark: amber when it has no verdict, else its tone's colour. A theme with
+    /// plain symbols (Lumen) draws a neutral or positive mark in its accent and a caution or critical one in its
+    /// warning and alert chrome; the headline still says what the message is.
+    static func momentumMarkTint(_ tone: MomentumTone) -> Color {
+        if ThemeControls.active.icons == .plain {
+            switch tone {
+            case .neutral, .positive: return ForgeColor.accent
+            case .caution: return ThemePalette.warning(or: MomentumTint.color(for: tone))
+            case .critical: return ThemePalette.alert(or: MomentumTint.color(for: tone))
+            }
+        }
+        return tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: tone)
     }
 
     /// The subject of a Momentum message in one word the app already uses elsewhere.

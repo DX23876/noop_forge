@@ -9,6 +9,7 @@ object ThemeCatalog {
     /** The font families the themes name (`ThemeFonts` on iOS); the system ones stand for the platform faces. */
     const val FAMILY_INSTRUMENT_SANS = "Instrument Sans"
     const val FAMILY_INSTRUMENT_SERIF = "Instrument Serif"
+    const val FAMILY_ONEST = "Onest"
     const val FAMILY_OUTFIT = "Outfit"
     const val FAMILY_SYSTEM = "system"
     const val FAMILY_SYSTEM_ROUNDED = "system-rounded"
@@ -92,7 +93,7 @@ object ThemeCatalog {
             editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
+        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
@@ -140,7 +141,7 @@ object ThemeCatalog {
             editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
+        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
@@ -188,7 +189,7 @@ object ThemeCatalog {
             editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
+        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
@@ -236,7 +237,7 @@ object ThemeCatalog {
             editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
+        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
@@ -284,7 +285,7 @@ object ThemeCatalog {
             editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
+        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
@@ -331,8 +332,8 @@ object ThemeCatalog {
             caption = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.REGULAR, 0f),
             editorial = ThemeFontRole(FAMILY_INSTRUMENT_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
-        radii = ThemeRadii(card = 22f, inner = 12f, control = 12f, button = 16f, panel = 22f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 24f, xl = 22f, feature = 22f, xxl = 24f),
-        spacing = ThemeSpacing(gutter = 20f, cardPadding = 16f, cardGap = 12f),
+        radii = ThemeRadii(card = 22f, inner = 12f, control = 12f, button = 16f, panel = 22f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 22f, sheet = 26f, xl = 22f, feature = 24f, xxl = 26f),
+        spacing = ThemeSpacing(gutter = 20f, cardPadding = 16f, cardGap = 12f, gutterToday = 20f, gutterDetail = 20f, cardGapTab = 12f, cardGapDetail = 12f),
         card = ThemeCardStyle(borderWidth = 0.75f, borderOpacity = 0.08f, shadow = false, topHighlight = false, glass = ThemeGlass(0.025f, 0f)),
         ring = ThemeRingStyle(trackOpacity = 0.06f, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
@@ -371,11 +372,24 @@ object ThemeCatalog {
             metricPurple = ForgeColor(0xFF8B99D6, 0xFF8B99D6),
             metricAmber = ForgeColor(0xFFF2B45C, 0xFFF2B45C),
             metricRose = ForgeColor(0xFFE07A88, 0xFFE07A88),
+            areas = ThemeAreas(
+                weight = ThemeAreaColor(accent = ForgeColor(0xFF8B99D6, 0xFF8B99D6), ink = ForgeColor(0xFFB4BEE6, 0xFFB4BEE6), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                training = ThemeAreaColor(accent = ForgeColor(0xFF17A2E6, 0xFF17A2E6), ink = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                stress = ThemeAreaColor(accent = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA), ink = ForgeColor(0xFF9BD3F2, 0xFF9BD3F2), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                energy = ThemeAreaColor(accent = ForgeColor(0xFFF2B45C, 0xFFF2B45C), ink = ForgeColor(0xFFF7CD8F, 0xFFF7CD8F), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                insights = ThemeAreaColor(accent = ForgeColor(0xFF5CC6D4, 0xFF5CC6D4), ink = ForgeColor(0xFF9BDDE6, 0xFF9BDDE6), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                cycle = ThemeAreaColor(accent = ForgeColor(0xFFE07A88, 0xFFE07A88), ink = ForgeColor(0xFFEBA3AD, 0xFFEBA3AD), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                health = ThemeAreaColor(accent = ForgeColor(0xFF17A2E6, 0xFF17A2E6), ink = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+            ),
+            status = ThemeStatusColors(warning = ForgeColor(0xFFF2B45C, 0xFFF2B45C), alert = ForgeColor(0xFFE07A88, 0xFFE07A88)),
+            chartRange = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA),
         ),
         controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN),
         sectionLabel = ThemeSectionLabel(uppercase = true, tracking = 1.4f, style = "caption", role = "label", tone = "tertiary"),
         pageGlow = ThemePageGlow(color = ForgeColor(0xFF0F6E96, 0xFF0F6E96), height = 0.55f, opacity = 0.42f, tabs = ThemePageGlowTabs(sleep = ForgeColor(0xFF2F4AA8, 0xFF2F4AA8))),
         tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.08f, selectedPill = ThemeTabPill.ACCENT, contentFade = 56f),
+        scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST),
+        typography = ThemeTypography(headerTitleScale = 1.35f, unitScale = 0.5f, unitWeight = "light", unitTone = "secondary", figureWeightStep = 0),
         dataColorsAreDefault = false,
     )
 
@@ -394,4 +408,6 @@ object ThemeLimits {
     val ringThickness: ClosedFloatingPointRange<Float> = 0.5f..2f
     val glowHeight: ClosedFloatingPointRange<Float> = 0.1f..1f
     val contentFade: ClosedFloatingPointRange<Float> = 0f..160f
+    val titleScale: ClosedFloatingPointRange<Float> = 1f..2f
+    val unitScale: ClosedFloatingPointRange<Float> = 0.3f..1f
 }

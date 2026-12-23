@@ -9,7 +9,15 @@ Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main`
 
 - Plan decided with the owner: [`design/THEME_ENGINE_PLAN.md`](design/THEME_ENGINE_PLAN.md). One JSON per theme, generated
   Swift and Kotlin tokens, a gate against new hardcoded colours, fonts and radii, the dark theme "Lumen" first, widgets
-  restyled, an in-app editor with import and export, a curated set of free fonts. Nothing built yet, stage 1 is next.
+  restyled, an in-app editor with import and export, a curated set of free fonts.
+- Stage 1 is committed (engine, Lumen, 75 bundled fonts, gate, iOS and Android migration rounds, credits); the iPhone
+  app, the Mac app and the Android Kotlin compiled at 079170360 under the local Xcode, not the pinned one.
+- Committed on top: a third Lumen round on iOS (selected tab pill, content fade, page glow, sheet
+  background, area and status colours, radii, spacing, section labels, figure units, header size), Cyrillic fallback to
+  Onest on both phones, and a font file reader in the core for imports.
+- Open: Android screens do not yet read the new shell, palette, control and label tokens; no Android photo round; no
+  widget check; `Tools/local-tests.sh` not run. Known failing before this work: `test_i18n_screen_scan.test_known_texts`.
+  Then stage 3 (editor, import and export). Photo notes: git-ignored `backlog/research/lumen-round2-2026-12-23.md`.
 
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 

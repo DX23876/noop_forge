@@ -131,8 +131,11 @@ struct WeightDetailView: View {
         }
     }
 
-    /// The weight page's one colour: the pink of its picture in the new design, the accent in the shipped one.
-    static var weightTint: Color { NoopVisualStyle.skin == .forge ? Color.pink : StrandPalette.accent }
+    /// The weight page's one colour: the pink of its picture in the new design (or the theme's weight area colour),
+    /// the accent in the shipped one.
+    static var weightTint: Color {
+        NoopVisualStyle.skin == .forge ? ThemeArea.weight.accent(or: Color.pink) : StrandPalette.accent
+    }
 
     private var settingsButton: some View {
         Button { showingSettings = true } label: { Image(systemName: "slider.horizontal.3") }

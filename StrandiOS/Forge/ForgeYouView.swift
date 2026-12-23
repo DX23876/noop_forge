@@ -21,6 +21,7 @@ struct ForgeYouView: View {
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.forgeTab) private var tab
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
 
     var body: some View {
         ScrollView {
@@ -61,13 +62,19 @@ struct ForgeYouView: View {
             .padding(.bottom, NoopMetrics.space6)
         }
         .background(alignment: .top) {
-            ZStack(alignment: .top) {
-                ForgeColor.canvas
-                LinearGradient(colors: [ForgeColor.wash(tab), ForgeColor.wash(tab).opacity(0)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: 320)
+            // A theme with a page glow (Lumen) gives every sheet one backdrop (`ForgeSheetBackdrop`); every other
+            // theme keeps the tab's wash.
+            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow != nil {
+                ForgeSheetBackdrop(tab: tab)
+            } else {
+                ZStack(alignment: .top) {
+                    ForgeColor.canvas
+                    LinearGradient(colors: [ForgeColor.wash(tab), ForgeColor.wash(tab).opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 320)
+                }
+                .ignoresSafeArea()
             }
-            .ignoresSafeArea()
         }
         .settingsHeader("You") { dismiss() }
     }
@@ -140,8 +147,10 @@ private struct ForgeYouGroundFacts: View {
                  value: Text(verbatim: ForgeSleepView.durationText(Double(WindDownNudge.sleepNeedMinutes))),
                  source: needLearned ? Text("learned") : Text("starting value"))
             NavigationLink(value: MoreDestination.alarms) {
-                // The sleep need keeps Rest's colour; the bedtime takes the evening's orange, so the two differ.
-                fact(symbol: "bed.double.fill", tint: AppleInspiredColorRole.orange.color,
+                // The sleep need keeps Rest's colour; the bedtime takes the evening's orange, so the two differ. A
+                // theme with plain symbols (Lumen) draws it in its accent, which differs from its Rest as well.
+                fact(symbol: "bed.double.fill",
+                     tint: ThemeControls.active.icons == .plain ? ForgeColor.accent : AppleInspiredColorRole.orange.color,
                      label: Text("Bedtime"),
                      value: bed.map { Text($0, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)) }
                         ?? Text("Not set yet"),
@@ -181,7 +190,7 @@ private struct ForgeYouGroundFacts: View {
         .padding(.horizontal, NoopMetrics.space3)
         .padding(.vertical, NoopMetrics.space2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForgeCardSurface(radius: 16, tone: StrandPalette.surfaceRaised))
+        .background(ForgeCardSurface(radius: ForgeRadius.l, tone: StrandPalette.surfaceRaised))
         .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.l, style: .continuous))
         .accessibilityElement(children: .combine)
     }

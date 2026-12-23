@@ -105,7 +105,7 @@ struct ForgeTrendsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                 ForgeDetailHeader(overline: Self.rangeSentence(range), title: String(localized: "Trends"),
                                   scrolledPast: $scrolledPast)
                 if history.isEmpty {
@@ -122,7 +122,7 @@ struct ForgeTrendsView: View {
                     moreSection
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)

@@ -63,7 +63,20 @@ class ThemeFilesTest(unittest.TestCase):
                 continue
             self.assertEqual({k: t["radii"][k] for k in g.RADIUS_LADDER}, g.RADIUS_LADDER, tid)
         lumen = self.by_id["lumen"]["radii"]
-        self.assertEqual([lumen[k] for k in ("sheet", "xl", "feature", "xxl")], [24, 22, 22, 24])
+        self.assertEqual([lumen[k] for k in ("tile", "sheet", "xl", "feature", "xxl")], [22, 26, 22, 24, 26])
+
+    def test_page_spacing_and_typography(self):
+        # Each page's earlier margin and gap in the older themes, none of them with a typography group; Lumen 20/12.
+        self.assertEqual(g.SPACING_LADDER, {"gutterToday": 22, "gutterDetail": 16, "cardGapTab": 14, "cardGapDetail": 16})
+        for tid, t in self.by_id.items():
+            if tid == "lumen":
+                continue
+            self.assertEqual({k: t["spacing"][k] for k in g.SPACING_LADDER}, g.SPACING_LADDER, tid)
+            self.assertIsNone(t["typography"], tid)
+        lumen = self.by_id["lumen"]
+        self.assertEqual([lumen["spacing"][k] for k in g.ALL_SPACING if k != "cardPadding"], [20, 12, 20, 20, 12, 12])
+        self.assertEqual(lumen["typography"], {"headerTitleScale": 1.35, "unitScale": 0.5, "unitWeight": "light",
+                                               "unitTone": "secondary", "figureWeightStep": 0})
 
     def test_the_shell_groups_are_lumens_alone(self):
         # Page glow and tab bar: absent from the older themes, so they draw as before themes.
@@ -119,6 +132,38 @@ class ThemeFilesTest(unittest.TestCase):
         t = copy.deepcopy(self.by_id["lumen"])
         t["fonts"]["body"]["family"] = "Not A Bundled Font"
         self.assertEqual(g.unbundled_fonts([t]), ["lumen/body: Not A Bundled Font"])
+
+    def test_lumen_falls_back_to_onest_for_cyrillic_and_the_older_themes_have_none(self):
+        self.assertEqual(self.by_id["lumen"]["scriptFallbacks"], {"cyrillic": "Onest"})
+        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+            self.assertIsNone(self.by_id[tid]["scriptFallbacks"], tid)
+        self.assertEqual(g.script_fallback_failures(self.themes), [])
+        import gen_font_assets
+        self.assertEqual(g.SCRIPTS, gen_font_assets.SCRIPTS)
+        swift = g.emit_swift(self.themes)
+        kotlin = g.emit_kotlin(self.themes)
+        self.assertIn('scriptFallbacks: ["cyrillic": "Onest"]', swift)
+        self.assertIn('scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST)', kotlin)
+        self.assertIn('const val FAMILY_ONEST = "Onest"', kotlin)
+        self.assertEqual(swift.count("scriptFallbacks:"), 1)
+
+    def test_a_script_fallback_must_be_bundled_and_cover_the_script(self):
+        t = copy.deepcopy(self.by_id["lumen"])
+        t["scriptFallbacks"] = {"cyrillic": "Not A Bundled Font"}
+        self.assertEqual(g.script_fallback_failures([t]), ["lumen/scriptFallbacks.cyrillic: Not A Bundled Font is not bundled"])
+        # Outfit is bundled but has no Cyrillic.
+        t["scriptFallbacks"] = {"cyrillic": "Outfit"}
+        self.assertEqual(g.script_fallback_failures([t]), ["lumen/scriptFallbacks.cyrillic: Outfit does not cover cyrillic"])
+
+    def test_script_fallbacks_reject_bad_shapes(self):
+        for bad in ({"klingon": "Onest"}, {"cyrillic": ""}, {"cyrillic": 3}, {}, ["cyrillic"]):
+            raw = _raw("lumen")
+            raw["scriptFallbacks"] = bad
+            with self.assertRaises(g.ThemeError, msg=repr(bad)):
+                g.normalise(raw)
+        raw = _raw("lumen")
+        del raw["scriptFallbacks"]
+        self.assertIsNone(g.normalise(raw)["scriptFallbacks"])
 
     def test_the_older_themes_keep_their_rings_and_washes(self):
         for tid in ("colorful", "stone", "slate", "sage", "ember"):
@@ -192,6 +237,36 @@ class ThemeFilesTest(unittest.TestCase):
         t = copy.deepcopy(self.by_id["lumen"])
         t["chrome"]["onAccentFixed"] = {"light": "#FFFFFF", "dark": "#FFFFFF"}
         self.assertTrue(any("onAccentFixed" in f for f in g.contrast_failures(t)))
+
+    def test_area_and_status_colours_are_optional_checked_and_lumens_alone(self):
+        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+            pal = self.by_id[tid].get("palette") or {}
+            self.assertNotIn("areas", pal, tid)
+            self.assertNotIn("status", pal, tid)
+            self.assertNotIn("chartRange", pal, tid)
+        lumen = self.by_id["lumen"]["palette"]
+        self.assertEqual(lumen["areas"]["training"]["accent"]["dark"], "#17A2E6")
+        self.assertNotIn("nutrition", lumen["areas"])
+        raw = _raw("lumen")
+        raw["palette"]["areas"]["weight"] = {"ink": "#202020"}
+        self.assertTrue(any("palette.areas.weight ink" in f for f in g.contrast_failures(g.normalise(raw, strict=True))))
+        raw = _raw("lumen")
+        raw["palette"]["status"]["warning"] = "#303030"
+        self.assertTrue(any("palette.status.warning" in f for f in g.contrast_failures(g.normalise(raw, strict=True))))
+        raw = _raw("lumen")
+        raw["palette"]["areas"]["sleep"] = {"accent": "#17A2E6"}
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw, strict=True)
+        raw = _raw("lumen")
+        raw["palette"]["areas"]["weight"]["glow"] = "#17A2E6"
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw, strict=True)
+        swift = g.emit_swift(g.load_themes())
+        self.assertIn("areas: ThemeAreas(", swift)
+        self.assertIn("chartRange: ", swift)
+        kotlin = g.emit_kotlin(g.load_themes())
+        self.assertIn("areas = ThemeAreas(", kotlin)
+        self.assertIn("status = ThemeStatusColors(", kotlin)
 
     def test_file_name_is_the_id(self):
         for t in self.themes:

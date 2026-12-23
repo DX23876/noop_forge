@@ -39,7 +39,7 @@ struct ForgeCycleView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
                 // No page picture: the red disc with its drop was decoration only (unslop round 2026-12-18).
                 ForgeDetailHeader(overline: nil, title: String(localized: "Cycle"), scrolledPast: $scrolledPast)
                 if !cycleEnabled {
@@ -50,7 +50,7 @@ struct ForgeCycleView: View {
                     ForgePageLoading(cards: 3)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))
@@ -119,10 +119,12 @@ struct ForgeCycleView: View {
                 Task { await appModel.refreshV5Signals(); await load() }
             } label: {
                 // In the page's own accent, the period red the dial and the log use, not the app's blue.
+                // A theme may recolour it as the cycle area's chrome (`palette.areas.cycle`); the phase dots keep theirs.
                 Text("Turn on cycle tracking")
-                    .font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.onCyclePeriod)
+                    .font(ForgeFont.text(.body, .semibold))
+                    .foregroundStyle(ThemeArea.cycle.onAccent(or: ForgeColor.onCyclePeriod))
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(ForgeColor.cyclePeriod))
+                    .background(Capsule().fill(ThemeArea.cycle.accent(or: ForgeColor.cyclePeriod)))
             }
             .buttonStyle(.plain)
             footer
@@ -546,8 +548,10 @@ struct ForgeCycleTopicCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Image(systemName: topic.symbol).font(.system(.body, weight: .semibold)).foregroundStyle(phase.color)
-                    .frame(width: 40, height: 40).background(Circle().fill(phase.color.opacity(ForgeOpacity.wash)))
+                // The topic's symbol is chrome: a theme's cycle colour replaces the phase's hue (the phase stays named).
+                let symbolTint = ThemeArea.cycle.accent(or: phase.color)
+                Image(systemName: topic.symbol).font(.system(.body, weight: .semibold)).foregroundStyle(symbolTint)
+                    .frame(width: 40, height: 40).background(Circle().fill(symbolTint.opacity(ForgeOpacity.wash)))
                 Text(topic.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             }
             if let push {
@@ -598,8 +602,10 @@ struct ForgeCycleTopicView: View {
                         .font(ForgeFont.overDate).foregroundStyle(.white)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Capsule().fill(phase.color))
-                    Image(systemName: topic.symbol).font(.system(size: 36, weight: .semibold)).foregroundStyle(phase.color)
-                        .frame(width: 84, height: 84).background(Circle().fill(phase.color.opacity(ForgeOpacity.wash)))
+                    Image(systemName: topic.symbol).font(.system(size: 36, weight: .semibold))
+                        .foregroundStyle(ThemeArea.cycle.accent(or: phase.color))
+                        .frame(width: 84, height: 84)
+                        .background(Circle().fill(ThemeArea.cycle.accent(or: phase.color).opacity(ForgeOpacity.wash)))
                         .accessibilityHidden(true)
                     Text(topic.title).font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text)
                         .accessibilityAddTraits(.isHeader)

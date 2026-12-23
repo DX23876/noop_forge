@@ -160,7 +160,7 @@ struct ForgeCyclePush {
         let verdict = patternPhase(phase).flatMap { p in pattern?.verdict(for: p) }
         if case .harder(let rpe, let drop) = verdict {
             return .init(headline: String(localized: "Take it a bit easier today"),
-                         reason: harderReason(rpe: rpe, drop: drop), tone: ForgeColor.effort)
+                         reason: harderReason(rpe: rpe, drop: drop), tone: ThemePalette.warning(or: ForgeColor.effort))
         }
         switch band {
         case .primed?, .peak?:
@@ -177,7 +177,7 @@ struct ForgeCyclePush {
         case .low?, .depleted?:
             return .init(headline: String(localized: "Keep it easy today"),
                          reason: [chargeText, String(localized: "Your body is still recovering.")].compactMap { $0 }.joined(separator: " "),
-                         tone: ForgeColor.effort)
+                         tone: ThemePalette.warning(or: ForgeColor.effort))
         case nil:
             return .init(headline: String(localized: "Train by feel"),
                          reason: String(localized: "No Charge yet today."), tone: ForgeColor.text)

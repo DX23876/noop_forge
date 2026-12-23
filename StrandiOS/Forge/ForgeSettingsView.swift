@@ -123,7 +123,8 @@ struct ForgeSettingsView<DeviceRow: View>: View {
             .padding(.top, NoopMetrics.space2)
             .padding(.bottom, NoopMetrics.space6)
         }
-        .background(ForgeColor.canvas.ignoresSafeArea())
+        // The canvas, with a theme's faint glow (`ForgeSheetBackdrop`); the plain canvas for a theme without one.
+        .background(ForgeSheetBackdrop())
         .settingsHeader("Settings", close: closes ? { dismiss() } : nil)
     }
 

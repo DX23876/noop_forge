@@ -83,7 +83,7 @@ struct LearnedAboutYouView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: pending)
-        .pagePicture("lightbulb.fill", accent: "sparkle", tint: .yellow)
+        .pagePicture("lightbulb.fill", accent: "sparkle", tint: ThemeArea.insights.accent(or: .yellow))
         .task { await load() }
         .onDisappear {
             // Leaving the page ends the undo window: what a mark asks of the coach's memory runs now.

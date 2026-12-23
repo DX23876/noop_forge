@@ -129,7 +129,8 @@ struct ForgeSleepHead: View {
                         .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .contentTransition(.numericText())
-                    Text("h").font(ForgeFont.text(.title3, .medium)).foregroundStyle(ForgeColor.secondary)
+                    Text("h").font(ForgeFont.unit(figure: 46, otherwise: ForgeFont.text(.title3, .medium)))
+                        .foregroundStyle(ForgeColor.secondary.forgeUnit)
                 }
                 if let gap {
                     // A chip under the duration: the night's verdict against its need, read before anything else.

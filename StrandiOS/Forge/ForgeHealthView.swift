@@ -92,7 +92,7 @@ struct ForgeHealthView: View {
                         ForgeTabActions(tab: .health, page: .health, day: Repository.logicalDayKey(Date()))
                     }
                     .id("forge-health-top")
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                         // The sections in the wearer's order, arranged by holding one (package 9). The vitals' tiles keep
                         // their own hold, which edits the tiles; the vitals' head arranges the page.
                         if layoutStore.arranging {
@@ -175,7 +175,7 @@ struct ForgeHealthView: View {
     private var vitalsHead: some View {
         let head = ForgeVitalsReadout.head(vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
         return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            Text("Your vitals").font(.headline).foregroundStyle(ForgeColor.text)
+            Text("Your vitals").themedSectionLabel(otherwise: .headline, color: ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
             Text(head.title)
                 .font(.subheadline).foregroundStyle(ForgeColor.secondary)
@@ -502,7 +502,7 @@ struct ForgeLiveReadingsRow: View {
             HStack(spacing: 12) {
                 Image(systemName: "waveform.path.ecg")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(ForgeColor.food)
+                    .foregroundStyle(ThemeArea.health.accent(or: ForgeColor.food))
                     .frame(width: 24, height: 30)
                     .accessibilityHidden(true)
                 Text("Live readings").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)

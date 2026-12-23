@@ -257,9 +257,9 @@ struct SettingsListTitle: View {
 
     var body: some View {
         HStack(spacing: 2) {
+            // The theme's section label in the new design when the theme sets one (`ThemeSectionLabel`).
             Text(title)
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(StrandPalette.textSecondary)
+                .themedSectionLabel(otherwise: .system(.subheadline, weight: .semibold), color: StrandPalette.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             if let info {
                 SettingsInfoButton(title: Text(title), text: info)

@@ -8,8 +8,8 @@ final class ThemeTokenLadderTests: XCTestCase {
     private typealias Profile = NoopVisualStyle.ForgeColorProfile
 
     func testEveryBundledThemeKeepsTheLadderDefaults() {
-        // Lumen sets its own large corners (sheet, feature and hero card close to its 22 point card); every other
-        // bundled theme draws the numbers the screens drew before themes.
+        // Lumen sets its own corners (a board tile at its 22 point card, the hero card 24, a sheet and the largest
+        // stage 26, as the reference reads); every other bundled theme draws the numbers the screens drew before themes.
         for theme in ThemeStore.all where theme.id != Profile.lumen.rawValue {
             let r = theme.radii
             let ladder = ["xs": r.xs, "s": r.s, "m": r.m, "l": r.l, "tile": r.tile, "sheet": r.sheet, "xl": r.xl,
@@ -17,7 +17,40 @@ final class ThemeTokenLadderTests: XCTestCase {
             XCTAssertEqual(ladder, ThemeRadii.ladderDefaults, theme.id)
         }
         let lumen = Profile.lumen.theme.radii
-        XCTAssertEqual([lumen.sheet, lumen.xl, lumen.feature, lumen.xxl], [24, 22, 22, 24])
+        XCTAssertEqual([lumen.tile, lumen.sheet, lumen.xl, lumen.feature, lumen.xxl], [22, 26, 22, 24, 26])
+    }
+
+    func testTheOlderThemesKeepEachPagesSpacing() {
+        // Today 22, a pushed page 16, the card stacks 14 and 16: the numbers each page drew before themes.
+        for theme in ThemeStore.all where theme.id != Profile.lumen.rawValue {
+            let s = theme.spacing
+            XCTAssertEqual([s.gutter, s.gutterToday, s.gutterDetail, s.cardGapTab, s.cardGapDetail], [16, 22, 16, 14, 16],
+                           theme.id)
+            XCTAssertNil(theme.typography, theme.id)
+        }
+        let lumen = Profile.lumen.theme.spacing
+        XCTAssertEqual([lumen.gutter, lumen.gutterToday, lumen.gutterDetail, lumen.cardGapTab, lumen.cardGapDetail],
+                       [20, 20, 20, 12, 12])
+    }
+
+    func testAThemeFileWithoutThePageSpacingTakesItsDefaults() throws {
+        let json = #"{"gutter": 18, "cardPadding": 16, "cardGap": 12, "cardGapTab": 10}"#
+        let s = try JSONDecoder().decode(ThemeSpacing.self, from: Data(json.utf8))
+        XCTAssertEqual([s.gutterToday, s.gutterDetail, s.cardGapTab, s.cardGapDetail], [22, 16, 10, 16])
+    }
+
+    func testTypographyDefaultsAndFigureWeightStep() throws {
+        let standard = try JSONDecoder().decode(ThemeTypography.self, from: Data("{}".utf8))
+        XCTAssertEqual(standard, .standard)
+        XCTAssertEqual(standard.unitFont(figureSize: 22, otherwise: .footnote), .footnote)
+        XCTAssertEqual(ThemeTypography(headerTitleScale: 5, unitScale: 0.1, figureWeightStep: 9).clamped(),
+                       ThemeTypography(headerTitleScale: 2, unitScale: 0.3, figureWeightStep: 2))
+        let lumen = Profile.lumen.theme
+        XCTAssertEqual(lumen.typography?.figureWeightStep, 0)
+        // Step 0: every figure at the theme's light weight; the standard step keeps light, regular and medium.
+        XCTAssertEqual([20, 30, 46].map { ThemeFonts.figureWeight(size: $0, theme: lumen) }, [.light, .light, .light])
+        let colorful = Profile.colorful.theme
+        XCTAssertEqual([20, 30, 46].map { ThemeFonts.figureWeight(size: $0, theme: colorful) }, [.medium, .regular, .light])
     }
 
     func testTheLadderDefaultsAreTheInitialiserDefaults() {

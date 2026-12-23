@@ -1936,7 +1936,9 @@ struct MetricDetailView: View {
                                 .font(.system(.footnote, weight: .semibold))
                                 .foregroundStyle(StrandPalette.textPrimary)
                                 .padding(.horizontal, 12).padding(.vertical, 5)
-                                .background(Capsule().fill((verdict.inRange ? StrandPalette.statusPositive : StrandPalette.statusWarning).opacity(0.28)))
+                                // Off range takes the theme's warning chrome (`palette.status.warning`) where it has one.
+                                .background(Capsule().fill((verdict.inRange ? StrandPalette.statusPositive
+                                    : ThemePalette.warning(or: StrandPalette.statusWarning)).opacity(0.28)))
                                 .padding(.top, 8)
                         }
                     }

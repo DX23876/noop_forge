@@ -24,7 +24,7 @@ struct ForgeAgeLessView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
                 ForgeDetailHeader(overline: nil, title: "AgeLess", scrolledPast: $scrolledPast, picture: PagePicture(symbol: "hourglass", accent: "heart.fill", tint: ForgeColor.charge))
                 if let snapshot, !snapshot.weeks.isEmpty {
                     let shown = min(max(index ?? snapshot.weeks.count - 1, 0), snapshot.weeks.count - 1)
@@ -59,7 +59,7 @@ struct ForgeAgeLessView: View {
                 // more age, so it lives with AgeLess, whether or not AgeLess has enough weeks yet.
                 FitnessAgeSection()
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))

@@ -18,7 +18,7 @@ keys are rejected.
 | `colors` | object | See below. |
 | `fonts` | object | See below. |
 | `radii` | object | Five roles, `card`, `inner`, `control`, `button`, `panel`, and the ladder for every other corner: `xs` 4, `s` 6, `m` 8, `l` 16, `tile` 18, `sheet` 20, `xl` 22, `feature` 24, `xxl` 28 (the defaults, the numbers the screens drew before themes; `RADIUS_LADDER` in the generator). In points, 0 to 32. A bundled theme writes every step; an imported theme may leave a step out and takes its default. Which literal maps to which step: `docs/fork/design/THEME_TOKEN_MAP.md`. |
-| `spacing` | object | `gutter` (page side margin), `cardPadding`, `cardGap`, in points, 0 to 40. Every other spacing stays a number at its call site. |
+| `spacing` | object | `gutter` (a tab's side margin: Training, Sleep, Health, Nutrition), `cardPadding`, `cardGap`, and the per-page steps `gutterToday` 22, `gutterDetail` 16 (a pushed page: Trends, Energy, AgeLess, Cycle), `cardGapTab` 14 (the stack of cards where it was 14: the tabs, Trends), `cardGapDetail` 16 (where it was 16: Energy, AgeLess, Cycle, Nutrition, Today's tiles), in points, 0 to 40. The steps default to those numbers (`SPACING_LADDER`), since the pages never shared one margin; a bundled theme writes every step, an imported one may leave a step out. Every other spacing stays a number at its call site. |
 | `card` | object | `borderWidth` (0 to 4 pt) and `borderOpacity` (0 to 1) of a flat white rim, `shadow` (the light-mode shadows), `topHighlight` (the top-lit rim), `glass` (null, or `{top, bottom}` white opacities of a gradient over the fill). |
 | `ring` | object | `trackOpacity` (null keeps the design's own track, else a white track at that opacity), `cap` (`round` or `butt`), `thickness` (0.5 to 2, against the size the call site asks for). `{null, round, 1}` is the standard style: every ring keeps its own track, ends and stroke. Any other value applies all three. |
 | `washes` | object, optional | The faint colour at the top of a plain page: `today`, `training`, `sleep`, `health`, `nutrition`, and `energy` (the Energy page), each a colour. Without it the washes are derived: each area's colour 14 % over the canvas (`ThemeWashes.derived`). Every bundled theme carries its own. |
@@ -29,6 +29,8 @@ keys are rejected.
 | `palette` | object, optional | The data palette beside Charge, Effort and Rest, every key optional (see below). |
 | `controls` | object, optional | `buttons` (`tinted` or `filledPill`) and `icons` (`tile` or `plain`), each optional (see below). |
 | `sectionLabel` | object, optional | A section's title: `uppercase`, `tracking`, `style`, `role`, `tone`, each optional (see below). |
+| `typography` | object, optional | Figure weights, a figure's unit and the header title's size (see Typography). |
+| `scriptFallbacks` | object, optional | A bundled family per script, drawn when the app language needs a script a role's family lacks (see Script fallback). |
 
 ## Scene and chrome
 
@@ -69,17 +71,21 @@ Android screens do not read them yet).
 | `palette` | `chargeLine`, `effortLine`, `restLine` | the chart style's | `StrandPalette.chargeColor`, `effortColor`, `restColor` (charts, Trends lines, tiles) and their deep and bright tones, mixed from the line colour |
 | `palette` | `ringEffort`, `ringRest` | the chart style's | the living Effort and Rest rings (`StrandPalette.organicEffort`, `organicRest`) |
 | `palette` | `chargeDepleted`, `chargeLow`, `chargeModerate`, `chargePrimed`, `chargePeak` | the chart style's | Charge's colour per band (`StrandPalette.chargeBandColor`: the living Charge ring and every tint that names a Charge) |
-| `palette` | `metricCyan`, `metricPurple`, `metricAmber`, `metricRose` | the chart style's | the per-measure accents (tiles, the header's new-items dot) |
-| `controls` | `buttons` | `tinted` | `filledPill`: a screen's main button (`NoopButtonStyle` primary, `.noopProminent`), a prominent `ForgeChip` and a system segmented control's chosen segment are filled with the accent, their text in `onAccent` |
-| `controls` | `icons` | `tile` | `plain`: a menu symbol (`MenuSymbolTile`, so Settings, You and the menus) is a line symbol in the accent without its tile; a colour that means something keeps its own |
+| `palette` | `metricCyan`, `metricPurple`, `metricAmber`, `metricRose` | the chart style's | the per-measure accents (tiles) |
+| `palette` | `areas` | each call site's | a screen area's chrome: `weight`, `training`, `nutrition`, `stress`, `energy`, `insights`, `cycle`, `health`, each `{accent, ink, on}`, every key optional. `accent` fills buttons, rings, page pictures, badges and symbols; `ink` is words and small marks on a card (else `accent`; 4.5:1 on `surface`); `on` is text on an `accent` fill (4.5:1). Swift `ThemeArea.<area>.accent(or:)`, `ink(or:)`, `onAccent(or:)` |
+| `palette` | `status` | each call site's | `warning` and `alert`: the chrome of the header's new-items dot, an off-range badge or chip, a Momentum mark of caution or concern; words on a card too (4.5:1 on `surface`). Swift `ThemePalette.warning(or:)`, `alert(or:)` |
+| `palette` | `chartRange` | the positive green | the normal-range band behind a trend line (`TrendChart`). Swift `ThemePalette.chartRange(or:)` |
+| `controls` | `buttons` | `tinted` | `filledPill`: a screen's main button (`NoopButtonStyle` primary, `.noopProminent`), a prominent `ForgeChip`, a system segmented control's chosen segment and the app's own `SegmentedPillControl` are filled with the accent, their text in `onAccent` |
+| `controls` | `icons` | `tile` | `plain`: a menu symbol (`MenuSymbolTile`, so Settings, You and the menus) is a line symbol in the accent without its tile; a colour that means something keeps its own. The same holds for You's bedtime symbol, the Insights behaviour marks (in `areas.insights`) and Momentum's mark on Today (accent; caution and concern in `status`) |
 | `sectionLabel` | `uppercase`, `tracking` | `false`, `0` | `ForgeSectionTitle` and `strandOverline` in the new design |
 | `sectionLabel` | `style`, `role` | `title3`, `section` | the label's text style (`largeTitle` to `caption2`) and font role |
 | `sectionLabel` | `tone` | `primary` | `primary`, `secondary` or `tertiary` text |
 
 Colours with a fixed meaning across themes stay out of the palette: the food log's calories and macronutrients, the
 nutrient hues, heart-rate zones, sleep stages, cycle phases, the coloured ring style's traffic light
-(`StrandPalette.coloredRingTint`), sport colours (`AppleInspiredColors`), Training's orange, Nutrition's sand and the
-Energy page's fire.
+(`StrandPalette.coloredRingTint`), sport colours (`AppleInspiredColors`), the Energy ring's three parts and good and bad
+status. Training's orange, Nutrition's sand and the Energy page's flame are area chrome (`areas`). The full list of
+sites kept fixed is `docs/fork/design/THEME_TOKEN_MAP.md`, "Meaning colours kept fixed".
 
 ## Page glow and tab bar
 
@@ -96,12 +102,32 @@ exactly as before themes (no glow, the platform's own bar, no fade). Swift: `The
 | `pageGlow` | `tabs` | none | optional per-tab colours (`today`, `training`, `sleep`, `health`, `nutrition`) over `color` |
 | `tabBar` | `fillOpacity` | null | null keeps the platform's bar; else the bar's fill, the canvas at this opacity |
 | `tabBar` | `strokeOpacity` | null | null keeps the platform's hairline; else `chrome.tabBarBorder` at this opacity |
-| `tabBar` | `selectedPill` | `plain` | `plain` (the platform's) or `accent` (the chosen tab on an accent pill; on the iPhone's platform bar a faint accent pill under the accent symbol) |
+| `tabBar` | `selectedPill` | `plain` | `plain` (the platform's) or `accent` (the chosen tab on a filled accent pill with onAccent symbol and label; the iPhone keeps its platform bar and fills its selection capsule, before iOS 26 a drawn pill) |
 | `tabBar` | `contentFade` | 0 | points above the bar over which a tab's page fades into its canvas, 0 to 160; 0 draws no fade |
+
+The iPhone also lays the glow, at half strength, behind the shell's sheets (`ForgeSheetBackdrop`), and a theme whose
+`caption` role is not the system's sets the tab labels in that face.
 
 Lumen also turns its card's glass down to a hint (`card.glass` 0.025 to 0): over its flat canvas the earlier 7.5 % to
 4.5 % white lifted every card to a light grey. A card whose theme has a rim and no shadow (Lumen) draws Today's rings
 card as every other card (surface, glass, rim) instead of the dark chamber.
+
+## Typography
+
+Optional, every key optional; a theme without it draws exactly as before. Swift: `ThemeTypography.active`
+(`ThemeTypography.swift`), Android `ForgeMetrics.typography` (tokens only).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `headerTitleScale` | 1 | the tab header's title (`ForgeFont.headerTitle`) against its title3 size, 1 to 2, in the title role |
+| `unitScale` | null | a figure's unit (ms, bpm, h) as a share of the figure's size, 0.3 to 1, in the figure face (`ForgeFont.unit`); null keeps each call site's unit font |
+| `unitWeight`, `unitTone` | null | the unit's weight and text tone while `unitScale` is set (null: regular, the call site's colour) |
+| `figureWeightStep` | 1 | how many weights heavier a themed figure draws from 24 and (twice) under 24 points; 0 keeps the figure weight at every size |
+
+Lumen: 1.35, 0.5, light, secondary, 0. The themed section label (`ThemeSectionLabel`) also reaches the shared section
+headers (`Text.themedSectionLabel`: Training's sections, Your plans, Food's section header, a score page's history
+section, Health's vitals head, the Settings group titles); a card's own title keeps its font. A segmented control's
+words take the label role's family when the theme sets it (`ThemeControlChrome`).
 
 ## Colours
 
@@ -139,6 +165,20 @@ A literal text style at a call site maps to a role by one rule (`ThemeFonts.role
   weight and tracking for every use of it.
 - `figure`: its weight applies from 40 points up; figures from 24 points draw one weight heavier, smaller ones two
   (the default `light` gives light, regular and medium).
+
+## Script fallback
+
+`scriptFallbacks` maps a script (`latin`, `latin-ext`, `cyrillic`, `greek`, `vietnamese`) to a bundled family that
+covers it, by `manifest.json`; `gen_themes.py` refuses any other. Lumen writes `{"cyrillic": "Onest"}`, because
+Outfit, Instrument Sans and Instrument Serif have no Cyrillic and the app ships Russian; the five older themes write
+none. One rule on both platforms (iOS `ThemeFonts.choice`, Android `themeFontChoice`): when the app language needs a
+script (`ThemeFontScript.required(forLanguage:)`) that a themed role's bundled family lacks and the theme names a
+fallback for that script, the role draws in the fallback at the same weight, moved to the nearest weight the
+fallback has. Every role takes it, figures too (month names and units in figure roles). A role at its default, a
+system face and an installed family keep their own. The app language is, on iOS, the localisation the app resolves
+(`Bundle.main.preferredLocalizations.first`, else `Locale.preferredLanguages.first`), read again after a locale
+change; on Android the app's current locale (`Locale.getDefault()`, which `AppLanguagePrefs` sets), with the type
+cached per theme and language.
 
 ## Ranges
 

@@ -77,16 +77,20 @@
     "s": 6,
     "m": 8,
     "l": 16,
-    "tile": 18,
-    "sheet": 24,
+    "tile": 22,
+    "sheet": 26,
     "xl": 22,
-    "feature": 22,
-    "xxl": 24
+    "feature": 24,
+    "xxl": 26
   },
   "spacing": {
     "gutter": 20,
     "cardPadding": 16,
-    "cardGap": 12
+    "cardGap": 12,
+    "gutterToday": 20,
+    "gutterDetail": 20,
+    "cardGapTab": 12,
+    "cardGapDetail": 12
   },
   "card": {
     "borderWidth": 0.75,
@@ -148,7 +152,49 @@
     "metricCyan": "#5CC6D4",
     "metricPurple": "#8B99D6",
     "metricAmber": "#F2B45C",
-    "metricRose": "#E07A88"
+    "metricRose": "#E07A88",
+    "areas": {
+      "weight": {
+        "accent": "#8B99D6",
+        "ink": "#B4BEE6",
+        "on": "#04121A"
+      },
+      "training": {
+        "accent": "#17A2E6",
+        "ink": "#4FB3EA",
+        "on": "#04121A"
+      },
+      "stress": {
+        "accent": "#4FB3EA",
+        "ink": "#9BD3F2",
+        "on": "#04121A"
+      },
+      "energy": {
+        "accent": "#F2B45C",
+        "ink": "#F7CD8F",
+        "on": "#04121A"
+      },
+      "insights": {
+        "accent": "#5CC6D4",
+        "ink": "#9BDDE6",
+        "on": "#04121A"
+      },
+      "cycle": {
+        "accent": "#E07A88",
+        "ink": "#EBA3AD",
+        "on": "#04121A"
+      },
+      "health": {
+        "accent": "#17A2E6",
+        "ink": "#4FB3EA",
+        "on": "#04121A"
+      }
+    },
+    "status": {
+      "warning": "#F2B45C",
+      "alert": "#E07A88"
+    },
+    "chartRange": "#4FB3EA"
   },
   "controls": {
     "buttons": "filledPill",
@@ -174,5 +220,15 @@
     "strokeOpacity": 0.08,
     "selectedPill": "accent",
     "contentFade": 56
+  },
+  "typography": {
+    "headerTitleScale": 1.35,
+    "unitScale": 0.5,
+    "unitWeight": "light",
+    "unitTone": "secondary",
+    "figureWeightStep": 0
+  },
+  "scriptFallbacks": {
+    "cyrillic": "Onest"
   }
 }

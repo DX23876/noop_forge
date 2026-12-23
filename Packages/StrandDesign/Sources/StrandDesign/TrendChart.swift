@@ -402,7 +402,8 @@ public struct TrendChart: View {
             if let normalBand {
                 RectangleMark(yStart: .value("Normal low", normalBand.lowerBound),
                               yEnd: .value("Normal high", normalBand.upperBound))
-                    .foregroundStyle(StrandPalette.statusPositive.opacity(0.12))
+                    // Chrome behind the line: the theme's chart range tint (`palette.chartRange`) where it has one.
+                    .foregroundStyle(ThemePalette.chartRange(or: StrandPalette.statusPositive).opacity(0.12))
             } else if let baselineValue {
                 RuleMark(y: .value("Baseline", baselineValue))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))

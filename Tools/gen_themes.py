@@ -45,6 +45,15 @@ RADII = ("card", "inner", "control", "button", "panel")
 RADIUS_LADDER = {"xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22, "feature": 24, "xxl": 28}
 ALL_RADII = RADII + tuple(RADIUS_LADDER)
 SPACING = ("gutter", "cardPadding", "cardGap")
+# The per-page spacing beside the three above, each defaulting to the number its pages drew before themes (Today's
+# margin 22, a pushed page's 16; the stack of cards 14 on a tab, 16 on a pushed page). Like the radius ladder: a
+# bundled theme writes every step, an imported one may leave any out.
+SPACING_LADDER = {"gutterToday": 22, "gutterDetail": 16, "cardGapTab": 14, "cardGapDetail": 16}
+ALL_SPACING = SPACING + tuple(SPACING_LADDER)
+# Figure weights, a figure's unit and the header title's size (optional group, every key optional). The defaults are
+# the drawing before themes: the header title at its own size, each call site's unit, one weight per figure size step.
+DEFAULT_TYPOGRAPHY = {"headerTitleScale": 1.0, "unitScale": None, "unitWeight": None, "unitTone": None,
+                      "figureWeightStep": 1}
 RING_CAPS = ("round", "butt")
 # The faint colour at the top of a plain page, per area; Energy has its own. Optional: a theme without them takes
 # washes derived from its canvas and data colours (`ThemeWashes.derived` in Swift).
@@ -100,6 +109,15 @@ PALETTE_KEYS = (
     "chargeDepleted", "chargeLow", "chargeModerate", "chargePrimed", "chargePeak",  # Charge's ring per band
     "metricCyan", "metricPurple", "metricAmber", "metricRose",                      # the per-measure accents
 )
+# Three more optional palette keys, each optional within: `areas` (a screen area's chrome colour: `accent` for fills and
+# symbols, `ink` for words on a card, `on` for text on the accent), `status` (`warning`, `alert`: the chrome of a
+# notification dot or an off-normal hint) and `chartRange` (the normal-range band behind a chart line). Left out, every
+# call site keeps its own colour. Colours with a meaning (macronutrients, zones, stages, phases, the stress traffic
+# light, good and bad status) are not areas.
+PALETTE_AREAS = ("weight", "training", "nutrition", "stress", "energy", "insights", "cycle", "health")
+AREA_KEYS = ("accent", "ink", "on")
+STATUS_KEYS = ("warning", "alert")
+PALETTE_GROUPS = ("areas", "status", "chartRange")
 # How controls and menu symbols are drawn (optional group, every key optional; defaults are the drawing before themes).
 CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain")}
 DEFAULT_CONTROLS = {"buttons": "tinted", "icons": "tile"}
@@ -130,6 +148,8 @@ LIMITS = {
     "ringThickness": (0.5, 2.0),
     "glowHeight": (0.1, 1.0),
     "contentFade": (0.0, 160.0),
+    "titleScale": (1.0, 2.0),
+    "unitScale": (0.3, 1.0),
 }
 
 # What the code drew before themes existed. A role equal to its default keeps each call site's own weight.
@@ -154,8 +174,13 @@ HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
 ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 
 TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
-            "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar"}
-OPTIONAL_TOP_KEYS = {"washes", "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar"}
+            "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar", "scriptFallbacks", "typography"}
+OPTIONAL_TOP_KEYS = {"typography", "washes", "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar",
+                     "scriptFallbacks"}
+# The scripts a bundled font covers, as `manifest.json` names them (`ThemeFontScript` in Swift). `scriptFallbacks`
+# (optional) maps one of them to the bundled family a role draws in when the app language needs that script and the
+# role's own family lacks it (Lumen: Cyrillic in Onest).
+SCRIPTS = ("latin", "latin-ext", "cyrillic", "greek", "vietnamese")
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
 RING_KEYS = {"trackOpacity", "cap", "thickness"}
 
@@ -224,6 +249,23 @@ def contrast_failures(theme: dict) -> list[str]:
                 r = contrast_ratio(fixed[scheme], c["accent"][scheme])
                 if r < 4.5:
                     out.append(f"{theme['id']} {scheme}/chrome.onAccentFixed on accent: {r:.2f}:1 < 4.5")
+        palette = theme.get("palette") or {}
+        # An area's ink (its accent when it has none) and the status colours are words on a card; `on` is text on
+        # the area's accent.
+        for area, keys in (palette.get("areas") or {}).items():
+            ink = keys.get("ink") or keys.get("accent")
+            if ink:
+                r = contrast_ratio(ink[scheme], c["surface"][scheme])
+                if r < 4.5:
+                    out.append(f"{theme['id']} {scheme}/palette.areas.{area} ink on surface: {r:.2f}:1 < 4.5")
+            if keys.get("on") and keys.get("accent"):
+                r = contrast_ratio(keys["on"][scheme], keys["accent"][scheme])
+                if r < 4.5:
+                    out.append(f"{theme['id']} {scheme}/palette.areas.{area}.on on accent: {r:.2f}:1 < 4.5")
+        for key, value in (palette.get("status") or {}).items():
+            r = contrast_ratio(value[scheme], c["surface"][scheme])
+            if r < 4.5:
+                out.append(f"{theme['id']} {scheme}/palette.status.{key} on surface: {r:.2f}:1 < 4.5")
     return out
 
 
@@ -320,8 +362,10 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
 
     _keys(raw["radii"], set(ALL_RADII), f"{tid}.radii", optional=frozenset() if strict else frozenset(RADIUS_LADDER))
     radii = {k: ranged(raw["radii"].get(k, RADIUS_LADDER.get(k)), "radius", f"{tid}.radii.{k}") for k in ALL_RADII}
-    _keys(raw["spacing"], set(SPACING), f"{tid}.spacing")
-    spacing = {k: ranged(raw["spacing"][k], "spacing", f"{tid}.spacing.{k}") for k in SPACING}
+    _keys(raw["spacing"], set(ALL_SPACING), f"{tid}.spacing",
+          optional=frozenset() if strict else frozenset(SPACING_LADDER))
+    spacing = {k: ranged(raw["spacing"].get(k, SPACING_LADDER.get(k)), "spacing", f"{tid}.spacing.{k}")
+               for k in ALL_SPACING}
 
     card_raw = raw["card"]
     _keys(card_raw, CARD_KEYS, f"{tid}.card")
@@ -367,8 +411,26 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
 
     palette = raw.get("palette")
     if palette is not None:
-        _keys(palette, set(PALETTE_KEYS), f"{tid}.palette", optional=frozenset(PALETTE_KEYS))
-        palette = {k: _pair(palette[k], f"{tid}.palette.{k}") for k in PALETTE_KEYS if k in palette}
+        every = set(PALETTE_KEYS) | set(PALETTE_GROUPS)
+        _keys(palette, every, f"{tid}.palette", optional=frozenset(every))
+        raw_palette = palette
+        palette = {k: _pair(raw_palette[k], f"{tid}.palette.{k}") for k in PALETTE_KEYS if k in raw_palette}
+        if "areas" in raw_palette:
+            areas = raw_palette["areas"]
+            _keys(areas, set(PALETTE_AREAS), f"{tid}.palette.areas", optional=frozenset(PALETTE_AREAS))
+            out_areas = {}
+            for a in PALETTE_AREAS:
+                if a in areas:
+                    _keys(areas[a], set(AREA_KEYS), f"{tid}.palette.areas.{a}", optional=frozenset(AREA_KEYS))
+                    out_areas[a] = {k: _pair(areas[a][k], f"{tid}.palette.areas.{a}.{k}")
+                                    for k in AREA_KEYS if k in areas[a]}
+            palette["areas"] = out_areas
+        if "status" in raw_palette:
+            status = raw_palette["status"]
+            _keys(status, set(STATUS_KEYS), f"{tid}.palette.status", optional=frozenset(STATUS_KEYS))
+            palette["status"] = {k: _pair(status[k], f"{tid}.palette.status.{k}") for k in STATUS_KEYS if k in status}
+        if "chartRange" in raw_palette:
+            palette["chartRange"] = _pair(raw_palette["chartRange"], f"{tid}.palette.chartRange")
     controls = raw.get("controls")
     if controls is not None:
         _keys(controls, set(CONTROL_OPTIONS), f"{tid}.controls", optional=frozenset(CONTROL_OPTIONS))
@@ -413,10 +475,38 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         tb["contentFade"] = ranged(tb["contentFade"], "contentFade", f"{tid}.tabBar.contentFade")
         tab_bar = tb
 
+    fallbacks = raw.get("scriptFallbacks")
+    if fallbacks is not None:
+        if not isinstance(fallbacks, dict) or not fallbacks:
+            raise ThemeError(f"{tid}.scriptFallbacks: an object of script to family, not empty")
+        for script, family in fallbacks.items():
+            if script not in SCRIPTS:
+                raise ThemeError(f"{tid}.scriptFallbacks: {script!r} is not one of {SCRIPTS}")
+            if not isinstance(family, str) or not family.strip() or len(family) > 64:
+                raise ThemeError(f"{tid}.scriptFallbacks.{script}: a family name of 1 to 64 characters")
+        fallbacks = {k: fallbacks[k] for k in SCRIPTS if k in fallbacks}
+
+    typography = raw.get("typography")
+    if typography is not None:
+        _keys(typography, set(DEFAULT_TYPOGRAPHY), f"{tid}.typography", optional=frozenset(DEFAULT_TYPOGRAPHY))
+        ty = {**DEFAULT_TYPOGRAPHY, **typography}
+        ty["headerTitleScale"] = ranged(ty["headerTitleScale"], "titleScale", f"{tid}.typography.headerTitleScale")
+        if ty["unitScale"] is not None:
+            ty["unitScale"] = ranged(ty["unitScale"], "unitScale", f"{tid}.typography.unitScale")
+        if ty["unitWeight"] is not None and ty["unitWeight"] not in WEIGHTS:
+            raise ThemeError(f"{tid}.typography.unitWeight: null or one of {WEIGHTS}")
+        if ty["unitTone"] is not None and ty["unitTone"] not in TEXT_TONES:
+            raise ThemeError(f"{tid}.typography.unitTone: null or one of {TEXT_TONES}")
+        step = ty["figureWeightStep"]
+        if isinstance(step, bool) or not isinstance(step, int) or not 0 <= step <= 2:
+            raise ThemeError(f"{tid}.typography.figureWeightStep: an integer from 0 to 2")
+        typography = ty
+
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
             "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes,
             "scene": scene, "chrome": chrome, "palette": palette, "controls": controls, "sectionLabel": section_label,
-            "pageGlow": page_glow, "tabBar": tab_bar}
+            "pageGlow": page_glow, "tabBar": tab_bar, "scriptFallbacks": fallbacks,
+            "typography": typography}
 
 
 def _sky(value, where: str) -> list:
@@ -456,6 +546,24 @@ def unbundled_fonts(themes: list[dict]) -> list[str]:
     return gen_font_assets.unbundled_theme_families(themes, families)
 
 
+def script_fallback_failures(themes: list[dict], families: list[dict] | None = None) -> list[str]:
+    """Every `theme/scriptFallbacks.script: family` whose family is not bundled or does not cover that script by the
+    bundled fonts' manifest."""
+    if families is None:
+        import gen_font_assets
+        families = gen_font_assets.load_manifest(hashes=False)
+    by_name = {f["family"]: f for f in families}
+    out = []
+    for t in themes:
+        for script, family in (t.get("scriptFallbacks") or {}).items():
+            entry = by_name.get(family)
+            if entry is None:
+                out.append(f"{t['id']}/scriptFallbacks.{script}: {family} is not bundled")
+            elif script not in entry["scripts"]:
+                out.append(f"{t['id']}/scriptFallbacks.{script}: {family} does not cover {script}")
+    return out
+
+
 def load_themes(directory: Path = THEMES_DIR) -> list[dict]:
     themes = []
     for path in sorted(directory.glob("*.json")):
@@ -475,6 +583,10 @@ def load_themes(directory: Path = THEMES_DIR) -> list[dict]:
     if unbundled:
         raise ThemeError("fonts that are neither a system face nor bundled (Resources/Fonts/Bundled/manifest.json):\n  "
                          + "\n  ".join(unbundled))
+    fallback_failures = script_fallback_failures(themes)
+    if fallback_failures:
+        raise ThemeError("script fallbacks that are not a bundled family covering the script:\n  "
+                         + "\n  ".join(fallback_failures))
     if len(set(ids)) != len(ids):
         raise ThemeError("two themes share an id")
     if FALLBACK_ID not in ids:
@@ -529,7 +641,7 @@ def emit_swift(themes: list[dict]) -> str:
             f"                {k}: {opt_pair(c[k]) if k in OPTIONAL_COLORS else pair(c[k])}" for k in ALL_COLORS)
         fonts = ",\n".join(f"                {r}: {role(t['fonts'][r])}" for r in FONT_ROLES)
         radii = ", ".join(f"{k}: {num(t['radii'][k])}" for k in ALL_RADII)
-        spacing = ", ".join(f"{k}: {num(t['spacing'][k])}" for k in SPACING)
+        spacing = ", ".join(f"{k}: {num(t['spacing'][k])}" for k in ALL_SPACING)
         card = t["card"]
         glass = "nil" if card["glass"] is None else \
             f'.init(top: {num(card["glass"]["top"])}, bottom: {num(card["glass"]["bottom"])})'
@@ -543,8 +655,20 @@ def emit_swift(themes: list[dict]) -> str:
         if t["chrome"] is not None:
             groups += f",\n        chrome: {chrome(t['chrome'], '            ')}"
         if t.get("palette") is not None:
-            groups += ",\n        palette: ThemePalette(\n" + ",\n".join(
-                f"            {k}: {pair(t['palette'][k])}" for k in PALETTE_KEYS if k in t["palette"]) + ")"
+            pal = t["palette"]
+            args = [f"            {k}: {pair(pal[k])}" for k in PALETTE_KEYS if k in pal]
+            if "areas" in pal:
+                areas = ",\n".join(
+                    f"                {a}: ThemeAreaColor(" + ", ".join(
+                        f"{k}: {pair(pal['areas'][a][k])}" for k in AREA_KEYS if k in pal["areas"][a]) + ")"
+                    for a in PALETTE_AREAS if a in pal["areas"])
+                args.append(f"            areas: ThemeAreas(\n{areas})")
+            if "status" in pal:
+                args.append("            status: ThemeStatusColors(" + ", ".join(
+                    f"{k}: {pair(pal['status'][k])}" for k in STATUS_KEYS if k in pal["status"]) + ")")
+            if "chartRange" in pal:
+                args.append(f"            chartRange: {pair(pal['chartRange'])}")
+            groups += ",\n        palette: ThemePalette(\n" + ",\n".join(args) + ")"
         if t.get("controls") is not None:
             groups += (f",\n        controls: ThemeControls(buttons: .{t['controls']['buttons']}, "
                        f"icons: .{t['controls']['icons']})")
@@ -565,6 +689,17 @@ def emit_swift(themes: list[dict]) -> str:
             groups += (f",\n        tabBar: ThemeTabBar(fillOpacity: {opt(tb['fillOpacity'])}, "
                        f"strokeOpacity: {opt(tb['strokeOpacity'])}, selectedPill: .{tb['selectedPill']}, "
                        f"contentFade: {num(tb['contentFade'])})")
+        if t.get("scriptFallbacks"):
+            groups += (",\n        scriptFallbacks: [" + ", ".join(
+                f"{swift_string(k)}: {swift_string(v)}" for k, v in t["scriptFallbacks"].items()) + "]")
+        if t.get("typography") is not None:
+            ty = t["typography"]
+
+            def sopt(v, enum=False):
+                return "nil" if v is None else (f".{v}" if enum else num(v))
+            groups += (f",\n        typography: ThemeTypography(headerTitleScale: {num(ty['headerTitleScale'])}, "
+                       f"unitScale: {sopt(ty['unitScale'])}, unitWeight: {sopt(ty['unitWeight'], True)}, "
+                       f"unitTone: {sopt(ty['unitTone'], True)}, figureWeightStep: {ty['figureWeightStep']})")
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -627,7 +762,8 @@ def emit_kotlin(themes: list[dict]) -> str:
         return "null" if p is None else pair(p)
 
     # Families as named constants: a string literal after `title =` or `label =` reads to the i18n audit as copy.
-    families = sorted({t["fonts"][r]["family"] for t in themes for r in FONT_ROLES} | {v["family"] for v in DEFAULT_FONTS.values()})
+    families = sorted({t["fonts"][r]["family"] for t in themes for r in FONT_ROLES} | {v["family"] for v in DEFAULT_FONTS.values()}
+                      | {f for t in themes for f in (t.get("scriptFallbacks") or {}).values()})
 
     def family_const(family: str) -> str:
         return "FAMILY_" + re.sub(r"[^A-Za-z0-9]+", "_", family).strip("_").upper()
@@ -641,7 +777,7 @@ def emit_kotlin(themes: list[dict]) -> str:
             f"            {k} = {opt_pair(c[k]) if k in OPTIONAL_COLORS else pair(c[k])}" for k in ALL_COLORS)
         fonts = ",\n".join(f"            {r} = {role(t['fonts'][r])}" for r in FONT_ROLES)
         radii = ", ".join(f"{k} = {num(t['radii'][k])}f" for k in ALL_RADII)
-        spacing = ", ".join(f"{k} = {num(t['spacing'][k])}f" for k in SPACING)
+        spacing = ", ".join(f"{k} = {num(t['spacing'][k])}f" for k in ALL_SPACING)
         card = t["card"]
         glass = "null" if card["glass"] is None else \
             f'ThemeGlass({num(card["glass"]["top"])}f, {num(card["glass"]["bottom"])}f)'
@@ -655,8 +791,19 @@ def emit_kotlin(themes: list[dict]) -> str:
         if t["chrome"] is not None:
             groups += f"        chrome = {chrome(t['chrome'], '            ', '        ')},\n"
         if t.get("palette") is not None:
-            groups += ("        palette = ThemePalette(\n" + "".join(
-                f"            {k} = {pair(t['palette'][k])},\n" for k in PALETTE_KEYS if k in t["palette"]) + "        ),\n")
+            pal = t["palette"]
+            body = "".join(f"            {k} = {pair(pal[k])},\n" for k in PALETTE_KEYS if k in pal)
+            if "areas" in pal:
+                body += "            areas = ThemeAreas(\n" + "".join(
+                    f"                {a} = ThemeAreaColor(" + ", ".join(
+                        f"{k} = {pair(pal['areas'][a][k])}" for k in AREA_KEYS if k in pal["areas"][a]) + "),\n"
+                    for a in PALETTE_AREAS if a in pal["areas"]) + "            ),\n"
+            if "status" in pal:
+                body += "            status = ThemeStatusColors(" + ", ".join(
+                    f"{k} = {pair(pal['status'][k])}" for k in STATUS_KEYS if k in pal["status"]) + "),\n"
+            if "chartRange" in pal:
+                body += f"            chartRange = {pair(pal['chartRange'])},\n"
+            groups += "        palette = ThemePalette(\n" + body + "        ),\n"
         if t.get("controls") is not None:
             groups += (f"        controls = ThemeControls(buttons = ThemeButtonFill.{CONTROL_ENUM[t['controls']['buttons']]}, "
                        f"icons = ThemeIconStyle.{CONTROL_ENUM[t['controls']['icons']]}),\n")
@@ -679,6 +826,18 @@ def emit_kotlin(themes: list[dict]) -> str:
                        f"strokeOpacity = {kopt(tb['strokeOpacity'])}, "
                        f"selectedPill = ThemeTabPill.{tb['selectedPill'].upper()}, "
                        f"contentFade = {num(tb['contentFade'])}f),\n")
+        if t.get("scriptFallbacks"):
+            groups += ("        scriptFallbacks = mapOf(" + ", ".join(
+                f"\"{k}\" to {family_const(v)}" for k, v in t["scriptFallbacks"].items()) + "),\n")
+        if t.get("typography") is not None:
+            ty = t["typography"]
+
+            def ktext(v):
+                return "null" if v is None else f"\"{v}\""
+            unit_scale = "null" if ty["unitScale"] is None else f"{num(ty['unitScale'])}f"
+            groups += (f"        typography = ThemeTypography(headerTitleScale = {num(ty['headerTitleScale'])}f, "
+                       f"unitScale = {unit_scale}, unitWeight = {ktext(ty['unitWeight'])}, "
+                       f"unitTone = {ktext(ty['unitTone'])}, figureWeightStep = {ty['figureWeightStep']}),\n")
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"

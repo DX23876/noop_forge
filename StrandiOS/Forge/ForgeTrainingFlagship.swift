@@ -261,7 +261,7 @@ struct ForgeTrainingFlagship: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+        Text(title).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
             .accessibilityAddTraits(.isHeader)
             .padding(.horizontal, 4).padding(.top, 12)
     }
@@ -282,7 +282,7 @@ struct ForgeTrainingBodySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !onlyUrgent {
-                Text(TrainingFlagshipText.yourBody).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                Text(TrainingFlagshipText.yourBody).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, 4).padding(.top, 12)
             }

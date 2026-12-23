@@ -155,19 +155,20 @@ public enum ThemeFonts {
 
     /// A role at a text style. `defaultWeight` and `defaultDesign` are what the call site drew before themes (nil
     /// weight: the style's own, semibold for `.headline`): a role the theme leaves at its default draws exactly that;
-    /// a themed role takes its family and its weight, or `themedWeight` when the caller derives one (figures).
+    /// a themed role takes its family and its weight, or `themedWeight` when the caller derives one (figures). The
+    /// family follows `choice(_:weight:theme:language:)`, so a script the family lacks draws in the theme's fallback.
     public static func font(_ role: Role, style: Font.TextStyle, defaultWeight: Font.Weight?,
                             defaultDesign: Font.Design = .default, themedWeight: ThemeFontWeight? = nil,
-                            theme: Theme = ThemeStore.active) -> Font {
+                            theme: Theme = ThemeStore.active, language: String = ThemeFonts.uiLanguage) -> Font {
         let r = self.role(role, in: theme.fonts)
         guard r != defaultRole(role) else {
             return .system(style, design: defaultDesign, weight: defaultWeight)
         }
-        let weight = (themedWeight ?? r.weight).fontWeight
-        if let family = resolvedFamily(r.family) {
-            return Font.custom(family, size: baseSize(style), relativeTo: style).weight(weight)
+        let drawn = choice(role, weight: themedWeight ?? r.weight, theme: theme, language: language)
+        if let family = resolvedFamily(drawn.family) {
+            return Font.custom(family, size: baseSize(style), relativeTo: style).weight(drawn.weight.fontWeight)
         }
-        return .system(style, design: design(for: r.family, fallback: fallbackDesign(role)), weight: weight)
+        return .system(style, design: design(for: r.family, fallback: fallbackDesign(role)), weight: drawn.weight.fontWeight)
     }
 
     /// The role a text drawn at `style`, `weight` and `design` belongs to, so a literal `.system(style, design:,
@@ -191,44 +192,89 @@ public enum ThemeFonts {
     /// leaves that role at its default. A themed figure takes the figure weight for the style's size
     /// (`figureWeight(size:)`), as `ForgeFont.figure` does.
     public static func text(_ style: Font.TextStyle, weight: Font.Weight? = nil, design: Font.Design = .default,
-                            theme: Theme = ThemeStore.active) -> Font {
+                            theme: Theme = ThemeStore.active, language: String = ThemeFonts.uiLanguage) -> Font {
         let role = self.role(style: style, weight: weight, design: design)
         let themed: ThemeFontWeight? = role == .figure ? figureWeight(size: baseSize(style), theme: theme) : nil
-        return font(role, style: style, defaultWeight: weight, defaultDesign: design, themedWeight: themed, theme: theme)
+        return font(role, style: style, defaultWeight: weight, defaultDesign: design, themedWeight: themed, theme: theme,
+                    language: language)
     }
 
     /// A text at a fixed point size (no Dynamic Type): exactly `.system(size:weight:design:)` while the theme leaves
     /// its role at the default; a themed role takes its family at the call site's weight. Rounded text at a fixed
     /// size is a figure; other text takes the rule above with the size's nearest style.
     public static func fixed(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default,
-                             theme: Theme = ThemeStore.active) -> Font {
+                             theme: Theme = ThemeStore.active, language: String = ThemeFonts.uiLanguage) -> Font {
         let style: Font.TextStyle = size >= 20 ? .title3 : size >= 16 ? .body : size >= 13 ? .subheadline : .caption
         let role: Role = design == .rounded ? .figure : self.role(style: style, weight: weight, design: design)
         // A themed figure takes the theme's figure weight for its size, as `ForgeFont.figure` does; the default
         // figure keeps the call site's weight.
         let themedFigure = role == .figure && !isDefault(.figure, theme: theme)
         let drawn = themedFigure ? figureWeight(size: size, theme: theme).fontWeight : weight
-        return font(role, size: size, weight: drawn, defaultDesign: design, theme: theme)
+        return font(role, size: size, weight: drawn, defaultDesign: design, theme: theme, language: language)
     }
 
-    /// A role at a fixed point size (already scaled by the caller), with the weight the call site asks for.
+    /// A role at a fixed point size (already scaled by the caller), with the weight the call site asks for. A themed
+    /// role's family follows `choice(_:weight:theme:language:)`.
     public static func font(_ role: Role, size: CGFloat, weight: Font.Weight,
-                            defaultDesign: Font.Design = .default, theme: Theme = ThemeStore.active) -> Font {
+                            defaultDesign: Font.Design = .default, theme: Theme = ThemeStore.active,
+                            language: String = ThemeFonts.uiLanguage) -> Font {
         let r = self.role(role, in: theme.fonts)
         let isDefault = r == defaultRole(role)
-        let family = isDefault ? defaultRole(role).family : r.family
-        if let resolved = resolvedFamily(family) {
-            return Font.custom(resolved, fixedSize: size).weight(weight)
+        var family = isDefault ? defaultRole(role).family : r.family
+        var drawnWeight = weight
+        if !isDefault, let fallback = scriptFallback(for: r.family, theme: theme, language: language) {
+            family = fallback.family
+            if let named = ThemeFontWeight.named(weight) { drawnWeight = fallback.nearestWeight(named).fontWeight }
         }
-        let design = isDefault ? defaultDesign : self.design(for: family, fallback: fallbackDesign(role))
-        return .system(size: size, weight: weight, design: design)
+        if let resolved = resolvedFamily(family) {
+            return Font.custom(resolved, fixedSize: size).weight(drawnWeight)
+        }
+        let design = isDefault ? defaultDesign : self.design(for: r.family, fallback: fallbackDesign(role))
+        return .system(size: size, weight: drawnWeight, design: design)
     }
+
+    /// The family and weight a themed role draws in for an app language: its own, unless the language needs a
+    /// script its bundled family lacks and the theme names a bundled fallback that covers it
+    /// (`Theme.scriptFallbacks`); then the fallback at the same weight, moved to the nearest weight it has. A system
+    /// face, an installed family and a role at its default keep their own family. Android resolves the same rule
+    /// (`themeFontChoice` in ForgeTheme.kt).
+    public static func choice(_ role: Role, weight: ThemeFontWeight? = nil, theme: Theme = ThemeStore.active,
+                              language: String = ThemeFonts.uiLanguage) -> ThemeFontChoice {
+        let r = self.role(role, in: theme.fonts)
+        let w = weight ?? r.weight
+        guard r != defaultRole(role), let fallback = scriptFallback(for: r.family, theme: theme, language: language) else {
+            return ThemeFontChoice(family: r.family, weight: w)
+        }
+        return ThemeFontChoice(family: fallback.family, weight: fallback.nearestWeight(w))
+    }
+
+    /// The theme's bundled fallback for the first script (in `ThemeFontScript` order) that `language` needs and the
+    /// bundled `family` lacks; nil when the family covers the language, is not bundled, or the theme has no fallback
+    /// that is bundled and covers that script.
+    static func scriptFallback(for family: String, theme: Theme, language: String) -> ThemeFontFamily? {
+        guard let fallbacks = theme.scriptFallbacks, !fallbacks.isEmpty, let own = bundledFamily(family) else { return nil }
+        let missing = own.missingScripts(ThemeFontScript.required(forLanguage: language))
+        for script in ThemeFontScript.allCases where missing.contains(script) {
+            if let name = fallbacks[script.rawValue], let fallback = bundledFamily(name), fallback.scripts.contains(script) {
+                return fallback
+            }
+        }
+        return nil
+    }
+
+    /// The language the app's text is in: the localisation the main bundle resolves (`preferredLocalizations`),
+    /// else the first preferred language. Kept until the locale changes (`NSLocale.currentLocaleDidChangeNotification`).
+    public static var uiLanguage: String { languageCache.value }
+
+    static let languageCache = UILanguageCache()
 
     /// A figure's weight at `size` points: the theme's figure weight from 40 points up, one step heavier from 24,
     /// two below that (the default light gives light, regular and medium, as before themes).
     public static func figureWeight(size: CGFloat, theme: Theme = ThemeStore.active) -> ThemeFontWeight {
+        // `ThemeTypography.figureWeightStep` names per size step (1 for every theme before it, 0 keeps one weight).
         let w = theme.fonts.figure.weight
-        return size >= 40 ? w : size >= 24 ? w.stepped(1) : w.stepped(2)
+        let step = (theme.typography ?? .standard).figureWeightStep
+        return size >= 40 ? w : size >= 24 ? w.stepped(step) : w.stepped(2 * step)
     }
 }
 
@@ -253,6 +299,49 @@ public enum ThemeFontScript: String, Hashable, Sendable, CaseIterable {
         default: return [.latin]
         }
     }
+}
+
+/// The family and weight a themed role draws in (`ThemeFonts.choice`).
+public struct ThemeFontChoice: Hashable, Sendable {
+    public let family: String
+    public let weight: ThemeFontWeight
+
+    public init(family: String, weight: ThemeFontWeight) {
+        self.family = family
+        self.weight = weight
+    }
+}
+
+/// The app's text language, read once and read again after the locale changed.
+final class UILanguageCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cached: String?
+    private var observer: NSObjectProtocol?
+
+    init() {
+        observer = NotificationCenter.default.addObserver(forName: NSLocale.currentLocaleDidChangeNotification,
+                                                          object: nil, queue: nil) { [weak self] _ in self?.invalidate() }
+    }
+
+    var value: String {
+        lock.lock()
+        defer { lock.unlock() }
+        if let cached { return cached }
+        let live = Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "en"
+        cached = live
+        return live
+    }
+
+    func invalidate() {
+        lock.lock()
+        cached = nil
+        lock.unlock()
+    }
+}
+
+extension ThemeFontWeight {
+    /// The named weight a SwiftUI weight is, nil for one outside the nine names.
+    static func named(_ weight: Font.Weight) -> ThemeFontWeight? { allCases.first { $0.fontWeight == weight } }
 }
 
 /// One font file of a bundled family; `weight` is nil for a variable file, which carries every weight of its range.
@@ -303,6 +392,13 @@ public struct ThemeFontFamily: Hashable, Sendable, Identifiable {
             ? Array(stride(from: max(100, weightMin + (100 - weightMin % 100) % 100), through: min(900, weightMax), by: 100))
             : files.compactMap(\.weight).sorted()
         return ThemeFontWeight.allCases.filter { numbers.contains($0.numeric) }
+    }
+
+    /// The weight of `weights` nearest to `weight` (the lighter one on a tie); `weight` itself when it draws it.
+    public func nearestWeight(_ weight: ThemeFontWeight) -> ThemeFontWeight {
+        let available = weights
+        guard !available.isEmpty, !available.contains(weight) else { return weight }
+        return available.min { abs($0.numeric - weight.numeric) < abs($1.numeric - weight.numeric) } ?? weight
     }
 
     /// The scripts of `required` this family lacks (empty when it covers them all).
