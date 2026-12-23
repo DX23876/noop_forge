@@ -1300,7 +1300,6 @@
     <string name="l10n_fused_record_screen_nothing_to_fuse_yet_30789c4e">Nada para fundir ainda</string>
     <string name="l10n_fused_record_screen_your_data_fused_a740fd4a">Os teus dados, fundidos</string>
     <string name="l10n_health_screen_active_energy_2d3288f9">Energia Ativa</string>
-    <string name="l10n_health_screen_blood_o_9bf5ed9b">Sangue O₂</string>
     <string name="l10n_health_screen_blood_oxygen_a8ad9ff5">Oxigénio no sangue</string>
     <string name="l10n_health_screen_drives_your_fitness_age_9d0d1219">Impulsiona a tua idade de fitness</string>
     <string name="l10n_health_screen_effort_8c974bc6">Strain</string>
@@ -1312,7 +1311,6 @@
     <string name="l10n_health_screen_raw_spo_ccfe80c1">SpO₂ bruto</string>
     <string name="l10n_health_screen_recovery_ea924f72">Recuperação</string>
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Atualizar a Idade Fitness agora</string>
-    <string name="l10n_health_screen_resp_rate_1c48dbd8">Taxa de respiração</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Frequência respiratória</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
     <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Frequência cardíaca em repouso</string>
@@ -1396,7 +1394,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Escala do Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Exportar dados brutos + registo (par correspondente)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Exportar dados brutos do sensor (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Sinta a hora atual como uma sequência de zumbidos (#460). Não faz nada a menos que a tua bracelete esteja ligada.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Sinta a hora atual como uma sequência de zumbidos. Não faz nada a menos que a tua bracelete esteja ligada.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: código, releases, problemas e wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Saúde e bem-estar</string>
     <string name="l10n_settings_screen_height_3f608b49">Altura</string>

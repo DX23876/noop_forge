@@ -1463,7 +1463,6 @@
     <string name="l10n_fused_record_screen_nothing_to_fuse_yet_30789c4e">Nothing to fuse yet</string>
     <string name="l10n_fused_record_screen_your_data_fused_a740fd4a">Your Data, Fused</string>
     <string name="l10n_health_screen_active_energy_2d3288f9">Active Energy</string>
-    <string name="l10n_health_screen_blood_o_9bf5ed9b">Blood O₂</string>
     <string name="l10n_health_screen_blood_oxygen_a8ad9ff5">Blood Oxygen</string>
     <string name="l10n_health_screen_drives_your_fitness_age_9d0d1219">Drives your Fitness Age</string>
     <string name="l10n_health_screen_effort_8c974bc6">Strain</string>
@@ -1475,7 +1474,6 @@
     <string name="l10n_health_screen_raw_spo_ccfe80c1">Raw SpO₂</string>
     <string name="l10n_health_screen_recovery_ea924f72">Recovery</string>
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Refresh Fitness Age now</string>
-    <string name="l10n_health_screen_resp_rate_1c48dbd8">Resp Rate</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Respiratory Rate</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
     <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Resting Heart Rate</string>
@@ -1566,7 +1564,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Strain scale</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Export raw + log (matched pair)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Export raw sensor data (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Feel the current time as a sequence of buzzes (#460). Does nothing unless your strap is connected.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Feel the current time as a sequence of buzzes. Does nothing unless your strap is connected.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: code, releases, issues and the wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Health &amp; wellness</string>
     <string name="l10n_settings_screen_height_3f608b49">Height</string>

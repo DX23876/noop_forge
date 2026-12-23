@@ -690,7 +690,7 @@ internal fun HoursVsNeededCard(m: SleepModel) {
                 if (debtRepay > 0) Box(modifier = Modifier.weight((debtRepay / totalBar).toFloat()).fillMaxHeight().background(Palette.statusCritical))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space14)) {
-                SleepLegendDot("Healthy Min", Palette.metricPurple)
+                SleepLegendDot(StudioText.t("Sleep need"), Palette.metricPurple)
                 SleepLegendDot(StudioText.t("Strain"), Palette.strain066)
                 SleepLegendDot(StudioText.t("Debt"), Palette.statusCritical)
             }

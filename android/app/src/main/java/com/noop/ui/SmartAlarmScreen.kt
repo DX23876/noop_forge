@@ -378,7 +378,7 @@ private fun StrapAlarmCard(vm: AppViewModel) {
             // 4.0 path experimental. The 5/MG Experimental-gate branch below is deliberately untouched.
             ToggleRowLocal(
                 label = uiString(R.string.l10n_smart_alarm_screen_wake_me_with_a_strap_buzz_1681ba1d),
-                help = StudioText.t("Arms the strap to buzz at your wake time, even if NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss."),
+                help = StudioText.t("Arms the strap to buzz at your wake time, even if NOOP is closed."),
                 checked = smartAlarm,
                 onChange = { vm.setSmartAlarmEnabled(it) },
             )
@@ -461,15 +461,13 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                 } else {
-                    Text(
-                        if (live.bonded)
-                            // Truth-sync (#535): confirmed buzzing on a real WHOOP 4.0; byte-identical
-                            // wording to the Swift SmartAlarmView.
-                            StudioText.t("Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
-                        else
+                    // A connected 4.0 needs no more words here, as on the iPhone: the switch already says what it does.
+                    if (!live.bonded) {
+                        Text(
                             uiString(R.string.alarm_strap_connect_help),
-                        style = NoopType.footnote, color = Palette.textTertiary,
-                    )
+                            style = NoopType.footnote, color = Palette.textTertiary,
+                        )
+                    }
                     // #1706: ask the strap what it actually has stored. The readback was previously only
                     // reachable by ARMING, so anyone whose alarm is off could not produce the evidence
                     // that explains a wrong reported time. 4.0 only — the 5/MG readback is not decoded.

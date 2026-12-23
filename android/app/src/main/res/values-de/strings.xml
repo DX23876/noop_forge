@@ -1337,7 +1337,6 @@
     <string name="l10n_fused_record_screen_nothing_to_fuse_yet_30789c4e">Noch nichts zum Zusammenführen</string>
     <string name="l10n_fused_record_screen_your_data_fused_a740fd4a">Deine Daten, zusammengeführt</string>
     <string name="l10n_health_screen_active_energy_2d3288f9">Aktive Energie</string>
-    <string name="l10n_health_screen_blood_o_9bf5ed9b">Blut-O₂</string>
     <string name="l10n_health_screen_blood_oxygen_a8ad9ff5">Blutsauerstoff</string>
     <string name="l10n_health_screen_drives_your_fitness_age_9d0d1219">Speist dein Fitnessalter</string>
     <string name="l10n_health_screen_effort_8c974bc6">Strain</string>
@@ -1349,7 +1348,6 @@
     <string name="l10n_health_screen_raw_spo_ccfe80c1">Rohes SpO2</string>
     <string name="l10n_health_screen_recovery_ea924f72">Erholung</string>
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Fitnessalter jetzt aktualisieren</string>
-    <string name="l10n_health_screen_resp_rate_1c48dbd8">Atemfreq.</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Atemfrequenz</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
     <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Ruhepuls</string>
@@ -1433,7 +1431,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Strain-Skala</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Roh- und Logarithmusexport (übereinstimmendes Paar)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Rohe Sensordaten exportieren (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Spüre die aktuelle Zeit als Folge von Summtönen (#460). Es passiert nichts, solange dein Strap nicht verbunden ist.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Spüre die aktuelle Zeit als Folge von Summtönen. Es passiert nichts, solange dein Strap nicht verbunden ist.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: Code, Releases, Issues und das Wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Gesundheit &amp; Wellness</string>
     <string name="l10n_settings_screen_height_3f608b49">Größe</string>

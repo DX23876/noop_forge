@@ -4906,7 +4906,6 @@
   "Compare metrics": "Porównaj pomiary",
   "Logged": "Zapisane",
   "Going well": "Idzie dobrze",
-  "What NOOP reads from each strap, worked out on this iPhone without an account.": "Co NOOP odczytuje z każdego strapa, obliczone na tym iPhonie i bez konta.",
   "Calendar age %lld": "Wiek kalendarzowy %lld",
   "Beta, not a medical value": "Beta, nie jest to wartość medyczna",
   "Shortcuts": "Skróty",
@@ -6511,7 +6510,6 @@
   "Worn and active": "Noszono i aktywnie",
   "From your heart rate": "Na podstawie tętna",
   "Last %@ · %@": "Ostatnio %1$@ · %2$@",
-  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP to pokazuje, odczytane z opaski i obliczone na tym iPhonie",
   "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "Nie z tej opaski. Natlenienie krwi może też pochodzić z eksportu WHOOP lub Zdrowia.",
   "Daily backups start once you choose a folder.": "Codzienne kopie zaczną się, gdy wybierzesz folder.",
   "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "Mierzone nocą przez 5.0 i MG. Jest pokazywane, nigdy nie wliczane do wyniku. W 4.0 pochodzi tylko z wybranego przez ciebie importu.",
@@ -8851,5 +8849,12 @@
   "Your strap is connected": "Twoja opaska jest połączona",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "To, co zapisała w międzyczasie, dotrze w ciągu najbliższych minut. Najnowsze dane tutaj: %@. Trzymaj ją blisko telefonu.",
   "Your strap keeps losing the connection": "Twoja opaska ciągle traci połączenie",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Połączenie urywa się, zanim dotrze historia. Trzymaj przez chwilę telefon blisko opaski, naładuj ją i zamknij inne aplikacje, które z niej korzystają."
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Połączenie urywa się, zanim dotrze historia. Trzymaj przez chwilę telefon blisko opaski, naładuj ją i zamknij inne aplikacje, które z niej korzystają.",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* obliczane na tym urządzeniu: temperatura skóry to nocne odchylenie w ±°C, kroki to surowe zliczenie ruchu. Natlenienie krwi jest mierzone nocą i pokazywane, nigdy nie wliczane do wyniku.",
+  "What NOOP reads from each strap, worked out on this device without an account.": "Co NOOP odczytuje z każdego strapa, obliczone na tym urządzeniu i bez konta.",
+  "NOOP shows it, read from the strap and worked out on this device": "NOOP to pokazuje, odczytane z opaski i obliczone na tym urządzeniu",
+  "Backup restored. NOOP restarts now.": "Kopia zapasowa przywrócona. NOOP uruchamia się teraz ponownie.",
+  "NOOP %@ is here. Tap to read what is new.": "NOOP %@ już jest. Dotknij, aby przeczytać, co nowego.",
+  "You met your sleep target over %@. Nothing extra carries into tonight.": "Cel snu osiągnięty: %@. Tej nocy nie musisz nic nadrabiać.",
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Prześpij tej nocy około %@ więcej niż zwykle potrzebujesz. To wyrówna pokazany dług snu."
 }

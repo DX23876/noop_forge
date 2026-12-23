@@ -1293,7 +1293,6 @@
     <string name="l10n_fused_record_screen_nothing_to_fuse_yet_30789c4e">Nie ma jeszcze nic do łączenia</string>
     <string name="l10n_fused_record_screen_your_data_fused_a740fd4a">Twoje dane, połączone</string>
     <string name="l10n_health_screen_active_energy_2d3288f9">Aktywna energia</string>
-    <string name="l10n_health_screen_blood_o_9bf5ed9b">Krew O₂</string>
     <string name="l10n_health_screen_blood_oxygen_a8ad9ff5">Tlen we krwi</string>
     <string name="l10n_health_screen_drives_your_fitness_age_9d0d1219">Napędza Twój wiek sprawnościowy</string>
     <string name="l10n_health_screen_effort_8c974bc6">Strain</string>
@@ -1305,7 +1304,6 @@
     <string name="l10n_health_screen_raw_spo_ccfe80c1">Surowy SpO₂</string>
     <string name="l10n_health_screen_recovery_ea924f72">Regeneracja</string>
     <string name="l10n_health_screen_refresh_fitness_age_now_85fc516f">Odśwież teraz wiek fitness</string>
-    <string name="l10n_health_screen_resp_rate_1c48dbd8">Częstość oddechów</string>
     <string name="l10n_health_screen_respiratory_rate_3fbb532f">Częstość oddechów</string>
     <string name="l10n_health_screen_rest_b79e5f48">Sleep</string>
     <string name="l10n_health_screen_resting_heart_rate_9700f4d8">Tętno spoczynkowe</string>
@@ -1389,7 +1387,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Skala Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Eksportuj surowy + dziennik (dopasowana para)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Eksportuj surowe dane czujnika (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Poczuj aktualny czas jako sekwencję dźwięków (#460). Nie robi nic, jeśli pasek nie jest podłączony.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Poczuj aktualny czas jako sekwencję dźwięków. Nie robi nic, jeśli pasek nie jest podłączony.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: kod, wydania, problemy i wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Zdrowie i dobre samopoczucie</string>
     <string name="l10n_settings_screen_height_3f608b49">Wysokość</string>

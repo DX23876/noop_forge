@@ -3691,7 +3691,6 @@
   "Compare metrics": "Сравнить показатели",
   "Logged": "Записано",
   "Going well": "Идёт хорошо",
-  "What NOOP reads from each strap, worked out on this iPhone without an account.": "Что NOOP считывает с каждого стрэпа: расчёт на этом iPhone и без аккаунта.",
   "Calendar age %lld": "Паспортный возраст %lld",
   "Beta, not a medical value": "Бета, не медицинский показатель",
   "Shortcuts": "Быстрые команды",
@@ -5279,7 +5278,6 @@
   "Worn and active": "Носили и были активны",
   "From your heart rate": "По пульсу",
   "Last %@ · %@": "Последнее: %1$@ · %2$@",
-  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP показывает это: данные с браслета, расчёт на этом iPhone",
   "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "Не с этого браслета. Кислород в крови можно получить и из экспорта WHOOP или «Здоровья».",
   "Daily backups start once you choose a folder.": "Ежедневные копии начнутся, как только вы выберете папку.",
   "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "Измеряется ночью на 5.0 и MG. Показывается, но не входит в баллы. На 4.0 — только из выбранного вами импорта.",
@@ -7622,5 +7620,12 @@
   "Your strap is connected": "Ваш браслет подключён",
   "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone.": "Всё, что он сохранил за это время, придёт в ближайшие минуты. Последние данные здесь: %@. Держите его рядом с телефоном.",
   "Your strap keeps losing the connection": "Ваш браслет постоянно теряет соединение",
-  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Соединение обрывается раньше, чем приходит история. Подержите телефон какое-то время рядом с браслетом, зарядите браслет и закройте другие приложения, которые его используют."
+  "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it.": "Соединение обрывается раньше, чем приходит история. Подержите телефон какое-то время рядом с браслетом, зарядите браслет и закройте другие приложения, которые его используют.",
+  "* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. Blood oxygen is read at night and shown, never used in a score.": "* рассчитано на этом устройстве: температура кожи — ночное отклонение в ±°C, шаги — сырой подсчёт движения. Кислород в крови измеряется ночью и показывается, но не входит в баллы.",
+  "What NOOP reads from each strap, worked out on this device without an account.": "Что NOOP считывает с каждого стрэпа: расчёт на этом устройстве и без аккаунта.",
+  "NOOP shows it, read from the strap and worked out on this device": "NOOP показывает это: данные с браслета, расчёт на этом устройстве",
+  "Backup restored. NOOP restarts now.": "Резервная копия восстановлена. NOOP сейчас перезапустится.",
+  "NOOP %@ is here. Tap to read what is new.": "Вышел NOOP %@. Нажмите, чтобы узнать, что нового.",
+  "You met your sleep target over %@. Nothing extra carries into tonight.": "Цель сна выполнена: %@. Этой ночью навёрстывать нечего.",
+  "Aim for about %@ more than your usual need tonight. That clears the sleep debt shown.": "Этой ночью поспите примерно на %@ больше обычной нормы. Это закроет показанный недосып."
 }

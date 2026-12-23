@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
@@ -55,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +81,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import com.noop.data.DataBackup
 import java.text.Normalizer
 import java.util.Locale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -968,12 +974,30 @@ private fun DeviceCard(
 
             // What this device CAPTURES — honest, per-model (not the generic stored set, which would
             // mislabel e.g. a "Blood oxygen" chip when no SpO₂ % ever comes off the strap).
-            CapabilityInfoRow(Icons.Filled.FavoriteBorder, profile.captures)
-            // What NOOP USES it for — the scores / screens this device drives.
-            CapabilityInfoRow(Icons.Filled.Bolt, profile.powers)
-            // Honest footnote: the "*" estimates + the SpO₂/steps caveats.
-            if (profile.footnote.isNotEmpty()) {
-                Text(profile.footnote, style = NoopType.footnote, color = Palette.textTertiary)
+            // Folded away as on the iPhone ("More about this device"): the card answers which strap is in use.
+            var detailsOpen by rememberSaveable(device.id) { mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(role = Role.Button) { detailsOpen = !detailsOpen }
+                    .semantics {
+                        // The reader names the state in the phone's own words.
+                        if (detailsOpen) collapse { detailsOpen = false; true } else expand { detailsOpen = true; true }
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(StudioText.t("More about this device"), style = NoopType.subhead, color = Palette.textSecondary,
+                     modifier = Modifier.weight(1f))
+                Icon(if (detailsOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null,
+                     tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
+            }
+            if (detailsOpen) {
+                CapabilityInfoRow(Icons.Filled.FavoriteBorder, profile.captures)
+                // What NOOP USES it for — the scores / screens this device drives.
+                CapabilityInfoRow(Icons.Filled.Bolt, profile.powers)
+                // Honest footnote: the "*" estimates + the SpO₂/steps caveats.
+                if (profile.footnote.isNotEmpty()) {
+                    Text(profile.footnote, style = NoopType.footnote, color = Palette.textTertiary)
+                }
             }
 
             // #221: the full #78 pairing-refusal guidance, self-service right on the card instead of
@@ -2109,10 +2133,10 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
     if (model.contains("5") || model.contains("mg")) {
         return DeviceCapabilityProfile(
             displayModel = "WHOOP 5.0 / MG",
-            captures = StudioText.t("Heart rate · HRV · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery"),
+            captures = StudioText.t("Heart rate · HRV · Blood oxygen · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery"),
             powers = whoopPowers,
-            footnote = StudioText.t("* on-device estimate: skin temp is a nightly ±°C deviation, steps are a raw " +
-                "motion count (#78). No SpO₂ % off the strap; import a WHOOP CSV for a real %."),
+            footnote = StudioText.t("* worked out on this device: skin temp is a nightly ±°C deviation, steps are a raw motion count. " +
+                "Blood oxygen is read at night and shown, never used in a score."),
         )
     }
     // WHOOP 4.0 — NOOP's primary band; no steps over BLE.

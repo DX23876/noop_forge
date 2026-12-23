@@ -338,12 +338,12 @@ private fun MetricTile(
         aggregate == Aggregate.Latest -> {
             val v = values.last()
             value = withUnit(fmt(v), unit)
-            caption = rows.lastOrNull()?.let { "as of ${it.day}" }
+            caption = rows.lastOrNull()?.let { StudioText.t("as of %@", prettyExploreDate(it.day)) }
         }
         else -> {
             val m = values.average()
             value = withUnit(fmt(m), unit)
-            caption = "avg · ${values.size}d"
+            caption = StudioText.t("avg · %lldd", values.size)
         }
     }
 
