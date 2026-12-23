@@ -44,6 +44,45 @@ final class SensorRecorderTests: XCTestCase {
         XCTAssertFalse(recording.isRecording)
     }
 
+    /// After a crash the same meter has a new number: its two halves are one ride. A second meter beside it is not mixed in.
+    func testTheHalvesBeforeAndAfterACrashBelongTogether() {
+        var r = SensorRecorder(isRecording: true)
+        for s in 0..<35 { r.packet(sensor: "0", uuid16: "2A63", power(200), at: t0 + Double(s)) }
+        for s in 40..<65 { r.packet(sensor: "1", uuid16: "2A63", power(300), at: t0 + Double(s)) }
+        for s in 10..<30 { r.packet(sensor: "2", uuid16: "2A63", power(900), at: t0 + Double(s)) }
+        let watts = r.readings()[.power] ?? []
+        XCTAssertEqual(watts.count, 60)
+        XCTAssertEqual(watts.map(\.ts), watts.map(\.ts).sorted())
+        XCTAssertEqual(watts.map(\.value).max(), 300)
+    }
+
+    /// The next workout began before the last one was saved: each keeps its own values.
+    func testAWorkoutSavedLateGetsItsOwnValues() async throws {
+        let store = try await WhoopStore.inMemory()
+        func row(_ start: Int) -> WorkoutRow {
+            WorkoutRow(startTs: start, endTs: start + 60, sport: "Cycling", source: "manual", durationS: 60,
+                       energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        }
+        let a = Int(t0), b = Int(t0) + 100
+        try await store.upsertWorkouts([row(a), row(b)], deviceId: "strap")
+        let recording = SensorRecording()
+        recording.begin(startTs: a, file: nil)
+        for s in 0..<60 { recording.packet(sensor: "A", uuid16: "2A63", power(200), at: t0 + Double(s)) }
+        recording.begin(startTs: b, file: nil)
+        for s in 100..<130 { recording.packet(sensor: "A", uuid16: "2A63", power(300), at: t0 + Double(s)) }
+        try await recording.finish(for: WorkoutKey(deviceId: "strap", startTs: a, sport: "Cycling"), endTs: a + 60, store: store)
+        XCTAssertTrue(recording.isRecording, "the running one goes on")
+        for s in 130..<160 { recording.packet(sensor: "A", uuid16: "2A63", power(300), at: t0 + Double(s)) }
+        try await recording.finish(for: WorkoutKey(deviceId: "strap", startTs: b, sport: "Cycling"), endTs: b + 60, store: store)
+        let first = try await store.sessionSeries(for: WorkoutKey(deviceId: "strap", startTs: a, sport: "Cycling")).first
+        let second = try await store.sessionSeries(for: WorkoutKey(deviceId: "strap", startTs: b, sport: "Cycling")).first
+        XCTAssertEqual(first?.grid.measuredSeconds, 60)
+        XCTAssertEqual(first?.grid.value(at: a + 10), 200)
+        XCTAssertEqual(second?.grid.measuredSeconds, 60)
+        XCTAssertEqual(second?.grid.value(at: b + 10), 300)
+        XCTAssertFalse(recording.isRecording)
+    }
+
     func testCadenceOutOfCrankTurnsAndStandingStillIsZero() {
         var r = SensorRecorder(isRecording: true)
         var turns = 0

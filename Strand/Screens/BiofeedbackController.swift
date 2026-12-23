@@ -296,9 +296,9 @@ final class BiofeedbackController: ObservableObject {
             return
         }
         calmTargetBpm = step.targetBpm
-        fireBuzz(loops: 1)   // one light pulse per target beat — a felt metronome, not a shock
+        fireBuzz(loops: 1)   // one light pulse every second beat: a felt metronome, not a shock
 
-        let interval = step.intervalMs ?? 1_000
+        let interval = (step.intervalMs ?? 1_000) * HRDownPacer.beatsPerPulse
         let next = DispatchWorkItem { [weak self] in self?.scheduleCalmStep(config: config) }
         calmTick = next
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(interval), execute: next)

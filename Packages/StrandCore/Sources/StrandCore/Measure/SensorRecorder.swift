@@ -157,21 +157,33 @@ public struct SensorRecorder: Sendable {
     }
 
     /// One series per kind: the sensor that measured clearly more seconds (a tenth, as `SessionSeries.better`), else the
-    /// one made for it, else the first by name so the choice never changes between two reads.
+    /// one made for it, else the first by name so the choice never changes between two reads. Where it measured nothing
+    /// another one fills in, if their times do not overlap: after a crash of the app the same sensor has a new number.
     public func readings() -> [MeasuredKind: [MeasuredSample]] {
         var out: [MeasuredKind: [MeasuredSample]] = [:]
         for kind in MeasuredKind.allCases {
-            let all = sensors.sorted { $0.key < $1.key }.compactMap { _, s in s.tracks[kind].map { (sensor: s, track: $0) } }
+            let all = sensors.sorted { $0.key < $1.key }.compactMap { id, s in s.tracks[kind].map { (id: id, sensor: s, track: $0) } }
+                .filter { !$0.track.seconds.isEmpty }
             guard var best = all.first else { continue }
             for next in all.dropFirst() {
                 let (x, y) = (Double(best.track.seconds.count), Double(next.track.seconds.count))
                 if min(x, y) < 0.9 * max(x, y) { if y > x { best = next } }
                 else if best.track.machine && !next.track.machine { best = next }
             }
-            let factor = kind == .cadence && best.sensor.countsOneFoot ? 2.0 : 1.0
-            out[kind] = best.track.seconds.sorted { $0.key < $1.key }.map {
-                MeasuredSample(ts: Double($0.key), value: factor * $0.value.sum / Double($0.value.count))
+            let rest = all.filter { $0.id != best.id }.sorted {
+                ($0.track.machine ? 1 : 0, -$0.track.seconds.count, $0.id) < ($1.track.machine ? 1 : 0, -$1.track.seconds.count, $1.id)
             }
+            var spans: [ClosedRange<Int>] = [], samples: [MeasuredSample] = []
+            for part in [best] + rest {
+                let span = part.track.seconds.keys.min()!...part.track.seconds.keys.max()!
+                guard !spans.contains(where: { $0.overlaps(span) }) else { continue }
+                spans.append(span)
+                let factor = kind == .cadence && part.sensor.countsOneFoot ? 2.0 : 1.0
+                samples += part.track.seconds.map {
+                    MeasuredSample(ts: Double($0.key), value: factor * $0.value.sum / Double($0.value.count))
+                }
+            }
+            out[kind] = samples.sorted { $0.ts < $1.ts }
         }
         return out
     }

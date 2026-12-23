@@ -34,7 +34,7 @@ struct SmartTrainerView: View {
         // Outside the scrolling part, so it is in reach wherever the page stands.
         .safeAreaInset(edge: .bottom) { actionBar }
         .onAppear { hub.openTrainer(sensor.id) }
-        .onDisappear { hub.closeTrainer() }
+        .onDisappear { hub.closeTrainer(sensor.id) }
         .onChange(of: trainer.phase) { phase in if phase == .ready { watts = trainer.powerRange?.clamp(watts) ?? watts } }
     }
 
@@ -59,18 +59,20 @@ struct SmartTrainerView: View {
         }
     }
 
-    /// In steps of ten, each press sent once: a slider would send a stream of loads to the machine.
+    /// In steps of ten, or of what the trainer knows; each press is sent once: a slider would send a stream of loads to
+    /// the machine.
     private var power: some View {
-        NoopCard {
+        let press = trainer.powerRange?.press ?? 10
+        return NoopCard {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Power to hold").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 HStack {
-                    step("minus", -10, String(localized: "10 watts less"))
+                    step("minus", -press, String(localized: "\(press) W less"))
                     Spacer()
                     Text(verbatim: "\(trainer.isActive ? trainer.targetWatts ?? watts : watts) W")
                         .font(StrandFont.rounded(40, weight: .bold)).monospacedDigit().foregroundStyle(StrandPalette.textPrimary)
                     Spacer()
-                    step("plus", 10, String(localized: "10 watts more"))
+                    step("plus", press, String(localized: "\(press) W more"))
                 }
                 if let r = trainer.powerRange {
                     Text("This trainer holds \(r.minimum) to \(r.maximum) W.").font(StrandFont.footnote)

@@ -11,7 +11,7 @@ internal data class CalmSessionEnd(
 )
 
 /**
- * Runs one "Calm me" session: ask [HrDownPacer] for a step, pulse, wait one beat, until the pacer stops.
+ * Runs one "Calm me" session: ask [HrDownPacer] for a step, pulse, wait [HrDownPacer.BEATS_PER_PULSE] beats, until the pacer stops.
  *
  * The session time is read from [nowMs], never summed from the beat intervals. Above 60 bpm a beat is
  * shorter than a second, so a sum of whole seconds stays at 0: the pace never ramps and the session
@@ -34,6 +34,6 @@ internal suspend fun runCalmSession(
         val step = HrDownPacer.next((hr ?: 0).toDouble(), elapsedMs / 1000.0, config)
         if (step.stop) return CalmSessionEnd(step.stopReason, hr, (elapsedMs / 1000).toInt())
         onBeat(step)
-        wait((step.intervalMs ?: 1000).toLong())
+        wait((step.intervalMs ?: 1000).toLong() * HrDownPacer.BEATS_PER_PULSE)
     }
 }

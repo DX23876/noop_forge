@@ -213,7 +213,11 @@ actor CoreTrainer {
         }
         if let refusal { out["refusal"] = refusal }
         if let blocker = c.startBlocker { out["startBlocker"] = blocker.rawValue }
-        if let r = c.powerRange { out["range"] = ["minimum": r.minimum, "maximum": r.maximum, "step": r.step] }
+        // `start`, `press` and `highest` lie on the trainer's own steps, so what the page counts up and down does too.
+        if let r = c.powerRange {
+            out["range"] = ["minimum": r.minimum, "maximum": r.maximum, "step": r.step, "start": r.clamp(100),
+                            "press": r.press, "highest": r.clamp(r.maximum)]
+        }
         if let w = c.targetWatts { out["targetWatts"] = w }
         if let w = c.acceptedWatts { out["acceptedWatts"] = w }
         if let w = c.reportedWatts { out["reportedWatts"] = w }

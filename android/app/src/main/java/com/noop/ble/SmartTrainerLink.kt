@@ -34,6 +34,8 @@ object SmartTrainerLink {
     private var token: String? = null
     private var address: String? = null
     private var closing = false
+    /** The page opened while another trainer is still being handed back. */
+    private var next: String? = null
     private var ticking: ScheduledFuture<*>? = null
     /** 2ACC and 2AD8 as read, null inside for a trainer without; no entry while the answer is still out. */
     private val reads = HashMap<String, ByteArray?>()
@@ -53,8 +55,13 @@ object SmartTrainerLink {
 
     /** The trainer page opened. Reads what the trainer can do and listens to its answers; nothing is commanded. */
     fun open(address: String) = hub.post {
-        // Another trainer is still being handed back: that comes first, this one waits for the next opening.
-        if (this.address != null && this.address != address) { closeNow(); if (this.address != null) return@post }
+        openNow(address)
+    }
+
+    private fun openNow(address: String) {
+        // Another trainer is still being handed back: that comes first, then this one.
+        if (this.address != null && this.address != address) { closeNow(); if (this.address != null) { next = address; return } }
+        next = null
         closing = false
         hub.heldOff.remove(address)
         this.address = address
@@ -69,7 +76,10 @@ object SmartTrainerLink {
     }
 
     /** The page closed. A trainer under control is stopped first and let go once it confirmed or the wait is over. */
-    fun close() = hub.post { closeNow() }
+    fun close(address: String) = hub.post {
+        if (next == address) next = null
+        if (this.address == address) closeNow()
+    }
 
     private fun closeNow() {
         if (active) { closing = true; command("trainer.stop"); return }
@@ -109,6 +119,8 @@ object SmartTrainerLink {
         val a = address ?: return
         if (action.optBoolean("disconnect")) {
             hub.heldOff.add(a)
+            // Nothing else in NOOP may keep it either, or the trainer would not be free.
+            hub.alsoHolding.remove(a)?.invoke()
             hub.link(a)?.cut()
             return
         }
@@ -131,7 +143,10 @@ object SmartTrainerLink {
         val text = CoreSensors.call("trainer.log", JSONObject().put("token", token))?.optString("log")
         _log.value = text
         hub.note("trainer control ended\n$text")
-        if (closing) closeNow()
+        if (closing) {
+            closeNow()
+            next?.let(::openNow)
+        }
     }
 
     // MARK: - From the connection

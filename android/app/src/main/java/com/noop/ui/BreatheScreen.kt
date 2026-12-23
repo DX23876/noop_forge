@@ -1416,6 +1416,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                     uiString(R.string.l10n_breathe_screen_the_strap_buzzes_a_gentle_rhythm_eb5c6a65),
                     style = NoopType.subhead, color = Palette.textSecondary,
                 )
+                Text(StudioText.t("It buzzes on every second beat, so each buzz stays clear."), style = NoopType.subhead, color = Palette.textSecondary)
                 Text(
                     uiString(R.string.l10n_breathe_screen_a_relaxation_rhythm_not_cardiac_control_5c2f10a8),
                     style = NoopType.footnote, color = Palette.textTertiary,

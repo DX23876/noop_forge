@@ -121,6 +121,9 @@ public struct FTMSPowerRange: Equatable, Codable, Sendable {
 
     public var encoded: [UInt8] { bytes16(minimum) + bytes16(maximum) + bytes16(step) }
 
+    /// How many watts one press on plus or minus moves: ten, or more on a trainer that only knows larger steps.
+    public var press: Int { Int((10 / Double(step)).rounded(.up)) * step }
+
     /// The nearest watts the trainer states it can hold: inside the range and on its step.
     public func clamp(_ watts: Int) -> Int {
         let inside = min(max(watts, minimum), maximum)

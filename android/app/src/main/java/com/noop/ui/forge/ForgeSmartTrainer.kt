@@ -1,6 +1,5 @@
 package com.noop.ui.forge
 
-import android.app.Activity
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -28,6 +27,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +49,7 @@ import com.noop.core.CoreStudio.int
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.forge.studio.SessionCapsuleButton
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 /*
@@ -65,17 +67,23 @@ internal fun SmartTrainerPage(sensor: TrainingSensorHub.Saved, onBack: () -> Uni
     val control by SmartTrainerLink.page.collectAsState()
     val log by SmartTrainerLink.log.collectAsState()
     var watts by rememberSaveable { mutableIntStateOf(100) }
+    // When plus or minus was last pressed, 0 before the first time.
+    var pressedAt by remember { mutableLongStateOf(0) }
     DisposableEffect(sensor.address) {
         SmartTrainerLink.open(sensor.address)
-        // Turning the phone builds the page anew; that is not leaving it.
-        onDispose { if ((context as? Activity)?.isChangingConfigurations != true) SmartTrainerLink.close() }
+        onDispose { SmartTrainerLink.close(sensor.address) }
     }
     val p = control ?: JSONObject()
     val active = p.optBoolean("active")
     val canStart = p.str("startBlocker") == null && control != null
     val range = p.optJSONObject("range")
-    fun inRange(w: Int): Int = range?.let { w.coerceIn(it.optInt("minimum"), it.optInt("maximum")) } ?: maxOf(0, w)
-    LaunchedEffect(range?.toString()) { watts = inRange(watts) }
+    fun inRange(w: Int): Int = range?.let { w.coerceIn(it.optInt("minimum"), it.optInt("highest")) } ?: maxOf(0, w)
+    LaunchedEffect(range?.toString()) { watts = if (pressedAt == 0L && range != null) range.optInt("start") else inRange(watts) }
+    // Quick presses add up on this page's own number; once they pause it shows what the trainer was told.
+    val held = if (active) p.int("targetWatts") else null
+    LaunchedEffect(held, pressedAt) {
+        held?.let { delay(maxOf(0L, pressedAt + 700 - SystemClock.elapsedRealtime())); watts = it }
+    }
     // The screen stays on while a trainer is held, so that Stop stays one tap away.
     DisposableEffect(active) { view.keepScreenOn = active; onDispose { view.keepScreenOn = false } }
 
@@ -87,9 +95,9 @@ internal fun SmartTrainerPage(sensor: TrainingSensorHub.Saved, onBack: () -> Uni
             SensorRadioNote(hub.radio, asked = true)
             TrainerStatus(sensor, p.optJSONObject("words") ?: JSONObject(), hub.links[sensor.address]?.page)
             if (canStart || active) {
-                val shown = if (active) p.int("targetWatts") ?: watts else watts
-                TrainerPower(shown, range) { by ->
-                    watts = inRange(shown + by)
+                TrainerPower(watts, range) { by ->
+                    pressedAt = SystemClock.elapsedRealtime()
+                    watts = inRange(watts + by)
                     if (active) SmartTrainerLink.setTarget(watts)
                 }
             }
@@ -119,16 +127,17 @@ private fun TrainerStatus(sensor: TrainingSensorHub.Saved, words: JSONObject, pa
     }
 }
 
-/** In steps of ten, each press sent once: a slider would send a stream of loads to the machine. */
+/** In steps of ten, or of what the trainer knows; each press sent once: a slider would send a stream of loads to the machine. */
 @Composable
 private fun TrainerPower(shown: Int, range: JSONObject?, onStep: (Int) -> Unit) {
+    val press = range?.optInt("press")?.takeIf { it > 0 } ?: 10
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(StudioText.t("Power to hold"), style = Forge.type.headline, color = Forge.colors.text)
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                WattStep(Icons.Rounded.Remove, StudioText.t("10 watts less")) { onStep(-10) }
+                WattStep(Icons.Rounded.Remove, StudioText.t("%lld W less", press)) { onStep(-press) }
                 Text(StudioText.t("%lld W", shown), style = Forge.type.heroNumber.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold), color = Forge.colors.text)
-                WattStep(Icons.Rounded.Add, StudioText.t("10 watts more")) { onStep(10) }
+                WattStep(Icons.Rounded.Add, StudioText.t("%lld W more", press)) { onStep(press) }
             }
             range?.let {
                 Text(StudioText.t("This trainer holds %lld to %lld W.", it.optInt("minimum"), it.optInt("maximum")),

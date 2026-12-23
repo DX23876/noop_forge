@@ -61,6 +61,8 @@ final class TrainingSensorHub: NSObject, ObservableObject {
     var trainerTimer: Timer?
     /// The page is gone while the trainer is still being handed back.
     var closingTrainer = false
+    /// The page opened while another trainer is still being handed back.
+    var nextTrainer: UUID?
     var trainerObservers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
     /// A trainer NOOP let go of because it did not answer: not connected again before the page is opened anew.
     var heldOff: Set<UUID> = []
@@ -77,6 +79,12 @@ final class TrainingSensorHub: NSObject, ObservableObject {
     /// A sensor that is only tried out: connected for the test and not saved.
     private var trying: Saved?
     private var lastShown = 0.0
+    /// A saved sensor this device does not know (its Bluetooth was reset) is looked for beside the page's own search.
+    private var seeking = false
+    private var searchEnd: Task<Void, Never>?
+    private var seekEnd: Task<Void, Never>?
+    /// Another part of NOOP that holds a connection to a machine: how it lets go.
+    var alsoHolding: [UUID: () -> Void] = [:]
 
     private static let savedKey = "training.sensors.v1"
     nonisolated static let measurements = ["2A37", "2A53", "2A5B", "2A63", "2ACD", "2ACE", "2AD1", "2AD2"]
@@ -100,7 +108,7 @@ final class TrainingSensorHub: NSObject, ObservableObject {
 
     func done(_ need: Need) {
         guard needs.remove(need) != nil else { return }
-        if needs.isEmpty { stopSearch(); dropAll() }
+        if needs.isEmpty { stopSearch(); endSeek(); dropAll() }
     }
 
     // MARK: - The list
@@ -108,18 +116,59 @@ final class TrainingSensorHub: NSObject, ObservableObject {
     func search() {
         found = []
         searching = true
+        scan()
+        // A search nobody ends would run as long as the page is open.
+        searchEnd?.cancel()
+        searchEnd = after(120) { $0.stopSearch() }
+    }
+
+    func stopSearch() {
+        searchEnd?.cancel()
+        guard searching else { return }
+        searching = false
+        restScan()
+    }
+
+    private func scan() {
         guard let central, central.state == .poweredOn else { return }
         central.scanForPeripherals(withServices: Device.services.map { CBUUID(string: $0) }, options: nil)
     }
 
-    func stopSearch() {
-        guard searching else { return }
-        searching = false
-        if central?.state == .poweredOn { central?.stopScan() }
+    private func restScan() {
+        if !searching, !seeking, central?.state == .poweredOn { central?.stopScan() }
+    }
+
+    private func after(_ seconds: Double, _ act: @escaping @MainActor (TrainingSensorHub) -> Void) -> Task<Void, Never> {
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            if !Task.isCancelled, let self { act(self) }
+        }
+    }
+
+    /// Half a minute at most: a sensor left at home must not keep the radio searching through a whole workout.
+    private func seek() {
+        guard !seeking else { return }
+        seeking = true
+        scan()
+        seekEnd?.cancel()
+        seekEnd = after(30) { $0.endSeek() }
+    }
+
+    private func endSeek() {
+        seekEnd?.cancel()
+        guard seeking else { return }
+        seeking = false
+        restScan()
     }
 
     func add(_ f: Found) {
         guard !saved.contains(where: { $0.id == f.id }) else { return }
+        // After a reset of the Bluetooth the same sensor has a new number; the old entry would never connect again.
+        for old in saved where old.name == f.name && old.device == f.device && peripherals[old.id] == nil
+            && central?.retrievePeripherals(withIdentifiers: [old.id]).isEmpty == true {
+            saved.removeAll { $0.id == old.id }
+            links[old.id] = nil
+        }
         saved.append(Saved(id: f.id, name: f.name, device: f.device))
         store()
         found.removeAll { $0.id == f.id }
@@ -157,7 +206,7 @@ final class TrainingSensorHub: NSObject, ObservableObject {
     private func connectWanted() {
         guard central?.state == .poweredOn, !needs.isEmpty else { return }
         for s in wanted { connect(s.id, as: s.device) }
-        if searching { search() }
+        if searching { scan() }
     }
 
     private func connect(_ id: UUID, as device: Device) {
@@ -165,7 +214,7 @@ final class TrainingSensorHub: NSObject, ObservableObject {
         if links[id] == nil { links[id] = Link(diagnosis: SensorDiagnosis(device: device, startedAt: now)) }
         guard let p = peripherals[id] ?? central.retrievePeripherals(withIdentifiers: [id]).first else {
             // Never seen by this phone since its Bluetooth was reset: a search finds it again.
-            if !searching { search() }
+            seek()
             return
         }
         peripherals[id] = p
@@ -200,6 +249,8 @@ final class TrainingSensorHub: NSObject, ObservableObject {
     /// Ends one connection on purpose, for a trainer that does not answer any more.
     func cut(_ id: UUID) {
         if let p = peripherals[id] { central?.cancelPeripheralConnection(p) }
+        // Nothing else in NOOP may keep it either, or the trainer would not be free.
+        alsoHolding.removeValue(forKey: id)?()
     }
 
     func peripheral(_ id: UUID) -> CBPeripheral? { peripherals[id] }
@@ -249,8 +300,12 @@ extension TrainingSensorHub: @preconcurrency CBCentralManagerDelegate {
         let data = (advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data])?[Self.machineService]
         guard let device = Device(advertised: uuids, machine: data.map { [UInt8]($0) }) else { return }
         peripherals[p.identifier] = peripherals[p.identifier] ?? p
-        if let mine = wanted.first(where: { $0.id == p.identifier }) { connect(mine.id, as: mine.device); return }
-        guard !found.contains(where: { $0.id == p.identifier }) else { return }
+        if let mine = wanted.first(where: { $0.id == p.identifier }) {
+            connect(mine.id, as: mine.device)
+            if wanted.allSatisfy({ peripherals[$0.id] != nil }) { endSeek() }
+            return
+        }
+        guard searching, !found.contains(where: { $0.id == p.identifier }) else { return }
         let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? p.name ?? SensorWords.name(device)
         found.append(Found(id: p.identifier, name: name, device: device, rssi: rssi.intValue))
         found.sort { $0.rssi > $1.rssi }

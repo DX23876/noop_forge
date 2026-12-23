@@ -37,8 +37,16 @@ class CalmMetronomeTest {
         for (hr in listOf(68, 75, 90, 120)) {
             val session = run { hr }
             assertEquals("HR $hr", HrDownPacer.StopReason.TIMEOUT, session.end.reason)
-            assertEquals("HR $hr", 180, session.end.elapsedSeconds)
-            assertTrue("HR $hr ran ${session.ranMs} ms", session.ranMs in 180_000L..181_000L)
+            assertTrue("HR $hr", session.end.elapsedSeconds in 180..182)
+            assertTrue("HR $hr ran ${session.ranMs} ms", session.ranMs in 180_000L..182_000L)
+        }
+    }
+
+    /** The strap plays about one buzz a second: at any heart rate the session allows, the buzzes lie further apart. */
+    @Test fun buzzes_never_come_faster_than_the_strap_plays_them() {
+        for (hr in 61..120) {
+            val session = run { hr }
+            assertTrue("HR $hr", session.ranMs / session.targets.size >= 1_000)
         }
     }
 
@@ -52,7 +60,7 @@ class CalmMetronomeTest {
         val session = run { elapsedMs -> if (elapsedMs < 90_000) 75 else 60 }
         assertEquals(HrDownPacer.StopReason.SETTLED, session.end.reason)
         assertEquals(60, session.end.heartRate)
-        assertEquals(90, session.end.elapsedSeconds)
+        assertTrue(session.end.elapsedSeconds in 90..91)
     }
 
     @Test fun a_lost_heart_rate_ends_the_session() {

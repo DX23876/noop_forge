@@ -29,6 +29,14 @@ final class FTMSControlTests: XCTestCase {
         XCTAssertEqual(r.clamp(202), 200)
         XCTAssertEqual(r.clamp(203), 205)
         // The step never carries a target past the maximum.
+        // One press moves on every trainer, both ways, also on one that only knows steps of twenty watts.
+        for (step, press) in [(1, 10), (3, 12), (5, 10), (20, 20), (25, 25)] {
+            let range = try XCTUnwrap(FTMSPowerRange(minimum: 0, maximum: 1_000, step: step))
+            XCTAssertEqual(range.press, press)
+            let at = range.clamp(200)
+            XCTAssertEqual(range.clamp(at - range.press), at - press)
+            XCTAssertEqual(range.clamp(at + range.press), at + press)
+        }
         let tight = try XCTUnwrap(FTMSPowerRange(minimum: 0, maximum: 107, step: 10))
         XCTAssertEqual(tight.clamp(107), 100)
         // A step of 0 and a negative minimum are read as the harmless value.

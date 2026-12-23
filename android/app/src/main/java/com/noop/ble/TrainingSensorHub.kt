@@ -67,6 +67,10 @@ object TrainingSensorHub {
     private val links = HashMap<String, SensorLink>()
     private var trying: Saved? = null
     private var pagesDue = false
+    /** Counts the searches, so the end of an old one does not stop a new one. */
+    private var searchNumber = 0
+    /** Other parts of NOOP that hold a connection to a machine, by its address: how each lets go. */
+    internal val alsoHolding = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
     /** A trainer NOOP let go of because it did not answer: not connected again before its page is opened anew. */
     internal val heldOff = HashSet<String>()
 
@@ -143,6 +147,8 @@ object TrainingSensorHub {
         _state.update { it.copy(found = emptyList(), searching = true) }
         readRadio()
         startScan()
+        val number = ++searchNumber
+        worker.schedule({ post { if (number == searchNumber) endSearch() } }, SEARCH_SECONDS, TimeUnit.SECONDS)
     }
 
     fun stopSearch() = post { endSearch() }
@@ -151,11 +157,13 @@ object TrainingSensorHub {
         if (_state.value.radio != Radio.ON) return
         val filters = SERVICES.map { ScanFilter.Builder().setServiceUuid(ParcelUuid(uuid(it))).build() }
         val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
-        runCatching { adapter?.bluetoothLeScanner?.startScan(filters, settings, scan) }
+        val scanner = runCatching { adapter?.bluetoothLeScanner }.getOrNull() ?: return
+        // Android refuses a second start of the same search.
+        runCatching { scanner.stopScan(scan) }
+        runCatching { scanner.startScan(filters, settings, scan) }
     }
 
     private fun endSearch() {
-        if (!_state.value.searching) return
         _state.update { it.copy(searching = false) }
         runCatching { adapter?.bluetoothLeScanner?.stopScan(scan) }
     }
@@ -163,6 +171,7 @@ object TrainingSensorHub {
     private val scan = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) = post { sighted(result) }
         override fun onScanFailed(errorCode: Int) = post {
+            if (errorCode == SCAN_FAILED_ALREADY_STARTED) return@post
             note("search failed (code $errorCode)")
             _state.update { it.copy(searching = false) }
         }
@@ -352,6 +361,8 @@ object TrainingSensorHub {
     private fun JSONObject.number(key: String): Double? = if (has(key) && !isNull(key)) optDouble(key) else null
 
     private const val KEY = "sensors.v1"
+    /** A search nobody ends would run as long as the page is open. */
+    private const val SEARCH_SECONDS = 120L
     private val SERVICES = listOf("1814", "1816", "1818", "1826", "180D")
     internal val MEASUREMENTS = setOf("2A37", "2A53", "2A5B", "2A63", "2ACD", "2ACE", "2AD1", "2AD2")
 }

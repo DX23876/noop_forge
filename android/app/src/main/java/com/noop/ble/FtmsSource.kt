@@ -134,6 +134,8 @@ class FtmsSource(
 
     private fun connectToDevice(device: BluetoothDevice) {
         lastDevice = device
+        TrainingSensorHub.alsoHolding.clear()
+        TrainingSensorHub.alsoHolding[device.address] = { handler.post { log("FTMS: letting go of the trainer"); stop() } }
         log("FTMS: connecting to ${device.address}")
         gatt?.let { runCatching { it.disconnect(); it.close() } }
         gatt = runCatching {
@@ -153,6 +155,7 @@ class FtmsSource(
     override fun stop() {
         stopScan()
         pendingConnectAddress = null
+        lastDevice?.let { TrainingSensorHub.alsoHolding.remove(it.address) }
         gatt?.let { runCatching { it.disconnect(); it.close() } }
         gatt = null
         loggedFirstReading = false

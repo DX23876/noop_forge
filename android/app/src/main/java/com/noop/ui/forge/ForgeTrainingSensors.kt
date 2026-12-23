@@ -52,10 +52,10 @@ import org.json.JSONObject
 
 @Composable
 internal fun TrainingSensorsPage(title: String, onBack: () -> Unit, onTest: () -> Unit) {
-    var trainer by remember { mutableStateOf<TrainingSensorHub.Saved?>(null) }
-    trainer?.let { SmartTrainerPage(it) { trainer = null }; return }
-    BackHandler(onBack = onBack)
+    var trainer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     val hub by TrainingSensorHub.state.collectAsState()
+    hub.saved.firstOrNull { it.address == trainer }?.let { SmartTrainerPage(it) { trainer = null }; return }
+    BackHandler(onBack = onBack)
     val kinds = rememberSensorKinds()
     val search = rememberRequestScan { TrainingSensorHub.search() }
     DisposableEffect(Unit) {
@@ -71,7 +71,7 @@ internal fun TrainingSensorsPage(title: String, onBack: () -> Unit, onTest: () -
             SettingsCard(title = StudioText.t("Your sensors"), blurb = null) {
                 hub.saved.forEachIndexed { i, s ->
                     if (i > 0) RowDivider()
-                    SavedSensorRow(s, hub.links[s.address], kinds[s.device]) { trainer = s }
+                    SavedSensorRow(s, hub.links[s.address], kinds[s.device]) { trainer = s.address }
                 }
             }
         }

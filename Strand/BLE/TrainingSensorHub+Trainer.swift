@@ -23,11 +23,12 @@ extension TrainingSensorHub {
 
     /// The trainer page opened. Reads what the trainer can do and listens to its answers; nothing is commanded.
     func openTrainer(_ id: UUID) {
-        // Another trainer is still being handed back: that comes first, this one waits for the next opening.
+        // Another trainer is still being handed back: that comes first, then this one.
         if let old = trainerID, old != id {
-            closeTrainer()
-            guard trainerID == nil else { return }
+            release()
+            guard trainerID == nil else { nextTrainer = id; return }
         }
+        nextTrainer = nil
         closingTrainer = false
         heldOff.remove(id)
         trainerID = id
@@ -37,7 +38,12 @@ extension TrainingSensorHub {
     }
 
     /// The page closed. A trainer under control is stopped first and let go once it confirmed or the wait is over.
-    func closeTrainer() {
+    func closeTrainer(_ id: UUID) {
+        if nextTrainer == id { nextTrainer = nil }
+        if trainerID == id { release() }
+    }
+
+    private func release() {
         guard !trainer.isActive else { closingTrainer = true; stopTrainer(); return }
         closingTrainer = false
         trainerID = nil; controlPoint = nil; trainerReads = [:]
@@ -103,7 +109,10 @@ extension TrainingSensorHub {
         keepAwake(false)
         note("trainer control ended\n\(trainer.logText)")
         endBackgroundTime()
-        if closingTrainer { closeTrainer() }
+        if closingTrainer {
+            release()
+            if trainerID == nil, let next = nextTrainer { openTrainer(next) }
+        }
     }
 
     // MARK: - From the connection
@@ -175,6 +184,13 @@ extension TrainingSensorHub {
         on(UIApplication.willTerminateNotification) { $0.quit() }
         #elseif canImport(AppKit)
         on(NSApplication.willTerminateNotification) { $0.quit() }
+        // A closed window takes the page with Stop along, and SwiftUI does not always say so. Asked once it is gone.
+        on(NSWindow.willCloseNotification) { hub in
+            DispatchQueue.main.async {
+                let open = NSApp.windows.contains { $0.canBecomeMain && ($0.isVisible || $0.isMiniaturized) }
+                if !open { hub.stopTrainer() }
+            }
+        }
         on(NSWorkspace.willSleepNotification, in: NSWorkspace.shared.notificationCenter) { $0.stopTrainer() }
         #endif
     }

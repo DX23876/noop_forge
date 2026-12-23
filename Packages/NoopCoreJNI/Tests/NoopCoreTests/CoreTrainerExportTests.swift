@@ -85,7 +85,7 @@ final class CoreTrainerExportTests: XCTestCase {
         // Power target (bit 3), 25 to 800 W in steps of 5.
         let ready = try await trainer("connected", 1, ["featureHex": "0040000008000000", "powerRangeHex": "190020030500"])
         XCTAssertEqual(ready["phase"] as? String, "ready")
-        XCTAssertEqual(ready["range"] as? [String: Int], ["minimum": 25, "maximum": 800, "step": 5])
+        XCTAssertEqual(ready["range"] as? [String: Int], ["minimum": 25, "maximum": 800, "step": 5, "start": 100, "press": 10, "highest": 800])
         XCTAssertNil(ready["startBlocker"])
 
         let unpressed = try await trainer("start", 2, ["watts": 200])

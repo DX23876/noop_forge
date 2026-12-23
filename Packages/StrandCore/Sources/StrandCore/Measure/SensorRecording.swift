@@ -22,6 +22,8 @@ public final class SensorRecording: @unchecked Sendable {
     private var numbers: [String: Int] = [:]
     /// Start of the workout this belongs to, unix seconds.
     private var startTs: Int?
+    /// What the workout before measured when the next one began before it was saved. It waits here for its `finish`.
+    private var unsaved: (startTs: Int, readings: [MeasuredKind: [MeasuredSample]])?
 
     /// Bytes a journal may reach: about 40 hours of one sensor. Beyond it the recording goes on in memory only.
     static let maxBytes: UInt64 = 40_000_000
@@ -31,9 +33,11 @@ public final class SensorRecording: @unchecked Sendable {
 
     public var isRecording: Bool { lock.withLock { recorder.isRecording } }
 
-    /// A workout started. With `file` its packets survive a crash. Anything recorded before is dropped.
+    /// A workout started. With `file` its packets survive a crash. What a recording before it measured stays until that
+    /// workout is saved or a third one begins.
     public func begin(startTs: Int, file: URL?) {
         lock.withLock {
+            unsaved = self.startTs.flatMap { old in recorder.isRecording && old != startTs ? (old, recorder.readings()) : nil }
             close(delete: true)
             recorder = SensorRecorder(isRecording: true)
             self.startTs = startTs
@@ -97,16 +101,17 @@ public final class SensorRecording: @unchecked Sendable {
     /// no sensor said anything. The file goes only after the values are safe.
     @discardableResult
     public func finish(for key: WorkoutKey, endTs: Int, store: WhoopStore) async throws -> [MeasuredKind] {
-        let readings: [MeasuredKind: [MeasuredSample]] = lock.withLock {
+        let (readings, waited): ([MeasuredKind: [MeasuredSample]], Bool) = lock.withLock {
+            if let u = unsaved, u.startTs == key.startTs { return (u.readings, true) }
             flush()
-            let r = recorder.isRecording ? recorder.readings() : [:]
-            return r
+            return (recorder.isRecording ? recorder.readings() : [:], false)
         }
         var kinds: [MeasuredKind] = []
         if !readings.isEmpty {
             kinds = try await SessionMeasures.save(readings, source: .bluetooth, for: key, endTs: endTs, store: store)
         }
-        discard()
+        // Another workout has the recorder by now: only the older one's values go.
+        if waited { lock.withLock { unsaved = nil } } else { discard() }
         return kinds
     }
 
