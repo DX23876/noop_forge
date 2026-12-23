@@ -86,6 +86,7 @@ import com.noop.core.CoreStudio.strings
 import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
+import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.PlanSymbolTile
 import com.noop.ui.forge.chartLabel
@@ -317,7 +318,7 @@ fun StudioMotiveCard(card: JSONObject, onToggle: (String) -> Unit, onOwnWhy: (St
                      color = Forge.colors.effort)
             }
             if (writing || own.isNotEmpty()) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(10.dp))
+                Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(ForgeMetrics.innerRadius))
                         .background(Forge.colors.inset).padding(12.dp)) {
                     if (own.isEmpty()) {
                         Text(StudioText.t("For example: keep up with my kids"), style = Forge.type.body, color = Forge.colors.textTertiary)
@@ -533,7 +534,7 @@ fun StudioEatingCard(eating: JSONObject, onPick: (String?) -> Unit) {
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (goal in pair) {
                         val chosen = chosenKey == goal.optString("key")
-                        Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).clip(RoundedCornerShape(14.dp))
+                        Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).clip(RoundedCornerShape(ForgeMetrics.panelRadius))
                                 .background(if (chosen) food.copy(alpha = 0.14f) else studioFill())
                                 .clickable(role = Role.RadioButton) { onPick(goal.optString("key")) }
                                 .semantics { selected = chosen }
@@ -552,7 +553,7 @@ fun StudioEatingCard(eating: JSONObject, onPick: (String?) -> Unit) {
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(studioFill())
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(studioFill())
                     .clickable(role = Role.RadioButton) { onPick(null) }
                     .semantics { selected = chosenKey == null }
                     .padding(horizontal = 12.dp),
@@ -624,7 +625,7 @@ fun StudioStrategyGrid(grid: JSONObject, onPick: (String) -> Unit) {
             Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Spacer(Modifier.width(goalColumn))
                 for (c in columns) {
-                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(ForgeMetrics.innerRadius))
                             .background(if (c.optBoolean("chosen")) wash else Color.Transparent))
                 }
             }

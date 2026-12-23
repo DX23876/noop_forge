@@ -283,7 +283,7 @@ private fun ScorePartRow(part: CoreFood.ScorePart, male: Boolean) {
     val signed = if (kotlin.math.abs(effect) < 0.05) "0" else (if (effect > 0) "+" else "−") + gramsText(kotlin.math.abs(effect))
     Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
         Image(painterResource(partPicture(part.component)), contentDescription = null, contentScale = ContentScale.Crop,
-              modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)))
+              modifier = Modifier.size(44.dp).clip(RoundedCornerShape(ForgeMetrics.innerRadius)))
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row {

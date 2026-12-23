@@ -525,7 +525,7 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 @Composable
 internal fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.background(colors.inset, RoundedCornerShape(10.dp)).padding(2.dp)) {
+    Row(Modifier.background(colors.inset, RoundedCornerShape(ForgeMetrics.controlRadius)).padding(2.dp)) {
         options.forEach { option ->
             val chosen = option == selected
             Text(label(option), style = Forge.type.footnote, color = if (chosen) colors.text else colors.textSecondary,

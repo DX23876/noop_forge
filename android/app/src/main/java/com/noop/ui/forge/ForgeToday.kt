@@ -1292,7 +1292,7 @@ internal fun ForgeDayHeartRatePage(date: LocalDate, onBack: () -> Unit) {
 private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
     val colors = Forge.colors
     val cyan = ForgeTokens.Color.systemTeal.resolve()
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cyan.copy(alpha = 0.12f)).padding(20.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(cyan.copy(alpha = 0.12f)).padding(20.dp),
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // The first night's picture above the title, in place of a strap symbol. Decorative only. It shows a strap on
         // the nightstand, so a watch wearer does not get it (as iOS's `StrapOnly`).

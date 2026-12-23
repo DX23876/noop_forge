@@ -56,6 +56,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.ExplainerInfoButton
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
+import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeDisplaySize
 import org.json.JSONArray
 import org.json.JSONObject
@@ -115,7 +116,7 @@ private fun Choices(items: List<JSONObject>, onChoice: (String) -> Unit) {
 /** One of a few answers: a quiet tile, the chosen one with the accent's ring. */
 @Composable
 internal fun RaceTile(title: String, detail: String?, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
     Column(modifier.heightIn(min = 52.dp).clip(shape).background(studioFill()).border(2.dp, if (on) builderAccent() else Color.Transparent, shape)
         .clickable(role = Role.RadioButton, onClick = onClick).semantics { selected = on }.padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

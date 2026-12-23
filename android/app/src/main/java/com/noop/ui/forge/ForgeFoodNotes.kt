@@ -124,7 +124,7 @@ internal fun FoodNoteCard(quality: CoreFoodNotes.Quality, isToday: Boolean, onOp
             }
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.food_score_hero), contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.CenterEnd,
-                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)))
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(ForgeMetrics.innerRadius)))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             QualityRing(quality.day?.score, 88)

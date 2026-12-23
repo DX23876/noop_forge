@@ -133,7 +133,7 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
 private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = Forge.colors
     Box(Modifier.weight(1f).heightIn(min = 44.dp).alpha(if (enabled) 1f else 0.45f)
-            .background(if (primary) colors.accent else colors.inset, RoundedCornerShape(12.dp))
+            .background(if (primary) colors.accent else colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, textAlign = TextAlign.Center,
@@ -202,7 +202,7 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
                 OutlinedTextField(value = draft, onValueChange = { draft = it.take(24) }, singleLine = true,
                                   placeholder = { Text(stringResource(R.string.fsp2_name_field), style = Forge.type.body, color = colors.textTertiary) },
                                   modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors(),
-                                  shape = RoundedCornerShape(10.dp))
+                                  shape = RoundedCornerShape(ForgeMetrics.controlRadius))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                     StrapAction(stringResource(R.string.l10n_settings_screen_rename_d3f4cb89), primary = true,
                                 enabled = live.bonded && draft.isNotBlank()) { viewModel.ble.renameStrap(draft) }
@@ -224,7 +224,7 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
                     OutlinedTextField(value = draft5, onValueChange = { draft5 = it.take(24) }, singleLine = true,
                                       placeholder = { Text(stringResource(R.string.l10n_settings_screen_whoop_a3650379), style = Forge.type.body, color = colors.textTertiary) },
                                       modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors(),
-                                      shape = RoundedCornerShape(10.dp))
+                                      shape = RoundedCornerShape(ForgeMetrics.controlRadius))
                     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                         StrapAction(stringResource(R.string.l10n_settings_screen_rename_d3f4cb89), primary = true,
                                     enabled = live.bonded && draft5.isNotBlank()) { viewModel.ble.renameStrap(draft5) }

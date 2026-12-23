@@ -146,7 +146,7 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
                 if (d.hasTargetDate) {
                     Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(java.util.Date((d.targetDate * 1000).toLong())),
                          style = Forge.type.body, color = colors.accent,
-                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.inset)
+                         modifier = Modifier.clip(RoundedCornerShape(ForgeMetrics.innerRadius)).background(colors.inset)
                              .clickable(role = Role.Button) { picking = true }.padding(horizontal = 12.dp, vertical = 8.dp))
                 }
             }
@@ -167,7 +167,7 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { (id, label) ->
                                 val on = id in d.tags
-                                val shape = RoundedCornerShape(12.dp)
+                                val shape = RoundedCornerShape(ForgeMetrics.buttonRadius)
                                 Text(label, style = Forge.type.footnote, color = colors.text,
                                      modifier = Modifier.weight(1f).clip(shape)
                                          .background(if (on) colors.accent.copy(alpha = 0.12f) else colors.inset)

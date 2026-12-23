@@ -310,7 +310,7 @@ private fun SheetPage(title: String, onBack: () -> Unit, bottom: (@Composable ()
 @Composable
 private fun ProminentButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     val accent = studioTint("trainingAccent")
-    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
             .background(if (enabled) accent else studioFill())
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {

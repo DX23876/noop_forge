@@ -149,7 +149,7 @@ private fun CoachLauncher(card: CoreCoach.TodayCard, onCancel: () -> Unit, onHan
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 suggestions.forEach { prompt ->
                     Text(prompt, style = Forge.type.body, color = colors.text,
-                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onHand(prompt) }
+                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.controlRadius)).clickable { onHand(prompt) }
                              .padding(vertical = 10.dp))
                 }
             }

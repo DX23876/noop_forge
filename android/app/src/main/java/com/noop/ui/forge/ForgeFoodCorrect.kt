@@ -109,7 +109,7 @@ internal fun foodEnergyWarning(item: CoreFood.Item): String? {
 /** The row that opens the correction page: from a logged entry, or from the amount dialog with its [warning]. */
 @Composable
 internal fun FoodCorrectRow(title: String, warning: String?, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Forge.colors.inset, RoundedCornerShape(14.dp))
+    Row(Modifier.fillMaxWidth().background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.panelRadius))
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(Icons.Rounded.Tune, null, tint = Forge.colors.food, modifier = Modifier.size(20.dp))

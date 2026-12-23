@@ -168,7 +168,7 @@ internal fun ForgeTileEmpty(icon: ImageVector?, text: String, tint: Color) {
 @Composable
 internal fun ForgeStateChip(text: String, tint: Color, icon: ImageVector? = null) {
     // Never cut at a large font scale (review 2026-12-17): the word wraps in a rounded box instead.
-    Row(Modifier.background(tint.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+    Row(Modifier.background(tint.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.innerRadius))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {

@@ -112,7 +112,7 @@ internal fun ColumnScope.BackgroundPhotoControls() {
 /** A choice that opens the picker: the inset block the Profile photo row uses. */
 @Composable
 private fun PhotoButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).background(Forge.colors.inset, RoundedCornerShape(14.dp))
+    Box(modifier.heightIn(min = 48.dp).background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.panelRadius))
             .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.accent)
     }
@@ -121,7 +121,7 @@ private fun PhotoButton(text: String, modifier: Modifier, onClick: () -> Unit) {
 /** One recent picture: a small cropped thumbnail, ringed in the accent while it is the one in use, over its fit. */
 @Composable
 private fun RecentPhoto(thumb: ImageBitmap?, mode: BackgroundFillMode, active: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
     val colors = Forge.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Box(Modifier.size(64.dp).clip(shape)

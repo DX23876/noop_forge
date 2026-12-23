@@ -66,7 +66,7 @@ internal fun ForgeDietProgressCard(progress: CoreDietPlan.Progress, compact: Boo
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             if (showsPicture) {
                 Image(painterResource(dietProgressArt(context, progress, male)), null, contentScale = ContentScale.Crop,
-                      modifier = Modifier.fillMaxWidth().height(if (compact) 110.dp else 160.dp).clip(RoundedCornerShape(10.dp)))
+                      modifier = Modifier.fillMaxWidth().height(if (compact) 110.dp else 160.dp).clip(RoundedCornerShape(ForgeMetrics.innerRadius)))
             }
             Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(dietProgressTitle(progress), style = Forge.type.title2.copy(fontSize = if (compact) 20.sp else 24.sp, fontWeight = FontWeight.Bold),

@@ -782,7 +782,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         }
         if (editing) {
             // On a card surface, as iOS's button, at the transparency of the tiles around it.
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(forgeCardSurface(), RoundedCornerShape(14.dp))
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(forgeCardSurface(), RoundedCornerShape(ForgeMetrics.panelRadius))
                     .clickable(role = Role.Button) { gallery = true }.padding(vertical = ForgeMetrics.space3),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = Forge.colors.accent)

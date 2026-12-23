@@ -853,7 +853,7 @@ private fun PlanPhoto(kind: String, height: androidx.compose.ui.unit.Dp, modifie
     }
     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(res), contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
-        modifier = modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(10.dp)))
+        modifier = modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ForgeMetrics.innerRadius)))
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)

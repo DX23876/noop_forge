@@ -115,6 +115,9 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // The new design (preview) draws its cards as iOS's `ForgeCardModifier`: its own glass until a transparency is
     // chosen, no rim at any transparency, and the shadow fading with the fill.
     val newDesign = ForgeDesign.preview
+    // The theme's card style (iOS `ThemeCardStyle` in `ForgeCardModifier`): the five older profiles keep the shadow and
+    // the top-lit rim and have no flat rim or glass, so they draw as before.
+    val cardStyle = ForgeColorProfile.current.theme.card
     val opacity = if (glass) 1f else forgeCardOpacity()
     val transparent = opacity < 1f && !newDesign
     val surface = when {
@@ -123,7 +126,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         else -> (fill ?: colors.heroFill).let { it.copy(alpha = maxOf(it.alpha, 0.92f)) }
     }
     // iOS: opacity 0.06, radius 8, y 5 under an opaque card in the light appearance (`NoopCardChrome`).
-    val lifted = !glass && !colors.dark && opacity > 0f
+    val lifted = !glass && !colors.dark && opacity > 0f && (!newDesign || cardStyle.shadow)
     // The new design rests on iOS's warm shadow tint (`NoopVisualStyle.shadowTint`) at 0.12 instead of neutral black.
     val shadow = (if (newDesign) Color(0xFF5C3D1F).copy(alpha = 0.16f) else CARD_SHADOW).let { it.copy(alpha = it.alpha * opacity) }
     val rim = when {
@@ -166,8 +169,19 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         // otherwise ended where its content did, its lower corners cut square under the full-size shadow and clip.
         Box(Modifier.matchParentSize().background(surface)
                 .then(if (rim != null) Modifier.border(BorderStroke(ForgeMetrics.hairline, rim), shape) else Modifier))
+        // A theme's glass: a faint white from the top edge down, over the fill.
+        val themeGlass = cardStyle.glass
+        if (newDesign && !glass && themeGlass != null) {
+            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = themeGlass.top), Color.White.copy(alpha = themeGlass.bottom)))))
+        }
+        // A theme's flat white rim (none for the calm and colourful profiles).
+        if (newDesign && !glass && cardStyle.borderWidth > 0f) {
+            Box(Modifier.matchParentSize().border(
+                BorderStroke(cardStyle.borderWidth.dp, Color.White.copy(alpha = cardStyle.borderOpacity)), shape))
+        }
         // iOS's Forge card catches light from above: a 1 px white rim fading out by a third of the height (light only).
-        if (newDesign && !colors.dark && !glass) {
+        if (newDesign && !colors.dark && !glass && cardStyle.topHighlight) {
             Box(Modifier.matchParentSize().drawBehind {
                 val w = 1.dp.toPx()
                 drawRoundRect(
@@ -438,7 +452,7 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
     }
     // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.
     Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ink,
-         modifier = Modifier.background(wash, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+         modifier = Modifier.background(wash, androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.innerRadius))
              .padding(horizontal = 10.dp, vertical = 3.dp))
 }
 

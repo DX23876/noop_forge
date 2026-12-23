@@ -113,7 +113,7 @@ internal fun HealthWeekInRings(days: List<DailyMetric>, onOpen: () -> Unit) {
         }
         if (week.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
-            Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(14.dp)).padding(12.dp)
+            Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(ForgeMetrics.panelRadius)).padding(12.dp)
                        .clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.forge_hh_last7), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.textSecondary)
