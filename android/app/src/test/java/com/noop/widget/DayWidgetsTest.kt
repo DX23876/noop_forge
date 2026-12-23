@@ -35,6 +35,17 @@ class DayWidgetsTest {
         assertEquals("Easy day.", brief.firstSentence)
     }
 
+    /** The stored series ends on the day it was written: the next day its last figure is yesterday's. */
+    @Test fun theLastDayOfAnOldSeriesIsNotToday() {
+        val days = listOf("2026-12-21", "2026-12-22")
+        assertEquals(LatestDay(9000.0, true, "2026-12-22"), latestDay(listOf(4000.0, 9000.0), days, "2026-12-22"))
+        assertEquals(LatestDay(9000.0, false, "2026-12-22"), latestDay(listOf(4000.0, 9000.0), days, "2026-12-23"))
+        assertEquals(LatestDay(4000.0, false, "2026-12-21"), latestDay(listOf(4000.0, null), days, "2026-12-22"))
+        // At 03:00 with the new night banked the series already ends on the new calendar day: that is today.
+        assertEquals(LatestDay(9000.0, true, "2026-12-22"), latestDay(listOf(4000.0, 9000.0), days, "2026-12-21"))
+        assertNull(latestDay(listOf(null, null), days, "2026-12-22"))
+    }
+
     @Test fun anUnreadableStoredFoodIsNothing() {
         assertNull(DayWidgets.parseFood("not json", "2026-12-22"))
         assertNull(DayWidgets.parseFood("""{"eaten":1}""", "2026-12-22"))
