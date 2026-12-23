@@ -1693,7 +1693,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         currentBpm = { _bpm.value },
         todayRestingHr = { _today.value?.restingHr?.toDouble() },
         effortRestingHRToday = { effortRestingHRToday },
-        currentProfile = { currentProfile() },
         hcWriteback = { _hcWriteback.value },
         buzz = { loops, gate -> buzz(loops, gate) },
         writebackHealthConnectNow = { everything -> writebackHealthConnectNow(everything) },

@@ -1,17 +1,16 @@
 package com.noop.ui
 
 import android.content.Context
-import com.noop.analytics.Calories
 import com.noop.analytics.RouteMath
 import com.noop.analytics.Sport
 import com.noop.analytics.StrainScorer
-import com.noop.analytics.UserProfile
 import com.noop.analytics.WorkoutSport
 import com.noop.ble.LiveState
 import com.noop.ble.WhoopBleClient
 import com.noop.ble.WhoopConnectionService
 import com.noop.core.CoreFitness
 import com.noop.core.CoreHealthWrite
+import com.noop.core.CoreWorkouts
 import com.noop.data.HrSample
 import com.noop.data.WhoopRepository
 import com.noop.data.WorkoutRow
@@ -66,7 +65,6 @@ internal class WorkoutsController(
     private val todayRestingHr: () -> Double?,
     /** Today's Effort resting heart rate (core `EffortRestingHR`). */
     private val effortRestingHRToday: () -> Double,
-    private val currentProfile: () -> UserProfile,
     /** Whether Health Connect write-back is on ([AppViewModel.hcWriteback]). */
     private val hcWriteback: () -> Boolean,
     /** [AppViewModel.buzz] with a haptic cue gate. */
@@ -627,11 +625,11 @@ internal class WorkoutsController(
         // Effort and the manual rescore (#972) already thread this, so the stored number used to
         // disagree with its own re-score. Read once here, at save time; the live readout during the
         // session is a transient running estimate and deliberately left alone.
-        val restingHR = todayRestingHr() ?: StrainScorer.defaultRestingHR
+        // Null before today has one; the core takes the default then, as the iPhone's save does.
+        val restingHR = todayRestingHr()
         val effortRestingHR = effortRestingHRToday()
         val maxHR = profileStore.hrMax.toDouble()
         val sex = profileStore.sex
-        val profile = currentProfile()
         // Workouts & GPS test mode: one session-end summary tagged .workouts (the lastSessionSummary readout
         // source) carrying the captured HR window size, the duration, and the accepted GPS point count (the
         // final track), so the lifecycle of a saved session is visible end to end. Zero-cost when off.
@@ -651,14 +649,12 @@ internal class WorkoutsController(
                 StrainScorer.strain(samples, maxHR = maxHR, restingHR = effortRestingHR,
                     method = NoopPrefs.effortMethod(appContext), sex = sex, workout = true)
             }
-            // Estimate calories from the captured HR window (same Keytel/Harris–Benedict model the
-            // auto-detector uses) so a manual session shows energy too, not just duration/strain. (#117)
+            // What the session cost, so a recorded workout shows energy too (#117): the core's price, the one the
+            // iPhone stores with the same session. The day's measured resting HR, not the default (#983), and the
+            // GPS distance, which prices a session on foot by its pace.
             val energyKcal = if (samples.size < 2) null else withContext(Dispatchers.IO) {
-                // #983: the day's measured resting HR, not null. The calories model's
-                // active-vs-resting threshold sits at resting + 30% HRR, so the default silently shifts what
-                // counts as active — and #972 already threads it in the rescore path, so leaving it null here
-                // meant a saved workout's kcal disagreed with its own re-score just as its Effort did.
-                Calories.estimateBoutCalories(samples, profile, maxHR, restingHR).first.takeIf { it > 0 }
+                CoreWorkouts.energy(appContext, profileStore, samples, w.sport.name, w.startMs / 1000, restingHR,
+                                    distanceM.takeIf { it > 0 })
             }
             val row = WorkoutRow(
                 deviceId = deviceId, startTs = w.startMs / 1000, endTs = endMs / 1000,
