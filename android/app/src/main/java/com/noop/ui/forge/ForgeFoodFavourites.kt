@@ -73,7 +73,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun FoodThumb(motif: String?, size: Dp = 44.dp) {
     val res = foodMotifDrawable(motif)
-    Box(Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(Forge.colors.inset), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(ForgeMetrics.innerRadius)).background(Forge.colors.inset), contentAlignment = Alignment.Center) {
         if (res != null) {
             Image(painterResource(res), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size))
         } else {

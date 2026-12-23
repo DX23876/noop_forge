@@ -745,7 +745,7 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
         "deep" -> stringResource(R.string.forge_stage_deep) to colors.sleepDeep
         else -> stringResource(R.string.forge_stage_rem) to colors.sleepRem
     }
-    Column(Modifier.fillMaxWidth().background(colors.inset.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+    Column(Modifier.fillMaxWidth().background(colors.inset.copy(alpha = 0.5f), RoundedCornerShape(ForgeMetrics.buttonRadius))
                .padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = Forge.type.overline, color = colors.text, maxLines = 1)

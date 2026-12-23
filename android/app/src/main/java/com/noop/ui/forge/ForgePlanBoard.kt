@@ -1137,7 +1137,7 @@ private fun WeekDaysStrip(days: Int, emphasis: String, tint: Color, filled: Bool
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             java.time.DayOfWeek.entries.forEach { d ->
                 val on = d.value in chosen
-                Box(Modifier.weight(1f).height(if (compact) 36.dp else 42.dp).clip(RoundedCornerShape(12.dp))
+                Box(Modifier.weight(1f).height(if (compact) 36.dp else 42.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
                         .background(when {
                             on && filled -> tint.gradient()
                             on -> SolidColor(tint.copy(alpha = 0.18f))
@@ -1535,7 +1535,7 @@ private fun SwapList(entry: CorePlans.PreviewEntry, equipment: List<String>, t: 
 @Composable
 private fun SwapRow(name: String, chosen: Boolean, accent: Color, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .background(Forge.colors.surface, RoundedCornerShape(12.dp))
+            .background(Forge.colors.surface, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4),
         verticalAlignment = Alignment.CenterVertically) {

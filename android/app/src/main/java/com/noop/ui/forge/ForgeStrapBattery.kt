@@ -286,7 +286,7 @@ private fun BatteryGlyph(pct: Double, charging: Boolean, tint: Color) {
                 }
                 Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.CenterStart) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth((fraction * shown.value).coerceIn(0f, 1f))
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
                         .background(Brush.horizontalGradient(listOf(tint.copy(alpha = 0.75f), tint))))
                 }
                 if (charging) Icon(Icons.Rounded.Bolt, null, tint = Color.White,

@@ -452,7 +452,7 @@ private fun GraphRow(stage: String, minutes: Int, percent: Int, stretches: List<
                                 label, duration, percent.toString())
     val tapLabel = stringResource(R.string.forge_sl_graph_tap_hint)
     val segment = if (dimmed) colors.textTertiary.copy(alpha = 0.55f) else color
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
     Column(
         Modifier.fillMaxWidth()
             .clip(shape)

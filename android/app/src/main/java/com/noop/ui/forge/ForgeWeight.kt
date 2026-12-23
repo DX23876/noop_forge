@@ -287,7 +287,7 @@ private fun LogButton(onClick: () -> Unit) {
     val tint = WEIGHT_TINT.resolve()
     // Tinted, as iOS's prominent button draws it in the new design: a wash of the page colour, the label in it.
     Box(Modifier.padding(top = ForgeMetrics.sectionGap - ForgeMetrics.gap).fillMaxWidth().height(50.dp)
-            .background(tint.copy(alpha = 0.18f), RoundedCornerShape(14.dp))
+            .background(tint.copy(alpha = 0.18f), RoundedCornerShape(ForgeMetrics.panelRadius))
             .clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))

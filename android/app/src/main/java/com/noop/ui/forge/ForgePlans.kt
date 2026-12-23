@@ -226,7 +226,7 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                     scope.launch { core(context) { CorePlans.deactivate(planId) }; reload++ }
                 }
             } else {
-                Row(Modifier.fillMaxWidth().background(ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), RoundedCornerShape(12.dp))
+                Row(Modifier.fillMaxWidth().background(ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), RoundedCornerShape(ForgeMetrics.buttonRadius))
                         .clickable { scope.launch { core(context) { CorePlans.activate(planId) }; reload++ } }
                         .padding(vertical = ForgeMetrics.space3),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

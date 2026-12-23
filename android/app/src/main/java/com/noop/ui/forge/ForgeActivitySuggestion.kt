@@ -279,7 +279,7 @@ internal fun ForgeActivityInboxSection() {
         r.inbox.forEach { item ->
             val open = item.state == "open"
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.inset).padding(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(colors.inset).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(icon(item.likelyKind), contentDescription = null, tint = colors.effort.copy(alpha = if (open) 1f else 0.6f),

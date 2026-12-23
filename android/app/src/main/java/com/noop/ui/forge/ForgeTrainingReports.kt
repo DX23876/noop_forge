@@ -596,7 +596,7 @@ private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) 
                     listOf(com.noop.core.CoreFitness.WALK_MILE to t.walkName, com.noop.core.CoreFitness.COOPER_12 to t.runName).forEach { (k, label) ->
                         val on = kind == k
                         Box(Modifier.weight(1f).heightIn(min = ForgeMetrics.minHitTarget)
-                                .background(if (on) Forge.colors.inset else Color.Transparent, RoundedCornerShape(10.dp))
+                                .background(if (on) Forge.colors.inset else Color.Transparent, RoundedCornerShape(ForgeMetrics.innerRadius))
                                 .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { kind = k },
                             contentAlignment = Alignment.Center) {
                             Text(label, style = Forge.type.subhead.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),

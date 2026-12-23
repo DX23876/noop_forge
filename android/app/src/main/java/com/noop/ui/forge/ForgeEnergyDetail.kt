@@ -345,7 +345,7 @@ private fun qualityNote(s: CoreEnergyDetail.Summary, isToday: Boolean): String? 
 @Composable
 private fun Figure(color: Color, title: String, value: Double?, modifier: Modifier) {
     val colors = Forge.colors
-    Column(modifier.clip(RoundedCornerShape(10.dp)).background(colors.canvas).padding(vertical = 12.dp),
+    Column(modifier.clip(RoundedCornerShape(ForgeMetrics.innerRadius)).background(colors.canvas).padding(vertical = 12.dp),
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(value?.let(::kcalText) ?: "–", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

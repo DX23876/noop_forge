@@ -196,7 +196,7 @@ private fun LoadChoice(muscle: String, label: String, chosen: Boolean, modifier:
     val accent = strengthAccent()
     val described = StudioText.t("%@: %@", muscle, label)
     Box(modifier.heightIn(min = 48.dp)
-            .background(if (chosen) accent.copy(alpha = 0.22f) else Forge.colors.inset, RoundedCornerShape(12.dp))
+            .background(if (chosen) accent.copy(alpha = 0.22f) else Forge.colors.inset, RoundedCornerShape(ForgeMetrics.buttonRadius))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = described; selected = chosen }.padding(horizontal = 4.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center) {

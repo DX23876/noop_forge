@@ -428,7 +428,7 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
         }
         // An update is available: what is new, with a download straight to the release.
         (result as? UpdateCheck.Result.Available)?.let { available ->
-            Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(ForgeMetrics.space3),
+            Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(ForgeMetrics.space3),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.forge_settings_update_available, available.version), style = Forge.type.body,
@@ -455,7 +455,7 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
                      tint = MenuHue.orange.color()) { open(SUPPORT_URL) } // no topic; a free hue for the coffee
         Text(stringResource(R.string.fsp6_about_intro), style = Forge.type.subhead, color = colors.textSecondary)
         // The medical disclaimer, on the inset with a warning mark as iOS draws it.
-        Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(ForgeMetrics.space3),
+        Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(ForgeMetrics.space3),
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(16.dp),
                  tint = ForgeTokens.StrandPalette.statusWarningForeground.resolve())

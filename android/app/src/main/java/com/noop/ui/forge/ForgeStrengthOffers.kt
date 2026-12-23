@@ -113,7 +113,7 @@ private fun DayOffer(day: CoreStrengthRound.Day, state: StrengthRoundState) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         StrengthWords(day.title, day.line)
         day.ways.forEach { way ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(ForgeMetrics.panelRadius))
                     .clickable(role = Role.Button) { state.act { CoreStrengthRound.takeDay(day, way) } }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

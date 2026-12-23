@@ -148,7 +148,7 @@ internal fun SettingsTileHead(icon: ImageVector, tint: Color, line: String) {
                .semantics(mergeDescendants = true) {},
            horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Box(Modifier.size(60.dp).background(tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(60.dp).background(tint, RoundedCornerShape(ForgeMetrics.panelRadius)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
         }
         Text(line, style = Forge.type.body, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)

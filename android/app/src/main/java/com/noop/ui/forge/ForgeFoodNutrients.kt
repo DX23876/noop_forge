@@ -285,7 +285,7 @@ private fun FoodRecommendationsDialog(report: CoreFood.NutrientReport, onDismiss
 @Composable
 internal fun NutrientBadge(key: String) {
     val tint = nutrientTint(key, Forge.colors.dark)
-    Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.innerRadius)), contentAlignment = Alignment.Center) {
         when (val mark = nutrientMark(key)) {
             is androidx.compose.ui.graphics.vector.ImageVector ->
                 androidx.compose.material3.Icon(mark, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))

@@ -378,7 +378,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                 AdviceSection(g, words?.first, onCoach = onPlan, basisLine = basisLine)
             }
             proposal?.let { p ->
-                Column(Modifier.fillMaxWidth().background(colors.systemFill, RoundedCornerShape(10.dp)).padding(12.dp),
+                Column(Modifier.fillMaxWidth().background(colors.systemFill, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(12.dp),
                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ForgeCategoryMark(Icons.Rounded.Flag, colors.accent, 32.dp)

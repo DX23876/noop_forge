@@ -74,7 +74,7 @@ private fun DraftSection(title: String, overline: String? = null, content: @Comp
 
 @Composable
 private fun DraftButton(label: String, enabled: Boolean = true, primary: Boolean = true, onClick: () -> Unit) {
-    Box(Modifier.alpha(if (enabled) 1f else 0.45f).clip(RoundedCornerShape(14.dp))
+    Box(Modifier.alpha(if (enabled) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius))
             .background(if (primary) Forge.colors.accent else Forge.colors.inset)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp)) {
         Text(label, style = Forge.type.headline, color = if (primary) Color.White else Forge.colors.text)
@@ -349,7 +349,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
                             if (g.hasDate) {
                                 Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(java.util.Date((g.date * 1000).toLong())),
                                      style = Forge.type.body, color = Forge.colors.accent,
-                                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Forge.colors.inset)
+                                     modifier = Modifier.clip(RoundedCornerShape(ForgeMetrics.innerRadius)).background(Forge.colors.inset)
                                          .clickable(role = Role.Button) { picking = true }.padding(horizontal = 12.dp, vertical = 8.dp))
                             }
                         }
@@ -501,7 +501,7 @@ private fun WarningLine(text: String) {
 @Composable
 private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Text(label, style = Forge.type.caption, color = if (selected) Forge.colors.accent else Forge.colors.text,
-         modifier = modifier.clip(RoundedCornerShape(10.dp))
+         modifier = modifier.clip(RoundedCornerShape(ForgeMetrics.innerRadius))
              .background(if (selected) Forge.colors.accent.copy(alpha = 0.14f) else Forge.colors.inset)
              .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp))
 }

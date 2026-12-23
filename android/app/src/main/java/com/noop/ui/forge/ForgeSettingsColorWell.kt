@@ -60,8 +60,8 @@ internal fun ForgeColorWell(hex: String, onHexChange: (String) -> Unit) {
     val colors = Forge.colors
     val ring = colors.surface
     Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp))
-            .border(ForgeMetrics.hairline, colors.border, RoundedCornerShape(12.dp))) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
+            .border(ForgeMetrics.hairline, colors.border, RoundedCornerShape(ForgeMetrics.buttonRadius))) {
             val widthPx = constraints.maxWidth.toFloat()
             val heightPx = constraints.maxHeight.toFloat()
             Box(Modifier.matchParentSize()

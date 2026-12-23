@@ -351,7 +351,7 @@ fun ExerciseMusclePicture(exerciseId: String, primary: List<String>, secondary: 
     val context = LocalContext.current
     val still = rememberExerciseStill(exerciseId, (side.value * 3).toInt())
     val colors = Forge.colors
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
     Box(Modifier.size(side).clip(shape)
             .background(if (still != null) Color.White else colors.surfaceTop)
             // A hairline, as iOS draws it: in the light theme the plate and the row are both near

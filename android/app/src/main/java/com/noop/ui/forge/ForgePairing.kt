@@ -180,7 +180,7 @@ private fun ChoiceCard(icon: ImageVector, tint: Color, title: String, detail: St
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
+            Box(Modifier.size(44.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.buttonRadius)),
                 contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = tint)
             }

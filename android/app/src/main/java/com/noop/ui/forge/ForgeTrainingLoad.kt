@@ -696,7 +696,7 @@ private fun StatementCard(o: CoreTrainingLoad.Output) {
 
 @Composable
 private fun VerdictTile(title: String, verdict: CoreTrainingLoad.Verdict?, lane: CoreTrainingLoad.Lane, modifier: Modifier) {
-    Column(modifier.background(Forge.colors.inset, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 9.dp),
+    Column(modifier.background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.panelRadius)).padding(horizontal = 12.dp, vertical = 9.dp),
            verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(title, style = Forge.type.caption, color = Forge.colors.textSecondary)
         Text(verdictLabel(verdict), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),

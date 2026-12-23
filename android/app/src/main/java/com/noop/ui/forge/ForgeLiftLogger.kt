@@ -161,7 +161,7 @@ internal fun LoggerBar(fraction: Float, color: Color) {
 private fun HeaderStat(title: String, value: String, titleColor: Color? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = Forge.type.caption, color = titleColor ?: Forge.colors.textTertiary, maxLines = 1)
-        Text(value, style = Forge.type.headline.copy(fontSize = 17.sp, fontFeatureSettings = "tnum"), color = Forge.colors.text,
+        Text(value, style = Forge.type.headline.copy(fontFeatureSettings = "tnum"), color = Forge.colors.text,
              maxLines = 1)
     }
 }

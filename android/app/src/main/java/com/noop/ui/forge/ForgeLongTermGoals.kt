@@ -225,7 +225,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             // A rhythm goal is its weekly goal, so it goes straight to the preview.
             val nextStep = if (step == SetupStep.Value && draft?.shape == "consistency") SetupStep.Preview
                            else SetupStep.entries.getOrElse(step.ordinal + 1) { SetupStep.Preview }
-            Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(14.dp))
+            Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius))
                     .background(Forge.colors.accent)
                     .clickable(enabled = !busy && ready, role = Role.Button) {
                         if (last) create(null, false, null) else step = nextStep

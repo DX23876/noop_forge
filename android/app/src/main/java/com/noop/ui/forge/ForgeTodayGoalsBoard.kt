@@ -404,7 +404,7 @@ private fun DailyChip(action: CoreGoals.Action, onToggle: () -> Unit) {
     Box(Modifier.heightIn(min = if (manual) ForgeMetrics.minHitTarget else 36.dp)
             .then(if (manual) Modifier.clickable(role = Role.Checkbox, onClick = onToggle) else Modifier)
             .semantics { contentDescription = spoken }, contentAlignment = Alignment.CenterStart) {
-        Row(Modifier.clearAndSetSemantics {}.clip(RoundedCornerShape(14.dp)).background(colors.inset)
+        Row(Modifier.clearAndSetSemantics {}.clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(colors.inset)
                 .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (done) Icons.Rounded.CheckCircle else dailyIcon(action.kind), contentDescription = null,
                  tint = if (done) colors.charge else colors.textSecondary, modifier = Modifier.size(16.dp))

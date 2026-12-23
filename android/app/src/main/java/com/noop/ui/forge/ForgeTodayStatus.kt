@@ -234,7 +234,7 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
             ACTIVITY_CHOICES.forEach { c ->
                 val tint = c.color.resolve()
                 Row(Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { picked = c.raw }
-                        .background(if (picked == c.raw) tint.copy(alpha = 0.10f) else Color.Transparent, RoundedCornerShape(12.dp))
+                        .background(if (picked == c.raw) tint.copy(alpha = 0.10f) else Color.Transparent, RoundedCornerShape(ForgeMetrics.buttonRadius))
                         .padding(ForgeMetrics.space3),
                     verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {

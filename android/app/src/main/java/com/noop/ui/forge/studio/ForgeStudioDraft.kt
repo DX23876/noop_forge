@@ -252,7 +252,7 @@ private fun DraftButton(text: String, prominent: Boolean, modifier: Modifier = M
         destructive -> ForgeTokens.Color.systemRed.resolve()
         else -> accent
     }
-    Row(modifier.clip(RoundedCornerShape(12.dp)).background(if (prominent && enabled) accent else studioFill())
+    Row(modifier.clip(RoundedCornerShape(ForgeMetrics.buttonRadius)).background(if (prominent && enabled) accent else studioFill())
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

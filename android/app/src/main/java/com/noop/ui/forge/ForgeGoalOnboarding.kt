@@ -163,7 +163,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
                     if (d.hasTargetDate) {
                         Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(java.util.Date((d.targetDate * 1000).toLong())),
                              style = Forge.type.body, color = Forge.colors.accent,
-                             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Forge.colors.inset)
+                             modifier = Modifier.clip(RoundedCornerShape(ForgeMetrics.innerRadius)).background(Forge.colors.inset)
                                  .clickable(role = Role.Button) { picking = true }.padding(horizontal = 12.dp, vertical = 8.dp))
                     }
                 }
@@ -175,7 +175,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
                         pair.forEach { (id, label) ->
                             val on = id in d.tags
                             Text(label, style = Forge.type.subhead, color = if (on) Forge.colors.accent else Forge.colors.text,
-                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(ForgeMetrics.buttonRadius))
                                      .background(if (on) Forge.colors.accent.copy(alpha = 0.12f) else Forge.colors.inset)
                                      .clickable(role = Role.Button) { edit(d.copy(tags = if (on) d.tags - id else d.tags + id)) }
                                      .padding(horizontal = 12.dp, vertical = 10.dp))
@@ -216,7 +216,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
             if (d.step > 0) TextButton(onClick = { call(d, "back") }) { Text(l["back"].orEmpty(), color = Forge.colors.accent) }
             Spacer(Modifier.weight(1f))
             val last = d.step == s.steps - 1
-            Box(Modifier.alpha(if (s.canAdvance) 1f else 0.45f).clip(RoundedCornerShape(14.dp)).background(Forge.colors.accent)
+            Box(Modifier.alpha(if (s.canAdvance) 1f else 0.45f).clip(RoundedCornerShape(ForgeMetrics.panelRadius)).background(Forge.colors.accent)
                     .clickable(enabled = s.canAdvance, role = Role.Button) { if (last) attemptCommit() else call(d, "advance") }
                     .padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text(when { last -> l["set"]; d.step == 0 -> l["start"]; else -> l["next"] }.orEmpty(),
@@ -276,7 +276,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
 @Composable
 internal fun KindTile(kind: CoreGoalOnboarding.Kind, selected: Boolean, modifier: Modifier, onTap: () -> Unit) {
     val colors = Forge.colors
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.panelRadius)
     Column(modifier.heightIn(min = 96.dp).clip(shape)
             .background(if (selected) colors.accent.copy(alpha = 0.12f) else colors.inset)
             .then(if (selected) Modifier.border(1.5.dp, colors.accent, shape) else Modifier)
