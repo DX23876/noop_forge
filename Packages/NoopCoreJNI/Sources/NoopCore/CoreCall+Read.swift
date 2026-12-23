@@ -15,6 +15,9 @@ extension CoreCall {
         func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
+        case "trends.page":
+            // The Trends page for one range (`TrendsPageModel`): figures, sentences and spoken lines, read once.
+            return CoreRead.json(await CoreTrendsPage.page(reader: reader, args: args))
         case "trends.wearCalendar":
             // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
             return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))

@@ -96,7 +96,7 @@ final class TrendsSummaryTests: XCTestCase {
     }
 
     func testRecoveryIsPlacedInTheNormalRangeOrGivenADirection() {
-        let steady = series(400) { 40 + Double($0 % 30) }
+        let steady = series(400) { 40 + Double(($0 * 7) % 30) }
         XCTAssertEqual(summary(steady, steady, span: 7).recovery, .normal)
         XCTAssertEqual(summary(series(120) { $0 >= 113 ? 10 : 40 + Double($0 % 30) }, steady, span: 7).recovery, .below)
         XCTAssertEqual(summary(series(120) { $0 >= 113 ? 95 : 40 + Double($0 % 30) }, steady, span: 7).recovery, .above)
