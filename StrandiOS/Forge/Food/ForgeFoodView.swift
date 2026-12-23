@@ -111,7 +111,7 @@ struct ForgeFoodView: View {
                 }
                 // As the tab's root only: pushed from elsewhere the page is one day's food, not the tab.
                 if onProfile != nil {
-                    ForgeAllInFooter(tab: .nutrition, groups: ForgeAllIn.nutrition(openSettings: openSettings))
+                    ForgeAllInFooter(tab: .nutrition, groups: ForgeAllIn.groups(.nutrition, actions: [.foodData: openSettings]))
                 }
             }
             .padding(.horizontal, 16)

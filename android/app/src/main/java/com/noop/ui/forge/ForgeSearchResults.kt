@@ -27,9 +27,13 @@ internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchR
     val context = LocalContext.current
     val metrics = remember { exploreMetrics() }
     val screens = remember(query) { MoreDest.entries.filter { it.shown(context) } }
+    val table = rememberAppPages()
     val settings = remember(watchActive) { SETTINGS_SEARCH_ENTRIES.filter { !(watchActive && it.strapOnly) } }
-    val rows = remember(query, watchActive) {
-        metrics.map { listOf(it.second, it.third) } + screens.map { listOf(context.getString(it.titleRes)) + it.keywords } +
+    val rows = remember(query, watchActive, table) {
+        metrics.map { listOf(it.second, it.third) } + screens.map { d ->
+            val page = table?.search?.get(d.page)
+            listOf(context.getString(d.titleRes)) + d.keywords + (page?.let { listOf(it.title) + it.keywords } ?: emptyList())
+        } +
             settings.map { listOf(context.getString(it.titleRes)) + it.keywords }
     }
     fun results(hit: (Int) -> Boolean, settled: Boolean): SearchResults {

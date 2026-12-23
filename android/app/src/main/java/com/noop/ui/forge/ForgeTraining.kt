@@ -574,23 +574,20 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             }
         }
         // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS), with the workout settings that
-        // left the header's sliders. Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both
-        // phones colour it alike.
-        if (ForgeDesign.preview) ForgeAllInFooter(stringResource(R.string.f_all_in_training), listOf(
-            AllInGroup(stringResource(R.string.f_group_train), listOf(
-                MoreDest.WeekPlan.allIn(MenuTopic.training.hue, "What is planned for each day") { page = TrainingPage.WeekPlan },
-                MoreDest.Routines.allIn(MenuHue.brown, "Plans, library and imports") { page = TrainingPage.PlanLibrary },
-                MoreDest.Goals.allIn(MenuTopic.goals.hue, "Week, month and long term") { more.push(MoreRoute.Dest(it)) })),
-            AllInGroup(stringResource(R.string.f_group_understand), listOf(
-                MoreDest.Workouts.allIn(MenuHue.green, "Thirteen weeks at a glance") { page = TrainingPage.Workouts },
-                MoreDest.Strength.allIn(MenuHue.indigo, "Volume, sessions and muscles") { page = TrainingPage.Strength },
-                MoreDest.Muscles.allIn(MenuTopic.body.hue, "Balance, fatigue and strength on a body map") { page = TrainingPage.Muscles },
-                MoreDest.Cardio.allIn(MenuTopic.heart.hue, "Load, pace and bests") { page = TrainingPage.Cardio },
-                MoreDest.TrainingLoad.allIn(MenuHue.teal, "Both lanes against your usual") { page = TrainingPage.Load },
-                MoreDest.Fitness.allIn(MenuHue.purple, "What your training builds") { page = TrainingPage.Fitness })),
-            AllInGroup(stringResource(R.string.nav_settings), listOf(
-                AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.device.hue,
-                           subtitle = "Sets, rest timers and weights") { tuning = true }))))
+        // left the header's sliders.
+        if (ForgeDesign.preview) ForgeAllInFooter(AllInTab.training, mapOf("trainingSettings" to { tuning = true })) { dest ->
+            when (dest) {
+                MoreDest.WeekPlan -> page = TrainingPage.WeekPlan
+                MoreDest.Routines -> page = TrainingPage.PlanLibrary
+                MoreDest.Workouts -> page = TrainingPage.Workouts
+                MoreDest.Strength -> page = TrainingPage.Strength
+                MoreDest.Muscles -> page = TrainingPage.Muscles
+                MoreDest.Cardio -> page = TrainingPage.Cardio
+                MoreDest.TrainingLoad -> page = TrainingPage.Load
+                MoreDest.Fitness -> page = TrainingPage.Fitness
+                else -> more.push(MoreRoute.Dest(dest))
+            }
+        }
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }

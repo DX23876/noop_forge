@@ -98,6 +98,7 @@ object AppLanguagePrefs {
     internal suspend fun applyToCore(context: Context) {
         withContext(Dispatchers.IO) { com.noop.core.CoreShadow.applyLanguage(context) }
         com.noop.core.StudioText.reset()
+        com.noop.core.CorePages.reset()
         com.noop.core.CoreSportName.forget()
         com.noop.ui.forge.ForgeTabCache.forgetWords()
     }

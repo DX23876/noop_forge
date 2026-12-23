@@ -138,7 +138,7 @@ struct ForgeTrainingView: View {
                         case .history:
                             history
                         }
-                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.training(openSettings: { settingsOpen = true }))
+                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.groups(.training, actions: [.trainingSettings: { settingsOpen = true }]))
                     }
                     .padding(.horizontal, 16)
                     .offset(x: pageShift)

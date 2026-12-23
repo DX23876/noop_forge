@@ -306,34 +306,16 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         // "All in Health" (navigation round 2026-12-17, as iOS's `ForgeHealthAllIn`): everything the tab
                         // holds, one tap each, in place of the Vitals, Body and Mind area pages. The weekly report and
                         // the daily rhythm moved here from the long-term section.
-                        ForgeAllInFooter(stringResource(R.string.f_all_in_health), listOf(
-                            AllInGroup(stringResource(R.string.f_group_heart), listOfNotNull(
-                                MoreDest.Vitals.allIn(MenuTopic.heart.hue, "Each vital against your usual", onOpen = { open(it) }),
-                                MoreDest.Live.allIn(MenuHue.orange, "Heart rate as it happens", onOpen = { open(it) }),
-                                // More rows than hues: no hue twice in one group; the hues are iOS's, row for row.
-                                MoreDest.HeartDay.allIn(MenuHue.yellow, "The whole day, beat by beat") { fullDayOpen = true },
-                                MoreDest.Ecg.allIn(MenuHue.cyan, "Saved readings", onOpen = { open(it) }),
-                                // A watch never stores the R-R intervals the beat-to-beat picture reads (as iOS's list).
-                                if (MoreDest.BeatRhythm.shown(context)) MoreDest.BeatRhythm.allIn(MenuHue.indigo, "Beat to beat, experimental", onOpen = { open(it) }) else null)),
-                            AllInGroup(stringResource(R.string.f_group_body), listOfNotNull(
-                                MoreDest.Weight.allIn(MenuTopic.body.hue, "Weigh-ins and trend", onOpen = { open(it) }),
-                                MoreDest.Body.allIn(MenuHue.teal, "Measurements and composition", onOpen = { open(it) }),
-                                MoreDest.Biomarkers.allIn(MenuHue.blue, "Blood tests, blood pressure", onOpen = { open(it) }),
-                                if (cycleOn) MoreDest.Cycle.allIn(MenuHue.brown, "Phase, period and your nights") { cycleOpen = true } else null)),
-                            AllInGroup(stringResource(R.string.f_group_mind), listOf(
-                                MoreDest.Stress.allIn(MenuTopic.mind.hue, "Through the day", onOpen = { open(it) }),
-                                MoreDest.Mood.allIn(MenuHue.green, "How your days felt") { openMeasure("mood") },
-                                MoreDest.Breathe.allIn(MenuHue.indigo, "Guided breathing", onOpen = { open(it) }))),
-                            AllInGroup(stringResource(R.string.f_group_over_time), listOfNotNull(
-                                if (MoreDest.AgeLess.shown(context)) MoreDest.AgeLess.allIn(MenuTopic.goals.hue, "Your health age and fitness age", onOpen = { open(it) }) else null,
-                                MoreDest.Trends.allIn(MenuTopic.neutral.hue, "Charge, Effort and Rest over months") { trendsOpen = true },
-                                MoreDest.WeeklyReport.allIn(MenuTopic.journal.hue, "Your week read back") { weeklyOpen = true },
-                                if (MoreDest.RhythmAge.shown(context)) MoreDest.RhythmAge.allIn(MenuTopic.sleep.hue, "Your rhythm age", lab = true, onOpen = { open(it) }) else null)),
-                            AllInGroup(stringResource(R.string.f_group_discover), listOf(
-                                MoreDest.Insights.allIn(MenuTopic.coach.hue, "What went together with your scores", onOpen = { open(it) }),
-                                AllInEntry(stringResource(R.string.f_all_metrics), Icons.Rounded.Explore, MenuTopic.device.hue,
-                                           subtitle = "Every measure and its history") { open(MoreDest.Explore) },
-                                MoreDest.Compare.allIn(MenuTopic.water.hue, "Measures side by side", onOpen = { open(it) })))))
+                        ForgeAllInFooter(AllInTab.health) { dest ->
+                            when (dest) {
+                                MoreDest.HeartDay -> fullDayOpen = true
+                                MoreDest.Cycle -> cycleOpen = true
+                                MoreDest.Mood -> openMeasure("mood")
+                                MoreDest.Trends -> trendsOpen = true
+                                MoreDest.WeeklyReport -> weeklyOpen = true
+                                else -> open(dest)
+                            }
+                        }
                     }
                 }
             }

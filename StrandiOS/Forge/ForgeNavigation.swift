@@ -63,15 +63,12 @@ struct ForgeAllInEntry: Identifiable {
     let subtitle: String
     let symbol: String
     let target: Target
-    /// The topic whose colour the symbol takes (`MenuTopic`), written at each entry so a check can read them.
+    /// The topic whose colour the symbol takes.
     let topic: MenuTopic
     /// A Lab feature: the row says so before its subtitle.
     var lab = false
     /// A free hue in place of the topic's, where another row of the same list already shows that colour.
     var hue: AppleInspiredColorRole? = nil
-    /// English search words for the app's search, which takes every page of these lists (`ForgeSearchView.screens`).
-    /// Only on rows the search does not already carry with words of its own.
-    var keywords: [String] = []
     var id: String { title }
 }
 
@@ -139,149 +136,145 @@ struct ForgeAllInFooter: View {
     }
 }
 
-/// The groups of each tab's list. Every entry names the page it opens, and no page is listed under two tabs, except
-/// goals, which the owner wants under Training as well as on the "You" page (decision 2). Every entry names its
-/// topic, and a `hue` where its list already shows the topic's colour: no colour twice in one list, except in
-/// Health's, which holds more rows than there are hues (each of its groups keeps its colours apart).
+/// What the iPhone adds to the shared page table (`AppPages`): each page's symbol and the route that opens it. A page
+/// added to the table does not compile here until it has both.
+extension AppPages.ID {
+    var symbol: String {
+        switch self {
+        case .charge: return "bolt.heart"
+        case .momentum: return "bolt.horizontal"
+        case .messages: return "bell"
+        case .arrangeToday, .allMetrics: return "square.grid.2x2"
+        case .weekPlan, .weeklyReport: return "calendar"
+        case .routines, .whatNoopReads: return "list.bullet.rectangle"
+        case .goals: return "flag"
+        case .workouts, .intervalsICU: return "figure.run"
+        case .strength: return "dumbbell"
+        case .muscles: return "figure.strengthtraining.traditional"
+        case .endurance: return "figure.run.circle"
+        case .trainingLoad: return "chart.bar"
+        case .fitness, .trends: return "chart.line.uptrend.xyaxis"
+        case .trainingSettings, .foodData: return "slider.horizontal.3"
+        case .energyDay: return "flame"
+        case .energyPlan: return "target"
+        case .water: return "drop"
+        case .alarms: return "alarm"
+        case .addSleep: return "plus"
+        case .jetLag: return "airplane"
+        case .vitals: return "heart"
+        case .live: return "waveform.path.ecg"
+        case .heartDay: return "chart.xyaxis.line"
+        case .ecg, .appleHealth: return "heart.text.square"
+        case .heartRhythm: return "waveform.path"
+        case .weight: return "scalemass"
+        case .body: return "figure.stand"
+        case .healthRecords: return "testtube.2"
+        case .cycle: return "drop.circle"
+        case .stress: return "bolt.heart"
+        case .mood: return "face.smiling"
+        case .breathe: return "wind"
+        case .ageless: return "hourglass"
+        case .dailyRhythm: return "sun.and.horizon"
+        case .whatWorks: return "lightbulb"
+        case .compare: return "arrow.left.arrow.right"
+        case .food: return "fork.knife"
+        case .journal: return "book.closed"
+        case .coach: return "bubble.left.and.text.bubble.right"
+        case .scoringModel: return "brain.head.profile"
+        case .valuesBySource, .dataSources: return "square.stack.3d.up"
+        case .devices, .strap: return "sensor.tag.radiowaves.forward"
+        case .powerSaving: return "battery.25percent"
+        case .backup: return "externaldrive"
+        case .automations: return "bolt"
+        case .selfHostedPush: return "arrow.up.forward.app"
+        case .testCentre: return "stethoscope"
+        case .miBand: return "figure.walk.motion"
+        case .siri: return "mic"
+        }
+    }
+
+    /// Nil for an action, which its tab hands over (`ForgeAllIn.groups`).
+    var target: ForgeSearchView.Target? {
+        switch self {
+        case .charge: return .forge(.charge)
+        case .momentum: return .more(.momentum)
+        case .messages: return .forge(.inbox)
+        case .weekPlan: return .forge(.weekPlan)
+        case .routines: return .more(.training)
+        case .goals: return .tab(.goals)
+        case .workouts: return .forge(.workouts)
+        case .strength: return .forge(.strength)
+        case .muscles: return .forge(.muscles)
+        case .endurance: return .tab(.cardio)
+        case .trainingLoad: return .tab(.trainingLoad)
+        case .fitness: return .forge(.fitnessProgress)
+        case .energyDay: return .tab(.energy)
+        case .energyPlan: return .more(.energyPlan)
+        case .water: return .tab(.hydration)
+        case .alarms: return .more(.alarms)
+        case .jetLag: return .forge(.jetLag)
+        case .vitals: return .forge(.vitalBands)
+        case .live: return .more(.live)
+        case .heartDay: return .tab(.fullDayChart)
+        case .ecg: return .more(.ecg)
+        case .heartRhythm: return .more(.rhythm)
+        case .weight: return .tab(.weight)
+        case .body: return .more(.body)
+        case .healthRecords: return .more(.labBook)
+        case .cycle: return .forge(.cycle)
+        case .stress: return .tab(.stress)
+        case .mood: return .tab(.metricSourced(key: "mood", source: "noop-mood"))
+        case .breathe: return .more(.breathe)
+        case .ageless: return .forge(.ageless)
+        case .trends: return .tab(.trends)
+        case .weeklyReport: return .forge(.weeklyReport)
+        case .dailyRhythm: return .more(.rhythmAge)
+        case .whatWorks: return .more(.insightsHub)
+        case .allMetrics: return .more(.explore)
+        case .compare: return .more(.compare)
+        case .food: return .forge(.food)
+        case .journal: return .more(.insights)
+        case .coach: return .more(.coach)
+        case .scoringModel: return .more(.intelligence)
+        case .valuesBySource: return .more(.fusedRecord)
+        case .devices: return .more(.devices)
+        case .dataSources: return .more(.dataSources)
+        case .strap: return .more(.settingsPage(.strap))
+        case .powerSaving: return .more(.settingsPage(.batteryRecording))
+        case .backup: return .more(.backupSync)
+        case .automations: return .more(.automations)
+        case .intervalsICU: return .more(.intervalsICU)
+        case .selfHostedPush: return .more(.selfHostedPush)
+        case .testCentre: return .more(.testCentre)
+        case .whatNoopReads: return .more(.noopLimitations)
+        case .appleHealth: return .more(.appleHealth)
+        case .miBand: return .more(.miBand)
+        case .siri: return .more(.siriShortcuts)
+        case .arrangeToday, .trainingSettings, .foodData, .addSleep: return nil
+        }
+    }
+}
+
+/// A tab's "All in" list: the rows both phones share (`AppPages.list`), with this phone's symbols and routes.
 enum ForgeAllIn {
-    static func today(openInbox: @escaping () -> Void, arrange: @escaping () -> Void) -> [ForgeAllInGroup] {
-        [ForgeAllInGroup(title: nil, entries: [
-            ForgeAllInEntry(title: String(localized: "Charge"), subtitle: String(localized: "Why it is where it is"),
-                            symbol: "bolt.heart", target: .forge(.charge), topic: .heart, keywords: ["recovery", "charge", "readiness"]),
-            ForgeAllInEntry(title: String(localized: "Momentum"), subtitle: String(localized: "What is next"),
-                            symbol: "bolt.horizontal", target: .more(.momentum), topic: .goals),
-            ForgeAllInEntry(title: String(localized: "Messages"), subtitle: String(localized: "Letters from the coach and app messages"),
-                            symbol: "bell", target: .action(openInbox), topic: .coach),
-            ForgeAllInEntry(title: String(localized: "Arrange Today"), subtitle: String(localized: "Choose and order the tiles"),
-                            symbol: "square.grid.2x2", target: .action(arrange), topic: .device),
-        ])]
-    }
-
-    static func training(openSettings: @escaping () -> Void) -> [ForgeAllInGroup] {
-        [ForgeAllInGroup(title: String(localized: "Train"), entries: [
-            ForgeAllInEntry(title: String(localized: "This week's plan"), subtitle: String(localized: "What is planned for each day"),
-                            symbol: "calendar", target: .forge(.weekPlan), topic: .training),
-            ForgeAllInEntry(title: String(localized: "Routines and exercises"), subtitle: String(localized: "Plans, library and imports"),
-                            symbol: "list.bullet.rectangle", target: .more(.training), topic: .training, hue: .brown,
-                            keywords: ["routine", "exercise library", "import", "hevy"]),
-            ForgeAllInEntry(title: String(localized: "Goals"), subtitle: String(localized: "Week, month and long term"),
-                            symbol: "flag", target: .tab(.goals), topic: .goals),
-         ]),
-         ForgeAllInGroup(title: String(localized: "Understand"), entries: [
-            ForgeAllInEntry(title: String(localized: "Workouts"), subtitle: String(localized: "Thirteen weeks at a glance"),
-                            symbol: "figure.run", target: .forge(.workouts), topic: .training, hue: .green),
-            ForgeAllInEntry(title: String(localized: "Strength"), subtitle: String(localized: "Volume, sessions and muscles"),
-                            symbol: "dumbbell", target: .forge(.strength), topic: .training, hue: .indigo),
-            ForgeAllInEntry(title: String(localized: "Muscles"), subtitle: String(localized: "Balance, fatigue and strength on a body map"),
-                            symbol: "figure.strengthtraining.traditional", target: .forge(.muscles), topic: .body),
-            ForgeAllInEntry(title: String(localized: "Endurance"), subtitle: String(localized: "Load, pace and bests"),
-                            symbol: "figure.run.circle", target: .tab(.cardio), topic: .heart),
-            ForgeAllInEntry(title: String(localized: "Training load"), subtitle: String(localized: "Both lanes against your usual"),
-                            symbol: "chart.bar", target: .tab(.trainingLoad), topic: .training, hue: .teal),
-            ForgeAllInEntry(title: String(localized: "Fitness and progress"), subtitle: String(localized: "What your training builds"),
-                            symbol: "chart.line.uptrend.xyaxis", target: .forge(.fitnessProgress), topic: .training, hue: .purple,
-                            keywords: ["fitness test", "walk test", "vo2max", "progress"]),
-         ]),
-         ForgeAllInGroup(title: String(localized: "Settings"), entries: [
-            ForgeAllInEntry(title: TrainingFlagshipText.trainingSettings, subtitle: String(localized: "Sets, rest timers and weights"),
-                            symbol: "slider.horizontal.3", target: .action(openSettings), topic: .device),
-         ])]
-    }
-
-    static func nutrition(openSettings: @escaping () -> Void) -> [ForgeAllInGroup] {
-        [ForgeAllInGroup(title: nil, entries: [
-            ForgeAllInEntry(title: String(localized: "Energy"), subtitle: String(localized: "Burned and eaten"),
-                            symbol: "flame", target: .tab(.energy), topic: .food),
-            ForgeAllInEntry(title: String(localized: "Energy plan"), subtitle: String(localized: "Maintenance, deficit and what it takes"),
-                            symbol: "target", target: .more(.energyPlan), topic: .goals),
-            ForgeAllInEntry(title: String(localized: "Water"), subtitle: String(localized: "Today and the last week"),
-                            symbol: "drop", target: .tab(.hydration), topic: .water),
-            ForgeAllInEntry(title: String(localized: "Food data"), subtitle: String(localized: "Targets, sources and reminders"),
-                            symbol: "slider.horizontal.3", target: .action(openSettings), topic: .device),
-        ])]
-    }
-
-    static func sleep(addSleep: @escaping () -> Void) -> [ForgeAllInGroup] {
-        [ForgeAllInGroup(title: nil, entries: [
-            ForgeAllInEntry(title: String(localized: "Alarms"), subtitle: String(localized: "Wake alarm and wind-down"),
-                            symbol: "alarm", target: .more(.alarms), topic: .sleep),
-            ForgeAllInEntry(title: String(localized: "Add a sleep"), subtitle: String(localized: "A night or a nap the strap missed"),
-                            symbol: "plus", target: .action(addSleep), topic: .sleep, hue: .purple),
-            ForgeAllInEntry(title: String(localized: "Plan a time zone change"),
-                            subtitle: String(localized: "Light and sleep times for a trip"),
-                            symbol: "airplane", target: .forge(.jetLag), topic: .sleep, hue: .teal,
-                            keywords: ["jet lag", "time zone", "travel", "trip", "flight"]),
-        ])]
-    }
-
-    /// Health's groups (decisions 8 and 10): heart, body, mind, the long view and what to discover. Lab features
-    /// appear only while their switch is on and the strap can feed them.
-    static func health(cycle: Bool, ageless: Bool, dailyRhythm: Bool, beatToBeat: Bool = true) -> [ForgeAllInGroup] {
-        var heart = [
-            ForgeAllInEntry(title: String(localized: "Your vitals"), subtitle: String(localized: "Each vital against your usual"),
-                            symbol: "heart", target: .forge(.vitalBands), topic: .heart),
-            ForgeAllInEntry(title: String(localized: "Live readings"), subtitle: String(localized: "Heart rate as it happens"),
-                            symbol: "waveform.path.ecg", target: .more(.live), topic: .heart, hue: .orange),
-            ForgeAllInEntry(title: String(localized: "Heart rate"), subtitle: String(localized: "The whole day, beat by beat"),
-                            symbol: "chart.xyaxis.line", target: .tab(.fullDayChart), topic: .heart, hue: .yellow),
-            ForgeAllInEntry(title: String(localized: "ECG"), subtitle: String(localized: "Saved readings"),
-                            symbol: "heart.text.square", target: .more(.ecg), topic: .heart, hue: .cyan),
-        ]
-        // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
-        if beatToBeat {
-            heart.append(ForgeAllInEntry(title: String(localized: "Heart rhythm"), subtitle: String(localized: "Beat to beat, experimental"),
-                                         symbol: "waveform.path", target: .more(.rhythm), topic: .heart, hue: .indigo))
+    /// `actions` are the rows the tab itself carries out: its sheets, and a page it presents in its own way.
+    static func groups(_ tab: AppPages.Tab, _ switches: AppPages.Switches = AppPages.Switches(),
+                       actions: [AppPages.ID: () -> Void] = [:]) -> [ForgeAllInGroup] {
+        AppPages.list(tab, switches).map { group in
+            ForgeAllInGroup(title: group.title, entries: group.rows.compactMap { row in
+                let target: ForgeAllInEntry.Target
+                if let action = actions[row.id] {
+                    target = .action(action)
+                } else if let page = row.id.target {
+                    target = page.entry
+                } else {
+                    return nil
+                }
+                return ForgeAllInEntry(title: AppPages.title(row.id), subtitle: row.subtitle, symbol: row.id.symbol, target: target,
+                                       topic: MenuTopic(rawValue: row.topic.rawValue) ?? .neutral, lab: row.lab,
+                                       hue: row.hue.flatMap { AppleInspiredColorRole(rawValue: $0.rawValue) })
+            })
         }
-        var body = [
-            ForgeAllInEntry(title: String(localized: "Weight"), subtitle: String(localized: "Weigh-ins and trend"),
-                            symbol: "scalemass", target: .tab(.weight), topic: .body),
-            ForgeAllInEntry(title: String(localized: "Body"), subtitle: String(localized: "Measurements and composition"),
-                            symbol: "figure.stand", target: .more(.body), topic: .body, hue: .teal),
-            ForgeAllInEntry(title: String(localized: "Health records"), subtitle: String(localized: "Blood tests, blood pressure"),
-                            symbol: "testtube.2", target: .more(.labBook), topic: .body, hue: .blue),
-        ]
-        if cycle {
-            body.append(ForgeAllInEntry(title: String(localized: "Cycle"), subtitle: String(localized: "Phase, period and your nights"),
-                                        symbol: "drop.circle", target: .forge(.cycle), topic: .body, hue: .brown,
-                                        keywords: ["cycle awareness", "period"]))
-        }
-        let mind = [
-            ForgeAllInEntry(title: String(localized: "Stress"), subtitle: String(localized: "Through the day"),
-                            symbol: "bolt.heart", target: .tab(.stress), topic: .mind),
-            ForgeAllInEntry(title: String(localized: "Mood"), subtitle: String(localized: "How your days felt"),
-                            symbol: "face.smiling", target: .tab(.metricSourced(key: "mood", source: "noop-mood")), topic: .mind, hue: .green,
-                            keywords: ["mood", "feeling"]),
-            ForgeAllInEntry(title: String(localized: "Breathe"), subtitle: String(localized: "Guided breathing"),
-                            symbol: "wind", target: .more(.breathe), topic: .mind, hue: .indigo),
-        ]
-        var long = [
-            ForgeAllInEntry(title: String(localized: "Trends"), subtitle: String(localized: "Charge, Effort and Rest over months"),
-                            symbol: "chart.line.uptrend.xyaxis", target: .tab(.trends), topic: .neutral),
-            ForgeAllInEntry(title: String(localized: "Weekly report"), subtitle: String(localized: "Your week read back"),
-                            symbol: "calendar", target: .forge(.weeklyReport), topic: .journal,
-                            keywords: ["weekly report", "week in review", "recap", "summary"]),
-        ]
-        if ageless {
-            long.insert(ForgeAllInEntry(title: "AgeLess", subtitle: String(localized: "Your health age and fitness age"),
-                                        symbol: "hourglass", target: .forge(.ageless), topic: .goals), at: 0)
-        }
-        if dailyRhythm {
-            long.append(ForgeAllInEntry(title: String(localized: "Daily rhythm"), subtitle: String(localized: "Your rhythm age"),
-                                        symbol: "sun.and.horizon", target: .more(.rhythmAge), topic: .sleep, lab: true))
-        }
-        let discover = [
-            ForgeAllInEntry(title: String(localized: "What works"), subtitle: String(localized: "What went together with your scores"),
-                            symbol: "lightbulb", target: .more(.insightsHub), topic: .coach),
-            ForgeAllInEntry(title: String(localized: "All metrics"), subtitle: String(localized: "Every measure and its history"),
-                            symbol: "square.grid.2x2", target: .more(.explore), topic: .device),
-            ForgeAllInEntry(title: String(localized: "Compare"), subtitle: String(localized: "Measures side by side"),
-                            symbol: "arrow.left.arrow.right", target: .more(.compare), topic: .water),
-        ]
-        return [ForgeAllInGroup(title: String(localized: "Heart"), entries: heart),
-                ForgeAllInGroup(title: String(localized: "Body"), entries: body),
-                ForgeAllInGroup(title: String(localized: "Mind"), entries: mind),
-                ForgeAllInGroup(title: String(localized: "Over time"), entries: long),
-                ForgeAllInGroup(title: String(localized: "Discover"), entries: discover)]
     }
 }
 
@@ -296,10 +289,10 @@ struct ForgeHealthAllIn: View {
     @State private var dailyRhythm = false
 
     var body: some View {
-        ForgeAllInFooter(tab: .health, groups: ForgeAllIn.health(
+        ForgeAllInFooter(tab: .health, groups: ForgeAllIn.groups(.health, AppPages.Switches(
             cycle: !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies),
             ageless: HealthspanFeature.isEnabled,
-            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch))
+            dailyRhythm: dailyRhythm, beatToBeat: !repo.activeDeviceIsAppleWatch)))
             // empty-card: Health's groups always hold entries
             .task(id: "\(repo.refreshSeq)|\(rhythmAgeEnabled)") {
                 dailyRhythm = RhythmAgeFeature.isShown(repo: repo, enabled: rhythmAgeEnabled)
@@ -312,8 +305,9 @@ struct ForgeTodayAllIn: View {
     @EnvironmentObject private var router: NavRouter
 
     var body: some View {
-        ForgeAllInFooter(tab: .today, groups: ForgeAllIn.today(openInbox: { router.presentUpdatesInbox = true },
-                                                               arrange: { router.presentTodayCustomization = true }))
+        ForgeAllInFooter(tab: .today, groups: ForgeAllIn.groups(.today, actions: [
+            .messages: { router.presentUpdatesInbox = true }, .arrangeToday: { router.presentTodayCustomization = true },
+        ]))
     }
 }
 
@@ -333,7 +327,7 @@ struct ForgeSleepAllIn: View {
     @EnvironmentObject private var router: NavRouter
 
     var body: some View {
-        ForgeAllInFooter(tab: .sleep, groups: ForgeAllIn.sleep(addSleep: { router.presentSleepAdd = true }))
+        ForgeAllInFooter(tab: .sleep, groups: ForgeAllIn.groups(.sleep, actions: [.addSleep: { router.presentSleepAdd = true }]))
     }
 }
 

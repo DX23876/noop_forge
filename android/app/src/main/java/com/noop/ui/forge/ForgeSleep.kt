@@ -464,13 +464,14 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         ForgeBedtimeRegularityCard()
         ForgeFreeDaySleepCard()
         // "All in Sleep" at the foot of the tab (navigation round 2026-12-17, as iOS).
-        // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
-        if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
-            AllInGroup(stringResource(R.string.f_group_night), listOf(
-                MoreDest.Alarms.allIn(MenuTopic.sleep.hue, "Wake alarm and wind-down") { alarms = true },
-                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add, MenuHue.purple,
-                           subtitle = "A night or a nap the strap missed") { SleepArrival.requestAdd() },
-                MoreDest.JetLag.allIn(MenuHue.teal, "Light and sleep times for a trip") { jetLag = true }))))
+        if (LocalForgeOpenMore.current != null) ForgeAllInFooter(
+            AllInTab.sleep, mapOf("addSleep" to { SleepArrival.requestAdd() })) { dest ->
+            when (dest) {
+                MoreDest.JetLag -> jetLag = true
+                MoreDest.Alarms -> alarms = true
+                else -> Unit
+            }
+        }
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }

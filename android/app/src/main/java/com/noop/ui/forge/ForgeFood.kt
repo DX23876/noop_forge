@@ -793,15 +793,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         if (asTab) {
                             // "All in Nutrition" at the end of the page (navigation round 2026-12-17, as iOS): energy, water and the
                             // food data, each one tap. The food data left the header's sliders for this list.
-                            // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
-                            val openDest: (MoreDest) -> Unit = { more.push(MoreRoute.Dest(it)) }
-                            ForgeAllInFooter(stringResource(R.string.f_all_in_nutrition), listOf(
-                                AllInGroup(stringResource(R.string.f_group_eat_drink), listOfNotNull(
-                                    MoreDest.EnergyDay.allIn(MenuTopic.food.hue, "Burned and eaten", onOpen = openDest),
-                                    MoreDest.Energy.allIn(MenuTopic.goals.hue, "Maintenance, deficit and what it takes", onOpen = openDest),
-                                    if (MoreDest.Hydration.shown(context)) MoreDest.Hydration.allIn(MenuTopic.water.hue, "Today and the last week", onOpen = openDest) else null,
-                                    AllInEntry(stringResource(R.string.food_data_title), Icons.Rounded.Settings, MenuTopic.device.hue,
-                                               subtitle = "Targets, sources and reminders") { settings = true }))))
+                            ForgeAllInFooter(AllInTab.nutrition, mapOf("foodData" to { settings = true })) { more.push(MoreRoute.Dest(it)) }
                         }
                         // Room under the last row for the fixed button: its height, the gap under it and one above it, so
                         // the favourites on a short day scroll clear of it (unslop round 2026-12-18, as iOS's inset).

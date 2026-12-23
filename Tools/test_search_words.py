@@ -12,8 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "Packages/StrandCore/Sources/StrandCore/Search/SearchWordTable.swift"
-IOS = ["StrandiOS/Forge/ForgeSearchView.swift", "StrandiOS/Forge/ForgeNavigation.swift",
-       "Strand/Screens/SettingsSearchCatalog.swift"]
+PAGES = "Strand/Data/AppPages.swift"
+IOS = ["Strand/Screens/SettingsSearchCatalog.swift"]
 ANDROID = ["android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt",
            "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsSearch.kt"]
 
@@ -32,6 +32,14 @@ def finds(term: str, rows: list[str]) -> bool:
     return any(f" {term}{end}" in f" {row} " for row in rows)
 
 
+def page_words(only: set[str] | None = None) -> list[str]:
+    """The search words of the pages both phones share (`AppPages.keywords`), or of those one phone opens."""
+    text = (ROOT / PAGES).read_text(encoding="utf-8")
+    body = text[text.index("static func keywords("):text.index("static func searchable(")]
+    found = re.findall(r"case \.(\w+): return \[(.*?)\]", body, re.S)
+    return [words(s) for page, line in found if only is None or page in only for s in re.findall(r'"([^"]*)"', line)]
+
+
 class SearchWordsTest(unittest.TestCase):
     def setUp(self):
         text = (ROOT / TABLE).read_text(encoding="utf-8")
@@ -39,7 +47,8 @@ class SearchWordsTest(unittest.TestCase):
 
     def test_every_group_lands_on_both_phones(self):
         self.assertGreater(len(self.groups), 60)
-        ios, android = carried(IOS), carried(ANDROID)
+        opened = set(re.findall(r'page = "(\w+)"', (ROOT / ANDROID[0]).read_text(encoding="utf-8")))
+        ios, android = carried(IOS) + page_words(), carried(ANDROID) + page_words(opened)
         for group in self.groups:
             terms = [words(t) for t in group]
             self.assertTrue(any(finds(t, ios) for t in terms), f"nothing on the iPhone carries any of {group}")

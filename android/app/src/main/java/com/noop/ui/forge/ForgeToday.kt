@@ -695,15 +695,14 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         sections.forEach { drawSection(it) }
         }
         // "All in Today" at the foot of the page (navigation round 2026-12-17, as iOS).
-        if (ForgeDesign.preview && shown == today) ForgeAllInFooter(stringResource(R.string.f_all_in_today), listOf(
-            AllInGroup(stringResource(R.string.f_group_day), listOf(
-                MoreDest.Charge.allIn(MenuTopic.heart.hue, "Why it is where it is") { com.noop.widget.ScoreNavigation.open.value = "charge" },
-                MoreDest.Momentum.allIn(MenuTopic.goals.hue, "What is next") { more.push(MoreRoute.Dest(it)) },
-                MoreDest.Inbox.allIn(MenuTopic.coach.hue, "Letters from the coach and app messages") { updatesOpen = true },
-                AllInEntry(stringResource(R.string.f_arrange_today), Icons.Rounded.Tune, MenuTopic.device.hue,
-                           subtitle = "Choose and order the tiles") {
-                    arranging = DashboardStylePrefs.style(context)
-                }))))
+        if (ForgeDesign.preview && shown == today) ForgeAllInFooter(
+            AllInTab.today, mapOf("arrangeToday" to { arranging = DashboardStylePrefs.style(context) })) { dest ->
+            when (dest) {
+                MoreDest.Charge -> com.noop.widget.ScoreNavigation.open.value = "charge"
+                MoreDest.Inbox -> updatesOpen = true
+                else -> more.push(MoreRoute.Dest(dest))
+            }
+        }
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,

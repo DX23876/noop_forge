@@ -206,6 +206,8 @@ public enum CoreCall {
         if op == "stress.daily" { return CoreStress.daily(args) }
         // The search (`SearchWords`) and the strap alarm that follows the phone alarm (`PhoneAlarmFollow`) need no
         // store either.
+        // The pages and the tabs' lists (`AppPages`) need only the switches Kotlin names.
+        if op == "pages.all", let answer = CoreAppPages.all(args) { return answer }
         if op == "search.hits", let answer = CoreSearch.hits(args) { return answer }
         // The week's HRV against the usual (`HRVWeek`) reads the nights the page hands over.
         if op == "hrv.week", let answer = CoreHRVWeek.read(args) { return answer }
