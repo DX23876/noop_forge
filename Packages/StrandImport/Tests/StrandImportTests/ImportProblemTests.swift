@@ -15,12 +15,14 @@ final class ImportProblemTests: XCTestCase {
 
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: dir) }
 
-    private func zip(_ entries: [(String, String)], named name: String = "export.zip") throws -> URL {
+    private func zip(_ entries: [(String, String)], named name: String = "export.zip",
+                     packed: Bool = false) throws -> URL {
         let url = dir.appendingPathComponent(name)
         let archive = try Archive(url: url, accessMode: .create)
         for (path, text) in entries {
             let data = Data(text.utf8)
-            try archive.addEntry(with: path, type: .file, uncompressedSize: Int64(data.count)) { position, size in
+            try archive.addEntry(with: path, type: .file, uncompressedSize: Int64(data.count),
+                                 compressionMethod: packed ? .deflate : .none) { position, size in
                 data.subdata(in: Int(position)..<Int(position) + size)
             }
         }
@@ -81,9 +83,9 @@ final class ImportProblemTests: XCTestCase {
 
     func testATableThatCannotBeReadIsDamagedNotTheWrongFile() throws {
         for (name, run) in [("physiological_cycles.csv", whoop), ("export.xml", health)] {
-            let url = try zip([(name, cycles)], named: "\(name).zip")
-            // One byte of the stored contents, behind the 30 byte header and the name: the checksum no longer fits.
-            try edit(url) { $0[30 + name.utf8.count + 5] ^= 0xFF }
+            let url = try zip([(name, cycles)], named: "\(name).zip", packed: true)
+            // The first byte of the packed contents, behind the 30 byte header and the name: no packed block begins so.
+            try edit(url) { $0[30 + name.utf8.count] = 0xFF }
             XCTAssertEqual(run(url), .damaged, name)
         }
     }
