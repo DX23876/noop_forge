@@ -421,7 +421,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                  modifier = Modifier.semantics { heading() })
             if (showsDate) {
                 val locale = Locale.getDefault()
-                val date = LocalDate.now().format(DateTimeFormatter.ofPattern(
+                val date = com.noop.ui.logicalDayNow().format(DateTimeFormatter.ofPattern(
                     DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale))
                 Text(date, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
             }

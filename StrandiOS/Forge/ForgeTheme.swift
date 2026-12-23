@@ -612,7 +612,7 @@ struct ForgeLargeHeader<Trailing: View>: View {
     }
 
     private var dateText: some View {
-        Text(subtitle ?? Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
+        Text(subtitle ?? Repository.logicalDay(Date()).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
             .font(.system(.footnote, design: .rounded, weight: .medium))
             .foregroundStyle(ForgeColor.text.opacity(0.75))
             .lineLimit(1)

@@ -192,7 +192,8 @@ struct StudioAuditView: View {
     private var loadRamp: some View {
         Chart {
             ForEach(Array(audit.weeklyLoad.enumerated()), id: \.offset) { index, load in
-                BarMark(x: .value("Week", index + 1), y: .value("Load", load))
+                // A named column per week: a number scale draws hairlines for a plan of few weeks and cuts off the last.
+                BarMark(x: .value("Week", "\(index + 1)"), y: .value("Load", load), width: .ratio(0.7))
                     .foregroundStyle(index == week ? ForgeColor.effort
                                      : ForgeColor.effort.opacity(plan.isLighterWeek(index) ? 0.18 : 0.4))
                     .cornerRadius(3)
@@ -201,7 +202,7 @@ struct StudioAuditView: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             // Weeks count from one, as the board and the season band count them.
-            AxisMarks(values: Array(1...max(1, audit.weeklyLoad.count)).filter { ($0 - 1) % 3 == 0 }) {
+            AxisMarks(values: Array(1...max(1, audit.weeklyLoad.count)).filter { ($0 - 1) % 3 == 0 }.map { "\($0)" }) { _ in
                 AxisValueLabel()
             }
         }
