@@ -266,9 +266,12 @@ internal fun RaceSetupPage(open: JSONObject, onClose: () -> Unit, onSaved: (JSON
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Forge.colors.canvas).imePadding()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BarButton(StudioText.t("Cancel"), bold = false, onClick = close)
-                Box(Modifier.weight(1f))
-                BarButton(StudioText.t("Save"), bold = true, enabled = form != null && !saving) { save() }
+                Box(Modifier.weight(1f)) { BarButton(StudioText.t("Cancel"), bold = false, onClick = close) }
+                Text(StudioText.t("Race"), style = Forge.type.headline, color = Forge.colors.text, maxLines = 1,
+                     modifier = Modifier.semantics { heading() })
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    BarButton(StudioText.t("Save"), bold = true, enabled = form != null && !saving) { save() }
+                }
             }
             val f = form
             if (f == null) {

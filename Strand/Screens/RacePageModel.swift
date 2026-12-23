@@ -119,12 +119,12 @@ enum RacePage {
         var figures: [RacePageModel.Figure] = []
         if let left = s.daysLeft {
             figures.append(.init(value: left > 1 ? "\(left)" : RaceText.countdown(left),
-                                 label: left > 1 ? String(localized: "days to go") : String(localized: "Race day")))
+                                 label: left > 1 ? String(localized: "Days to go") : String(localized: "Race day")))
         }
         if let route = s.route {
             figures.append(.init(value: RaceUnits.distance(route.lengthM), label: String(localized: "Distance")))
             if !s.flat, route.hasElevation {
-                figures.append(.init(value: RaceUnits.height(route.ascentM), label: String(localized: "uphill")))
+                figures.append(.init(value: RaceUnits.height(route.ascentM), label: String(localized: "Uphill")))
             }
         }
         return RacePageModel(goalId: goal.id, title: title, subtitle: subtitle, photo: photo(goal), figures: figures,

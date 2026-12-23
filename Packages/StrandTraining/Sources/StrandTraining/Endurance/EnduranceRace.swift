@@ -165,15 +165,25 @@ public struct RaceDayForm: Codable, Equatable, Hashable, Sendable {
     /// Fitness on race day against today, by more than 5 percent.
     public var fitness: Direction
 
-    /// nil when the forecast does not reach the race or holds under two weeks to compare with. "Usual" is the middle
-    /// half of the form values of all other days, recorded and planned (assumption); "very fresh" is above all of them.
+    /// The last days before the race, taper or hard week, are what is judged and so never part of "usual".
+    static let judgedDays = 14
+
+    /// "Usual" is the middle half of the form values of the days before the last two weeks to the race, recorded and
+    /// planned (assumption); "very fresh" is above all of them. Tired also takes more fatigue than fitness and fresh
+    /// more fitness than fatigue: someone who trained little for weeks is rested every day, and one rested day below
+    /// the others is not a tired start.
+    ///
+    /// nil when the forecast does not reach the race, with under two weeks to compare with, and with fewer than one
+    /// training day a week in them: next to a record of nothing, every planned run would read as tiring.
     public static func read(_ f: StudioForecast, raceDay: String, today: String) -> RaceDayForm? {
         guard let race = f.days.first(where: { $0.day == raceDay }) else { return nil }
-        let others = (f.past + f.days.filter { $0.day < raceDay }).map(\.form).filter(\.isFinite).sorted()
-        guard others.count >= 14, race.form.isFinite else { return nil }
+        let first = StudioDay.add(raceDay, -judgedDays)
+        let usual = (f.past + f.days.filter { $0.day < first }).filter { $0.form.isFinite }
+        guard usual.count >= 14, race.form.isFinite, usual.filter({ $0.load > 0 }).count * 7 >= usual.count else { return nil }
+        let others = usual.map(\.form).sorted()
         let q1 = others[others.count / 4], q3 = others[others.count * 3 / 4]
-        let freshness: Freshness = race.form > others[others.count - 1] ? .veryFresh
-            : (race.form > q3 ? .fresh : (race.form < q1 ? .tired : .usual))
+        let freshness: Freshness = race.form > 0 && race.form > others[others.count - 1] ? .veryFresh
+            : (race.form > max(q3, 0) ? .fresh : (race.form < min(q1, 0) ? .tired : .usual))
         let now = (f.days.first { $0.day == today } ?? f.past.last { $0.day <= today } ?? f.days.first)?.fitness ?? 0
         let direction: Direction = now > 0 && race.fitness > now * 1.05 ? .higher
             : (race.fitness < now * 0.95 ? .lower : .same)

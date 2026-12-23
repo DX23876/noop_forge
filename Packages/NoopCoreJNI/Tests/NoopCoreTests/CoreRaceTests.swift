@@ -83,6 +83,22 @@ final class CoreRaceTests: XCTestCase {
         XCTAssertEqual(CoreStudioBuilder.builders[builder]?.goals.goals.first?.distanceM, 21_097.5)
     }
 
+    /// The demo person's race over a demo account written three weeks ago, as an older simulator holds it: its workouts have
+    /// no heart rate, so the cardio record is the empty days since. The page said "you would start tired" from that.
+    func testTheDemoRaceIsNotCalledTiredFromAnEmptyRecord() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId, registeredWhoopIds: [DemoDataset.deviceId])
+        try await DemoDataset.seed(store: store, today: Date().addingTimeInterval(-20 * 86_400))
+        _ = try await run("studio.load", [:], reader)
+        _ = try await run("studio.race.demo", [:], reader)
+        let (studio, _) = await CoreStudio.studio(reader: reader, args: ["age": 40])
+        let plan = try XCTUnwrap(studio.active)
+        let day = try XCTUnwrap(plan.goals.goals.first?.dueDay)
+        let forecast = PlanSimulation.run(plan: plan, profile: studio.profile, history: studio.history, from: studio.today)
+        XCTAssertTrue(forecast.days.contains { $0.day == day && $0.fatigue > 0 }, "the plan itself has load")
+        XCTAssertNotEqual(RaceDayForm.read(forecast, raceDay: day, today: studio.today)?.freshness, .tired)
+    }
+
     func testShoesAreAddedAndPutAway() async throws {
         let reader = try await reader()
         let added = try await run("studio.race.shoesSet", ["field": "add", "value": ""], reader)

@@ -4011,4 +4011,10 @@ service; neither app was built for this entry.
 
 Unverified: neither app was built with it, and no request was made from a phone.
 
+**How fresh the race starts** (same day, after the first photo round). The demo page said "you would start tired" in a
+taper. The curve was right, the comparison was not: demo workouts without heart rate leave the cardio record unknown, so
+the comparison ran against the empty days since, where every planned run lowers form. `RaceDayForm` now leaves the last
+two weeks before the race out of "usual", calls a start tired only with more fatigue than fitness and fresh only with
+more fitness than fatigue, and says nothing with fewer than one training day a week on record.
+
 Analysis migration required: no
