@@ -85,7 +85,7 @@ final class CoreGoalStateTests: XCTestCase {
         }
         let counts = try await withThrowingTaskGroup(of: Int.self) { group in
             for i in 0..<6 {
-                group.addTask {
+                group.addTask { @MainActor in
                     try await CoreGoalState.change(store: store) { context in
                         context.preferences.set(i, forKey: "test.reader\(i)")
                         return context.periods.goals.count
