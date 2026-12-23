@@ -108,13 +108,14 @@ struct OlderStrapRecordsCard: View {
                     if let notice = older.notice { noticeCard(notice) }
                     ForEach(shown) { card($0) }
                 }
+                // On what is drawn, not on the Group: SwiftUI drops a sheet on a view that is empty.
+                .sheet(item: $deleting) { status in
+                    OlderStrapRecordsDeleteSheet { Task { await older.delete(status.pairingId, app: app) } }
+                }
             }
         }
         .animation(.snappy, value: older.statuses)
         .animation(.snappy, value: older.notice)
-        .sheet(item: $deleting) { status in
-            OlderStrapRecordsDeleteSheet { Task { await older.delete(status.pairingId, app: app) } }
-        }
     }
 
     private func card(_ status: OlderStrapRecords.Status) -> some View {

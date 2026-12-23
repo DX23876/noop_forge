@@ -3,7 +3,20 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything goes into 13.2; `main` untouched, nothing pushed)
+Last updated: 2026-12-23 afternoon (the big round is on `origin/main` as 12499ff61; the strap and trends round is on `feature/forge-next`, not pushed)
+
+## Strap and trends round (2026-12-23, branch `feature/forge-next`, goes into 13.2)
+
+- Merged locally: heartbeat placeholders of the WHOOP 4.0 no longer count (AI-42, the one bump of 13.2); the 4.0's clock is
+  set step by step and read back, with a replay of a synthetic strap for tests; the page Strap Health on both phones;
+  Trends rebuilt as "how are you developing"; records from before a strap was paired are set aside, acknowledged and wait
+  for Keep or Delete (migration v132, `strapPairing` and `olderStrapRecord`, left out of backups).
+- Checked narrowly: the touched tests of WhoopProtocol, WhoopStore, StrandAnalytics, StrandCore and NoopCoreJNI pass on
+  their own branches; `Tools/` tests, i18n gate and doc comment lint on the merged tree.
+- Not checked: the merged apps on either phone before the build that follows, any real strap. Open for a real strap: the
+  4.0 clock sequence (issue 165), the set-aside sync of a strap with older records.
+- `12499ff61` on GitHub: Core Linux, i18n and Source Hygiene passed. Android CI failed only on missing plural forms (fixed
+  in 1dd721a8d), Tools Python CI on the parity line of PR 155's own commit.
 
 ## Big round (2026-12-22, branch `feature/forge-next`)
 
