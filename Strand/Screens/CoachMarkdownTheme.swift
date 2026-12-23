@@ -14,8 +14,8 @@ import StrandDesign
 /// which also meant a structured answer read as one undifferentiated block. With room to breathe, the
 /// heading levels are allowed to actually differ, line spacing is set for reading rather than for
 /// fitting, and the space between blocks is what carries the structure.
-extension Theme {
-    static let strand = Theme()
+extension MarkdownUI.Theme {
+    static let strand = MarkdownUI.Theme()
         // Base body text — mirrors StrandFont.body (15 / regular).
         // 16 rather than 15: `StrandFont.body` is sized for labels and rows, and a long answer read
         // at that size is noticeably harder work. One point is the difference between skimming and
