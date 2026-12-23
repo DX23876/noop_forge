@@ -33,9 +33,14 @@ import WhoopStore
         return values[key] as? T
     }
 
-    /// Keeps `value` under `key`; nil forgets what was kept.
+    /// Keeps `value` under `key`; nil forgets what was kept. What the same card kept on another day goes: it is never
+    /// asked for again (`dayKey`), and the app stays in memory for weeks while it listens to the strap.
     static func keep<T>(_ value: T?, _ key: String) {
         forgetIfOtherStrap()
+        if let bar = key.lastIndex(of: "|") {
+            let name = key[...bar]
+            for old in values.keys where old != key && old.hasPrefix(name) { values[old] = nil }
+        }
         values[key] = value
     }
 
