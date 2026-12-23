@@ -7431,5 +7431,12 @@
   "After that Forge keeps the calendar up to date. It changes only the sessions it sent itself.": "Después Forge mantiene el calendario al día. Solo cambia las sesiones que envió.",
   "Goes without its steps, so a device cannot guide it.": "Va sin sus pasos, así que un dispositivo no puede guiarla.",
   "Notifications for NOOP are off in your system settings, so these alerts cannot appear.": "Las notificaciones de NOOP están desactivadas en los ajustes del sistema, así que estos avisos no pueden aparecer.",
-  "Allow notifications for NOOP in the system settings, so this can reach you.": "Permite las notificaciones de NOOP en los ajustes del sistema para que esto pueda llegarte."
+  "Allow notifications for NOOP in the system settings, so this can reach you.": "Permite las notificaciones de NOOP en los ajustes del sistema para que esto pueda llegarte.",
+  "Good morning: last night's recap": "Buenos días: resumen de anoche",
+  "Workout logged: %@": "Entrenamiento registrado: %@",
+  "under a minute": "menos de un minuto",
+  "Summaries": "Resúmenes",
+  "Your figures as a short notification. When your coach writes about the same night or workout, only the coach does.": "Tus datos en una notificación breve. Si tu coach escribe sobre la misma noche o el mismo entrenamiento, solo escribe el coach.",
+  "Week and year in review": "Resumen de la semana y del año",
+  "The review of your week and the letter about your year": "El resumen de tu semana y la carta sobre tu año"
 }

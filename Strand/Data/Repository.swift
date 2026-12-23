@@ -1479,6 +1479,10 @@ final class Repository: ObservableObject {
         }
     }
 
+    /// Called after every refresh, also one that found the days unchanged: a workout can be new while they are not. The
+    /// app looks then whether the morning or the workout summary is due (`ReportSummaryNotifier`).
+    var onRefreshed: (() -> Void)?
+
     private func runRefreshQueue() async {
         while pendingRefreshDays > 0 {
             activeRefreshDays = pendingRefreshDays
@@ -1486,6 +1490,7 @@ final class Repository: ObservableObject {
             pendingRefreshDays = 0
             pendingRefreshWaiters = []
             await performRefresh(days: activeRefreshDays)
+            onRefreshed?()
             let completed = activeRefreshWaiters
             activeRefreshWaiters = []
             activeRefreshDays = 0

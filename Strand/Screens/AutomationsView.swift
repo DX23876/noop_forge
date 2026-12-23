@@ -81,6 +81,9 @@ struct AutomationsView: View {
     @AppStorage(HapticPrefs.liveSession) private var liveSessionHaptic = true
     @AppStorage(HapticPrefs.workout) private var workoutHaptic = true
 
+    @AppStorage(ReportSummaryNotifier.morningKey) private var morningSummary = false
+    @AppStorage(ReportSummaryNotifier.workoutKey) private var workoutSummary = false
+
     /// The system refused the permission a switch on this page just asked for.
     @State private var refused = false
     @State private var notificationsOff = false
@@ -148,6 +151,7 @@ struct AutomationsView: View {
                 #endif
                 strainTargetCard
                 trainingLoadAlertCard
+                summariesCard
             }
         }
         .notificationsOffAlert(isPresented: $refused)
@@ -157,9 +161,13 @@ struct AutomationsView: View {
 
     /// Asks for the permission a switch needs; when it was refused, turns the switch back off and says why.
     private func askToNotify(_ isOn: ReferenceWritableKeyPath<BehaviorStore, Bool>, granted: @escaping @MainActor () -> Void = {}) {
+        askToNotify(granted: granted, turnOff: { behavior[keyPath: isOn] = false })
+    }
+
+    private func askToNotify(granted: @escaping @MainActor () -> Void, turnOff: @escaping @MainActor () -> Void) {
         NotificationAccess.request { allowed in
             notificationsOff = !allowed
-            if allowed { granted() } else { behavior[keyPath: isOn] = false; refused = true }
+            if allowed { granted() } else { turnOff(); refused = true }
         }
     }
 
@@ -960,6 +968,32 @@ struct AutomationsView: View {
                 .onChangeCompat(of: behavior.trainingLoadAlert) { on in
                     if on { askToNotify(\.trainingLoadAlert) }
                 }
+        }
+    }
+
+    // MARK: - Summaries
+
+    /// Last night's scores and a finished workout as notifications, for anyone who wants them without the coach
+    /// (`ReportSummaryNotifier`). The names and lines are the voices page's own.
+    private var summariesCard: some View {
+        Section2(icon: "list.bullet.rectangle", title: String(localized: "Summaries"),
+                 blurb: String(localized: "Your figures as a short notification. When your coach writes about the same night or workout, only the coach does."),
+                 active: morningSummary || workoutSummary) {
+            SettingsRowStack {
+                ToggleRow(symbol: "sun.max.fill", hue: .yellow, label: ConversationVoicesText.name("morning-report"),
+                          help: ConversationVoicesText.line("morning-report"), isOn: $morningSummary)
+                    .onChangeCompat(of: morningSummary) { on in
+                        if on { askToNotify(granted: {}, turnOff: { morningSummary = false }) }
+                    }
+                rowDivider
+                ToggleRow(symbol: "figure.run", topic: .training, label: ConversationVoicesText.name("workout-summary"),
+                          help: ConversationVoicesText.line("workout-summary"), isOn: $workoutSummary)
+                    .onChangeCompat(of: workoutSummary) { on in
+                        guard on else { return }
+                        Task { await ReportSummaryNotifier.workoutsTurnedOn(repo: repo) }
+                        askToNotify(granted: {}, turnOff: { workoutSummary = false })
+                    }
+            }
         }
     }
 

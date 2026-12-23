@@ -7532,5 +7532,12 @@
   "After that Forge keeps the calendar up to date. It changes only the sessions it sent itself.": "之后 Forge 会保持日历更新。它只更改自己发送的训练。",
   "Goes without its steps, so a device cannot guide it.": "发送时不含步骤，因此设备无法引导。",
   "Notifications for NOOP are off in your system settings, so these alerts cannot appear.": "NOOP 的通知已在系统设置中关闭，因此这些提醒无法显示。",
-  "Allow notifications for NOOP in the system settings, so this can reach you.": "请在系统设置中允许 NOOP 发送通知，这样你才能收到。"
+  "Allow notifications for NOOP in the system settings, so this can reach you.": "请在系统设置中允许 NOOP 发送通知，这样你才能收到。",
+  "Good morning: last night's recap": "早上好：昨晚回顾",
+  "Workout logged: %@": "已记录锻炼：%@",
+  "under a minute": "不到一分钟",
+  "Summaries": "总结",
+  "Your figures as a short notification. When your coach writes about the same night or workout, only the coach does.": "以简短通知显示你的数据。如果教练已就同一晚或同一次训练发消息，就只有教练会通知你。",
+  "Week and year in review": "每周和年度回顾",
+  "The review of your week and the letter about your year": "你的每周回顾，以及关于你这一年的来信"
 }
