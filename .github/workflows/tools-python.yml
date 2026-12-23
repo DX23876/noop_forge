@@ -95,6 +95,8 @@ jobs:
           python3 Tools/check_platform_parity.py --check-map
           python3 Tools/check_platform_parity.py --range "$range"
           python3 Tools/check_platform_parity.py --debt
+      - name: Check that Forge screens stay on theme tokens
+        run: python3 Tools/check_theme_tokens.py --check
 
   linux-capture:
     runs-on: ubuntu-latest

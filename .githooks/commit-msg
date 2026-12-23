@@ -63,4 +63,8 @@ if [ -f "$ROOT/Tools/check_platform_parity.py" ]; then
   python3 "$ROOT/Tools/check_platform_parity.py" --commit-msg "$MSG_FILE"
 fi
 
+# 5. Theme tokens: a staged Forge screen may not add hardcoded colours, fonts or radii beyond its allowance
+#    (Tools/check_theme_tokens.py; it returns at once when no scanned path is staged). Skipped without python3.
+if command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/Tools/check_theme_tokens.py" ]; then python3 "$ROOT/Tools/check_theme_tokens.py" --staged; fi
+
 exit 0
