@@ -38,7 +38,7 @@ struct CoachLetterView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                         }
                         #endif
-                        paper
+                        if let year = content.year { yearLetter(year) } else { paper }
                     }
                     .padding(.horizontal, NoopMetrics.screenPadding)
                     .padding(.vertical, 24)
@@ -157,6 +157,30 @@ struct CoachLetterView: View {
         await CoachLetterFeedback.setDoesNotFit(on, messageId: message.id, kind: message.kind, store: store)
     }
 
+    private var closingButtons: some View {
+        HStack(spacing: 10) {
+            if let onTalk {
+                Button(action: onTalk) {
+                    Label("Talk about it", systemImage: "bubble.left.and.bubble.right")
+                }
+                .buttonStyle(.noopProminent)
+            }
+            Button("Close", action: onClose)
+                .buttonStyle(.bordered)
+        }
+        .padding(.top, 4)
+    }
+
+    /// The year letter is a page of figures rather than a sheet of paper (`YearLetterPageView`).
+    private func yearLetter(_ page: YearLetterPage) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            YearLetterPageView(page: page, from: String(localized: "From \(identity.identity.name)"),
+                               date: Date(timeIntervalSince1970: TimeInterval(message.createdAt)))
+            if CoachFeaturePrefs.isEnabled { misfitRow }
+            closingButtons
+        }
+    }
+
     private var paper: some View {
         VStack(alignment: .leading, spacing: 18) {
             // The coach large at the top, as someone writing in person (owner 2026-12-13).
@@ -188,17 +212,7 @@ struct CoachLetterView: View {
                 .font(StrandFont.headline.italic())
                 .foregroundStyle(StrandPalette.textSecondary)
             if CoachFeaturePrefs.isEnabled { misfitRow }
-            HStack(spacing: 10) {
-                if let onTalk {
-                    Button(action: onTalk) {
-                        Label("Talk about it", systemImage: "bubble.left.and.bubble.right")
-                    }
-                    .buttonStyle(.noopProminent)
-                }
-                Button("Close", action: onClose)
-                    .buttonStyle(.bordered)
-            }
-            .padding(.top, 4)
+            closingButtons
         }
         .padding(22)
         .background(

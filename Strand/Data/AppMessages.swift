@@ -709,11 +709,14 @@ struct CoachLetter: Equatable {
     let signature: String
     /// The evening letter's journal question, with its answer once given.
     let question: LetterQuestion?
+    /// The year letter's own page, which the phones draw in place of the paragraphs; nil for every other letter.
+    let year: YearLetterPage?
 
     init(message: AppMessage, coachName: String) {
         title = message.shownTitle
         let words = (message.letter?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
-            ?? message.shownBody
+            ?? (message.kind == .yearLetter ? YearLetterText.prose(message.numbers).joined(separator: "\n") : message.shownBody)
+        year = message.kind == .yearLetter ? YearLetterPage(message.numbers) : nil
         paragraphs = words.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         figures = message.kind == .weekRecap ? Self.weekFigures(message.numbers) : []
         signature = coachName

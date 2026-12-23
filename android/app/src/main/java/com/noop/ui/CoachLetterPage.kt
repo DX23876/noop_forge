@@ -82,14 +82,22 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
         }
         AnimatedVisibility(opened, enter = fadeIn() + slideInVertically { it / 3 } + scaleIn(initialScale = 0.96f)) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Metrics.screenPadding)) {
+                // The year letter is a page of figures rather than a sheet of paper (iOS `yearLetter`).
+                letter.year?.let { year ->
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        // It opens on its own picture. Decorative only.
+                        com.noop.ui.forge.ForgePagePhoto(R.drawable.year_letter_hero)
+                        YearLetterBody(year, letter.from, letter.date, identity)
+                        LetterMisfitRow(letter)
+                        LetterButtons(onTalk, onClose)
+                    }
+                    return@Column
+                }
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(Metrics.cardRadius)).background(Palette.surfaceRaised)
                         .padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    // The year letter opens on its own picture above the coach (`AppMessageKind.yearLetter`).
-                    // Decorative only.
-                    if (letter.kind == "year-letter") com.noop.ui.forge.ForgePagePhoto(R.drawable.year_letter_hero)
                     // The coach large at the top, as someone writing in person (owner 2026-12-13).
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -103,13 +111,18 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                     letter.question?.let { LetterQuestion(it, letter.answer, letter.yes, letter.no, onAnswer) }
                     Text(letter.signature, style = NoopType.headline.copy(fontStyle = FontStyle.Italic), color = Palette.textSecondary)
                     LetterMisfitRow(letter)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (onTalk != null) Button(onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
-                        OutlinedButton(onClick = onClose) { Text(stringResource(R.string.letter_close)) }
-                    }
+                    LetterButtons(onTalk, onClose)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LetterButtons(onTalk: (() -> Unit)?, onClose: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (onTalk != null) Button(onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
+        OutlinedButton(onClick = onClose) { Text(stringResource(R.string.letter_close)) }
     }
 }
 

@@ -68,6 +68,17 @@ public enum YearReview {
         }
     }
 
+    /// The figures of single months in `numbers`: the key and the month's number ("sleepM7"), for months with at least
+    /// `monthMinimumDays` readings. A letter written before they existed has none, and its page draws no chart.
+    public enum MonthKey {
+        /// The middle night of the month in minutes.
+        public static let sleep = "sleepM"
+        /// The month's mean Charge.
+        public static let charge = "chargeM"
+        /// The month's training minutes and sessions.
+        public static let trainingMin = "trainingMinM", sessions = "sessionsM"
+    }
+
     /// The measure the biggest change names (`numbers["changeMeasure"]`).
     public enum ChangeMeasure: Int, Sendable {
         case restingHR = 1, hrv = 2, trainingMinutesPerWeek = 3
@@ -125,6 +136,7 @@ public enum YearReview {
         if nights.count >= soFarMinimumDays, let med = median(nights.map(\.1)) {
             n["sleepMedian"] = med.rounded()
             let months = monthly(nights, reduce: median)
+            for m in months { n["\(MonthKey.sleep)\(m.month)"] = m.value.rounded() }
             if let from = months.first, let to = months.last, from.month != to.month {
                 n["sleepFromMonth"] = Double(from.month); n["sleepFromMin"] = from.value.rounded()
                 n["sleepFromNights"] = Double(from.count)
@@ -136,6 +148,7 @@ public enum YearReview {
         // Charge: the month it was highest and lowest on average, and the middle half of all days.
         let charges = inYear.compactMap { d in d.charge.map { (month(d.day), $0) } }
         let chargeMonths = monthly(charges, reduce: mean)
+        for m in chargeMonths { n["\(MonthKey.charge)\(m.month)"] = m.value.rounded() }
         if chargeMonths.count >= 2, let high = chargeMonths.max(by: { $0.value < $1.value }),
            let low = chargeMonths.min(by: { $0.value < $1.value }), high.month != low.month,
            high.value.rounded() != low.value.rounded() {
@@ -158,6 +171,16 @@ public enum YearReview {
         let yearSessions = sessions.filter { $0.day.hasPrefix(prefix) && $0.day <= today && $0.minutes > 0 }
         n["sessions"] = Double(yearSessions.count)
         n["trainingMin"] = yearSessions.reduce(0) { $0 + $1.minutes }.rounded()
+
+        // Each month the strap covered, a month without a session among them; one it hardly covered stays away, so it
+        // does not read as a month without training.
+        let coveredDays = Dictionary(grouping: inYear.filter(\.hasData), by: { month($0.day) })
+        let sessionsByMonth = Dictionary(grouping: yearSessions, by: { month($0.day) })
+        for (m, covered) in coveredDays where covered.count >= monthMinimumDays {
+            let rows = sessionsByMonth[m] ?? []
+            n["\(MonthKey.trainingMin)\(m)"] = rows.reduce(0) { $0 + $1.minutes }.rounded()
+            n["\(MonthKey.sessions)\(m)"] = Double(rows.count)
+        }
 
         // The biggest change, from the first month with enough data to the last.
         if let change = biggestChange(inYear: inYear, sessions: yearSessions, month: month) {

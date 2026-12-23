@@ -440,6 +440,9 @@ private struct AppMessageRow: View {
     var onAccept: () -> Void = {}
     var onAnswer: (CoachMessagePlan.Feedback) -> Void = { _ in }
 
+    /// Whether tapping opens the letter page; with letters off it is an ordinary message, read here in full.
+    private var opensAsLetter: Bool { message.kind.isLetter && CoachLetterMode.current() != .off }
+
     private var tint: Color {
         switch message.kind.priority {
         case .urgent: return StrandPalette.statusCritical
@@ -463,9 +466,11 @@ private struct AppMessageRow: View {
                         .font(StrandFont.headline.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // A letter is read on its page, so its row only starts it.
                     Text(message.shownBody)
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
+                        .lineLimit(opensAsLetter ? 3 : nil)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         // Where it came from: the app's own reckoning, or the coach's words.

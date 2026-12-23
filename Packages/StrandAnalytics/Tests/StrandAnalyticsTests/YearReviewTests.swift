@@ -77,6 +77,21 @@ final class YearReviewTests: XCTestCase {
         XCTAssertEqual(n["changeFrom"], 60); XCTAssertEqual(n["changeTo"], 54)
         XCTAssertEqual(n["changeFromCount"], 31); XCTAssertEqual(n["changeToCount"], 30)
         XCTAssertEqual(n["goalsAchieved"], 2); XCTAssertEqual(n["waypoints"], 5)
+        // The months the page charts: only those with enough days, each under its own number.
+        XCTAssertEqual(n["sleepM1"], 400); XCTAssertEqual(n["sleepM6"], 460); XCTAssertNil(n["sleepM2"])
+        XCTAssertEqual(n["chargeM1"], 50); XCTAssertEqual(n["chargeM6"], 70)
+        XCTAssertEqual(n["trainingMinM1"], 60); XCTAssertEqual(n["sessionsM6"], 1); XCTAssertNil(n["trainingMinM2"])
+    }
+
+    func testAMonthTheStrapCoveredWithoutASessionCountsAsNoTraining() throws {
+        // February was worn all month and holds no session; March holds one on too few days to be counted.
+        let days = (0..<62).map { day($0) }
+        let sessions = [YearReview.Session(day: "2025-01-10", minutes: 90), YearReview.Session(day: "2025-03-02", minutes: 45)]
+        let n = try XCTUnwrap(YearReview.build(year: 2025, kind: .soFar, days: days, sessions: sessions, goals: nil,
+                                               today: "2025-12-31")).numbers
+        XCTAssertEqual(n["trainingMinM1"], 90)
+        XCTAssertEqual(n["trainingMinM2"], 0); XCTAssertEqual(n["sessionsM2"], 0)
+        XCTAssertNil(n["trainingMinM3"])
     }
 
     func testNoChangeIsNamedBelowFivePercent() throws {
