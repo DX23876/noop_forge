@@ -360,6 +360,8 @@ internal fun MomentumAnswers(m: CoreMomentum.Message, tint: androidx.compose.ui.
 /** Where the morning talk's one way on leads (plan "lebendig"): the shell opens it, as iOS `NavRouter.request`. */
 internal object MomentumRequest {
     val pending = mutableStateOf<String?>(null)
+    /** Before a message id: that letter, from its tapped notification. */
+    const val LETTER = "letter:"
 }
 
 /** The morning talk's one way on: today's letter, or yesterday's open journal once answered (iOS `MomentumAnswers`). */

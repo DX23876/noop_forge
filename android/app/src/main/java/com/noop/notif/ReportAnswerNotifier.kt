@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -89,7 +90,7 @@ object ReportAnswerNotifier {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
             val open = PendingIntent.getActivity(
-                context, 11, appLaunchIntent(context),
+                context, 11, appLaunchIntent(context).opensVoice("report-answers"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             changes.forEachIndexed { index, change ->

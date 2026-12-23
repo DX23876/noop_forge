@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.notif.NotificationOpen.opensVoice
 import com.noop.notif.stage
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -204,7 +205,7 @@ object CoachBriefScheduler {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setContentIntent(
                     android.app.PendingIntent.getActivity(
-                        context, 5, appLaunchIntent(context),
+                        context, 5, appLaunchIntent(context).opensVoice("coach-brief"),
                         android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
                     ),
                 )
@@ -235,7 +236,7 @@ object CoachBriefScheduler {
                 .setContentText(context.getString(R.string.coach_brief_unavailable_body))
                 .setContentIntent(
                     android.app.PendingIntent.getActivity(
-                        context, 6, appLaunchIntent(context),
+                        context, 6, appLaunchIntent(context).opensVoice("coach-brief"),
                         android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
                     ),
                 )

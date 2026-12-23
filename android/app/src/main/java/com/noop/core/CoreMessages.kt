@@ -134,6 +134,21 @@ object CoreMessages {
         return if (o.isNull("id") || !o.has("id")) null else o.optString("id")
     }
 
+    /** Where a tapped notification leads (`NotificationRoute.Page`), a tip's own place, and whether the message it
+     *  announced still stands in the list and came from the coach. */
+    data class Route(val page: String, val helpTarget: String?, val inList: Boolean, val coach: Boolean)
+
+    fun route(inbox: String?, tap: com.noop.notif.NotificationOpen.Tap, letterMode: String): Route? {
+        val a = JSONObject().put("inbox", inbox ?: "").put("letters", letterMode)
+        tap.kind?.let { a.put("kind", it) }
+        tap.messageId?.let { a.put("id", it) }
+        tap.voice?.let { a.put("voice", it) }
+        tap.identifier?.let { a.put("identifier", it) }
+        val o = call("messages.route", a) ?: return null
+        return Route(o.optString("page"), if (o.isNull("helpTarget") || !o.has("helpTarget")) null else o.optString("helpTarget"),
+                     o.optBoolean("inList"), o.optBoolean("coach"))
+    }
+
     /** Stores the coach's own words for a letter (`AppMessage.letter`). */
     fun setLetterText(inbox: String?, id: String, text: String): String? =
         mark("messages.setLetter", inbox) { put("id", id); put("text", text) }

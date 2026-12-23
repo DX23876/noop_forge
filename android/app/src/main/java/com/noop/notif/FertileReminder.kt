@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -111,7 +112,7 @@ class FertileReminderWorker(context: Context, parameters: WorkerParameters) : Co
                     else -> R.string.forge_cy_likely_fertile_from_today
                 }
                 val body = if (quiet) R.string.forge_cy_open_noop_to_see_your else R.string.forge_cy_a_rough_estimate_from_your
-                val pending = PendingIntent.getActivity(context, 0, appLaunchIntent(context),
+                val pending = PendingIntent.getActivity(context, 0, appLaunchIntent(context).opensVoice("cycle"),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 val notification = NotificationCompat.Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat_heart)

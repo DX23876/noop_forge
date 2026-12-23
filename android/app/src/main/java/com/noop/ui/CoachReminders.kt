@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.notif.NotificationOpen.opensVoice
 import com.noop.notif.stage
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -123,7 +124,7 @@ object CoachReminders {
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     internal fun post(context: Context, id: Int, title: String, body: String,
-                      answer: com.noop.notif.ConversationGate.Answer) {
+                      answer: com.noop.notif.ConversationGate.Answer, voice: String) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -135,7 +136,7 @@ object CoachReminders {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                .setContentIntent(android.app.PendingIntent.getActivity(context, id, appLaunchIntent(context),
+                .setContentIntent(android.app.PendingIntent.getActivity(context, id, appLaunchIntent(context).opensVoice(voice),
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .stage(answer)
@@ -156,7 +157,7 @@ object CoachReminders {
             val answer = com.noop.notif.ConversationGate.voice("coach-checkin",
                                                                "coach-checkin.${java.time.LocalDate.now()}")
             if (!answer.speak) return Result.success()
-            post(app, CHECKIN_NOTIF_ID, title, p.getString("checkin.body", null).orEmpty(), answer)
+            post(app, CHECKIN_NOTIF_ID, title, p.getString("checkin.body", null).orEmpty(), answer, "coach-checkin")
             return Result.success()
         }
     }
@@ -170,7 +171,7 @@ object CoachReminders {
             val answer = com.noop.notif.ConversationGate.voice("training-plan", "plan.$id")
             if (!answer.speak) return Result.success()
             post(app, 7200 + (id.hashCode() and 0xFFFF), inputData.getString("title").orEmpty(),
-                 inputData.getString("body").orEmpty(), answer)
+                 inputData.getString("body").orEmpty(), answer, "training-plan")
             return Result.success()
         }
     }

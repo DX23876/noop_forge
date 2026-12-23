@@ -93,8 +93,8 @@ struct ForgeBellButton: View {
         .accessibilityLabel(Text("Inbox"))
         .accessibilityValue(unread > 0 ? Text("\(unread) unread") : Text(""))
         .sheet(isPresented: $open) { UpdatesInboxView(onClose: { open = false }) }
-        // A help topic's "Show me" for the bell.
-        .onChange(of: router.presentUpdatesInbox) { _, asked in
+        // A help topic's "Show me" for the bell, or a tapped notification, which may have asked before Today was up.
+        .onChange(of: router.presentUpdatesInbox, initial: true) { _, asked in
             guard asked else { return }
             router.presentUpdatesInbox = false
             open = true

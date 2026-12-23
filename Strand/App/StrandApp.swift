@@ -50,12 +50,12 @@ struct StrandApp: App {
         GoalEventNotifier.registerCategory()
         ActivitySuggestionNotifier.registerCategories()
         JournalReminder.registerCategory()
-        // K5: tapping a scheduled morning-brief notification routes to Coach via the shared NavRouter.
+        // A tapped notification opens its page through the shared NavRouter.
         let router = NavRouter()
         _router = StateObject(wrappedValue: router)
-        NotificationPresenter.shared.onCoachBriefTapped = { [weak router] in router?.openCoach() }
-        NotificationPresenter.shared.onGoalTapped = { [weak router] in router?.openGoals() }
-        NotificationPresenter.shared.onJournalTapped = { [weak router] in router?.openJournal() }
+        NotificationPresenter.shared.onTapped = { [weak router] tap in
+            Task { @MainActor in router?.open(notification: tap) }
+        }
         JournalReminder.refresh()
     }
 

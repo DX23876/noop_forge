@@ -124,6 +124,17 @@ enum CoreMessages {
                 inbox.remove(idPrefix: prefix)
             }
             return CoreRead.json(["inbox": inbox.encoded()])
+        case "messages.route":
+            // Where a tapped notification leads (`NotificationRoute`): `kind` a message of the list, else `voice`, else
+            // the notification's own `identifier`. `helpTarget` is a tip's place, for the page "helpTopic".
+            let page = NotificationRoute.page(identifier: args["kind"] as? String ?? args["identifier"] as? String ?? "",
+                                              voice: args["voice"] as? String,
+                                              lettersOn: args["letters"] as? String != CoachLetterMode.off.rawValue)
+            let message = inbox.messages.first { $0.id == id() }
+            struct Wire: Encodable { let page: String; let helpTarget: String?; let inList: Bool; let coach: Bool }
+            return CoreRead.json(Wire(page: page.rawValue,
+                                      helpTarget: message.flatMap { HelpTips.topic(ofMessage: $0)?.target?.rawValue },
+                                      inList: message != nil, coach: message?.kind.fromCoach ?? false))
         case "messages.remove":
             guard let kind = kind(args) else { return #"{"error":"kind"}"# }
             inbox.remove(kind: kind)

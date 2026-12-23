@@ -17,16 +17,9 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
 
     private override init() { super.init() }
 
-    /// K5: wired by the app root (`StrandApp` on macOS, `StrandiOSApp` on iOS) at launch to route a
-    /// tapped scheduled morning-brief notification to the Coach screen via `NavRouter.openCoach()`. nil
-    /// is a safe no-op (the tap is simply not routed) rather than a crash if this ever fires before the
-    /// root has wired it.
-    var onCoachBriefTapped: (() -> Void)?
-    /// Wired by the app root: a tapped goal notification opens the goals page.
-    var onGoalTapped: (() -> Void)?
-    var onJournalTapped: (() -> Void)?
-    /// Wired by the iPhone root: a tapped stress check-in opens Breathe, as Android's does.
-    var onStressCheckInTapped: (() -> Void)?
+    /// Wired by the app root (`StrandApp` on the Mac, `StrandiOSApp` on iPhone) at launch: a tapped notification opens
+    /// its page (`NotificationRoute`) through the shell's `NavRouter`. nil is a safe no-op.
+    var onTapped: ((NotificationTap) -> Void)?
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -62,12 +55,10 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
         completionHandler([.banner, .sound, .list])
     }
 
-    /// Handle a tap. Two categories route somewhere; every other notification (wind-down,
-    /// smart-alarm, battery/illness) just opens the app to wherever it was.
-    ///
-    ///  * the NOOP Forge daily coach check-in ("coach-checkin") broadcasts an in-app event so the UI can
-    ///    open the Coach tab and run the check-in;
-    ///  * the scheduled morning brief routes to Coach through the shared `NavRouter`.
+    /// Handle a tap: the notification opens its page (`NotificationRoute`, the table the message list reads too).
+    /// Four kinds do something of their own first and keep it: the coach's daily check-in runs its check-in, the
+    /// workout rating and the journal answer from their buttons, a noticed activity opens its sheet and a goal can be
+    /// ticked. Swiping one away never opens anything.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -92,11 +83,13 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
                 break   // dismissed for today; tomorrow's repeating trigger is untouched
             default:
                 // A tap (or the default action): open the coach and run the check-in. The request is
-                // recorded first so a Coach screen created by this tap can still pick it up.
+                // recorded first so a Coach screen created by this tap can still pick it up. The page is asked for
+                // as well: when the tap starts the app, nothing listens to the event yet.
                 Task { @MainActor in
                     CoachCheckIn.markPendingOpen()
                     NotificationCenter.default.post(name: .noopOpenCoachCheckIn, object: nil)
                 }
+                openPage(of: response)
             }
         } else if request.identifier.hasPrefix(SessionRPEReminder.idPrefix) {
             // A grouped answer is stored as the session's rating without opening the app; a tap or "Rate exactly"
@@ -112,13 +105,9 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
             if action.hasPrefix(JournalReminder.moodActionPrefix) {
                 // A mood button answers in the notification centre; the app is not brought forward.
                 Task { @MainActor in _ = await JournalReminder.handle(actionIdentifier: action, userInfo: info) }
-            } else if action != UNNotificationDismissActionIdentifier {
-                onJournalTapped?()
+            } else {
+                openPage(of: response)
             }
-        } else if request.identifier == AppModel.stressCheckInNotificationId {
-            if response.actionIdentifier != UNNotificationDismissActionIdentifier { onStressCheckInTapped?() }
-        } else if request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {
-            onCoachBriefTapped?()
         } else if request.content.categoryIdentifier.hasPrefix(ActivitySuggestionNotifier.categoryPrefix) {
             let action = response.actionIdentifier
             let info = request.content.userInfo
@@ -132,9 +121,18 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
                     GoalEventNotifier.handle(actionIdentifier: action, userInfo: content.userInfo, content: content)
                 }
             } else {
-                onGoalTapped?()
+                openPage(of: response)
             }
+        } else {
+            openPage(of: response)
         }
         completionHandler()
+    }
+
+    private func openPage(of response: UNNotificationResponse) {
+        guard response.actionIdentifier != UNNotificationDismissActionIdentifier else { return }
+        let request = response.notification.request
+        onTapped?(NotificationTap(identifier: request.identifier, userInfo: request.content.userInfo,
+                                  lettersOn: CoachLetterMode.current() != .off))
     }
 }
