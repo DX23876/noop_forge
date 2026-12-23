@@ -138,6 +138,10 @@
       "ios": ["Strand/Screens/TrendsReportView.swift", "Strand/Screens/AppointmentReportSections.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/TrendsReport.kt", "android/app/src/main/java/com/noop/ui/AppointmentReport.kt"]
     },
+    "tonight-widget": {
+      "ios": ["StrandiOSWidgets/NOOPTonightWidget.swift", "StrandiOSShared/WidgetTonightSnapshot.swift", "StrandiOS/Widgets/TonightWidgetPublish.swift"],
+      "android": ["android/app/src/main/java/com/noop/widget/TonightWidget.kt"]
+    },
     "log-widget": {
       "ios": ["StrandiOSWidgets/NOOPLogWidget.swift"],
       "android": ["android/app/src/main/java/com/noop/widget/QuickLogWidget*.kt"]

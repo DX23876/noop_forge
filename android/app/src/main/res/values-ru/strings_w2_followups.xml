@@ -56,4 +56,12 @@
         <item quantity="many">%1$s через %2$d ночей</item>
         <item quantity="other">%1$s через %2$d ночи</item>
     </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Сегодня ночью</string>
+    <string name="fw_desc_tonight">Время сна для полной ночи, ближайший будильник и напоминание, если браслет нужно сначала зарядить.</string>
+    <string name="fw_tonight">Сегодня ночью</string>
+    <string name="fw_tonight_full">Время сна для полной ночи</string>
+    <string name="fw_tonight_now">Пора спать</string>
+    <string name="fw_tonight_alarm">Будильник %1$s</string>
+    <string name="fw_tonight_charge">Заряди браслет перед сном</string>
 </resources>

@@ -50,4 +50,12 @@
         <item quantity="one">%1$s tra %2$d notte</item>
         <item quantity="other">%1$s tra %2$d notti</item>
     </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Stanotte</string>
+    <string name="fw_desc_tonight">L’ora di andare a letto per una notte completa, la prossima sveglia e un avviso se la fascia va prima ricaricata.</string>
+    <string name="fw_tonight">Stanotte</string>
+    <string name="fw_tonight_full">Ora di andare a letto per una notte completa</string>
+    <string name="fw_tonight_now">È ora di andare a letto</string>
+    <string name="fw_tonight_alarm">Sveglia %1$s</string>
+    <string name="fw_tonight_charge">Ricarica la fascia prima di dormire</string>
 </resources>

@@ -2648,19 +2648,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`. Waits for the core: call it
      * off the main thread.
      */
-    fun strapAlarmPlan(nowMs: Long = System.currentTimeMillis()): CoreAlarm.Plan {
-        val enabled = _smartAlarmEnabled.value
-        val follows = _smartAlarmFollowsPhone.value
-        val schedule = if (enabled) {
-            nextSmartAlarmEpochSec(
-                _smartAlarmMinutes.value, _smartAlarmWeekdays.value, nowMs = nowMs,
-                dayOverrides = _smartAlarmDayOverrides.value,
-            )
-        } else null
-        return CoreAlarm.plan(enabled, follows, _followedPhoneAlarmEpochSec.value, schedule, nowMs / 1000)
-            // A build without the core (the JVM tests) arms the own schedule only, as before the setting existed.
-            ?: CoreAlarm.Plan(if (follows) null else schedule, follows)
-    }
+    fun strapAlarmPlan(nowMs: Long = System.currentTimeMillis()): CoreAlarm.Plan =
+        resolveStrapAlarm(
+            enabled = _smartAlarmEnabled.value, follows = _smartAlarmFollowsPhone.value, minutes = _smartAlarmMinutes.value,
+            weekdays = _smartAlarmWeekdays.value, overrides = _smartAlarmDayOverrides.value,
+            followedPhoneSec = _followedPhoneAlarmEpochSec.value, nowMs = nowMs,
+        )
 
     /** Set which weekdays the strap alarm fires on (Calendar.DAY_OF_WEEK 1=Sun…7=Sat; empty = every
      *  day). Re-arms so the change takes effect immediately. Mirrors macOS (#539). */
@@ -3324,6 +3317,18 @@ internal fun zoneCoachBuzzLoops(previousZone: Int, zone: Int, recoveryEnabled: B
         zone <= 1 && previousZone > 1 && recoveryEnabled -> 1
         else -> 0
     }
+}
+
+/**
+ * The strap alarm's next buzz from its settings: [AppViewModel.strapAlarmPlan] hands in the ones it holds, the Tonight
+ * widget the stored ones, since it draws with the app closed. Waits for the core: call it off the main thread.
+ */
+internal fun resolveStrapAlarm(enabled: Boolean, follows: Boolean, minutes: Int, weekdays: Set<Int>, overrides: Map<Int, Int>,
+                               followedPhoneSec: Long?, nowMs: Long): CoreAlarm.Plan {
+    val schedule = if (enabled) nextSmartAlarmEpochSec(minutes, weekdays, nowMs = nowMs, dayOverrides = overrides) else null
+    return CoreAlarm.plan(enabled, follows, followedPhoneSec, schedule, nowMs / 1000)
+        // A build without the core (the JVM tests) arms the own schedule only, as before the setting existed.
+        ?: CoreAlarm.Plan(if (follows) null else schedule, follows)
 }
 
 /**

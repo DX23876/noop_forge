@@ -43,4 +43,12 @@
         <item quantity="one">%1$s daqui a %2$d noite</item>
         <item quantity="other">%1$s daqui a %2$d noites</item>
     </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Esta noite</string>
+    <string name="fw_desc_tonight">A hora de deitar para uma noite completa, o próximo alarme e um aviso quando a pulseira precisa de ser carregada antes.</string>
+    <string name="fw_tonight">Esta noite</string>
+    <string name="fw_tonight_full">Hora de deitar para uma noite completa</string>
+    <string name="fw_tonight_now">Hora de deitar</string>
+    <string name="fw_tonight_alarm">Alarme %1$s</string>
+    <string name="fw_tonight_charge">Carrega a pulseira antes de dormir</string>
 </resources>

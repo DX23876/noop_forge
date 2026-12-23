@@ -132,6 +132,7 @@ extension WidgetSnapshot {
             chargeNightsLeft: rings.charge.nightsLeft
         )
         saveAndReloadIfChanged(snap)
+        TonightWidgetPublisher.publish(from: model, now: now)
         // The ten fitness widgets read their own payload, built from the same moment's data.
         await FitnessWidgetPublisher.publish(from: model, now: now)
     }

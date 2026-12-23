@@ -41,4 +41,12 @@
         <item quantity="one">%1$s in %2$d Nacht</item>
         <item quantity="other">%1$s in %2$d Nächten</item>
     </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Heute Nacht</string>
+    <string name="fw_desc_tonight">Schlafenszeit für eine volle Nacht, der nächste Wecker und ein Hinweis, wenn der Strap vorher geladen werden muss.</string>
+    <string name="fw_tonight">Heute Nacht</string>
+    <string name="fw_tonight_full">Schlafenszeit für eine volle Nacht</string>
+    <string name="fw_tonight_now">Zeit fürs Bett</string>
+    <string name="fw_tonight_alarm">Wecker %1$s</string>
+    <string name="fw_tonight_charge">Lade den Strap vor dem Schlafen</string>
 </resources>

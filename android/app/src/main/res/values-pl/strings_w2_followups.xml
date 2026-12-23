@@ -56,4 +56,12 @@
         <item quantity="many">%1$s za %2$d nocy</item>
         <item quantity="other">%1$s za %2$d nocy</item>
     </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Dziś wieczorem</string>
+    <string name="fw_desc_tonight">Pora snu na pełną noc, najbliższy budzik i przypomnienie, gdy pasek trzeba najpierw naładować.</string>
+    <string name="fw_tonight">Dziś wieczorem</string>
+    <string name="fw_tonight_full">Pora snu na pełną noc</string>
+    <string name="fw_tonight_now">Czas spać</string>
+    <string name="fw_tonight_alarm">Budzik %1$s</string>
+    <string name="fw_tonight_charge">Naładuj pasek przed snem</string>
 </resources>

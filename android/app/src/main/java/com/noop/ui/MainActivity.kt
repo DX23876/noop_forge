@@ -146,6 +146,8 @@ class MainActivity : ComponentActivity() {
         Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
         // What was logged in the app shows on the Log widget the wearer returns to.
         com.noop.widget.QuickLogWidgets.refreshSoon(applicationContext)
+        // An alarm or wake time changed in the app shows on the Tonight widget.
+        com.noop.widget.TonightWidget.refreshSoon(applicationContext)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

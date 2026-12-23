@@ -70,7 +70,11 @@ object WidgetRefresh {
     private suspend fun refresh(app: Context, part: Part) {
         runCatching {
             when (part) {
-                Part.Rings -> WidgetSnapshotStore.refreshRings(app)
+                Part.Rings -> {
+                    WidgetSnapshotStore.refreshRings(app)
+                    // A new night moves the sleep need the bedtime counts back from.
+                    TonightWidget.refresh(app)
+                }
                 Part.Fitness -> FitnessWidgets.refresh(app)
                 Part.Energy -> DayWidgets.refreshEnergy(app)
                 Part.Weight -> WeightWidgets.refresh(app)

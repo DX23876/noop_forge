@@ -48,4 +48,12 @@
         <item quantity="one">%1$s in %2$d night</item>
         <item quantity="other">%1$s in %2$d nights</item>
     </plurals>
+    <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
+    <string name="fw_name_tonight">NOOP Tonight</string>
+    <string name="fw_desc_tonight">Bedtime for a full night, the next alarm and a note when the strap needs charging first.</string>
+    <string name="fw_tonight">Tonight</string>
+    <string name="fw_tonight_full">Bedtime for a full night</string>
+    <string name="fw_tonight_now">Time for bed</string>
+    <string name="fw_tonight_alarm">Alarm %1$s</string>
+    <string name="fw_tonight_charge">Charge the strap before bed</string>
 </resources>
