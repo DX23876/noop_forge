@@ -88,7 +88,7 @@ struct TrendsView: View {
         TrendsPageStore.question(range: range, effortFromDayBefore: effortFromDayBefore, effortScaleRaw: effortScaleRaw,
                                  unitSystemRaw: unitSystemRaw, temperatureRaw: temperatureRaw)
     }
-    private struct PageKey: Equatable { let question: TrendsPageStore.Question; let data: DataReloadKey }
+    private struct PageKey: Equatable { let question: TrendsPageStore.Question; let data: Repository.DataReloadKey }
 
     var body: some View {
         // The measures tap through to their own pages. On iOS each tab already supplies a NavigationStack, so those pushes

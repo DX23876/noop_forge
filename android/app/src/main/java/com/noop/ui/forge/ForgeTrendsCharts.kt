@@ -112,10 +112,10 @@ internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, se
 
         lines.forEach { (value, tint) -> brokenLine(page.points.map(value), tint, 2.dp.toPx(), 2.dp.toPx()) { i, v -> Offset(x(i), y(v)) } }
 
-        selected?.let(page.points::getOrNull)?.let { point ->
+        if (selected != null && selected in page.points.indices) {
             rule(x(selected), colors.textSecondary)
             lines.forEach { (value, tint) ->
-                val v = value(point) ?: return@forEach
+                val v = value(page.points[selected]) ?: return@forEach
                 drawCircle(colors.surface, 5.dp.toPx(), Offset(x(selected), y(v)))
                 drawCircle(tint, 3.5.dp.toPx(), Offset(x(selected), y(v)))
             }

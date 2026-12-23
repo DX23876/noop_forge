@@ -101,7 +101,7 @@ struct ForgeTrendsView: View {
                                  unitSystemRaw: unitSystemRaw, temperatureRaw: temperatureRaw)
     }
 
-    private struct PageKey: Equatable { let question: TrendsPageStore.Question; let data: DataReloadKey }
+    private struct PageKey: Equatable { let question: TrendsPageStore.Question; let data: Repository.DataReloadKey }
 
     var body: some View {
         ScrollView {

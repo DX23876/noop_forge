@@ -29,12 +29,12 @@ import WhoopStore
     @Published private(set) var page: TrendsPageModel?
     /// Each day's Rest score from the same read, for the single day shown under "Week by week".
     @Published private(set) var restByDay: [String: Double] = [:]
-    private var reading: (key: DataReloadKey, task: Task<TrendsPageInput, Never>)?
+    private var reading: (key: Repository.DataReloadKey, task: Task<TrendsPageInput, Never>)?
 
     init(kept: TrendsPageModel? = nil) { page = kept }
 
     /// The stored tables the page reads.
-    static func key(_ repo: Repository) -> DataReloadKey {
+    static func key(_ repo: Repository) -> Repository.DataReloadKey {
         repo.reloadKeyWithCaches(.daily, .series, .sleep, .journal, .body)
     }
 

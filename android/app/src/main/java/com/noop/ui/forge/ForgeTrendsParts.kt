@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -119,10 +121,11 @@ private fun OverTime(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?)
     val tints = scoreTints()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         // One line of fixed place: what is drawn, or the point under the finger with what happened on it.
-        val shown = selected?.let(page.points::getOrNull)
-        if (shown == null) Readout(page.range, page.averaging)
-        else Readout(shown.`when`, (listOf(shown.read) + page.markers.filter { selected in it.index..it.endIndex }.map { it.label })
-            .joinToString(" · "))
+        if (selected != null && selected in page.points.indices) {
+            val shown = page.points[selected]
+            val happened = page.markers.filter { selected in it.index..it.endIndex }.map { it.label }
+            Readout(shown.`when`, (listOf(shown.read) + happened).joinToString(" · "))
+        } else Readout(page.range, page.averaging)
         TrendsThreadChart(page, tints, selected, onSelect)
     }
     page.importDay?.let { day -> runCatching { LocalDate.parse(day) }.getOrNull() }?.let { ForgeImportedHistoryEndNote(it) }
@@ -153,10 +156,12 @@ private fun OverTime(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?)
         Text(page.nextMorning, style = Forge.type.subhead, color = colors.text)
         page.nextMorningBasis?.let { Caption(it) }
         if (page.offersDayBefore) {
-            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                    .toggleable(dayBefore, role = Role.Switch, onValueChange = onDayBefore),
+                verticalAlignment = Alignment.CenterVertically) {
                 Text(page.words.dayBefore, style = Forge.type.subhead, color = colors.text, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(ForgeMetrics.space3))
-                Switch(checked = dayBefore, onCheckedChange = onDayBefore, colors = forgeSwitchColors())
+                Switch(checked = dayBefore, onCheckedChange = null, colors = forgeSwitchColors())
             }
         }
     }
@@ -170,7 +175,7 @@ private fun Balance(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?) 
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Readout(selected?.let(page.balance::getOrNull)?.read ?: page.words.weeks, null)
+        Readout(selected?.let { page.balance.getOrNull(it) }?.read ?: page.words.weeks, null)
         TrendsBalanceChart(page, selected, onSelect)
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -301,7 +306,7 @@ private fun TrendsWeekday(page: CoreTrendsPage.Page) {
                             day.value?.let { value ->
                                 Box(Modifier.fillMaxWidth().height((WEEKDAY_BAR * (value.coerceIn(0.0, 100.0) / 100)).coerceAtLeast(2.0).dp)
                                         .background(if (day.marked) tint else tint.copy(alpha = 0.35f),
-                                                    androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
+                                                    RoundedCornerShape(3.dp)))
                             }
                             Text(day.label, style = Forge.type.caption, color = ink, maxLines = 1)
                         }
