@@ -178,7 +178,38 @@ final class EnduranceWeatherTests: XCTestCase {
         XCTAssertEqual(RaceWeather(kind: .usual, hours: []).temperatureLoss(at: 0, total: 1, usedToHeat: false), .none)
     }
 
+    /// Asked in winter, the service writes July with winter's offset. The start is on the clocks of the place.
+    func testSummerHoursAskedForInWinterAreOnTheSummerClock() throws {
+        let a = try OpenMeteo.parse(json("2026-07-01"))        // Europe/Vienna, offset 3600
+        XCTAssertEqual(a.timeZoneId, "Europe/Vienna")
+        XCTAssertEqual(a.hours.map(\.hour), [10, 11])
+        XCTAssertEqual(a.hours.map(\.day), ["2026-07-01", "2026-07-01"])
+        let late = try OpenMeteo.parse(Data(#"{"utc_offset_seconds":3600,"timezone":"Europe/Vienna","hourly":{"time":["2026-07-01T23:00"],"temperature_2m":[9]}}"#.utf8))
+        XCTAssertEqual(late.hours.map(\.day), ["2026-07-02"]); XCTAssertEqual(late.hours.map(\.hour), [0])
+        // An unknown zone keeps the hours as they came; an answer stored before zones were kept still reads.
+        let odd = try OpenMeteo.parse(Data(#"{"utc_offset_seconds":3600,"timezone":"Mars/Base","hourly":{"time":["2026-07-01T09:00"],"temperature_2m":[9]}}"#.utf8))
+        XCTAssertNil(odd.timeZoneId); XCTAssertEqual(odd.hours[0].hour, 9)
+        XCTAssertNil(try JSONDecoder().decode(OpenMeteo.Answer.self, from: Data(#"{"hours":[],"utcOffsetSeconds":3600}"#.utf8)).timeZoneId)
+    }
+
     // MARK: Daylight
+
+    func testTheOffsetIsTheOneOnTheRaceDay() {
+        let berlin = TimeZone(identifier: "Europe/Berlin")!, sydney = TimeZone(identifier: "Australia/Sydney")!
+        func offset(_ day: String, _ lon: Double, _ zone: TimeZone?, _ phone: TimeZone) -> Int {
+            Daylight.utcOffset(day: day, lon: lon, zone: zone, phone: phone) / 3_600
+        }
+        XCTAssertEqual(offset("2027-06-20", 13.4, berlin, sydney), 2)
+        XCTAssertEqual(offset("2027-12-20", 13.4, berlin, sydney), 1)
+        XCTAssertEqual(offset("2027-03-28", 13.4, berlin, sydney), 2, "the day the clocks change")
+        XCTAssertEqual(offset("2027-12-20", 151.2, sydney, berlin), 11)
+        // Without the place's zone: the phone's near home, the sun's time far away.
+        XCTAssertEqual(offset("2027-06-20", 13.4, nil, berlin), 2)
+        XCTAssertEqual(offset("2027-12-20", 13.4, nil, berlin), 1)
+        XCTAssertEqual(offset("2027-06-20", -3.7, nil, berlin), 2, "Madrid")
+        XCTAssertEqual(offset("2027-06-20", -74, nil, berlin), -5)
+        XCTAssertEqual(offset("soon", -74, nil, berlin), -5)
+    }
 
     func testSunriseAndSunset() {
         // NOAA's formula evaluated outside this code: Berlin on 21 June 04:42.6 and 21:32.9, Sydney on 21 December

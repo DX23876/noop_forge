@@ -111,14 +111,17 @@ public enum OpenMeteo {
         var error: Bool?
         var reason: String?
         var utc_offset_seconds: Int?
+        var timezone: String?
         var hourly: Hourly?
     }
 
     public struct Answer: Codable, Equatable, Sendable {
         /// Hours with at least a temperature, in order.
         public var hours: [Hour]
-        /// The place's offset from UTC, for sunrise and sunset.
+        /// The place's offset from UTC on the day of the request. It is not the race day's: `timeZoneId` knows that.
         public var utcOffsetSeconds: Int
+        /// The place's time zone ("Europe/Berlin"), nil in an answer stored before it was kept.
+        public var timeZoneId: String?
     }
 
     public static func parse(_ data: Data) throws -> Answer {
@@ -129,17 +132,28 @@ public enum OpenMeteo {
             guard let list, i < list.count, let v = list[i], v.isFinite else { return nil }
             return v
         }
+        let offset = r.utc_offset_seconds ?? 0, zone = r.timezone.flatMap { TimeZone(identifier: $0) }
         var hours: [Hour] = []
         for (i, stamp) in h.time.enumerated() {
             // "2026-12-22T06:00"
             guard let t = at(h.temperature_2m, i), stamp.count >= 13, stamp.dropFirst(10).first == "T",
                   let hour = Int(stamp.dropFirst(11).prefix(2)), (0...23).contains(hour) else { continue }
+            let local = localHour(String(stamp.prefix(10)), hour, offset: offset, zone: zone)
             // Without a dew point the air is taken as moderately dry, about 50 percent at 20 degrees (assumption).
-            hours.append(Hour(day: String(stamp.prefix(10)), hour: hour, conditions: RaceConditions(
+            hours.append(Hour(day: local.day, hour: local.hour, conditions: RaceConditions(
                 temperatureC: t, dewPointC: at(h.dew_point_2m, i) ?? t - 11, windMps: at(h.wind_speed_10m, i) ?? 0,
                 windFromDeg: at(h.wind_direction_10m, i), rainMm: at(h.precipitation, i) ?? 0)))
         }
-        return Answer(hours: hours, utcOffsetSeconds: r.utc_offset_seconds ?? 0)
+        return Answer(hours: hours, utcOffsetSeconds: offset, timeZoneId: zone?.identifier)
+    }
+
+    /// The hour on the clocks of the place. The service writes every hour with the offset of the day it is asked
+    /// (checked 2026-12-23: hours of July in Berlin came as +1), so summer hours asked for in winter read an hour early.
+    private static func localHour(_ day: String, _ hour: Int, offset: Int, zone: TimeZone?) -> (day: String, hour: Int) {
+        guard let zone, let days = StudioDay.days(from: "1970-01-01", to: day) else { return (day, hour) }
+        let ts = days * 86_400 + hour * 3_600 - offset
+        let h = hour + (zone.secondsFromGMT(for: Date(timeIntervalSince1970: Double(ts))) - offset) / 3_600
+        return h < 0 ? (StudioDay.add(day, -1), h + 24) : (h > 23 ? (StudioDay.add(day, 1), h - 24) : (day, h))
     }
 }
 
@@ -220,6 +234,19 @@ public enum Daylight {
         /// Minutes after local midnight. Sunset can lie past 1440 or sunrise below 0 far from the time zone's middle.
         case rises(sunrise: Double, sunset: Double)
         case alwaysUp, alwaysDown
+    }
+
+    /// The offset from UTC in force on a day at a place: from its time zone when the weather answer named one. Without
+    /// it the phone's zone on that day, as most races are near home, unless the sun's own time at the place says the
+    /// phone lives elsewhere (more than two hours apart, an assumption: clocks run up to two hours ahead of the sun in
+    /// western Europe in summer). Then the sun's time, good to about an hour or two.
+    public static func utcOffset(day: String, lon: Double, zone: TimeZone?, phone: TimeZone = .current) -> Int {
+        let solar = Int((lon / 15).rounded()) * 3_600
+        guard let days = StudioDay.days(from: "1970-01-01", to: day) else { return solar }
+        let noon = Date(timeIntervalSince1970: Double(days * 86_400 + 43_200 - solar))
+        if let zone { return zone.secondsFromGMT(for: noon) }
+        let own = phone.secondsFromGMT(for: noon)
+        return abs(own - solar) <= 7_200 ? own : solar
     }
 
     /// NOAA's "General Solar Position Calculations" (Global Monitoring Division), good to a minute or two away from the
