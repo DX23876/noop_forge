@@ -124,10 +124,11 @@ enum ForgeColor {
         case .today: return dyn(0x007AFF, 0x0A84FF)
         // The page's own orange (calm-chrome round, 2026-12-14): the bar was green while the page spoke orange.
         case .training: return trainingAccent
-        case .sleep: return dyn(0x5856D6, 0x7D7AFF)
-        case .health: return dyn(0x13896B, 0x3DDC97)
+        // The theme's chrome tokens (`ThemeChrome.tabSleep` ...), the same values as before themes by default.
+        case .sleep: return ThemeStore.active.resolvedChrome.tabSleep.color
+        case .health: return ThemeStore.active.resolvedChrome.tabHealth.color
         case .nutrition: return food
-        case nil: return dyn(0x0071A4, 0x64D2FF)
+        case nil: return ThemeStore.active.resolvedChrome.tabOther.color
         }
     }
 }

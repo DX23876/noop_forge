@@ -59,4 +59,43 @@ final class ThemeStyleTests: XCTestCase {
         let old = try JSONDecoder().decode(Theme.self, from: JSONSerialization.data(withJSONObject: object))
         XCTAssertNil(old.washes)
     }
+
+    func testTheOlderThemesDrawTheSceneAndChromeAsBefore() {
+        for theme in [ThemeCatalog.colorful, ThemeCatalog.stone, ThemeCatalog.slate, ThemeCatalog.sage, ThemeCatalog.ember] {
+            XCTAssertNil(theme.scene, theme.id)
+            XCTAssertNil(theme.chrome, theme.id)
+            let chrome = theme.resolvedChrome
+            XCTAssertEqual(chrome.shadowTint, ThemeColorPair(light: "#5C3D1F", dark: "#5C3D1F"), theme.id)
+            XCTAssertEqual(chrome.tileGloss, ThemeColorPair(light: "#FFFFFF", dark: "#FFFFFF"), theme.id)
+            XCTAssertEqual(chrome.onAccentFixed, ThemeColorPair(light: "#FFFFFF", dark: "#FFFFFF"), theme.id)
+            XCTAssertEqual(chrome.segmentThumb, ThemeColorPair(light: "#FFFFFF", dark: theme.colors.surfaceTop.dark), theme.id)
+            XCTAssertEqual(chrome.tabSleep, ThemeColorPair(light: "#5856D6", dark: "#7D7AFF"), theme.id)
+            let scene = theme.resolvedScene
+            XCTAssertEqual(scene.sky.count, 10, theme.id)
+            XCTAssertEqual(scene.sky.first?.top, ThemeColorPair(light: "#DCE3ED", dark: "#191A1F"), theme.id)
+            XCTAssertEqual(scene.settle, ThemeColorPair(light: "#F2F2F7", dark: "#1D1E23"), theme.id)
+            XCTAssertEqual(scene.atmosphereFoot, ThemeColorPair(light: "#DBBD8F", dark: "#DBBD8F"), theme.id)
+        }
+    }
+
+    func testLumenTurnsTheGlossOffAndKeepsTheRest() {
+        let lumen = ThemeCatalog.lumen
+        XCTAssertEqual(lumen.resolvedChrome.tileGloss, ThemeColorPair(light: "#FFFFFF00", dark: "#FFFFFF00"))
+        XCTAssertEqual(lumen.resolvedChrome.ringHighlight, ThemeColorPair(light: "#FFFFFF00", dark: "#FFFFFF00"))
+        XCTAssertEqual(lumen.resolvedChrome.onAccentFixed, lumen.colors.onAccent)
+        XCTAssertEqual(lumen.resolvedChrome.shadowTint, ThemeCatalog.defaultChrome.shadowTint, "a key left out takes the default")
+        XCTAssertEqual(lumen.resolvedScene.settle, lumen.colors.canvas)
+        XCTAssertEqual(lumen.resolvedScene.atmosphereGlow, ThemeCatalog.defaultScene.atmosphereGlow)
+    }
+
+    func testSceneAndChromeSurviveCoding() throws {
+        let data = try JSONEncoder().encode(ThemeCatalog.lumen)
+        XCTAssertEqual(try JSONDecoder().decode(Theme.self, from: data), ThemeCatalog.lumen)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object["scene"] = nil
+        object["chrome"] = nil
+        let old = try JSONDecoder().decode(Theme.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertNil(old.chrome)
+        XCTAssertEqual(old.resolvedChrome.tileGloss, ThemeColorPair(light: "#FFFFFF", dark: "#FFFFFF"))
+    }
 }

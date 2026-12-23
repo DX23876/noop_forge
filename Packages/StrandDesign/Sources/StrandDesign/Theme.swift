@@ -342,6 +342,82 @@ public struct ThemeWashes: Hashable, Codable, Sendable {
     }
 }
 
+/// One keyframe of the time-of-day sky: its top, middle and horizon at `hour` (0 to 24).
+public struct ThemeSkyKeyframe: Hashable, Codable, Sendable {
+    public let hour: Double
+    public let top, middle, horizon: ThemeColorPair
+
+    public init(hour: Double, top: ThemeColorPair, middle: ThemeColorPair, horizon: ThemeColorPair) {
+        self.hour = hour
+        self.top = top
+        self.middle = middle
+        self.horizon = horizon
+    }
+}
+
+/// The scene behind a page: the time-of-day sky (Android's shipped-design sky, iOS `liquidSkyAt`), the colour it settles
+/// into at its foot, and Ember's atmosphere. Every key is optional; one a theme leaves out takes
+/// `ThemeCatalog.defaultScene`, the colours drawn before themes. A colour's alpha multiplies the opacity its call site
+/// draws it at.
+public struct ThemeScene: Hashable, Codable, Sendable {
+    public let sky: [ThemeSkyKeyframe]?
+    public let settle: ThemeColorPair?
+    /// Ember's warm glow at the top edge (drawn at 0.34).
+    public let atmosphereGlow: ThemeColorPair?
+    /// Ember's deeper sand toward the bottom (drawn at 0.38).
+    public let atmosphereFoot: ThemeColorPair?
+
+    public init(sky: [ThemeSkyKeyframe]? = nil, settle: ThemeColorPair? = nil, atmosphereGlow: ThemeColorPair? = nil,
+                atmosphereFoot: ThemeColorPair? = nil) {
+        self.sky = sky
+        self.settle = settle
+        self.atmosphereGlow = atmosphereGlow
+        self.atmosphereFoot = atmosphereFoot
+    }
+}
+
+/// The chrome's small colours: the card's shadow tint and highlight, the switch and segment thumbs, the tab bar's
+/// hairline, a menu tile's gloss and edge, the organic ring's lit edge, ink on an accent fill, and Colorful's tab tints.
+/// Every key is optional; one a theme leaves out takes `ThemeCatalog.defaultChrome`. A colour's alpha multiplies the
+/// opacity its call site draws it at, so `#FFFFFF00` turns a gloss off.
+public struct ThemeChrome: Hashable, Codable, Sendable {
+    public let shadowTint, cardHighlight, switchThumb: ThemeColorPair?
+    /// Nil by default: white in light, the raised surface in dark.
+    public let segmentThumb: ThemeColorPair?
+    public let tabBarBorder, tileGloss, tileEdge, ringHighlight, onAccentFixed: ThemeColorPair?
+    public let tabSleep, tabHealth, tabOther: ThemeColorPair?
+
+    public init(shadowTint: ThemeColorPair? = nil, cardHighlight: ThemeColorPair? = nil, switchThumb: ThemeColorPair? = nil,
+                segmentThumb: ThemeColorPair? = nil, tabBarBorder: ThemeColorPair? = nil, tileGloss: ThemeColorPair? = nil,
+                tileEdge: ThemeColorPair? = nil, ringHighlight: ThemeColorPair? = nil, onAccentFixed: ThemeColorPair? = nil,
+                tabSleep: ThemeColorPair? = nil, tabHealth: ThemeColorPair? = nil, tabOther: ThemeColorPair? = nil) {
+        self.shadowTint = shadowTint
+        self.cardHighlight = cardHighlight
+        self.switchThumb = switchThumb
+        self.segmentThumb = segmentThumb
+        self.tabBarBorder = tabBarBorder
+        self.tileGloss = tileGloss
+        self.tileEdge = tileEdge
+        self.ringHighlight = ringHighlight
+        self.onAccentFixed = onAccentFixed
+        self.tabSleep = tabSleep
+        self.tabHealth = tabHealth
+        self.tabOther = tabOther
+    }
+}
+
+/// A theme's scene with every key filled from the defaults.
+public struct ResolvedThemeScene: Hashable, Sendable {
+    public let sky: [ThemeSkyKeyframe]
+    public let settle, atmosphereGlow, atmosphereFoot: ThemeColorPair
+}
+
+/// A theme's chrome colours with every key filled from the defaults.
+public struct ResolvedThemeChrome: Hashable, Sendable {
+    public let shadowTint, cardHighlight, switchThumb, segmentThumb, tabBarBorder, tileGloss, tileEdge, ringHighlight,
+               onAccentFixed, tabSleep, tabHealth, tabOther: ThemeColorPair
+}
+
 extension ThemeColorPair {
     /// This colour with `amount` of `other` laid over it, opaque, per appearance (alpha is composited away).
     public func mixed(with other: ThemeColorPair, amount: Double) -> ThemeColorPair {
@@ -380,10 +456,16 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let ring: ThemeRingStyle
     /// The page washes; nil (a theme file without them) takes `ThemeWashes.derived` from the colours.
     public let washes: ThemeWashes?
+    /// The scene's colours; nil, or a key left out, takes `ThemeCatalog.defaultScene`.
+    public let scene: ThemeScene?
+    /// The chrome's small colours; nil, or a key left out, takes `ThemeCatalog.defaultChrome`.
+    public let chrome: ThemeChrome?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
                 radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
-                washes: ThemeWashes? = nil) {
+                washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil) {
+        self.scene = scene
+        self.chrome = chrome
         self.id = id
         self.name = name
         self.scheme = scheme
@@ -398,6 +480,31 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
 
     /// The washes this theme draws: its own, or those derived from its colours.
     public var resolvedWashes: ThemeWashes { washes ?? .derived(from: colors) }
+
+    /// The scene this theme draws: its own keys over the defaults.
+    public var resolvedScene: ResolvedThemeScene {
+        let d = ThemeCatalog.defaultScene
+        func pick(_ key: KeyPath<ThemeScene, ThemeColorPair?>) -> ThemeColorPair {
+            scene?[keyPath: key] ?? d[keyPath: key] ?? ThemeColorPair(light: "#000000", dark: "#000000")
+        }
+        return ResolvedThemeScene(sky: scene?.sky ?? d.sky ?? [], settle: pick(\.settle),
+                                  atmosphereGlow: pick(\.atmosphereGlow), atmosphereFoot: pick(\.atmosphereFoot))
+    }
+
+    /// The chrome colours this theme draws: its own keys over the defaults. The segment thumb without one is white in
+    /// light and this theme's raised surface (`surfaceTop`) in dark.
+    public var resolvedChrome: ResolvedThemeChrome {
+        let d = ThemeCatalog.defaultChrome
+        func pick(_ key: KeyPath<ThemeChrome, ThemeColorPair?>) -> ThemeColorPair {
+            chrome?[keyPath: key] ?? d[keyPath: key] ?? ThemeColorPair(light: "#000000", dark: "#000000")
+        }
+        let thumb = chrome?.segmentThumb ?? ThemeColorPair(light: "#FFFFFF", dark: colors.surfaceTop.dark)
+        return ResolvedThemeChrome(
+            shadowTint: pick(\.shadowTint), cardHighlight: pick(\.cardHighlight), switchThumb: pick(\.switchThumb),
+            segmentThumb: thumb, tabBarBorder: pick(\.tabBarBorder), tileGloss: pick(\.tileGloss),
+            tileEdge: pick(\.tileEdge), ringHighlight: pick(\.ringHighlight), onAccentFixed: pick(\.onAccentFixed),
+            tabSleep: pick(\.tabSleep), tabHealth: pick(\.tabHealth), tabOther: pick(\.tabOther))
+    }
 
     /// This theme with every number moved into `ThemeLimits`, for a theme that did not come from the bundle.
     public func clamped() -> Theme {
@@ -420,7 +527,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                  glass: card.glass.map { ThemeGlass(top: c($0.top, op), bottom: c($0.bottom, op)) }),
             ring: ThemeRingStyle(trackOpacity: ring.trackOpacity.map { c($0, op) }, cap: ring.cap,
                                  thickness: c(ring.thickness, ThemeLimits.ringThickness)),
-            washes: washes)
+            washes: washes, scene: scene, chrome: chrome)
     }
 }
 

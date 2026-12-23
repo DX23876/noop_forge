@@ -117,6 +117,58 @@ class ThemeFilesTest(unittest.TestCase):
         with self.assertRaises(g.ThemeError):
             g.normalise(raw)
 
+    def test_the_older_themes_carry_no_scene_or_chrome_and_the_defaults_are_the_old_literals(self):
+        # A theme without the groups draws the colours the Android screens wrote before themes.
+        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+            self.assertIsNone(self.by_id[tid]["scene"], tid)
+            self.assertIsNone(self.by_id[tid]["chrome"], tid)
+        scene = g.default_scene()
+        self.assertEqual([f["hour"] for f in scene["sky"]], [0, 5, 6.5, 8.5, 11, 14, 17.5, 19.5, 22, 24])
+        self.assertEqual(scene["sky"][0]["top"], {"light": "#DCE3ED", "dark": "#191A1F"})
+        self.assertEqual(scene["sky"][5]["horizon"], {"light": "#F0F2F5", "dark": "#292C34"})
+        self.assertEqual(scene["settle"], {"light": "#F2F2F7", "dark": "#1D1E23"})
+        self.assertEqual(scene["atmosphereFoot"], {"light": "#DBBD8F", "dark": "#DBBD8F"})
+        chrome = g.default_chrome()
+        self.assertEqual(chrome["shadowTint"], {"light": "#5C3D1F", "dark": "#5C3D1F"})
+        self.assertEqual(chrome["tabSleep"], {"light": "#5856D6", "dark": "#7D7AFF"})
+        self.assertNotIn("segmentThumb", chrome, "white in light, the raised surface in dark")
+        for k in ("cardHighlight", "switchThumb", "tileGloss", "ringHighlight", "onAccentFixed"):
+            self.assertEqual(chrome[k], {"light": "#FFFFFF", "dark": "#FFFFFF"}, k)
+
+    def test_lumen_turns_the_gloss_off_and_inks_its_accent(self):
+        lumen = self.by_id["lumen"]
+        self.assertEqual(lumen["chrome"]["tileGloss"]["dark"], "#FFFFFF00")
+        self.assertEqual(lumen["chrome"]["ringHighlight"]["dark"], "#FFFFFF00")
+        self.assertEqual(lumen["chrome"]["onAccentFixed"], lumen["colors"]["onAccent"])
+        self.assertEqual(lumen["scene"]["settle"], lumen["colors"]["canvas"])
+
+    def test_scene_and_chrome_are_optional_key_by_key(self):
+        raw = _raw("stone")
+        raw["chrome"] = {"tileEdge": "#11223344"}
+        raw["scene"] = {"settle": "#101010"}
+        t = g.normalise(raw)
+        self.assertEqual(t["chrome"], {"tileEdge": {"light": "#11223344", "dark": "#11223344"}})
+        self.assertEqual(t["scene"], {"settle": {"light": "#101010", "dark": "#101010"}})
+        raw["chrome"]["glow"] = "#FFFFFF"
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw)
+
+    def test_a_sky_must_run_from_hour_0_to_24_with_rising_hours(self):
+        frame = {"top": "#000000", "middle": "#000000", "horizon": "#000000"}
+        for hours in ([0], [0, 12], [1, 24], [0, 12, 12, 24], [0, 13, 12, 24]):
+            raw = _raw("stone")
+            raw["scene"] = {"sky": [{"hour": h, **frame} for h in hours]}
+            with self.assertRaises(g.ThemeError, msg=hours):
+                g.normalise(raw)
+        raw = _raw("stone")
+        raw["scene"] = {"sky": [{"hour": h, **frame} for h in (0, 12, 24)]}
+        self.assertEqual([f["hour"] for f in g.normalise(raw)["scene"]["sky"]], [0, 12, 24])
+
+    def test_a_fixed_accent_ink_must_read_on_the_accent(self):
+        t = copy.deepcopy(self.by_id["lumen"])
+        t["chrome"]["onAccentFixed"] = {"light": "#FFFFFF", "dark": "#FFFFFF"}
+        self.assertTrue(any("onAccentFixed" in f for f in g.contrast_failures(t)))
+
     def test_file_name_is_the_id(self):
         for t in self.themes:
             self.assertTrue((g.THEMES_DIR / f"{t['id']}.json").exists())
@@ -218,6 +270,10 @@ class GeneratedFilesTest(unittest.TestCase):
         swift = g.emit_swift(g.load_themes())
         self.assertIn('"#3C3C43D8"', swift)
         self.assertIn("public static let lumen = Theme(", swift)
+        # An alpha under 0x80 fits an Int, so it is written as a Long for ForgeColor.
+        self.assertIn("ForgeColor(0x00FFFFFFL, 0x00FFFFFFL)", kotlin)
+        self.assertIn("val defaultChrome = ThemeChrome(", kotlin)
+        self.assertIn("public static let defaultScene = ThemeScene(", swift)
 
     def test_every_profile_case_names_a_theme(self):
         ids = {t["id"] for t in g.load_themes()}

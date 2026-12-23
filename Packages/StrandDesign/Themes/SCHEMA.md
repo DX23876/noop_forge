@@ -22,6 +22,35 @@ keys are rejected.
 | `card` | object | `borderWidth` (0 to 4 pt) and `borderOpacity` (0 to 1) of a flat white rim, `shadow` (the light-mode shadows), `topHighlight` (the top-lit rim), `glass` (null, or `{top, bottom}` white opacities of a gradient over the fill). |
 | `ring` | object | `trackOpacity` (null keeps the design's own track, else a white track at that opacity), `cap` (`round` or `butt`), `thickness` (0.5 to 2, against the size the call site asks for). `{null, round, 1}` is the standard style: every ring keeps its own track, ends and stroke. Any other value applies all three. |
 | `washes` | object, optional | The faint colour at the top of a plain page: `today`, `training`, `sleep`, `health`, `nutrition`, and `energy` (the Energy page), each a colour. Without it the washes are derived: each area's colour 14 % over the canvas (`ThemeWashes.derived`). Every bundled theme carries its own. |
+| `scene` | object, optional | The scene behind a page, every key optional (see below). |
+| `chrome` | object, optional | The chrome's small colours, every key optional (see below). |
+
+## Scene and chrome
+
+Both groups and every key in them are optional. A key a theme leaves out takes its default (`DEFAULT_SKY`,
+`SCENE_COLORS` and `DEFAULT_CHROME` in the generator, `ThemeCatalog.defaultScene` and `defaultChrome` in code), which
+is the literal the screens drew before themes, so the five older themes, which carry neither group, draw exactly as
+before. A token's alpha multiplies the opacity its call site draws it at: the defaults are opaque, and `#FFFFFF00`
+turns a gloss off. The tokens apply in the new design; the shipped design keeps the defaults. Swift reads them through
+`Theme.resolvedScene` and `resolvedChrome`, Android through `ForgeColors`.
+
+| Group | Key | Default (light / dark) | Where |
+|---|---|---|---|
+| `scene` | `sky` | ten keyframes (iOS `liquidSkyAt`) | the time-of-day sky: a list of `{"hour", "top", "middle", "horizon"}`, 2 to 24 keyframes, hours rising from 0 to 24 |
+| `scene` | `settle` | `#F2F2F7` / `#1D1E23` | the colour the sky settles into at its foot |
+| `scene` | `atmosphereGlow`, `atmosphereFoot` | `#FFC77A`, `#DBBD8F` | Ember's warm glow at the top edge (0.34) and its deeper sand at the foot (0.38); drawn under Ember only |
+| `chrome` | `shadowTint` | `#5C3D1F` | the warm card shadow (iOS `NoopVisualStyle.shadowTint`) |
+| `chrome` | `cardHighlight` | white | a card's `glass` gradient, flat rim and top-lit rim |
+| `chrome` | `switchThumb` | white | a switch's thumb |
+| `chrome` | `segmentThumb` | white / the raised surface | a hand-drawn segmented control's chosen thumb |
+| `chrome` | `tabBarBorder` | black | the floating tab bar's hairline (0.10) |
+| `chrome` | `tileGloss`, `tileEdge` | white, black | a menu tile's light from above (0.24 to 0) and its hairline edge (0.08) |
+| `chrome` | `ringHighlight` | white | the organic ring's lit edge in the dark appearance (0.18 to 0.53) |
+| `chrome` | `onAccentFixed` | white | text and symbols on an accent fill that stayed white in the older themes; checked at 4.5:1 on `accent` when set |
+| `chrome` | `tabSleep`, `tabHealth`, `tabOther` | `#5856D6`/`#7D7AFF`, `#13896B`/`#3DDC97`, `#0071A4`/`#64D2FF` | Colorful's tab tints (the other profiles tint every tab with the accent) |
+
+Lumen sets its sky and settle to its canvas, `tileGloss` and `ringHighlight` to `#FFFFFF00` and `onAccentFixed` to its
+`onAccent`.
 
 ## Colours
 

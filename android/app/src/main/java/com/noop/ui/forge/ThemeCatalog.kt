@@ -26,6 +26,38 @@ object ThemeCatalog {
         editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
     )
 
+    /** The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these. */
+    val defaultScene = ThemeScene(
+        sky = listOf(
+            ThemeSkyKeyframe(0.0, ForgeColor(0xFFDCE3ED, 0xFF191A1F), ForgeColor(0xFFE5EAF1, 0xFF1D1E23), ForgeColor(0xFFEEF1F5, 0xFF22242B)),
+            ThemeSkyKeyframe(5.0, ForgeColor(0xFFDDE5EE, 0xFF1A1B20), ForgeColor(0xFFE7EBF1, 0xFF1D1F24), ForgeColor(0xFFEFF2F5, 0xFF23252C)),
+            ThemeSkyKeyframe(6.5, ForgeColor(0xFFE1E8EF, 0xFF1B1C21), ForgeColor(0xFFE9EDF2, 0xFF1F2026), ForgeColor(0xFFF0F2F5, 0xFF25272E)),
+            ThemeSkyKeyframe(8.5, ForgeColor(0xFFE3EBF1, 0xFF1C1D22), ForgeColor(0xFFEAF0F3, 0xFF202229), ForgeColor(0xFFF1F3F5, 0xFF272A31)),
+            ThemeSkyKeyframe(11.0, ForgeColor(0xFFE1EAF0, 0xFF1D1E23), ForgeColor(0xFFE9EEF2, 0xFF21232A), ForgeColor(0xFFF1F3F5, 0xFF292C33)),
+            ThemeSkyKeyframe(14.0, ForgeColor(0xFFDFE8EF, 0xFF1D1E23), ForgeColor(0xFFE8EDF2, 0xFF22242B), ForgeColor(0xFFF0F2F5, 0xFF292C34)),
+            ThemeSkyKeyframe(17.5, ForgeColor(0xFFE1E7ED, 0xFF1C1D22), ForgeColor(0xFFE8ECF1, 0xFF202229), ForgeColor(0xFFEFF1F4, 0xFF272930)),
+            ThemeSkyKeyframe(19.5, ForgeColor(0xFFDDE4EC, 0xFF1B1C21), ForgeColor(0xFFE6EAF0, 0xFF1F2026), ForgeColor(0xFFEEF1F4, 0xFF24262D)),
+            ThemeSkyKeyframe(22.0, ForgeColor(0xFFDAE2EC, 0xFF191A1F), ForgeColor(0xFFE4E9F0, 0xFF1D1E23), ForgeColor(0xFFEDF0F4, 0xFF22242B)),
+            ThemeSkyKeyframe(24.0, ForgeColor(0xFFDCE3ED, 0xFF191A1F), ForgeColor(0xFFE5EAF1, 0xFF1D1E23), ForgeColor(0xFFEEF1F5, 0xFF22242B)),
+        ),
+        settle = ForgeColor(0xFFF2F2F7, 0xFF1D1E23),
+        atmosphereGlow = ForgeColor(0xFFFFC77A, 0xFFFFC77A),
+        atmosphereFoot = ForgeColor(0xFFDBBD8F, 0xFFDBBD8F),
+    )
+    val defaultChrome = ThemeChrome(
+        shadowTint = ForgeColor(0xFF5C3D1F, 0xFF5C3D1F),
+        cardHighlight = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
+        switchThumb = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
+        tabBarBorder = ForgeColor(0xFF000000, 0xFF000000),
+        tileGloss = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
+        tileEdge = ForgeColor(0xFF000000, 0xFF000000),
+        ringHighlight = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
+        onAccentFixed = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
+        tabSleep = ForgeColor(0xFF5856D6, 0xFF7D7AFF),
+        tabHealth = ForgeColor(0xFF13896B, 0xFF3DDC97),
+        tabOther = ForgeColor(0xFF0071A4, 0xFF64D2FF),
+    )
+
     val colorful = Theme(
         id = "colorful", name = "Colorful", scheme = ThemeScheme.SYSTEM,
         colors = ThemeColors(
@@ -310,6 +342,18 @@ object ThemeCatalog {
             health = ForgeColor(0xFF0F1D17, 0xFF0F1D17),
             nutrition = ForgeColor(0xFF1F1512, 0xFF1F1512),
             energy = ForgeColor(0xFF0F1D17, 0xFF0F1D17),
+        ),
+        scene = ThemeScene(
+            sky = listOf(
+                ThemeSkyKeyframe(0.0, ForgeColor(0xFF0A0C0B, 0xFF0A0C0B), ForgeColor(0xFF0A0C0B, 0xFF0A0C0B), ForgeColor(0xFF0A0C0B, 0xFF0A0C0B)),
+                ThemeSkyKeyframe(24.0, ForgeColor(0xFF0A0C0B, 0xFF0A0C0B), ForgeColor(0xFF0A0C0B, 0xFF0A0C0B), ForgeColor(0xFF0A0C0B, 0xFF0A0C0B)),
+            ),
+            settle = ForgeColor(0xFF0A0C0B, 0xFF0A0C0B),
+        ),
+        chrome = ThemeChrome(
+            tileGloss = ForgeColor(0x00FFFFFFL, 0x00FFFFFFL),
+            ringHighlight = ForgeColor(0x00FFFFFFL, 0x00FFFFFFL),
+            onAccentFixed = ForgeColor(0xFF04121A, 0xFF04121A),
         ),
         dataColorsAreDefault = false,
     )

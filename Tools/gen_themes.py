@@ -50,6 +50,46 @@ RING_CAPS = ("round", "butt")
 # washes derived from its canvas and data colours (`ThemeWashes.derived` in Swift).
 WASHES = ("today", "training", "sleep", "health", "nutrition", "energy")
 
+# The scene behind a page and the chrome's small colours (two optional groups; every key in them optional too). Each
+# default is the literal the screens drew before themes, so a theme that leaves a key out draws exactly as before.
+# A token's alpha multiplies the opacity a call site draws it at: the defaults are opaque, and a theme turns a gloss
+# off with an alpha of 00. `None` (segmentThumb) means white in light and the appearance's raised surface in dark.
+SKY_HOURS = (0, 5, 6.5, 8.5, 11, 14, 17.5, 19.5, 22, 24)
+# The time-of-day sky (iOS `liquidSkyAt`): per hour, top, middle and horizon, light then dark.
+DEFAULT_SKY = tuple(
+    {"hour": h, "top": (lt, dt), "middle": (lm, dm), "horizon": (lh, dh)}
+    for h, (lt, lm, lh), (dt, dm, dh) in zip(SKY_HOURS, (
+        ("#DCE3ED", "#E5EAF1", "#EEF1F5"), ("#DDE5EE", "#E7EBF1", "#EFF2F5"), ("#E1E8EF", "#E9EDF2", "#F0F2F5"),
+        ("#E3EBF1", "#EAF0F3", "#F1F3F5"), ("#E1EAF0", "#E9EEF2", "#F1F3F5"), ("#DFE8EF", "#E8EDF2", "#F0F2F5"),
+        ("#E1E7ED", "#E8ECF1", "#EFF1F4"), ("#DDE4EC", "#E6EAF0", "#EEF1F4"), ("#DAE2EC", "#E4E9F0", "#EDF0F4"),
+        ("#DCE3ED", "#E5EAF1", "#EEF1F5")), (
+        ("#191A1F", "#1D1E23", "#22242B"), ("#1A1B20", "#1D1F24", "#23252C"), ("#1B1C21", "#1F2026", "#25272E"),
+        ("#1C1D22", "#202229", "#272A31"), ("#1D1E23", "#21232A", "#292C33"), ("#1D1E23", "#22242B", "#292C34"),
+        ("#1C1D22", "#202229", "#272930"), ("#1B1C21", "#1F2026", "#24262D"), ("#191A1F", "#1D1E23", "#22242B"),
+        ("#191A1F", "#1D1E23", "#22242B"))))
+SKY_KEYS = ("top", "middle", "horizon")
+SCENE_COLORS = {
+    "settle": ("#F2F2F7", "#1D1E23"),          # the colour the sky settles into at its foot
+    "atmosphereGlow": ("#FFC77A", "#FFC77A"),  # Ember's warm glow at the top edge (drawn at 0.34)
+    "atmosphereFoot": ("#DBBD8F", "#DBBD8F"),  # Ember's deeper sand toward the bottom (drawn at 0.38)
+}
+SCENE_KEYS = ("sky",) + tuple(SCENE_COLORS)
+DEFAULT_CHROME = {
+    "shadowTint": ("#5C3D1F", "#5C3D1F"),      # the warm card shadow (iOS `NoopVisualStyle.shadowTint`)
+    "cardHighlight": ("#FFFFFF", "#FFFFFF"),   # a card's glass gradient, flat rim and top-lit rim
+    "switchThumb": ("#FFFFFF", "#FFFFFF"),
+    "segmentThumb": None,                      # white in light, the raised surface in dark
+    "tabBarBorder": ("#000000", "#000000"),    # the floating tab bar's hairline (drawn at 0.10)
+    "tileGloss": ("#FFFFFF", "#FFFFFF"),       # a menu tile's light from above (0.24 to 0)
+    "tileEdge": ("#000000", "#000000"),        # a menu tile's hairline edge (0.08)
+    "ringHighlight": ("#FFFFFF", "#FFFFFF"),   # the organic ring's lit edge in dark (0.18 to 0.53)
+    "onAccentFixed": ("#FFFFFF", "#FFFFFF"),   # text and symbols on an accent fill that stay white in the older themes
+    "tabSleep": ("#5856D6", "#7D7AFF"),        # Colorful's tab tints (iOS `ForgeColor.tabTint`)
+    "tabHealth": ("#13896B", "#3DDC97"),
+    "tabOther": ("#0071A4", "#64D2FF"),
+}
+CHROME_KEYS = tuple(DEFAULT_CHROME)
+
 # The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
 LIMITS = {
     "radius": (0.0, 32.0),
@@ -81,8 +121,9 @@ DEFAULT_DATA_COLORS = {
 HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
 ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 
-TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes"}
-OPTIONAL_TOP_KEYS = {"washes"}
+TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
+            "scene", "chrome"}
+OPTIONAL_TOP_KEYS = {"washes", "scene", "chrome"}
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
 RING_KEYS = {"trackOpacity", "cap", "thickness"}
 
@@ -141,6 +182,11 @@ def contrast_failures(theme: dict) -> list[str]:
             r = contrast_ratio(c["accent"][scheme], c["surface"][scheme])
             if r < 4.5:
                 out.append(f"{theme['id']} {scheme}/accent on surface: {r:.2f}:1 < 4.5")
+            fixed = (theme.get("chrome") or {}).get("onAccentFixed")
+            if fixed:
+                r = contrast_ratio(fixed[scheme], c["accent"][scheme])
+                if r < 4.5:
+                    out.append(f"{theme['id']} {scheme}/chrome.onAccentFixed on accent: {r:.2f}:1 < 4.5")
     return out
 
 
@@ -267,8 +313,50 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         _keys(washes, set(WASHES), f"{tid}.washes")
         washes = {k: _pair(washes[k], f"{tid}.washes.{k}") for k in WASHES}
 
+    scene = raw.get("scene")
+    if scene is not None:
+        _keys(scene, set(SCENE_KEYS), f"{tid}.scene", optional=frozenset(SCENE_KEYS))
+        out = {}
+        if "sky" in scene:
+            out["sky"] = _sky(scene["sky"], f"{tid}.scene.sky")
+        for k in SCENE_COLORS:
+            if k in scene:
+                out[k] = _pair(scene[k], f"{tid}.scene.{k}")
+        scene = out
+    chrome = raw.get("chrome")
+    if chrome is not None:
+        _keys(chrome, set(CHROME_KEYS), f"{tid}.chrome", optional=frozenset(CHROME_KEYS))
+        chrome = {k: _pair(chrome[k], f"{tid}.chrome.{k}") for k in CHROME_KEYS if k in chrome}
+
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
-            "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes}
+            "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes,
+            "scene": scene, "chrome": chrome}
+
+
+def _sky(value, where: str) -> list:
+    """The time-of-day sky: 2 to 24 keyframes, hours rising from 0 to 24, each with a top, middle and horizon."""
+    if not isinstance(value, list) or not 2 <= len(value) <= 24:
+        raise ThemeError(f"{where}: a list of 2 to 24 keyframes")
+    out = []
+    for i, frame in enumerate(value):
+        _keys(frame, {"hour", *SKY_KEYS}, f"{where}[{i}]")
+        hour = _number(frame["hour"], f"{where}[{i}].hour")
+        if out and hour <= out[-1]["hour"]:
+            raise ThemeError(f"{where}[{i}].hour: hours must rise")
+        out.append({"hour": hour, **{k: _pair(frame[k], f"{where}[{i}].{k}") for k in SKY_KEYS}})
+    if out[0]["hour"] != 0 or out[-1]["hour"] != 24:
+        raise ThemeError(f"{where}: the first keyframe is hour 0 and the last hour 24")
+    return out
+
+
+def default_scene() -> dict:
+    """The scene defaults in normalised form, as a theme file would carry them."""
+    sky = [{"hour": float(f["hour"]), **{k: {"light": f[k][0], "dark": f[k][1]} for k in SKY_KEYS}} for f in DEFAULT_SKY]
+    return {"sky": sky, **{k: {"light": v[0], "dark": v[1]} for k, v in SCENE_COLORS.items()}}
+
+
+def default_chrome() -> dict:
+    return {k: {"light": v[0], "dark": v[1]} for k, v in DEFAULT_CHROME.items() if v is not None}
 
 
 def data_colors_are_default(theme: dict) -> bool:
@@ -363,6 +451,11 @@ def emit_swift(themes: list[dict]) -> str:
         track = "nil" if ring["trackOpacity"] is None else num(ring["trackOpacity"])
         washes = "nil" if t["washes"] is None else \
             "ThemeWashes(\n" + ",\n".join(f"            {k}: {pair(t['washes'][k])}" for k in WASHES) + ")"
+        groups = ""
+        if t["scene"] is not None:
+            groups += f",\n        scene: {scene(t['scene'], '            ')}"
+        if t["chrome"] is not None:
+            groups += f",\n        chrome: {chrome(t['chrome'], '            ')}"
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -373,7 +466,21 @@ def emit_swift(themes: list[dict]) -> str:
                 f"shadow: {'true' if card['shadow'] else 'false'}, topHighlight: {'true' if card['topHighlight'] else 'false'}, "
                 f"glass: {glass}),\n"
                 f"        ring: ThemeRingStyle(trackOpacity: {track}, cap: .{ring['cap']}, thickness: {num(ring['thickness'])}),\n"
-                f"        washes: {washes})\n")
+                f"        washes: {washes}{groups})\n")
+
+    def keyframe(f):
+        return (f"ThemeSkyKeyframe(hour: {num(f['hour'])}, top: {pair(f['top'])}, middle: {pair(f['middle'])}, "
+                f"horizon: {pair(f['horizon'])})")
+
+    def scene(sc, pad):
+        args = []
+        if "sky" in sc:
+            args.append(f"{pad}sky: [\n" + ",\n".join(f"{pad}    {keyframe(f)}" for f in sc["sky"]) + "]")
+        args.extend(f"{pad}{k}: {pair(sc[k])}" for k in SCENE_COLORS if k in sc)
+        return "ThemeScene(\n" + ",\n".join(args) + ")"
+
+    def chrome(ch, pad):
+        return "ThemeChrome(\n" + ",\n".join(f"{pad}{k}: {pair(ch[k])}" for k in CHROME_KEYS if k in ch) + ")"
 
     defaults = ",\n".join(f"        {r}: {role(DEFAULT_FONTS[r])}" for r in FONT_ROLES)
     limits = "\n".join(f"    public static let {k}: ClosedRange<Double> = {num(lo)}...{num(hi)}" for k, (lo, hi) in LIMITS.items())
@@ -385,7 +492,10 @@ def emit_swift(themes: list[dict]) -> str:
            "    public static let all: [Theme] = [" + ", ".join(ident(t["id"]) for t in themes) + "]\n", "\n",
            "    /// The fonts the code drew before themes existed. A role equal to its default keeps each call site's\n",
            "    /// own weight; a changed role sets family, weight and tracking for every use of it.\n",
-           "    public static let defaultFonts = ThemeFontSet(\n", defaults, ")\n", "\n"]
+           "    public static let defaultFonts = ThemeFontSet(\n", defaults, ")\n", "\n",
+           "    /// The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these.\n",
+           f"    public static let defaultScene = {scene(default_scene(), '        ')}\n",
+           f"    public static let defaultChrome = {chrome(default_chrome(), '        ')}\n", "\n"]
     out.extend(theme(t) + "\n" for t in themes)
     out[-1] = out[-1].rstrip("\n") + "\n"
     out.append("}\n\n")
@@ -398,7 +508,8 @@ def emit_kotlin(themes: list[dict]) -> str:
     def argb(h: str) -> str:
         s = h.lstrip("#")
         a = s[6:8] if len(s) == 8 else "FF"
-        return f"0x{a}{s[:6]}"
+        # A value that fits an Int (alpha under 0x80) is an Int literal in Kotlin; ForgeColor holds Longs.
+        return f"0x{a}{s[:6]}" + ("L" if int(a, 16) < 0x80 else "")
 
     def pair(p):
         return f"ForgeColor({argb(p['light'])}, {argb(p['dark'])})"
@@ -429,6 +540,11 @@ def emit_kotlin(themes: list[dict]) -> str:
         track = "null" if ring["trackOpacity"] is None else f"{num(ring['trackOpacity'])}f"
         washes = "null" if t["washes"] is None else \
             "ThemeWashes(\n" + "".join(f"            {k} = {pair(t['washes'][k])},\n" for k in WASHES) + "        )"
+        groups = ""
+        if t["scene"] is not None:
+            groups += f"        scene = {scene(t['scene'], '            ', '        ')},\n"
+        if t["chrome"] is not None:
+            groups += f"        chrome = {chrome(t['chrome'], '            ', '        ')},\n"
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"
@@ -441,8 +557,23 @@ def emit_kotlin(themes: list[dict]) -> str:
                 f"        ring = ThemeRingStyle(trackOpacity = {track}, cap = ThemeRingCap.{ring['cap'].upper()}, "
                 f"thickness = {num(ring['thickness'])}f),\n"
                 f"        washes = {washes},\n"
+                f"{groups}"
                 f"        dataColorsAreDefault = {'true' if data_colors_are_default(t) else 'false'},\n"
                 f"    )\n")
+
+    def keyframe(f):
+        return (f"ThemeSkyKeyframe({float(f['hour'])!r}, {pair(f['top'])}, {pair(f['middle'])}, "
+                f"{pair(f['horizon'])})")
+
+    def scene(sc, pad, close):
+        args = []
+        if "sky" in sc:
+            args.append(f"{pad}sky = listOf(\n" + "".join(f"{pad}    {keyframe(f)},\n" for f in sc["sky"]) + f"{pad})")
+        args.extend(f"{pad}{k} = {pair(sc[k])}" for k in SCENE_COLORS if k in sc)
+        return "ThemeScene(\n" + "".join(a + ",\n" for a in args) + f"{close})"
+
+    def chrome(ch, pad, close):
+        return "ThemeChrome(\n" + "".join(f"{pad}{k} = {pair(ch[k])},\n" for k in CHROME_KEYS if k in ch) + f"{close})"
 
     defaults = ",\n".join(f"        {r} = {role(DEFAULT_FONTS[r])}" for r in FONT_ROLES)
     limits = "\n".join(f"    val {k}: ClosedFloatingPointRange<Float> = {num(lo)}f..{num(hi)}f" for k, (lo, hi) in LIMITS.items())
@@ -453,7 +584,10 @@ def emit_kotlin(themes: list[dict]) -> str:
            "    /** The font families the themes name (`ThemeFonts` on iOS); the system ones stand for the platform faces. */\n",
            *(f"    const val {family_const(f)} = {kotlin_string(f)}\n" for f in families), "\n",
            "    /** The fonts the code drew before themes existed; a role equal to its default keeps each style's own weight. */\n",
-           "    val defaultFonts = ThemeFontSet(\n", defaults, ",\n    )\n", "\n"]
+           "    val defaultFonts = ThemeFontSet(\n", defaults, ",\n    )\n", "\n",
+           "    /** The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these. */\n",
+           f"    val defaultScene = {scene(default_scene(), '        ', '    ')}\n",
+           f"    val defaultChrome = {chrome(default_chrome(), '        ', '    ')}\n", "\n"]
     out.extend(theme(t) + "\n" for t in themes)
     out.append("    val all: List<Theme> = listOf(" + ", ".join(kotlin_ident(t["id"]) for t in themes) + ")\n\n")
     out.append("    fun byId(id: String?): Theme? = all.firstOrNull { it.id == id }\n")

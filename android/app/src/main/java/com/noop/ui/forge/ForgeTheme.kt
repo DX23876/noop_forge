@@ -65,6 +65,28 @@ data class ForgeColors(
     val effortInk: Color = Color(0xFF8C3911),
     /** Text on a period-red fill, the cycle page's primary button (iOS `ForgeColor.onCyclePeriod`). */
     val onCyclePeriod: Color = Color.White,
+    // The scene and chrome tokens (iOS `Theme.resolvedScene` and `resolvedChrome`): the active theme's in the new
+    // design, the defaults in the shipped design, each default the colour the screens drew before themes. A call site
+    // multiplies its own opacity by the token's alpha (`it.copy(alpha = it.alpha * 0.24f)`).
+    /** The warm card shadow (iOS `NoopVisualStyle.shadowTint`). */
+    val shadowTint: Color,
+    /** A card's glass gradient, flat rim and top-lit rim. */
+    val cardHighlight: Color,
+    val switchThumb: Color,
+    /** A hand-drawn segmented control's chosen thumb: white in light, the raised surface in dark by default. */
+    val segmentThumb: Color,
+    /** The floating tab bar's hairline. */
+    val tabBarBorder: Color,
+    /** A menu tile's light from above and its hairline edge. */
+    val tileGloss: Color, val tileEdge: Color,
+    /** The organic ring's lit edge in the dark appearance. */
+    val ringHighlight: Color,
+    /** Text and symbols on an accent fill that stayed white in the older themes (Lumen: its own dark ink). */
+    val onAccentFixed: Color,
+    /** Colorful's tab tints for Sleep, Health and every other tab (iOS `ForgeColor.tabTint`). */
+    val tabSleep: Color, val tabHealth: Color, val tabOther: Color,
+    /** The time-of-day sky's keyframes (both appearances), the colour it settles into, Ember's glow and foot. */
+    val sceneSky: List<ThemeSkyKeyframe>, val sceneSettle: Color, val atmosphereGlow: Color, val atmosphereFoot: Color,
 )
 
 @Immutable
@@ -167,6 +189,34 @@ data class ThemeWashes(
     val nutrition: ForgeColor, val energy: ForgeColor,
 )
 
+/** One keyframe of the time-of-day sky (iOS `ThemeSkyKeyframe`): its top, middle and horizon at [hour] (0 to 24). */
+@Immutable
+data class ThemeSkyKeyframe(val hour: Double, val top: ForgeColor, val middle: ForgeColor, val horizon: ForgeColor)
+
+/**
+ * The scene behind a page (iOS `ThemeScene`): the time-of-day sky, the colour it settles into at its foot, and Ember's
+ * atmosphere. A key left null takes [ThemeCatalog.defaultScene], the colours drawn before themes; a colour's alpha
+ * multiplies the opacity its call site draws it at.
+ */
+@Immutable
+data class ThemeScene(
+    val sky: List<ThemeSkyKeyframe>? = null, val settle: ForgeColor? = null,
+    val atmosphereGlow: ForgeColor? = null, val atmosphereFoot: ForgeColor? = null,
+)
+
+/**
+ * The chrome's small colours (iOS `ThemeChrome`). A key left null takes [ThemeCatalog.defaultChrome]; a colour's alpha
+ * multiplies the opacity its call site draws it at, so `#FFFFFF00` turns a gloss off. [segmentThumb] has no default:
+ * white in light, the raised surface in dark.
+ */
+@Immutable
+data class ThemeChrome(
+    val shadowTint: ForgeColor? = null, val cardHighlight: ForgeColor? = null, val switchThumb: ForgeColor? = null,
+    val segmentThumb: ForgeColor? = null, val tabBarBorder: ForgeColor? = null, val tileGloss: ForgeColor? = null,
+    val tileEdge: ForgeColor? = null, val ringHighlight: ForgeColor? = null, val onAccentFixed: ForgeColor? = null,
+    val tabSleep: ForgeColor? = null, val tabHealth: ForgeColor? = null, val tabOther: ForgeColor? = null,
+)
+
 @Immutable
 data class Theme(
     val id: String, val name: String, val scheme: ThemeScheme,
@@ -174,6 +224,10 @@ data class Theme(
     val card: ThemeCardStyle, val ring: ThemeRingStyle,
     /** The page washes; null in a theme file without them. Android draws no page wash yet; the data rides along. */
     val washes: ThemeWashes? = null,
+    /** The scene's colours; null, or a key left null, takes [ThemeCatalog.defaultScene]. */
+    val scene: ThemeScene? = null,
+    /** The chrome's small colours; null, or a key left null, takes [ThemeCatalog.defaultChrome]. */
+    val chrome: ThemeChrome? = null,
     /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
@@ -269,6 +323,14 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     fun chrome(standard: ForgeColor, forge: ForgeColor) = (if (newDesign) forge else standard).pick(dark)
     // Data colours: Android's own tokens unless the theme brings its own (`Theme.dataColorsAreDefault`).
     val ownData = newDesign && !theme.dataColorsAreDefault
+    // Scene and chrome tokens: the theme's keys in the new design, over the defaults (`ThemeCatalog.defaultScene`/`defaultChrome`).
+    val ownChrome = theme.chrome.takeIf { newDesign }
+    val ownScene = theme.scene.takeIf { newDesign }
+    val dc = ThemeCatalog.defaultChrome
+    val ds = ThemeCatalog.defaultScene
+    fun token(own: ForgeColor?, default: ForgeColor?): Color =
+        requireNotNull(own ?: default) { "ThemeCatalog lost a default scene or chrome colour" }.pick(dark)
+    val raised = chrome(Chrome.surfaceTop, c.surfaceTop)
     return ForgeColors(
     dark = dark,
     canvas = chrome(Chrome.canvas, c.canvas), surface = chrome(Chrome.surface, c.surface), surfaceTop = chrome(Chrome.surfaceTop, c.surfaceTop),
@@ -302,6 +364,18 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     chargeInk = if (ownData) theme.colors.chargeInk.pick(dark) else if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
     effortInk = if (ownData) theme.colors.effortInk.pick(dark) else if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
     onCyclePeriod = CycleInk.onPeriod.pick(dark),
+    shadowTint = token(ownChrome?.shadowTint, dc.shadowTint), cardHighlight = token(ownChrome?.cardHighlight, dc.cardHighlight),
+    switchThumb = token(ownChrome?.switchThumb, dc.switchThumb),
+    segmentThumb = ownChrome?.segmentThumb?.pick(dark) ?: if (dark) raised else Color.White,
+    tabBarBorder = token(ownChrome?.tabBarBorder, dc.tabBarBorder),
+    tileGloss = token(ownChrome?.tileGloss, dc.tileGloss), tileEdge = token(ownChrome?.tileEdge, dc.tileEdge),
+    ringHighlight = token(ownChrome?.ringHighlight, dc.ringHighlight),
+    onAccentFixed = token(ownChrome?.onAccentFixed, dc.onAccentFixed),
+    tabSleep = token(ownChrome?.tabSleep, dc.tabSleep), tabHealth = token(ownChrome?.tabHealth, dc.tabHealth),
+    tabOther = token(ownChrome?.tabOther, dc.tabOther),
+    sceneSky = ownScene?.sky ?: ds.sky.orEmpty(), sceneSettle = token(ownScene?.settle, ds.settle),
+    atmosphereGlow = token(ownScene?.atmosphereGlow, ds.atmosphereGlow),
+    atmosphereFoot = token(ownScene?.atmosphereFoot, ds.atmosphereFoot),
     )
 }
 

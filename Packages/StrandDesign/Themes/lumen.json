@@ -110,5 +110,27 @@
     "health": "#0F1D17",
     "nutrition": "#1F1512",
     "energy": "#0F1D17"
+  },
+  "scene": {
+    "sky": [
+      {
+        "hour": 0,
+        "top": "#0A0C0B",
+        "middle": "#0A0C0B",
+        "horizon": "#0A0C0B"
+      },
+      {
+        "hour": 24,
+        "top": "#0A0C0B",
+        "middle": "#0A0C0B",
+        "horizon": "#0A0C0B"
+      }
+    ],
+    "settle": "#0A0C0B"
+  },
+  "chrome": {
+    "tileGloss": "#FFFFFF00",
+    "ringHighlight": "#FFFFFF00",
+    "onAccentFixed": "#04121A"
   }
 }

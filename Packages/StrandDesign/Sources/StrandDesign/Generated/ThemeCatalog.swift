@@ -20,6 +20,35 @@ public enum ThemeCatalog {
         caption: .init(family: "system", weight: .regular, tracking: 0),
         editorial: .init(family: "system-serif", weight: .regular, tracking: 0))
 
+    /// The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these.
+    public static let defaultScene = ThemeScene(
+        sky: [
+            ThemeSkyKeyframe(hour: 0, top: .init(light: "#DCE3ED", dark: "#191A1F"), middle: .init(light: "#E5EAF1", dark: "#1D1E23"), horizon: .init(light: "#EEF1F5", dark: "#22242B")),
+            ThemeSkyKeyframe(hour: 5, top: .init(light: "#DDE5EE", dark: "#1A1B20"), middle: .init(light: "#E7EBF1", dark: "#1D1F24"), horizon: .init(light: "#EFF2F5", dark: "#23252C")),
+            ThemeSkyKeyframe(hour: 6.5, top: .init(light: "#E1E8EF", dark: "#1B1C21"), middle: .init(light: "#E9EDF2", dark: "#1F2026"), horizon: .init(light: "#F0F2F5", dark: "#25272E")),
+            ThemeSkyKeyframe(hour: 8.5, top: .init(light: "#E3EBF1", dark: "#1C1D22"), middle: .init(light: "#EAF0F3", dark: "#202229"), horizon: .init(light: "#F1F3F5", dark: "#272A31")),
+            ThemeSkyKeyframe(hour: 11, top: .init(light: "#E1EAF0", dark: "#1D1E23"), middle: .init(light: "#E9EEF2", dark: "#21232A"), horizon: .init(light: "#F1F3F5", dark: "#292C33")),
+            ThemeSkyKeyframe(hour: 14, top: .init(light: "#DFE8EF", dark: "#1D1E23"), middle: .init(light: "#E8EDF2", dark: "#22242B"), horizon: .init(light: "#F0F2F5", dark: "#292C34")),
+            ThemeSkyKeyframe(hour: 17.5, top: .init(light: "#E1E7ED", dark: "#1C1D22"), middle: .init(light: "#E8ECF1", dark: "#202229"), horizon: .init(light: "#EFF1F4", dark: "#272930")),
+            ThemeSkyKeyframe(hour: 19.5, top: .init(light: "#DDE4EC", dark: "#1B1C21"), middle: .init(light: "#E6EAF0", dark: "#1F2026"), horizon: .init(light: "#EEF1F4", dark: "#24262D")),
+            ThemeSkyKeyframe(hour: 22, top: .init(light: "#DAE2EC", dark: "#191A1F"), middle: .init(light: "#E4E9F0", dark: "#1D1E23"), horizon: .init(light: "#EDF0F4", dark: "#22242B")),
+            ThemeSkyKeyframe(hour: 24, top: .init(light: "#DCE3ED", dark: "#191A1F"), middle: .init(light: "#E5EAF1", dark: "#1D1E23"), horizon: .init(light: "#EEF1F5", dark: "#22242B"))],
+        settle: .init(light: "#F2F2F7", dark: "#1D1E23"),
+        atmosphereGlow: .init(light: "#FFC77A", dark: "#FFC77A"),
+        atmosphereFoot: .init(light: "#DBBD8F", dark: "#DBBD8F"))
+    public static let defaultChrome = ThemeChrome(
+        shadowTint: .init(light: "#5C3D1F", dark: "#5C3D1F"),
+        cardHighlight: .init(light: "#FFFFFF", dark: "#FFFFFF"),
+        switchThumb: .init(light: "#FFFFFF", dark: "#FFFFFF"),
+        tabBarBorder: .init(light: "#000000", dark: "#000000"),
+        tileGloss: .init(light: "#FFFFFF", dark: "#FFFFFF"),
+        tileEdge: .init(light: "#000000", dark: "#000000"),
+        ringHighlight: .init(light: "#FFFFFF", dark: "#FFFFFF"),
+        onAccentFixed: .init(light: "#FFFFFF", dark: "#FFFFFF"),
+        tabSleep: .init(light: "#5856D6", dark: "#7D7AFF"),
+        tabHealth: .init(light: "#13896B", dark: "#3DDC97"),
+        tabOther: .init(light: "#0071A4", dark: "#64D2FF"))
+
     public static let colorful = Theme(
         id: "colorful", name: "Colorful", scheme: .system,
         colors: ThemeColors(
@@ -276,7 +305,16 @@ public enum ThemeCatalog {
             sleep: .init(light: "#14172A", dark: "#14172A"),
             health: .init(light: "#0F1D17", dark: "#0F1D17"),
             nutrition: .init(light: "#1F1512", dark: "#1F1512"),
-            energy: .init(light: "#0F1D17", dark: "#0F1D17")))
+            energy: .init(light: "#0F1D17", dark: "#0F1D17")),
+        scene: ThemeScene(
+            sky: [
+                ThemeSkyKeyframe(hour: 0, top: .init(light: "#0A0C0B", dark: "#0A0C0B"), middle: .init(light: "#0A0C0B", dark: "#0A0C0B"), horizon: .init(light: "#0A0C0B", dark: "#0A0C0B")),
+                ThemeSkyKeyframe(hour: 24, top: .init(light: "#0A0C0B", dark: "#0A0C0B"), middle: .init(light: "#0A0C0B", dark: "#0A0C0B"), horizon: .init(light: "#0A0C0B", dark: "#0A0C0B"))],
+            settle: .init(light: "#0A0C0B", dark: "#0A0C0B")),
+        chrome: ThemeChrome(
+            tileGloss: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
+            ringHighlight: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
+            onAccentFixed: .init(light: "#04121A", dark: "#04121A")))
 }
 
 /// The ranges an imported theme's numbers are clamped to.
