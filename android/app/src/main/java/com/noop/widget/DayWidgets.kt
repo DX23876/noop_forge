@@ -130,14 +130,10 @@ object DayWidgets {
              d("proteinGoal"), d("carbsGoal"), d("fatGoal")).takeIf { it.day == today }
     }.getOrNull()
 
-    /** The coach brief's first sentence, as the iPhone's Forge Today widget shows it. */
-    internal fun briefLine(context: Context): String? {
-        val text = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("coachBriefText", null)
-            ?.replace("**", "")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val line = text.lineSequence().first()
-        val end = line.indexOfFirst { it == '.' || it == '!' || it == '?' }
-        return if (end >= 0) line.substring(0, end + 1) else line
-    }
+    /** The first sentence of today's coach brief, as the iPhone's Forge Today widget shows it. An older brief gives way
+     *  to the scores: this widget is about today. */
+    internal fun briefLine(context: Context): String? =
+        StoredCoachBrief.load(context)?.takeIf { it.isToday() }?.firstSentence
 }
 
 class RingsGlanceWidget : GlanceAppWidget() {

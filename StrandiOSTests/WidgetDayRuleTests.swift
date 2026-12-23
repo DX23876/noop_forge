@@ -23,6 +23,18 @@ final class WidgetDayRuleTests: XCTestCase {
         XCTAssertFalse(food.isCurrent(at: at(23, 4), calendar: berlin))
     }
 
+    func testABriefIsTodaysUntilFourTheNextMorningAndThenNamesItsDay() {
+        let brief = WidgetCoachBrief(text: "**Easy day.** Walk a little.", written: at(22, 7))
+        XCTAssertTrue(brief.isToday(at: at(22, 20), calendar: berlin))
+        XCTAssertTrue(brief.isToday(at: at(23, 2), calendar: berlin))
+        XCTAssertFalse(brief.isToday(at: at(23, 7), calendar: berlin))
+        XCTAssertFalse(WidgetCoachBrief(text: "No moment", written: nil).isToday(at: at(22, 20), calendar: berlin))
+        XCTAssertEqual(brief.firstSentence, "Easy day.")
+        let now = Date()
+        XCTAssertNil(WidgetCoachBrief(text: "Now", written: now).age(at: now))
+        XCTAssertNotNil(WidgetCoachBrief(text: "Old", written: now.addingTimeInterval(-3 * 86_400)).age(at: now))
+    }
+
     func testTheFitnessFiguresAreOldOnlyOnceTheirDayIsOver() {
         var fitness = FitnessWidgetSnapshot.placeholder
         fitness.days = ["2026-12-21", "2026-12-22"]

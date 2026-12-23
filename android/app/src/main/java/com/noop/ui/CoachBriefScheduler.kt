@@ -167,6 +167,8 @@ object CoachBriefScheduler {
         writeBriefToWidgetPrefs(context, text)
         if (text != null) {
             runCatching { com.noop.widget.CoachBriefGlanceWidget().updateAll(context.applicationContext) }
+            // Forge Today carries the brief's first sentence too.
+            runCatching { com.noop.widget.ForgeTodayGlanceWidget().updateAll(context.applicationContext) }
         }
     }
 

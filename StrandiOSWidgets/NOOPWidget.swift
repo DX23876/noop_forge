@@ -21,10 +21,15 @@ struct NOOPProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<NOOPEntry>) -> Void) {
         // Gallery previews use `placeholder(in:)` / getSnapshot's preview branch. A real timeline
         // with no shared snapshot must show missing data honestly, never plausible sample numbers.
-        let snap = WidgetSnapshot.load()?.forDisplay() ?? .unavailable
+        let stored = WidgetSnapshot.load()
+        let now = Date()
+        // Now, and at 04:00 when the app's day rolls: yesterday's Effort leaves then, even if WidgetKit asks later.
+        let entries = [now, WidgetDay.nextTurn(after: now)].map {
+            NOOPEntry(date: $0, snapshot: stored?.forDisplay(now: $0) ?? .unavailable)
+        }
         // Refresh roughly every 15 minutes; the app also forces a reload when it publishes fresh data.
-        let next = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-        completion(Timeline(entries: [NOOPEntry(date: Date(), snapshot: snap)], policy: .after(next)))
+        let next = Calendar.current.date(byAdding: .minute, value: 15, to: now) ?? now.addingTimeInterval(900)
+        completion(Timeline(entries: entries, policy: .after(next)))
     }
 }
 

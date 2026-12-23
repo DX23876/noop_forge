@@ -4,7 +4,9 @@ import com.noop.ui.logicalDay
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The day widgets keep the app's day, which rolls at 04:00, and read what an older version stored. */
@@ -19,6 +21,18 @@ class DayWidgetsTest {
         assertEquals(1850.0, DayWidgets.parseFood(food, day(12, 23, 0))!!.eaten, 0.0)
         assertEquals(450.0, DayWidgets.parseFood(food, day(12, 23, 3))!!.left!!, 0.0)
         assertNull(DayWidgets.parseFood(food, day(12, 23, 4)))
+    }
+
+    /** A brief is today's until the app's day rolls; afterwards it may not pass for today's. */
+    @Test fun aBriefIsTodaysUntilFourTheNextMorning() {
+        val zone = ZoneId.of("Europe/Berlin")
+        fun at(day: Int, hour: Int) = ZonedDateTime.of(2026, 12, day, hour, 0, 0, 0, zone)
+        val brief = StoredCoachBrief("**Easy day.** Walk a little.", at(22, 7).toInstant().toEpochMilli())
+        assertTrue(brief.isToday(at(22, 20)))
+        assertTrue(brief.isToday(at(23, 2)))
+        assertFalse(brief.isToday(at(23, 7)))
+        assertFalse(StoredCoachBrief("No moment", 0L).isToday(at(22, 20)))
+        assertEquals("Easy day.", brief.firstSentence)
     }
 
     @Test fun anUnreadableStoredFoodIsNothing() {
