@@ -119,7 +119,7 @@ public enum RaceWork {
     }
 
     public static func snapshot(_ s: RaceSources) -> RaceSnapshot {
-        let setup = s.goal.race ?? RaceSetup(), sport = setup.sport(s.goal.family)
+        let setup = s.goal.race ?? RaceSetup(), sport = setup.sport(of: s.goal)
         var out = RaceSnapshot(goal: s.goal, setup: setup, sport: sport, route: nil, flat: false,
                                courseName: s.course?.name, plan: nil, problem: nil, ifToday: nil, climbs: [], weather: nil,
                                sun: nil, form: nil, demand: nil,

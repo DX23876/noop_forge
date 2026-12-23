@@ -216,13 +216,13 @@ struct StudioBuilderState {
     /// every runner at the twenty-minute floor. Recorded runs always win (`StudioSetup.effectiveProfile`).
     func needsRunningStart(profile: AthleteProfile) -> Bool {
         StudioSetup.needsStatedRunning(profile)
-            && goals.goals.contains { $0.isEndurance && ($0.family ?? .running) == .running }
+            && goals.goals.contains { $0.families.contains(.running) }
     }
 
     /// The endurance sports the goals need, in the order of the goals: the week of each is asked for.
     var weeklySports: [PlannedDay.Family] {
         let asked: Set<PlannedDay.Family> = [.running, .cycling, .walking, .hiking, .swimming, .rowing]
-        return goals.goals.filter(\.isEndurance).map { $0.family ?? .running }.reduce(into: []) { out, f in
+        return goals.goals.filter(\.isEndurance).flatMap(\.families).reduce(into: []) { out, f in
             if asked.contains(f), !out.contains(f) { out.append(f) }
         }
     }
@@ -263,10 +263,17 @@ struct StudioBuilderState {
     }
 
     /// A cycling goal: the wearer may state a critical power or FTP, so rides carry watts (round-2 plan E slice 1).
-    var ridesInPlan: Bool { goals.goals.contains { $0.isEndurance && $0.family == .cycling } }
+    var ridesInPlan: Bool { goals.goals.contains { $0.families.contains(.cycling) } }
 
     /// A swimming goal: the pool length and, optionally, a 400 m and 200 m test (round-2 plan E slice 2).
-    var swimsInPlan: Bool { goals.goals.contains { $0.isEndurance && $0.family == .swimming } }
+    var swimsInPlan: Bool { goals.goals.contains { $0.families.contains(.swimming) } }
+
+    /// The threshold swim pace the app read from the wearer's own pool sessions; it wins over a test typed here
+    /// (`StudioSetup.effectiveProfile`).
+    static func learnedSwimPace(_ profile: AthleteProfile) -> String? {
+        guard let css = profile.criticalSwimSpeed, css.value > 0 else { return nil }
+        return String(localized: "Your pool sessions show a threshold pace of \(StudioProfileText.swimPace(css)). The plan uses it.")
+    }
 
     /// The one offer of strength work when no goal asks for it (S23).
     var offersStrength: Bool { StudioSetup.offersStrength(goals) }
@@ -478,7 +485,8 @@ enum StudioGoalStackLogic {
             stack.remove(id: existing.id)
             return nil
         }
-        let goal = StudioGoal(kind: tile.kind, family: tile.family)
+        let goal = StudioGoal(kind: tile.kind, family: tile.family,
+                              multisport: tile.isMultisport ? StudioMultisport(format: .triSprint) : nil)
         stack.add(goal)
         return StudioGoalNeeds.details(tile.kind) && tile.family == nil ? goal : nil
     }
@@ -493,14 +501,46 @@ enum StudioGoalStackLogic {
 enum StudioGoalDetailLogic {
     /// The picker's distances with the race's own when a course or the race setup gave it another one.
     static func distances(with goal: StudioGoal) -> [(String, Double)] {
-        guard let own = goal.distanceM, !distances.contains(where: { $0.1 == own }) else { return distances }
-        return distances + [(RaceUnits.distance(own), own)]
+        let usual = distances(goal.family)
+        guard let own = goal.distanceM, !usual.contains(where: { $0.1 == own }) else { return usual }
+        return usual + [(RaceUnits.distance(own), own)]
     }
 
     static var distances: [(String, Double)] {
         [("5 km", 5_000), ("10 km", 10_000), (String(localized: "Half marathon"), 21_097.5),
          (String(localized: "Marathon"), 42_195)]
     }
+    /// The distances of a race in one sport: a swim is measured in hundreds of metres.
+    static func distances(_ family: PlannedDay.Family?) -> [(String, Double)] {
+        guard family == .swimming else { return distances }
+        return swimDistances.map { (StudioUnitText.metricDistance($0, maxFraction: 1), $0) }
+    }
+    static let swimDistances: [Double] = [750, 1_500, 1_900, 3_000, 3_800, 5_000]
+
+    /// The race's sport chosen: a distance the new sport is not raced over gives way to its usual one.
+    static func setFamily(_ goal: inout StudioGoal, _ family: PlannedDay.Family) {
+        let swam = goal.family == .swimming
+        goal.family = family
+        if family != .swimming { goal.openWater = nil }
+        // Between running and cycling a distance stays, a course's own length included.
+        guard goal.kind == .race, swam != (family == .swimming), let d = goal.distanceM, !distances(family).contains(where: { $0.1 == d }) else { return }
+        goal.distanceM = family == .swimming ? 1_500 : 10_000
+    }
+
+    /// The format chosen; a weak side the new format has no leg for is dropped.
+    static func setFormat(_ goal: inout StudioGoal, _ format: StudioMultisport.Format) {
+        goal.multisport = StudioMultisport(format: format, weakLeg: goal.multisport?.weakLeg)
+        if !format.isTriathlon { goal.openWater = nil }
+    }
+
+    static func setWeakSide(_ goal: inout StudioGoal, _ family: PlannedDay.Family?) {
+        guard let format = goal.multisport?.format else { return }
+        goal.multisport = StudioMultisport(format: format, weakLeg: family)
+    }
+
+    /// Whether the goal's sheet offers swimming outside the pool.
+    static func offersOpenWater(_ goal: StudioGoal) -> Bool { goal.families.contains(.swimming) }
+
     static let raceFamilies: [PlannedDay.Family] = [.running, .cycling, .swimming]
     static let enduranceFamilies: [PlannedDay.Family] = [.running, .walking, .cycling, .swimming, .rowing, .hiking]
     /// The catalogue's main compound lifts, the ones a strength goal is measured on.
@@ -518,6 +558,7 @@ enum StudioGoalDetailLogic {
     /// The goal as its sheet opens: a race with a distance and a sport, a sport goal with a sport.
     static func opened(_ goal: StudioGoal) -> StudioGoal {
         var g = goal
+        guard g.multisport == nil else { return g }
         if g.kind == .race, g.distanceM == nil { g.distanceM = 10_000 }
         if g.kind == .race || g.kind == .endurance, g.family == nil { g.family = .running }
         if g.kind == .sport, g.sport == nil { g.sport = .football }
@@ -543,6 +584,8 @@ enum StudioGoalDetailLogic {
                           lifts: g.lifts, regions: g.regions, sport: g.sport,
                           seasonStart: g.kind == .sport ? g.seasonStart : nil,
                           seasonEnd: g.kind == .sport ? g.seasonEnd : nil,
+                          multisport: g.multisport,
+                          openWater: offersOpenWater(g) && g.openWater == true ? true : nil,
                           race: g.kind == .race ? g.race : nil)
     }
 

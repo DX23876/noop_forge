@@ -3951,6 +3951,26 @@ Unverified: neither app was built; the swipe was not tried on a phone, nor Voice
 
 Analysis migration required: no
 
+### 2026-12-23: Triathlon, duathlon and open water in the Studio (closes S59)
+
+- **One goal, not three.** A race goal carries `multisport` (format and weak side) and no family or distance of its own, so
+  no reader takes it for one long run. `StudioGoal.families` names the sports it is trained in.
+- **The week is divided first, then searched.** `MultisportWeek` picks the sessions by the format's shares and the
+  solver's own rules place them; other goals fill what is left. A run follows the long ride every week from the first
+  one (a weekly habit was chosen over every second week), linked by `StudioSession.brickAfter`: moving the ride moves
+  the run, moving the run alone unlinks it.
+- **A limit stops the sport it is about, not the week.** A session or a sport at its limit waits or starts shorter while
+  the others grow; the weak side counts twice when the growth is chosen. Swims grow by repeats (`StudioGrowth.repeatsGrow`,
+  written only for these plans). A day with two sessions holds two sports.
+- **Race day** is one linked session for each leg. Only the season's main race shapes the weeks; a triathlon ranked B or
+  C on the way to something else is raced, not trained for.
+- **One result for the race page:** `MultisportRace.plan(MultisportRaceInput) -> MultisportRacePlan?`. What it lacks it
+  names in `missing`; it never fills a gap with a guess.
+- **Stored plans do not change.** The new fields are optional and nothing is planned again by itself.
+- **Recipe ideas** (`FoodIdeas`) come only from the wearer's own pots and kept meals. No recipe collection, no online
+  service, no advice what to eat.
+
+Numbers and what is assumed: `training-studio/science.md`, topics 40 to 44. Not tried on a device.
 ### 2026-12-23: What training sensors measure, and who may say it
 
 - **Training sensors have a Bluetooth connection of their own** (`TrainingSensorHub` on both phones), apart from the

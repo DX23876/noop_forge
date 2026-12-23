@@ -16,6 +16,15 @@ final class CoreStudioBuilderWantedTests: XCTestCase {
         XCTAssertEqual(b.setup.wanted, ["squat"])
     }
 
+    /// A race of several sports asks for the usual week of each of them, and its distances stay a swim's for a swim.
+    func testARaceOfSeveralSportsAsksForEachSport() {
+        var b = StudioBuilderState()
+        b.goals = StudioGoalStack([StudioGoal(id: "tri", kind: .race, multisport: StudioMultisport(format: .triOlympic))])
+        XCTAssertEqual(Set(b.weeklySports), [.swimming, .cycling, .running])
+        let swim = StudioGoal(id: "swim", kind: .race, family: .swimming, distanceM: 1_500)
+        XCTAssertEqual(StudioGoalDetailLogic.distances(with: swim).map(\.1), StudioGoalDetailLogic.swimDistances)
+    }
+
     /// A usual week is asked for per endurance sport of the goals and filled in from the recorded weeks.
     func testAUsualWeekIsAskedPerSport() {
         var b = StudioBuilderState()

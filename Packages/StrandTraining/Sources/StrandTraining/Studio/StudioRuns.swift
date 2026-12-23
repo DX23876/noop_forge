@@ -139,6 +139,28 @@ public enum StudioRuns {
             + [step("cool", .cooldown, Double(cool) + after, .easy)]
     }
 
+    /// Whether a run was moved to a treadmill.
+    public static func isOnTreadmill(_ s: StudioSession) -> Bool {
+        guard s.family == .running, case .endurance(let e) = s.content else { return false }
+        return e.flattened.contains { $0.cue == StudioCue.treadmill || $0.cue == StudioCue.treadmillHill }
+    }
+
+    /// A run on a treadmill back outside: `onTreadmill` undone.
+    public static func outside(_ s: StudioSession) -> StudioSession {
+        guard s.family == .running, case .endurance(var e) = s.content else { return s }
+        func moved(_ step: StudioStep) -> StudioStep {
+            var step = step
+            step.children = step.children.map(moved)
+            if step.cue == StudioCue.treadmillHill { step.cue = StudioCue.uphill }
+            else if step.cue == StudioCue.treadmill { step.cue = nil }
+            return step
+        }
+        e.steps = e.steps.map(moved)
+        var out = s
+        out.content = .endurance(e)
+        return out
+    }
+
     /// The same run on a treadmill: the belt at a slight incline, hills on a steep one. Lengths and efforts stay.
     public static func onTreadmill(_ s: StudioSession) -> StudioSession {
         guard s.family == .running, !s.isRace, case .endurance(var e) = s.content else { return s }

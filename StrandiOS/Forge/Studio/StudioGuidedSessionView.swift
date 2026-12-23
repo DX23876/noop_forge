@@ -215,6 +215,13 @@ struct StudioGuidedSessionView: View {
                         .monospacedDigit()
                         .foregroundStyle(.white)
                 }
+                if let tip = StudioStepText.tip(step.cueKey) {
+                    Text(tip)
+                        .font(.system(.subheadline))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let pacing = StudioPacingLine.make(model.run.pacing) { paceNow(pacing) }
                 pulse(step)
                 if let next = player.next, next.startCue != .done {

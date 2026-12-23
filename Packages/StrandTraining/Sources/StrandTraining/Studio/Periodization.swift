@@ -87,6 +87,7 @@ public enum Periodization {
     /// The long session a race build aims to reach in the goal's own sport. Runs read the distance table; another
     /// sport's follows how long the race takes: four fifths of it, between one and five hours. NOOP planning target.
     static func longSessionGoalMinutes(_ goal: StudioGoal, profile: AthleteProfile) -> Int? {
+        if let several = goal.multisport { return several.format.longestMinutes(.cycling) }
         guard goal.family ?? .running != .running else { return longSessionGoalMinutes(distanceM: goal.distanceM) }
         let race = SolverContent.raceMinutes(goal: goal, profile: profile)
         return race > 0 ? min(300, max(60, race * 4 / 5)) : nil
@@ -95,6 +96,7 @@ public enum Periodization {
     /// The weekly minutes a race build aims for at its peak in the goal's own sport: the distance table for runs, two
     /// and a half long sessions for another sport and never under the WHO floor. NOOP planning target.
     static func peakWeekGoalMinutes(_ goal: StudioGoal, profile: AthleteProfile) -> Int {
+        if let several = goal.multisport { return several.format.peakWeekMinutes }
         guard goal.family ?? .running != .running else { return peakWeekGoalMinutes(distanceM: goal.distanceM) }
         guard let long = longSessionGoalMinutes(goal, profile: profile) else {
             return StudioConstants.whoModerateMinutes.upperBound
@@ -171,8 +173,7 @@ public enum Periodization {
 
     /// Taper weeks before the race week: the longest taper the race's length allows, in whole weeks, less the race week.
     static func taperWeeks(_ goal: StudioGoal, profile: AthleteProfile) -> Int {
-        let days = StudioConstants.taperDays(raceMinutes: SolverContent.raceMinutes(goal: goal, profile: profile),
-                                             family: goal.family ?? .running).upperBound
+        let days = goal.taperDays(profile: profile).upperBound
         return max(0, Int((Double(days) / 7).rounded(.up)) - 1)
     }
 
@@ -341,8 +342,18 @@ public enum Periodization {
     /// Weeks a build needs before the taper so the long session can grow from what the wearer has done to what the
     /// distance asks, one single-session step (`singleSessionCap`) a week, with the fixed lighter weeks in between.
     static func minimalBuildWeeks(goal: StudioGoal, profile: AthleteProfile, experience: TrainingExperience) -> Int {
+        if let several = goal.multisport {
+            // The sport that needs the longest build decides.
+            return several.format.families.map {
+                buildWeeks(to: several.format.longestMinutes($0), family: $0, profile: profile, experience: experience)
+            }.max() ?? 0
+        }
         guard let target = longSessionGoalMinutes(goal, profile: profile) else { return 0 }
-        let family = goal.family ?? .running
+        return buildWeeks(to: target, family: goal.family ?? .running, profile: profile, experience: experience)
+    }
+
+    private static func buildWeeks(to target: Int, family: PlannedDay.Family, profile: AthleteProfile,
+                                   experience: TrainingExperience) -> Int {
         let start = Double(max(LadderProgress.capFloorMinutes, profile.longestRecentMinutes[family] ?? 0))
         guard Double(target) > start else { return 0 }
         let steps = Int((log(Double(target) / start) / log(StudioConstants.singleSessionCap)).rounded(.up))

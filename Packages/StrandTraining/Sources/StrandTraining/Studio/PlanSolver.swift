@@ -131,6 +131,7 @@ public enum PlanSolver {
     static func name(_ goal: StudioGoal) -> String {
         switch goal.kind {
         case .race:
+            if let several = goal.multisport { return several.format.englishName }
             guard let d = goal.distanceM else { return "Race" }
             if marathonDistance.contains(d) { return "Marathon" }
             if halfMarathonDistance.contains(d) { return "Half marathon" }
@@ -165,7 +166,7 @@ public enum PlanSolver {
             let profile = request.profile
             // Critical speed is a running measure (the athlete model reads it from runs only): a ride, swim or row
             // goal shows no running number, only its coverage, until that sport has a model of its own.
-            let runs = (goal.family ?? .running) == .running
+            let runs = goal.multisport == nil && (goal.family ?? .running) == .running
             switch goal.kind {
             case .race where !runs, .endurance where !runs:
                 return StudioGoalOutlook(goalId: id, measure: .activeMinutesPerWeek, now: nil, expected: nil,

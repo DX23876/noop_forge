@@ -172,6 +172,7 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "chart.line.uptrend.xyaxis" -> Icons.AutoMirrored.Rounded.ShowChart
     "checkmark" -> Icons.Rounded.Check
     "checkmark.circle.fill" -> Icons.Rounded.CheckCircle
+    "lightbulb.fill" -> Icons.Rounded.Lightbulb
     "checkmark.seal.fill" -> Icons.Rounded.Verified
     "chevron.down" -> Icons.Rounded.KeyboardArrowDown
     "chevron.up" -> Icons.Rounded.KeyboardArrowUp

@@ -50,7 +50,8 @@ public enum PlanAudit {
             sets.append(catalogue.hardSets(week))
             load.append(week.map { sessionLoad($0, profile: profile) }.reduce(0, +))
             rampLoad.append(week.filter { !$0.isRace }.map { sessionLoad($0, profile: profile) }.reduce(0, +))
-            let hard = StudioTimeline.events(plan, weeks: [i]).filter { isHard($0.session) }
+            let hard = StudioTimeline.events(plan, weeks: [i])
+                .filter { isHard($0.session) && $0.session.brickAfter == nil }
             spacing.append(zip(hard, hard.dropFirst()).map { Int(StudioTimeline.hours($0, $1).rounded()) })
         }
 
@@ -144,6 +145,7 @@ public enum PlanAudit {
         if !s.serves.isEmpty { return s.serves.contains(goal.id) }
         switch (goal.kind, s.content) {
         case (_, .rest): return false
+        case (.race, .endurance) where goal.multisport != nil: return goal.families.contains(s.family)
         case (.race, .endurance), (.endurance, .endurance): return goal.family == nil || goal.family == s.family
         case (.race, _), (.endurance, _): return false
         case (.strength, .strength), (.muscle, .strength): return true
@@ -172,6 +174,20 @@ public enum PlanAudit {
         let strength = serving.filter { if case .strength = $0.content { return true } else { return false } }
         func share(_ have: Double, _ need: Double) -> Double { need > 0 ? min(1, have / need) : 1 }
         switch goal.kind {
+        case .race where goal.multisport != nil:
+            // Every sport of the race against its own share of the week, so hours on the bike never make up for a sport
+            // left out.
+            let families = goal.families
+            let recent = families.compactMap { context.profile?.weeklyMinutes($0) }.reduce(0, +)
+            let need = Double(max(StudioConstants.whoModerateMinutes.lowerBound, recent))
+            let shares = goal.multisport?.shares ?? [:]
+            let legs = families.map { f in
+                share(endurance.filter { $0.family == f }
+                    .map { StudioDuration.minutes($0, profile: context.profile) }.reduce(0, +), need * (shares[f] ?? 0))
+            }.reduce(0, +) / Double(max(1, families.count))
+            let keys = Set(endurance.filter(\.isHardEndurance).map(\.weekday)).count
+            let keyNeed = min(2, StudioConstants.maxHardEnduranceSessions(trainingDays: plan.availability.days.count))
+            return (2 * legs + share(Double(keys), Double(keyNeed))) / 3
         case .race, .endurance:
             let recent = context.profile?.weeklyMinutes(goal.family ?? .running) ?? 0
             let need = Double(max(StudioConstants.whoModerateMinutes.lowerBound, recent))

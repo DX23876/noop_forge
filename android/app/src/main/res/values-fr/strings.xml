@@ -9409,6 +9409,11 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="goal_start_weight">Poids de départ</string>
     <string name="goal_start_date">Utiliser une date de départ</string>
     <string name="goal_start_reading">Pesée de départ : %1$s le %2$s</string>
+    <string name="food_ideas_title">Idées pour aujourd’hui</string>
+    <string name="food_ideas_body">Tes propres plats qui rentrent dans ce qu’il reste aujourd’hui.</string>
+    <string name="food_ideas_energy">%1$s kcal · %2$s g de protéines</string>
+    <string name="food_ideas_half">Une demi-portion</string>
+    <string name="food_ideas_log">Enregistrer %1$s</string>
     <string name="forge_ts_title">Capteurs d\'entraînement</string>
     <string name="forge_ts_test">Tester un capteur</string>
 </resources>

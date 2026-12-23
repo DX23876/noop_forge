@@ -152,6 +152,33 @@ internal fun SavedMealRow(meal: CoreFoodNotes.Meal, onLog: () -> Unit, onEdit: (
     }
 }
 
+/** The wearer's own dishes that fit what today still leaves, as iOS `FoodIdeasCard`: one tap logs one. */
+@Composable
+internal fun FoodIdeasCard(ideas: List<CoreFoodNotes.Idea>, onLog: (CoreFoodNotes.Idea) -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.food_ideas_body), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        ideas.forEach { idea ->
+            Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                FoodThumb(idea.motif)
+                Column(Modifier.weight(1f)) {
+                    Text(idea.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 2)
+                    val energy = stringResource(R.string.food_ideas_energy, kcalText(idea.kcal), gramsText(idea.proteinG))
+                    val portion = when {
+                        idea.kind != "pot" -> null
+                        idea.servings < 1 -> stringResource(R.string.food_ideas_half)
+                        else -> stringResource(R.string.food_pot_one)
+                    }
+                    Text(listOfNotNull(portion, energy).joinToString(" · "), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                }
+                IconButton(onClick = { onLog(idea) }) {
+                    Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_ideas_log, idea.name), tint = Forge.colors.food)
+                }
+            }
+        }
+    }
+}
+
 /** The Food page's favourites: kept meals log in one tap, starred foods open their amount. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable

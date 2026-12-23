@@ -259,6 +259,14 @@ enum WatchGuidedText {
         case .hills: return String(localized: "Hill run")
         case .fartlek: return String(localized: "Fartlek run")
         case .progression: return String(localized: "Run that gets faster")
+        case .offTheBike: return String(localized: "Run off the bike")
+        case .openWater: return String(localized: "Open water swim")
+        case .raceLeg:
+            switch session.family {
+            case .swimming: return String(localized: "Race swim")
+            case .cycling: return String(localized: "Race ride")
+            default: return String(localized: "Race run")
+            }
         }
     }
 

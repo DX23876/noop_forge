@@ -9331,6 +9331,11 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="goal_start_weight">Startgewicht</string>
     <string name="goal_start_date">Startdatum verwenden</string>
     <string name="goal_start_reading">Startmessung: %1$s am %2$s</string>
+    <string name="food_ideas_title">Ideen für heute</string>
+    <string name="food_ideas_body">Deine eigenen Gerichte, die zu dem passen, was heute noch übrig ist.</string>
+    <string name="food_ideas_energy">%1$s kcal · %2$s g Protein</string>
+    <string name="food_ideas_half">Eine halbe Portion</string>
+    <string name="food_ideas_log">%1$s erfassen</string>
     <string name="forge_ts_title">Trainingssensoren</string>
     <string name="forge_ts_test">Einen Sensor testen</string>
 </resources>

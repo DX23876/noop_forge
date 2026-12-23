@@ -289,7 +289,7 @@ private fun GuidedCurrent(p: JSONObject, tint: Color, bpm: Int?, white: Color) {
     val nextTitle = p.str("nextTitle")
     val pacing = p.optJSONObject("pacing")
     val pace = pacing?.let { "${it.optString("value")} · ${it.optString("advice")}" }
-    val described = listOfNotNull(stepTitle, big, p.str("aim"), pace, pacing?.str("standing"), nextTitle?.let { StudioText.t("Next: %@", it) }).joinToString(", ")
+    val described = listOfNotNull(stepTitle, big, p.str("aim"), p.str("tip"), pace, pacing?.str("standing"), nextTitle?.let { StudioText.t("Next: %@", it) }).joinToString(", ")
     Column(Modifier.clearAndSetSemantics { contentDescription = described },
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(contentAlignment = Alignment.Center) {
@@ -317,6 +317,10 @@ private fun GuidedCurrent(p: JSONObject, tint: Color, bpm: Int?, white: Color) {
         }
         p.str("aim")?.let {
             Text(it, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold), color = white)
+        }
+        // The one thing to think of in this step (a drill's technique, looking ahead in open water).
+        p.str("tip")?.let {
+            Text(it, style = Forge.type.subhead, color = white.copy(alpha = 0.8f), textAlign = TextAlign.Center)
         }
         // What the power meter or foot pod says against the step's range.
         pace?.let {

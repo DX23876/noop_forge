@@ -76,6 +76,9 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
         }
     }
 
+    /// The sport of a goal's race. A race of several sports has none of its own: read as a run it would get a run's time.
+    public func sport(of goal: StudioGoal) -> CourseSport? { goal.multisport == nil ? sport(goal.family) : nil }
+
     /// Sets the start from a position as it may leave the phone: rounded before it is even stored.
     public mutating func setPlace(lat: Double?, lon: Double?) {
         guard let lat, let lon, lat.isFinite, lon.isFinite, abs(lat) <= 90, abs(lon) <= 180 else {
@@ -141,7 +144,7 @@ extension EnduranceRace {
     public static func ability(_ goal: StudioGoal, profile: AthleteProfile, weightKg: Double?,
                                gradient: PersonalGradient = .everyday) -> RaceAbility? {
         let setup = goal.race ?? RaceSetup()
-        switch setup.sport(goal.family) {
+        switch setup.sport(of: goal) {
         case .running, .trail:
             if let known = setup.known, known.isUsable { return .running(known, second: nil, gradient: gradient) }
             return profile.criticalSpeed.map(widened).flatMap(RunReference.criticalSpeed)
@@ -174,7 +177,7 @@ extension EnduranceRace {
     /// nil for other sports: a ride depends on weight and hills.
     public static func levelTime(_ goal: StudioGoal, profile: AthleteProfile) -> TimeRange? {
         let setup = goal.race ?? RaceSetup()
-        guard goal.kind == .race, let sport = setup.sport(goal.family), sport != .cycling, let d = goal.distanceM,
+        guard goal.kind == .race, let sport = setup.sport(of: goal), sport != .cycling, let d = goal.distanceM,
               let ability = ability(goal, profile: profile, weightKg: nil), let route = CourseRoute.flat(distanceM: d)
         else { return nil }
         return try? plan(EnduranceRaceInput(sport: sport, route: route, ability: ability, strategy: setup.strategy))

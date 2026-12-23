@@ -9390,6 +9390,11 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="goal_start_weight">Starting weight</string>
     <string name="goal_start_date">Use a start date</string>
     <string name="goal_start_reading">Starting weigh-in: %1$s on %2$s</string>
+    <string name="food_ideas_title">Ideas for today</string>
+    <string name="food_ideas_body">Your own dishes that fit what is left today.</string>
+    <string name="food_ideas_energy">%1$s kcal · %2$s g protein</string>
+    <string name="food_ideas_half">Half a portion</string>
+    <string name="food_ideas_log">Log %1$s</string>
     <string name="forge_ts_title">Training sensors</string>
     <string name="forge_ts_test">Test a sensor</string>
 </resources>

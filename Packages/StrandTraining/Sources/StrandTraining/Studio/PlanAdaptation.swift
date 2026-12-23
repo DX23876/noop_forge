@@ -341,8 +341,9 @@ public enum PlanAdaptation {
                                     library: [String: TrainingExercise] = [:]) -> StudioOffer? {
         let reference = plan.weekStart(weekIndex)
         let all = (weekIndex...weekIndex + 2).flatMap { plan.datedWeek($0) }.filter { !isRest($0.session) }
-        guard let missed = all.first(where: { $0.session.id == sessionId && plan.weekIndex(of: $0.day) == weekIndex })
-        else { return nil }
+        // A run off the bike only makes sense with its ride, and a race happens once: neither is made up later.
+        guard let missed = all.first(where: { $0.session.id == sessionId && plan.weekIndex(of: $0.day) == weekIndex }),
+              missed.session.brickAfter == nil else { return nil }
         let horizon = min(max(7, horizonDays), 14)
         let end = missed.session.isKey ? StudioDay.add(today, horizon) : plan.weekStart(weekIndex + 1)
         let others = all.filter { e in
@@ -559,7 +560,8 @@ public enum PlanAdaptation {
     static func isRest(_ s: StudioSession) -> Bool { PlanScheduler.isRest(s) }
     /// Sessions an offer may change: not rest, not fixed.
     static func movable(_ s: StudioSession) -> Bool { !PlanScheduler.isRest(s) && !PlanScheduler.isFixed(s) }
-    static func isEasy(_ s: StudioSession) -> Bool { !s.isKey && movable(s) && (s.intent == .easy || s.intent == .mobility) }
+    /// A run off the bike is no easy session of its own: it goes where its ride goes.
+    static func isEasy(_ s: StudioSession) -> Bool { !s.isKey && s.brickAfter == nil && movable(s) && (s.intent == .easy || s.intent == .mobility) }
     static func inLane(_ s: StudioSession, _ lane: MorningAdviceLane?) -> Bool {
         guard let lane else { return true }
         return (lane == .strength) == s.family.isStrength
@@ -635,7 +637,7 @@ public enum PlanAdaptation {
     static func renamed(_ s: StudioSession, _ id: String) -> StudioSession {
         StudioSession(id: id, family: s.family, effort: s.effort, title: s.title, weekday: s.weekday,
                       startMinute: s.startMinute, minutes: s.minutes, isKey: s.isKey, serves: s.serves,
-                      content: s.content, reasons: s.reasons)
+                      content: s.content, reasons: s.reasons, brickAfter: s.brickAfter)
     }
 
     static func grouped(_ dated: [(day: String, session: StudioSession)]) -> [(String, [StudioSession])] {

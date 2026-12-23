@@ -40,6 +40,8 @@ struct SolverDemand {
     let ample: SolverNeed
     /// The least it needs: its maintenance dose, for the primary goal its minimum effective dose.
     let floor: SolverNeed
+    /// The sports of a race of several sports (`family` is nil then), empty for every other goal.
+    var legs: [PlannedDay.Family] = []
 
     func need(_ strategy: StudioStrategy.Kind) -> SolverNeed {
         switch strategy {
@@ -121,6 +123,13 @@ enum SolverDemands {
             var full = SolverNeed()
             var floor = SolverNeed()
             var ample: SolverNeed?
+            if goal.multisport != nil {
+                let week = MultisportWeek.demand(goal, request: request, primary: primary)
+                out.append(SolverDemand(goalId: goal.id, kind: goal.kind, isPrimary: primary,
+                                        rankWeight: stack.weight(of: goal.id), family: nil, full: week.full,
+                                        ample: week.ample, floor: week.floor, legs: goal.families))
+                continue
+            }
             switch goal.kind {
             case .race, .endurance:
                 let m = enduranceMinutes(goal, family: family, profile: request.profile)
@@ -256,6 +265,8 @@ struct SolverItem: Hashable, Comparable {
     /// The length it grows to over the season (a race's long run), when longer than `size`: a day is then worth what
     /// it leaves room for, so the long run lands on the day it can grow on rather than one it fills today.
     var growsTo: Int? = nil
+    /// What the session is for in the week of a race of several sports; nil in every other plan.
+    var part: MultisportPart? = nil
 
     var isKey: Bool { kind == .long || kind == .quality }
     /// Hard for the weekly count of hard endurance sessions (a brisk or hill walk is moderate).
@@ -263,7 +274,8 @@ struct SolverItem: Hashable, Comparable {
     var isEnduranceKind: Bool { kind == .long || kind == .quality || kind == .easy }
     /// `StudioSession.countsTowardDayLimit`, the one rule, asked of a session of this item's family.
     var countsTowardDayLimit: Bool {
-        StudioSession(id: "", family: family, effort: .easy, title: "", weekday: .monday, minutes: 0, content: .rest)
+        guard part != .brickRun else { return false }
+        return StudioSession(id: "", family: family, effort: .easy, title: "", weekday: .monday, minutes: 0, content: .rest)
             .countsTowardDayLimit
     }
 
@@ -271,6 +283,7 @@ struct SolverItem: Hashable, Comparable {
         if a.kind != b.kind { return a.kind < b.kind }
         if a.family != b.family { return a.family.rawValue < b.family.rawValue }
         if a.size != b.size { return a.size > b.size }
+        if a.part != b.part { return (a.part?.rawValue ?? 0) < (b.part?.rawValue ?? 0) }
         return a.minimum < b.minimum
     }
 }
@@ -390,6 +403,13 @@ enum SolverWeights {
     /// Search nodes one strategy of one persona may take: twice the largest the persona bank recorded
     /// (`golden/meters.txt`), so only a real blow-up fails.
     static let nodeBudget = 9_000
+    /// Placement nodes for a week that starts from the sessions of a race of several sports: its many sessions fill
+    /// most days, so good places are found early and the rest of the tree repeats them.
+    static let multisportNodes = 700
+    /// A run or a ride on the day after the long run or the long ride of such a week (soft): a swim goes there.
+    static let legsAfterLong = 0.03
+    /// Each minute the sessions of a day of such a week could grow by but the day does not hold (soft).
+    static let missingRoom = 0.002
 }
 
 /// Weekly totals of a layout, the inputs of coverage.
@@ -490,7 +510,8 @@ struct SolverSearch {
     // MARK: Menu
 
     /// The items the week can choose from, with how many of each kind and sport it may hold.
-    func menu() -> [(item: SolverItem, limit: Int)] {
+    /// `without` are sports whose sessions are chosen already.
+    func menu(without seeded: [PlannedDay.Family] = []) -> [(item: SolverItem, limit: Int)] {
         var out: [(SolverItem, Int)] = []
         var families: [PlannedDay.Family] = []
         for d in demands {
@@ -500,7 +521,7 @@ struct SolverSearch {
             if wantsEndurance, let f = d.family, !families.contains(f) { families.append(f) }
         }
         let dayCount = ctx.days.count
-        for f in families {
+        for f in families where !seeded.contains(f) {
             let m = demands.filter { $0.family == f }.map {
                 max($0.need(strategy).enduranceMinutes, $0.need(strategy).activeMinutes, $0.full.enduranceMinutes)
             }
@@ -585,9 +606,13 @@ struct SolverSearch {
     // MARK: Run
 
     func run() -> SolverLayout {
-        let menu = self.menu()
-        let empty = SolverLayout(placed: [], penalty: penalty(placed: []))
-        var selected: [SolverItem] = []
+        // The sessions of a race of several sports are chosen as a whole (`MultisportWeek`); the search adds the other
+        // goals' sessions around them and never takes one away.
+        let seed = MultisportWeek.seed(self)
+        let menu = self.menu(without: Array(Set(seed?.items.map(\.family) ?? [])))
+        let empty = seed?.layout ?? SolverLayout(placed: [], penalty: penalty(placed: []))
+        var selected: [SolverItem] = seed?.items ?? []
+        let kept = selected.count
         var layout = empty
         var value = objective(empty)
         func count(_ item: SolverItem, in list: [SolverItem]) -> Int {
@@ -611,14 +636,14 @@ struct SolverSearch {
         // Local search: remove or exchange one item when the week gets strictly better.
         for _ in 0..<SolverWeights.localRounds {
             var improved = false
-            for i in selected.indices {
+            for i in selected.indices.dropFirst(kept) {
                 var trial = selected; trial.remove(at: i)
                 if let placed = place(trial), objective(placed) > value + 1e-9 {
                     selected = trial; layout = placed; value = objective(placed); improved = true; break
                 }
             }
             if !improved {
-                outer: for i in selected.indices {
+                outer: for i in selected.indices.dropFirst(kept) {
                     for (item, limit) in menu where item != selected[i] {
                         var trial = selected; trial.remove(at: i)
                         guard count(item, in: trial) < limit else { continue }
@@ -632,7 +657,7 @@ struct SolverSearch {
             }
             if !improved { break }
         }
-        return layout
+        return seed == nil ? layout : MultisportWeek.withBrick(layout, ctx: ctx)
     }
 
     // MARK: Placement
@@ -661,6 +686,12 @@ struct SolverSearch {
         var dayIndex: [Int] = []
         var best: (score: Double, placed: [SolverPlaced], penalty: Double)?
         var nodes = 0
+        let several = sorted.contains { $0.part != nil }
+        let limit = several ? SolverWeights.multisportNodes : SolverWeights.placementNodes
+        // The many sessions of a race of several sports are tried on the longest day first, so the long ride finds it
+        // inside the node limit; every other week keeps Monday first.
+        let order = several ? days.indices.sorted { (-ctx.free(days[$0]), $0) < (-ctx.free(days[$1]), $1) }
+                            : Array(days.indices)
         // Branch and bound: a partial placement cannot end above its fill so far plus a full fill of what is left
         // (penalties only subtract).
         var rest = [Double](repeating: 0, count: sorted.count + 1)
@@ -672,7 +703,7 @@ struct SolverSearch {
 
         func dfs(_ i: Int) {
             nodes += 1
-            guard nodes <= SolverWeights.placementNodes else { return }
+            guard nodes <= limit else { return }
             if let best, fill + rest[i] <= best.score + 1e-9 { return }
             if i == sorted.count {
                 guard leafAllowed(current) else { return }
@@ -683,8 +714,8 @@ struct SolverSearch {
             }
             let item = sorted[i]
             let startDay = i > 0 && sorted[i - 1] == item ? dayIndex[i - 1] : 0
-            for d in startDay..<days.count {
-                let day = days[d]
+            for o in startDay..<days.count {
+                let d = order[o], day = days[d]
                 let free = ctx.free(day) - usedMinutes[d]
                 guard free >= item.minimum else { continue }
                 let counts = item.countsTowardDayLimit
@@ -695,6 +726,10 @@ struct SolverSearch {
                     guard !mobility[d] else { continue }
                 }
                 if item.kind == .strength && strengthDay[d] { continue }
+                // A day with room for two sessions of a race of several sports takes two sports, never one twice.
+                if item.part != nil, current.contains(where: {
+                    $0.item.part != nil && $0.weekday == day.weekday && $0.item.family == item.family
+                }) { continue }
                 if item.isHard && hardPlaced >= StudioConstants.maxHardEnduranceSessions(trainingDays: 7) { continue }
                 if item.isKey {
                     let tooClose = keyDays.contains { SolverRules.distance($0, day.weekday) * 24
@@ -708,7 +743,7 @@ struct SolverSearch {
                 if item.isKey { keyDays.append(day.weekday) }
                 if item.isHard { hardPlaced += 1 }
                 current.append(SolverPlaced(item: item, weekday: day.weekday, minutes: minutes))
-                dayIndex.append(d)
+                dayIndex.append(o)
                 let room = item.growsTo.map { Double(min($0, free)) / Double($0) } ?? Double(minutes) / Double(item.size)
                 let gained = SolverWeights.placement(item.kind) * room
                 fill += gained
@@ -726,8 +761,8 @@ struct SolverSearch {
         dfs(0)
         SolverMeter.count {
             $0.placements += 1
-            $0.nodes += min(nodes, SolverWeights.placementNodes + 1)
-            if nodes > SolverWeights.placementNodes { $0.cappedPlacements += 1 }
+            $0.nodes += min(nodes, limit + 1)
+            if nodes > limit { $0.cappedPlacements += 1 }
         }
         guard let best else { return nil }
         return SolverLayout(placed: best.placed, penalty: best.penalty)
@@ -761,6 +796,19 @@ struct SolverSearch {
         let trainingDays = Set(placed.map(\.weekday) + ctx.fixed.map(\.weekday))
         for day in trainingDays where trainingDays.contains(SolverRules.next(day)) {
             p += SolverWeights.consecutiveDays
+        }
+        let longDays = placed.filter { $0.item.kind == .long && $0.item.part != nil }.map(\.weekday)
+        for s in placed where s.item.part != nil && s.item.family != .swimming
+            && longDays.contains(where: { SolverRules.next($0) == s.weekday }) {
+            p += SolverWeights.legsAfterLong
+        }
+        // Sessions of a race of several sports go where they have room to grow to their length.
+        if placed.contains(where: { $0.item.part != nil }) {
+            let missing = ctx.days.reduce(0) { sum, day in
+                let wanted = placed.reduce(0) { $1.weekday == day.weekday ? $0 + max($1.minutes, $1.item.growsTo ?? 0) : $0 }
+                return sum + max(0, wanted - ctx.free(day))
+            }
+            p += Double(missing) * SolverWeights.missingRoom
         }
         var perDay: [TrainingWeekday: Int] = [:]
         for s in placed where s.item.countsTowardDayLimit { perDay[s.weekday, default: 0] += 1 }

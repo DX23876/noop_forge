@@ -657,13 +657,14 @@ internal object StudioImportReader {
 /**
  * iOS `StudioDemoPage` (DEBUG only): the Intent string extra `demo_studio` (iOS `--demo-studio <page>`) opens one
  * Studio page over the Training tab once the followed plan has loaded, so a photo round needs no taps. Pages: plan,
- * audit, forecast, profile, guided, builder, completion (the screen after a guided session) and strength (a strength
- * session's editor), and of a plan with a race: race, raceSetup, shoes, sweat and weather. Release builds never read the extra; it opens once per launch.
+ * audit, forecast, profile, guided, builder, completion (the screen after a guided session), strength (a strength
+ * session's editor), triathlon (the plan of one, written when it is asked for), and of a plan with a race: race,
+ * raceSetup, shoes, sweat and weather. Release builds never read the extra; it opens once per launch.
  */
 object StudioDemoPage {
     const val EXTRA = "demo_studio"
     val pages = setOf("plan", "audit", "forecast", "profile", "guided", "builder", "completion", "strength",
-                      "race", "raceSetup", "shoes", "sweat", "weather")
+                      "triathlon", "race", "raceSetup", "shoes", "sweat", "weather")
     /** These pages need a race; the demo's is written when they are asked for. */
     val racePages = setOf("race", "raceSetup", "shoes", "sweat", "weather")
     private var opened = false
@@ -686,12 +687,12 @@ fun StudioDemoPageView(page: String, onClose: () -> Unit, heartRate: () -> Int? 
     var race by remember { mutableStateOf<String?>(null) }
     val model by produceState<JSONObject?>(null) {
         if (page in StudioDemoPage.racePages) race = com.noop.core.CoreRace.call(context, "demo")?.str("goalId")
-        value = withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.entry.demoPage") }
+        value = withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.entry.demoPage", JSONObject().put("page", page)) }
     }
     val m = model ?: return
     val plan = m.optJSONObject("plan") ?: return
     when (page) {
-        "plan" -> com.noop.ui.forge.ForgeOverlayHost { StudioPlanView(plan, onClose = onClose, heartRate = heartRate) }
+        "plan", "triathlon" -> com.noop.ui.forge.ForgeOverlayHost { StudioPlanView(plan, onClose = onClose, heartRate = heartRate) }
         "audit" -> m.optJSONObject("audit")?.let { StudioAuditView(plan, it, experience = m.optString("experience"), onClose = onClose) }
         "forecast" -> StudioForecastPage(plan, onClose = onClose)
         "profile" -> m.optJSONObject("profile")?.let {

@@ -232,6 +232,12 @@ struct ForgeFoodView: View {
                               logMeal: logSavedMeal, pickFood: pickFavourite,
                               editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
         }
+        let ideas = model.ideas
+        if !ideas.isEmpty {
+            FoodSectionHeader(title: String(localized: "Ideas for today"))
+                .padding(.top, 16)
+            FoodIdeasCard(ideas: ideas) { idea in Task { await model.log(idea, repo: repo) } }
+        }
         // The fasting timer beside the meals (Forge wave 2): a plain clock, started and ended here or from Log.
         if model.isToday {
             FoodSectionHeader(title: String(localized: "Fasting"))

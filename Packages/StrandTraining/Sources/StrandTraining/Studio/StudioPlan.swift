@@ -309,20 +309,24 @@ public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
     /// The strength sessions take turns from week to week (a published programme's A, B, A then B, A, B): in every
     /// second week each strength session holds the next one's content.
     public var alternates: Bool
+    /// Swims grow by how often a set is repeated, not by how long each repeat is, so a set of 100 m stays one. Plans
+    /// for a race of several sports set it; every other plan keeps the rule it was made with.
+    public var repeatsGrow: Bool
 
     public init(enduranceStep: Double = 0, addSetEveryWeeks: Int = 0, lighterEvery: Int = 0, lighterShare: Double = 0.6,
-                holding: [String] = [], alternates: Bool = false) {
+                holding: [String] = [], alternates: Bool = false, repeatsGrow: Bool = false) {
         self.enduranceStep = min(max(0, enduranceStep), 0.3); self.addSetEveryWeeks = max(0, addSetEveryWeeks)
         self.lighterEvery = max(0, lighterEvery); self.lighterShare = min(max(0.3, lighterShare), 1)
         self.holding = Array(Set(holding)).sorted()
         self.alternates = alternates
+        self.repeatsGrow = repeatsGrow
     }
 
     private enum CodingKeys: String, CodingKey {
-        case enduranceStep, addSetEveryWeeks, lighterEvery, lighterShare, holding, alternates
+        case enduranceStep, addSetEveryWeeks, lighterEvery, lighterShare, holding, alternates, repeatsGrow
     }
 
-    /// Writes `alternates` only when set, so every plan without a programme encodes as before.
+    /// Writes `alternates` and `repeatsGrow` only when set, so every plan without them encodes as before.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(enduranceStep, forKey: .enduranceStep)
@@ -331,6 +335,7 @@ public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
         try c.encode(lighterShare, forKey: .lighterShare)
         try c.encode(holding, forKey: .holding)
         if alternates { try c.encode(true, forKey: .alternates) }
+        if repeatsGrow { try c.encode(true, forKey: .repeatsGrow) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -340,7 +345,8 @@ public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
                   lighterEvery: try c.decode(Int.self, forKey: .lighterEvery),
                   lighterShare: try c.decode(Double.self, forKey: .lighterShare),
                   holding: try c.decodeIfPresent([String].self, forKey: .holding) ?? [],
-                  alternates: try c.decodeIfPresent(Bool.self, forKey: .alternates) ?? false)
+                  alternates: try c.decodeIfPresent(Bool.self, forKey: .alternates) ?? false,
+                  repeatsGrow: try c.decodeIfPresent(Bool.self, forKey: .repeatsGrow) ?? false)
     }
 }
 
@@ -451,9 +457,9 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// What week `index` holds: the override when there is one, else the phase template grown by its rule. The one
     /// reader of a week.
     public func week(_ index: Int) -> [StudioSession] {
-        if let explicit = overrides[index] { return explicit }
+        if let explicit = overrides[index] { return StudioChain.joined(explicit) }
         guard let (phase, n) = phase(ofWeek: index) else { return [] }
-        return StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n)
+        return StudioChain.joined(StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n))
     }
 
     /// The sessions of week `index` with their dates.
@@ -513,7 +519,8 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     public func replacing(_ session: StudioSession, inWeek index: Int, now: Int) -> StudioPlan {
         var sessions = week(index)
         guard let at = sessions.firstIndex(where: { $0.id == session.id }) else { return self }
-        sessions[at] = session
+        // A run put on another day than its ride, as in its sheet's day picker, is a run of its own.
+        sessions[at] = session.weekday == sessions[at].weekday ? session : StudioChain.alone(session)
         var out = self
         out.overrides[index] = sessions
         out.updatedAt = now
@@ -523,7 +530,9 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// The plan with a session of week `index` moved to another weekday of the same week. The board offers a day;
     /// the validator then judges spacing as for any other change.
     public func moving(sessionId: String, inWeek index: Int, to weekday: TrainingWeekday, now: Int) -> StudioPlan {
-        guard var s = week(index).first(where: { $0.id == sessionId }), s.weekday != weekday else { return self }
+        guard let found = week(index).first(where: { $0.id == sessionId }), found.weekday != weekday else { return self }
+        // A run moved away from its ride becomes a run of its own; a moved ride takes its run along (`week`).
+        var s = StudioChain.alone(found)
         s.weekday = weekday
         s.startMinute = nil
         if !s.reasons.contains(.wantedByWearer) { s.reasons.append(.wantedByWearer) }
@@ -597,7 +606,13 @@ public enum StudioGrowthRule {
                             guard step.role == .drill, case .meters(let m) = step.length else { return nil }
                             return m
                         }.first ?? 25
-                    e = StudioEndurance(steps: e.steps.map { scale($0, factor, length: length) })
+                    let byRepeats = growth.repeatsGrow && s.family == .swimming
+                    e = StudioEndurance(steps: e.steps.map { step in
+                        guard byRepeats, step.isGroup else { return scale(step, factor, length: length) }
+                        var step = step
+                        step.repeats = max(1, Int(Double(step.repeats) * factor))
+                        return step
+                    })
                     s.content = .endurance(e)
                     s.minutes = Int((Double(s.minutes) * factor).rounded())
                 }

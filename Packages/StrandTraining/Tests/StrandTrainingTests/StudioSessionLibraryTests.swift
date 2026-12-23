@@ -175,6 +175,9 @@ final class StudioSessionLibraryTests: XCTestCase {
         guard case .endurance(let e) = belt.content else { return XCTFail("no steps") }
         XCTAssertEqual(Set(e.flattened.compactMap(\.cue)), [StudioCue.treadmill, StudioCue.treadmillHill])
         XCTAssertEqual(StudioRuns.onTreadmill(belt), belt)
+        XCTAssertTrue(StudioRuns.isOnTreadmill(belt))
+        XCTAssertFalse(StudioRuns.isOnTreadmill(hills))
+        XCTAssertEqual(StudioRuns.outside(belt), hills)
         let ride = StudioRides.session(StudioRides.all[0], id: "r", minutes: 60, weekday: .monday, profile: plain, serves: [], reasons: [])
         XCTAssertEqual(StudioRuns.onTreadmill(ride), ride)
     }

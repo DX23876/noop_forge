@@ -137,7 +137,8 @@ struct StudioBuilderView: View {
                                        }
                                    },
                                    setup: b.setup,
-                                   onSwapWholePlan: { entry, choice in pendingSwaps.append((entry.id, choice)) })
+                                   onSwapWholePlan: { entry, choice in pendingSwaps.append((entry.id, choice)) },
+                                   profile: b.setup.effectiveProfile(studio.profile))
             }
             // A sport goal taken off the stack takes its played days with it.
             .onChange(of: goals.goals.map(\.id)) { _, _ in
@@ -286,6 +287,12 @@ struct StudioBuilderView: View {
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4).padding(.bottom, 8)
+            if let learned = StudioBuilderState.learnedSwimPace(studio.profile) {
+                Label(learned, systemImage: "checkmark.circle.fill")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+            }
             HStack {
                 Text(String(localized: "Pool length"))
                 Spacer()
