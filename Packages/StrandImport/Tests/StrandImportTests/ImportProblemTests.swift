@@ -15,7 +15,7 @@ final class ImportProblemTests: XCTestCase {
 
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: dir) }
 
-    private func zip(_ name: String = "export.zip", _ entries: [(String, String)]) throws -> URL {
+    private func zip(_ entries: [(String, String)], named name: String = "export.zip") throws -> URL {
         let url = dir.appendingPathComponent(name)
         let archive = try Archive(url: url, accessMode: .create)
         for (path, text) in entries {
@@ -81,7 +81,7 @@ final class ImportProblemTests: XCTestCase {
 
     func testATableThatCannotBeReadIsDamagedNotTheWrongFile() throws {
         for (name, run) in [("physiological_cycles.csv", whoop), ("export.xml", health)] {
-            let url = try zip("\(name).zip", [(name, cycles)])
+            let url = try zip([(name, cycles)], named: "\(name).zip")
             // One byte of the stored contents, behind the 30 byte header and the name: the checksum no longer fits.
             try edit(url) { $0[30 + name.utf8.count + 5] ^= 0xFF }
             XCTAssertEqual(run(url), .damaged, name)
