@@ -1820,66 +1820,118 @@
         }
       }
     },
-    "NOOP has set them aside, so they do not count until you decide." : {
+    "Nights without sleep in NOOP: %lld. If you wore the strap, keep it near the phone and open NOOP so it can catch up." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP hat sie beiseitegelegt, sie zählen also nicht, bis du dich entscheidest."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP has set them aside, so they do not count until you decide."
+            "value" : "Nächte ohne Schlaf in NOOP: %lld. Wenn du den Strap getragen hast, halte ihn nah am Handy und öffne NOOP, damit er nachladen kann."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP los ha apartado, así que no cuentan hasta que decidas."
+            "value" : "Noches sin sueño en NOOP: %lld. Si llevabas la pulsera, mantenla cerca del móvil y abre NOOP para que se ponga al día."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP les a mis de côté, ils ne comptent donc pas tant que vous n'avez pas décidé."
+            "value" : "Nuits sans sommeil dans NOOP : %lld. Si tu portais le bracelet, garde-le près du téléphone et ouvre NOOP pour qu'il rattrape son retard."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP le ha messe da parte, quindi non contano finché non decidi."
+            "value" : "Notti senza sonno in NOOP: %lld. Se indossavi la fascia, tienila vicino al telefono e apri NOOP perché possa recuperare."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP odłożył je na bok, więc nie liczą się, dopóki nie zdecydujesz."
+            "value" : "Noce bez snu w NOOP: %lld. Jeśli opaska była na ręce, trzymaj ją blisko telefonu i otwórz NOOP, żeby mogła nadrobić zaległości."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O NOOP colocou-os de parte, por isso não contam até decidires."
+            "value" : "Noites sem sono no NOOP: %lld. Se usaste a pulseira, mantém-na perto do telemóvel e abre o NOOP para que recupere o atraso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP отложил их, поэтому они не учитываются, пока вы не решите."
+            "value" : "Ночей без сна в NOOP: %lld. Если браслет был на вас, держите его рядом с телефоном и откройте NOOP, чтобы он передал данные."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 已把它们放在一边，在你决定之前不会计入。"
+            "value" : "NOOP 中没有睡眠的夜晚：%lld。如果你佩戴了手环，请将它放在手机附近并打开 NOOP，以便补传数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 已把它們放在一邊，在你決定之前不會計入。"
+            "value" : "NOOP 中沒有睡眠的夜晚：%lld。如果你配戴了手環，請將它放在手機附近並打開 NOOP，以便補傳資料。"
+          }
+        }
+      }
+    },
+    "NOOP has set them aside. Until you decide they do not count and are in no backup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP hat sie beiseitegelegt. Bis du dich entscheidest, zählen sie nicht und sind in keinem Backup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP los ha apartado. Hasta que decidas, no cuentan ni están en ninguna copia de seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP les a mises de côté. Tant que tu n'as pas décidé, elles ne comptent pas et ne figurent dans aucune sauvegarde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP li ha messi da parte. Finché non decidi, non contano e non sono in nessun backup."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP odłożył je na bok. Dopóki nie zdecydujesz, nie liczą się i nie ma ich w żadnej kopii zapasowej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP colocou-os de parte. Até decidires, não contam nem estão em nenhuma cópia de segurança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP отложил их. Пока вы не решите, они не учитываются и не попадают в резервные копии."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 已将它们单独存放。在你做出决定之前，它们不计入统计，也不会包含在任何备份中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 已將它們單獨存放。在你做出決定之前，它們不計入統計，也不會包含在任何備份中。"
           }
         }
       }
@@ -2076,6 +2128,64 @@
         }
       }
     },
+    "Several nights are missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Nächte fehlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan varias noches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque plusieurs nuits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mancano diverse notti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje kilku nocy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltam várias noites"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает нескольких ночей"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少多个夜晚"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少多個夜晚"
+          }
+        }
+      }
+    },
     "Switch on the strap alarm" : {
       "localizations" : {
         "de" : {
@@ -2188,6 +2298,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有關係。它會儲存資料，再次靠近手機時就會傳輸。"
+          }
+        }
+      }
+    },
+    "The connection breaks off before its history arrives. Keep your phone close to the strap for a while, charge the strap and close other apps that use it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung bricht ab, bevor seine Daten ankommen. Lass dein Handy eine Weile nah am Strap, lade den Strap auf und schließe andere Apps, die ihn benutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión se corta antes de que llegue su historial. Deja el móvil un rato cerca de la pulsera, cárgala y cierra otras apps que la usen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion se coupe avant que son historique n'arrive. Garde ton téléphone un moment près du bracelet, recharge-le et ferme les autres apps qui l'utilisent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione si interrompe prima che arrivi la cronologia. Tieni il telefono vicino alla fascia per un po', caricala e chiudi le altre app che la usano."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączenie urywa się, zanim dotrze historia. Trzymaj przez chwilę telefon blisko opaski, naładuj ją i zamknij inne aplikacje, które z niej korzystają."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligação cai antes de o histórico chegar. Mantém o telemóvel perto da pulseira durante algum tempo, carrega-a e fecha outras apps que a usem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соединение обрывается раньше, чем приходит история. Подержите телефон какое-то время рядом с браслетом, зарядите браслет и закройте другие приложения, которые его используют."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接在历史数据传来之前就中断了。请让手机在手环附近停留一会儿，给手环充电，并关闭其他使用它的应用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線在歷史資料傳來之前就中斷了。請讓手機在手環附近停留一會兒，為手環充電，並關閉其他使用它的 App。"
           }
         }
       }
@@ -2506,66 +2674,118 @@
         }
       }
     },
-    "You already had data for these days, so the older records were not added. They do not count anywhere." : {
+    "What it stored in the meantime comes over in the next minutes. The newest data here: %@. Keep it near your phone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für diese Tage hattest du schon Daten, deshalb wurden die älteren Aufzeichnungen nicht hinzugefügt. Sie zählen nirgends mit."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You already had data for these days, so the older records were not added. They do not count anywhere."
+            "value" : "Was er inzwischen gespeichert hat, kommt in den nächsten Minuten. Die neuesten Daten hier: %@. Lass ihn in der Nähe deines Handys."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya tenías datos de estos días, así que los registros anteriores no se añadieron. No cuentan en ningún sitio."
+            "value" : "Lo que ha guardado mientras tanto llegará en los próximos minutos. Los datos más recientes aquí: %@. Mantenla cerca del móvil."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous aviez déjà des données pour ces jours, les anciens enregistrements n'ont donc pas été ajoutés. Ils ne comptent nulle part."
+            "value" : "Ce qu'il a enregistré entre-temps arrive dans les prochaines minutes. Les données les plus récentes ici : %@. Garde-le près de ton téléphone."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avevi già dati per questi giorni, quindi le registrazioni precedenti non sono state aggiunte. Non contano da nessuna parte."
+            "value" : "Quello che ha salvato nel frattempo arriva nei prossimi minuti. I dati più recenti qui: %@. Tienila vicino al telefono."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz już dane z tych dni, więc starsze zapisy nie zostały dodane. Nigdzie się nie liczą."
+            "value" : "To, co zapisała w międzyczasie, dotrze w ciągu najbliższych minut. Najnowsze dane tutaj: %@. Trzymaj ją blisko telefonu."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Já tinhas dados para estes dias, por isso os registos anteriores não foram adicionados. Não contam em lado nenhum."
+            "value" : "O que guardou entretanto chega nos próximos minutos. Os dados mais recentes aqui: %@. Mantém-na perto do telemóvel."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За эти дни у вас уже были данные, поэтому более старые записи не добавлены. Они нигде не учитываются."
+            "value" : "Всё, что он сохранил за это время, придёт в ближайшие минуты. Последние данные здесь: %@. Держите его рядом с телефоном."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这些天你已有数据，所以没有加入较早的记录。它们不会计入任何地方。"
+            "value" : "它在此期间保存的数据会在接下来的几分钟内传来。这里最新的数据：%@。请将它放在手机附近。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這些天你已有資料，所以沒有加入較早的記錄。它們不會計入任何地方。"
+            "value" : "它在此期間儲存的資料會在接下來的幾分鐘內傳來。這裡最新的資料：%@。請將它放在手機附近。"
+          }
+        }
+      }
+    },
+    "You already had data for these days, so the older records were not added. They do not count anywhere and are in no backup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tage hattest du schon Daten, darum wurden die älteren Aufzeichnungen nicht übernommen. Sie zählen nirgends und sind in keinem Backup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tenías datos de estos días, así que los registros antiguos no se añadieron. No cuentan en ningún sitio ni están en ninguna copia de seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu avais déjà des données pour ces jours, donc les anciennes données n'ont pas été ajoutées. Elles ne comptent nulle part et ne figurent dans aucune sauvegarde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avevi già dati per questi giorni, quindi le registrazioni più vecchie non sono state aggiunte. Non contano da nessuna parte e non sono in nessun backup."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla tych dni masz już dane, więc starsze zapisy nie zostały dodane. Nigdzie się nie liczą i nie ma ich w żadnej kopii zapasowej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já tinhas dados para estes dias, por isso os registos mais antigos não foram adicionados. Não contam em lado nenhum nem estão em nenhuma cópia de segurança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За эти дни у вас уже были данные, поэтому старые записи не добавлены. Они нигде не учитываются и не попадают в резервные копии."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些天你已有数据，因此较早的记录没有加入。它们不计入任何统计，也不包含在任何备份中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些天你已有資料，因此較早的紀錄沒有加入。它們不計入任何統計，也不包含在任何備份中。"
           }
         }
       }
@@ -2930,6 +3150,64 @@
         }
       }
     },
+    "Your strap is connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera está conectada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet est connecté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia è collegata"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska jest połączona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está ligada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш браслет подключён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环已连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環已連線"
+          }
+        }
+      }
+    },
     "Your strap is handing over records from before you paired it on %@. NOOP sets them aside and asks you what to do with them once they are all here." : {
       "localizations" : {
         "de" : {
@@ -3048,6 +3326,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的手環目前未連線"
+          }
+        }
+      }
+    },
+    "Your strap keeps losing the connection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap verliert ständig die Verbindung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera pierde la conexión una y otra vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet perd sans cesse la connexion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia continua a perdere la connessione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska ciągle traci połączenie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está sempre a perder a ligação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш браслет постоянно теряет соединение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环总是断开连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環總是中斷連線"
           }
         }
       }
@@ -784905,64 +785241,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手環沒有佩戴？"
-          }
-        }
-      }
-    },
-    "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächte ohne Aufzeichnung: %lld. Trag den Strap heute Nacht, dann macht NOOP dort weiter."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noches sin registro: %lld. Ponte la pulsera esta noche y NOOP seguirá desde ahí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuits sans enregistrement : %lld. Portez le bracelet cette nuit et NOOP reprendra à partir de là."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notti senza registrazione: %lld. Indossa la fascia stanotte e NOOP riprenderà da lì."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noce bez zapisu: %lld. Załóż pasek dziś w nocy, a NOOP wznowi od tego miejsca."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noites sem registo: %lld. Usa a correia esta noite e o NOOP retoma a partir daí."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ночей без записи: %lld. Наденьте браслет сегодня ночью, и NOOP продолжит с этого места."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有记录的夜晚：%lld。今晚戴上手环，NOOP 就会从这里继续。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有記錄的夜晚：%lld。今晚戴上手環，NOOP 就會從這裡繼續。"
           }
         }
       }

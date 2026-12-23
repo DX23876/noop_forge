@@ -102,6 +102,15 @@ final class StrapHealthTests: XCTestCase {
         XCTAssertEqual(finding(strap: strap(history: now - 600, arrived: now - 60)), .good)
     }
 
+    /// Connected again after an afternoon away, nothing has come in yet: neither a fault nor "its data arrives".
+    func testAStrapJustBackIsNotCalledFineYet() {
+        let full = night(pulse: -60...420, motion: -60...420, arrived: 590)
+        XCTAssertEqual(finding(strap: strap(history: now - 5 * 3_600), night: full), .justBack)
+        XCTAssertEqual(finding(strap: strap(history: now - 5 * 3_600, arrived: now + 7 * 86_400), night: full), .justBack,
+                       "noted while the phone's clock ran ahead")
+        XCTAssertEqual(finding(strap: strap(history: now - 2 * 3_600), night: full), .good, "an ordinary gap between two offloads")
+    }
+
     // MARK: - The night
 
     func testMotionWithoutPulseIsTheSensorAndNoMotionIsTheRecording() {

@@ -97,6 +97,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 |---|---|
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreReadMeasurementTests.swift` | 2 |
+| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreStrapTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/RealDataLabPassTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/BackupRoundTripBenchTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/EnergyRealDataComparisonTests.swift` | 1 |

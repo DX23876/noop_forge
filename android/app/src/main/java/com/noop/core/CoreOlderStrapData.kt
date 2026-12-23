@@ -47,7 +47,24 @@ object CoreOlderStrapData {
     fun keep(context: Context, id: Long): Outcome? = outcome("older.keep", JSONObject().put("id", id)
         .put("subLagInterp", com.noop.ble.PuffinExperiment.from(context).ppgHrSubLagInterp))
 
-    fun delete(id: Long): Outcome? = outcome("older.delete", JSONObject().put("id", id))
+    /**
+     * Deletes what is set aside for a question, for good: first its copies in [archive], which holds what no decoder reads
+     * yet, then the records themselves. The core cannot reach that file. Null leaves both as they are.
+     */
+    fun delete(id: Long, archive: com.noop.ble.RawHistoryArchive): Outcome? {
+        val archived = archive.frameHexes()
+        val held = heldAmong(archived, id) ?: return null
+        val removed = runCatching { archive.remove(held.mapTo(HashSet()) { archived[it] }) }.isSuccess
+        return if (removed) outcome("older.delete", JSONObject().put("id", id)) else null
+    }
+
+    /** The places of those [frames] (hex) that are set aside, for one question or for any; null when it cannot be told. */
+    fun heldAmong(frames: List<String>, id: Long? = null): Set<Int>? {
+        if (frames.isEmpty()) return emptySet()
+        val o = answer("older.held", JSONObject().put("frames", org.json.JSONArray(frames)).putOpt("id", id)) ?: return null
+        val held = o.optJSONArray("held") ?: return null
+        return (0 until held.length()).mapTo(HashSet()) { held.getInt(it) }
+    }
 
     /**
      * Scores the days a Keep filled in, if any still wait for it: the whole history with unchanged days reused, since
@@ -58,10 +75,6 @@ object CoreOlderStrapData {
         if (answer("older.toScore")?.optBoolean("due") != true) return
         CoreAnalysisMaintenance.rescore(context, repo, deviceId, wholeHistory = true)
     }
-
-    /** When this strap was paired (Unix seconds), 0 when nothing of it is ever set aside, null when it cannot be told. */
-    fun pairedAt(deviceId: String): Long? =
-        answer("older.pairedAt", JSONObject().put("deviceId", deviceId))?.takeIf { it.has("at") }?.optLong("at")
 
     private fun outcome(op: String, args: JSONObject): Outcome? =
         answer(op, args)?.let { Outcome(done = !it.has("error"), text = it.optString("text")) }

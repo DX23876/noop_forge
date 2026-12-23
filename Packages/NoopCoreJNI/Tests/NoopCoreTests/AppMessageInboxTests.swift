@@ -30,6 +30,8 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertEqual(gap1.id, gap2.id)
         XCTAssertEqual(gap1.kind.priority, .important)
         XCTAssertTrue(AppMessageText.notWorn(nights: 3).body.contains("3"))
+        XCTAssertNotEqual(AppMessageText.notWorn(nights: 3).title, AppMessageText.notWorn(nights: 3, reason: .offWrist).title,
+                          "without evidence it does not ask whether the strap was worn")
         XCTAssertFalse(AppMessageText.nightMissing().body.localizedCaseInsensitiveContains("whoop"))
     }
 

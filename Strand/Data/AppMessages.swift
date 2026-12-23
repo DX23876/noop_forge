@@ -522,8 +522,9 @@ enum AppMessageText {
             return Words(title: String(localized: "Your strap hardly records"), body: reasonBody(.hardlyRecorded))
         case nil: break
         }
-        return Words(title: String(localized: "Strap not worn?"),
-              body: String(localized: "Nights without a recording: \(nights). Wear the strap tonight and NOOP picks up from there."))
+        // Without a word from the strap's own data nobody can say that it was not worn: the nights may still be on it.
+        return Words(title: String(localized: "Several nights are missing"),
+              body: String(localized: "Nights without sleep in NOOP: \(nights). If you wore the strap, keep it near the phone and open NOOP so it can catch up."))
     }
 
     /// The figure a missing night's reason is stored under (`MissingNightRule.Reason`); absent when it is not known.

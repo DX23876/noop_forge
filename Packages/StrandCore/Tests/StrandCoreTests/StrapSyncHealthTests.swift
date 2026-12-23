@@ -47,6 +47,54 @@ final class StrapSyncHealthTests: XCTestCase {
                                              now: now))
     }
 
+    /// An arrival noted while the phone's clock ran ahead must not keep the warning away until that day has come.
+    func testAnArrivalInTheFutureProvesNothing() {
+        let ahead = now.addingTimeInterval(7 * 86_400)
+        XCTAssertFalse(StrapSyncHealth.isDelivering(lastArrivalAt: ahead, now: now))
+        XCTAssertTrue(StrapSyncHealth.isDelivering(lastArrivalAt: now.addingTimeInterval(30), now: now))
+        XCTAssertEqual(StrapSyncHealth.warning(facts(), lastHistoryAt: ago(hours: 30), lastSeenAt: now, lastArrivalAt: ahead,
+                                               now: now)?.kind, .noHistory)
+        XCTAssertEqual(StrapSyncHealth.warning(facts(connected: false), lastHistoryAt: ago(hours: 30), lastSeenAt: nil,
+                                               lastArrivalAt: ahead, now: now)?.kind, .outOfRange)
+    }
+
+    /// Records from before the pairing hold back "nothing arrives" and prove nothing about the strap's clock.
+    func testOlderRecordsQuietTheMissingHistoryButNotTheClock() {
+        XCTAssertNotNil(StrapSyncHealth.warning(facts(), lastHistoryAt: nil, lastSeenAt: now, now: now))
+        XCTAssertNil(StrapSyncHealth.warning(facts(), lastHistoryAt: nil, lastSeenAt: now, olderArrivedAt: ago(hours: 1), now: now))
+        var wrong = facts()
+        wrong.clock = StrapClockVerdict(standing: .wrong, evidence: .readBack,
+                                        observedAt: Int(ago(hours: 2).timeIntervalSince1970), strapTime: 0)
+        XCTAssertEqual(StrapSyncHealth.warning(wrong, lastHistoryAt: nil, lastSeenAt: now, olderArrivedAt: ago(hours: 1),
+                                               now: now)?.cause, .clockWrong)
+    }
+
+    /// Links of four minutes, over and over: none lasts for the settle time, and still nothing comes over.
+    func testAStrapThatKeepsLosingItsLinkIsNamed() {
+        func link(_ from: Double, _ to: Double) -> StrapLink {
+            StrapLink(start: now.addingTimeInterval(-from * 60), end: now.addingTimeInterval(-to * 60))
+        }
+        func cause(_ links: [StrapLink], connected: Bool = true, history: Double? = 30, arrival: Date? = nil) -> StrapSyncWarning.Cause? {
+            var f = facts(connected: connected, connectedFor: connected ? 1.0 / 60 : nil)
+            f.earlierLinks = links
+            return StrapSyncHealth.warning(f, lastHistoryAt: history.map { ago(hours: $0) }, lastSeenAt: now, lastArrivalAt: arrival,
+                                           now: now)?.cause
+        }
+        let dropping: [StrapLink] = [link(30, 26), link(25, 21), link(20, 16), link(15, 11), link(10, 6)]
+        XCTAssertEqual(cause(dropping), .linkDrops)
+        XCTAssertEqual(cause(dropping, history: nil), .linkDrops, "a strap that never handed anything over")
+        XCTAssertEqual(cause(dropping, connected: false), .linkDrops, "and between two links")
+        // No fault: too little time in all, something came over in between, the history is recent, or it is one long visit.
+        XCTAssertNil(cause(Array(dropping.suffix(3))))
+        XCTAssertNil(cause(dropping, arrival: now.addingTimeInterval(-22 * 60)))
+        XCTAssertNil(cause(dropping, history: 1))
+        XCTAssertNil(cause([link(300, 200), link(20, 10)]))
+        // A morning at home, an afternoon away, back a minute ago: the morning's links lie before the history was overdue.
+        XCTAssertNil(cause([link(420, 380), link(370, 330), link(320, 305)], history: 5))
+        // Gone since: away, not dropping.
+        XCTAssertNil(cause([link(90, 86), link(85, 81), link(80, 76), link(75, 71), link(70, 66)], connected: false))
+    }
+
     func testNoStrapShowsNothing() {
         let none = StrapLinkFacts(hasStrap: false, connected: false, connectedSince: nil, handshakeOff: false,
                                   pairingRefused: false)

@@ -3324,6 +3324,9 @@ class WhoopBleClient(
     /** When the current link came up, for the Today warning: a new link gets time to offload (iOS `LiveState.connectedAt`). */
     @Volatile private var connectedSinceSec: Long? = null
 
+    /** The ended links (address, start, end), newest last, for the core's `StrapSyncHealth.keepsDropping`; as many as iOS keeps. */
+    private val endedLinks = ArrayDeque<Triple<String, Long, Long>>()
+
     /** What the link knows for the Today warning (`strap.syncHealth`); the core reads the rest from the store. */
     fun strapLinkFactsJson(): String {
         val address = lastDeviceAddress
@@ -3335,6 +3338,11 @@ class WhoopBleClient(
             .put("historyAccess", historyAccess())
             .put("radio", StrapRadio.read(context).wire)
         connectedSinceSec?.let { facts.put("connectedSinceSec", it) }
+        val earlier = org.json.JSONArray()
+        synchronized(endedLinks) {
+            for ((strap, start, end) in endedLinks) if (strap == address) earlier.put(org.json.JSONArray().put(start).put(end))
+        }
+        facts.put("earlierLinks", earlier)
         runCatching { NoopPrefs.strapClockVerdictFor(context, address) }.getOrNull()?.let { facts.put("clock", it) }
         return facts.toString()
     }
@@ -3372,7 +3380,14 @@ class WhoopBleClient(
             _state.collect { s ->
                 if (s.connected != wasConnected) {
                     wasConnected = s.connected
-                    connectedSinceSec = if (s.connected) System.currentTimeMillis() / 1000 else null
+                    val now = System.currentTimeMillis() / 1000
+                    val started = connectedSinceSec
+                    connectedSinceSec = if (s.connected) now else null
+                    val strap = lastDeviceAddress
+                    if (!s.connected && started != null && strap != null) synchronized(endedLinks) {
+                        endedLinks.addLast(Triple(strap, started, now))
+                        if (endedLinks.size > 600) endedLinks.removeFirst()
+                    }
                 }
             }
         }

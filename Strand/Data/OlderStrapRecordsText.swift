@@ -51,7 +51,7 @@ enum OlderStrapRecordsText {
                          keep: nil, delete: nil)
         case .ask:
             var lines = [String(localized: "They are from before you paired this strap on \(date(status.pairedAt))."), span(status),
-                         String(localized: "NOOP has set them aside, so they do not count until you decide.")]
+                         String(localized: "NOOP has set them aside. Until you decide they do not count and are in no backup.")]
             if status.occupiedDays == 0 {
                 lines.append(String(localized: "Keep adds these days to your history. Delete removes the records for good."))
             } else if status.occupiedDays < status.days {
@@ -68,7 +68,7 @@ enum OlderStrapRecordsText {
                          keep: nil, delete: nil)
         case .leftOver:
             return Words(title: String(localized: "Older records set aside"),
-                         detail: [span(status), String(localized: "You already had data for these days, so the older records were not added. They do not count anywhere.")]
+                         detail: [span(status), String(localized: "You already had data for these days, so the older records were not added. They do not count anywhere and are in no backup.")]
                              .joined(separator: " "),
                          keep: nil, delete: delete)
         }

@@ -18,6 +18,9 @@ public enum MissingNightRead {
                                                              to: now)
         guard let finding = MissingNightRule.evaluate(nights: nights, now: now, wakeMinute: window.wakeMinute,
                                                       calendar: calendar) else { return nil }
+        // After days apart the strap hands over its oldest data first: the nights may be on their way right now.
+        if let times = try? await reader.store.latestStrapTimes(deviceId: reader.activeDeviceId),
+           StrapSyncHealth.isCatchingUp(lastHistoryTs: times.history, lastArrivalTs: times.arrived, nowTs: now) { return nil }
         return Result(finding: finding, reason: await reason(reader: reader, now: now, window: window, calendar: calendar))
     }
 

@@ -16,15 +16,21 @@ final class OlderStrapRecordsModel: ObservableObject {
     @Published private(set) var notice: String?
     /// A Keep that stopped is tried again once per start and on the wearer's tap, not every minute.
     private var stopped = Set<Int64>()
+    /// What `refresh` carries on. The model owns it, so leaving the page that started it does not stop it.
+    private var carryingOn: Task<Void, Never>?
 
     /// Read the state, and carry on what an earlier start left unfinished.
     func refresh(app: AppModel) async {
         guard working == nil, let store = await app.repo.storeHandle() else { return }
         await read(store)
-        if let unfinished = statuses.first(where: { $0.phase == .keeping && !stopped.contains($0.pairingId) }) {
-            await keep(unfinished.pairingId, app: app)
-        } else {
-            await score(store, app: app)
+        guard carryingOn == nil else { return }
+        carryingOn = Task {
+            if let unfinished = statuses.first(where: { $0.phase == .keeping && !stopped.contains($0.pairingId) }) {
+                await keep(unfinished.pairingId, app: app)
+            } else {
+                await score(store, app: app)
+            }
+            carryingOn = nil
         }
     }
 
@@ -47,6 +53,8 @@ final class OlderStrapRecordsModel: ObservableObject {
             stopped.remove(pairingId)
             let text = OlderStrapRecordsText.kept(result)
             notice = text.isEmpty ? nil : text
+        } catch is CancellationError {
+            // Stopped from outside, not failed: `refresh` carries on.
         } catch {
             stopped.insert(pairingId)
             notice = OlderStrapRecordsText.keepFailed
