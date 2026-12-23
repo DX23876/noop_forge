@@ -20,7 +20,12 @@ Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main`
 - The year letter is a page (`YearLetterPage`, shared core): key figures, a bar per month for sleep, Charge and training, the
   biggest change, the goals; the inbox shows one line. `YearReview` keeps the months' figures; the sentences are the coach's.
 - Pull requests 166 to 170 (@magnetarQ) and the re-submitted head of 155 are merged here, not pushed. 153 stays open: it moves
-  two settings pages on Android only and conflicts.
+  two settings pages on Android only and conflicts. @Partixel was asked (2026-12-23) to wait for 13.2 and then build both
+  pages for iPhone and Android, with shared logic in the core; do not build them here.
+- All 17 open issues were answered on GitHub on 2026-12-23, none closed. Left open on purpose: 127 (an H10 off the strap cannot
+  be recognised), 141 and 142 (HRV changes that need reference nights), the rest of 119, 140 and 87.
+- Issue 119: an Android tab opened again within ten seconds waits before it reads unchanged figures again
+  (`ForgeTabCache.waitBeforeReading`).
 - Android's backup copy could hold remains of records set aside from before pairing; pages built in reused memory are now
   cleared (defc99cfc). Core Linux is red on 0377b8258 for this and stays so until the next push.
 
