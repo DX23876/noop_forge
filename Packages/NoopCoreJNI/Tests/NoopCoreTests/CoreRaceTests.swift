@@ -147,7 +147,7 @@ final class CoreRaceTests: XCTestCase {
         XCTAssertEqual(page.cards.map(\.kind), [.time, .weather, .pacing, .food, .sheet, .week, .day, .recovery, .shoes])
         let food = try XCTUnwrap(page.cards.first { $0.kind == .food })
         XCTAssertEqual(food.lines.prefix(3).map(\.id), ["eat0", "eat1", "eat2"])
-        XCTAssertEqual(self.page(.duSprint, answered: false).cards[0].lines.map(\.id), ["rideThreshold", "runThreshold"])
+        XCTAssertEqual(self.page(.duSprint, answered: false).cards[0].lines.map(\.id), ["runThreshold", "rideThreshold"], "in the order of the race")
     }
 
     func testATriathlonsSetupAsksItsOwnQuestionsAndIsStored() async throws {

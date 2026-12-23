@@ -27,9 +27,9 @@ extension RadarRace {
     }
 
     /// A triathlon with a target time, shared between its parts by how long each usually takes, like race day in the
-    /// plan (`PlanSolver.race`). nil for a duathlon, which has no swim to read.
+    /// plan (`MultisportContent.race`). nil for a duathlon, which has no swim to read.
     init?(_ format: StudioMultisport.Format, targetS: Int) {
-        let usual = PlanSolver.legMinutes(format, profile: AthleteProfile(computedFor: "")).map(Double.init)
+        let usual = MultisportContent.legMinutes(format, profile: AthleteProfile(computedFor: "")).map(Double.init)
         let moving = Double(targetS) - Double(format.transitionMinutes) * 60, sum = usual.reduce(0, +)
         guard format.isTriathlon, usual.count == 3, sum > 0, moving >= 600 else { return nil }
         self.init(sport: .triathlon, seconds: Double(targetS), distanceM: format.distanceM)
