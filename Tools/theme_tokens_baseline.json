@@ -4,404 +4,117 @@
     "Strand/Forge/ForgeExplainerDrawings.swift": {
       "radius": 6
     },
-    "StrandiOS/Forge/Food/FoodNoteTrend.swift": {
-      "radius": 1
-    },
-    "StrandiOS/Forge/Food/FoodNutrientBadge.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Food/FoodProductEditSheet.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/Food/ForgeFoodView.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Food/Plan/DietPlanView.swift": {
-      "radius": 2
-    },
-    "StrandiOS/Forge/ForgeActivityStatus.swift": {
-      "font": 1
-    },
     "StrandiOS/Forge/ForgeAgeEmber.swift": {
-      "colour": 4,
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeAgeLessHero.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeAgeLessView.swift": {
-      "font": 9
+      "colour": 4
     },
     "StrandiOS/Forge/ForgeAgingSpeed.swift": {
-      "font": 1,
       "radius": 2
-    },
-    "StrandiOS/Forge/ForgeBedtimeRegularityCard.swift": {
-      "font": 1,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeCoachWhySheet.swift": {
-      "font": 3
     },
     "StrandiOS/Forge/ForgeComponents.swift": {
-      "font": 10,
+      "font": 2,
       "radius": 2
     },
-    "StrandiOS/Forge/ForgeCycleFertile.swift": {
-      "font": 4
-    },
     "StrandiOS/Forge/ForgeCycleView.swift": {
-      "colour": 1,
-      "font": 12,
-      "radius": 1
+      "colour": 1
     },
     "StrandiOS/Forge/ForgeDriverScale.swift": {
       "radius": 2
     },
     "StrandiOS/Forge/ForgeEnergyView.swift": {
-      "font": 3,
       "radius": 1
-    },
-    "StrandiOS/Forge/ForgeFreeDaySleepCard.swift": {
-      "font": 3
     },
     "StrandiOS/Forge/ForgeGoalRows.swift": {
       "radius": 2
     },
-    "StrandiOS/Forge/ForgeHealthTiles.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeHealthView.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/ForgeHelpView.swift": {
-      "font": 4
-    },
-    "StrandiOS/Forge/ForgeJetLag.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/ForgeLogSheet.swift": {
-      "font": 4
-    },
-    "StrandiOS/Forge/ForgeMorningSheet.swift": {
-      "font": 2
-    },
     "StrandiOS/Forge/ForgeNightBreakdown.swift": {
-      "font": 4,
       "radius": 2
     },
-    "StrandiOS/Forge/ForgeNightHeartRate.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeNutritionWidget.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgePageArrange.swift": {
-      "font": 2
-    },
     "StrandiOS/Forge/ForgeProtoListVariants.swift": {
-      "colour": 28,
-      "font": 42,
-      "radius": 7
-    },
-    "StrandiOS/Forge/ForgeProtoToday.swift": {
-      "font": 12
+      "colour": 28
     },
     "StrandiOS/Forge/ForgeProtoVariants.swift": {
-      "colour": 12,
-      "font": 36,
-      "radius": 5
-    },
-    "StrandiOS/Forge/ForgeQuickLogCard.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeScoreDay.swift": {
-      "font": 3
+      "colour": 12
     },
     "StrandiOS/Forge/ForgeScoreDetailViews.swift": {
-      "font": 7,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeSearchView.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeSettingsView.swift": {
-      "font": 4
-    },
-    "StrandiOS/Forge/ForgeSleepDebtView.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/ForgeSleepHead.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/ForgeSleepPeriodsView.swift": {
       "font": 1
     },
     "StrandiOS/Forge/ForgeSleepTrend.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/ForgeSleepView.swift": {
-      "font": 7,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeSleepWidgets.swift": {
-      "font": 2,
-      "radius": 1
+      "font": 1
     },
     "StrandiOS/Forge/ForgeStageLanes.swift": {
-      "font": 2,
-      "radius": 6
+      "radius": 3
     },
     "StrandiOS/Forge/ForgeStrengthView.swift": {
-      "font": 2,
       "radius": 1
-    },
-    "StrandiOS/Forge/ForgeTileBoard.swift": {
-      "font": 1
     },
     "StrandiOS/Forge/ForgeTileFoot.swift": {
       "radius": 1
     },
-    "StrandiOS/Forge/ForgeTileKit.swift": {
-      "font": 1,
-      "radius": 2
-    },
-    "StrandiOS/Forge/ForgeTodayChangesWidget.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeTodayMoreWidgets.swift": {
-      "font": 4
-    },
-    "StrandiOS/Forge/ForgeTodayView.swift": {
-      "font": 23,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeTodayWidgets.swift": {
-      "font": 5,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeTomorrowCharge.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/ForgeTrainingFlagship.swift": {
-      "font": 16
-    },
-    "StrandiOS/Forge/ForgeTrainingView.swift": {
-      "font": 6,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeTrendsView.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeVitalBands.swift": {
-      "font": 4
-    },
-    "StrandiOS/Forge/ForgeWatchMediaToggle.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/ForgeWatchSettingsView.swift": {
-      "font": 3
-    },
     "StrandiOS/Forge/ForgeWearCalendar.swift": {
-      "font": 2,
       "radius": 2
     },
     "StrandiOS/Forge/ForgeWeekPlanView.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/ForgeWeeklyReportView.swift": {
-      "font": 5,
-      "radius": 3
-    },
-    "StrandiOS/Forge/ForgeWhatIsComing.swift": {
       "font": 1
     },
     "StrandiOS/Forge/ForgeWorkoutHeartRecovery.swift": {
       "radius": 1
     },
     "StrandiOS/Forge/ForgeWorkoutsView.swift": {
-      "colour": 8,
-      "font": 3,
-      "radius": 1
-    },
-    "StrandiOS/Forge/ForgeYouView.swift": {
-      "font": 6,
-      "radius": 1
-    },
-    "StrandiOS/Forge/Race/RaceCardView.swift": {
-      "font": 1
+      "colour": 8
     },
     "StrandiOS/Forge/Race/RaceFormView.swift": {
-      "font": 4
+      "font": 1
     },
     "StrandiOS/Forge/Race/RaceSheetPDF.swift": {
       "colour": 3,
       "font": 5
     },
-    "StrandiOS/Forge/StrapSyncWarningCard.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Strength/StrengthChangesView.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Strength/StrengthEnduranceView.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/Strength/StrengthOffersCard.swift": {
-      "font": 7
-    },
-    "StrandiOS/Forge/Studio/StudioActiveCard.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Studio/StudioAddDoseSheet.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/Studio/StudioAthleteProfileView.swift": {
-      "font": 4
-    },
     "StrandiOS/Forge/Studio/StudioAuditView.swift": {
-      "font": 3,
-      "radius": 2
-    },
-    "StrandiOS/Forge/Studio/StudioBuilderView.swift": {
-      "font": 10
-    },
-    "StrandiOS/Forge/Studio/StudioCompletionView.swift": {
-      "font": 12
-    },
-    "StrandiOS/Forge/Studio/StudioDraftReview.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/Studio/StudioEatingCard.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Studio/StudioEnduranceEditor.swift": {
-      "font": 4
-    },
-    "StrandiOS/Forge/Studio/StudioFixedSessionsSheet.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Studio/StudioForecastChart.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/Studio/StudioGoalDetailSheet.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Studio/StudioGoalStackView.swift": {
-      "font": 6
-    },
-    "StrandiOS/Forge/Studio/StudioGuidedSessionView.swift": {
-      "font": 5
-    },
-    "StrandiOS/Forge/Studio/StudioHomePage.swift": {
-      "font": 1
-    },
-    "StrandiOS/Forge/Studio/StudioKit.swift": {
-      "font": 8
-    },
-    "StrandiOS/Forge/Studio/StudioMotiveCard.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/Studio/StudioOfferCard.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/Studio/StudioPlanView.swift": {
-      "font": 6
-    },
-    "StrandiOS/Forge/Studio/StudioSeasonBand.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/Studio/StudioSessionSheet.swift": {
-      "font": 2
-    },
-    "StrandiOS/Forge/Studio/StudioStartSheet.swift": {
-      "font": 13,
       "radius": 1
     },
-    "StrandiOS/Forge/Studio/StudioStrategyGrid.swift": {
-      "font": 9
+    "StrandiOS/Forge/Studio/StudioKit.swift": {
+      "font": 2
     },
-    "StrandiOS/Forge/Studio/StudioStrengthEditor.swift": {
-      "font": 7
-    },
-    "StrandiOS/Forge/Studio/StudioStrengthViews.swift": {
-      "font": 4
+    "StrandiOS/Forge/Studio/StudioSeasonBand.swift": {
+      "font": 1
     },
     "StrandiOS/Forge/Studio/StudioVisuals.swift": {
       "colour": 1,
-      "font": 6,
       "radius": 1
     },
-    "StrandiOS/Forge/Studio/StudioWeekBoard.swift": {
-      "font": 3
-    },
-    "StrandiOS/Forge/Studio/StudioWeekCard.swift": {
-      "font": 4
-    },
     "StrandiOS/Forge/Studio/StudioYourWeekCard.swift": {
-      "font": 5
+      "font": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeAgeLess.kt": {
       "colour": 1,
-      "font": 3,
       "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt": {
-      "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeChargeBreakdown.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeCoachButton.kt": {
-      "colour": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeCoachDrafts.kt": {
       "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeCoachPicture.kt": {
       "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeComponents.kt": {
-      "colour": 8,
-      "font": 1,
-      "radius": 2
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeCycle.kt": {
-      "colour": 2,
-      "font": 1,
-      "radius": 1
+      "colour": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeDashboards.kt": {
-      "colour": 1,
-      "font": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeEcg.kt": {
-      "radius": 1
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeEnergyDetail.kt": {
-      "font": 3,
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeExerciseLibrary.kt": {
-      "colour": 1,
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeExerciseMusclePicker.kt": {
-      "colour": 1
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeExplainer.kt": {
-      "colour": 1,
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeFood.kt": {
-      "font": 1,
-      "radius": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeFoodCorrect.kt": {
-      "font": 1
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeFoodNotes.kt": {
       "colour": 1
@@ -409,46 +122,22 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeFoodNutrients.kt": {
       "radius": 2
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeFoodPlan.kt": {
-      "radius": 2
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeFoodSetup.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeFoodTracker.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeFoodWeek.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeGoalBadges.kt": {
       "colour": 1,
       "radius": 2
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeGoalOnboarding.kt": {
-      "colour": 1
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeGoalPeriodViews.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeGoals.kt": {
-      "colour": 4,
-      "font": 1,
-      "radius": 4
+      "colour": 1,
+      "radius": 3
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeGoalsIntroDemos.kt": {
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeHealthEveryday.kt": {
-      "font": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeHealthNewDesign.kt": {
       "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeHealthTab.kt": {
-      "colour": 1,
-      "font": 2,
-      "radius": 4
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeHeartRecoveryCard.kt": {
       "radius": 1
@@ -457,27 +146,18 @@
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeIconColors.kt": {
-      "colour": 4
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeJetLag.kt": {
-      "font": 1
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeJournalPage.kt": {
-      "radius": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeLiftLogger.kt": {
       "colour": 1,
-      "radius": 3
+      "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeLongTermGoals.kt": {
-      "colour": 2,
+      "colour": 1,
       "radius": 4
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeMark.kt": {
-      "font": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeMomentumCard.kt": {
       "radius": 1
@@ -486,39 +166,18 @@
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgePlanBoard.kt": {
-      "font": 3,
-      "radius": 13
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgePlateCalculator.kt": {
-      "radius": 1
+      "font": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeQuickActions.kt": {
       "colour": 1,
-      "font": 1,
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeRestTimer.kt": {
-      "font": 1,
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeRhythmAge.kt": {
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeScene.kt": {
-      "colour": 66
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSetEffort.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsBackupSync.kt": {
+    "android/app/src/main/java/com/noop/ui/forge/ForgeRhythmAge.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsComponents.kt": {
-      "colour": 6,
-      "radius": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsGoalsTraining.kt": {
-      "colour": 1
+      "colour": 2,
+      "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsHrZones.kt": {
       "radius": 1
@@ -526,56 +185,26 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsRows.kt": {
       "colour": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsStrap.kt": {
-      "colour": 1
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt": {
-      "colour": 7,
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSleepCards.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSleepEditing.kt": {
-      "radius": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepHead.kt": {
-      "font": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepNewDesign.kt": {
-      "font": 7,
-      "radius": 3
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepNightHeartRate.kt": {
-      "font": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepReadouts.kt": {
-      "font": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepStageGraph.kt": {
-      "font": 1,
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepTomorrowCharge.kt": {
-      "font": 2
+    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepNewDesign.kt": {
+      "radius": 3
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepTrend.kt": {
-      "font": 2,
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSmartTrainer.kt": {
-      "font": 1
+    "android/app/src/main/java/com/noop/ui/forge/ForgeSleepStageGraph.kt": {
+      "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeStrapBattery.kt": {
-      "colour": 1,
-      "font": 1
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeStrapHealth.kt": {
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthCircuit.kt": {
-      "font": 2,
-      "radius": 3
+      "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthOverview.kt": {
       "radius": 2
@@ -583,40 +212,21 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthParts.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthPicture.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTileKit.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTodayGoalsBoard.kt": {
-      "font": 1
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTodayLastNight.kt": {
-      "font": 1,
       "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTodayLastWorkoutCard.kt": {
-      "font": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTodayMoreWidgets.kt": {
-      "font": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTodayStatus.kt": {
-      "colour": 3,
+      "colour": 2,
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTodayTimeline.kt": {
-      "colour": 1,
-      "radius": 2
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTodayWidgets.kt": {
-      "colour": 1,
-      "font": 1
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt": {
-      "colour": 3,
-      "radius": 3
+      "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingFlagship.kt": {
       "colour": 2
@@ -624,14 +234,10 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingKeyMetrics.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingKit.kt": {
-      "radius": 2
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingLoad.kt": {
-      "radius": 2
+      "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingMuscles.kt": {
-      "colour": 1,
       "radius": 3
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingReports.kt": {
@@ -639,52 +245,16 @@
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrends.kt": {
-      "colour": 2,
-      "radius": 3
+      "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrendsParts.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeVitalBands.kt": {
-      "font": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeWeightSheets.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeYou.kt": {
-      "font": 3,
-      "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/OrganicRing.kt": {
-      "colour": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioBuilderParts.kt": {
-      "radius": 4
-    },
     "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioEditor.kt": {
-      "font": 1,
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioEntry.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioGoals.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioPlanAudit.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioPlanSheet.kt": {
-      "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioSessionAgeLess.kt": {
-      "radius": 2
+      "font": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioSessionReminders.kt": {
       "radius": 2
-    },
-    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioStart.kt": {
-      "radius": 1
     }
   },
   "version": 1
