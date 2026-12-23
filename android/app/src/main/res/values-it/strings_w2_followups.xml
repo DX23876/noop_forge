@@ -43,11 +43,13 @@
     <!-- The first nights on the home screen, before there is a Recovery: when it comes. -->
     <plurals name="fw_in_nights">
         <item quantity="one">tra %1$d notte</item>
+        <item quantity="many">tra %1$d notti</item>
         <item quantity="other">tra %1$d notti</item>
     </plurals>
     <!-- %1$s is the name of the score. -->
     <plurals name="fw_score_in_nights">
         <item quantity="one">%1$s tra %2$d notte</item>
+        <item quantity="many">%1$s tra %2$d notti</item>
         <item quantity="other">%1$s tra %2$d notti</item>
     </plurals>
     <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
