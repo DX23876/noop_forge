@@ -52,6 +52,8 @@ class NoopApplication : Application() {
         CrashCapture.install(this)
         // A native crash, a hang or a memory kill on screen ended the last run without the handler (#81).
         CrashCapture.recordSystemExit(this)
+        // Before any thread of the app's own: a screen must never meet state younger than itself.
+        com.noop.ui.SharedUiState.prepare(this)
         // #91: the cache is trimmed once it passes its budget, off the main thread.
         Thread({ runCatching { com.noop.storage.CacheJanitor.run(this) } }, "cache-janitor").start()
         // The core's ChatGPT sign-in is copied to the encrypted store after every coach call.

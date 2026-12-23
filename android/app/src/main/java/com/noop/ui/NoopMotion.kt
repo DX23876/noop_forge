@@ -88,7 +88,7 @@ fun rememberReduceMotion(): Boolean {
  * Backed by Compose snapshot state, so a write from the receiver recomposes exactly the surfaces that
  * read it.
  */
-private object PowerSaveMonitor {
+internal object PowerSaveMonitor {
     val isSaving = mutableStateOf(false)
     private var registered = false
 
@@ -138,7 +138,7 @@ fun rememberPowerSaveMode(): Boolean {
  * listeners weakly, so this object retains both the preferences and listener for the process lifetime.
  * One observer feeds Compose snapshot state to every looping surface, avoiding a listener per composable.
  */
-private object QuietMotionMonitor {
+internal object QuietMotionMonitor {
     val enabled = mutableStateOf(false)
     private var preferences: SharedPreferences? = null
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null

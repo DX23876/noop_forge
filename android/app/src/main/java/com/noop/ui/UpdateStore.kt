@@ -443,10 +443,15 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
          *  the UI observes. Matches the `ProfileStore.from` / `SmartAlarmStore.from` accessor shape. */
         fun from(context: Context): UpdateStore =
             // The core is asked outside the lock, so the main thread never waits here for a background caller's read.
-            (instance ?: synchronized(this) {
-                instance ?: UpdateStore(
-                    context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE),
-                ).also { instance = it }
-            }).also { it.readMessagesFirst() }
+            held(context).also { it.readMessagesFirst() }
+
+        /** Makes the instance without asking the core, so its state is older than any screen ([SharedUiState]). */
+        internal fun prepare(context: Context) { held(context) }
+
+        private fun held(context: Context): UpdateStore = instance ?: synchronized(this) {
+            instance ?: UpdateStore(
+                context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE),
+            ).also { instance = it }
+        }
     }
 }
