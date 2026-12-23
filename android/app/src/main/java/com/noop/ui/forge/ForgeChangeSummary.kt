@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -23,17 +24,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrendsChange
+import com.noop.core.CoreTrendsPage
 import com.noop.ui.KeyMetric
 import com.noop.ui.Palette
 import kotlinx.coroutines.Dispatchers
@@ -42,11 +49,13 @@ import kotlinx.coroutines.withContext
 /**
  * Today's "What changed" card, as iOS's `ForgeChangesWidget`: the last seven days against the seven before in a word
  * and the three measures that moved most with their before and now, each with its plain symbol. The measures, their
- * verdicts, the lead and the values as printed are the shared core's (`CoreTrendsChange`), the same Trends shows.
- * Opens Health's Trends, as iOS opens its Trends tab.
+ * verdicts, the lead and the values as printed are the shared core's (`CoreTrendsChange`). The card opens Trends and
+ * each measure its own page, as on iOS.
  */
 @Composable
-internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop") {
+internal fun TodayChangesForge(viewModel: com.noop.ui.AppViewModel, onOpen: () -> Unit) {
+    val strapId = viewModel.activeStrapId
+    var measure by remember { mutableStateOf<CoreTrendsChange.Row?>(null) }
     val context = LocalContext.current
     val colors = Forge.colors
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -79,7 +88,8 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
         moved.forEachIndexed { i, row ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(colors.divider))
             val better = row.verdict == CoreTrendsChange.Verdict.Better
-            Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.clickable(role = Role.Button) { measure = row }.semantics(mergeDescendants = true) {}.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
                 Icon(changeIcon(row.key, up = row.change > 0), contentDescription = null, tint = changeTint(row.key),
                      modifier = Modifier.size(18.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -90,9 +100,12 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
                 Icon(if (row.change > 0) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
                      contentDescription = stringResource(if (better) R.string.forge_ch_better else R.string.forge_ch_worse),
                      tint = if (better) colors.charge else colors.effort, modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.padding(start = 6.dp).size(16.dp))
             }
         }
     }
+    val opened = measure
+    ForgeMeasurePage(opened?.let { CoreTrendsPage.Link(it.key, it.source) }, viewModel, title = opened?.title.orEmpty()) { measure = null }
 }
 
 /** A measure's symbol by its catalogue key, as iOS's `TrendIllustration.symbol`. */
