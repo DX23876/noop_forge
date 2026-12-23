@@ -216,27 +216,31 @@ final class CoreGoalEditorTests: XCTestCase {
         }
     }
 
-    /// The pace warning speaks the app's language, in the wearer's unit.
-    func testAPaceWarningIsInTheAppsLanguage() throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("l10n-\(UUID().uuidString).json")
-        defer { try? FileManager.default.removeItem(at: file); CoreLocalization.load(nil, language: nil) }
-        try JSONEncoder().encode([
-            "%@/week": "%@/Woche",
-            "%@ (%@ of your body weight every week)": "%1$@ (%2$@ deines Körpergewichts jede Woche)",
-            "That's %@, on the brisk side. Doable, but keep an eye on your recovery and remember that I plan your training, not your nutrition.": "Das sind %@, eher zügig.",
-        ]).write(to: file)
-        CoreLocalization.load(file, language: "de")
+    /// The pace warning in full, in the wearer's unit and with the app's decimal mark.
+    func testAPaceWarningNamesThePaceAndItsShareOfTheWeight() throws {
         var goal = weightGoal()
         goal.baseline = 100
         goal.target = 90
         goal.targetDate = Date().addingTimeInterval(70 * 86_400)
         let pace = GoalSafetyGate.assess(goal: goal, bodyWeightKg: 100)
         XCTAssertEqual(pace.verdict, .aggressive)
-        XCTAssertEqual(pace.warning, "Das sind 1,00 kg/Woche (1,0 % deines Körpergewichts jede Woche), eher zügig."
-            .replacingOccurrences(of: "0 %", with: "0" + UnitFormatter.percentSuffix(language: "de")))
-        CoreLocalization.load(nil, language: nil)
-        XCTAssertTrue(try XCTUnwrap(GoalSafetyGate.assess(goal: goal, bodyWeightKg: 100).warning)
-            .hasPrefix("That's 1.00 kg/week (1.0% of your body weight every week), on the brisk side."))
+        let one = UnitFormatter.localizedMark("1.00"), share = UnitFormatter.percentText(UnitFormatter.localizedMark("1.0"))
+        XCTAssertTrue(try XCTUnwrap(pace.warning)
+            .hasPrefix("That's \(one) kg/week (\(share) of your body weight every week), on the brisk side."))
+    }
+
+    /// Android looks the same sentences up in the shipped translations. Asked of the shim itself: on the Mac
+    /// `String(localized:)` is Apple's own and does not read that table.
+    func testThePaceWarningIsInTheShippedTranslations() {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        defer { CoreLocalization.load(nil, language: nil) }
+        CoreLocalization.load(root.appendingPathComponent("Tools/translations/de.json"), language: "de")
+        let rate = "1,00 kg/Woche", share = "1,0 %"
+        XCTAssertEqual(AndroidLocalizedString("\(rate) (\(share) of your body weight every week)").resolved,
+                       "1,00 kg/Woche (1,0 % deines Körpergewichts jede Woche)")
+        XCTAssertEqual(AndroidLocalizedString("That's \(rate), on the brisk side. Doable, but keep an eye on your recovery and remember that I plan your training, not your nutrition.").resolved,
+                       "Das sind 1,00 kg/Woche, eher zügig. Machbar, aber achte auf deine Erholung und denk daran, dass ich dein Training plane, nicht deine Ernährung.")
     }
 
     func testAGoalThatKeepsAWeightHasNoStart() {
