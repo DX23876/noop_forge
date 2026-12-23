@@ -256,7 +256,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
         val todayKey = com.noop.ui.logicalDayNow(zone)
         val sessions = workouts.count { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() == todayKey }
         TodayTimeline.Entry.DayEnd(eveningStart, sessions, tomorrowPlan?.let { p ->
-            val sport = com.noop.ui.WorkoutEditing.localizedSport(p.sport.ifEmpty { p.summary })
+            val sport = com.noop.ui.WorkoutEditing.shownSport(p.sport.ifEmpty { p.summary })
             p.durationMin?.let { context.getString(R.string.forge_de_tomorrow_min, sport, it) } ?: context.getString(R.string.forge_de_tomorrow, sport)
         }, if (catchUp) bedtime else null)
     } else null
@@ -496,7 +496,7 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: Strin
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(detail, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
         if (value != null) {

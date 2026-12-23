@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,6 +72,12 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(AppLanguagePrefs.wrap(newBase))
     }
 
+    /** A turned phone, a resized window and the dark mode change the pages in place, so nothing typed or running is lost. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        (resources as? ScoreNamesResources)?.follow()
+        super.onConfigurationChanged(newConfig)
+    }
+
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             // Permission results flow back into the BLE client's own runtime checks;
@@ -91,7 +99,15 @@ class MainActivity : ComponentActivity() {
     /** The weight widgets follow the app to the front, as iOS's do (`WeightWidgets.refresh`). */
     override fun onResume() {
         super.onResume()
+        // The phone's language, region or 24-hour switch may have changed in its settings meanwhile.
+        lifecycleScope.launch {
+            runCatching {
+                if (com.noop.core.CoreShadow.conventionsChanged(applicationContext)) AppLanguagePrefs.applyToCore(applicationContext)
+            }
+        }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.WeightWidgets.refresh(applicationContext) } }
+        // The Log widget's tiles and what it can be set to log.
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.QuickLogWidgets.refresh(applicationContext) } }
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
@@ -127,6 +143,8 @@ class MainActivity : ComponentActivity() {
         runCatching { com.noop.core.CoreCoachMemory.stopWatching(applicationContext) }
         val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
         Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
+        // What was logged in the app shows on the Log widget the wearer returns to.
+        com.noop.widget.QuickLogWidgets.refreshSoon(applicationContext)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -329,17 +347,21 @@ private fun CrashRecoveryScreen(crash: String, onContinue: () -> Unit) {
     val shown = remember(crash) { com.noop.ble.redactStrapLogPii(crash) }
     Surface(Modifier.fillMaxSize(), color = Palette.surfaceBase) {
         Column(
-            Modifier.padding(horizontal = 20.dp, vertical = 32.dp).verticalScroll(rememberScrollState()),
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.crash_recovery_title), style = NoopType.title1, color = Palette.textPrimary)
             Text(stringResource(R.string.crash_recovery_body), style = NoopType.body, color = Palette.textSecondary)
-            Button(onClick = { clipboard.setText(AnnotatedString(shown)) }) {
-                Text(stringResource(R.string.crash_recovery_copy))
-            }
-            Button(onClick = onContinue) {
-                Text(stringResource(R.string.crash_recovery_continue))
-            }
+            // Opening the app again is what almost everyone wants here; the report is the second choice.
+            NoopButton(stringResource(R.string.crash_recovery_continue), onClick = onContinue)
+            NoopButton(
+                stringResource(R.string.crash_recovery_copy),
+                kind = NoopButtonKind.Secondary,
+                onClick = { clipboard.setText(AnnotatedString(shown)) },
+            )
             SelectionContainer {
                 Text(shown, style = NoopType.caption, color = Palette.textSecondary)
             }
@@ -1815,11 +1837,13 @@ fun NoopRoot() {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 appViewModel.ble.onForeground()
+                appViewModel.topUpTodaySteps()
                 // A reported problem that moved, at most every six hours, and only this device's own.
                 // With nothing reported it never calls the service at all.
                 appViewModel.viewModelScope.launch {
                     val changes = com.noop.notif.ReportAnswerNotifier.checkIfDue(context)
-                    com.noop.notif.ReportAnswerNotifier.announce(context, changes)
+                    // Asks the core whether it may speak, so not on this scope's main thread.
+                    withContext(Dispatchers.IO) { com.noop.notif.ReportAnswerNotifier.announce(context, changes) }
                 }
             }
         }

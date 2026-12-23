@@ -229,6 +229,9 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
     Devices(R.string.nav_devices),
+    /** Power meter, foot pod, cadence sensor, treadmill and smart trainer beside the strap. */
+    TrainingSensors(R.string.forge_ts_title),
+    SensorTest(R.string.forge_ts_test),
     DevicesSources(R.string.forge_set_devices_sources),
     FusedRecord(R.string.fsp2_values_title),
     Charge(R.string.l10n_settings_screen_charge_d4e1aee4, cards = setOf(ClassicSettingsCard.Charge)),
@@ -265,6 +268,9 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ExerciseMedia(R.string.forge_st_manage_media),
     HrZones(R.string.fsp1_hz_title),
     Equipment(R.string.fsp1_equipment_title),
+    WarmupSteps(R.string.strength_warmup_steps),
+    RestTimer(R.string.strength_rest_timer),
+    OwnedWeights(R.string.strength_owned_weights),
     ProjectRoadmap(R.string.forge_roadmap_title),
     ProjectProblems(R.string.project_card_problems_title),
     ProjectWishes(R.string.project_card_wishes_title),
@@ -515,6 +521,8 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     // The one strap battery status the battery page and the strap settings show (iOS `ForgeStrapRow` over
     // `StrapBatteryStatusReader`): a level from an earlier link carries its stamp and a quieter ring.
     val status = rememberStrapBatteryStatus(viewModel)
+    // "Not connected" is an answer, not the first picture: with the core loaded, no status yet is still being read.
+    val loading = status == null && com.noop.core.SwiftCore.available
     val state = status?.summary ?: stringResource(R.string.forge_strap_disconnected)
     val fraction = status?.takeIf { it.active }?.percent?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() }
     val ringAlpha = if (status?.isLive == true) 1f else 0.4f
@@ -537,15 +545,17 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb),
                  style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
-            Text(state, style = Forge.type.subhead, color = colors.textSecondary)
+            if (loading) ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = ForgeMetrics.space1))
+            else Text(state, style = Forge.type.subhead, color = colors.textSecondary)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 
-/** A page title with its back arrow, as the pages and the hosted screens open. */
+/** A page title with its back arrow, as the pages and the hosted screens open, and the page's [picture] at its end. */
 @Composable
-internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+internal fun PageTitle(title: String?, onBack: () -> Unit,
+                       picture: PagePicture? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.forge_settings_back),
@@ -559,6 +569,7 @@ internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composabl
             Spacer(Modifier.weight(1f))
         }
         if (trailing != null) trailing()
+        if (picture != null) ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
     }
 }
 
@@ -597,7 +608,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(viewModel, scroll, notificationTarget, fromStrapActions,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
-                                            onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
+                                            onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) }, onOpenStrength = onOpen,
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
                 }
                 ForgeSettingsPage.LanguageUnits -> LanguageUnitsSection(context, ::change)
@@ -640,7 +651,7 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
                         ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
                     }
                 }
-                PageTitle(title ?: pageTitle, onBack, end)
+                PageTitle(title ?: pageTitle, onBack, trailing = end)
                 // A Settings page says what it is for in its head, which replaces the classic subtitle.
                 if (head != null) {
                     SettingsPageHead(head)
@@ -712,6 +723,7 @@ internal fun hostedTokens(c: ForgeColors): PaletteTokens {
             zone5 = ios(zone5),
             statusPositive = ios(statusPositive),
             statusWarning = ios(statusWarning),
+            statusWarningForeground = ios(statusWarningForeground),
             statusCritical = ios(statusCritical),
             metricCyan = ios(metricCyan),
             metricPurple = ios(metricPurple),
@@ -782,7 +794,11 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             PageTitle(stringResource(sub.titleRes), onBack)
             HeartRateSharingSettings(viewModel)
         }
-        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes))
+        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes)) {
+            onOpen(ForgeSettingsSub.TrainingSensors)
+        }
+        ForgeSettingsSub.TrainingSensors -> TrainingSensorsPage(stringResource(sub.titleRes), onBack) { onOpen(ForgeSettingsSub.SensorTest) }
+        ForgeSettingsSub.SensorTest -> SensorTestPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
             DevicesSourcesSettings(viewModel.watchActive(), onOpen, viewModel::pickWearable)
@@ -820,6 +836,9 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.ExerciseMedia -> ForgeExerciseMediaSettings(onBack)
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
         ForgeSettingsSub.Equipment -> EquipmentSettingsPage(onBack)
+        ForgeSettingsSub.WarmupSteps -> WarmupStepsSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.RestTimer -> RestRulesSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.OwnedWeights -> OwnedWeightsSettingsPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
         ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.ConversationDial -> ForgeConversationDialPage(onBack)

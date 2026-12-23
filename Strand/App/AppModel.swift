@@ -736,6 +736,8 @@ final class AppModel: ObservableObject {
         do {
             if let pending = try pendingWorkoutCompletion.load() {
                 workoutCompletion = WorkoutCompletion(recording: pending, status: .failed)
+                SensorRecording.shared.restore(startTs: pending.row.startTs, file: Self.sensorJournal)
+                SensorRecording.shared.setPaused(true, at: Date().timeIntervalSince1970)
             } else {
                 rehydrateActiveWorkout()
             }
@@ -744,6 +746,7 @@ final class AppModel: ObservableObject {
             workoutSaveFailed = true
         }
 
+        TrainingSensorHub.shared.live = live
         AppModel.shared = self   // publish for App Intents (Shortcuts) , see the static above (#42)
 
         // Seed the BLE client with the persisted "Continuous HRV capture" intent so `wantsRealtime`
@@ -1384,6 +1387,8 @@ final class AppModel: ObservableObject {
         // Make the session durable from the first instant (#529): persist it now so an OS kill right
         // after Start , before any HR sample lands , can still be rehydrated + ended on relaunch.
         persistActiveWorkout()
+        SensorRecording.shared.begin(startTs: Int(started.timeIntervalSince1970), file: Self.sensorJournal)
+        TrainingSensorHub.shared.need(.workout)
         beginSystemWorkoutSession(sport: resolved, start: started, workoutID: activeWorkout?.id,
                                   gpsEnabled: activeWorkoutIsGps)
         emitWorkoutsTrace(WorkoutsTrace.sourceLine(metric: "heartRate", source: live.connected ? "strap" : "none"))
@@ -1475,6 +1480,9 @@ final class AppModel: ObservableObject {
         w.pausedAt = snap.exactPausedAt ?? snap.pausedAtSec.map { Date(timeIntervalSince1970: TimeInterval($0)) }
         w.pausedDuration = snap.exactPausedDuration ?? TimeInterval(snap.pausedDurationSec ?? 0)
         activeWorkout = w
+        SensorRecording.shared.restore(startTs: Int(w.start.timeIntervalSince1970), file: Self.sensorJournal)
+        SensorRecording.shared.setPaused(w.pausedAt != nil, at: Date().timeIntervalSince1970)
+        TrainingSensorHub.shared.need(.workout)
 
         // Rebuild the transient GPS lifecycle flag as well as the durable workout value. Without this,
         // a distance workout restored after an OS kill resumes as a non-GPS workout: Resume never
@@ -1532,6 +1540,7 @@ final class AppModel: ObservableObject {
             voiceCoach.paused()
         }
         activeWorkout = w
+        SensorRecording.shared.setPaused(paused, at: now.timeIntervalSince1970)
         persistActiveWorkout()
     }
 
@@ -1579,6 +1588,8 @@ final class AppModel: ObservableObject {
         if activeWorkoutIsGps { gpsRecorder.stop(); workoutAltimeter.stop() }
         activeWorkoutIsGps = false
         ActiveWorkoutPersistence.clear()
+        SensorRecording.shared.discard()
+        TrainingSensorHub.shared.done(.workout)
         lastWorkout = nil
         zoneTrainingTargetZone = nil
         zoneTrainingEngine.reset()
@@ -1632,6 +1643,9 @@ final class AppModel: ObservableObject {
         guard let workout = activeWorkout, !workout.isPaused else { return }
         RawDonationRecorder.shared.tick(elapsed: workout.elapsed(at: date), strapConnected: live.bonded)
     }
+
+    /// The packets of the running workout's sensors, so they survive a crash like the workout itself.
+    static let sensorJournal = URL.applicationSupportDirectory.appending(path: "ActiveSession/sensors.txt")
 
     func endWorkout() {
         guard let w = activeWorkout else { return }
@@ -1705,6 +1719,9 @@ final class AppModel: ObservableObject {
             return
         }
         workoutSaveFailed = false
+        // What the sensors say from here on belongs to no workout.
+        SensorRecording.shared.setPaused(true, at: end.timeIntervalSince1970)
+        TrainingSensorHub.shared.done(.workout)
         workoutCompletion = WorkoutCompletion(recording: recording, status: .saving)
         endZoneTraining()
         systemWorkoutStartTask?.cancel()
@@ -1767,6 +1784,11 @@ final class AppModel: ObservableObject {
                                                                  deviceId: recording.deviceId) {
                     try await store.upsertWorkoutElevations([elevation])
                 }
+                // Before the recovery state goes, so a failed save keeps the sensor values for the retry.
+                try await SensorRecording.shared.finish(for: WorkoutKey(deviceId: recording.deviceId,
+                                                                        startTs: recording.row.startTs,
+                                                                        sport: recording.row.sport),
+                                                        endTs: recording.row.endTs, store: store)
                 // Removing recovery state is part of acknowledging success. Retrying the same key is safe.
                 try pendingWorkoutCompletion.clear()
                 ActiveWorkoutPersistence.clear()
@@ -3453,10 +3475,19 @@ final class AppModel: ObservableObject {
         return (c.hour ?? 0) * 3600 + (c.minute ?? 0) * 60 + (c.second ?? 0)
     }
 
+    /// Publishes only a real change. The illness reading runs after every refresh and mostly finds what it found before;
+    /// assigning it anyway redrew every view that watches the model.
+    private func setIfChanged<T: Equatable>(_ path: ReferenceWritableKeyPath<AppModel, T>, _ value: T) {
+        if self[keyPath: path] != value { self[keyPath: path] = value }
+    }
+
     private func evaluateIllness(_ days: [DailyMetric]) {
         guard behavior.illnessWatch, days.count >= 14,
               let latestDay = days.last?.day, latestDay == repo.today?.day else {
-            healthAlert = nil; illnessSignal = nil; illnessDistance = nil; return
+            setIfChanged(\.healthAlert, nil)
+            setIfChanged(\.illnessSignal, nil)
+            setIfChanged(\.illnessDistance, nil)
+            return
         }
         Task { [weak self] in
             guard let self else { return }
@@ -3523,23 +3554,23 @@ final class AppModel: ObservableObject {
             alreadyUnwell: alreadyUnwell, baselineTrusted: prepared.baselineTrusted)
         guard let output = IllnessSignalReading.evaluate(days, context: context, labels: labels,
                                                          cycle: cycle) else { return }
-        illnessDistance = output.distance
-        illnessCycleAdjusted = output.cycleAdjusted
+        setIfChanged(\.illnessDistance, output.distance)
+        setIfChanged(\.illnessCycleAdjusted, output.cycleAdjusted)
         let result = output.result
-        illnessSignal = result
+        setIfChanged(\.illnessSignal, result)
         // Training Load plan, phase 2, Q22 rule 1: a raised signal turns the morning advice to rest.
         TrainingGuidancePrefs.illnessRaised = result.level == .raised
         // The amber banner payload reflects the raised / already-unwell levels only (the calmer levels
         // surface in the Health hub's Heads-Up card, never as a scary banner).
         switch result.level {
         case .raised:
-            healthAlert = HealthAlert(message: result.message ?? .raised,
-                                      firedSignals: result.firedSignals)
+            setIfChanged(\.healthAlert, HealthAlert(message: result.message ?? .raised,
+                                                    firedSignals: result.firedSignals))
         case .alreadyUnwell:
-            healthAlert = HealthAlert(message: result.message ?? .alreadyUnwell,
-                                      firedSignals: result.firedSignals)
+            setIfChanged(\.healthAlert, HealthAlert(message: result.message ?? .alreadyUnwell,
+                                                    firedSignals: result.firedSignals))
         case .quiet, .mild, .suppressed:
-            healthAlert = nil
+            setIfChanged(\.healthAlert, nil)
         }
         // Every evaluation is reported, raised or clear: the notifier keeps the clear-to-raised edge in
         // persisted state, so a cold start (healthAlert starts nil) can no longer fake a transition.

@@ -20,7 +20,7 @@ class AndroidEditRescoreTest(unittest.TestCase):
 
     def test_every_change_asks_for_the_rescore(self):
         for path, names in ((SRC, ("finishSleepChange", "undoSleepRetirement", "deleteSleepSession",
-                                   "undoDeleteSleepSession", "undoDeleteSleepSessions", "addManualNap")),
+                                   "undoDeleteSleepSession", "addManualNap")),
                             (WORKOUTS, ("saveManualWorkout", "mergeWorkouts"))):
             src = path.read_text()
             launch = re.search(r"private fun launchRescoreAfterEdit\(.*?\n    \}", src, re.S).group(0)

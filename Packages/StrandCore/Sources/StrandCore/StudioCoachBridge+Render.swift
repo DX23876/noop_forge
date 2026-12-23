@@ -107,6 +107,10 @@ extension StudioCoachBridge {
         if let x = p.vo2max { endurance.append(("vo2max_ml_kg_min", .object(estimate(x)))) }
         if let x = p.aerobicDecoupling { endurance.append(("aerobic_decoupling_pct", .object(estimate(x)))) }
         if let x = p.recentRunMinutesPerWeek { endurance.append(("recent_run_min_per_week", .int(x))) }
+        if let weekly = p.recentMinutesPerWeek?.filter({ $0.key != .running }), !weekly.isEmpty {
+            endurance.append(("recent_min_per_week", .object(weekly.sorted { $0.key.rawValue < $1.key.rawValue }
+                .map { ($0.key.rawValue, J.int($0.value)) })))
+        }
         if !p.longestRecentMinutes.isEmpty {
             endurance.append(("longest_recent_min", .object(p.longestRecentMinutes.sorted { $0.key.rawValue < $1.key.rawValue }
                 .map { ($0.key.rawValue, J.int($0.value)) })))
@@ -389,6 +393,11 @@ extension StudioCoachBridge {
         if let d = g.dueDay { o.append(("due_day", .string(d))) }
         if let t = g.effectiveTier { o.append(("tier", .string(t.rawValue))) }
         if let f = g.family { o.append(("sport_family", .string(f.rawValue))) }
+        if let m = g.multisport {
+            o.append(("multisport", .string(m.format.rawValue)))
+            if let w = m.weakLeg { o.append(("weak_side", .string(w.rawValue))) }
+        }
+        if g.openWater == true { o.append(("open_water", .bool(true))) }
         if let d = g.distanceM { o.append(("distance_m", .number(d))) }
         if let t = g.targetTimeS { o.append(("target_time", .string(raceTime(t)))) }
         if let w = g.targetWeightKg { o.append(("target_weight_kg", .number(w))) }
@@ -411,6 +420,7 @@ extension StudioCoachBridge {
         if let start = s.startMinute { o.append(("start", .string(clock(start)))) }
         if s.isKey { o.append(("key", .bool(true))) }
         if s.isRace { o.append(("race", .bool(true))) }
+        if let before = s.brickAfter { o.append(("follows", .string(before))) }
         if !s.serves.isEmpty { o.append(("serves", .array(s.serves.map(J.string)))) }
         let what = contentLine(s.content, titles: titles)
         if !what.isEmpty { o.append(("what", .string(what))) }

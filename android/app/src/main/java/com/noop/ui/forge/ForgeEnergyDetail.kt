@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Bolt
+import com.noop.core.ChartReference
+import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +87,14 @@ import kotlin.math.roundToInt
  * figure (`energy.detail`, a usual day from `EnergyUsualDay`); this page only draws them.
  */
 @Composable
-internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
+internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false) {
+    // The plan opens over this page and comes back to it; opened from the plan, the row would only lead in a circle.
+    var planOpen by remember { mutableStateOf(false) }
+    if (planOpen) {
+        androidx.activity.compose.BackHandler { planOpen = false }
+        ForgeEnergyPlanPage(onBack = { planOpen = false }, onDetail = { planOpen = false })
+        return
+    }
     val context = LocalContext.current
     var day by remember { mutableStateOf<String?>(null) }
     var comparison by remember { mutableStateOf("sevenDay") }
@@ -117,12 +127,13 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
     }
     SettingsColumn {
         // The explaining picture in the title row, as iOS's Energy page carries it in its toolbar.
-        PageTitle(stringResource(R.string.forge_en_title), onBack) {
+        PageTitle(stringResource(R.string.forge_en_title), onBack,
+                  picture = PagePicture(Icons.Rounded.LocalFireDepartment, Icons.Rounded.Bolt, ForgeTokens.StrandPalette.forgeEnergyActive.resolve())) {
             ExplainerInfoButton(R.string.forge_ex_energy_title, R.string.forge_ex_energy_text) { ExplainerEnergyBars() }
         }
         val d = detail
         if (d == null) {
-            if (!loaded) Text(stringResource(R.string.forge_goals_loading), style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!loaded) ForgePageLoading(3)
             return@SettingsColumn
         }
         val isToday = d.day == d.today
@@ -139,6 +150,9 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit) {
         }
         if (d.summaries.isNotEmpty()) History(d, series, onSeries = { series = it }, onDay = { day = it })
         if (s != null) QualityRow(s) { quality = true }
+        if (!fromPlan) ForgeTitledCard(title = null, blurb = null) {
+            ForgeLinkRow(stringResource(R.string.f_energy_plan), null) { planOpen = true }
+        }
     }
 }
 
@@ -336,7 +350,7 @@ private fun Figure(color: Color, title: String, value: Double?, modifier: Modifi
         Text(value?.let(::kcalText) ?: "–", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-            Text(title, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(title, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
     }
 }
@@ -554,8 +568,13 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
         val first = LocalDate.parse(d.today).minusDays(29)
         val ruler = colors.textSecondary
         val zero = colors.textTertiary
-        val label = stringResource(R.string.forge_en_burned)
-        Canvas(Modifier.fillMaxWidth().height(190.dp).semantics { contentDescription = label }
+        val label = stringResource(when (series) {
+            "eaten" -> R.string.forge_en_eaten
+            "balance" -> R.string.forge_en_balance
+            else -> R.string.forge_en_burned
+        })
+        Canvas(Modifier.fillMaxWidth().height(190.dp)
+                .spokenChart(label, values, ChartFigure.Number(unit = "kcal"), usual?.let { ChartReference.USUAL to it })
                 .pointerInput(bars) {
                     detectTapGestures { pos ->
                         val idx = (pos.x / size.width * 30).toInt().coerceIn(0, 29)
@@ -666,7 +685,13 @@ private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEner
     val energy = ForgeTokens.Color.systemOrange.resolve()
     val reference = Forge.colors.textTertiary
     val bandColor = energy.copy(alpha = 0.14f)
-    Canvas(Modifier.fillMaxWidth().height(160.dp)) {
+    // The sessions shaded over the line are named with it: the chart is one element.
+    val clock = rememberClockFormatter()
+    fun time(seconds: Double): String = java.time.LocalTime.ofSecondOfDay(seconds.toLong().coerceIn(0, 86_399)).format(clock)
+    val title = (listOf(stringResource(R.string.forge_ed_rate) + ", kcal/min") +
+        bands.map { "${com.noop.ui.WorkoutEditing.shownSport(it.sport)}, ${time(it.start)} – ${time(it.end)}" }).joinToString(". ")
+    Canvas(Modifier.fillMaxWidth().height(160.dp)
+               .spokenChart(title, points.map { it.kcalPerMinute }, ChartFigure.Number(1))) {
         val day = 86_400.0
         val top = (points + comparison).maxOfOrNull { it.kcalPerMinute }?.coerceAtLeast(1.0) ?: 1.0
         fun x(seconds: Double) = (seconds / day * size.width).toFloat()

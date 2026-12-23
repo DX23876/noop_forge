@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.ChartFigure
 import com.noop.core.StudioText
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.EventAvailable
@@ -18,6 +20,8 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,6 +96,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.Dp
 import com.noop.R
 import com.noop.core.CoreForgeDisplay
+import com.noop.core.CoreImportedHistoryEnd
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrendWindow
 import com.noop.core.CoreTrendsChange
@@ -153,6 +158,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     var history by remember { mutableStateOf(false) }
     var reportOpen by remember { mutableStateOf(false) }
     var exploreOpen by remember { mutableStateOf(false) }
+    // A past day's score page, from the day card or the Charge calendar.
+    var scoreDay by remember { mutableStateOf<ForgeScoreDayTarget?>(null) }
     // The measure whose own page is open over Trends (a score's "More about", a heart tile, a row below).
     var detail by remember { mutableStateOf<CoreRead.Metric?>(null) }
     // The change summary's rows (`CoreTrendsChange`): the card under the range bar and the heart tiles read the same
@@ -179,6 +186,10 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                 .associateWith { CoreRead.series(it, "2000-01-01", today.toString()) }
         })
     }
+    // The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`).
+    val importEnds by produceState<Map<String, String>>(emptyMap(), revision) {
+        value = withContext(Dispatchers.IO) { CoreRead.open(context); CoreImportedHistoryEnd.read() }
+    }
     val today = LocalDate.now()
     val colors = Forge.colors
     val effortFormat = rememberEffortFormat()
@@ -195,7 +206,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                  else range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
-        val all = series ?: return@Column
+        // The series are kept from the first read on, so none yet means they are being read.
+        val all = series ?: run { ForgePageLoading(cards = 3); return@Column }
         if (all.values.all { it.isEmpty() }) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
@@ -246,7 +258,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         // iOS `scoreCard`: Charge, Effort and Rest in one card, chosen with the capsules on top.
         var scoreName by rememberSaveable { mutableStateOf(TrendScore.Charge.name) }
         ScoreCard(TrendScore.valueOf(scoreName), { scoreName = it.name }, all, range, today, summary, summaryDays,
-                  basis, tall, effortFormat, onMore = { detail = it })
+                  basis, importEnds, tall, effortFormat, onMore = { detail = it })
         // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
         // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line. A tap opens
         // the measure.
@@ -290,9 +302,11 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                    onJump = { day ->
                        jumpDay = day
                        if (day == null) weekOffset = 0
-                   }, onJumpOffset = { weekOffset = it })
+                   }, onJumpOffset = { weekOffset = it }, onOpen = { scoreDay = it })
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
-        YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today)
+        YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today) { day ->
+            scoreDay = ForgeScoreDayTarget(com.noop.core.CoreScoreDay.Kind.Charge, day)
+        }
         // iOS `moreSection`: the long training history and the one-page report, as two rows.
         SectionHeader(StudioText.t("More"))
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
@@ -319,6 +333,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeTrainingHistoryPage(onClose = { history = false }) }
         }
     }
+    ForgeScoreDayOverlay(scoreDay, viewModel) { scoreDay = null }
     if (reportOpen) {
         ForgeOverlayPage(onDismiss = { reportOpen = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
@@ -390,7 +405,7 @@ private fun moveBadge(row: CoreTrendsChange.Row): String {
 @Composable
 private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map<CoreRead.Metric, List<CoreRead.Point>>,
                       range: TrendRange, today: LocalDate, summary: CoreTrendsChange.Summary?, summaryDays: Int,
-                      basis: CoreDataBasis.Lines?, tall: Boolean, effortFormat: (Double) -> String,
+                      basis: CoreDataBasis.Lines?, importEnds: Map<String, String>, tall: Boolean, effortFormat: (Double) -> String,
                       onMore: (CoreRead.Metric) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
@@ -404,7 +419,10 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
         value = withContext(Dispatchers.IO) { CoreTrendWindow.line(pts, shownRange.days, today.toString(), firstWeekday) }
     }
     val shown = line.points
+    // Where the imported WHOOP scores end, when both sides show in this range (`ImportedHistoryEnd.line`).
+    val importEnd = importEnds[score.seriesKey]?.takeIf { shown.size >= 2 && it > shown.first().day && it <= shown.last().day }
     val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
+    val spokenFactor = if (score == TrendScore.Effort) effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current)) else 1.0
     // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
     // resolver over the same two spans (iOS `changeBadge`).
     // The whole Rest series: the span before the window lies outside it, so the windowed points could never answer.
@@ -479,12 +497,14 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
             val first = shownRange.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(pts.first().day)
             val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
             Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 170.dp)) {
-                Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                     Text(format(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                     Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                     Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 }
-                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize())
+                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize(), boundaryDay = importEnd,
+                          title = stringResource(score.labelRes), figure = ChartFigure.Number(if (spokenFactor < 1) 1 else 0),
+                          spoken = { it * spokenFactor })
             }
             val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
             Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
@@ -492,6 +512,7 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map
                 Spacer(Modifier.weight(1f))
                 Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
             }
+            if (importEnd != null) ForgeImportedHistoryEndNote(LocalDate.parse(importEnd))
         } else {
             Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).background(colors.heroFill, RoundedCornerShape(ForgeMetrics.space3)),
                 contentAlignment = Alignment.Center) {
@@ -554,10 +575,10 @@ private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrend
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
+                             maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
                         if (row.readingsLine.isNotEmpty()) {
-                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
+                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 2)
                         }
                     }
                     Spacer(Modifier.width(8.dp))
@@ -624,17 +645,24 @@ private fun inRange(points: List<CoreRead.Point>, range: TrendRange, today: Loca
 /** The week in review (`TrendsView.weeklyDigestNav`): the stepper, the rings, the digest's sentences. */
 @Composable
 private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: LocalDate, offset: Int, onStep: (Int) -> Unit,
-                       jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit) {
+                       jumpDay: String?, onJump: (String?) -> Unit, onJumpOffset: (Int) -> Unit,
+                       onOpen: (ForgeScoreDayTarget) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
-    fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val factor = effortDisplayFactor(UnitPrefs.effortScale(context))
     val anchor = today.plusWeeks(offset.toLong()).toString()
-    val digest = WeeklyDigestEngine.build(mapOf(
-        WeeklyMetric.CHARGE to map(CoreRead.Metric.Charge), WeeklyMetric.EFFORT to map(CoreRead.Metric.Effort),
-        WeeklyMetric.REST to map(CoreRead.Metric.Rest), WeeklyMetric.RHR to map(CoreRead.Metric.RestingHr),
-        WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor)
-    val earliest = all.values.flatten().minOfOrNull { it.day }?.let(LocalDate::parse) ?: today
+    // The whole history goes through both, so they run for another week or other figures and not for every redraw.
+    val digest = remember(all, anchor, factor) {
+        fun map(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }
+        WeeklyDigestEngine.build(mapOf(
+            WeeklyMetric.CHARGE to map(CoreRead.Metric.Charge), WeeklyMetric.EFFORT to map(CoreRead.Metric.Effort),
+            WeeklyMetric.REST to map(CoreRead.Metric.Rest), WeeklyMetric.RHR to map(CoreRead.Metric.RestingHr),
+            WeeklyMetric.HRV to map(CoreRead.Metric.Hrv)), anchor, factor)
+    }
+    val earliest = remember(all, today) {
+        all.values.flatten().minOfOrNull { it.day }?.let(LocalDate::parse) ?: today
+    }
     val minOffset = -(java.time.temporal.ChronoUnit.WEEKS.between(earliest, today)).toInt()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         SectionHeader(StudioText.t("Week by week"))
@@ -652,7 +680,7 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                 val daysLine = joinDot(weekRange(digest.weekStart, digest.weekEnd),
                                        stringResource(R.string.forge_tr_days_of_7, digest.daysWithData))
                 Text(daysLine,
-                     style = Forge.type.subhead, color = Forge.sceneInk.secondary, maxLines = 1)
+                     style = Forge.type.subhead, color = Forge.sceneInk.secondary, maxLines = 2)
             }
             IconButton(onClick = { onStep(minOf(0, offset + 1)) }, enabled = offset < 0) {
                 Icon(Icons.Rounded.ChevronRight, stringResource(R.string.forge_tr_next_week),
@@ -663,10 +691,14 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
             onJump(day)
             if (day != null) {
                 val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
-                onJumpOffset(CoreTrendWindow.jump(day, today.toString(), earliest.toString(), firstWeekday).offset)
+                scope.launch {
+                    onJumpOffset(withContext(Dispatchers.IO) {
+                        CoreTrendWindow.jump(day, today.toString(), earliest.toString(), firstWeekday).offset
+                    })
+                }
             }
         })
-        jumpDay?.let { DayCard(all, it) }
+        jumpDay?.let { day -> DayCard(all, day) { onOpen(ForgeScoreDayTarget(it, day)) } }
         if (digest.isEmpty) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_tr_no_readings), style = Forge.type.headline, color = colors.text)
@@ -774,7 +806,8 @@ private fun JumpRow(earliest: LocalDate, today: LocalDate, jumpDay: String?, onJ
 
 /** The picked day as it was stored (iOS `dayCard`): its three scores, the night and the two heart signals. */
 @Composable
-private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String) {
+private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String,
+                    onOpen: (com.noop.core.CoreScoreDay.Kind) -> Unit) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     val effortFormat = rememberEffortFormat()
@@ -797,11 +830,20 @@ private fun DayCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, key: String
             Text(stringResource(R.string.forge_lv_nothing_recorded), style = Forge.type.body, color = colors.textSecondary)
             return@ForgeCard
         }
-        figures.chunked(3).forEach { row ->
+        // The scores and the night open their page on that day.
+        val pages = listOf(com.noop.core.CoreScoreDay.Kind.Charge, com.noop.core.CoreScoreDay.Kind.Effort,
+                           com.noop.core.CoreScoreDay.Kind.Rest, com.noop.core.CoreScoreDay.Kind.Rest, null, null)
+        figures.zip(pages).chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3)) {
-                row.forEach { (label, v) ->
-                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                        Text(v ?: "–", style = Forge.type.headline, color = colors.text, maxLines = 1)
+                row.forEach { (figure, page) ->
+                    val (label, v) = figure
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}
+                               .then(if (page == null) Modifier else Modifier.clickable(role = Role.Button) { onOpen(page) })) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(v ?: "–", style = Forge.type.headline, color = colors.text, maxLines = 1)
+                            if (page != null) Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary,
+                                                   modifier = Modifier.size(16.dp))
+                        }
                         Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
                     }
                 }
@@ -953,7 +995,7 @@ private fun rangeShort(r: TrendRange): String = when (r) {
 private fun RangeCard(title: String, subtitle: String, unit: String, points: List<CoreRead.Point>, range: TrendRange,
                       today: LocalDate, tint: Color, higherIsBetter: Boolean?, tall: Boolean,
                       format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null,
-                      basis: CoreDataBasis.Line? = null) {
+                      basis: CoreDataBasis.Line? = null, loading: Boolean = false) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     // `TrendsView.periodChange` through the core (`TrendWindow.halves`): the later half of the shown readings against
@@ -976,6 +1018,10 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                 }
             }
         }
+        if (loading) {
+            ForgeLinesLoading(modifier = Modifier.padding(top = ForgeMetrics.space2))
+            return@ForgeCard
+        }
         if (points.size < 2) {
             Spacer(Modifier.height(ForgeMetrics.space2))
             // Nothing stored at all says what is missing and when it fills (iOS `DataBasisWording.emptyState`).
@@ -994,12 +1040,13 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
         val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
         Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 150.dp)) {
             // As wide as its longest label, at least 32 dp: a fixed 32 dp broke five-digit steps ("1094" over "0").
-            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 Text(format(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
-            LineChart(points, span, lo, hi, values.average(), tint, Modifier.weight(1f).fillMaxSize())
+            LineChart(points, span, lo, hi, values.average(), tint, Modifier.weight(1f).fillMaxSize(), title = title,
+                      figure = ChartFigure.Number(if (values.max() - values.min() < 10) 1 else 0, unit))
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
@@ -1057,7 +1104,7 @@ private fun signed(change: Int) = if (change > 0) "+$change%" else "$change%"
 
 @Composable
 private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>, average: Double?, change: Int?, days: Int,
-                      tint: Color, higherIsBetter: Boolean, tall: Boolean, hours: Boolean = false) {
+                      tint: Color, higherIsBetter: Boolean, tall: Boolean, hours: Boolean = false, loading: Boolean = false) {
     // A duration in minutes reads as hours and minutes ("6:53 h"), as its Today tile shows it.
     val hoursUnit = stringResource(R.string.forge_goals_u_h)
     val axis: (Double) -> String = { v -> if (hours) TodayTimeline.hoursMinutes(v) else v.roundToInt().toString() }
@@ -1068,6 +1115,10 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
              maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space1))
         val avg = average
+        if (loading) {
+            ForgeLinesLoading(modifier = Modifier.padding(vertical = ForgeMetrics.space2))
+            return@ForgeCard
+        }
         if (avg == null || current.size < 2) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = colors.textTertiary)
             return@ForgeCard
@@ -1086,13 +1137,14 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
         val hi = ceil(values.max() / 5) * 5 + if (values.max() == values.min()) 5 else 0
         Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 150.dp)) {
             // As wide as its longest label, at least 32 dp: a fixed 32 dp broke five-digit steps ("1094" over "0").
-            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.widthIn(min = 32.dp).fillMaxHeight().clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 Text(axis(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
                 Text(axis((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary,
                      maxLines = 1, softWrap = false)
                 Text(axis(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
-            LineChart(current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize())
+            LineChart(current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize(), title = stringResource(titleRes),
+                      figure = if (hours) ChartFigure.Duration else ChartFigure.Number(if (hi - lo < 10) 1 else 0, unit))
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
@@ -1105,10 +1157,13 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
 
 @Composable
 internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: Double, average: Double?, tint: Color,
-                      modifier: Modifier) {
+                      modifier: Modifier, title: String? = null, figure: ChartFigure = ChartFigure.Number(),
+                      spoken: (Double) -> Double = { it }, boundaryDay: String? = null) {
     val colors = Forge.colors
     val first = LocalDate.now().minusDays(days - 1L)
-    Canvas(modifier) {
+    // Without a title the card around it already says the figures (a Today tile), and the line stays quiet.
+    val said = if (title == null) Modifier else Modifier.spokenChart(title, points.map { spoken(it.value) }, figure)
+    Canvas(modifier.then(said)) {
         fun x(p: CoreRead.Point): Float {
             val i = LocalDate.parse(p.day).toEpochDay() - first.toEpochDay()
             return if (days <= 1) size.width / 2 else i.toFloat() / (days - 1) * size.width
@@ -1123,6 +1178,12 @@ internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: 
         average?.let {
             drawLine(tint.copy(alpha = 0.6f), Offset(0f, y(it)), Offset(size.width, y(it)), strokeWidth = 2f,
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+        }
+        // The day the series changes its origin at; the caller labels it below the chart.
+        if (boundaryDay != null && days > 1) {
+            val bx = (LocalDate.parse(boundaryDay).toEpochDay() - first.toEpochDay()).toFloat() / (days - 1) * size.width
+            drawLine(colors.textSecondary, Offset(bx, 0f), Offset(bx, size.height), strokeWidth = 1.dp.toPx(),
+                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
         }
         val line = Path()
         points.forEachIndexed { i, p -> if (i == 0) line.moveTo(x(p), y(p.value)) else line.lineTo(x(p), y(p.value)) }
@@ -1176,7 +1237,8 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     SettingsColumn {
         PageTitle(stringResource(titleRes), onBack)
         WindowPicker(days) { days = it }
-        TrendCard(titleRes, unit, current, average, change, days, tint, higherIsBetter, tall = true, hours = hours)
+        TrendCard(titleRes, unit, current, average, change, days, tint, higherIsBetter, tall = true, hours = hours,
+                  loading = points == null)
         // The verdict in a word, as iOS's metric detail says it: where the latest value sits against the person's own
         // spread over the shown window (needs a week of readings).
         verdict?.let { v ->
@@ -1209,7 +1271,7 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
 @Composable
 internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
     val context = LocalContext.current
-    var points by remember { mutableStateOf<List<CoreRead.Point>>(emptyList()) }
+    var points by remember(metric) { mutableStateOf<List<CoreRead.Point>?>(null) }
     LaunchedEffect(metric) {
         points = withContext(Dispatchers.IO) {
             CoreRead.open(context)
@@ -1222,8 +1284,8 @@ internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
         CoreRead.Metric.RestingHr -> listOf(stringResource(R.string.forge_tr_rhr), stringResource(R.string.forge_unit_bpm), colors.heart, false)
         else -> listOf(stringResource(R.string.forge_effort), "", colors.effort, null)
     }
-    RangeCard(title as String, stringResource(R.string.forge_tr_trailing_days, 30), unit as String, points, TrendRange.Month,
-              LocalDate.now(), tint as Color, better as Boolean?, tall = false)
+    RangeCard(title as String, stringResource(R.string.forge_tr_trailing_days, 30), unit as String, points.orEmpty(), TrendRange.Month,
+              LocalDate.now(), tint as Color, better as Boolean?, tall = false, loading = points == null)
 }
 
 /** How much stored data stands behind a measure (`basis.lines`, the iPhone's `DataBasisWording`). */
@@ -1291,7 +1353,7 @@ internal object CoreWearCalendar {
  * all history on ALL, scrolled to the newest week. The legend runs from depleted to peaked.
  */
 @Composable
-private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, today: LocalDate) {
+private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, today: LocalDate, onOpen: (String) -> Unit) {
     val colors = Forge.colors
     val byDay = remember(charge) { charge.associate { it.day to it.value } }
     val first = charge.minOfOrNull { it.day }?.let(LocalDate::parse)
@@ -1312,6 +1374,8 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     }
     val wc = wear
     val title = if (worn && wc != null) wc.title else chargeTitle
+    // The day tapped in the Charge view, named under the legend with the way to its page.
+    var tapped by remember { mutableStateOf<String?>(null) }
     ForgeCard(Modifier.fillMaxWidth()) {
         // The caption under the title, as on the iPhone: beside it, a long worn caption squeezed the title into a
         // break in the middle of the word.
@@ -1343,7 +1407,16 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
             }
         }
         Box(Modifier.weight(1f).horizontalScroll(scroll)) {
-            Canvas(Modifier.width((cell + gap) * weeks).height(label + (cell + gap) * 7)) {
+            Canvas(Modifier.width((cell + gap) * weeks).height(label + (cell + gap) * 7)
+                       .pointerInput(worn, start, today) {
+                           if (worn) return@pointerInput
+                           detectTapGestures { at ->
+                               val stride = (cell + gap).toPx()
+                               val row = ((at.y - label.toPx()) / stride).let { if (it < 0) -1 else it.toInt() }
+                               val day = monday.plusWeeks((at.x / stride).toLong()).plusDays(row.toLong())
+                               if (row in 0..6 && !day.isBefore(start) && !day.isAfter(today)) tapped = day.toString()
+                           }
+                       }) {
                 val c = cell.toPx(); val g = gap.toPx(); val top = label.toPx()
                 val paint = android.graphics.Paint().apply { color = text.toArgb(); textSize = textPx; isAntiAlias = true }
                 for (w in 0 until weeks) {
@@ -1396,6 +1469,8 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_tr_peaked), style = Forge.type.footnote, color = colors.textTertiary)
         }
+        tapped?.let { day -> ForgeCalendarDayRow(day, byDay[day]) { onOpen(day) } }
+            ?: ForgeScoreDayHint()
     }
 }
 

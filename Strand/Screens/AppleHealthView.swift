@@ -51,7 +51,7 @@ struct AppleHealthView: View {
     // property and every `health.*` use below MUST stay inside `#if os(iOS)`.
     #if os(iOS)
     @EnvironmentObject private var health: HealthKitBridge
-    @EnvironmentObject private var model: AppModel
+    @UnobservedAppModel private var model: AppModel
     #endif
 
     // Imperial/Metric display preference (D#103). Weight and lean mass (stored kg) re-label to lb here;
@@ -164,8 +164,7 @@ struct AppleHealthView: View {
 
     private static let spanFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM yyyy"
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 
@@ -986,7 +985,7 @@ struct AppleHealthView: View {
                       fmt: { "\(Int($0.rounded())) ms" })
             chartCard(title: "Blood oxygen", key: "spo2",
                       gradient: cyanGradient, fallback: 90...100,
-                      fmt: { String(format: "%.1f%%", $0) })
+                      fmt: { UnitFormatter.percentText(UnitFormatter.localizedMark(String(format: "%.1f", $0))) })
             chartCard(title: "Respiratory rate", key: "resp_rate",
                       gradient: accentGradient, fallback: 10...22,
                       fmt: { String(format: "%.1f rpm", $0) })
@@ -1015,7 +1014,7 @@ struct AppleHealthView: View {
                       fmt: { massLabel($0) })
             chartCard(title: "Body fat", key: "body_fat",
                       gradient: amberGradient, fallback: 8...35,
-                      fmt: { String(format: "%.1f%%", $0) })
+                      fmt: { UnitFormatter.percentText(UnitFormatter.localizedMark(String(format: "%.1f", $0))) })
             chartCard(title: "Lean body mass", key: "lean_mass",
                       gradient: accentGradient, fallback: 40...80,
                       fmt: { massLabel($0) })

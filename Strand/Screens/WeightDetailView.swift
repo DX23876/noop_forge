@@ -232,7 +232,7 @@ struct WeightDetailView: View {
                 Text("\(m.reachedCount) of \(m.route.count) stops reached")
                     .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
                 // Where the ring counts from: without it "0 % of the way" beside "−3 kg since start" read as a fault.
-                Text("From \(mass(goal.baseline)) on \(goalStart(goal.createdAt)), when the goal was set.")
+                Text("From \(mass(goal.baseline)) on \(goalStart(goal.createdAt)).")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
         }
@@ -296,7 +296,7 @@ struct WeightDetailView: View {
                         Text(wishSourceLine(s.rates)).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         if s.rates.wishIsSteep {
                             Label("More than about 1 % of your weight a week is a lot to sustain.", systemImage: "exclamationmark.triangle")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarning)
+                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.statusWarningForeground)
                         }
                     }
                 }
@@ -535,7 +535,10 @@ struct WeightDetailView: View {
                     AxisValueLabel { if let kg = v.as(Double.self) { Text(mass(kg, decimals: 0)) } }
                 } }
                 .frame(height: 220)
-                .accessibilityLabel(Text("Weight history"))
+                .spokenChart(String(localized: "Weight history"), [
+                    .dated(trend.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Trend")),
+                    .dated(raw.map { (date: $0.date, value: $0.kg) }, name: String(localized: "Scale")),
+                ], as: .mass(units))
                 Text("Dots: what the scale said. Line: the trend.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
@@ -750,7 +753,15 @@ struct WeightDetailView: View {
 
     private func perWeek(_ kg: Double) -> String { String(localized: "\(signedMass(kg)) a week") }
 
-    private func relative(_ date: Date) -> String { min(date, Date()).formatted(.relative(presentation: .named)) }
+    /// "yesterday", "9 days ago", "3 weeks ago". Two weeks are counted in days: the system's own wording goes by
+    /// calendar weeks and called a weigh-in of nine days ago "2 weeks ago".
+    private func relative(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
+                                           to: calendar.startOfDay(for: Date())).day ?? 0
+        guard (2..<14).contains(days) else { return min(date, Date()).formatted(.relative(presentation: .named)) }
+        return RelativeDateTimeFormatter().localizedString(from: DateComponents(day: -days))
+    }
 
     // MARK: Mutations
 

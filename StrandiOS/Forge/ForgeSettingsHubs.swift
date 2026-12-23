@@ -53,7 +53,7 @@ struct ForgeDevicesSourcesView: View {
     @AppStorage(StepsSource.defaultsKey) private var stepsSourceRaw = StepsSource.automatic.rawValue
     @AppStorage(HealthWearableSourceSettings.preferredKey) private var wearableRaw = HealthWearableSource.automatic
     @EnvironmentObject private var health: HealthKitBridge
-    @EnvironmentObject private var model: AppModel
+    @UnobservedAppModel private var model: AppModel
 
     var body: some View {
         ScrollView {

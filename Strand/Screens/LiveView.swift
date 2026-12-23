@@ -1199,7 +1199,7 @@ private struct LiveHeaderStats: View {
     private var batteryLabel: String {
         LiveConsoleReadout.batteryPercent(
             activeIsWhoop: activeIsWhoop, whoopPct: live.batteryPct, ringPct: live.ouraBatteryPct,
-        ).map { "\($0)%" } ?? "—"
+        ).map { UnitFormatter.percentText("\($0)") } ?? "—"
     }
 
     /// A streaming Oura ring is definitionally worn (PPG needs skin contact), and `worn` isn't reset on a
@@ -1568,7 +1568,7 @@ private struct LiveSignalTrustRail: View {
                   tint: live.backfilling ? StrandPalette.metricCyan : StrandPalette.textSecondary,
                   frac: live.backfilling ? 0.6 : (live.lastSyncedAt == nil ? nil : 1)),
             .init(title: String(localized: "Battery"),
-                  value: activeBatteryPct.map { "\($0)%" } ?? String(localized: "Unknown"),
+                  value: activeBatteryPct.map { UnitFormatter.percentText("\($0)") } ?? String(localized: "Unknown"),
                   // "by strap" only when a strap is what reported it (#2075).
                   detail: live.charging == true ? String(localized: "Charging")
                           : activeIsWhoop ? String(localized: "Last reported by strap")

@@ -53,7 +53,9 @@ import com.noop.notif.scorePctOrNull
 import com.noop.protocol.CommandNumber
 import com.noop.widget.WidgetSnapshot
 import com.noop.widget.WidgetSnapshotStore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -182,16 +184,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Pairing outlives the page that started it: the page closes as soon as the strap is picked. */
-    fun registerDeviceInBackground(device: com.noop.data.PairedDeviceRow, makeActive: Boolean) {
-        viewModelScope.launch { registerDevice(device, makeActive) }
-    }
-
     /**
      * One WHOOP entry (fork): pair a WHOOP from the Forge page or the classic wizard. [replaces] true asks
      * the core to let this strap take over the one WHOOP entry; it answers false when there is none to
      * take over (a forgotten entry), and then the strap gets its own row, as a second person's strap
-     * always does. Outlives the page, like [registerDeviceInBackground].
+     * always does. Pairing outlives the page: the page closes as soon as the strap is picked.
      */
     fun registerWhoopInBackground(device: com.noop.data.PairedDeviceRow, replaces: Boolean,
                                   makeActive: Boolean) {
@@ -754,6 +751,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // schedule above. Declared above init for the same #84 reason: the bond collector reconciles on its first emission.
     private val _smartAlarmFollowsPhone = MutableStateFlow(NoopPrefs.smartAlarmFollowsPhone(appContext))
     val smartAlarmFollowsPhone: StateFlow<Boolean> = _smartAlarmFollowsPhone.asStateFlow()
+    /** Outlives [viewModelScope]: a dropped alarm write is reconciled through the process's Bluetooth client after the
+     *  screens are gone, and a change made just before closing the app still reaches the strap. Declared above the init
+     *  block, whose bond collector uses it at once. */
+    private val strapAlarmScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** Numbers the requests of [reconcileStrapAlarm]. Main thread only. */
+    private var strapAlarmRequests = 0
     /** The phone alarm the strap follows (epoch seconds), as `SystemAlarmFollower` last kept it; null when none. */
     private val _followedPhoneAlarmEpochSec = MutableStateFlow(NoopPrefs.followedPhoneAlarmEpochSec(appContext))
     val followedPhoneAlarmEpochSec: StateFlow<Long?> = _followedPhoneAlarmEpochSec.asStateFlow()
@@ -1268,8 +1271,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // Rest is recomputed from the night's totals via RestScorer (the same single source of
                 // truth Trends/Insights use). The notifier's persisted day gate makes this safe to call
                 // on every republish. Honest: a night with only one of the two scores omits the other.
+                // Both nudges ask the core whether they may speak, so they run off this collector's main thread.
                 _today.value?.let { todayRow ->
-                    if (todayRow.totalSleepMin != null) {
+                    if (todayRow.totalSleepMin != null) withContext(Dispatchers.IO) {
                         ScheduledReportNotifier.onMorning(
                             context = appContext,
                             // Key the once-per-recap gate on the banked NIGHT's day, not the calendar day —
@@ -1284,15 +1288,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // gate against the LOW end of today's recovery-derived optimal band (#43). The notifier's
                     // persisted day gate makes this safe to fire on every republish; null recovery (calibrating)
                     // yields a null band → no target → no notification.
-                    StrainTargetNotifier.onStrainTarget(
-                        context = appContext,
-                        day = todayRow.day,
-                        dayStrain21 = todayRow.strain?.let { UnitFormatter.effortValue(it, EffortScale.WHOOP) },
-                        // Today's band as the morning advice capped it (Training Load plan, Q14).
-                        target21 = (kotlinx.coroutines.withContext(Dispatchers.IO) {
-                            com.noop.core.CoreTrainingGuidance.adviceOfDay()?.band21Low
-                        } ?: optimalStrainRange(todayRow.recovery)?.low),
-                    )
+                    withContext(Dispatchers.IO) {
+                        StrainTargetNotifier.onStrainTarget(
+                            context = appContext,
+                            day = todayRow.day,
+                            dayStrain21 = todayRow.strain?.let { UnitFormatter.effortValue(it, EffortScale.WHOOP) },
+                            // Today's band as the morning advice capped it (Training Load plan, Q14).
+                            target21 = com.noop.core.CoreTrainingGuidance.adviceOfDay()?.band21Low
+                                ?: optimalStrainRange(todayRow.recovery)?.low,
+                        )
+                    }
                 }
                 // Parity plan 2.3: the goal notifications iOS sends after each goals refresh (a goal reached, a
                 // streak in danger, a badge, a milestone), decided by the shared core. Nothing while every kind is off.
@@ -1703,10 +1708,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openActiveWorkout() = workoutsController.openActiveWorkout()
     fun consumeActiveWorkoutRequest(): Boolean = workoutsController.consumeActiveWorkoutRequest()
-    fun startFitnessTest(kind: String) = workoutsController.startFitnessTest(kind)
+    fun startFitnessTest(kind: String, onStarted: () -> Unit = {}) = workoutsController.startFitnessTest(kind, onStarted)
     fun startWorkout(sport: Sport = WorkoutSport.default, gpsEnabled: Boolean = false,
-                     targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext)) =
-        workoutsController.startWorkout(sport, gpsEnabled, targetZone)
+                     targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext), onStarted: () -> Unit = {}) =
+        workoutsController.startWorkout(sport, gpsEnabled, targetZone, onStarted)
     fun skipWorkoutPhase() = workoutsController.skipWorkoutPhase()
     fun extendWorkoutPhase() = workoutsController.extendWorkoutPhase()
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
@@ -1715,6 +1720,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // Workouts screen and detail sheet.
     val workouts: StateFlow<List<WorkoutRow>> get() = workoutsController.workouts
+    val workoutsRead: StateFlow<Boolean> get() = workoutsController.workoutsRead
 
     fun loadWorkouts() = workoutsController.loadWorkouts()
     suspend fun compareWorkoutsWithCore(): List<com.noop.core.CoreWorkoutRows.Deviation>? =
@@ -1861,18 +1867,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  analyzeRecent() after undoDeleteSleepSession. Swallows persist failures. */
     suspend fun undoDeleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.undoDeleteSleepSession(session) }
-        launchRescoreAfterEdit()
-    }
-
-    /** Restore EVERY session the undo strip is holding, then re-score ONCE (#1492).
-     *
-     *  A bed/wake correction can retire several fragments of a bridged night, and the single-session call
-     *  above re-scores on each invocation — looping it would run a full analyzeRecent per restored
-     *  fragment, back to back, on the exact pass #1005/#836 found to be the heaviest thing NOOP does in the
-     *  background. The restores are independent; only the scoring needs to see the finished set. */
-    suspend fun undoDeleteSleepSessions(sessions: List<com.noop.data.SleepSession>) {
-        if (sessions.isEmpty()) return
-        sessions.forEach { runCatching { repository.undoDeleteSleepSession(it) } }
         launchRescoreAfterEdit()
     }
 
@@ -2233,7 +2227,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _hcLastSync = MutableStateFlow(NoopPrefs.hcLastSync(appContext))
     val hcLastSync: StateFlow<Long> = _hcLastSync.asStateFlow()
 
-    /** Whether a Health Connect import started by [syncHealthConnectIfStale] or [syncHealthConnectNow] is running. */
+    /** Whether a Health Connect import is running ([syncHealthConnectIfStale], the pull gesture, a wearable pick). */
     private val _hcSyncing = MutableStateFlow(false)
     val hcSyncing: StateFlow<Boolean> = _hcSyncing.asStateFlow()
     private val _hcWriteback = MutableStateFlow(NoopPrefs.hcWriteback(appContext))
@@ -2347,26 +2341,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** When today's steps were last topped up ([topUpTodaySteps]); in memory, so a cold start always asks. */
+    private var stepsToppedUpAt: Long? = null
+
     /**
-     * The wearer asked for an import now: pulls a workout another app (a watch's companion) wrote to Health
-     * Connect without waiting for the on-open catch-up interval or going through Data Sources. Unlike the
-     * catch-up it runs whether or not auto-sync is on, since the wearer asked for it. [onResult] gets one
-     * line to show, on the main thread.
-     *
-     * Adopted from #56 by @rome6, whose version called this from a sync button in the Training header. The
-     * button is not here: the same "fetch now" is the pull gesture, which every tab offers and which asks
-     * every connected source rather than this one alone.
+     * Today's Health Connect steps when the app comes to the foreground. An import is a snapshot and the catch-up
+     * runs every twelve hours by default, so without this the day's count stands still between two imports. The
+     * classic Today did it on every visit; the call went with that screen on 2026-12-08. One small read, at most
+     * every five minutes, never beside an import, and only where the steps permission is granted.
      */
-    fun syncHealthConnectNow(onResult: (String) -> Unit) {
+    fun topUpTodaySteps() {
         if (_hcSyncing.value) return
-        viewModelScope.launch {
-            val message = when (val outcome = runHealthConnectImport(months = 1)) {
-                HcImportOutcome.Unavailable -> appContext.getString(com.noop.R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d)
-                HcImportOutcome.NotGranted -> appContext.getString(com.noop.R.string.cx_hc_not_granted)
-                HcImportOutcome.Busy -> appContext.getString(com.noop.R.string.forge_import_progress_title)
-                is HcImportOutcome.Done -> outcome.message
-            }
-            onResult(message)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (stepsToppedUpAt?.let { now - it < 5 * 60_000L } == true) return
+        stepsToppedUpAt = now
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { HealthConnectImporter.refreshTodaySteps(appContext, repository) }
         }
     }
 
@@ -2428,7 +2418,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (strapReady) add(CoreSourceRefresh.Source.STRAP)
         }
         val now = System.currentTimeMillis() / 1000L
-        val askable = CoreSourceRefresh.askable(connected, lastAskedBySource.toMap(), now)
+        val askable = withContext(Dispatchers.IO) { CoreSourceRefresh.askable(connected, lastAskedBySource.toMap(), now) }
         val names = { set: Set<CoreSourceRefresh.Source> ->
             if (set.isEmpty()) "none" else set.map { it.raw }.sorted().joinToString(",")
         }
@@ -2498,7 +2488,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // what was fetched, so it answers now and the scores follow on their own.
             launchRescoreAfterEdit()
         }
-        val verdict = CoreSourceRefresh.verdict(answers)
+        val verdict = withContext(Dispatchers.IO) { CoreSourceRefresh.verdict(answers) }
         ble.logPull("Pull: asked ${names(askable)} — ${describePull(verdict)}")
         // The core answers `None` when only the strap ran, or when every service was left out: a line
         // promising freshness the offload has not delivered yet would be a claim nobody made.
@@ -2658,7 +2648,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * The strap alarm's next buzz and where its time came from: the ONE resolver the arming below and the Alarms screen
      * read, so the screen cannot name another moment than the strap is given. The decision (which time wins, nothing
-     * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`.
+     * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`. Waits for the core: call it
+     * off the main thread.
      */
     fun strapAlarmPlan(nowMs: Long = System.currentTimeMillis()): CoreAlarm.Plan {
         val enabled = _smartAlarmEnabled.value
@@ -3064,12 +3055,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  of the two, or disarms when neither wants it.
      *
      *  Needs the strap connected (if it isn't, send() logs "ignored, not connected" and the reconcile
-     *  takes effect next time you connect + change a setting; the bond-edge re-arm also calls this). */
+     *  takes effect next time you connect + change a setting; the bond-edge re-arm also calls this).
+     *
+     *  The plan is the core's and is asked for off the main thread: the app opening on a bonded strap reconciles while
+     *  this ViewModel is still being built, and waiting there froze the app until the core was up. Only the latest
+     *  request reaches the strap, still from the main thread. */
     private fun reconcileStrapAlarm() {
+        strapAlarmScope.launch {
+            val request = ++strapAlarmRequests
+            val plan = withContext(Dispatchers.IO) { strapAlarmPlan() }
+            if (request == strapAlarmRequests) armStrapAlarm(plan)
+        }
+    }
+
+    private fun armStrapAlarm(plan: CoreAlarm.Plan) {
         // Smart wake-alarm's requested time (honours weekdays + per-day overrides), or null when off /
         // no valid firing day.
         // With "use the phone's alarm" on, the phone alarm's time instead (`strapAlarmPlan`, the core's decision).
-        val smartEpoch = strapAlarmPlan().fireEpochSec
+        val smartEpoch = plan.fireEpochSec
         // Buzz-WHOOP-4 companion's requested time: the phone alarm's EARLIEST wake time, next occurrence
         // ON A DAY THAT ALARM ACTUALLY FIRES. This routes through the same weekday-aware resolver the
         // smart alarm uses rather than an unconditionally daily schedule: leaving it daily

@@ -113,6 +113,8 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     var keepMenu by remember { mutableStateOf(false) }
     var backupMinute by remember { mutableStateOf(BackupSyncPrefs.backupMinute(context)) }
     var listed by remember { mutableStateOf<List<ListedBackup>>(emptyList()) }
+    // Whether the chosen folder was listed: before that an empty list is not "no backups".
+    var listRead by remember { mutableStateOf(false) }
     var usable by remember { mutableStateOf<BackupSync.SnapshotDoc?>(null) }
     var failing by remember { mutableStateOf(false) }
     var chosen by remember { mutableStateOf<ListedBackup?>(null) }
@@ -142,8 +144,9 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
         listed = docs.mapIndexed { i, doc -> ListedBackup(doc, listing?.states?.getOrNull(i) ?: "notChecked") }
         usable = docs.firstOrNull { it.name == listing?.usable }
         failing = listing?.failing ?: false
+        listRead = true
     }
-    LaunchedEffect(treeUri) { reload() }
+    LaunchedEffect(treeUri) { listRead = false; reload() }
 
     /** "Your newest checked backup is from …", or null when there is none other than [except]. */
     suspend fun suggestion(except: String?): String? {
@@ -389,7 +392,9 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     if (hasFolder) {
         SettingsCard(title = words["listTitle"], blurb = null,
                      footer = words["listFooter"]?.let { note -> { MarkedNote(note, warning = false) } }) {
-            if (listed.isEmpty()) {
+            if (listed.isEmpty() && !listRead) {
+                ForgeLinesLoading(modifier = Modifier.padding(vertical = ForgeMetrics.space2))
+            } else if (listed.isEmpty()) {
                 Text(words["listEmpty"] ?: "", style = Forge.type.footnote, color = colors.textSecondary,
                      modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget).padding(vertical = ForgeMetrics.space2))
             }

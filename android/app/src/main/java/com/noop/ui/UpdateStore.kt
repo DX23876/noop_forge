@@ -2,6 +2,8 @@ package com.noop.ui
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +11,7 @@ import androidx.compose.runtime.setValue
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.concurrent.Executors
 
 // MARK: - UpdateItem
 //
@@ -120,9 +123,51 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
      *  and the page recompose. Mirrors the Swift `UpdateStore.messages`. */
     val messages: androidx.compose.runtime.snapshots.SnapshotStateList<com.noop.core.CoreMessages.Row> = mutableStateListOf()
 
+    /** Moves on every change of the messages, a letter's coach words included, so an open letter reads itself again.
+     *  0 until the list was read once. */
+    var messagesRevision by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    @Volatile private var messagesRead = false
+    @Volatile private var readQueued = false
+
+    /** The store's own thread for core calls asked for on the main thread, one after another in their order. */
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "updates-inbox").apply { isDaemon = true } }
+
     init {
         load()
-        runCatching { refreshMessages() }
+    }
+
+    private fun onMain() = Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper()
+
+    /**
+     * The first read of the messages, which waits for the core: seconds while the app opens. A background caller gets
+     * the store with them read. The main thread never waits (`NoopRoot` asks for the store in the app's first moments,
+     * and waiting there froze it): the list follows, and [unreadCount] uses the last known count until then.
+     */
+    private fun readMessagesFirst() {
+        if (messagesRead) return
+        if (!onMain()) return readMessagesOnce()
+        if (readQueued) return
+        readQueued = true
+        // Posted, so a composition that is making this store is applied before another thread writes its state.
+        Handler(Looper.getMainLooper()).post { worker.execute { readMessagesOnce(); readQueued = false } }
+    }
+
+    @Synchronized
+    private fun readMessagesOnce() {
+        if (!messagesRead) runCatching { refreshMessages() }
+    }
+
+    /** Runs a change of the messages, a core call: at once off the main thread, else on [worker]. */
+    private fun change(edit: () -> Unit) {
+        if (onMain()) worker.execute { runCatching { changeNow(edit) } } else changeNow(edit)
+    }
+
+    @Synchronized
+    private fun changeNow(edit: () -> Unit) {
+        readMessagesOnce()
+        edit()
     }
 
     // MARK: Derived
@@ -131,7 +176,10 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     val sortedItems: List<UpdateItem> get() = items.sortedByDescending { it.date }
 
     /** How many unread — drives the bell badge. */
-    val unreadCount: Int get() = items.count { !it.read } + messages.count { !it.read }
+    val unreadCount: Int
+        // Until the messages are read, the count they had last: the bell asks as the app opens and then once a minute.
+        get() = items.count { !it.read } +
+            if (messagesRevision == 0) prefs.getInt(KEY_MESSAGES_UNREAD, 0) else messages.count { !it.read }
 
     // MARK: Mutations
 
@@ -194,7 +242,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
 
     /** Mark every item read, the messages with them. */
     fun markAllRead() {
-        if (messages.any { !it.read }) updateMessages(com.noop.core.CoreMessages.readAll(messageInbox()))
+        change { if (messages.any { !it.read }) updateMessages(com.noop.core.CoreMessages.readAll(messageInbox())) }
         if (items.none { !it.read }) return
         for (i in items.indices) {
             if (!items[i].read) items[i] = items[i].copy(read = true)
@@ -235,11 +283,9 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         messages.clear()
         messages.addAll(listed.rows)
         messagesRevision++
+        messagesRead = true
+        prefs.edit().putInt(KEY_MESSAGES_UNREAD, listed.rows.count { !it.read }).apply()
     }
-
-    /** Moves on every change of the messages, a letter's coach words included, so an open letter reads itself again. */
-    var messagesRevision by androidx.compose.runtime.mutableIntStateOf(0)
-        private set
 
     /** Removes the letter one answer to a suggestion or experiment settles, and only that one
      *  (`PatternSuggestionsText.answeredLetterPrefix`, the same rule as the iPhone). */
@@ -259,9 +305,8 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         return posted
     }
 
-    fun markMessageRead(id: String) {
-        if (messages.none { it.id == id && !it.read }) return
-        updateMessages(com.noop.core.CoreMessages.read(messageInbox(), id))
+    fun markMessageRead(id: String) = change {
+        if (messages.any { it.id == id && !it.read }) updateMessages(com.noop.core.CoreMessages.read(messageInbox(), id))
     }
 
     /** The letter [id] laid out for its page (`CoachLetter`), or null. */
@@ -303,12 +348,11 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         updateMessages(com.noop.core.CoreMessages.setLetterText(messageInbox(), id, text))
 
     /** Puts a message away: it leaves the page and a repeat the same day stays away. */
-    fun dismissMessage(id: String) = updateMessages(com.noop.core.CoreMessages.dismiss(messageInbox(), id))
+    fun dismissMessage(id: String) = change { updateMessages(com.noop.core.CoreMessages.dismiss(messageInbox(), id)) }
 
     /** Takes every message of [kind] off the page, for a fact that stopped being true (a full strap that drained). */
-    fun removeMessages(kind: String) {
-        if (messages.none { it.kind == kind }) return
-        updateMessages(com.noop.core.CoreMessages.remove(messageInbox(), kind))
+    fun removeMessages(kind: String) = change {
+        if (messages.any { it.kind == kind }) updateMessages(com.noop.core.CoreMessages.remove(messageInbox(), kind))
     }
 
     // MARK: Seeding
@@ -364,6 +408,8 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         private const val KEY_ITEMS = "updates.items"
         /** The core's message list (`AppMessageInbox.key`), the same key the iPhone keeps it under. */
         private const val KEY_MESSAGES = "messages.inbox"
+        /** How many messages were unread at the last read, for [unreadCount] before the first one of a process. */
+        private const val KEY_MESSAGES_UNREAD = "messages.unread"
         private const val KEY_LAST_SEEDED = "updates.lastSeededWhatsNewVersion"
 
         /** Deep-link key a What's New row routes to (#984). The inbox's `onDeepLink` receives it; any key the
@@ -396,10 +442,11 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         /** The app-wide instance, so non-UI code (an import-complete path) posts to the SAME inbox
          *  the UI observes. Matches the `ProfileStore.from` / `SmartAlarmStore.from` accessor shape. */
         fun from(context: Context): UpdateStore =
-            instance ?: synchronized(this) {
+            // The core is asked outside the lock, so the main thread never waits here for a background caller's read.
+            (instance ?: synchronized(this) {
                 instance ?: UpdateStore(
                     context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE),
                 ).also { instance = it }
-            }
+            }).also { it.readMessagesFirst() }
     }
 }

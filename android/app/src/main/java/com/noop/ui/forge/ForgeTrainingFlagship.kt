@@ -241,6 +241,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             }
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer,
                                                 onSettings = { setup = p.kind }) }
+            // The day's strength offers under the plans, as iOS: an easier session, a lift that stands still, a set more or less.
+            if (hub) StrengthOffersCard(rememberStrengthRound())
             if (hub) {
                 ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }
@@ -946,7 +948,7 @@ private fun PlanChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(12.dp))
         Spacer(Modifier.width(4.dp))
         Text(text, style = Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-             color = color, maxLines = 1)
+             color = color, maxLines = 2)
     }
 }
 
@@ -994,7 +996,7 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
                         PlanSymbolTile(icon, tint, 32.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                             color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+                             color = colors.text, maxLines = 2, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
                         PlanChip(when (r.direction) {
                                      "better" -> Icons.Rounded.NorthEast
@@ -1183,7 +1185,9 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
             },
             confirmButton = {
                 TextButton(enabled = count > 0, onClick = {
-                    com.noop.core.CoreFitness.selfRecord(context, r.kind, count); counting = null; bump++
+                    val counted = count
+                    counting = null
+                    ForgeWrites.run(after = { bump++ }) { com.noop.core.CoreFitness.selfRecord(context, r.kind, counted) }
                 }) { Text(v.save) }
             },
             dismissButton = { TextButton(onClick = { counting = null }) { Text(com.noop.core.StudioText.t("Cancel")) } })

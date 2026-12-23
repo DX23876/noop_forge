@@ -60,11 +60,74 @@ final class JetLagPlanTests: XCTestCase {
         let state = JetLag.State(settledOffsetMinutes: 60, trip: planned)
         let seen = JetLag.observe(state, deviceOffsetMinutes: -300, today: today, now: now)
         XCTAssertNil(seen.detected)
-        XCTAssertEqual(seen.state.trip, planned)
+        XCTAssertEqual(seen.state.trip?.id, planned.id)
+        XCTAssertEqual(seen.state.trip?.body?.usualUntil, now, "nights in the new zone do not become the usual ones")
+        XCTAssertEqual(seen.state.trip?.bodyShiftMinutes, -360)
         // A different destination is a trip of its own.
         XCTAssertNotNil(JetLag.observe(state, deviceOffsetMinutes: 540, today: today, now: now).detected)
         // So is the same zone a week after the planned day.
         XCTAssertNotNil(JetLag.observe(state, deviceOffsetMinutes: -300, today: "2026-12-24", now: now).detected)
+    }
+
+    // MARK: Back after a short stay
+
+    /// Three days in New York move the body clock about three hours of six. The way back starts there and ends at the
+    /// bedtime of before, not at 17:00, where the home nights stand on New York's clock.
+    func testTheWayBackFromAShortTripStartsWhereTheBodyClockIs() throws {
+        let away = JetLag.observe(JetLag.State(settledOffsetMinutes: 60), deviceOffsetMinutes: -300, today: today, now: now)
+        let seen = JetLag.observe(away.state, deviceOffsetMinutes: 60, today: "2026-12-21", now: now + 3 * 86_400)
+        let back = try XCTUnwrap(seen.detected)
+        XCTAssertEqual(back.shiftMinutes, 360, "the clocks moved six hours")
+        XCTAssertEqual(back.bodyShiftMinutes, 180, "the body three")
+        XCTAssertEqual(back.body?.usualOffsetMinutes, 60)
+        XCTAssertEqual(back.body?.usualUntil, now)
+        let plan = JetLag.plan(trip: back, usual: JetLag.UsualWindow(bedMinute: 23 * 60, wakeMinute: 7 * 60, nights: 14),
+                               caffeineLeadMinutes: nil)
+        XCTAssertEqual(plan.days.map(\.bedMinute), [60, 0, 23 * 60])
+        XCTAssertEqual(plan.direction, .earlier)
+    }
+
+    func testALongStayMakesTheNewZoneTheUsualOne() throws {
+        let away = JetLag.observe(JetLag.State(settledOffsetMinutes: 60), deviceOffsetMinutes: -300, today: "2026-12-01", now: now)
+        let nineDays = try XCTUnwrap(JetLag.observe(away.state, deviceOffsetMinutes: 60, today: "2026-12-10", now: now).detected)
+        XCTAssertEqual(nineDays.bodyShiftMinutes, 360, "the body had arrived")
+        XCTAssertEqual(nineDays.body?.usualOffsetMinutes, 60, "but most of the last nights are from before")
+        let weeks = try XCTUnwrap(JetLag.observe(away.state, deviceOffsetMinutes: 60, today: "2026-12-15", now: now).detected)
+        XCTAssertNil(weeks.body)
+        XCTAssertEqual(weeks.bodyShiftMinutes, 360)
+    }
+
+    func testATripOnwardCountsFromTheBodyClockToo() throws {
+        let away = JetLag.observe(JetLag.State(settledOffsetMinutes: 60), deviceOffsetMinutes: -300, today: today, now: now)
+        // Two days later on to Los Angeles: nine hours from home, two of them done.
+        let on = try XCTUnwrap(JetLag.observe(away.state, deviceOffsetMinutes: -480, today: "2026-12-20", now: now).detected)
+        XCTAssertEqual(on.shiftMinutes, -180)
+        XCTAssertEqual(on.bodyShiftMinutes, -420)
+    }
+
+    func testHomeAgainOnTheSameDayNeedsNoPlanAndNoNotification() async throws {
+        let store = try await WhoopStore.inMemory()
+        let book = JetLagBook(store: store)
+        _ = await book.observe(deviceOffsetMinutes: 60, today: today, now: now)
+        _ = await book.observe(deviceOffsetMinutes: -300, today: today, now: now)
+        await book.removeTrip()
+        let seen = await book.observe(deviceOffsetMinutes: 60, today: today, now: now + 40_000)
+        let back = try XCTUnwrap(seen, "the clocks moved, also with the way out removed")
+        XCTAssertEqual(back.bodyShiftMinutes, 0)
+        let notifies = await book.mayNotify(back, today: today, now: now + 40_000)
+        XCTAssertFalse(notifies)
+        XCTAssertTrue(JetLag.plan(trip: back, usual: JetLag.UsualWindow(bedMinute: 1_380, wakeMinute: 420, nights: 14),
+                                  caffeineLeadMinutes: nil).days.isEmpty)
+    }
+
+    func testAWayBackEnteredAheadKnowsTheShortStay() async throws {
+        let store = try await WhoopStore.inMemory()
+        let book = JetLagBook(store: store)
+        _ = await book.observe(deviceOffsetMinutes: 60, today: today, now: now)
+        _ = await book.observe(deviceOffsetMinutes: -300, today: today, now: now)
+        let back = await book.planTrip(homeOffsetMinutes: -300, destinationOffsetMinutes: 60, startDay: "2026-12-22", now: now + 86_400)
+        XCTAssertEqual(back.bodyShiftMinutes, 240)
+        XCTAssertEqual(back.body?.usualUntil, now)
     }
 
     // MARK: The usual window

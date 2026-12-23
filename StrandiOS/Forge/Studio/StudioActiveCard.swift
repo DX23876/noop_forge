@@ -98,6 +98,7 @@ struct StudioActiveCard: View {
                 StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
                                  eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
                                  selected: $selected, compact: true)
+                    .forgeKeepsSideSwipe()
                 if today.isEmpty {
                     Label {
                         Text(nextLine).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
@@ -109,6 +110,8 @@ struct StudioActiveCard: View {
                     ForEach(today) { session in todayRow(session) }
                 }
                 choices
+                TrainingWeatherLine(studio: studio)
+                RaceLineCard(studio: studio, plan: plan, bare: true)
             }
             .padding(16)
         }

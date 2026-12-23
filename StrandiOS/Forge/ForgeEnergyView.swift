@@ -19,8 +19,19 @@ struct ForgeEnergyView: View {
 
     /// The days as the last read in this run found them (`ForgeLastValues`), so the page opened again draws its ring
     /// at once; the store and the live day are read again behind them.
-    @State private var summaries: [DailyEnergySummary] = ForgeEnergyView.keptSummaries ?? []
-    @State private var intake: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.intake")) ?? [:]
+    @State private var summaries: [DailyEnergySummary] = ForgeEnergyView.keptSummaries ?? [] {
+        didSet { barsMemo.key = nil }
+    }
+    @State private var intake: [String: Double] = ForgeLastValues.value(ForgeLastValues.dayKey("energy.page.intake")) ?? [:] {
+        didSet { barsMemo.key = nil }
+    }
+    /// The history bars, worked out once per change of the days, the intake or the chosen series: a finger moving over
+    /// the chart redraws the page many times a second.
+    @State private var barsMemo = BarsMemo()
+    private final class BarsMemo {
+        var key: String?
+        var bars: [Bar] = []
+    }
     /// Figures to draw: read in this visit or kept from the last one.
     @State private var loaded = ForgeEnergyView.keptSummaries != nil
     /// This visit's read has started, so a return to the page does not read twice.
@@ -112,6 +123,14 @@ struct ForgeEnergyView: View {
                 }
                 if loaded && !summaries.isEmpty { history }
                 if loaded, let summary { calculation(summary) }
+                // What to eat for the goal, one tap from what the day burned; the plan links back the same way.
+                if loaded {
+                    NavigationLink(value: MoreDestination.energyPlan) {
+                        ForgeRow(systemImage: "target", tint: ForgeColor.secondary, title: String(localized: "Energy plan"))
+                            .forgeCard(radius: ForgeRadius.card, padding: 0)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
@@ -155,6 +174,7 @@ struct ForgeEnergyView: View {
                 }
                 .padding(.horizontal, 14).frame(minHeight: 36)
                 .background(Capsule().fill(ForgeColor.card))
+                .tapArea(4)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Choose date"))
@@ -260,7 +280,7 @@ struct ForgeEnergyView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let note = card.qualityNote {
+            if let note = card.figurelessNote ?? card.qualityNote {
                 Label(note, systemImage: "info.circle")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -309,7 +329,7 @@ struct ForgeEnergyView: View {
                 .contentTransition(.numericText())
             HStack(spacing: 4) {
                 Circle().fill(color).frame(width: 8, height: 8)
-                Text(title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2).minimumScaleFactor(0.8)
             }
         }
         .frame(maxWidth: .infinity)
@@ -426,6 +446,15 @@ struct ForgeEnergyView: View {
 
     /// The bars of the chosen series. Today stays out: its "so far" would read as a drop every morning.
     private var bars: [Bar] {
+        let key = "\(series)|\(Self.todayKey)"
+        if barsMemo.key == key { return barsMemo.bars }
+        let built = makeBars()
+        barsMemo.key = key
+        barsMemo.bars = built
+        return built
+    }
+
+    private func makeBars() -> [Bar] {
         let today = Self.todayKey
         var out: [Bar] = []
         // Finished days only: today's "so far" would read as a drop every morning, and between midnight and 04:00
@@ -529,7 +558,10 @@ struct ForgeEnergyView: View {
                         }
                     }
                     .frame(height: 190)
-                    .accessibilityLabel(Text("Daily energy burn"))
+                    .spokenChart(series == .burned ? String(localized: "Daily energy burn")
+                                 : series == .eaten ? String(localized: "Eaten") : String(localized: "Balance"),
+                                 .dated(shown.map { (date: $0.date, value: $0.value) }), as: .number(unit: "kcal"),
+                                 reference: series == .burned ? usualTotal.map { .usual($0) } : nil)
                     // The dashed line's key sits under the chart: a word inside the plot lands on a bar.
                     if series == .burned, let usualTotal {
                         HStack(spacing: 6) {

@@ -152,6 +152,10 @@ extension AICoachEngine {
         } else {
             tags = existing?.motivationTags ?? []
         }
+        // A start day supplies the start's weight. A start the coach was given instead takes its place, or the goal
+        // would count from a day at a weight nobody weighed then.
+        var measure = existing?.measure
+        if baseline != existing?.baseline { measure?.startDay = nil }
         let goal = CoachGoal(id: existing?.id ?? UUID(), kind: kind, title: title,
                              baseline: baseline, target: target, targetDate: targetDate,
                              status: .active, motivation: existing?.motivation ?? "",
@@ -162,7 +166,7 @@ extension AICoachEngine {
                              // An update of a catalog goal keeps what it measures; dropping these turned
                              // it into a goal without a page.
                              milestones: existing?.milestones ?? [],
-                             templateId: existing?.templateId, measure: existing?.measure)
+                             templateId: existing?.templateId, measure: measure)
         return .init(value: .init(operation: operation, editingId: existing?.id, goal: goal,
                                  baselineEvidence: baselineEvidence), error: nil)
     }

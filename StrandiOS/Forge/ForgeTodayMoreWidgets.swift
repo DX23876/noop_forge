@@ -60,7 +60,7 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
     }
 }
 
-/// Tonight: bedtime for the full night and tomorrow's alarm, drawn as the night they span. Opens Alarms.
+/// Tonight: bedtime for the full night and the next alarm, drawn as the night they span. Opens Alarms.
 struct ForgeTonightWidget: View {
     /// Small: the bedtime. Over two columns: the alarm beside it.
     var compact: TileSize? = nil
@@ -70,19 +70,20 @@ struct ForgeTonightWidget: View {
         let now = Date()
         let bed = ForgeToday.plannedBedtime(now: now)
         let wake = ForgeToday.plannedWake(now: now) ?? now
-        let wakeText = wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
         if let compact {
-            return AnyView(ForgeCardTile(
-                symbol: "moon.stars.fill", label: String(localized: "Tonight"),
-                value: bed.map { $0.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
-                                                  .locale(AppLanguage.activeLocale)) },
-                caption: compact == .medium ? String(localized: "Alarm \(wakeText)") : nil,
-                tint: ForgeColor.rest, route: Optional<ForgeRoute>.none))
+            return AnyView(NextAlarmStatement { alarm in
+                ForgeCardTile(
+                    symbol: "moon.stars.fill", label: String(localized: "Tonight"),
+                    value: bed.map { $0.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
+                                                      .locale(AppLanguage.activeLocale)) },
+                    caption: compact == .medium ? alarm : nil,
+                    tint: ForgeColor.rest, route: Optional<ForgeRoute>.none)
+            })
         }
-        return AnyView(fullBody(bed: bed, wake: wake, wakeText: wakeText))
+        return AnyView(fullBody(bed: bed, wake: wake))
     }
 
-    @ViewBuilder private func fullBody(bed: Date?, wake: Date, wakeText: String) -> some View {
+    @ViewBuilder private func fullBody(bed: Date?, wake: Date) -> some View {
         ForgeWidgetCard(title: String(localized: "Tonight"), symbol: "moon.stars.fill", tint: ForgeColor.rest,
                         route: MoreDestination.alarms) {
             if let bed {
@@ -111,8 +112,10 @@ struct ForgeTonightWidget: View {
                     Text(verbatim: Self.countdown(to: bed)).font(ForgeFont.caption.weight(.semibold))
                         .foregroundStyle(ForgeColor.restInk)
                     Spacer(minLength: 8)
-                    Text("Alarm \(wakeText)")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    // The alarm that will ring, or that none is set: never the planned wake time.
+                    NextAlarmStatement { alarm in
+                        Text(verbatim: alarm).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
             } else {
                 ForgeTileEmpty(symbol: "alarm", text: String(localized: "Set a wake time to plan the night."), tint: ForgeColor.rest)
@@ -288,7 +291,7 @@ struct ForgeChangesWidget: View {
                 let head = TrendsChangeSummary.headline(rows)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: head.title).font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
-                    Text(verbatim: head.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    Text(verbatim: head.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(3)
                 }
                 GeometryReader { geo in
                     let total = CGFloat(max(1, rows.count))
@@ -340,7 +343,7 @@ struct ForgeChangesWidget: View {
                                              tint: TrendIllustration.color(row.key), size: 28)
             // The name over its change, so a long name ("Resting Heart Rate") and two values both fit.
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: row.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                Text(verbatim: row.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text).lineLimit(2)
                 Text(verbatim: "\(row.before) → \(row.now)").font(ForgeFont.caption.monospacedDigit())
                     .foregroundStyle(ForgeColor.secondary).lineLimit(1)
             }
@@ -378,7 +381,7 @@ struct ForgeWhatWorksWidget: View {
                                    text: String(localized: "Answer the journal for a few weeks to see what moves your Charge."),
                                    tint: ForgeColor.charge)
                 } else {
-                    Color.clear.frame(height: 36)
+                    ForgeLinesLoading(lines: 3)
                 }
             } else {
                 let widest = max(1, top.map { abs($0.delta) }.max() ?? 1)
@@ -400,7 +403,7 @@ struct ForgeWhatWorksWidget: View {
             HStack(spacing: 8) {
                 TrendsChangeSummary.categoryMark(look.symbol, tint: look.tint, size: 24)
                 Text(verbatim: r.name).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.text)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Spacer(minLength: 8)
                 Text(verbatim: (pct >= 0 ? "+" : "−") + UnitFormatter.localizedMark(String(format: "%.0f", abs(pct))))
                     .font(.system(.footnote, weight: .semibold).monospacedDigit()).foregroundStyle(ForgeColor.text)

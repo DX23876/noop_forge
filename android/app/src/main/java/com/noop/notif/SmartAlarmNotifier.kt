@@ -27,11 +27,12 @@ object SmartAlarmNotifier {
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     fun onFired(context: Context) {
         QuietWakeFacts.onSmartAlarm(context)
-        // On the messages page as on the iPhone (`AlertInbox`), whatever the notification settings say.
-        runCatching {
+        // On the messages page as on the iPhone (`AlertInbox`), whatever the notification settings say. Off the
+        // caller's thread: the page is the core's, and the strap's events arrive on the main thread.
+        kotlin.concurrent.thread(name = "noop-smart-alarm-page") { runCatching {
             com.noop.ui.UpdateStore.from(context).postMessage("smart-alarm", title = context.getString(R.string.smart_alarm_title),
                                                             body = context.getString(R.string.smart_alarm_body))
-        }
+        } }
         if (!NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) return
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return

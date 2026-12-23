@@ -38,6 +38,7 @@ struct IntervalsICUView: View {
                     uploadGroup
                     downloadGroup
                     planGroup
+                    IntervalsICUPlanOutSection()
                     ledgerGroup
                 }
                 Text("Data goes only to your own intervals.icu account. Forge runs no server for it.")

@@ -177,9 +177,15 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     }
     val muscleLabels = c?.muscles.orEmpty().associateWith { muscleName(it) }
     val equipmentLabels = c?.equipment.orEmpty().associateWith { equipmentName(it) }
-    val shown = remember(c, query, region, muscle, equipment, mode, favoritesOnly, favorites, muscleLabels, equipmentLabels) {
+    // The core's search beside the plain one: "RDL", words in any order, a letter off. Kept while the next answer comes.
+    var found by remember { mutableStateOf<List<String>>(emptyList()) }
+    LaunchedEffect(query, c, done) {
+        found = if (query.isBlank() || c == null) emptyList()
+                else core(context) { com.noop.core.CoreStrengthRound.search(query.trim(), done.map { it.id }) }.orEmpty()
+    }
+    val shown = remember(c, query, region, muscle, equipment, mode, favoritesOnly, favorites, muscleLabels, equipmentLabels, found) {
         ExerciseLibraryFilters(query, region, muscle, equipment, mode, favoritesOnly)
-            .apply(c?.exercises.orEmpty(), favorites, muscleLabels, equipmentLabels, c?.availableExerciseIds.orEmpty().toSet())
+            .apply(c?.exercises.orEmpty(), favorites, muscleLabels, equipmentLabels, c?.availableExerciseIds.orEmpty().toSet(), found)
     }
     val filtersActive = region != null || muscle != null || mode != null || equipment != null || favoritesOnly
     val favoriteRows = remember(c, favorites) { c?.exercises.orEmpty().filter { it.id in favorites } }
@@ -228,7 +234,8 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) }, colors = forgeFieldColors(Forge.colors.surface),
                 shape = RoundedCornerShape(ForgeMetrics.groupedRadius))
         }
-        if (!loaded || importing) section { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (!loaded && c == null) section { ForgePageLoading(cards = 3) }
+        else if (!loaded || importing) section { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         if (loaded && c == null) section { ForgeCard(Modifier.fillMaxWidth()) {
             ReportNote(stringResource(R.string.forge_library_unavailable))
             TextButton(onClick = { revision++ }) { Text(stringResource(R.string.forge_report_retry)) }
@@ -543,7 +550,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
     BackHandler { if (!adding) onClose() }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_report_exercise), onClose)
-        if (!loaded) { LinearProgressIndicator(Modifier.fillMaxWidth()); return@SettingsColumn }
+        if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
         val d = detail ?: run {
             ForgeCard(Modifier.fillMaxWidth()) {
                 ReportNote(stringResource(R.string.forge_library_unavailable))

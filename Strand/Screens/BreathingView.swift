@@ -699,7 +699,7 @@ private struct BreathingContent: View {
               let pct = Self.leadingSignedPercent(source) else { return nil }
         let sign = pct >= 0 ? "+" : "−"
         let color = pct >= 0 ? StrandPalette.statusPositive : StrandPalette.textTertiary
-        return ("\(sign)\(abs(pct))% HRV", color)
+        return (UnitFormatter.percentText("\(sign)\(abs(pct))") + " HRV", color)
     }
 
     private static func leadingSignedPercent(_ s: String) -> Int? {
@@ -904,7 +904,7 @@ private struct BreathingContent: View {
         }
         let mean = sessionRmssdSum / Double(sessionRmssdCount)
         let pct = Int(((mean - base) / base * 100).rounded())
-        let pctStr = String(format: "%+d%%", pct)
+        let pctStr = UnitFormatter.percentText(String(format: "%+d", pct))
         let peakStr = String(format: "%.0f", sessionRmssdPeak)
         let core = String(localized: "\(pctStr) vs start · peak \(peakStr) ms")
         endedOutcome = core
@@ -1400,6 +1400,10 @@ private struct CalmModeView: View {
                               tone: canRun ? .neutral : .warning, showsDot: true)
                 }
                 Text("The strap buzzes a gentle rhythm just below your current heart rate, a felt metronome to relax toward. It trails your heart down rather than yanking it, and stops on its own.")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("It buzzes on every second beat, so each buzz stays clear.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

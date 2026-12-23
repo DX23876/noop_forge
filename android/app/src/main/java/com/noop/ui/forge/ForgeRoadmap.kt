@@ -366,6 +366,7 @@ internal fun RoadmapPlanSection() {
     PhaseSection(R.string.forge_roadmap_now, Icons.Rounded.Build, page.items("now"))
     PhaseSection(R.string.forge_roadmap_next, Icons.Rounded.ArrowForward, page.items("next"))
     PhaseSection(R.string.forge_roadmap_later, Icons.Rounded.AccessTime, page.items("later"))
+    if (!loaded && page.isEmpty) ForgePageLoading(cards = 3)
     if (loaded && page.items("now").isEmpty() && page.items("next").isEmpty() &&
         page.items("later").isEmpty()) {
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
@@ -379,7 +380,7 @@ internal fun RoadmapPlanSection() {
 @Composable
 internal fun ProblemsSection(onOpenTestCentre: () -> Unit, onOpenTracker: () -> Unit,
                              viewModel: com.noop.ui.AppViewModel) {
-    val (page, _) = rememberProjectPage()
+    val (page, loaded) = rememberProjectPage()
     ProjectScene(R.drawable.scene_problems)
     // First on the page: somebody who opens this because something is broken should not have to read
     // everyone else's problems to find out where to say so.
@@ -388,7 +389,9 @@ internal fun ProblemsSection(onOpenTestCentre: () -> Unit, onOpenTracker: () -> 
     if (page.reported.isEmpty()) {
         SectionHeader(stringResource(R.string.forge_roadmap_reported))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            Text(stringResource(R.string.project_nothing_open), style = Forge.type.body,
+            // Nothing waiting is only said once the list was read, from the last visit or fresh.
+            if (!loaded && page.isEmpty) ForgeLinesLoading()
+            else Text(stringResource(R.string.project_nothing_open), style = Forge.type.body,
                  color = Forge.colors.textSecondary)
         }
     } else {

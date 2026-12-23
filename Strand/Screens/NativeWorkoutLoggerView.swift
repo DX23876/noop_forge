@@ -63,6 +63,8 @@ struct NativeWorkoutLoggerView: View {
     @State private var effortRequest: EffortPickerRequest?
     @State private var restRequest: TrainingRestRequest?
     @State private var noteRequest: TrainingNoteRequest?
+    /// The circuit, superset or hold being set, opened from an exercise's menu.
+    @State private var strengthSheet: LoggerStrengthSheet?
     @State private var detailExercise: TrainingExercise?
     @State private var scrolledExerciseId: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -118,10 +120,12 @@ struct NativeWorkoutLoggerView: View {
                         StrapTapNotice(text: notice) { model.dismissStrapNotice() }
                     }
                     if let day = model.lighterDay {
-                        GymLighterDayCard(day: day, onTake: { model.answerLighterDay(took: true) },
+                        GymLighterDayCard(day: day, onTake: { model.answerLighterDay(took: true, choice: $0) },
                                           onDismiss: { model.answerLighterDay(took: false) })
                     }
                     if let offer = model.loadOffer { loadOfferCard(offer) }
+                    // A running circuit stays on top: its rounds go on after the planned sets are used up.
+                    ForEach((model.draft.circuits ?? []).filter(\.isRunning), id: \.plan.groupId) { circuitCard($0) }
                     workoutContent
                     Button { showingExercises = true } label: {
                         Label("Add exercise", systemImage: "plus.circle.fill")
@@ -237,6 +241,7 @@ struct NativeWorkoutLoggerView: View {
                 TrainingRestPickerSheet(request: request) { model.setRestSeconds(request.exerciseId, $0) }
                     .presentationDetents([.height(340)])
             }
+            .sheet(item: $strengthSheet) { strengthSheetContent($0) }
             .sheet(item: $effortRequest) { request in
                 EffortPickerSheet(request: request) { value in
                     if let value {
@@ -752,7 +757,58 @@ struct NativeWorkoutLoggerView: View {
         }
     }
 
-    private func exerciseCard(_ exerciseIndex: Int, _ exercise: NativeWorkoutExercise) -> some View {
+    /// The exercise, with the circuit it opens above it until that runs.
+    @ViewBuilder private func exerciseCard(_ exerciseIndex: Int, _ exercise: NativeWorkoutExercise) -> some View {
+        if let run = model.circuit(of: exercise.supersetId), !run.isRunning,
+           layout == .focus || model.draft.exercises.first(where: { $0.supersetId == exercise.supersetId })?.id == exercise.id {
+            VStack(spacing: 14) {
+                circuitCard(run)
+                exerciseSetsCard(exerciseIndex, exercise)
+            }
+        } else {
+            exerciseSetsCard(exerciseIndex, exercise)
+        }
+    }
+
+    private func circuitCard(_ run: CircuitRun) -> some View {
+        let members = model.draft.exercises.filter { $0.supersetId == run.plan.groupId }
+        return WorkoutCircuitCard(run: run, stations: members.map { (title: exerciseTitle($0), detail: stationDetail($0)) },
+                                  model: model) { strengthSheet = .circuit(run.plan.groupId) }
+    }
+
+    private func exerciseTitle(_ exercise: NativeWorkoutExercise) -> String {
+        exercises.first { $0.id == exercise.exerciseId }.map { ExerciseNameText.title($0) } ?? exercise.exerciseId
+    }
+
+    /// What one round asks of a station: its next open set, else its last.
+    private func stationDetail(_ exercise: NativeWorkoutExercise) -> String {
+        let work = exercise.sets.filter { $0.phase == .work }
+        guard let set = work.first(where: { !$0.isCompleted }) ?? work.last else { return "" }
+        let definition = exercises.first { $0.id == exercise.exerciseId }
+        return TrainingSetText.summary(.init(set), mode: definition?.mode ?? .weightReps,
+                                       unilateral: definition?.isUnilateral == true, unit: weightUnit)
+    }
+
+    @ViewBuilder private func strengthSheetContent(_ sheet: LoggerStrengthSheet) -> some View {
+        switch sheet {
+        case .circuit(let group):
+            CircuitSetupSheet(group: group, plan: model.circuit(of: group)?.plan, onSave: { model.setCircuit($0) },
+                              onRemove: { model.removeCircuit(of: group) })
+        case .superset(let id):
+            SupersetPickerSheet(entries: model.draft.exercises.map { .init(id: $0.id, title: exerciseTitle($0)) }, first: id) {
+                model.formSuperset($0)
+            }
+        case .hold(let id):
+            if let exercise = model.draft.exercises.first(where: { $0.id == id }) {
+                HoldPickerSheet(title: exerciseTitle(exercise),
+                                seconds: exercise.sets.first { !$0.isCompleted && $0.phase == .work }?.holdPerRepS ?? 0) {
+                    model.setHold(id, seconds: $0)
+                }
+            }
+        }
+    }
+
+    private func exerciseSetsCard(_ exerciseIndex: Int, _ exercise: NativeWorkoutExercise) -> some View {
         let definition = exercises.first { $0.id == exercise.exerciseId }
         let mediaOpen = isMediaOpen(exercise)
         return NoopCard {
@@ -795,12 +851,21 @@ struct NativeWorkoutLoggerView: View {
                         if model.draft.exercises.indices.contains(exerciseIndex + 1) {
                             Button("Superset with next exercise") { model.supersetWithNext(exerciseIndex: exerciseIndex) }
                         }
+                        if model.draft.exercises.count > 2 {
+                            Button("Superset with others") { strengthSheet = .superset(exercise.id) }
+                        }
+                        if let group = exercise.supersetId, model.circuit(of: group)?.startedAtTs == nil {
+                            Button("As a circuit on the clock") { strengthSheet = .circuit(group) }
+                        }
+                        if definition?.mode.recordsRepetitions == true, definition?.isUnilateral != true {
+                            Button("Hold each repetition") { strengthSheet = .hold(exercise.id) }
+                        }
                         Button("Add warm-up set") {
                             model.addWarmup(to: exercise.id, mode: definition?.mode ?? .weightReps,
                                             incrementKg: weightStep(exerciseIndex))
                         }
                         if exercise.supersetId != nil {
-                            Button("Remove") {
+                            Button("Remove superset") {
                                 if let group = exercise.supersetId {
                                     model.dissolveSuperset(group)
                                 }
@@ -1651,6 +1716,7 @@ struct NativeWorkoutLoggerView: View {
     private func exerciseChips(_ exercise: NativeWorkoutExercise, title: String) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: NoopMetrics.space2) {
+                holdChip(exercise)
                 Button {
                     restRequest = TrainingRestRequest(exerciseId: exercise.id, title: title, seconds: exercise.restSeconds)
                 } label: {
@@ -1677,6 +1743,19 @@ struct NativeWorkoutLoggerView: View {
             }
         }
         .scrollIndicators(.hidden)
+    }
+
+    /// Counts the held repetitions of the next open set. Only there on an exercise that has a hold.
+    @ViewBuilder private func holdChip(_ exercise: NativeWorkoutExercise) -> some View {
+        if !model.isRetrospective, let e = model.draft.exercises.firstIndex(where: { $0.id == exercise.id }),
+           let s = exercise.sets.firstIndex(where: { !$0.isCompleted && $0.phase == .work }),
+           let hold = exercise.sets[s].holdPerRepS {
+            Button { model.startTimedSet(exerciseIndex: e, setIndex: s) } label: {
+                chipLabel(String(localized: "Hold \(hold) s"), symbol: "play.fill", tint: StrandPalette.accent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Starts the set and counts each repetition"))
+        }
     }
 
     private func chipLabel(_ title: String, symbol: String, tint: Color = StrandPalette.textSecondary) -> some View {
@@ -2196,6 +2275,17 @@ private struct TrainingExerciseNoteSheet: View {
                     }
                 }
                 .onAppear { focused = true }
+        }
+    }
+}
+
+private enum LoggerStrengthSheet: Identifiable {
+    case circuit(UUID), superset(UUID), hold(UUID)
+    var id: String {
+        switch self {
+        case .circuit(let id): return "circuit-\(id)"
+        case .superset(let id): return "superset-\(id)"
+        case .hold(let id): return "hold-\(id)"
         }
     }
 }

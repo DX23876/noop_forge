@@ -34,13 +34,17 @@ public struct IntervalsICUSettings: Codable, Equatable, Sendable {
     public var modes: [String: String]
     /// The wellness switches, by wire name (`IntervalsICUWellnessField`).
     public var wellnessFields: [String: Bool]
+    /// Whether Forge puts the planned sessions on the wearer's intervals.icu calendar (`IntervalsICUPlanOut`). Off
+    /// until the wearer switches it on: it is the one thing that writes into a plan they may share with a coach.
+    public var sendsPlannedSessions: Bool
 
     public init(athleteID: String = "", enabled: [String: Bool] = [:], modes: [String: String] = [:],
-                wellnessFields: [String: Bool] = [:]) {
+                wellnessFields: [String: Bool] = [:], sendsPlannedSessions: Bool = false) {
         self.athleteID = athleteID; self.enabled = enabled; self.modes = modes; self.wellnessFields = wellnessFields
+        self.sendsPlannedSessions = sendsPlannedSessions
     }
 
-    private enum CodingKeys: String, CodingKey { case athleteID, enabled, modes, wellnessFields }
+    private enum CodingKeys: String, CodingKey { case athleteID, enabled, modes, wellnessFields, sendsPlannedSessions }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -48,6 +52,7 @@ public struct IntervalsICUSettings: Codable, Equatable, Sendable {
         enabled = (try? c.decodeIfPresent([String: Bool].self, forKey: .enabled)) ?? [:]
         modes = (try? c.decodeIfPresent([String: String].self, forKey: .modes)) ?? [:]
         wellnessFields = (try? c.decodeIfPresent([String: Bool].self, forKey: .wellnessFields)) ?? [:]
+        sendsPlannedSessions = (try? c.decodeIfPresent(Bool.self, forKey: .sendsPlannedSessions)) ?? false
     }
 
     public func isEnabled(_ direction: IntervalsICUDirection) -> Bool { enabled[direction.rawValue] ?? true }
@@ -81,7 +86,8 @@ public struct IntervalsICUSettings: Codable, Equatable, Sendable {
             athleteID: athleteID.trimmingCharacters(in: .whitespacesAndNewlines),
             enabled: Dictionary(uniqueKeysWithValues: IntervalsICUDirection.allCases.map { ($0.rawValue, isEnabled($0)) }),
             modes: Dictionary(uniqueKeysWithValues: IntervalsICUDirection.allCases.map { ($0.rawValue, mode($0).rawValue) }),
-            wellnessFields: Dictionary(uniqueKeysWithValues: IntervalsICUWellnessField.allCases.map { ($0.rawValue, isOn($0)) }))
+            wellnessFields: Dictionary(uniqueKeysWithValues: IntervalsICUWellnessField.allCases.map { ($0.rawValue, isOn($0)) }),
+            sendsPlannedSessions: sendsPlannedSessions)
     }
 
     /// The key Apple stores the JSON under.
@@ -277,5 +283,6 @@ public struct IntervalsICUStatus: Codable, Equatable, Sendable {
     public static func reset(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: defaultsKey)
         defaults.removeObject(forKey: IntervalsICUSettings.defaultsKey)
+        defaults.removeObject(forKey: IntervalsICUDirectionStatus.planOutDefaultsKey)
     }
 }

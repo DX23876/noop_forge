@@ -181,7 +181,6 @@
     <string name="trends_avg">Сред.</string>
     <string name="trends_peak">Пик</string>
     <string name="trends_low">Низкий</string>
-    <string name="trends_days">Дни</string>
     <string name="trends_mean">Среднее</string>
     <string name="trends_min">Мин.</string>
     <string name="trends_max">Макс.</string>
@@ -824,7 +823,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Сон</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Длительность сна</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">во сне прошлой ночью</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Время отхода ко сну и подъёма</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Регулярность</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Удалить этот дневной сон</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Уснули в %1$s, проснулись в %2$s</string>
@@ -847,14 +845,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Недостаточно истории в этом диапазоне. Попробуйте 3М, 6М или ВСЁ.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Пока недостаточно истории</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Баланс сна по ночам: %1$s ночей, итог %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">График постоянства сна: время отхода ко сну и подъёма по ночам</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Недосып</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Учёт недосыпа</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">График тренда недосыпа</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">График тренда часов сна</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">График пульса во сне</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Отметки сна</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Окно сна за последние ночи</string>
     <string name="l10n_sleep_screen_spec_title_trend_chart_3085ac6e">График тренда: %1$s</string>
     <string name="l10n_sleep_screen_stage_durationtext_minutes_percent_percent_of_477dbf14">%1$s: %2$s, %3$s процентов ночи</string>
     <string name="l10n_sleep_screen_stages_c1d33ad5">Стадии</string>
@@ -929,7 +925,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">Норма за 7 ночей %1$s мс, обычный диапазон %2$s–%3$s мс%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Также писать журнал браслета в системный журнал (logcat) для разработки через adb. По умолчанию выключено.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android выполняет это через WorkManager (Doze может задержать).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Калибровка (%1$s из %2$s ночей)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Отмена</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Ежедневный автоэкспорт</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Отладочное журналирование</string>
@@ -944,8 +939,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Это удалит все запланированные файлы журнала браслета и сырого захвата, сохранённые NOOP. Отменить нельзя.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Внимание: этот тестовый режим выключен, поэтому в отчёте нет соответствующего захвата. Для useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Пульс из PPG: интерполяция внутри задержки (заполнение пропусков v26)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">Готовность по ВСР (эксперимент)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">Готовность по ВСР (эксперимент): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">Готовность по ВСР (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Перекалибровать</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Перекалибровать норму Recovery</string>
@@ -2183,14 +2176,6 @@
     <string name="scoring_guide_solid">Стабильный</string>
     <string name="scoring_guide_building">Накопление данных</string>
     <string name="scoring_guide_confidence_body">У каждой оценки показана её надёжность. «Калибровка» означает, что NOOP изучает вашу норму или ему нужно больше данных. «Формируется» означает, что данных хватает для оценки, но она пока ограничена. «Надёжно» означает, что все входные данные на месте. Если NOOP не может надёжно вычислить оценку, он не показывает её вместо того, чтобы гадать.</string>
-    <string name="trends_training_load">Тренировочная нагрузка</string>
-    <string name="trends_tl_legend_ctl">CTL · Форма</string>
-    <string name="trends_tl_legend_atl">ATL · Усталость</string>
-    <string name="trends_tl_established">42-дневная форма против 7-дневной усталости</string>
-    <string name="trends_tl_building">Формируется — %1$d из %2$d дней</string>
-    <string name="trends_tl_unavailable">Хроническая против острой нагрузки</string>
-    <string name="trends_tl_needs">Нужно %1$d+ подряд дней с Strain, чтобы начать. Пока %2$d.</string>
-    <string name="trends_tl_form">Форма</string>
     <string name="sleep_delete_user_edited_body">Удаляет этот сон и пересчитывает день без него. Несколько секунд после можно отменить.</string>
     <string name="sleep_delete_recorded_body">Удаляет этот записанный сон и пересчитывает день без него. NOOP не будет заново определять сон в этом окне. Несколько секунд после можно отменить.</string>
     <string name="settings_waist_footnote_unset">Необязательно · VO₂max строится примерно по 4 ночам пульса; обхват талии делает его точнее. Самому фитнес-возрасту он не нужен. Измеряйте вокруг талии, на уровне пупка.</string>
@@ -2723,7 +2708,7 @@
     <string name="forge_th_delete">Удалить</string>
     <string name="forge_th_copy_title">%s (копия)</string>
     <string name="forge_th_recent">Недавние</string>
-    <string name="forge_th_logged_in_noop">Вход выполнен NOOP…</string>
+    <string name="forge_th_logged_in_noop">Записано в NOOP</string>
     <string name="forge_th_no_recent">Здесь появятся ваши завершенные тренировки.</string>
     <string name="forge_th_session_line">%1$d упражнений · %2$d рабочих подходов</string>
     <string name="forge_th_consistency">Регулярность</string>
@@ -4887,7 +4872,6 @@
     <string name="forge_tn_full">Время сна для полной ночи</string>
     <string name="forge_tn_in_min">Через %1$d мин</string>
     <string name="forge_tn_in_h">Через %1$s ч</string>
-    <string name="forge_tn_alarm">Будильник %1$s</string>
     <string name="forge_w_week_plan">План на эту неделю</string>
     <string name="forge_w_week_plan_sub">Широкий · выполненные и запланированные дни</string>
     <string name="forge_wp_days">Тренировки в %1$d из 7 дней</string>
@@ -5456,7 +5440,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s г · %3$s ккал</string>
     <string name="forge_sl_tonight">Сегодня ночью</string>
     <string name="forge_sl_full_recovery">для полного восстановления</string>
-    <string name="forge_sl_need_alarm">Нужно %1$s ч · будильник %2$s</string>
     <string name="forge_sl_bed_counts">Время отхода ко сну рассчитано на %1$s ч, как задано в Будильниках.</string>
     <string name="forge_sl_this_night">Эта ночь</string>
     <string name="forge_sl_no_stages">Для этой ночи нет фаз сна.</string>
@@ -5481,7 +5464,6 @@
     <string name="forge_sl_year">Год</string>
     <string name="forge_sl_need">Нужно %1$s ч</string>
     <string name="forge_sl_smart_alarm">Умный будильник</string>
-    <string name="forge_sl_smart_alarm_sub">Будит в лёгкой фазе, будильник %1$s</string>
     <string name="forge_sl_bedtime">Время отхода ко сну</string>
     <string name="forge_sl_wind_down">Подготовка ко сну</string>
     <string name="forge_sl_hours">%1$s ч</string>
@@ -7809,7 +7791,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="wt_to_go">Осталось %1$s</string>
     <string name="wt_all_stops">Все этапы пройдены</string>
     <string name="wt_stops_reached">Пройдено этапов: %1$d из %2$d</string>
-    <string name="wt_goal_counted_from">От %1$s, %2$s, когда была поставлена цель.</string>
+    <string name="wt_goal_counted_from">От %1$s, %2$s.</string>
     <string name="wt_forecast">Прогноз</string>
     <string name="wt_rate_current">Текущий</string>
     <string name="wt_rate_overall">Общий</string>
@@ -9355,6 +9337,159 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="coach_follow_model_line">Использовать новейшую версию этой модели</string>
     <string name="coach_follow_model_line_note">Его заменяет более новая версия той же линейки, но не другая линейка. Выключите, чтобы оставить именно выбранную модель.</string>
     <string name="coach_new_models">Новые модели: %1$s</string>
+    <string name="l10n_add_device_wizard_gym_equipment">Тренажёры</string>
+    <string name="l10n_add_device_wizard_what_you_get">Что вы получаете</string>
+    <string name="l10n_add_device_wizard_what_you_lose">Что вы теряете</string>
+    <string name="l10n_add_device_wizard_ring_key_32_hex_characters">Ключ кольца (32 шестнадцатеричных символа)</string>
+    <string name="l10n_apple_health_screen_nothing_imported_yet_on_an_iphone_health">Пока ничего не импортировано. На iPhone откройте «Здоровье», нажмите на своё фото, выберите «Экспортировать все медданные», затем импортируйте ZIP-файл здесь, в разделе «Источники данных».</string>
+    <string name="l10n_apple_health_screen_latest_reading">Последнее измерение</string>
+    <string name="l10n_breathe_screen_haptic_paced_breathing_find_your_pace_ca">Дыхание с тактильным ритмом · найдите свой темп · успокойтесь</string>
+    <string name="l10n_breathe_screen_coherence_estimate">Оценка когерентности</string>
+    <string name="l10n_breathe_screen_stress_check_in">Отметка стресса</string>
+    <string name="l10n_breathe_screen_find_your_resonance_pace">Найдите свой резонансный темп</string>
+    <string name="l10n_breathe_screen_your_locked_pace">Ваш зафиксированный темп</string>
+    <string name="l10n_breathe_screen_rsa_response_by_pace">Отклик RSA по темпу</string>
+    <string name="l10n_breathe_screen_settling">Стабилизация</string>
+    <string name="l10n_connection_help_your_strap_only_pairs_with_one_app_at_a">Браслет подключается только к ОДНОМУ приложению. Если подключено приложение WHOOP, NOOP не видит браслет. Остановите его принудительно (смахнуть из недавних недостаточно).</string>
+    <string name="l10n_connection_help_a_flat_or_off_wrist_strap_won_t_advertis">Разряженный или снятый браслет ничего не передаёт, поэтому не появляется. Нужен и настоящий телефон: в эмуляторе нет Bluetooth.</string>
+    <string name="l10n_devices_screen_pair_and_manage_the_bands_noop_reads_fro">Сопрягайте и управляйте браслетами, с которых NOOP считывает данные.</string>
+    <string name="l10n_devices_screen_noop_is_opening_your_on_device_data_your">NOOP открывает данные, хранящиеся на устройстве. Ваши сопряжённые браслеты появятся здесь через мгновение.</string>
+    <string name="l10n_devices_screen_removed">Удалено</string>
+    <string name="l10n_devices_screen_how_your_straps_compare">КАК СРАВНИВАЮТСЯ ВАШИ Браслеты</string>
+    <string name="l10n_fused_record_screen_import_a_whoop_export_health_connect_or">Импортируйте экспорт WHOOP, Health Connect или данные другого браслета — и здесь, на этом устройстве, соберётся ваша наиболее полная запись.</string>
+    <string name="l10n_health_screen_live_vitals_streamed_from_the_strap">Показатели в реальном времени, данные поступают с браслета.</string>
+    <string name="l10n_how_noop_works_screen_noop_picks_your_main_sleep_as_your_longe">NOOP выбирает в качестве основного сна ваш самый длинный реальный период сна, а после того как узнает ваши привычные часы — тот, что ближе всего к обычному времени сна. Всё остальное в этот день считается дневным сном. Время отхода ко сну и пробуждения всегда можно изменить.</string>
+    <string name="l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you">Recovery, Strain и Sleep рассчитываются прямо на вашем устройстве по данным браслета. Recovery нужно около четырёх ночей сна, чтобы узнать вашу норму (это «Калибровка», отображаемая как количество ночей из 4 на кольце), и он продолжает уточняться в течение первых недель. На WHOOP 5 или MG браслет хранит мало истории, поэтому счётчик может оставаться на 0 из 4, пока вы не поносите его несколько ночей. Это ограничение синхронизации браслета, а не ошибка. Пока числа нет, NOOP показывает то, что может, не подделывая значение.</string>
+    <string name="l10n_how_noop_works_screen_when_your_strap_is_connected_noop_is_sav">Когда браслет подключён, NOOP сохраняет данные в реальном времени. «Последняя синхронизация» показывает, насколько они свежие. Если написано «Не записывается», переподключитесь.</string>
+    <string name="l10n_how_noop_works_screen_a_badge_shows_whether_a_number_was_score">Значок показывает, был ли показатель рассчитан на устройстве в NOOP или импортирован из Whoop либо Apple Health.</string>
+    <string name="l10n_how_noop_works_screen_the_basics">ОСНОВЫ</string>
+    <string name="l10n_how_noop_works_screen_the_one_rule">ГЛАВНОЕ ПРАВИЛО</string>
+    <string name="l10n_hrv_snapshot_screen_a_still_seated_snapshot_of_your_heart_ra">Снимок вариабельности сердечного ритма в спокойном сидячем положении</string>
+    <string name="l10n_hrv_snapshot_screen_how_this_is_measured">Как это измеряется</string>
+    <string name="l10n_hrv_snapshot_screen_your_reading">ВАШЕ ПОКАЗАНИЕ</string>
+    <string name="l10n_insights_screen_interrogate_what_affects_what">Выясните, что на что влияет.</string>
+    <string name="l10n_insights_screen_what_moves_you">ЧТО ВАМИ ДВИЖЕТ ›</string>
+    <string name="l10n_intelligence_screen_charge_model">Модель Recovery</string>
+    <string name="l10n_lab_book_screen_your_bloods_bp_and_body_numbers_kept_pri">Ваши анализы крови, давление и параметры тела. Приватно, на этом телефоне.</string>
+    <string name="l10n_live_screen_current_physiology_strap_trust_and_sessi">Текущие показатели, состояние браслета и управление сессией</string>
+    <string name="l10n_live_screen_active_band">Активный браслет</string>
+    <string name="l10n_live_screen_live_physiology">ФИЗИОЛОГИЯ В РЕАЛЬНОМ ВРЕМЕНИ</string>
+    <string name="l10n_marker_editor_screen_back_to_the_marker_list">Назад к списку маркеров</string>
+    <string name="l10n_noop_limitations_screen_what_each_strap_can_read">Что умеет измерять каждый браслет</string>
+    <string name="l10n_power_saving_screen_ease_the_load_on_your_strap_when_its_bat">Снижайте нагрузку на браслет, когда его заряд на исходе.</string>
+    <string name="l10n_rhythm_screen_an_experimental_picture_of_your_beat_to">Экспериментальная картина межударного ритма</string>
+    <string name="l10n_rhythm_screen_rhythm_needs_beat_to_beat_timing_measure">Rhythm нужны интервалы между отдельными ударами, измеренные по одному удару за раз. Ваше устройство сохраняет удары сердца пакетами, поэтому точные промежутки между ними восстановить невозможно. С вашей ночью всё в порядке.</string>
+    <string name="l10n_rhythm_screen_rhythm_reads_only_during_still_resting_w">Rhythm измеряет только в спокойные, неподвижные периоды, а это устройство не записывает сигнал неподвижности, необходимый для их поиска. С вашей ночью всё в порядке.</string>
+    <string name="l10n_rhythm_screen_rhythm_only_looks_during_quiet_still_res">Ритм анализируется только в тихие, неподвижные периоды покоя, поэтому нужна спокойная ночь с ровным пульсом. Как только появится чистый период, здесь отобразятся диаграмма рассеяния и её описание.</string>
+    <string name="l10n_rhythm_screen_beat_to_beat_scatter">ДИАГРАММА РАССЕЯНИЯ МЕЖУДАРНОГО РИТМА</string>
+    <string name="l10n_rhythm_screen_sd1_ms">SD1 · мс</string>
+    <string name="l10n_rhythm_screen_sd2_ms">SD2 · мс</string>
+    <string name="l10n_rhythm_screen_sd1_sd2_ratio">Соотношение SD1:SD2</string>
+    <string name="l10n_sleep_metric_cards_ui_per_night_trailing_14_days">За ночь, последние 14 дней</string>
+    <string name="l10n_steps_calibration_screen_current_calibration">Текущая калибровка</string>
+    <string name="l10n_steps_calibration_screen_estimated_vs_your_phone">Оценка в сравнении с телефоном</string>
+    <string name="l10n_steps_calibration_screen_adjust_manually">Изменить вручную</string>
+    <string name="l10n_stress_screen_advanced_hrv">Расширенная ВСР</string>
+    <string name="l10n_stress_screen_time_in_band">Время по уровням</string>
+    <string name="l10n_stress_screen_sustained_high_stress">Устойчиво высокий стресс</string>
+    <string name="l10n_whoop_model_comparison_screen_feature_by_strap">Функции по браслетам</string>
+    <string name="l10n_whoop_model_comparison_screen_your_strap">Ваш браслет</string>
+    <string name="l10n_workouts_screen_every_session_threaded_together">Все сессии складываются в единую историю.</string>
+    <string name="l10n_workouts_screen_no_workouts_yet_they_come_from_your_whoo">Тренировок пока нет. Они берутся из истории WHOOP и Apple Health. Импортируйте их в разделе «Источники данных» или добавьте тренировку, записанную в другом месте.</string>
+    <string name="l10n_workouts_screen_typical_effort">ТИПИЧНОЕ УСИЛИЕ</string>
+    <string name="l10n_workouts_screen_last_13_weeks_daily_burn">Последние 13 недель · расход за день</string>
+    <string name="l10n_workouts_screen_active_calorie_heatmap_last_13_weeks">Тепловая карта активных калорий, последние 13 недель</string>
+    <string name="l10n_workouts_screen_whoop_import">Импорт Whoop</string>
+    <string name="l10n_how_noop_works_screen_recovery_compares_five_signals">Recovery сравнивает пять показателей с вашими обычными значениями: больше всего значит ночная ВСР, затем пульс в покое, сон, частота дыхания и температура кожи. Более высокая ВСР и более низкий пульс в покое повышают оценку, сильное изменение температуры кожи снижает её. Если показателя нет, остальные весят больше, поэтому учитывается только измеренное.</string>
+    <string name="l10n_intelligence_screen_recovery_strain_and_sleep_scored">Recovery, Strain и Sleep: расчёт на этом телефоне и простое объяснение.</string>
+    <string name="trends_report_last_90_days">Последние 90 дней</string>
+    <string name="trends_report_last_6_months">Последние 6 месяцев</string>
+    <string name="trends_report_last_year">Прошлый год</string>
+    <string name="device_disconnecting">Отключение…</string>
+    <string name="hrv_not_enough_clean_beats">Недостаточно чистых ударов. Сидите спокойно и попробуйте снова.</string>
+    <string name="live_encrypted_stream">Зашифрованное соединение. Доступны управление и история.</string>
+    <string name="live_stream_no_bond">Прямой поток без сопряжения WHOOP</string>
+    <string name="live_history_syncing">Загрузка истории с браслета</string>
+    <string name="add_device_oura_power_users_title">Для опытных пользователей.</string>
+    <string name="add_device_oura_adopt_failed_help">Чаще всего кольцо не было полностью сброшено в приложении Oura или приложение Oura все еще работает. Сбросьте кольцо еще раз, принудительно закройте Oura и повторите попытку. Если не получается, возможно, ваше кольцо относится к поколению, которое NOOP пока не может принять. Импорт из файла по-прежнему доступен.</string>
+    <string name="automations_skip_this_nap">Пропустить этот дневной сон</string>
+    <string name="automations_nap_quiet_mean_hr">Спокойно и без движения, средний пульс ~%1$d уд/мин.</string>
+    <string name="automations_nap_quiet">Спокойно и без движения.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Время отхода ко сну для ограничения кофеина</string>
+    <string name="caffeine_logged_toast">Кофеин записан.</string>
+    <string name="caffeine_most_recent_intake_ago">последний прием около %1$s назад</string>
+    <string name="insights_rel_none_flat">Связи нет (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">Нет положительной связи (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">Нет отрицательной связи (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">Слабая положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">Слабая отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">Умеренная положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">Умеренная отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">Сильная положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">Сильная отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">Очень сильная положительная связь (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">Очень сильная отрицательная связь (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Сигнал потерян, коучинг приостановлен</string>
+    <string name="live_session_state_above_band">Выше сегодняшнего диапазона</string>
+    <string name="live_session_state_below_band">Ниже сегодняшнего диапазона</string>
+    <string name="live_session_state_in_band">В сегодняшнем диапазоне</string>
+    <string name="live_session_recovery_none">Сегодня Recovery пока нет. Отслеживается средний диапазон.</string>
+    <string name="live_session_recovery_low">Сегодняшний потолок ниже. Recovery: %1$d%%.</string>
+    <string name="live_session_recovery_mid">Обычный день. Recovery: %1$d%%, поэтому диапазон в середине.</string>
+    <string name="live_session_recovery_high">Запас сил большой. Recovery: %1$d%%, поэтому сегодняшний потолок выше.</string>
+    <string name="live_session_no_buzzes">Вибраций не отправлено.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Показывает ночную оценку SpO₂ вашего браслета на плитке «Кислород в крови», если нет откалиброванного значения в процентах: байт-кандидат @82 у WHOOP 5.0/MG или собственные показания кольца Oura, где каждое измерение сначала ограничивается 100 % (иначе сырые показания кольца завышены). Это НЕПРОВЕРЕННОЕ значение, рассчитанное браслетом. Кандидат WHOOP в большинстве ночей хорошо совпадал с эталонным устройством, но в некоторых расходился в обратную сторону; значение Oura пока проверено лишь на нескольких ночах. Показывается как «оценка» и никогда не используется в Recovery и оценке недомогания. По умолчанию выключено.</string>
+    <string name="settings_stress_personal_blurb">Оценивает почасовую динамику стресса за сегодня относительно ВАШЕЙ собственной многодневной базы (как обычно проходят ваши дни, в стиле Oura), а не относительно спокойных часов самого дня. Порог пока подобран по одному человеку, поэтому это альтернативный взгляд, а не вариант по умолчанию. Только пульс; никогда не используется в Recovery и оценке недомогания. По умолчанию выключено.</string>
+    <string name="settings_wellness_blurb">Необязательные сигналы самочувствия на устройстве. Каждый по умолчанию выключен, считается только на этом телефоне по уже имеющимся у вас данным и никогда не является медицинским диагнозом.</string>
+    <string name="settings_illness_detail">Следит за пульсом покоя, HRV и температурой кожи в поисках закономерности, которая часто появляется до того, как вы почувствуете недомогание, и мягко предупреждает. Это наблюдение за вашими собственными показателями, а не диагноз.</string>
+    <string name="settings_cycle_detail">Определяет приблизительную фазу менструального цикла по ночному сдвигу температуры кожи, только на этом устройстве. Только для общего представления: это не контрацепция, не прогноз фертильности и не медицинская услуга.</string>
+    <string name="settings_hydration_detail">Добавляет простой журнал жидкости с дневной целью, которая подстраивается под ваш Strain. Нажмите, чтобы добавить глоток, чашку или бутылку, и следите, как заполняется кольцо прогресса. Только на этом телефоне. Ничего не синхронизируется.</string>
+    <string name="settings_autodetect_detail">После синхронизации NOOP просматривает ваш недавний пульс в поисках продолжительного повышенного участка, похожего на тренировку, и предлагает сохранить его. Он только предлагает. Ничего не сохраняется, пока вы не нажмете «Сохранить», и любое предложение можно отклонить. Если выключить, новых предложений не будет; тренировки, уже попавшие в историю, останутся. Намеренно осторожно, поэтому отдельную тренировку можно пропустить. Только на этом телефоне.</string>
+    <string name="settings_keep_screen_detail">Не дает экрану гаснуть, пока вы записываете тренировку, чтобы пульс в реальном времени оставался виден и телефон не затемнялся. Действует только во время записи. Остальное время экран отключается как обычно. Если оставить включенным, батарея расходуется чуть больше, а разблокированный экран остается видимым всю тренировку, поэтому выключите, если это важно.</string>
+    <string name="settings_rhythm_detail">Экспериментальная картина ритма от удара к удару: диаграмма Пуанкаре и простые показатели регулярности по спокойным окнам покоя. Это не ЭКГ и не диагноз; перед включением вы прочитаете краткое предупреждение и примете его.</string>
+    <string name="settings_coach_signals_detail">Если необязательный ИИ-тренер настроен с вашим собственным ключом, в его контекст также попадает краткая сводка ваших самых сильных закономерностей на устройстве и отметок Лабораторного журнала. Только сводка; необработанные данные не покидают телефон. Сначала нужно согласие на данные в самом тренере.</string>
+    <string name="settings_recovery_blurb">Ежедневная оценка готовности в NOOP называется Recovery. Она со временем выучивается по вашему HRV, пульсу покоя и другим данным. Ваша история сохраняется.</string>
+    <string name="settings_recovery_baseline_reset_toast">База Recovery сброшена. NOOP заново изучит ее с этой ночи. Ваша история сохраняется, а на стабилизацию уйдет несколько ночей.</string>
+    <string name="wmc_live_hr_note">Оба передают пульс в реальном времени в NOOP по Bluetooth.</string>
+    <string name="wmc_history_feature">История Sleep, Recovery и Strain</string>
+    <string name="wmc_history_note">История 4.0 полностью расшифрована. На 5/MG расшифровка истории экспериментальная: пульс в реальном времени работает, более глубокая история еще изучается.</string>
+    <string name="wmc_rebroadcast_feature">NOOP ретранслирует ваш пульс (зал / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Источники данных → «Транслировать пульс с этого телефона» превращает ТЕЛЕФОН в стандартный BLE-датчик пульса с тем пульсом, который читает NOOP, поэтому это работает и с 4.0. Это локальный Bluetooth; ничего не покидает телефон.</string>
+    <string name="wmc_own_broadcast_feature">Браслет передает собственный пульс</string>
+    <string name="wmc_own_broadcast_note">4.0 получает запрос через собственную команду трансляции и отвечает, но прочитать обратно, действительно ли она вещает, нельзя, и это подтверждено на одном браслете с одной прошивкой. 5/MG использует настройку прошивки whoop_live_hr_in_adv_ind_pkt, которую NOOP считывает обратно.</string>
+    <string name="wmc_steps_note">4.0 не передает число шагов, поэтому NOOP ОЦЕНИВАЕТ шаги по движению, калибруя по вашему телефону (Настройки → Профиль → Оценка шагов). 5/MG сообщает счетчик движения, который NOOP читает напрямую.</string>
+    <string name="wmc_rename_feature">Переименование Bluetooth-имени браслета</string>
+    <string name="wmc_rename_note">Переименование работает через команду прошивки 4.0; для 5/MG этот путь не поддерживается.</string>
+    <string name="wmc_buzz_feature">Вибрация браслета (будильники, тактильные сигналы, время)</string>
+    <string name="wmc_partly">Частично</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d прием еще в оценке</item>
+        <item quantity="few">%1$d приема еще в оценке</item>
+        <item quantity="many">%1$d приемов еще в оценке</item>
+        <item quantity="other">%1$d приема еще в оценке</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d подталкивание</item>
+        <item quantity="few">%1$d подталкивания</item>
+        <item quantity="many">%1$d подталкиваний</item>
+        <item quantity="other">%1$d подталкивания</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d замедление</item>
+        <item quantity="few">%1$d замедления</item>
+        <item quantity="many">%1$d замедлений</item>
+        <item quantity="other">%1$d замедления</item>
+    </plurals>
+    <string name="goal_start_weight">Начальный вес</string>
+    <string name="goal_start_date">Использовать дату начала</string>
+    <string name="goal_start_reading">Начальное взвешивание: %1$s, %2$s</string>
+    <string name="food_ideas_title">Идеи на сегодня</string>
+    <string name="food_ideas_body">Твои блюда, которые укладываются в остаток на сегодня.</string>
+    <string name="food_ideas_energy">%1$s ккал · %2$s г белка</string>
+    <string name="food_ideas_half">Полпорции</string>
+    <string name="food_ideas_log">Записать %1$s</string>
+    <string name="forge_ts_title">Датчики для тренировок</string>
+    <string name="forge_ts_test">Проверить датчик</string>
     <string name="food_goals_from_plan">Калории и БЖУ берутся из плана питания. Измени их на странице плана вверху раздела «Питание».</string>
     <string name="forge_energy_pace_from_plan">Этот темп задаёт план питания. Измени его на странице плана вверху раздела «Питание».</string>
     <string name="diet_end_question">Завершить план?</string>

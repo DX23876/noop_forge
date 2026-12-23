@@ -1670,6 +1670,7 @@ private struct OnboardingAppleHealthConnect: View {
 
     var body: some View {
         // Nothing to connect on a build Apple Health refuses: the card is left out.
+        // empty-card: it starts drawn; the check only ever takes it away
         card.task { await health.checkSignatureAllowsHealth() }
     }
 

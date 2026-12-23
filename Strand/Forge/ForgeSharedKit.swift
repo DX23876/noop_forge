@@ -356,14 +356,6 @@ enum ForgeEffectWording {
         }
     }
 
-    static func cost(_ cost: ActivityCost) -> String {
-        let points = Int(abs(cost.delta).rounded())
-        if abs(cost.delta) < ActivityCostEngine.barelyMovesPoints {
-            return String(localized: "Sessions like this barely move the next morning's Charge.")
-        }
-        return cost.delta >= 0
-            ? String(localized: "Sessions like this usually cost about \(points) Charge points the next morning.")
-            : String(localized: "Sessions like this usually lift the next morning's Charge by about \(points) points.")
-    }
+    static func cost(_ cost: ActivityCost) -> String { ActivityCostText.card(cost) }
 }
 

@@ -17,7 +17,8 @@ struct ForgeSleepView: View {
 
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var router: NavRouter
-    @EnvironmentObject private var appModel: AppModel
+    /// Only handed on: watching it redrew this whole page with every heart rate.
+    @UnobservedAppModel private var appModel: AppModel
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
@@ -30,6 +31,7 @@ struct ForgeSleepView: View {
     private var model: SleepModel? { presentation?.model }
     /// 0 = the latest night; 1 the one before, and so on (the arrows above the tiles).
     @State private var nightOffset = 0
+    @State private var pickingNight = false
     /// The night offset whose editor should open once that night is on screen (an add refused for lying on
     /// top of it).
     @State private var pendingEdit: Int?
@@ -43,8 +45,9 @@ struct ForgeSleepView: View {
     /// Regularity by wake day: seeded from memory on appear (`memoryConsistencyByDay`), then the 400-day series.
     @State private var consistencyByDay: [String: Double] = [:]
     @State private var readDone = false
-    /// The page has read its nights, or holds the ones it read before.
-    private var loaded: Bool { readDone || presentation != nil }
+    /// The page has read its nights, or holds the ones it read before. A read over the store before its first refresh
+    /// finds no nights, which is not yet "No night recorded".
+    private var loaded: Bool { (readDone && repo.loaded) || presentation?.model != nil }
     /// The felt nights against the measured ones with "With your answer from yesterday", only on the day after a
     /// morning answer fed that comparison (wave 3, `AnswerEchoText.sleepFelt`; Android asks `learned.answerNote`).
     @State private var feltLine: AnswerEchoText.FeltLine?
@@ -89,8 +92,11 @@ struct ForgeSleepView: View {
                         // night found, decided by the shared `SleepFreshness` as on Android and the classic page)
                         // the head says so on its first line and keeps the night it has.
                         if let model, let night {
-                            nightNavigator(night)
-                            ForgeSleepHead(night: night, overline: headOverline(night),
+                            let now = Date()
+                            let isLastNight = Repository.isLastNight(endTs: night.session.endTs, now: now)
+                            nightNavigator(night, isLastNight: isLastNight, now: now)
+                            ForgeSleepHead(night: night,
+                                           overline: isLastNight ? String(localized: "Asleep last night") : String(localized: "Sleep duration"),
                                            rest: restValue(model), gap: ForgeNightNeed.gap(night, repo: repo),
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
                                            typicalNights: summaryFacts(night).typicalAsleepNights,
@@ -125,15 +131,29 @@ struct ForgeSleepView: View {
                             // A night the strap missed entirely is exactly when someone needs this, and
                             // there is no night card below to hang it on.
                             addSleepRow(endTs: Int(Date().timeIntervalSince1970))
+                        } else {
+                            ForgePageLoading(cards: 2)
                         }
                         SleepUndoStrip(editor: editor)
                         // The sections under the head in the wearer's order, arranged by holding one (package 9).
                         if layoutStore.arranging {
                             ForgeArrangeBoard(store: layoutStore, tint: ForgeColor.rest)
                         } else {
+                            if night != nil {
+                                ViewThatFits(in: .horizontal) {
+                                    HStack(spacing: NoopMetrics.gap) {
+                                        sleepShortcuts(proxy)
+                                    }
+                                    .fixedSize(horizontal: true, vertical: false)
+                                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                                        sleepShortcuts(proxy)
+                                    }
+                                }
+                            }
                             ForgeArrangeHint()
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 sleepSection(section).forgeArrangeHold(layoutStore)
+                                    .id(section)
                             }
                             ForgeArrangeFoot(store: layoutStore)
                         }
@@ -252,7 +272,14 @@ struct ForgeSleepView: View {
 
     // MARK: Night navigation
 
-    private func nightNavigator(_ night: Night) -> some View {
+    /// The wake day of every night the arrows page through, newest first, in the order `nightOffset` counts them.
+    private var nightWakeDays: [String] {
+        (presentation?.groups ?? []).map { group in
+            Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(group.map(\.endTs).max() ?? 0)))
+        }
+    }
+
+    private func nightNavigator(_ night: Night, isLastNight: Bool, now: Date) -> some View {
         HStack {
             Button { nightOffset += 1 } label: {
                 Image(systemName: "chevron.left").font(.system(.body, weight: .semibold))
@@ -260,10 +287,26 @@ struct ForgeSleepView: View {
             }
             .accessibilityLabel(Text("Previous night"))
             Spacer()
-            Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                .font(.system(.callout, weight: .semibold))
-                .foregroundStyle(ForgeColor.text)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            VStack(spacing: NoopMetrics.space1) {
+                if isLastNight {
+                    Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
+                        .font(.system(.callout, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                } else {
+                    Text(verbatim: nightDate(night, now: now))
+                        .font(.system(.callout, weight: .semibold))
+                    Text("\(night.onsetText) to \(night.wakeText)")
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondary)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .foregroundStyle(ForgeColor.text)
+            .contentShape(Rectangle())
+            .onTapGesture { pickingNight = true }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text(verbatim: ScoreDayText.pick))
             Spacer()
             Button { if nightOffset > 0 { nightOffset -= 1 } } label: {
                 Image(systemName: "chevron.right").font(.system(.body, weight: .semibold))
@@ -273,6 +316,13 @@ struct ForgeSleepView: View {
             .accessibilityLabel(Text("Next night"))
         }
         .foregroundStyle(ForgeColor.text)
+        .sheet(isPresented: $pickingNight) {
+            ForgeDayPickerSheet(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))),
+                                firstDay: nightWakeDays.last, onPick: { day in
+                // The night of that morning, else the last one before it, else the first.
+                if let index = nightWakeDays.firstIndex(where: { $0 <= day }) ?? nightWakeDays.indices.last { nightOffset = index }
+            })
+        }
     }
 
     // MARK: Head
@@ -289,12 +339,12 @@ struct ForgeSleepView: View {
         }
     }
 
-    /// Which night the head's figures belong to, so a night shown while the newest one is still being
-    /// worked out is named rather than passed off as last night.
-    private func headOverline(_ night: Night) -> String {
-        Repository.isLastNight(endTs: night.session.endTs, now: Date())
-            ? String(localized: "Asleep last night")
-            : String(localized: "Asleep, \(nightDays(night))")
+    /// The wake date of a historical night, including the year when browsing across New Year.
+    private func nightDate(_ night: Night, now: Date) -> String {
+        let wake = Date(timeIntervalSince1970: TimeInterval(night.session.endTs))
+        let style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
+            .locale(AppLanguage.activeLocale)
+        return wake.formatted(Calendar.current.isDate(wake, equalTo: now, toGranularity: .year) ? style : style.year())
     }
 
     /// The night's figures through `NightSummaryFacts`, the resolver the old screen's "Stage breakdown" header
@@ -310,13 +360,12 @@ struct ForgeSleepView: View {
     // MARK: Tonight
 
     /// The night ahead is planned from the LOGICAL day (rolling at 04:00), as Today's tile reads it: at 01:00 the
-    /// alarm that rings next is this morning's (review 2026-12-17). `ForgeToday.plannedBedtime` and `plannedWake`
-    /// apply the rollover themselves, so the card hands them the plain time; shifting it here as well moved the
-    /// night a day back between 04:00 and 08:00 (review 2026-12-18).
+    /// alarm that rings next is this morning's (review 2026-12-17). `ForgeToday.plannedBedtime` applies the rollover
+    /// itself, so the card hands it the plain time; shifting it here as well moved the night a day back between 04:00
+    /// and 08:00 (review 2026-12-18). The alarm is the one that will ring (`NextStrapAlarm`), not the planned wake.
     private var tonightCard: some View {
         let now = Date()
         let bed = ForgeToday.plannedBedtime(now: now)
-        let alarm = Self.wakeText(now: now)
         return NavigationLink(value: MoreDestination.alarms) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 12) {
@@ -337,22 +386,14 @@ struct ForgeSleepView: View {
                     }
                 }
                 Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
-                Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · alarm \(alarm)")
-                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                NextAlarmStatement { alarm in
+                    Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · \(alarm)")
+                        .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
         .buttonStyle(LiquidPressStyle())
-    }
-
-    /// The alarm the smart-alarm row names, the same one the Tonight card names.
-    private var wakeText: String { Self.wakeText(now: Date()) }
-
-    /// Tomorrow's wake time from the same planner the bedtime comes from, on the same logical-day anchor.
-    private static func wakeText(now: Date) -> String {
-        guard let wake = ForgeToday.plannedWake(now: now) else { return "" }
-        // In the reader's clock, as the bedtime above it: "7:00 AM" beside "11:00 PM", not "07:00".
-        return wake.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.activeLocale))
     }
 
     /// "Sat to Sun": the two weekdays the night spans.
@@ -606,12 +647,38 @@ struct ForgeSleepView: View {
 
     // MARK: Sections
 
+    @ViewBuilder private func sleepShortcuts(_ proxy: ScrollViewProxy) -> some View {
+        if layoutStore.layout.visible.contains("tonight") {
+            sleepShortcut("Tonight", symbol: "moon.fill", section: "tonight", proxy: proxy)
+        }
+        if layoutStore.layout.visible.contains("history") {
+            sleepShortcut("History", symbol: "clock.arrow.circlepath", section: "history", proxy: proxy)
+        }
+    }
+
+    private func sleepShortcut(_ title: LocalizedStringKey, symbol: String, section: String,
+                               proxy: ScrollViewProxy) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo(section, anchor: .top) }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(ForgeFont.caption.weight(.semibold))
+                .foregroundStyle(ForgeColor.restInk)
+                .padding(.horizontal, NoopMetrics.space3)
+                .frame(minHeight: NoopButtonMetrics.minHitTarget)
+                .background(Capsule().fill(ForgeColor.fill))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
     /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
     @ViewBuilder private func sleepSection(_ section: String) -> some View {
         switch section {
         case "week":
-            if let wakeKey, night != nil {
-                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: need)
+            if let wakeKey, let night {
+                // The shown night's own need, so the line and the head's "short of your need" name one figure.
+                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: ForgeNightNeed.needMin(night, repo: repo))
             }
         case "stages":
             if let night, night.stages.total > 0 { ForgeStageLanes(night: night) }
@@ -697,16 +764,12 @@ struct ForgeSleepView: View {
                                 needHours: need / 60, rangeDays: historyRange.days)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
-            if let night, let phase = appModel.circadianPhase, phase.confidence != .unreadable {
-                let clock = BodyClockDialCard(estimate: phase,
-                                              actualBedHour: SleepView.localClockHour(night.session.effectiveStartTs),
-                                              actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
-                if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
-            }
             if let night {
+                ForgeSleepBodyClock(night: night)
                 ForgeSimilarNightsCard(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))))
             }
             ForgeBedtimeRegularityCard()
+            ForgeFreeDaySleepCard()
             GoalsContextCard(context: .sleep)
         }
     }
@@ -749,8 +812,11 @@ struct ForgeSleepView: View {
             }
             ForgeGroup {
                 NavigationLink(value: MoreDestination.alarms) {
-                    ForgeRow(systemImage: "alarm.fill", tint: ForgeColor.rest, title: String(localized: "Smart alarm"),
-                             subtitle: String(localized: "Wakes you in a light phase, alarm \(wakeText)"), plainMark: true)
+                    // The strap buzzes at the set time and looks for no light phase, so the row promises none.
+                    NextAlarmStatement { alarm in
+                        ForgeRow(systemImage: "alarm.fill", tint: ForgeColor.rest, title: String(localized: "Alarms"),
+                                 subtitle: alarm, plainMark: true)
+                    }
                 }
                 ForgeRowDivider(inset: 56)
                 NavigationLink(value: MoreDestination.alarms) {
@@ -840,6 +906,22 @@ struct ForgeNightSignalTile: View {
             : last <= lo ? String(localized: "the lowest of the last \(present.count) nights")
             : String(localized: "within the last \(present.count) nights")
         return figure + ", " + place
+    }
+}
+
+/// The body clock on the Sleep page, a view of its own because it shows a value the model publishes: only this card
+/// follows the model, not the page around it.
+private struct ForgeSleepBodyClock: View {
+    let night: Night
+    @EnvironmentObject private var appModel: AppModel
+
+    var body: some View {
+        if let phase = appModel.circadianPhase, phase.confidence != .unreadable {
+            let clock = BodyClockDialCard(estimate: phase,
+                                          actualBedHour: SleepView.localClockHour(night.session.effectiveStartTs),
+                                          actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
+            if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
+        }
     }
 }
 #endif

@@ -424,7 +424,7 @@ private struct HeartRateSection: View {
             } footer: {
                 ChartFooter([
                     ("Zone", hasLiveHR && zone >= 1 ? "Z\(zone)" : "—"),
-                    ("% Max", hasLiveHR ? "\(Int((fraction * 100).rounded()))%" : "—"),
+                    ("% Max", hasLiveHR ? UnitFormatter.percent(fraction * 100) : "—"),
                     ("Max HR", "\(profile.hrMax)"),
                     ("State", hasLiveHR ? String(localized: "STREAMING") : String(localized: "IDLE")),
                 ])

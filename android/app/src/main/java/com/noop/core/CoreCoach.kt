@@ -507,8 +507,24 @@ object CoreCoach {
     }
 
     /** "Ask coach" on a metric: the shared coach starts its short read of [summary]; the chat then follows it. */
-    fun card(title: String, summary: String): Boolean =
-        call("coach.card", JSONObject().put("title", title).put("summary", summary).toString())?.optBoolean("ok") ?: false
+    fun card(title: String, summary: String, questions: List<String>? = null): Boolean {
+        val args = JSONObject().put("title", title).put("summary", summary)
+        questions?.let { args.put("suggestions", org.json.JSONArray(it)) }
+        return call("coach.card", args.toString())?.optBoolean("ok") ?: false
+    }
+
+    /** The coach's tip on a long-term goal's page (iOS `LongTermGoalTipCard`), worded by the core, and the card it opens. */
+    data class GoalTip(val text: String, val heading: String, val action: String, val title: String, val summary: String,
+                       val questions: List<String>)
+
+    /** The tip kept for today, or with [generate] a new one when due (one model call). Null shows no card. Blocking. */
+    fun goalTip(goalId: String, generate: Boolean): GoalTip? {
+        val o = call("coach.goalTip", JSONObject().put("goalId", goalId).put("generate", generate).toString()) ?: return null
+        val text = o.optString("text").takeIf { it.isNotEmpty() } ?: return null
+        val asks = o.optJSONArray("suggestions")
+        return GoalTip(text, o.optString("heading"), o.optString("action"), o.optString("title"), o.optString("summary"),
+                       (0 until (asks?.length() ?: 0)).map { asks!!.getString(it) })
+    }
 
     /**
      * The chat was opened from a main page's header (`CoachEntryPage`): the page and its day ride the coming

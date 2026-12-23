@@ -2421,7 +2421,7 @@ final class AICoachEngine: ObservableObject {
         let id = UUID()
         CaffeineLogStore.shared.log(at: at, mg: mg, id: id)
         pendingReceipts.append(CoachWriteReceipt(kind: .caffeine, at: at, value: mg, ref: id.uuidString))
-        let time = DateFormatter.localizedString(from: at, dateStyle: .none, timeStyle: .short)
+        let time = AppClock.hourMinute(at)
         let amount = mg.map { "\(Int($0.rounded())) mg" } ?? "an unspecified amount of"
         return "Logged \(amount) caffeine at \(time). It appears in the app's Caffeine card, where the user can correct or remove it."
     }
@@ -2621,7 +2621,7 @@ final class AICoachEngine: ObservableObject {
             guard !recent.isEmpty else { return "No caffeine logged in the last \(days) days." }
             var lines = ["CAFFEINE LOG (newest first, last \(days) days):"]
             for i in recent.prefix(30) {
-                let when = DateFormatter.localizedString(from: i.at, dateStyle: .short, timeStyle: .short)
+                let when = i.at.formatted(date: .numeric, time: .shortened)
                 let amount = i.mg.map { "\(Int($0.rounded())) mg" } ?? "unspecified amount"
                 lines.append("  • \(when): \(amount)")
             }
@@ -2661,7 +2661,7 @@ final class AICoachEngine: ObservableObject {
             guard let store = await repo.storeHandle() else { return "Couldn't open the local store." }
             var lines: [String] = []
             for category in LabMarkerCategory.allCases {
-                let rows = (try? await store.labMarkers(deviceId: repo.deviceId, category: category.rawValue)) ?? []
+                let rows = (try? await store.labRecords(deviceId: repo.deviceId, category: category.rawValue)) ?? []
                 for (key, kRows) in Dictionary(grouping: rows, by: { $0.markerKey }) {
                     guard let latest = kRows.sorted(by: { $0.takenAt < $1.takenAt }).last else { continue }
                     let name = MarkerCatalog.definition(for: key)?.displayName ?? key
@@ -4541,7 +4541,8 @@ final class AICoachEngine: ObservableObject {
         }
 
         // The rate verdict, decided in code before the model ever sees it.
-        let gate = GoalSafetyGate.assess(goal: goal, bodyWeightKg: profile.weightKg)
+        let gate = GoalSafetyGate.assess(goal: goal, bodyWeightKg: profile.weightKg, currentWeightKg:
+            goal.kind == .weight ? coachAppHooks().goalTracking.snapshot(for: goal.id)?.measurement?.value : nil)
         if let warning = gate.warning {
             lines.append("GOAL PACE (\(gate.verdict.rawValue)): \(warning)")
         }
@@ -5286,7 +5287,7 @@ final class AICoachEngine: ObservableObject {
         if includeLabBook, let store = await repo.storeHandle() {
             var markerSummaries: [String] = []
             for category in LabMarkerCategory.allCases {
-                let rows = (try? await store.labMarkers(deviceId: repo.deviceId, category: category.rawValue)) ?? []
+                let rows = (try? await store.labRecords(deviceId: repo.deviceId, category: category.rawValue)) ?? []
                 let byKey = Dictionary(grouping: rows, by: { $0.markerKey })
                 for (key, kRows) in byKey {
                     guard let latest = kRows.sorted(by: { $0.takenAt < $1.takenAt }).last else { continue }

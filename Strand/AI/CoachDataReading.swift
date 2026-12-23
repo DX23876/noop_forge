@@ -30,7 +30,11 @@ protocol CoachDataReading: AnyObject {
     func storeHandle() async -> WhoopStore?
     func refresh(days nDays: Int) async
 
-    func workoutRows(days: Int, reconcileHrCap: Int?) async -> [WorkoutRow]
+    /// The workouts the coach may speak about and send to its provider, Strava's held back (`CoachWorkouts`, G8). The
+    /// only reader of workouts for anything that reaches a prompt; `workoutRows` below is its rows.
+    func coachWorkouts(days: Int, reconcileHrCap: Int?) async -> CoachWorkouts
+    /// Every workout, for matching the plan to what was trained on this device. Never put these into a prompt.
+    func planMatchingWorkouts(days: Int) async -> [WorkoutRow]
     func workoutZoneMinutes(from: Int, to: Int, zoneSet: HRZoneSet, source: String) async -> [Double]?
     func strapSessionEnergy(for rows: [WorkoutRow], maxDays: Int) async -> [String: Double]
     func resolvedStrengthHistory(days: Int) async -> ResolvedStrengthHistory
@@ -103,6 +107,9 @@ protocol CoachDataReading: AnyObject {
 /// Repository's default arguments, for callers holding the protocol.
 extension CoachDataReading {
     func refresh() async { await refresh(days: 120) }
+    func workoutRows(days: Int, reconcileHrCap: Int?) async -> [WorkoutRow] {
+        await coachWorkouts(days: days, reconcileHrCap: reconcileHrCap).rows
+    }
     func workoutRows(days: Int = 4000) async -> [WorkoutRow] { await workoutRows(days: days, reconcileHrCap: nil) }
     func workoutZoneMinutes(from: Int, to: Int, zoneSet: HRZoneSet) async -> [Double]? {
         await workoutZoneMinutes(from: from, to: to, zoneSet: zoneSet, source: "")

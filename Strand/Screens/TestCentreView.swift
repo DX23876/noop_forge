@@ -19,6 +19,9 @@ import StrandCore
 /// link in. No em-dash in any string here.
 struct TestCentreView: View {
     @EnvironmentObject var model: AppModel
+    /// The nights behind the HRV readiness line and the active device: watched here, so the page does not depend on the
+    /// model publishing for some other reason after a refresh.
+    @EnvironmentObject var repo: Repository
     /// Read, not watched. `LiveState` publishes with every heart rate and R-R value, and watching it ran this
     /// whole page again several times a second while it was open. `liveFacts` runs it again only when one of
     /// the strap facts this page prints moves (connection, bond, worn, the 5/MG probe results).
@@ -165,7 +168,7 @@ struct TestCentreView: View {
 
     /// True while the Apple Watch is the active device: the strap probes (connection, battery, raw data,
     /// 5/MG diagnostics) have nothing to talk to, so they stay out of the page.
-    private var watchActive: Bool { model.repo.activeDeviceIsAppleWatch }
+    private var watchActive: Bool { repo.activeDeviceIsAppleWatch }
 
     /// The "whole app" report profile for the section-3 manual Report button. master is not a registry
     /// mode (it has no wear-and-capture flow), so the deep-link self-applies the test:all label via this.
@@ -278,7 +281,7 @@ struct TestCentreView: View {
                     // Attribute what we know and no more: the command sequence for a 4.0 is in the
                     // code, the decoder knows its frame shape, and nobody here owns one to try it on.
                     Text("On a WHOOP 4.0 this has never been confirmed on real hardware. If nothing records, that result is worth a bug report with your strap log. That is how the 4.0 side gets fixed.")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarningForeground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 NavigationLink {
@@ -666,7 +669,7 @@ struct TestCentreView: View {
 
     /// The strap log with its diagnostic header, offered through the share sheet. Says so while it is being put
     /// together and ignores a second tap meanwhile.
-    private func saveStrapLog() { logBuilder.shareLog(live: live, repo: model.repo) }
+    private func saveStrapLog() { logBuilder.shareLog(live: live, repo: repo) }
 
     // MARK: - Section 3: Export and auto-export (manual Report + scheduled export)
 
@@ -681,7 +684,7 @@ struct TestCentreView: View {
                     // A generic "whole app" report: the master profile so the deep-link self-applies the
                     // test:all label. master is not in the registry (it is not a wear-and-capture mode), so
                     // build the lightweight mode inline.
-                    report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
+                    report.start(mode: TestCentreView.masterReportMode, live: live, repo: repo)
                 }
                 Text("Builds a redacted .zip, shows you exactly what it contains, then opens a prefilled GitHub issue. You attach the file on the next screen.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -782,7 +785,7 @@ struct TestCentreView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     SettingsSubAction(title: "Report a bug with my log",
                                       hint: Text("Builds a redacted .zip and shows you what it contains.")) {
-                        report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
+                        report.start(mode: TestCentreView.masterReportMode, live: live, repo: repo)
                     }
                     LogBuildStatus(builder: report.builder)
                 }
@@ -799,6 +802,7 @@ struct TestCentreView: View {
                 SettingsSubLink(title: "Test modes", hint: Text("Per area: strap, sleep, workouts and more")) {
                     ScreenScaffold(title: "Test modes") { domainModesCard }
                 }
+                SettingsSubLink(title: "Training sensors", hint: Text("New, please test")) { SensorTestView() }
                 if !watchActive {
                     SettingsSubLink(title: "Raw-data collector",
                                     hint: Text(is5MG ? "5.0 and MG" : "4.0, unconfirmed on real hardware")) {
@@ -904,52 +908,24 @@ struct TestCentreView: View {
         }
     }
 
-    /// The inline, opt-in HRV-readiness reading rendered under the "HRV readiness (Plews/Altini)" toggle when
-    /// the flag is on, so the toggle's own effect is visible in place. Reads the SAME repo-merged nightly
-    /// `DailyMetric.avgHrv` series (oldest-first) the recovery UI has and runs it through the pure
-    /// `HRVReadiness` engine; it never touches the default Charge ring or analyzeDay. Below
-    /// `HRVReadiness.minNights` valid nights it shows the honest calibrating count, never a fabricated tier.
-    /// Twin of the Android `HrvReadinessReadoutTC`.
+    /// The reading under the "HRV readiness (Plews/Altini)" toggle: the one the HRV page states (`HRVWeek`), with the
+    /// engine's extra note on a falling spread. It never touches the Charge ring or `analyzeDay`. Twin of the Android
+    /// `HrvReadinessReadoutTC`.
     @ViewBuilder private var hrvReadinessReadout: some View {
-        let result = HRVReadiness.evaluate(avgHrv: model.repo.days.map { $0.avgHrv })
+        let nights = repo.days.compactMap { day in day.avgHrv.map { (day: day.day, ms: $0) } }
+        let outcome = HRVWeek.read(nights, today: Repository.logicalDayKey(Date()))
         VStack(alignment: .leading, spacing: 2) {
-            if let r = result {
-                let label = hrvTierLabel(r.tier)
-                Text("HRV readiness (experimental): \(label.word)")
-                    .font(StrandFont.subhead).foregroundStyle(label.color)
-                let base = Int(r.baseline7Ms.rounded())
-                let lo = Int(r.normalLowMs.rounded())
-                let hi = Int(r.normalHighMs.rounded())
-                let watch = r.overreachingWatch ? ", overreaching watch" : ""
+            Text(HRVWeekText.line(outcome))
+                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+            if case .reading(let r) = outcome {
+                let base = Int(r.weekMs.rounded())
+                let lo = Int(r.lowMs.rounded())
+                let hi = Int(r.highMs.rounded())
+                let watch = HRVReadiness.evaluate(avgHrv: nights.map(\.ms))?.overreachingWatch == true ? ", overreaching watch" : ""
                 Text("7-night baseline \(base) ms, normal \(lo) to \(hi) ms\(watch)")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("HRV readiness (experimental)")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textTertiary)
-                Text("Calibrating (\(hrvValidNightCount)/\(HRVReadiness.minNights) nights)")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
-        }
-    }
-
-    /// Tier -> (label word, colour). A plain function (NOT a result-builder switch) so the readiness switch
-    /// never lands inside the `@ViewBuilder` body above. Twin of the Android `when (result.tier)` mapping.
-    private func hrvTierLabel(_ tier: ReadinessTier) -> (word: String, color: Color) {
-        switch tier {
-        case .primed:     return ("primed", StrandPalette.statusPositive)
-        case .normal:     return ("normal", StrandPalette.textPrimary)
-        case .suppressed: return ("suppressed", StrandPalette.statusWarning)
-        }
-    }
-
-    /// Valid-night count for the calibrating readout, counted the same way the engine's gate does (the shared
-    /// `Baselines.hrvCfg` bounds) so the "N/minNights" it shows matches when a reading will first appear.
-    private var hrvValidNightCount: Int {
-        let cfg = Baselines.hrvCfg
-        return model.repo.days.reduce(0) { acc, d in
-            if let v = d.avgHrv, cfg.minVal <= v && v <= cfg.maxVal { return acc + 1 }
-            return acc
         }
     }
 
@@ -961,7 +937,7 @@ struct TestCentreView: View {
         Baselines.recalibrateRecoveryBaselines()
         Task {
             await model.intelligence.analyzeRecent()
-            await model.repo.refresh()
+            await repo.refresh()
         }
         infoTitle = String(localized: "Charge baseline recalibrating")
         infoMessage = String(localized: "NOOP will re-learn your baseline from tonight's data onward. Your history is kept, and it takes a few nights to settle.")
@@ -989,7 +965,7 @@ struct TestCentreView: View {
         skinTempBackfillRunning = true
         skinTempBackfillStatus = String(localized: "Backfilling…")
         Task { @MainActor in
-            guard let store = await model.repo.storeHandle() else {
+            guard let store = await repo.storeHandle() else {
                 skinTempBackfillStatus = String(localized: "No on-device store yet.")
                 skinTempBackfillRunning = false
                 return
@@ -1001,7 +977,7 @@ struct TestCentreView: View {
             skinTempBackfillStatus = line
             skinTempBackfillRunning = false
             // Refresh so the newly-filled absolutes show in the charts/explorer.
-            await model.repo.refresh()
+            await repo.refresh()
         }
     }
 

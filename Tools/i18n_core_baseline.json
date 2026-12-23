@@ -14,10 +14,6 @@
       "This draft is no longer waiting for review.",
       "You already have %lld active goals. Close or set one aside first."
     ],
-    "Packages/StrandAnalytics/Sources/StrandAnalytics/ActivityCostEngine.swift": [
-      "Sessions like this barely move your next-day Charge (n=\\(…)).",
-      "Sessions like this usually \\(…) about \\(…) Charge "
-    ],
     "Packages/StrandAnalytics/Sources/StrandAnalytics/BehaviorInsights.swift": [
       "On days you logged ‘\\(…)’, \\(…) was \\(…) "
     ],

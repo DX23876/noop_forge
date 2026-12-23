@@ -176,7 +176,8 @@ public enum PlanFeedback {
         // Room left in the week per family under the weekly cap.
         var room: [PlannedDay.Family: Double] = [:]
         for f in Set(plan.week(week).map(\.family)) {
-            guard let cap = StudioGrowthCaps.limits(family: f, previous: previous, daysAhead: ahead, profile: profile).week
+            guard let cap = StudioGrowthCaps.limits(family: f, previous: previous, daysAhead: ahead, profile: profile,
+                                                    engine: plan.engineVersion).week
             else { continue }
             let now = plan.week(week).filter { PlanRepair.grows($0) && $0.family == f }.map(minutes).reduce(0, +)
             room[f] = max(0, cap - now)
@@ -192,7 +193,7 @@ public enum PlanFeedback {
                     let now = minutes(s)
                     var target = now * (1 + StudioConstants.feedbackVolumeStep)
                     if let cap = StudioGrowthCaps.limits(family: s.family, previous: previous, daysAhead: ahead,
-                                                         profile: profile).session { target = min(target, cap) }
+                                                         profile: profile, engine: plan.engineVersion).session { target = min(target, cap) }
                     if let r = room[s.family] { target = min(target, now + r) }
                     if let dayLimit { target = min(target, now + max(0, dayLimit - used)) }
                     guard target >= now + 1, let grown = grow(s, e, from: now, to: target) else { return s }

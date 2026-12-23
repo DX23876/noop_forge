@@ -81,7 +81,7 @@ object CoreShadow {
         // An unreadable registry keeps the list the core already has (null) instead of narrowing it.
         val registered = app?.let { a ->
             runCatching {
-                kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { a.deviceRegistry.all() }
+                kotlinx.coroutines.runBlocking { a.deviceRegistry.all() }
             }.onFailure { Log.w(TAG, "registry unreadable; the core keeps its registered straps: ${it.message}") }
                 .getOrNull()
         }?.let(::registeredWhoopIds)
@@ -150,6 +150,7 @@ object CoreShadow {
             .put("home", File(context.filesDir, "core-home").apply { mkdirs() }.path)
         // Always named, English included: "no table" and "nobody told us" must not look the same.
         args.put("lang", languageTag(context))
+        putConventions(context, args)
         localizationFile(context, dir)?.let { args.put("l10n", it.path) }
         val result = SwiftCore.call("core.setResources", args.toString())
         val ready = runCatching { org.json.JSONObject(result.orEmpty()).optBoolean("ok") }.getOrDefault(false)
@@ -220,11 +221,33 @@ object CoreShadow {
         context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
     }.getOrNull()
 
+    /** The language, region and clock the core was last given; null before its start. */
+    @Volatile
+    private var sentConventions: String? = null
+
+    private fun conventions(context: Context): String =
+        languageTag(context) + (if (com.noop.ui.ClockPrefs.uses24Hour(context)) "|24" else "|12")
+
+    /**
+     * How the app writes numbers, dates and times, for the text the core writes: Foundation on Android knows neither
+     * the phone's region nor its 24-hour switch and would use English marks in every language. The region comes from
+     * the same tag as the language, as the Compose screens' own numbers do.
+     */
+    private fun putConventions(context: Context, args: org.json.JSONObject) {
+        args.put("region", java.util.Locale.forLanguageTag(languageTag(context)).country)
+        args.put("clock24", com.noop.ui.ClockPrefs.uses24Hour(context))
+        sentConventions = conventions(context)
+    }
+
+    /** Whether the phone's language, region or 24-hour switch changed since the core was told, while the app was away. */
+    fun conventionsChanged(context: Context): Boolean = sentConventions.let { it != null && it != conventions(context) }
+
     /** Re-reads the language after the wearer picked another one in Settings, without restarting the core. */
     fun applyLanguage(context: Context) {
         if (!SwiftCore.available) return
         val dir = File(context.filesDir, "core-resources").apply { mkdirs() }
         val args = org.json.JSONObject().put("lang", languageTag(context))
+        putConventions(context, args)
         localizationFile(context, dir)?.let { args.put("l10n", it.path) }
         SwiftCore.call("core.setLanguage", args.toString())
         noteDataChanged()

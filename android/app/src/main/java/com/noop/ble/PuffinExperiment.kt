@@ -132,7 +132,7 @@ class PuffinExperiment(
         set(v) = prefs.edit().putBoolean(KEY_PPG_HR_SUBLAG_INTERP, v).apply()
 
     /** True if the user opted in to the experimental "HRV readiness (Plews/Altini)" tier readout (default
-     *  false): a read-only Test Centre readout of the SWC log-HRV tier ([com.noop.analytics.HRVReadiness]).
+     *  false): a read-only Test Centre readout of the SWC log-HRV tier ([com.noop.core.CoreHrvWeek]).
      *  It changes NOTHING downstream — the Charge ring stays byte-identical whether on or off; it only
      *  surfaces the tier + baseline band in the Experimental algorithms card. Rough / early (n=1, not yet
      *  validated against varying real data). Mirrors the macOS `PuffinExperiment.hrvReadinessKey`. */

@@ -243,7 +243,7 @@ extension SettingsPageContent {
                 if vo2maxFormulaHint {
                     Text("Estimated from a formula that is not validated above a BMI of 40, so it can read well above your real value. A measurement is more accurate: an outdoor walk with an Apple Watch, or a lab value entered here.")
                         .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.statusWarning)
+                        .foregroundStyle(StrandPalette.statusWarningForeground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 rowDivider
@@ -566,7 +566,7 @@ extension SettingsPageContent {
         if profile.hrZoneConfig.mode == .bpm {
             bounds = zones.map { String(format: "%.0f", $0.lower.rounded()) }.joined(separator: "/") + " bpm"
         } else {
-            bounds = zones.map { HRZoneEditorSheet.percentText($0.lowerPct) }.joined(separator: "/") + "%"
+            bounds = UnitFormatter.percentText(zones.map { HRZoneEditorSheet.percentText($0.lowerPct) }.joined(separator: "/"))
         }
         return String(localized: "Custom · \(bounds)")
     }

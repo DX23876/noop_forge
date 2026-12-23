@@ -7,6 +7,9 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Cadence", "lang": ["fr"], "kind": "cognate", "reason": "cadence is the French word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Circuit", "lang": ["fr"], "kind": "cognate", "reason": "the French word for a round of exercises is the same"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Pump", "lang": ["de", "it"], "kind": "cognate", "reason": "lifters say Pump in German and Italian"},
     {"catalog": "android/app/src/main/res", "key": "w2_missed_no", "lang": ["es", "it"], "kind": "cognate", "reason": "no is the Spanish and Italian word"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "8 × 400 m", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "unit", "reason": "an interval workout written in numbers and metres"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Tabata 8 × 20/10", "lang": ["de", "es", "fr", "it", "pt-PT", "pl", "zh-Hans", "zh-Hant"], "kind": "name", "reason": "Tabata is the protocol's name; the rest is numbers"},
@@ -785,7 +788,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %@", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %@", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld%%", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld%%", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld–%lld BPM", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Zone %lld · %lld–%lld BPM", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
@@ -1726,7 +1728,6 @@
     {"catalog": "android/app/src/main/res", "key": "trends_min", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "android/app/src/main/res", "key": "trends_min", "lang": ["it"], "kind": "unit", "reason": "same in Italian"},
     {"catalog": "android/app/src/main/res", "key": "trends_min", "lang": ["pl"], "kind": "cognate", "reason": "same in Polish"},
-    {"catalog": "android/app/src/main/res", "key": "trends_tl_legend_atl", "lang": ["fr"], "kind": "unit", "reason": "unit/format/code-like label"},
     {"catalog": "android/app/src/main/res", "key": "units_miles", "lang": ["fr"], "kind": "unit", "reason": "unit/format/code-like label"},
     {"catalog": "android/app/src/main/res", "key": "workout_action_pause", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "android/app/src/main/res", "key": "workout_action_pause", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
@@ -1785,7 +1786,11 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "https://receiver.example/push", "lang": "*", "kind": "code", "reason": "an example address shown as a text field placeholder"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Messages", "lang": ["fr"], "kind": "cognate", "reason": "messages is the French word"},
     {"catalog": "android/app/src/main/res", "key": "f_messages", "lang": ["fr"], "kind": "cognate", "reason": "messages is the French word"},
-    {"catalog": "android/app/src/main/res", "key": "f_cycle", "lang": ["fr"], "kind": "cognate", "reason": "cycle is the French word"}
+    {"catalog": "android/app/src/main/res", "key": "f_cycle", "lang": ["fr"], "kind": "cognate", "reason": "cycle is the French word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld fl oz", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "unit", "reason": "the US unit, written as on the bottle"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Trail", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "cognate", "reason": "the sport is called trail in this language"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Wind %@", "lang": ["de"], "kind": "cognate", "reason": "Wind is the German word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "100 miles", "lang": ["fr"], "kind": "cognate", "reason": "the race distance is called 100 miles in French"}
   ],
   "stale": [
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "Presence", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},

@@ -198,7 +198,7 @@ struct MomentumView: View {
                 HStack(alignment: .top, spacing: 16) {
                     if let p = m.progress {
                         GlowRing(fraction: p.fraction, value: p.fraction * 100,
-                                 format: { "\(Int($0.rounded()))%" },
+                                 format: { UnitFormatter.percent($0) },
                                  color: tint(m), diameter: 78, lineWidth: 8)
                     } else {
                         iconTile(m, size: 56, symbolSize: 24)

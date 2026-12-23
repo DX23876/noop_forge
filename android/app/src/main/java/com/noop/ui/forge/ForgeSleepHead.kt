@@ -37,10 +37,6 @@ import com.noop.core.CoreRead
 import com.noop.data.DailyMetric
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -50,8 +46,8 @@ import kotlin.math.roundToInt
  * (`SleepNeedGap`), so it names the same minutes as iOS for the same night and need.
  */
 @Composable
-internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night, zone: ZoneId, rest: Double?,
-                            needMin: Double, days: List<DailyMetric>, latestWakeTs: Long?,
+internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night, rest: Double?,
+                            needMin: Double, days: List<DailyMetric>, latestWakeTs: Long?, isLastNight: Boolean,
                             onDuration: () -> Unit, onRest: () -> Unit) {
     val colors = Forge.colors
     val asleep = SleepSummary.of(night).asleepMin.toDouble()
@@ -60,12 +56,7 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
     }
     val facts = rememberNightFacts(night, days)
     val typical = facts?.typicalAsleepMin
-    // "Asleep last night" only for the night that woke today; an older night is named by its two weekdays.
-    val weekday = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
-    val overline = if (com.noop.ui.isLastNight(night.endTs, java.time.ZonedDateTime.now(zone)))
-        stringResource(R.string.forge_sh_asleep_last_night)
-    else stringResource(R.string.forge_sh_asleep_days, stringResource(R.string.forge_sleep_days,
-        Instant.ofEpochSecond(night.startTs).atZone(zone).format(weekday), Instant.ofEpochSecond(night.endTs).atZone(zone).format(weekday)))
+    val overline = stringResource(if (isLastNight) R.string.forge_sh_asleep_last_night else R.string.forge_sleep_duration_tile)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SleepFreshnessCard(viewModel, latestWakeTs, embedded = true)

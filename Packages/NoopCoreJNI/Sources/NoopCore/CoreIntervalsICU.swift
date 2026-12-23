@@ -94,16 +94,46 @@ extension CoreCall {
             return icuObject(fields.merging(await statusFields(sync)) { first, _ in first })
         }
 
+        func planOutInput() async -> IntervalsICUPlanOutInput {
+            IntervalsICUPlanOutInput(profile: await AthleteModelPass.latest(store: store),
+                                     populationMaxHeartRate: (args["populationMaxHR"] as? NSNumber)?.doubleValue) {
+                StudioSessionText.title($0)
+            }
+        }
+        /// One send to the calendar or one clearing of it, with the status after it.
+        func sendPlan(_ sync: IntervalsICUSync, clear: Bool) async -> [String: Any] {
+            let before = icuDecode(IntervalsICUDirectionStatus.self, args["planOutStatus"]) ?? .init()
+            let at = Int(now.timeIntervalSince1970)
+            do {
+                let result: IntervalsICUPlanOutResult?
+                if clear { result = .init(removed: try await sync.clearPlan()) }
+                else { result = try await sync.sendPlan(await planOutInput()) }
+                guard let result else { return ["ran": false] }
+                return ["ran": true, "sent": result.sent, "removed": result.removed,
+                        "planOutStatus": icuJSON(before.succeeded(count: result.sent + result.removed, now: at))]
+            } catch {
+                let failure = error as? IntervalsICUError
+                var out: [String: Any] = ["ran": true, "error": failure?.rawValue ?? "storeUnavailable"]
+                if let failure { out["planOutStatus"] = icuJSON(before.failed(failure, now: at)) }
+                return out
+            }
+        }
+
         switch op {
         case "intervalsICU.settings.read":
             // The stored settings with every switch spelled out and its default filled in.
             return CoreRead.json(settings.normalized)
 
         case "intervalsICU.settings.write":
-            // One change to the passed settings: `athleteId`, `direction` with `enabled` or `mode`, `field` with `on`.
+            // One change to the passed settings: `athleteId`, `direction` with `enabled` or `mode`, `field` with `on`,
+            // `sendsPlannedSessions`.
             // Answers the normalized settings to store, or an error for a change it does not know.
             var changed = settings
-            if let athlete = args["athleteId"] as? String { changed.athleteID = athlete }
+            if let athlete = args["athleteId"] as? String {
+                // Another account has its own calendar, so the wearer decides again.
+                if athlete != changed.athleteID { changed.sendsPlannedSessions = false }
+                changed.athleteID = athlete
+            }
             if let raw = args["direction"] as? String {
                 guard let direction = IntervalsICUDirection(rawValue: raw) else { return #"{"error":"unknownDirection"}"# }
                 if let on = args["enabled"] as? Bool { changed.setEnabled(on, direction) }
@@ -117,6 +147,7 @@ extension CoreCall {
                 else { return #"{"error":"unknownField"}"# }
                 changed.setOn(on, field)
             }
+            if let on = args["sendsPlannedSessions"] as? Bool { changed.sendsPlannedSessions = on }
             return CoreRead.json(changed.normalized)
 
         case "intervalsICU.status.read":
@@ -131,6 +162,28 @@ extension CoreCall {
                 return icuObject(["ok": true, "athleteId": athlete.id.map { $0 as Any } ?? NSNull(),
                                   "name": athlete.name.map { $0 as Any } ?? NSNull()])
             } catch { return icuObject(["error": (error as? IntervalsICUError)?.rawValue ?? "network"]) }
+
+        case "intervalsICU.calendar.preview":
+            // The planned sessions a send would put on the calendar, as if the wearer's switch were on: `rows`
+            // `[{id, day, name, minutes, stepsMissing}]`, `removing`, `unchanged`, `empty`, and `left` (entries of
+            // Forge's still there from today on). `populationMaxHR` as for a file.
+            do {
+                let sync = makeSync()
+                let preview = try await sync.previewPlanOut(await planOutInput())
+                var out = icuJSON(preview) as? [String: Any] ?? [:]
+                out["empty"] = preview.isEmpty
+                out["left"] = try await sync.planOutRemovals().count
+                return icuObject(out)
+            } catch { return icuObject(["error": (error as? IntervalsICUError)?.rawValue ?? "storeUnavailable"]) }
+
+        case "intervalsICU.calendar.send", "intervalsICU.calendar.clear":
+            // Sends what is new or changed and takes off what left the plan (`ran` false without
+            // `settings.sendsPlannedSessions`), or takes every entry from today on off. `planOutStatus` goes in and
+            // comes back for Kotlin to store.
+            guard await CoreIntervalsICU.shared.begin() else { return #"{"error":"busy"}"# }
+            let answer = await sendPlan(makeSync(), clear: op.hasSuffix("clear"))
+            await CoreIntervalsICU.shared.end()
+            return icuObject(answer)
 
         case "intervalsICU.preview":
             let preview = await makeSync().previewWellness(days: days(), pounds: args["pounds"] as? Bool ?? false)
@@ -160,6 +213,10 @@ extension CoreCall {
                 "stoppedBy": result.stoppedBy.map { $0 as Any } ?? NSNull()]
             answer.merge(await statusFields(sync)) { first, _ in first }
             if result.stoppedBy == IntervalsICUError.unauthorized.rawValue { answer["error"] = result.stoppedBy }
+            // The planned sessions last, once the wearer has sent them the first time.
+            if result.stoppedBy == nil, settings.sendsPlannedSessions {
+                answer["calendar"] = await sendPlan(sync, clear: false)
+            }
             await CoreIntervalsICU.shared.end()
             return icuObject(answer)
 

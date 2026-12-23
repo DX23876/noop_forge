@@ -635,30 +635,65 @@ public enum CausalWeightResolver {
     /// confidence by the caller.
     public static func weight(at timestamp: Int, observations: [CausalWeightObservation],
                               calendar: Calendar = .current) -> Double? {
-        let eligible = observations.filter {
-            $0.timestamp <= timestamp && $0.weightKg.isFinite && (25...350).contains($0.weightKg)
-        }
-        var byDay: [Date: CausalWeightObservation] = [:]
-        for row in eligible.sorted(by: { $0.timestamp < $1.timestamp }) {
-            let day = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(row.timestamp)))
-            if let old = byDay[day], old.source.rawValue > row.source.rawValue { continue }
-            byDay[day] = row
-        }
-        let rows = byDay.sorted { $0.key < $1.key }
-        guard let last = rows.last,
-              timestamp - Int(last.key.timeIntervalSince1970) <= 90 * 86_400 else { return nil }
-        var smoothed: Double?
+        CausalWeightHistory(observations, calendar: calendar).weight(at: timestamp)
+    }
+}
+
+/// The weigh-ins prepared once for many questions. A caller that asks for the weight of every day used to filter,
+/// sort and place all weigh-ins on calendar days again for each of them, days times weigh-ins, partly on the main
+/// thread at launch (2026-12-22). The answers are `CausalWeightResolver.weight`'s, which asks this.
+public struct CausalWeightHistory: Sendable {
+    private struct Entry: Sendable {
+        let timestamp: Int
+        let weightKg: Double
+        let source: Int
+        /// Start of the local day, and how many calendar days the day before it in the history lies back; 0 for a
+        /// further weigh-in of the same day.
+        let dayStart: Int
+        let gap: Int
+    }
+
+    private let entries: [Entry]
+
+    public init(_ observations: [CausalWeightObservation], calendar: Calendar = .current) {
+        var out: [Entry] = []
         var previousDay: Date?
-        for (day, row) in rows {
-            if let current = smoothed, let previousDay {
-                let gap = max(1, calendar.dateComponents([.day], from: previousDay, to: day).day ?? 1)
-                let keep = pow(dayDecay, Double(gap))
-                smoothed = (1 - keep) * row.weightKg + keep * current
-            } else {
-                smoothed = row.weightKg
+        for row in observations.filter({ $0.weightKg.isFinite && (25...350).contains($0.weightKg) })
+            .sorted(by: { $0.timestamp < $1.timestamp }) {
+            let day = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(row.timestamp)))
+            var gap = 0
+            if day != previousDay {
+                gap = previousDay.map { max(1, calendar.dateComponents([.day], from: $0, to: day).day ?? 1) } ?? 1
+                previousDay = day
             }
-            previousDay = day
+            out.append(Entry(timestamp: row.timestamp, weightKg: row.weightKg, source: row.source.rawValue,
+                             dayStart: Int(day.timeIntervalSince1970), gap: gap))
         }
+        entries = out
+    }
+
+    public func weight(at timestamp: Int) -> Double? {
+        var smoothed: Double?
+        var day: Entry?
+        var gap = 1
+        func close(_ row: Entry) {
+            guard let current = smoothed else { smoothed = row.weightKg; return }
+            let keep = pow(CausalWeightResolver.dayDecay, Double(gap))
+            smoothed = (1 - keep) * row.weightKg + keep * current
+        }
+        for entry in entries {
+            guard entry.timestamp <= timestamp else { break }
+            if let held = day, entry.gap == 0 {
+                // The day's last weigh-in counts, and a manual one is not replaced by Health.
+                if held.source <= entry.source { day = entry }
+            } else {
+                if let held = day { close(held) }
+                day = entry
+                gap = entry.gap
+            }
+        }
+        guard let last = day, timestamp - last.dayStart <= 90 * 86_400 else { return nil }
+        close(last)
         return smoothed
     }
 }

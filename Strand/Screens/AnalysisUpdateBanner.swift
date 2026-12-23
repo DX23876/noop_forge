@@ -72,9 +72,10 @@ struct AnalysisUpdateBanner: View {
         }
         .animation(NoopMotion.card, value: visible)
         .animation(NoopMotion.card, value: outcome)
+        // empty-card: the only view of a `safeAreaInset` at every call site; there SwiftUI runs it even when empty
         .task(id: phase) { await follow(phase) }
         #if DEBUG
-        .task { await runDemo() }
+        .task { await runDemo() } // empty-card: as above
         #endif
     }
 

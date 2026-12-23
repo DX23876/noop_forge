@@ -134,7 +134,7 @@ struct HydrationView: View {
                 HStack(spacing: NoopMetrics.space2) {
                     forgeDrinkButton("Sip", systemImage: "drop", ml: HydrationGoal.sipML)
                     forgeDrinkButton("Cup", systemImage: "cup.and.saucer.fill", ml: HydrationStore.localCupML)
-                    forgeDrinkButton("Bottle", systemImage: "drop.fill", ml: HydrationGoal.bottleML)
+                    forgeDrinkButton("Bottle", systemImage: "waterbottle.fill", ml: HydrationGoal.bottleML)
                 }
                 HStack(spacing: NoopMetrics.space2) {
                     Button { Task { await add(ml: customSizeML) } } label: {
@@ -247,7 +247,7 @@ struct HydrationView: View {
             HStack(spacing: NoopMetrics.gap) {
                 logButton("Sip", systemImage: "drop", ml: HydrationGoal.sipML)
                 logButton("Cup", systemImage: "cup.and.saucer.fill", ml: HydrationStore.localCupML)
-                logButton("Bottle", systemImage: "drop.fill", ml: HydrationGoal.bottleML)
+                logButton("Bottle", systemImage: "waterbottle.fill", ml: HydrationGoal.bottleML)
             }
             // #798 - a custom container the user sizes themselves. Tapping logs it; the pencil opens the
             // size editor so a one-off mug / flask / glass can be set once and reused.

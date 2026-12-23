@@ -25,9 +25,12 @@ import com.noop.notif.ScheduledReportPolicy
 import com.noop.ui.AppViewModel.ActiveWorkout
 import com.noop.ui.AppViewModel.FitnessTestRun
 import com.noop.ui.AppViewModel.GuideView
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -129,14 +132,24 @@ internal class WorkoutsController(
      * Starts the fitness test (Q78, owner 2026-12-01: nothing typed): a walking or running workout with its route,
      * then once a second the core's rule (`fitness.progress`) reads the elapsed time, the route's distance and the
      * pulse until the walk reaches a mile or the run twelve minutes. The result is stored and the strap buzzes; the
-     * workout goes on until the wearer ends it.
+     * workout goes on until the wearer ends it. [onStarted] runs once a workout is running, so the page that shows it
+     * opens on one: the core names the sport first, off the main thread.
      */
-    fun startFitnessTest(kind: String) {
-        if (_activeWorkout.value != null) return
-        val sportName = com.noop.core.CoreFitness.sport(kind)
-        val sport = WorkoutSport.all.firstOrNull { it.name == sportName } ?: WorkoutSport.default
-        startWorkout(sport, gpsEnabled = true)
-        val started = _activeWorkout.value ?: return
+    fun startFitnessTest(kind: String, onStarted: () -> Unit = {}) {
+        if (_activeWorkout.value != null) { onStarted(); return }
+        scope.launch {
+            val sportName = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.sport(kind) }
+            val sport = WorkoutSport.all.firstOrNull { it.name == sportName } ?: WorkoutSport.default
+            // A workout started meanwhile, or an interrupted one coming back, is not a test.
+            if (_activeWorkout.value == null) {
+                startWorkout(sport, gpsEnabled = true) { trackFitnessTest(kind, sport); onStarted() }
+            } else onStarted()
+        }
+    }
+
+    /** Follows the test in the workout that just started for it, once a second. */
+    private fun trackFitnessTest(kind: String, sport: Sport) {
+        val started = _activeWorkout.value?.takeIf { it.sport == sport && it.gpsEnabled } ?: return
         _fitnessTest.value = FitnessTestRun(kind, started.startMs)
         fitnessTestJob?.cancel()
         fitnessTestJob = scope.launch {
@@ -164,25 +177,38 @@ internal class WorkoutsController(
         }
     }
 
-    /** Begin a workout for [sport]; start GPS route tracking when [gpsEnabled]. Single buzz confirms. */
+    /**
+     * Begin a workout for [sport]; start GPS route tracking when [gpsEnabled]. Single buzz confirms. [onStarted] runs
+     * once a workout is running, which is at once except in the moment after a launch while an interrupted one is
+     * still being read back: the start then follows that read, so it neither freezes the tap nor overwrites it.
+     */
     fun startWorkout(sport: Sport = WorkoutSport.default, gpsEnabled: Boolean = false,
-                     targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext)) {
-        if (_activeWorkout.value != null) return
+                     targetZone: Int? = WorkoutVoicePrefs.targetZone(appContext), onStarted: () -> Unit = {}) {
+        interrupted?.takeIf { !it.isCompleted }?.let { reading ->
+            scope.launch { reading.join(); startWorkout(sport, gpsEnabled, targetZone, onStarted) }
+            return
+        }
+        restoreInterrupted()
+        if (_activeWorkout.value != null) { onStarted(); return }
         _lastWorkout.value = null
         val startMs = System.currentTimeMillis()
         _activeWorkout.value = ActiveWorkout(startMs = startMs, sport = sport, gpsEnabled = gpsEnabled,
                                              targetZone = targetZone?.takeIf { it in 1..5 })
         runCatching { activeWorkoutStore.saveTargetZone(targetZone) }
-        // Raw-motion donation, if the wearer ticked THIS sport. The core answers null otherwise.
-        runCatching { RawDonationRecorder.begin(sport.name) }
+        com.noop.ble.TrainingSensorHub.beginRecording(startMs / 1000)
+        // Raw-motion donation, if the wearer ticked THIS sport. The core answers null otherwise. The recorder looks for
+        // its plan every second, so the start does not wait for the answer.
+        scope.launch(Dispatchers.IO) { runCatching { RawDonationRecorder.begin(sport.name) } }
         buzz(1, HapticPrefs.WORKOUT)
         startWorkoutVoice()
         // The guided plan, when the wearer picked intervals for an endurance or HIIT workout: its first phase is
         // announced from the core. A pick serves one workout; the next start offers "No intervals" again.
-        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.takeIf { IntervalCore.offered(sport.name) }?.let { plan ->
-            GuidedPlanPrefs.setEnabled(appContext, false)
+        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.let { plan ->
             scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                _activeWorkout.value?.let { runCatching { guideTick(it, skip = false, start = plan) } }
+                if (!IntervalCore.offered(sport.name)) return@launch
+                GuidedPlanPrefs.setEnabled(appContext, false)
+                _activeWorkout.value?.takeIf { it.startMs == startMs }
+                    ?.let { runCatching { guideTick(it, skip = false, start = plan) } }
             }
         }
         // Workouts & GPS test mode (Test Centre): one session-start line tagged .workouts. Zero-cost when off.
@@ -204,6 +230,7 @@ internal class WorkoutsController(
             // on relaunch (#529). GPS sessions are already covered by GpsSession's process durability.
             persistNonGpsWorkout(_activeWorkout.value)
         }
+        onStarted()
     }
 
     /** The live workout's voice (iOS `WorkoutVoiceCoach`): announcements and range warnings, decided in the core. */
@@ -435,6 +462,7 @@ internal class WorkoutsController(
         )
         observeGpsSession()
         startWorkoutVoice()
+        com.noop.ble.TrainingSensorHub.need(com.noop.ble.TrainingSensorHub.Need.WORKOUT)
     }
 
     /**
@@ -447,7 +475,25 @@ internal class WorkoutsController(
      */
     fun rehydrateActiveNonGpsWorkout() {
         if (_activeWorkout.value != null) return
-        val snap = activeWorkoutStore.load() ?: return
+        // Read off the main thread: this runs while the app opens, and the core answers only once the work queued
+        // before it is done. Waiting for it here froze the opening app until Android called it not responding.
+        val reading = scope.async(Dispatchers.IO) { runCatching { activeWorkoutStore.load() }.getOrNull() }
+        interrupted = reading
+        scope.launch { reading.join(); restoreInterrupted() }
+    }
+
+    /** The interrupted workout being read back, until [restoreInterrupted] took it. Main thread only. */
+    private var interrupted: Deferred<ActiveWorkoutStore.Snapshot?>? = null
+
+    /**
+     * Shows the interrupted workout once, after its read is done (both callers wait for that first, without holding the
+     * main thread): a new workout would otherwise overwrite the interrupted one before anyone saw it.
+     */
+    private fun restoreInterrupted() {
+        val reading = interrupted ?: return
+        interrupted = null
+        val snap = kotlinx.coroutines.runBlocking { reading.await() } ?: return
+        if (_activeWorkout.value != null) return
         val sport = WorkoutSport.all.firstOrNull { it.name == snap.sportName } ?: WorkoutSport.default
         _activeWorkout.value = ActiveWorkout(
             startMs = snap.startMs, sport = sport, gpsEnabled = false,
@@ -455,6 +501,7 @@ internal class WorkoutsController(
             pausedAtMs = snap.pausedAtMs, pausedDurationMs = snap.pausedDurationMs,
             targetZone = runCatching { activeWorkoutStore.targetZone() }.getOrNull(),
         )
+        com.noop.ble.TrainingSensorHub.restoreRecording(snap.startMs / 1000, paused = snap.pausedAtMs != null)
         startWorkoutVoice()
     }
 
@@ -475,6 +522,7 @@ internal class WorkoutsController(
             w.copy(pausedAtMs = null, pausedDurationMs = w.pausedDurationMs + (now - (w.pausedAtMs ?: now)), autoPaused = false)
         }
         _activeWorkout.value = updated
+        com.noop.ble.TrainingSensorHub.pauseRecording(pause)
         persistNonGpsWorkout(updated)
     }
 
@@ -482,6 +530,7 @@ internal class WorkoutsController(
     fun discardWorkout() {
         val w = _activeWorkout.value ?: return
         _activeWorkout.value = null
+        com.noop.ble.TrainingSensorHub.discardRecording()
         voiceJob?.cancel(); voiceJob = null; workoutVoice.stop(); workoutVoice.clearWarning()
         gpsJob?.cancel(); gpsJob = null
         activeWorkoutStore.clear()
@@ -504,7 +553,10 @@ internal class WorkoutsController(
         val w = _activeWorkout.value ?: return
         // The target zone ends with the workout, as iOS's `endZoneTraining`.
         cancelZoneHaptics(stopCurrent = true)
-        if (com.noop.core.SwiftCore.available) runCatching { com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", """{"reset":true}""") }
+        // Off the main thread, as the spoken recap below: both ask the core, and the save does not depend on them.
+        if (com.noop.core.SwiftCore.available) scope.launch(Dispatchers.Default) {
+            runCatching { com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", """{"reset":true}""") }
+        }
         _activeWorkout.value = null
         voiceJob?.cancel(); voiceJob = null
         workoutVoice.clearWarning()
@@ -512,7 +564,9 @@ internal class WorkoutsController(
             // The spoken recap, as iOS's `WorkoutVoiceCoach.ended`: active time, the route and the average heart rate.
             val activeMs = System.currentTimeMillis() - w.startMs - w.pausedDurationMs
             val dist = if (w.gpsEnabled) RouteMath.totalMeters(w.track) else null
-            workoutVoice.ended((activeMs / 1000).toInt(), dist, w.sport.name, w.avgHr.takeIf { it > 0 })
+            scope.launch(Dispatchers.Default) {
+                workoutVoice.ended((activeMs / 1000).toInt(), dist, w.sport.name, w.avgHr.takeIf { it > 0 })
+            }
         }
         gpsJob?.cancel(); gpsJob = null
         // Drop the durable non-GPS snapshot the instant the session ends — whether it saves below or is
@@ -530,8 +584,10 @@ internal class WorkoutsController(
         if (w.gpsEnabled && !NoopPrefs.backgroundConnection(appContext)) {
             WhoopConnectionService.stop(appContext)
         }
+        com.noop.ble.TrainingSensorHub.endRecording()
         val samples = w.samples
         if (samples.size < 2 && track.size < 2) {
+            com.noop.ble.TrainingSensorHub.discardRecording()
             // Workouts & GPS test mode: record WHY a session vanished (too short / no track), tagged .workouts.
             emitWorkoutsTrace {
                 com.noop.analytics.WorkoutsTrace.sessionLine(
@@ -549,6 +605,7 @@ internal class WorkoutsController(
         // nothing that ever held training data is removed.
         val elapsedSeconds = (endMs - w.startMs) / 1000L
         if (elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
+            com.noop.ble.TrainingSensorHub.discardRecording()
             emitWorkoutsTrace {
                 com.noop.analytics.WorkoutsTrace.sessionLine(
                     event = "discarded", sportKey = WorkoutEditing.traceSportKey(w.sport.name),
@@ -571,31 +628,10 @@ internal class WorkoutsController(
         // disagree with its own re-score. Read once here, at save time; the live readout during the
         // session is a transient running estimate and deliberately left alone.
         val restingHR = todayRestingHr() ?: StrainScorer.defaultRestingHR
-        // Effort on its day's Effort resting heart rate (core `EffortRestingHR`), so the day never shows less
-        // than this session; calories keep the day's shown resting HR.
-        val strain = if (samples.size >= 2)
-            StrainScorer.strain(samples, maxHR = profileStore.hrMax.toDouble(),
-                restingHR = effortRestingHRToday(), method = NoopPrefs.effortMethod(appContext),
-                sex = profileStore.sex, workout = true) else null
-        // Estimate calories from the captured HR window (same Keytel/Harris–Benedict model the
-        // auto-detector uses) so a manual session shows energy too, not just duration/strain. (#117)
-        val energyKcal = if (samples.size >= 2)
-            // #983: the day's measured resting HR, not null. The calories model's
-            // active-vs-resting threshold sits at resting + 30% HRR, so the default silently shifts what
-            // counts as active — and #972 already threads it in the rescore path, so leaving it null here
-            // meant a saved workout's kcal disagreed with its own re-score just as its Effort did.
-            Calories.estimateBoutCalories(samples, currentProfile(), profileStore.hrMax.toDouble(), restingHR)
-                .first.takeIf { it > 0 }
-        else null
-        val row = WorkoutRow(
-            deviceId = deviceId, startTs = w.startMs / 1000, endTs = endMs / 1000,
-            sport = w.sport.name, source = "manual", durationS = activeDurationMs / 1000.0,
-            energyKcal = energyKcal,
-            avgHr = avg, maxHr = peak, strain = strain,
-            distanceM = distanceM.takeIf { it > 0 },
-            routePolyline = if (track.size >= 2) RouteMath.encode(track) else null,
-        )
-        _lastWorkout.value = row
+        val effortRestingHR = effortRestingHRToday()
+        val maxHR = profileStore.hrMax.toDouble()
+        val sex = profileStore.sex
+        val profile = currentProfile()
         // Workouts & GPS test mode: one session-end summary tagged .workouts (the lastSessionSummary readout
         // source) carrying the captured HR window size, the duration, and the accepted GPS point count (the
         // final track), so the lifecycle of a saved session is visible end to end. Zero-cost when off.
@@ -607,8 +643,35 @@ internal class WorkoutsController(
             )
         }
         buzz(2, HapticPrefs.WORKOUT)
-        scope.launch {
+        // Scored and saved off the main thread; leaving the app in that moment must not lose the session.
+        scope.launch { withContext(NonCancellable) {
+            // Effort on its day's Effort resting heart rate (core `EffortRestingHR`), so the day never shows less
+            // than this session; calories keep the day's shown resting HR.
+            val strain = if (samples.size < 2) null else withContext(Dispatchers.IO) {
+                StrainScorer.strain(samples, maxHR = maxHR, restingHR = effortRestingHR,
+                    method = NoopPrefs.effortMethod(appContext), sex = sex, workout = true)
+            }
+            // Estimate calories from the captured HR window (same Keytel/Harris–Benedict model the
+            // auto-detector uses) so a manual session shows energy too, not just duration/strain. (#117)
+            val energyKcal = if (samples.size < 2) null else withContext(Dispatchers.IO) {
+                // #983: the day's measured resting HR, not null. The calories model's
+                // active-vs-resting threshold sits at resting + 30% HRR, so the default silently shifts what
+                // counts as active — and #972 already threads it in the rescore path, so leaving it null here
+                // meant a saved workout's kcal disagreed with its own re-score just as its Effort did.
+                Calories.estimateBoutCalories(samples, profile, maxHR, restingHR).first.takeIf { it > 0 }
+            }
+            val row = WorkoutRow(
+                deviceId = deviceId, startTs = w.startMs / 1000, endTs = endMs / 1000,
+                sport = w.sport.name, source = "manual", durationS = activeDurationMs / 1000.0,
+                energyKcal = energyKcal,
+                avgHr = avg, maxHr = peak, strain = strain,
+                distanceM = distanceM.takeIf { it > 0 },
+                routePolyline = if (track.size >= 2) RouteMath.encode(track) else null,
+            )
+            // Not over a workout started in the meantime, which cleared the last one.
+            if (_activeWorkout.value == null) _lastWorkout.value = row
             val saved = runCatching { repository.upsertWorkouts(listOf(row)) }.isSuccess
+            if (saved) com.noop.ble.TrainingSensorHub.saveRecording(row.deviceId, row.startTs, row.sport, row.endTs)
             // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
             if (saved && w.guidance != null) withContext(Dispatchers.Default) {
                 IntervalCore.saveLaps(w.guidance, row, activeDurationMs / 1000.0, distanceM)
@@ -648,6 +711,26 @@ internal class WorkoutsController(
                 // changed: a full write of the 60-day window after every workout is the churn the ledger removed.
                 writebackHealthConnectNow(/* everything = */ false)
             }
+        } }
+    }
+
+    /** The running Effort of the live workout being computed; the next second waits for it instead of queueing. */
+    private var liveStrainJob: Job? = null
+
+    /**
+     * The live workout's running Effort, off the main thread: the core scores the whole window again, which grows with
+     * every second of the workout. One at a time; a second that arrives meanwhile is covered by the next one.
+     */
+    private fun scoreLiveStrain(w: ActiveWorkout) {
+        if (liveStrainJob?.isActive == true) return
+        val maxHR = profileStore.hrMax.toDouble()
+        val sex = profileStore.sex
+        liveStrainJob = scope.launch {
+            val strain = withContext(Dispatchers.IO) {
+                StrainScorer.strain(w.samples, maxHR = maxHR, method = NoopPrefs.effortMethod(appContext), sex = sex,
+                                    workout = true)
+            } ?: 0.0
+            _activeWorkout.update { cur -> if (cur != null && cur.startMs == w.startMs) cur.copy(liveStrain = strain) else cur }
         }
     }
 
@@ -668,14 +751,12 @@ internal class WorkoutsController(
             return
         }
         val s = w.samples + HrSample(deviceId = deviceId, ts = ts, bpm = bpm)
-        val strain = StrainScorer.strain(
-            s, maxHR = profileStore.hrMax.toDouble(),
-            method = NoopPrefs.effortMethod(appContext), sex = profileStore.sex, workout = true) ?: 0.0
         val updated = w.copy(
             // Grown by comparison, not recomputed from `s`, so a peak folded in from a repeated second is kept.
-            samples = s, avgHr = s.sumOf { it.bpm } / s.size, peakHr = maxOf(w.peakHr, bpm), liveStrain = strain,
+            samples = s, avgHr = s.sumOf { it.bpm } / s.size, peakHr = maxOf(w.peakHr, bpm),
         )
         _activeWorkout.value = updated
+        scoreLiveStrain(updated)
         // Hand the durable non-GPS session its latest state (#529): the journal appends the new samples every
         // ten seconds and when the app leaves, instead of rewriting the whole snapshot each second.
         persistNonGpsWorkout(updated, now = false)
@@ -693,6 +774,10 @@ internal class WorkoutsController(
     /** All workouts for the Workouts screen (newest first), dismissed detected bouts removed. */
     val workouts: StateFlow<List<WorkoutRow>> = _workouts.asStateFlow()
 
+    private val _workoutsRead = MutableStateFlow(false)
+    /** Whether [workouts] was read once: until then its emptiness means "loading", not "no sessions". */
+    val workoutsRead: StateFlow<Boolean> = _workoutsRead.asStateFlow()
+
     /**
      * The rescore after a workout change, without waiting for it: the pass takes seconds, and the closing dialog must
      * not stand behind it. [thenReloadWorkouts] reloads the list once the pass is done.
@@ -708,20 +793,23 @@ internal class WorkoutsController(
         scope.launch {
             // Parity plan 1.3: with the Lab switch on, the list is the shared core's (`Repository.workoutRows`);
             // Room's own assembly, with its strap HR fill, runs only when the switch is off or the core cannot answer.
-            val sorted = (if (coreReadsReady()) coreWorkouts() else null) ?: roomWorkouts()
+            val sorted = withContext(Dispatchers.IO) {
+                (if (coreReadsReady()) coreWorkouts() else null) ?: roomWorkouts()
+            }
             _workouts.value = sorted
+            _workoutsRead.value = true
             // Post-workout summary (#517) — opt-in, default OFF. The newest session (by start) drives a
             // one-shot Effort + duration + avg-HR notification when it's strictly newer than the last one
             // summarised, so a re-sync of the same backlog never re-fires. Honest timing: a strap-only
             // workout only surfaces on the next history offload, so the copy says "after your strap synced".
-            sorted.firstOrNull()?.let { maybeNotifyWorkout(it) }
+            sorted.firstOrNull()?.let { newest -> withContext(Dispatchers.IO) { maybeNotifyWorkout(newest) } }
         }
     }
 
     /** Room's and the core's workout lists side by side for the Lab check; null without a core. */
     suspend fun compareWorkoutsWithCore(): List<com.noop.core.CoreWorkoutRows.Deviation>? {
         val core = coreWorkouts() ?: return null
-        return com.noop.core.CoreWorkoutRows.compare(roomWorkouts(), core)
+        return withContext(Dispatchers.IO) { com.noop.core.CoreWorkoutRows.compare(roomWorkouts(), core) }
     }
 
     /**
@@ -815,6 +903,7 @@ internal class WorkoutsController(
     /** Build the opt-in post-workout summary copy from [row] (Effort on the user's scale, duration, avg HR)
      *  and hand it to the notifier, which applies the strictly-newer gate. avgHr is omitted when absent —
      *  never invented. No-op when the toggle is off (gated inside the notifier). */
+    @Synchronized
     private fun maybeNotifyWorkout(row: WorkoutRow) {
         // Effort is the workout's stored 0–100 strain, shown on the user's chosen scale (0–100 or 0–21).
         // A session with no scored strain still gets a summary (duration + HR), but without an Effort line.
@@ -874,8 +963,9 @@ internal class WorkoutsController(
         val ids = WhoopRepository.workoutHrDeviceIds(source, rowDeviceId, deviceId)
         val samples = runCatching { repository.hrSamplesFor(ids, from, to) }.getOrDefault(emptyList())
         if (samples.isEmpty()) return null
-        val zoneSet = profileStore.hrZoneSet
-        val tiz = com.noop.analytics.HrZones.timeInZone(samples, zoneSet)
+        val tiz = withContext(Dispatchers.IO) {
+            com.noop.analytics.HrZones.timeInZone(samples, profileStore.hrZoneSet)
+        }
         val minutes = tiz.seconds.map { it / 60.0 }
         return if (minutes.any { it > 0.0 }) minutes else null
     }
@@ -899,12 +989,14 @@ internal class WorkoutsController(
         val samples = runCatching {
             repository.hrSamplesFor(ids, readFrom, readTo, limit = 2_000)
         }.getOrDefault(emptyList())
-        return com.noop.analytics.HeartRateRecovery.calculate(
-            samples = samples,
-            workoutStart = from,
-            workoutEnd = to,
-            maxHr = profileStore.hrMax.toDouble(),
-        )
+        return withContext(Dispatchers.IO) {
+            com.noop.analytics.HeartRateRecovery.calculate(
+                samples = samples,
+                workoutStart = from,
+                workoutEnd = to,
+                maxHr = profileStore.hrMax.toDouble(),
+            )
+        }
     }
 
     /** Steps over a manual-workout window `[from, to]` from the strap's own `step_motion_counter@57`
@@ -916,7 +1008,7 @@ internal class WorkoutsController(
     suspend fun workoutSteps(from: Long, to: Long): Int? {
         if (to <= from) return null
         val samples = runCatching { repository.stepSamples(deviceId, from, to) }.getOrDefault(emptyList())
-        val ticks = com.noop.analytics.StepsCounter.stepsInWindow(samples) ?: return null
+        val ticks = withContext(Dispatchers.IO) { com.noop.analytics.StepsCounter.stepsInWindow(samples) } ?: return null
         val scaled = (ticks.toDouble() / maxOf(profileStore.stepTicksPerStep, 0.5)).roundToInt()
         return if (scaled > 0) scaled else null
     }

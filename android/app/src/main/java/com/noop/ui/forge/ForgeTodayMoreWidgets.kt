@@ -77,7 +77,7 @@ internal fun WidgetHead(title: String, icon: androidx.compose.ui.graphics.vector
  * Fork (DX23876), Forge parity 2026-11: Today's "Tonight" card, as iOS's `ForgeTonightWidget`. Tonight's bedtime is
  * tomorrow's wake time minus the sleep need, the same inputs the wind-down nudge counts back from (the phone alarm's
  * wake time, its per-day override and the wind-down sleep need), so the card and the reminder name one bedtime.
- * A band runs from the moon to the sun, and under it how long until bed and the alarm time. Opens the alarms.
+ * A band runs from the moon to the sun, and under it how long until bed and the next alarm. Opens the alarms.
  */
 @Composable
 internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, compact: TileSize? = null) {
@@ -95,13 +95,13 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
     val wake: ZonedDateTime = tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
     val bed = wake.minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
+    // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.
+    val alarm = rememberAlarmStatement(viewModel)
     if (compact != null) {
-        // Over two columns: the bedtime, and the alarm it counts back from (owner's table, 2026-11-19).
-        // Both come off the one wake time the card itself uses, so the two forms cannot name different
-        // nights.
+        // Over two columns: the bedtime, and the next alarm (owner's table, 2026-11-19).
         ForgeCardTile(Icons.Rounded.Bedtime, stringResource(R.string.forge_w_tonight),
                       bed.format(clock), "",
-                      if (compact == TileSize.Medium) stringResource(R.string.forge_tn_alarm, wake.format(clock)) else null,
+                      if (compact == TileSize.Medium) alarm?.line else null,
                       colors.rest, onOpen)
         return
     }
@@ -136,8 +136,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
             }
             Text(left, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.rest,
                  modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_tn_alarm, wake.format(clock)), style = Forge.type.caption,
-                 color = colors.textSecondary)
+            Text(alarm?.line.orEmpty(), style = Forge.type.caption, color = colors.textSecondary)
         }
     }
 }
@@ -219,7 +218,7 @@ internal fun TodayBreatheTile(onOpen: () -> Unit, dense: Boolean = false, modifi
 @Composable
 internal fun TodayStrapTile(viewModel: AppViewModel, onOpen: () -> Unit, dense: Boolean = false,
                             modifier: Modifier = Modifier.fillMaxWidth(), detailed: Boolean = false) {
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val synced = live.lastSyncAt?.takeIf { it > 0 }
     // The wrist only from an event on this link, as iOS: the stored default says nothing. Over two columns the state
     // and the last sync together.
@@ -291,7 +290,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ForgeCategoryMark(Icons.Rounded.FitnessCenter, trainingAccent, 40.dp)
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(routine.title, style = Forge.type.headline, color = colors.text, maxLines = 1)
+                    Text(routine.title, style = Forge.type.headline, color = colors.text, maxLines = 2)
                     Text(androidx.compose.ui.res.pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseCount, routine.exerciseCount),
                          style = Forge.type.caption, color = colors.textSecondary)
                 }
@@ -299,7 +298,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                     Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(trainingAccent, CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                 scope.launch {
-                                    withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id)) }
+                                    withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id), TrainingStepPrefs.roundArgs(context)) }
                                     onOpenTraining()
                                 }
                             }.padding(horizontal = 16.dp),
@@ -384,7 +383,7 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
                                 Icon(Icons.Rounded.EditNote, contentDescription = null, tint = colors.accent, modifier = Modifier.size(14.dp))
                             }
                             Text(r.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.text,
-                                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                  modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                             Text((if (pct >= 0) "+" else "−") + Math.round(kotlin.math.abs(pct)),
                                  style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text)

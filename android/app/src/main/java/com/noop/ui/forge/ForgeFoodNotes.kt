@@ -94,7 +94,7 @@ internal fun FoodNoteLine(quality: CoreFoodNotes.Quality, onOpen: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Eco, null, tint = qualityLeaf(), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.food_quality_title), style = Forge.type.subhead, color = colors.text, maxLines = 1,
+            Text(stringResource(R.string.food_quality_title), style = Forge.type.subhead, color = colors.text, maxLines = 2,
                  modifier = Modifier.weight(1f))
             val note = quality.day
             Text(note?.let { noteText(it.score) + " · " + qualityWord(it.score) } ?: "–", style = Forge.type.subhead,

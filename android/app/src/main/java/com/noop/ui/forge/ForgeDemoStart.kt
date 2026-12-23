@@ -44,7 +44,7 @@ object ForgeDemoStart {
 
     /** Reads [EXTRA_FRESH] once from the launching intent and marks the first-run gates as passed (debug only). */
     fun acceptFresh(context: Context, intent: android.content.Intent?) {
-        if (!BuildConfig.DEBUG || intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
+        if (!BuildConfig.DEMO_ROUTES || intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return
         fresh = true
         com.noop.ui.NoopPrefs.of(context).edit()
             .putString(com.noop.ui.NoopPrefs.KEY_ACCEPTED_TERMS_VERSION, com.noop.ui.Terms.CURRENT_VERSION)
@@ -70,6 +70,8 @@ object ForgeDemoStart {
         object JetLag : Target
         /** The year letter in the coach letter view, built as Trends' "Your year" builds it (iOS `--demo-route yearletter`). */
         object YearLetter : Target
+        object StrengthChanges : Target
+        object EnduranceStrength : Target
     }
 
     /** Tab names as iOS's `--demo-tab` spells them. */
@@ -97,7 +99,7 @@ object ForgeDemoStart {
         "weight" to MoreDest.Weight, "body" to MoreDest.Body,
         "food" to MoreDest.Food, "forgefood" to MoreDest.Food,
         "energy" to MoreDest.Energy, "energyplan" to MoreDest.Energy,
-        "health" to MoreDest.Health,
+        "health" to MoreDest.Health, "vitalbands" to MoreDest.Vitals,
         "ageless" to MoreDest.AgeLess, "forgeageless" to MoreDest.AgeLess,
         "rhythmage" to MoreDest.RhythmAge, "rhythm" to MoreDest.BeatRhythm,
         "labbook" to MoreDest.Biomarkers, "stress" to MoreDest.Stress, "ecg" to MoreDest.Ecg,
@@ -116,7 +118,10 @@ object ForgeDemoStart {
         "limits" to ForgeSettingsSub.Limitations, "nooplimitations" to ForgeSettingsSub.Limitations,
         "sub-limitations" to ForgeSettingsSub.Limitations,
         "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
+        "sub-trainingsensors" to ForgeSettingsSub.TrainingSensors, "sub-sensortest" to ForgeSettingsSub.SensorTest,
         "sub-equipment" to ForgeSettingsSub.Equipment, "sub-exercisemedia" to ForgeSettingsSub.ExerciseMedia,
+        "sub-warmupsteps" to ForgeSettingsSub.WarmupSteps, "sub-resttimer" to ForgeSettingsSub.RestTimer,
+        "sub-ownedweights" to ForgeSettingsSub.OwnedWeights,
         "howitworks" to ForgeSettingsSub.HowItWorks,
         "learned" to ForgeSettingsSub.Learned, "accuracy" to ForgeSettingsSub.Accuracy,
     )
@@ -142,6 +147,8 @@ object ForgeDemoStart {
             key == "battery" -> Target.Battery
             key == "jetlag" -> Target.JetLag
             key == "yearletter" -> Target.YearLetter
+            key == "strengthchanges" -> Target.StrengthChanges
+            key == "endurancestrength" -> Target.EnduranceStrength
             else -> moreRoutes[key]?.let { Target.More(it) }
         }
     }
@@ -149,11 +156,12 @@ object ForgeDemoStart {
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
         moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery",
-              "jetlag", "yearletter")
+              "jetlag", "yearletter", "strengthchanges", "endurancestrength")
 
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
     private var parsed: Parsed? = null
+    private var parsedNames: Pair<String?, String?> = null to null
     private var tabTaken = false
     private var targetTaken = false
     private val warned = HashSet<String>()
@@ -163,12 +171,18 @@ object ForgeDemoStart {
     }
 
     private fun parse(context: Context): Parsed {
-        parsed?.let { return it }
         var c: Context? = context
         while (c is ContextWrapper && c !is Activity) c = c.baseContext
         val intent = (c as? Activity)?.intent
         val tabName = intent?.getStringExtra(EXTRA_TAB)
         val routeName = intent?.getStringExtra(EXTRA_ROUTE)
+        // A later launch into the same process (`am start --activity-clear-task`) that names another page opens it:
+        // a photo round then needs one cold start instead of one per page. The same names are the same request.
+        if (tabName to routeName != parsedNames) {
+            parsedNames = tabName to routeName
+            parsed = null; tabTaken = false; targetTaken = false
+        }
+        parsed?.let { return it }
         val tab = tabName?.let { n -> resolveTab(n).also { if (it == null) warnOnce("tab", n) } }
         val target = routeName?.let { n -> resolveRoute(n).also { if (it == null) warnOnce("route", n) } }
         return Parsed(tab, target).also { parsed = it }
@@ -176,24 +190,28 @@ object ForgeDemoStart {
 
     /** A debug launch that names a tab or a route (the screen captures): nothing should open over it by itself. */
     internal fun requested(context: Context): Boolean =
-        BuildConfig.DEBUG && parse(context).let { it.tab != null || it.target != null }
+        BuildConfig.DEMO_ROUTES && parse(context).let { it.tab != null || it.target != null }
 
     private fun takeTab(context: Context): ForgeTab? {
-        if (!BuildConfig.DEBUG || tabTaken) return null
+        if (!BuildConfig.DEMO_ROUTES) return null
+        val tab = parse(context).tab
+        if (tabTaken) return null
         tabTaken = true
-        return parse(context).tab
+        return tab
     }
 
     private fun takeTarget(context: Context): Target? {
-        if (!BuildConfig.DEBUG || targetTaken) return null
+        if (!BuildConfig.DEMO_ROUTES) return null
+        val target = parse(context).target
+        if (targetTaken) return null
         targetTaken = true
-        return parse(context).target
+        return target
     }
 
     /** Selects the requested tab once. Placed inside the shell, where the tab selection is provided. */
     @Composable
     internal fun SelectTab() {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.DEMO_ROUTES) return
         val context = LocalContext.current
         val select = LocalForgeTabSelect.current
         LaunchedEffect(Unit) {
@@ -206,7 +224,7 @@ object ForgeDemoStart {
     /** Opens the requested page once, over the tabs. Placed inside the overlay host. */
     @Composable
     internal fun Host(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.DEMO_ROUTES) return
         val context = LocalContext.current
         val nav = rememberMoreNavigator()
         var open by remember { mutableStateOf<Target?>(null) }
@@ -226,14 +244,18 @@ object ForgeDemoStart {
             }
             Target.Trends -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                    ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), ForgeWidth.Compact, viewModel, onBack = close)
+                    ForgeOverlayHost {
+                        ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), ForgeWidth.Compact, viewModel, onBack = close)
+                    }
                 }
             }
             Target.Cycle -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeCyclePage(viewModel, onBack = close) }
             }
             Target.WeeklyReport -> ForgeOverlayPage(onDismiss = close) {
-                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeeklyReportPage(viewModel, onBack = close, onAsk = null) }
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    ForgeOverlayHost { ForgeWeeklyReportPage(viewModel, onBack = close, onAsk = null) }
+                }
             }
             Target.WeekPlan -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeekPlanPage(viewModel, onBack = close, onSchedule = {}, onAsk = null) }
@@ -245,6 +267,12 @@ object ForgeDemoStart {
             }
             Target.JetLag -> ForgeJetLagOverlay(open = true, onClose = close)
             Target.YearLetter -> DemoYearLetter(onClose = close)
+            Target.StrengthChanges -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeStrengthChangesPage(onClose = close) }
+            }
+            Target.EnduranceStrength -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeStrengthEndurancePage(onClose = close) }
+            }
             else -> Unit
         }
     }

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartFigure
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
@@ -43,12 +44,14 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     var output by remember { mutableStateOf<CoreTrainingSession.Output?>(null) }
     var goalLines by remember { mutableStateOf<List<String>>(emptyList()) }
     var splits by remember { mutableStateOf<CoreTrainingSession.Splits?>(null) }
+    var measures by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableFloatStateOf(7f) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(id, revision) {
         loaded = false
         output = withContext(Dispatchers.IO) {
@@ -68,6 +71,10 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
             }
         }
         loaded = true
+        // What sensors measured, after the page stands: it reads many earlier sessions for the comparison.
+        measures = output?.takeIf { it.kind != "strength" }?.let { o ->
+            withContext(Dispatchers.IO) { com.noop.core.CoreSensors.workoutCard(context, o.startTs) }
+        }
         goalLines = withContext(Dispatchers.IO) {
             CoreGoals.lines(context, dismissedTrainingWorkouts(context), workoutId = id)?.workout.orEmpty()
         }
@@ -81,8 +88,7 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     BackHandler { if (editing) editing = false else onClose() }
     SettingsColumn {
         PageTitle(output?.title ?: stringResource(R.string.forge_session_title), onClose)
-        if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (!loaded) return@SettingsColumn
+        if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
         val s = output ?: run {
             ReportNote(stringResource(R.string.forge_report_session_unavailable))
             TextButton(onClick = { revision++ }) { Text(stringResource(R.string.forge_report_retry)) }
@@ -111,6 +117,13 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
                 }
             }
             ReportFact(stringResource(R.string.forge_report_source), if (s.kind == "strength" && s.summary != null) strengthSource(s.source) else s.source)
+        }
+        measures?.let { WorkoutMeasuresCards(it) }
+        // What only a session logged here has: a tap per muscle, what the routine could keep, and its picture.
+        if (s.source == "noop_native") {
+            StrengthAfterSessionCards(s.id)
+            StrengthButton(com.noop.core.StudioText.t("Share as a picture"), Modifier.fillMaxWidth(), tinted = false) { sharing = true }
+            if (sharing) StrengthPictureSheet(s.id, s.startTs, onDismiss = { sharing = false })
         }
         // A session logged in NOOP can become a routine; one from Hevy or an import has no stored
         // sets of ours to turn into a prescription.
@@ -243,8 +256,8 @@ private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val padding = maxOf(5.0, (high - low) * 0.15)
     val lower = low - padding; val upper = high + padding
     val tint = ForgeTokens.StrandPalette.metricRose.resolve()
-    val text = points.joinToString("; ") { sessionTime(it.ts) + " " + sessionNumber(it.bpm, 0) + " bpm" }
-    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f).semantics { contentDescription = text }) {
+    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f)
+               .spokenChart(stringResource(R.string.forge_session_heart_rate), points.map { it.bpm }, ChartFigure.Number(unit = "bpm"))) {
         var previous: Offset? = null
         var previousTs: Long? = null
         points.forEach { point ->

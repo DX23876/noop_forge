@@ -67,7 +67,13 @@ struct EnergyPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 HStack {
-                    SectionHeader("Energy", overline: "Planning")
+                    // The new design's page head, as on Strength and Cardio.
+                    if NoopVisualStyle.skin == .forge {
+                        Text("Energy plan").font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                    } else {
+                        SectionHeader("Energy", overline: "Planning")
+                    }
                     Spacer()
                     Button { onboarding = true } label: {
                         Label("How this works", systemImage: "questionmark.circle")
@@ -89,10 +95,28 @@ struct EnergyPlanView: View {
                 case .measured:   measuredPage
                 }
                 planCard
+                #if os(iOS)
+                NavigationLink(value: TabRoute.energy) {
+                    NoopCard {
+                        HStack {
+                            Label("Energy today", systemImage: "flame").font(StrandFont.headline)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Spacer(minLength: NoopMetrics.space2)
+                            Image(systemName: "chevron.right").font(StrandFont.caption.weight(.semibold))
+                                .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                #endif
                 DemoScrollBottomAnchor()
             }
-            .padding(NoopMetrics.gap)
+            .padding(NoopVisualStyle.skin == .forge ? NoopMetrics.screenPadding : NoopMetrics.gap)
         }
+        #if os(iOS)
+        .modifier(StatusBarContentFade())
+        #endif
+        .forgeScreenBackground()
         .task {
             await model.load(repo: repo, profile: analyticsProfile)
             nutritionSources = NutritionSourcePreferences.availableHealthSources
@@ -917,7 +941,7 @@ struct EnergyPlanView: View {
     /// the tiers below printed a bare integer, so "2.188 kcal" and "2188 kcal/day" sat two cards apart
     /// naming the same number.
     private func kcalPerDay(_ value: Double) -> String {
-        "\(value.rounded().formatted(.number.precision(.fractionLength(0)))) kcal/day"
+        String(localized: "\(value.rounded().formatted(.number.precision(.fractionLength(0)))) kcal/day")
     }
 
     private var rateText: String { rateText(model.targetKgPerWeek) }

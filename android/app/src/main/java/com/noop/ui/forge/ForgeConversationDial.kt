@@ -54,9 +54,11 @@ internal fun ForgeConversationDialPage(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<CoreConversation.Page?>(null) }
     var generation by remember { mutableStateOf(0) }
+    var read by remember { mutableStateOf(false) }
 
     LaunchedEffect(generation) {
         page = withContext(Dispatchers.IO) { CoreConversation.voices(context) }
+        read = true
     }
 
     /** Writes one choice, then reads the page again, so what it shows is what the ledger holds. */
@@ -70,6 +72,7 @@ internal fun ForgeConversationDialPage(onBack: () -> Unit) {
     SettingsColumn {
         PageTitle(stringResource(R.string.conv_dial_title), onBack)
         val current = page
+        if (current == null && !read) ForgePageLoading(cards = 3)
         if (current != null) {
             // While paused the pause comes first: it is what holds now, and Resume is the one thing to do (iOS).
             if (current.paused != null) {

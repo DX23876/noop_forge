@@ -208,14 +208,17 @@ final class ActiveSessionController: ObservableObject {
             async let exercises = repo.nativeTrainingExercises()
             async let plan = repo.nativeTrainingPlan(weekStartsOn: TrainingWeekStart(
                 rawValue: UserDefaults.standard.string(forKey: TrainingPreferences.weekStartKey) ?? "") ?? .monday)
+            async let programs = repo.nativeTrainingPrograms()
+            async let feedback = repo.muscleFeedback()
             async let workouts = repo.nativeWorkouts()
             async let resolved = repo.resolvedStrengthHistory(days: ResolvedStrengthHistory.allHistoryDays)
             let loadedExercises = await exercises
             let loadedWorkouts = await workouts
             update(context: TrainingStartContext(
-                exercises: loadedExercises, plan: await plan, workouts: loadedWorkouts,
+                exercises: loadedExercises, plan: await plan, programs: await programs, workouts: loadedWorkouts,
                 performance: TrainingPerformanceHistory(native: loadedWorkouts, resolved: await resolved,
-                                                        exercises: loadedExercises)))
+                                                        exercises: loadedExercises),
+                muscleFeedback: await feedback))
         }
         contextLoad = task
         await task.value

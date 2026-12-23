@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.ChartLine
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -172,7 +173,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                 }
                 LogButton { logging = WeighInDraft(null, null, Instant.now(), null) }
             } else {
-                Text(stringResource(R.string.forge_goals_loading), style = Forge.type.body, color = Forge.colors.textSecondary)
+                ForgePageLoading(3)
             }
             return@SettingsColumn
         }
@@ -635,8 +636,13 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
                                   stringResource(R.string.wt_one_year), stringResource(R.string.wt_all)), range, Modifier.fillMaxWidth()) { range = it }
             Spacer(Modifier.height(ForgeMetrics.space3))
             val cutoff = if (ranges[range] == 0) Long.MIN_VALUE else Instant.now().epochSecond - ranges[range] * 86_400L
-            WeightLines(s.readings.filter { it.at >= cutoff }, s.trend.filter { it.at >= cutoff }, s.goal?.target, s.goal?.band,
-                        Modifier.fillMaxWidth().height(220.dp))
+            val readings = s.readings.filter { it.at >= cutoff }
+            val trend = s.trend.filter { it.at >= cutoff }
+            // The page's other two charts stand beside their own figures and stay quiet, as on the iPhone.
+            WeightLines(readings, trend, s.goal?.target, s.goal?.band,
+                        Modifier.fillMaxWidth().height(220.dp).spokenChart(stringResource(R.string.wt_title), listOf(
+                            ChartLine(stringResource(R.string.wt_col_trend), trend.map { it.kg }),
+                            ChartLine(stringResource(R.string.wt_col_scale), readings.map { it.kg })), massFigure()))
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(stringResource(R.string.wt_chart_legend), style = Forge.type.caption, color = colors.textSecondary)
         }
@@ -650,7 +656,10 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
             Text(stringResource(R.string.wt_col_trend), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.width(64.dp), textAlign = TextAlign.End)
             Text(stringResource(R.string.wt_col_week), style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.width(60.dp), textAlign = TextAlign.End)
         }
-        s.log.take(400).filter { it.reading.id == null || it.reading.id !in hidden }.forEach { row ->
+        val rows = remember(s.log, hidden) {
+            s.log.take(400).filter { it.reading.id == null || it.reading.id !in hidden }
+        }
+        ForgeLongRows(rows) { row ->
             HorizontalDivider(color = colors.divider, modifier = Modifier.padding(start = ForgeMetrics.space4))
             Column(Modifier.fillMaxWidth().clickable(enabled = row.reading.id != null) { onEdit(row) }
                        .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2)) {

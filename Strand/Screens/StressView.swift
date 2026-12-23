@@ -38,6 +38,10 @@ func stressActivityMaskedHoursCaption(_ count: Int) -> String? {
 // Everything is computed live from `repo.days` (+ the stored series), so the math
 // is fully inspectable — see the "How this is computed" card at the bottom.
 
+/// A stress level on the 0 to 3 scale with the reader's decimal mark. `StressTrace.formatLevel` alone always writes a
+/// point, so a German page read "0.5" beside "0,5".
+private func stressLevelText(_ value: Double) -> String { UnitFormatter.localizedMark(StressTrace.formatLevel(value)) }
+
 struct StressView: View {
     @EnvironmentObject var repo: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
@@ -328,7 +332,7 @@ struct StressView: View {
     /// `StressTrace.formatLevel` keeps its point for the widget and the other platforms; this page prints
     /// the reader's decimal mark.
     private static func forgeLevel(_ value: Double) -> String {
-        StressTrace.formatLevel(value).replacingOccurrences(of: ".", with: AppLanguage.activeLocale.decimalSeparator ?? ".")
+        stressLevelText(value).replacingOccurrences(of: ".", with: AppLanguage.activeLocale.decimalSeparator ?? ".")
     }
 
     private func forgeHero(_ model: StressModel) -> some View {
@@ -347,7 +351,7 @@ struct StressView: View {
                         Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint)
                         if let asOf = model.staleDateText {
                             Text("Last reading \(asOf)").font(StrandFont.footnote.weight(.semibold))
-                                .foregroundStyle(StrandPalette.statusWarning)
+                                .foregroundStyle(StrandPalette.statusWarningForeground)
                         }
                         Text(model.explanation).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -552,7 +556,7 @@ struct StressView: View {
                         let drawnPeak = day.timeline.filter { $0.level != nil }
                             .max { ($0.level ?? 0) < ($1.level ?? 0) }
                         if let peak = drawnPeak, let lvl = peak.level {
-                            Text("peak \(StressTrace.formatLevel(lvl)) · \(hourLabel(peak.hour))")
+                            Text("peak \(stressLevelText(lvl)) · \(hourLabel(peak.hour))")
                                 .font(StrandFont.captionNumber)
                                 .foregroundStyle(StressRamp.color(lvl))
                         }
@@ -607,7 +611,7 @@ struct StressView: View {
     private func timelineTrailing(_ day: DaytimeStress.Result) -> String {
         let n = day.scored.count
         guard let mean = day.dayMean else { return String(localized: "\(n)h") }
-        return String(localized: "avg \(StressTrace.formatLevel(mean)) · \(n)h")
+        return String(localized: "avg \(stressLevelText(mean)) · \(n)h")
     }
 
     /// The timeline's explanatory line, honest about WHICH reference each hour was scored against —
@@ -785,7 +789,7 @@ struct StressView: View {
             // Today's stress value, with its band as the caption.
             StatTile(
                 label: "Stress",
-                value: StressTrace.formatLevel(model.score),
+                value: stressLevelText(model.score),
                 caption: String(localized: "of 3 · \(model.band.title)"),
                 accent: StressRamp.color(model.score),
                 sparkline: model.sparkValues.count > 1 ? model.sparkValues : nil,
@@ -867,7 +871,7 @@ struct StressView: View {
                 ChartCard(
                     title: "Stress · \(range.label)",
                     subtitle: String(localized: "Daily 0-3 proxy"),
-                    trailing: String(localized: "avg \(StressTrace.formatLevel(avg))"),
+                    trailing: String(localized: "avg \(stressLevelText(avg))"),
                     tint: StressRamp.calm
                 ) {
                     TrendChart(
@@ -876,14 +880,14 @@ struct StressView: View {
                         valueRange: 0...3,
                         showsArea: true,
                         height: NoopMetrics.chartHeight,
-                        valueFormat: { StressTrace.formatLevel($0) },
+                        valueFormat: { stressLevelText($0) },
                         accessibilityLabel: String(localized: "Stress trend"),
                         yDomain: 0...yTop
                     )
                 } footer: {
                     ChartFooter([
-                        ("Today", StressTrace.formatLevel(model.score)),
-                        ("Average", StressTrace.formatLevel(avg)),
+                        (model.staleDateText == nil ? "Today" : "Last", stressLevelText(model.score)),
+                        ("Average", stressLevelText(avg)),
                         ("Days", "\(points.count)"),
                     ])
                 }
@@ -998,7 +1002,7 @@ private struct StressHeroGauge: View {
     private var scale: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(StressTrace.formatLevel(score))
+                Text(stressLevelText(score))
                     .font(StrandFont.rounded(34, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("of 3").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -1018,7 +1022,7 @@ private struct StressHeroGauge: View {
             .frame(maxWidth: .infinity, minHeight: 20, maxHeight: 20)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Stress \(StressTrace.formatLevel(score)) of 3"))
+        .accessibilityLabel(String(localized: "Stress \(stressLevelText(score)) of 3"))
     }
 
     private var vessel: some View {
@@ -1030,7 +1034,7 @@ private struct StressHeroGauge: View {
                 // so the score is passed straight through — no external roll state needed.
                 CountUpText(
                     value: score,
-                    format: { StressTrace.formatLevel($0) },
+                    format: { stressLevelText($0) },
                     font: StrandFont.rounded(34, weight: .bold),
                     color: .white
                 )
@@ -1042,7 +1046,7 @@ private struct StressHeroGauge: View {
             .allowsHitTesting(false)   // taps fall through to the vessel → splash
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Stress \(StressTrace.formatLevel(score)) of 3"))
+        .accessibilityLabel(String(localized: "Stress \(stressLevelText(score)) of 3"))
     }
 }
 
@@ -1214,7 +1218,7 @@ struct StressModel {
         } else {
             let calm = recent.filter { $0.value < 1.0 }.count
             let pct = Int((Double(calm) / Double(recent.count) * 100).rounded())
-            self.calmTimeValue = "\(pct)%"
+            self.calmTimeValue = UnitFormatter.percentText("\(pct)")
             self.calmTimeCaption = String(localized: "low-stress days · \(recent.count)d")
         }
     }
@@ -1400,7 +1404,7 @@ struct DaytimeLoadLine: View {
     private var accessibilitySummary: String {
         let scored = hours.compactMap { p in p.level.map { (p.hour, $0) } }
         guard !scored.isEmpty else { return String(localized: "No intraday stress data yet today.") }
-        let parts = scored.map { "\($0.0):00 \(StressTrace.formatLevel($0.1))" }
+        let parts = scored.map { "\($0.0):00 \(stressLevelText($0.1))" }
         return String(localized: "Autonomic load today: \(parts.joined(separator: ", "))")
     }
 }
@@ -1578,7 +1582,7 @@ private struct StressPreviewHarness: View {
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
                           alignment: .leading, spacing: NoopMetrics.gap) {
-                    StatTile(label: "Stress", value: StressTrace.formatLevel(score),
+                    StatTile(label: "Stress", value: stressLevelText(score),
                              caption: "of 3 · \(band.title)", accent: StressRamp.color(score))
                     StatTile(label: "Resting HR", value: "54 bpm", accent: StrandPalette.metricRose,
                              delta: "+3 vs base", deltaColor: StrandPalette.statusWarning)
@@ -1591,9 +1595,9 @@ private struct StressPreviewHarness: View {
                 ChartCard(title: "Stress · M", subtitle: "Daily 0-3 proxy", trailing: "avg 1.5") {
                     TrendChart(points: sampleStressTrend(30), gradient: StressRamp.gradient,
                                valueRange: 0...3, showsArea: true, height: NoopMetrics.chartHeight,
-                               valueFormat: { StressTrace.formatLevel($0) })
+                               valueFormat: { stressLevelText($0) })
                 } footer: {
-                    ChartFooter([("Today", StressTrace.formatLevel(score)), ("Average", "1.5"), ("Days", "30")])
+                    ChartFooter([("Today", stressLevelText(score)), ("Average", "1.5"), ("Days", "30")])
                 }
                 SegmentedPillControl(ExploreRange.displayCases, selection: $range,
                                      adaptsToAvailableWidth: true) { $0.label }

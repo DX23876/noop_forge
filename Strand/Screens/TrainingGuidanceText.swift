@@ -84,19 +84,15 @@ enum TrainingGuidanceText {
     }
 
     /// The line under the day's advice that says what it stands on (Forge round 2026-12-17, item 9): the nights
-    /// measured in the window the baselines read (`TodaySnapshot.basisNights`) and whether last night was measured or
-    /// Charge is carried from an earlier one (`TodaySnapshot.adviceLastNight`). Nil without a single night.
+    /// measured in the baseline window (`TodaySnapshot.basisNights`). The state line above the advice already
+    /// dates a carried score. Nil without a single night.
     static func basisLine(nights: Int, lastNight: TodaySnapshot.LastNight?) -> String? {
         guard nights > 0 else { return nil }
         switch lastNight {
         case .measured:
             return nights == 1 ? String(localized: "Based on 1 night, last night measured.")
                 : String(localized: "Based on \(nights) nights, last night measured.")
-        case .carried(let day, _):
-            let date = CarriedRecovery.shortDate(day)
-            return nights == 1 ? String(localized: "Based on 1 night, Charge carried over from \(date).")
-                : String(localized: "Based on \(nights) nights, Charge carried over from \(date).")
-        case nil:
+        case .carried, nil:
             return nights == 1 ? String(localized: "Based on 1 night.") : String(localized: "Based on \(nights) nights.")
         }
     }

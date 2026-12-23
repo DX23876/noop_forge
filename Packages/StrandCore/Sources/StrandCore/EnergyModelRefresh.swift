@@ -235,14 +235,14 @@ public enum EnergyModelRefresh {
         var evidence: [DailyActivityEvidence] = []
         let hrByDay = Dictionary(grouping: hr, by: { StoreReader.localDayKey(
             Date(timeIntervalSince1970: TimeInterval($0.ts))) })
+        let weighIns = CausalWeightHistory(observations, calendar: calendar)
         for (day, rows) in hrByDay.sorted(by: { $0.key < $1.key }) where !watchOnly.contains(day) {
             var dayProfile = profile
             dayProfile.bodyFatPercent = bodyFatOn(day)
             let noon = WeightSeries.date(forDay: day)
                 .map { Int($0.timeIntervalSince1970 + 43_200) } ?? (rows.first.map(\.ts) ?? from)
             var weightSource = WhoopDailyEnergyRow.WeightSource.profile
-            if let historical = CausalWeightResolver.weight(
-                at: noon, observations: observations, calendar: calendar) {
+            if let historical = weighIns.weight(at: noon) {
                 dayProfile.weightKg = historical
                 weightSource = .history
             }
@@ -336,8 +336,7 @@ public enum EnergyModelRefresh {
         let levelOverride = given.activityLevelOverride
         func weightOnDay(_ day: String) -> Double? {
             guard let date = WeightSeries.date(forDay: day) else { return nil }
-            return CausalWeightResolver.weight(at: Int(date.timeIntervalSince1970 + 43_200),
-                                               observations: observations, calendar: calendar)
+            return weighIns.weight(at: Int(date.timeIntervalSince1970 + 43_200))
         }
 
         for entry in prepared {

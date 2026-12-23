@@ -95,6 +95,31 @@ final class CorePostOffloadPassTests: XCTestCase {
                       "after a restart an offload with nothing new still skips: \(lines)")
     }
 
+    /// The days a failed read left owed outlive the process too, and the next pass clears the ones it reads.
+    func testOwedDaysOutliveTheProcess() async throws {
+        let suite = "core-owed-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        CoreAnalysis.bookkeepingDefaults = defaults
+        defer { CoreAnalysis.bookkeepingDefaults = nil; defaults.removePersistentDomain(forName: suite) }
+        let store = try await WhoopStore.inMemory()
+        try await store.insert(Streams(hr: daytimeHeartRate(daysAgo: 1)), deviceId: "my-whoop")
+        _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile,
+                                   settings: settings(afterOffload: false), days: 3)
+        // As a pass that could not read yesterday leaves the bookkeeping.
+        let yesterday = StoreReader.localDayKey(Calendar.current.date(byAdding: .day, value: -1, to: Date())!)
+        defaults.set(yesterday, forKey: DailyAnalysis.owedDaysKey)
+        defaults.removeObject(forKey: DailyAnalysis.analyzeWatermarkKey)
+
+        CoreAnalysis.forgetProcessBookkeepingForTesting()
+        _ = CoreAnalysis.PassLog.drain()
+        _ = await CoreAnalysis.run(store: store, deviceId: "my-whoop", profile: profile,
+                                   settings: settings(afterOffload: true), days: 3)
+        let lines = CoreAnalysis.PassLog.drain()
+        XCTAssertTrue(lines.contains { $0.hasPrefix("re-score: scanned 1 day(s)") }, "\(lines)")
+        XCTAssertNil(defaults.string(forKey: DailyAnalysis.owedDaysKey))
+        XCTAssertNotNil(defaults.string(forKey: DailyAnalysis.analyzeWatermarkKey))
+    }
+
     /// Apple's background rules (`RescoreBackgroundPolicy`): a post-offload pass in the background starts at most
     /// every 30 minutes, the one put off runs when the app comes to the front, and nothing else is ever put off.
     func testABackgroundOffloadPassIsSpacedAndRunsInFront() {

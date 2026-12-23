@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,8 +57,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.noop.R
 import com.noop.core.CoreHelp
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -77,15 +81,17 @@ object ForgeHelpRequest {
 @Composable
 internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
+    var read by remember { mutableStateOf(false) }
     val page by produceState(CoreHelp.Page(emptyList(), emptyMap()), query) {
         value = withContext(Dispatchers.IO) { CoreHelp.topics(query) }
+        read = true
     }
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(title, onBack)
         OutlinedTextField(
             value = query, onValueChange = { query = it }, singleLine = true,
-            placeholder = { Text(page.labels["search"].orEmpty()) },
+            placeholder = { Text(StudioText.t("Search the guide")) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             shape = RoundedCornerShape(ForgeMetrics.groupedRadius),
             colors = OutlinedTextFieldDefaults.colors(
@@ -95,22 +101,25 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+        // The controls' words are `CoreHelp.labels` through the catalogue, which answers at once: read with the topics,
+        // the button stood there empty until they came.
         var tipsOn by rememberSaveable { mutableStateOf(true) }
         val pageScope = androidx.compose.runtime.rememberCoroutineScope()
         androidx.compose.runtime.LaunchedEffect(Unit) { tipsOn = withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.tipsEnabled() } }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.material3.OutlinedButton(onClick = {
                 pageScope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.start() }; ForgeHelpRequest.target = "today" }
-            }) { Text(page.labels["startTour"].orEmpty()) }
+            }) { Text(StudioText.t("Start the tour")) }
             Spacer(Modifier.weight(1f))
-            Text(page.labels["tips"].orEmpty(), style = Forge.type.body, color = colors.text)
+            Text(StudioText.t("Tips"), style = Forge.type.body, color = colors.text)
             Spacer(Modifier.width(ForgeMetrics.space2))
             androidx.compose.material3.Switch(checked = tipsOn, onCheckedChange = { on ->
                 tipsOn = on
                 pageScope.launch(Dispatchers.IO) { com.noop.core.CoreHelpTour.tipsEnabled(on) }
             })
         }
-        if (page.sections.isEmpty() && query.isNotBlank()) {
+        if (!read) ForgePageLoading(cards = 3)
+        else if (page.sections.isEmpty() && query.isNotBlank()) {
             Text(page.labels["empty"].orEmpty(), style = Forge.type.body, color = colors.textSecondary)
         }
         page.sections.forEach { section ->
@@ -213,7 +222,7 @@ internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
         Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
         if (onClose != null) {
             // A 48 dp touch area around the same small cross (Forge round 2026-12-17, item 7).
-            Icon(Icons.Rounded.Close, contentDescription = null, tint = Forge.colors.textTertiary,
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.l10n_components_close_bbfa773e), tint = Forge.colors.textTertiary,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onClose)
                      .minimumInteractiveComponentSize().size(16.dp))
         }

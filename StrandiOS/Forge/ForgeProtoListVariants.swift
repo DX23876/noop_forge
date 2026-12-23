@@ -79,8 +79,8 @@ struct ProtoTodayWhoopLike: View {
 
     private var dials: some View {
         HStack(spacing: 0) {
-            dial(String(localized: "SLEEP"), value: input.rest, text: input.rest.map { "\(Int($0.rounded()))%" }, tint: sleepBlue)
-            dial(String(localized: "RECOVERY"), value: input.charge, text: input.charge.map { "\(Int($0.rounded()))%" },
+            dial(String(localized: "SLEEP"), value: input.rest, text: input.rest.map { UnitFormatter.percent($0) }, tint: sleepBlue)
+            dial(String(localized: "RECOVERY"), value: input.charge, text: input.charge.map { UnitFormatter.percent($0) },
                  tint: recoveryTint(input.charge))
             dial(String(localized: "STRAIN"), value: input.effort, text: input.effort.map { String(format: "%.0f", $0) }, tint: strainBlue)
         }

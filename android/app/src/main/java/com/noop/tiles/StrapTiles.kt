@@ -29,7 +29,7 @@ internal object StrapTileActions {
     }
 
     fun connected(context: Context): Boolean =
-        (context.applicationContext as NoopApplication).ble.state.value.let { it.connected && it.bonded }
+        (context.applicationContext as NoopApplication).bleIfBuilt?.state?.value?.let { it.connected && it.bonded } ?: false
 }
 
 /**

@@ -50,7 +50,8 @@ class NoopCompactGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetSnapshotStore.refreshScores(context)
         val dark = WidgetTheme.isDark(context)
-        provideContent { CompactWidgetContent(WidgetSnapshotStore.current(), dark) }
+        val first = WidgetSnapshotStore.first(context)
+        provideContent { CompactWidgetContent(WidgetSnapshotStore.current(first), dark) }
     }
 
     override fun onCompositionError(

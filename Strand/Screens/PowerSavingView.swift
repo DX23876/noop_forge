@@ -101,7 +101,7 @@ struct PowerSavingView: View {
                     .font(SettingsRowFont.value)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Spacer()
-                Text(verbatim: "\(powerSavingPct)%")
+                Text(verbatim: UnitFormatter.percentText("\(powerSavingPct)"))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.accent)
             }

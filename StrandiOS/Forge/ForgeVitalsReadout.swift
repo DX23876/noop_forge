@@ -64,10 +64,11 @@ final class ForgeVitalsReadout: ObservableObject {
             return .none
         }
 
-        /// The vitals the head counts: every banded one with a current value. The raw optical reading has no
-        /// range to sit in and is left out.
+        /// Count personal verdicts when there are any. Population ranges still have their own tile caption.
         var headline: VitalReadout.Headline {
-            VitalReadout.headline(readings.filter { $0.key != "spo2raw" }.map(\.banding))
+            let scored = readings.filter { $0.key != "spo2raw" && $0.value != nil }.map(\.banding)
+            let personal = scored.filter { $0.basis == .personal && $0.band != .noData }
+            return VitalReadout.headline(personal.isEmpty ? scored : personal)
         }
 
         /// The newest day any counted vital was measured, for a head with nothing current to count.
@@ -280,7 +281,8 @@ final class ForgeVitalsReadout: ObservableObject {
     /// The sentence over the vitals and the quiet line under it. One function, read by the Health tab and the
     /// heart page, so the two heads cannot word the same state differently.
     static func head(_ snapshot: Snapshot?, recalculating: Bool) -> (title: String, detail: String?) {
-        guard let snapshot else { return (String(localized: "Reading your vitals…"), nil) }
+        // A snapshot built before the store's first refresh holds no rows; it knows as little as none at all.
+        guard let snapshot, snapshot.key.loaded else { return (String(localized: "Reading your vitals…"), nil) }
         switch snapshot.headline {
         case .nothingScored:
             if recalculating {

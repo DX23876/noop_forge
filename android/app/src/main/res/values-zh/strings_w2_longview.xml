@@ -16,7 +16,7 @@
     </plurals>
     <string name="forge_lv_hrr_title">训练后心率</string>
     <plurals name="forge_lv_hrr_recent">
-        <item quantity="other">训练后脉搏：第一分钟下降约 %1$d 次，这是最近 %2$d 次训练的中间值。</item>
+        <item quantity="other">第一分钟下降约 %1$d 次，这是最近 %2$d 次训练的中间值。</item>
     </plurals>
     <plurals name="forge_lv_hrr_earlier">
         <item quantity="other">之前的 %1$d 次训练：约 %2$d 次。</item>

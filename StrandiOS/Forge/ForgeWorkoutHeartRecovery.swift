@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandAnalytics
 import StrandCore
+import StrandDesign
 
 /// Heart rate after training over time (wave 2, the long view), on the Workouts page: how far the pulse fell in the
 /// first minute after the recent sessions, the sessions before them beside it, and a small bar per session. The
@@ -18,7 +19,7 @@ struct ForgeWorkoutHeartRecovery: View {
                 card(summary, recent: recent)
             }
         }
-        .task(id: repo.refreshSeq) { await load() }
+        .taskEvenWhileEmpty(id: repo.refreshSeq) { await load() }
     }
 
     private func load() async {
@@ -33,7 +34,7 @@ struct ForgeWorkoutHeartRecovery: View {
         let top = max(1, bars.max() ?? 1)
         return VStack(alignment: .leading, spacing: 10) {
             Text("Heart rate after training").font(.system(.headline)).foregroundStyle(ForgeColor.text)
-            Text("Pulse after training: falls by about \(recent) beats in the first minute, the middle of the last \(s.recentCount) sessions.")
+            Text("Falls by about \(recent) beats in the first minute, the middle of the last \(s.recentCount) sessions.")
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             if let earlier = s.earlierDrop {

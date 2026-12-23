@@ -31,7 +31,10 @@ def swift_cases(path: str, enum: str) -> list[str]:
         m = re.match(r"\s*case\s+(.+)", line)
         if not m or "return" in line or ":" in m.group(1).split("(")[0]:
             continue
-        for part in re.split(r",\s*(?![^()]*\))", m.group(1)):
+        cases = m.group(1)
+        while "(" in cases and (bare := re.sub(r"\([^()]*\)", "", cases)) != cases:
+            cases = bare
+        for part in re.split(r",\s*(?![^()]*\))", cases):
             name = re.match(r"([a-zA-Z_]\w*)", part.strip())
             if name:
                 names.append(name.group(1))
@@ -91,7 +94,7 @@ MORE_WITNESS = {
     "testCentre": (SETTINGS, "TestCentreScreen("),
     "powerSaving": (SETTINGS, "ForgeSettingsPage.BatteryRecording"),
     "settings": (MORE, "MoreDest.Settings"),
-    "settingsSearch": (MORE, "matchingSettingsEntries("),
+    "settingsSearch": (MORE, "rememberSearchResults("),
     "settingsPage": (MORE_TAB, "initialPage = page"),
     # iOS's Mi Band screen imports a Mi Fitness export; Android imports it under Settings › Data sources.
     "miBand": ("android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "XiaomiBandImporter.importExport"),
@@ -102,6 +105,19 @@ MORE_APPLE_ONLY = {
     "shortcutsExport": "the Shortcuts app",
 }
 MORE_GAPS: dict[str, str] = {}
+
+# iOS `ForgeRoute` (StrandiOS/Forge/ForgeChargeDetailView.swift): the Android composable that shows the same page. It
+# must be opened somewhere: "Your vitals" kept its composable and lost its last caller on 2026-12-17, unseen.
+ROUTE_WITNESS = {
+    "charge": "ForgeChargePage", "effort": "ForgeEffortPage", "rest": "ForgeRestPage",
+    "weeklyReport": "ForgeWeeklyReportPage", "strength": "ForgeStrengthHub", "muscles": "MuscleAnalyticsPage",
+    "workouts": "ForgeWorkoutsPage", "weekPlan": "ForgeWeekPlanPage", "search": "SearchField",
+    "ageless": "ForgeAgeLessPage", "vitalBands": "ForgeVitalsPage",
+    "strengthSession": "ForgeTrainingSessionDetailPage", "inbox": "UpdatesInboxScreen",
+    "workout": "WorkoutDetailSheet", "cycle": "ForgeCyclePage", "food": "ForgeFoodPage", "foodAdd": "ForgeFoodPage",
+    "fitnessProgress": "ForgeFitnessProfileCard", "jetLag": "ForgeJetLagOverlay", "scoreDay": "ForgeScoreDayOverlay",
+    "strengthChanges": "ForgeStrengthChangesPage", "enduranceStrength": "ForgeStrengthEndurancePage",
+}
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).
 SETTINGS_WITNESS = {
@@ -154,6 +170,13 @@ class AndroidIOSParityTest(unittest.TestCase):
         ios = swift_cases("StrandiOS/App/RootTabView.swift", "MoreDestination")
         witness = {n: (lambda p=p, t=t: t in android(p)) for n, (p, t) in MORE_WITNESS.items()}
         self.check(ios, witness, MORE_APPLE_ONLY, MORE_GAPS, "More")
+
+    def test_forge_routes(self):
+        ios = swift_cases("StrandiOS/Forge/ForgeChargeDetailView.swift", "ForgeRoute")
+        src = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / FORGE).glob("*.kt"))
+                        if p.name != "ForgeDemoStart.kt")
+        witness = {n: (lambda c=c: re.search(r"(?<!fun )\b%s\(" % c, src) is not None) for n, c in ROUTE_WITNESS.items()}
+        self.check(ios, witness, {}, set(), "Forge route")
 
     def test_settings_pages(self):
         ios = swift_cases("Strand/Screens/SettingsSearchCatalog.swift", "SettingsPage")

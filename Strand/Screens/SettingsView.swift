@@ -477,6 +477,12 @@ struct SettingsPageContent: View, Equatable {
             ExerciseMediaManagementView()
         case .equipment:
             TrainingEquipmentSettingsView()
+        case .warmupSteps:
+            WarmupStepsSettingsView()
+        case .restRules:
+            RestRulesSettingsView()
+        case .ownedWeights:
+            OwnedWeightsSettingsView()
         case .testCentre:
             TestCentreView()
         case .dashboard(let dashboard):
@@ -1802,7 +1808,7 @@ struct StepsCalibrationSheet: View {
                                  profile.stepsCalibrationSampleDays == 1
                                      ? String(localized: "1 day your phone also counted")
                                      : String(localized: "\(profile.stepsCalibrationSampleDays) days your phone also counted"))
-                        statLine(String(localized: "Confidence"), "\(StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)) · \(Int((profile.stepsCalibrationConfidence * 100).rounded()))%")
+                        statLine(String(localized: "Confidence"), "\(StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)) · \(UnitFormatter.percent(profile.stepsCalibrationConfidence * 100))")
                     }
                 } else {
                     Text("Not calibrated yet")
@@ -1927,7 +1933,7 @@ struct StepsCalibrationSheet: View {
                 }
                 .appleInspiredTint("settings.controls")
                 .accessibilityValue(draftManual > 0
-                                    ? "\(String(format: "%.1f", draftManual)) steps per motion unit"
+                                    ? "\(UnitFormatter.localizedMark(String(format: "%.1f", draftManual))) steps per motion unit"
                                     : "Automatic")
 
                 // Live preview: a typical recent day re-estimated at the draft coefficient.
@@ -2024,16 +2030,17 @@ struct StepsCalibrationSheet: View {
 
     // MARK: Formatting
 
-    private static func grouped(_ n: Int) -> String {
-        let f = NumberFormatter(); f.numberStyle = .decimal
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
-    }
+    private static let groupedFormatter: NumberFormatter = {
+        let f = NumberFormatter(); f.numberStyle = .decimal; return f
+    }()
+    private static func grouped(_ n: Int) -> String { groupedFormatter.string(from: NSNumber(value: n)) ?? "\(n)" }
+    private static let shortDayFormatter: DateFormatter = {
+        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
+    }()
     /// "yyyy-MM-dd" → "EEE d MMM" for the table's day column.
     private static func shortDay(_ key: String) -> String {
-        let inF = DateFormatter(); inF.locale = Locale(identifier: "en_US_POSIX"); inF.dateFormat = "yyyy-MM-dd"
-        guard let d = inF.date(from: key) else { return key }
-        let outF = DateFormatter(); outF.dateFormat = "EEE d MMM"
-        return outF.string(from: d)
+        guard let d = StoreReader.localDay(fromKey: key) else { return key }
+        return shortDayFormatter.string(from: d)
     }
 }
 

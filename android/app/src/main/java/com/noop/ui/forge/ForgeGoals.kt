@@ -109,6 +109,7 @@ private sealed interface GoalsPage {
 @Composable
 fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
     val context = LocalContext.current
+    val selectTab = LocalForgeTabSelect.current
     var output by remember { mutableStateOf<CoreGoals.Output?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
@@ -146,18 +147,19 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         GoalsPage.Setup -> GoalSetupPage(onBack = ::back, onCreated = { back(); refresh() })
         is GoalsPage.Detail -> {
             val goal = output?.period?.firstOrNull { it.id == page.id }
-            PeriodGoalPage(goal, onBack = ::back, onChanged = ::refresh,
+            PeriodGoalPage(goal, loaded, onBack = ::back, onChanged = ::refresh,
                            onRemoved = { back(); refresh() })
         }
         is GoalsPage.Daily -> DailyGoalPage(output?.daily?.firstOrNull { it.slot == page.slot },
                                             onBack = ::back, onSaved = { back(); refresh() })
-        is GoalsPage.LongTerm -> LongTermGoalPage(output?.longTerm?.firstOrNull { it.id == page.id },
+        is GoalsPage.LongTerm -> LongTermGoalPage(output?.longTerm?.firstOrNull { it.id == page.id }, loaded,
                                                   output?.period.orEmpty(), onBack = ::back,
                                                   onOpenPeriod = { pageRaw = "detail:$it" }, onChanged = ::refresh,
-                                                  onRemoved = { back(); refresh() })
+                                                  onRemoved = { back(); refresh() },
+                                                  onAskCoach = { onBack(); selectTab(ForgeTab.Coach) })
         GoalsPage.LongTermSetup -> LongTermSetupPage(onBack = ::back, onCreated = { back(); refresh() })
         GoalsPage.Guided -> GoalOnboardingPage(onClose = { back(); refresh() })
-        GoalsPage.Badges -> GoalBadgesPage(output?.motivation, onBack = { back(); refresh() })
+        GoalsPage.Badges -> GoalBadgesPage(output?.motivation, loaded, onBack = { back(); refresh() })
         null -> GoalsOverview(output, loaded, onBack, onOpen = { pageRaw = "detail:$it" },
                               onDaily = { pageRaw = "daily:$it" }, onLongTerm = { pageRaw = "lt:$it" },
                               onAddLongTerm = { pageRaw = "ltsetup" }, onBadges = { pageRaw = "badges" },
@@ -444,7 +446,7 @@ internal fun PeriodRow(goal: CoreGoals.Period, onClick: () -> Unit) {
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(shortName(goal), style = Forge.type.body, color = colors.text, maxLines = 1,
+                Text(shortName(goal), style = Forge.type.body, color = colors.text, maxLines = 2,
                      overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text(progressText(goal), style = Forge.type.bodyNumber, color = colors.text)
             }
@@ -452,7 +454,7 @@ internal fun PeriodRow(goal: CoreGoals.Period, onClick: () -> Unit) {
             Row {
                 Text(stateWord(goal.state), style = Forge.type.caption, color = stateColor(goal.state))
                 Text(" · " + remainingLine(goal), style = Forge.type.caption, color = colors.textSecondary,
-                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(Modifier.width(ForgeMetrics.space2))
@@ -493,7 +495,7 @@ private fun MetricTile(metric: String) {
 // MARK: - Detail
 
 @Composable
-private fun PeriodGoalPage(goal: CoreGoals.Period?, onBack: () -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
+private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, onBack: () -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
     var choosingPause by remember { mutableStateOf(false) }
@@ -509,7 +511,9 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, onBack: () -> Unit, onChange
         PageTitle(stringResource(if (goal?.period == "month") R.string.forge_goals_monthly_goal else R.string.forge_goals_weekly_goal),
                   onBack)
         if (goal == null) {
-            Text(stringResource(R.string.forge_goals_gone), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+            // Not found is only said once the goals were read: a restored page asked before that.
+            if (!read) ForgePageLoading()
+            else Text(stringResource(R.string.forge_goals_gone), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
         val colors = Forge.colors
@@ -1420,9 +1424,9 @@ private fun weekdayInitial(day: String): String =
 
 /** What a habit goal can count: the journal's active entries, not a feeling and not derived, by name (as on the iPhone). */
 @Composable
-internal fun journalHabits(): List<com.noop.core.CoreJournal.Entry> {
+internal fun journalHabits(): List<com.noop.core.CoreJournal.Entry>? {
     val context = LocalContext.current
-    var items by remember { mutableStateOf<List<com.noop.core.CoreJournal.Entry>>(emptyList()) }
+    var items by remember { mutableStateOf<List<com.noop.core.CoreJournal.Entry>?>(null) }
     LaunchedEffect(Unit) {
         items = withContext(Dispatchers.IO) {
             com.noop.core.CoreJournal.entries(context).filter { it.active && !it.archived && !it.isFeeling && !it.derived }
@@ -1434,12 +1438,15 @@ internal fun journalHabits(): List<com.noop.core.CoreJournal.Entry> {
 
 /** Which journal question a habit goal counts, and whether a yes or a no keeps it. */
 @Composable
-internal fun HabitPicker(items: List<com.noop.core.CoreJournal.Entry>, key: String?, wantsYes: Boolean,
+internal fun HabitPicker(items: List<com.noop.core.CoreJournal.Entry>?, key: String?, wantsYes: Boolean,
                          onKey: (String) -> Unit, onWantsYes: (Boolean) -> Unit) {
-    if (items.isEmpty()) {
+    if (items == null) {
+        ForgeLinesLoading()
+    } else if (items.isEmpty()) {
         Text(stringResource(R.string.forge_goals_habit_none), style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
-    items.forEachIndexed { i, item ->
+    val shown = items.orEmpty()
+    shown.forEachIndexed { i, item ->
         Row(Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { onKey(item.id) }
                 .padding(vertical = ForgeMetrics.space2),
             verticalAlignment = Alignment.CenterVertically) {
@@ -1447,7 +1454,7 @@ internal fun HabitPicker(items: List<com.noop.core.CoreJournal.Entry>, key: Stri
                  modifier = Modifier.weight(1f))
             if (item.id == key) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.accent)
         }
-        if (i < items.lastIndex) RowDivider()
+        if (i < shown.lastIndex) RowDivider()
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
     Segmented(listOf(true, false), wantsYes,

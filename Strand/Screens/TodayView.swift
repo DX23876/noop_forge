@@ -2977,7 +2977,7 @@ struct TodayView: View {
                 candidateEnabled: PuffinExperiment.spo2CandidateDisplayEnabled,
                 carriedPct: lastVitalsDay?.spo2Pct ?? lastSpo2Day?.spo2Pct)
             if let resolved {
-                return String(format: "%.0f%%", locale: AppLanguage.activeLocale, resolved.percent)
+                return UnitFormatter.percent(resolved.percent)
             }
             return "—"
         case .skinTemp:
@@ -4068,9 +4068,9 @@ struct TodayView: View {
             let carried = lastScoredCharge
             // Hoisted out of the StatTile call: with the label argument added, the combined `??` chains
             // tipped the type-checker past its budget ("unable to type-check in reasonable time").
-            let chargeValue: String = d?.recovery.map { "\(Int($0.rounded()))%" }
+            let chargeValue: String = d?.recovery.map { UnitFormatter.percent($0) }
                 ?? recoveryCalibration.map { "\($0)/\(Baselines.minNightsSeed)" }
-                ?? carried.map { "\(Int($0.value.rounded()))%" } ?? "—"
+                ?? carried.map { UnitFormatter.percent($0.value) } ?? "—"
             // Component 2: never a bare blank, when there's no number, no calibration count and
             // nothing to carry, the caption states the honest "Needs the strap" rather than nothing.
             let chargeCaption: String = d?.recovery.map { StrandPalette.recoveryState($0).capitalized }
@@ -4118,7 +4118,7 @@ struct TodayView: View {
             // keeps its sleep-duration / efficiency caption.
             StatTile(
                 label: "Rest", verbatimLabel: DomainTheme.rest.productName,
-                value: restScore.map { "\(Int($0.rounded()))%" } ?? "—",
+                value: restScore.map { UnitFormatter.percent($0) } ?? "—",
                 // Component 2: a scored day shows its duration/efficiency caption; an unscored TODAY shows
                 // the "building" hint; a past day with no Rest falls to the honest "Needs the strap" rather
                 // than a bare blank, so the tile always carries a state.
@@ -4163,7 +4163,7 @@ struct TodayView: View {
             // the last row that actually has a reading. Mirrors the Android Blood Oxygen tile's spo2CarryDay.
             let spo2 = carriedVital(unit: "SpO₂", today: d?.spo2Pct,
                                     prior: { $0.spo2Pct }, perField: lastSpo2Day,
-                                    format: { String(format: "%.0f%%", locale: AppLanguage.activeLocale, $0) })
+                                    format: { UnitFormatter.percent($0) })
             // #103/queue-11a: SpO₂ candidate fallback. When spo2Pct is nil AND the experimental toggle is
             // ON, surface the device's own nightly candidate mean — WHOOP's `spo2_candidate_82` V18Aux
             // byte, or an Oura ring's ceiling@100 `0x6F` mean (device-conditional, see
@@ -4188,7 +4188,7 @@ struct TodayView: View {
                                                candidateEnabled: spo2CandidateOn, carriedPct: nil)
             let showCandidate = resolved?.provenance == .candidate
             let spo2Value = showCandidate
-                ? String(format: "%.0f%%", locale: AppLanguage.activeLocale, candidateTail!)
+                ? UnitFormatter.percent(candidateTail!)
                 : spo2.value
             let spo2Caption: String = showCandidate
                 ? PuffinExperiment.spo2CandidateCaption

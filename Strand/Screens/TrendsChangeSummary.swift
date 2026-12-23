@@ -401,7 +401,10 @@ struct CoachPicture: View {
         .accessibilityHidden(true)
         .onAppear {
             guard !motion.poseStill(reduceMotion) else { return }
-            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { lift = true }
+            // A short float as the page opens, then still. Endless, it redrew for as long as the page was open, also
+            // scrolled out of sight: Today idled at 18 to 20 % of a core for a symbol moving three points
+            // (2026-12-22). An odd count, so the last pass ends where the state says.
+            withAnimation(.easeInOut(duration: 2.4).repeatCount(3, autoreverses: true)) { lift = true }
         }
     }
 }

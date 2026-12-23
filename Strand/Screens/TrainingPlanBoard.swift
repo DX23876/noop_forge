@@ -473,6 +473,9 @@ struct PlanChoiceTile: View {
     var tint: Color = PlanTint.accent
     /// One line, icon beside the words: for yes and no and other short answers that need no big tile.
     var compact = false
+    /// A compact tile in a grid row takes the height of the tallest tile beside it, so a title of two lines does not
+    /// make its neighbour shorter.
+    var fillsRow = false
     let chosen: Bool
     let action: () -> Void
 
@@ -486,7 +489,7 @@ struct PlanChoiceTile: View {
                         label
                         Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 32, maxHeight: fillsRow ? .infinity : nil, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                         HStack(alignment: .top) {
@@ -939,9 +942,12 @@ struct PlanEatingChoices: View {
     @ObservedObject var state: PlanBuilderState
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            // One line each, so the whole card, its suggestion and its note, stands above the buttons instead of
+            // running under them (walk-through 2026-12-21: the last two lines sat below the fold of step 6).
             PlanTileGrid(PlanIntake.EatingGoal.allCases.map { goal in
                 PlanChoiceTile(symbol: PlanBoardText.symbol(goal), title: PlanBoardText.eating(goal),
-                               tint: PlanTint.eating(goal), chosen: state.eating == goal) { state.eating = goal }
+                               tint: PlanTint.eating(goal), compact: true, fillsRow: true,
+                               chosen: state.eating == goal) { state.eating = goal }
             })
             PlanChoiceTile(symbol: "fork.knife", title: PlanBoardText.notNow, tint: StrandPalette.textSecondary,
                            compact: true, chosen: state.eating == nil) { state.eating = nil }

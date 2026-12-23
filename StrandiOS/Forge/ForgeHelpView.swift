@@ -80,7 +80,7 @@ struct ForgeHelpView: View {
                 .autocorrectionDisabled()
                 .foregroundStyle(ForgeColor.text)
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").tapArea(12) }
                     .accessibilityLabel(Text("Clear"))
             }
         }

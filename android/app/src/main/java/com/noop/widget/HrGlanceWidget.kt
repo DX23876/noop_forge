@@ -61,7 +61,8 @@ class HrGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val dark = WidgetTheme.isDark(context)
-        provideContent { HrWidgetContent(WidgetSnapshotStore.current(), dark) }
+        val first = WidgetSnapshotStore.first(context)
+        provideContent { HrWidgetContent(WidgetSnapshotStore.current(first), dark) }
     }
 
     /** Same defence as [NoopGlanceWidget.onCompositionError]: swap Glance's built-in error layout for

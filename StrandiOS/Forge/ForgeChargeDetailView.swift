@@ -15,6 +15,8 @@ enum ForgeRoute: Hashable, Codable {
     case effort(stored: Double?, charge: Double?, notKept: NotKeptAcrossLaunch = .init())
     /// Rest as the ring shows it, with whose night it is when it is carried.
     case rest(Double?, carriedCaption: String? = nil, notKept: NotKeptAcrossLaunch = .init())
+    /// A score page opened on a past day ("yyyy-MM-dd"), from Trends and the weekly report.
+    case scoreDay(ScoreDay.Kind, day: String)
     case weeklyReport
     /// Training › Strength and its body map.
     case strength
@@ -42,17 +44,27 @@ enum ForgeRoute: Hashable, Codable {
     case fitnessProgress
     /// The jet-lag plan: a trip's days of light and sleep, or the form for one ahead (Forge wave 2).
     case jetLag
+    /// What a workout, the coach or an offer changed in the training plan, each with its undo.
+    case strengthChanges
+    /// Strength beside running or cycling, by the distance to the race.
+    case enduranceStrength
 }
 
 extension View {
     func forgeRouteDestinations(coach: AICoachEngine, onAsk: @escaping (String) -> Void) -> some View {
         navigationDestination(for: ForgeRoute.self) { route in
             switch route {
-            case .charge: ForgeChargeDetailView(onAsk: onAsk)
-            case .effort(let stored, let charge, _): ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk)
-            case .rest(let rest, let caption, _): ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk)
+            case .charge: ForgeScoreDayHost(kind: .charge) { ForgeChargeDetailView(onAsk: onAsk) }
+            case .effort(let stored, let charge, _):
+                ForgeScoreDayHost(kind: .effort) { ForgeEffortDetailView(effortStored: stored, charge: charge, onAsk: onAsk) }
+            case .rest(let rest, let caption, _):
+                ForgeScoreDayHost(kind: .rest) { ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk) }
+            case .scoreDay(let kind, let day):
+                ForgeScoreDayHost(kind: kind, day: day) { ForgeScoreToday(kind: kind, onAsk: onAsk) }
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
+            case .strengthChanges: StrengthChangesView()
+            case .enduranceStrength: StrengthEnduranceView()
             case .muscles: ForgeMusclesView()
             case .workouts: ForgeWorkoutsView()
             case .weekPlan: ForgeWeekPlanView(onAsk: onAsk)
@@ -113,15 +125,7 @@ struct ForgeChargeDetailView: View {
     }
 
     /// The night's figure for a driver, read from a day row, by the driver's label.
-    static func driverFigure(_ label: String, _ d: DailyMetric) -> Double? {
-        switch label {
-        case "Heart rate variability": return d.avgHrv
-        case "Resting heart rate": return d.restingHr.map(Double.init)
-        case "Respiratory rate": return d.respRateBpm
-        case "Skin temperature": return d.skinTempDevC
-        default: return nil
-        }
-    }
+    static func driverFigure(_ label: String, _ d: DailyMetric) -> Double? { ScoreDay.figure(label, d) }
 
     /// A driver's usual range, as the prototype drew it: the middle half (25 % to 75 %) of the 30 nights
     /// before the shown one, the night's figure placed on a track around it. Nil under 7 nights, where the
@@ -225,7 +229,7 @@ struct ForgeChargeDetailView: View {
                 ForgeDailyChart(title: String(localized: "Last 14 days"),
                                 points: repo.days.suffix(14).compactMap { d in d.recovery.map { (d.day, $0) } },
                                 maxValue: 100, tint: ForgeColor.charge, bars: false,
-                                history: TabRoute.metric(HeroRingMetric.charge))
+                                history: TabRoute.metric(HeroRingMetric.charge), loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Charge is made",
                                text: "Charge compares last night's heart rate variability, resting heart rate, breathing, skin temperature and sleep with your own usual values. Everything is calculated on this iPhone.") { ExplainerScoreInputs.charge }

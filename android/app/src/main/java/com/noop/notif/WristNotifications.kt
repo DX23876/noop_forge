@@ -9,6 +9,7 @@ import android.os.Looper
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
 import com.noop.NoopApplication
+import com.noop.ble.LiveState
 import com.noop.core.CoreWrist
 
 /** NOOP knows the channel at post time. Listener access is only needed for other apps. */
@@ -91,7 +92,9 @@ internal object WristNotifications {
                 ongoing = updating,
                 onlyAlertOnce = flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
             )
-            when (WristAlertPolicy.arrival(app, app.packageName, channel, app.ble.state.value, post)) {
+            // The core refuses a post without a linked strap, so an unbuilt client counts as unlinked.
+            val live = app.bleIfBuilt?.state?.value ?: LiveState()
+            when (WristAlertPolicy.arrival(app, app.packageName, channel, live, post)) {
                 "buzz" -> Unit
                 "keep" -> return@onMain
                 else -> return@onMain forget(identity)

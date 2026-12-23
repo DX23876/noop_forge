@@ -538,6 +538,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
     let fillsAvailableWidth: Bool
     @Binding var selection: T
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     public init(_ items: [T], selection: Binding<T>, adaptsToAvailableWidth: Bool = false,
                 fillsAvailableWidth: Bool = false,
                 label: @escaping (T) -> String) {
@@ -589,7 +590,9 @@ public struct SegmentedPillControl<T: Hashable>: View {
                 } label: {
                     Text(label(item))
                         .font(StrandFont.captionNumber)
-                        .lineLimit(equalWidth ? 1 : nil)
+                        // One line always: squeezed beside a title, "4 wk" broke in two (photo round 2026-12-22).
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         // Range selection stays deliberately neutral so the control works above charts
                         // from every metric colour world without borrowing their green/blue/amber tint.
                         // Disabled segments drop to a fainter tertiary so the lock reads at a glance.
@@ -605,8 +608,10 @@ public struct SegmentedPillControl<T: Hashable>: View {
                         .background {
                             if sel, NoopVisualStyle.skin == .forge {
                                 // The new design: a plain raised capsule on a quiet track, as iOS draws it.
+                                // In the dark the surface is nearly the track's own black, so the choice was
+                                // hard to find; a light veil raises it as the system's own control does.
                                 Capsule(style: .continuous)
-                                    .fill(NoopVisualStyle.surface)
+                                    .fill(colorScheme == .dark ? StrandPalette.textPrimary.opacity(0.28) : NoopVisualStyle.surface)
                                     .shadow(color: .black.opacity(0.12), radius: 3, x: 0, y: 1)
                             } else if sel {
                                 let selectedShape = RoundedRectangle(cornerRadius: 10, style: .continuous)

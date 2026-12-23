@@ -56,6 +56,10 @@ struct WorkoutDetailView: View {
     /// True when the zones bar came from imported WHOOP percentages (vs derived from raw strap HR).
     @State private var zonesFromImport = false
     @State private var loaded = false
+    /// What this sport usually does to the next morning (`ActivityUsualLine`), nil without a reliable figure.
+    @State private var usualLine: String?
+    /// What sensors measured, the same route before and the lengths of a swim (`WorkoutMeasuresView`).
+    @State private var measures: WorkoutMeasuresCard?
     /// #516: computed from the recorded workout-end + post-workout HR window. nil when the workout was
     /// not intense enough or the strap did not record enough post-workout coverage.
     @State private var heartRateRecovery: HeartRateRecovery.Result?
@@ -129,12 +133,14 @@ struct WorkoutDetailView: View {
                                              elevation: elevationSeries)
             }
             hrCurveCard
+            WorkoutMeasuresView(card: measures)
             workoutExportCard
             zonesCard
             heartRateRecoveryCard
             if let strain = row.strain {
                 effortCard(strain: strain)
             }
+            ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
         }
@@ -147,6 +153,11 @@ struct WorkoutDetailView: View {
             }
         }
         .task { await load() }
+        .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
+        .task {
+            measures = await WorkoutMeasuresView.read(row: row, repo: repo, maxHeartRate: Double(profile.hrMax),
+                                                      units: distanceUnitSystem)
+        }
     }
 
     // MARK: - Load
@@ -724,7 +735,7 @@ struct WorkoutDetailView: View {
                         VStack(spacing: 0) {
                             // The session's Effort contribution ticks up to its value — the NOOP signature.
                             CountUpText(value: displayValue,
-                                        format: { String(format: "%.1f", $0) },
+                                        format: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
                                         font: StrandFont.rounded(28),
                                         color: StrandPalette.textPrimary)
                                 .shadow(color: .black.opacity(0.5), radius: 5, y: 1)
@@ -776,8 +787,7 @@ struct WorkoutDetailView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "EEEE d MMM yyyy"
+        f.setLocalizedDateFormatFromTemplate("EEEEdMMMyyyy")
         return f
     }()
     /// #1821: routed through AppClock so the Clock format setting reaches this label. Was a `static
@@ -836,8 +846,10 @@ extension WorkoutDetailView {
                                              sport: recording.row.sport,
                                              elevation: elevationSeries)
             }
+            WorkoutMeasuresView(card: measures)
             forgeHeart
             forgeRecovery
+            ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
             forgeExport
@@ -854,6 +866,11 @@ extension WorkoutDetailView {
             }
         }
         .task { await load() }
+        .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
+        .task {
+            measures = await WorkoutMeasuresView.read(row: row, repo: repo, maxHeartRate: Double(profile.hrMax),
+                                                      units: distanceUnitSystem)
+        }
     }
 
     /// "Sunday, 1 November · 18:36 to 20:03" in the reader's language.

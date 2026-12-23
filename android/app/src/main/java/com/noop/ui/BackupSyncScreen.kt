@@ -163,7 +163,7 @@ fun BackupSyncScreen() {
 
     LazyScreenScaffold(
         title = uiString(R.string.l10n_backup_sync_screen_backup_sync_81758ffa),
-        subtitle = "Save a full backup to a folder you choose - point it at Google Drive / Dropbox for off-device sync.",
+        subtitle = uiString(R.string.fsw2_bk_blurb),
     ) {
         // 1 · Destination folder
         item {
@@ -191,7 +191,7 @@ fun BackupSyncScreen() {
                         )
                         Text(
                             uiString(R.string.l10n_backup_sync_screen_these_backups_are_unencrypted_too_if_53e70fe8),
-                            style = NoopType.caption, color = Palette.statusWarning,
+                            style = NoopType.caption, color = Palette.statusWarningForeground,
                         )
                     }
                     NoopButton(
@@ -331,7 +331,7 @@ fun BackupSyncScreen() {
                             )
                             Text(
                                 uiString(R.string.l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e),
-                                style = NoopType.caption, color = Palette.statusWarning,
+                                style = NoopType.caption, color = Palette.statusWarningForeground,
                                 // weight(1f) so the long warning wraps within the Row instead of overflowing
                                 // the card on a narrow screen (parity with the iOS row's fixedSize wrap).
                                 modifier = Modifier.weight(1f),

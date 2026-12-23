@@ -203,7 +203,7 @@ struct RawDonationView: View {
     private var caveat: some View {
         Text("Recording raw motion during a workout has not been measured against live heart rate and history sync yet. If something behaves oddly while it records, that is worth a bug report.")
             .font(StrandFont.caption)
-            .foregroundStyle(StrandPalette.statusWarning)
+            .foregroundStyle(StrandPalette.statusWarningForeground)
             .fixedSize(horizontal: false, vertical: true)
     }
 

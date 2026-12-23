@@ -213,9 +213,6 @@ object HealthConnectImporter {
     fun requestFor(types: Set<ImportType>): Set<String> =
         if (types.isEmpty()) emptySet() else permissionsFor(types) + HISTORY_PERMISSION
 
-    internal fun recordTypesFor(types: Set<ImportType>): Set<KClass<out Record>> =
-        types.mapTo(linkedSetOf()) { it.recordType }
-
     internal fun readableRecordTypes(
         types: Set<ImportType>,
         grantedPermissions: Set<String>,
@@ -346,22 +343,6 @@ object HealthConnectImporter {
         if (inferred.isNotEmpty()) setSelectedTypes(context, inferred)
     }
 
-    /**
-     * Whether the user has been asked about every permission of the selected types (#949/#645).
-     *
-     * The stored value is the union of permissions previously presented, not just the last selected
-     * set. Narrowing a selection therefore never causes another prompt; selecting a new type prompts
-     * once. Declining is remembered: a type the wearer turned down in Health Connect's own screen is not
-     * asked for again on the next tap (owner decision 2026-11-14); they can still allow it there.
-     *
-     * The old implementation stored all permissions as the same comma-separated signature. Parsing
-     * it as an asked set makes this migration backward-compatible without a preference rewrite.
-     */
-    fun hasUnaskedPermissions(
-        context: Context,
-        types: Set<ImportType> = selectedTypes(context),
-    ): Boolean = unaskedPermissions(askedPermissions(context), types).isNotEmpty()
-
     /** Record that the user has now been asked about the selected types' permissions. */
     fun markPermissionsAsked(
         context: Context,
@@ -371,6 +352,11 @@ object HealthConnectImporter {
         prefs(context).edit().putString(PERMISSION_SIGNATURE_KEY, asked.sorted().joinToString(",")).apply()
     }
 
+    /**
+     * The selected types' permissions the wearer was never asked for (#949/#645). The stored set is the union of
+     * everything asked so far, so narrowing the selection never prompts again. Declining is remembered: a type
+     * turned down in Health Connect's own screen is not asked for on the next tap (owner decision 2026-11-14).
+     */
     internal fun unaskedPermissions(
         asked: Set<String>,
         types: Set<ImportType>,
@@ -533,6 +519,8 @@ object HealthConnectImporter {
         // Once, after the last block, so it reads everything the import wrote rather than one month's
         // worth. See the skipped call inside [import].
         syncProfileWeight(context, repo)
+        // What sensors measured in the workouts that are stored now; does nothing until the wearer turned it on.
+        TrainingHealthConnect.run(context)
 
         val total = counts.values.sum()
         // Stamped once, with the whole import's totals. Per block it would have reported the last month
@@ -682,6 +670,8 @@ object HealthConnectImporter {
         // silently fall back to the phone's zone and undo the fix for exactly the travelled sessions
         // it exists for. Index-parallel to [workouts] — append to both together.
         val workoutDays = ArrayList<String>()
+        // The app that wrote each session, index-parallel too; stored beside it so the coach can leave out Strava's.
+        val workoutWriters = ArrayList<String>()
         // (startEpochS, endEpochS, kcal) of every active-calorie record, so an imported exercise
         // session can be credited with the calories burned inside its window (#117). Garmin/Fit write
         // ActiveCaloriesBurned as interval records; ExerciseSessionRecord itself carries no energy.
@@ -916,6 +906,7 @@ object HealthConnectImporter {
                 // Count exercises per local day on the start day for the WHOOP daily backfill.
                 val startDay = dayOf(r.startTime, r.startZoneOffset)
                 workoutDays.add(startDay)   // #1002: index-parallel to the add() just above
+                workoutWriters.add(r.metadata.dataOrigin.packageName)   // index-parallel as well
                 bucket(startDay).exerciseCount += 1
             }
 
@@ -1240,7 +1231,8 @@ object HealthConnectImporter {
                 val longest = workouts.indices.groupBy { workouts[it].startTs to workouts[it].sport }
                     .map { (_, same) -> same.maxBy { workouts[it].endTs } }
                 fileWorkoutHeartRate(context, longest.map { workouts[it] },
-                                     longest.mapIndexed { i, from -> i to workoutSamples[from].orEmpty() }.toMap())
+                                     longest.mapIndexed { i, from -> i to workoutSamples[from].orEmpty() }.toMap(),
+                                     longest.map { workoutWriters[it] })
             }
         } catch (e: Exception) {
             ImportProgress.problem(context, kindKey = null, reason = e.message ?: e::class.java.simpleName)
@@ -1316,10 +1308,9 @@ object HealthConnectImporter {
         val stepsByHourBySource = HashMap<Long, HashMap<String, Long>>()
         val todayStart = today.atStartOfDay(zone).toEpochSecond()
         val selfPackage = context.packageName // #528: skip our own writes (see readAll / isSelfWritten)
-        // readAll swallows a failed read (the map stays empty), so a flaky provider degrades to the stored
-        // row below rather than clobbering it with zero. Whether it finished matters for the HOURLY rows
-        // too, and for them it is worse: an hour's row is REPLACED, so a read that died on a later page
-        // would write a third of an hour over the complete figure the last full import left.
+        // readAll swallows a failed read, so whether it finished is asked for: the day's and the hours' rows are
+        // REPLACED, and a read that died on a later page would write part of a day over the complete figure the
+        // last full import left.
         val stepsReadOk = readAll(
             client, StepsRecord::class,
             // #1002: reach back an extra day. The FILTER is in the phone's zone but the day key below is
@@ -1357,17 +1348,20 @@ object HealthConnectImporter {
         val existing = try {
             repo.appleDaily(HC_DEVICE, dayKey, dayKey).firstOrNull()
         } catch (e: Exception) {
-            null
+            // The row could not be read, so what an upsert would wipe is unknown: leave it alone.
+            return null
         }
-        // Zero is indistinguishable from "no data yet today" — never overwrite a stored count with it.
-        if (sum <= 0L) return existing?.steps
+        // Zero is indistinguishable from "no data yet today", and a read that died on a later page holds only part
+        // of the day: neither overwrites a stored count. An unchanged count writes nothing, so a resume without new
+        // steps does not make every screen read again.
+        if (sum <= 0L || !stepsReadOk || existing?.steps == sum.toInt()) return existing?.steps
 
         val updated = existing?.copy(steps = sum.toInt())
             ?: AppleDaily(deviceId = HC_DEVICE, day = dayKey, steps = sum.toInt())
         try {
             if (existing == null) repo.upsertDevice(HC_DEVICE, name = "Health Connect")
             repo.upsertAppleDaily(listOf(updated))
-            val hourRows = if (!stepsReadOk) emptyList() else stepsByHourBySource.mapNotNull { (hour, bySource) ->
+            val hourRows = stepsByHourBySource.mapNotNull { (hour, bySource) ->
                 val steps = maxSourceLong(bySource)
                 if (steps > 0L) AppleStepHour(deviceId = HC_DEVICE, ts = hour, steps = steps.toInt()) else null
             }
@@ -1887,15 +1881,18 @@ object HealthConnectImporter {
      * Hands each session's heart rate to the shared core, which files it by the minute and works out the session's
      * Effort from it (or from the strap's trace when the strap was worn), as iOS does for Apple Health's workouts
      * (`WorkoutHeartRateFills.fillHealthConnect`, AI-35). Best effort: a failure leaves the sessions without Effort.
+     * [writers] are the apps that wrote them: Strava's never reach the coach, and neither does an unknown one (G8).
      */
-    private fun fileWorkoutHeartRate(context: Context, workouts: List<WorkoutRow>, samples: Map<Int, List<Pair<Long, Long>>>) {
+    private fun fileWorkoutHeartRate(context: Context, workouts: List<WorkoutRow>, samples: Map<Int, List<Pair<Long, Long>>>,
+                                     writers: List<String>) {
         if (!com.noop.core.SwiftCore.available || workouts.isEmpty()) return
         runCatching {
             val list = org.json.JSONArray()
             workouts.forEachIndexed { i, w ->
                 val pts = org.json.JSONArray()
                 samples[i].orEmpty().forEach { (ts, bpm) -> pts.put(org.json.JSONArray().put(ts).put(bpm)) }
-                list.put(org.json.JSONObject().put("startTs", w.startTs).put("sport", w.sport).put("samples", pts))
+                list.put(org.json.JSONObject().put("startTs", w.startTs).put("sport", w.sport).put("samples", pts)
+                    .put("writer", writers[i]))
             }
             val args = org.json.JSONObject().put("workouts", list)
                 .put("maxHR", com.noop.ui.ProfileStore.from(context).hrMax.toDouble())

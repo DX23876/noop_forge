@@ -56,7 +56,7 @@ internal fun ForgeTileHeader(title: String, icon: ImageVector?, tint: Color, tra
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
         }
-        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1,
+        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 2,
              modifier = Modifier.weight(1f))
         trailing?.let {
             Text(it, style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary, maxLines = 1)
@@ -201,7 +201,7 @@ internal fun ForgeGoalRingRow(icon: ImageVector, tint: Color, title: String, sta
         Spacer(Modifier.width(ForgeMetrics.space4))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1,
+                Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 2,
                      overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(4.dp))
                 ForgeStateChip(state, stateTint)

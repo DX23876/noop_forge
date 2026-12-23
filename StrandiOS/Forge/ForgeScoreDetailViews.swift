@@ -96,11 +96,7 @@ struct ForgeEffortDetailView: View {
                     if todayWorkouts == nil {
                         // Still reading today's sessions: the calm stand-in in the shape of the line, never the
                         // "no workout" sentence for a day that may have one (`LoadPhase`).
-                        VStack(alignment: .leading, spacing: 8) {
-                            LoadingBar(width: 240, height: 12)
-                            LoadingBar(width: 180, height: 12)
-                        }
-                        .padding(.horizontal, 4)
+                        ForgeLinesLoading().padding(.horizontal, 4)
                     } else if let todayWorkouts, todayWorkouts.isEmpty {
                         Text("No workout yet today. Effort also counts everyday movement and heart rate through the day.")
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
@@ -109,7 +105,7 @@ struct ForgeEffortDetailView: View {
                             ForEach(Array((todayWorkouts ?? []).enumerated()), id: \.offset) { index, row in
                                 if index > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
                                 NavigationLink(value: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) {
-                                    workoutRow(row)
+                                    ForgeDayWorkoutRow(row: row, scale: effortScale)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -129,7 +125,8 @@ struct ForgeEffortDetailView: View {
                                             ... UnitFormatter.effortValue($0.upperBound, scale: effortScale)
                                     }
                                 },
-                                caption: String(localized: "The shaded band is the target your Charge allowed on each day."))
+                                caption: String(localized: "The shaded band is the target your Charge allowed on each day."),
+                                loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Effort is made",
                                text: "Effort adds up how hard your heart worked through the day against your own resting and maximum heart rate, workouts included. The target comes from this morning's Charge: more Charge, more room. Everything is calculated on this iPhone.") { ExplainerScoreInputs.effort }
@@ -148,32 +145,6 @@ struct ForgeEffortDetailView: View {
     }
 
     private var lastDays: [DailyMetric] { Array(repo.days.suffix(14).filter { $0.strain != nil }) }
-
-    /// One session of today: sport, start time and length, and the session's own Effort. Effort is not a
-    /// sum of its sessions, so the rows list what happened without splitting the day's figure into shares.
-    private func workoutRow(_ row: WorkoutRow) -> some View {
-        let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
-        let minutes = Int((row.durationS ?? Double(row.endTs - row.startTs)) / 60)
-        return HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                    .font(.system(.callout)).foregroundStyle(ForgeColor.text)
-                Text("\(start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))) · \(minutes) min")
-                    .font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
-            }
-            Spacer(minLength: 8)
-            if let strain = row.strain {
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(ForgeToday.effortText(strain, scale: effortScale))
-                        .font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
-                    Text(DomainTheme.effort.productName).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
-                }
-            }
-        }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// The redesign's Rest page: the ring, how last night measured against the wearer's usual, the nights
@@ -265,7 +236,7 @@ struct ForgeRestDetailView: View {
                                         .flatMap { $0.isFinite ? (d.day, $0) : nil }
                                 }.suffix(14)),
                                 maxValue: 100, tint: ForgeColor.rest, bars: false,
-                                history: TabRoute.metric(HeroRingMetric.rest))
+                                history: TabRoute.metric(HeroRingMetric.rest), loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Rest is made",
                                text: "Rest weighs how long you slept against what you needed, how well you slept, how regular your times were and how much deep and REM sleep you got. Everything is calculated on this iPhone.") { ExplainerScoreInputs.rest }
@@ -347,6 +318,8 @@ struct ForgeDailyChart: View {
     /// The label under the newest mark when the keys are positions (`indexed`): the series has no dates,
     /// so only its newest point can be named.
     var lastLabel: String? = nil
+    /// The store is still being read, so an empty chart waits instead of saying there are too few days.
+    var loading = false
 
     /// Grid values on the score's own scale: halves on 0 to 100, sevens on Effort's 0 to 21.
     static func ticks(_ maxValue: Double) -> [Double] {
@@ -360,11 +333,16 @@ struct ForgeDailyChart: View {
         return ForgeDailyChart.weekdayLetter(points[index].0)
     }
 
+    /// The day of a mark in words, or its place in a series without dates.
+    private func spokenLabel(_ index: Int) -> String {
+        guard !indexed, let date = StoreReader.localDay(fromKey: points[index].0) else {
+            return axisLabel(index) ?? "\(index + 1)"
+        }
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.activeLocale))
+    }
+
     static func weekdayLetter(_ dayKey: String) -> String? {
-        let parser = DateFormatter()
-        parser.locale = Locale(identifier: "en_US_POSIX")
-        parser.dateFormat = "yyyy-MM-dd"
-        guard let date = parser.date(from: dayKey) else { return nil }
+        guard let date = StoreReader.localDay(fromKey: dayKey) else { return nil }
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
     }
 
@@ -432,10 +410,15 @@ struct ForgeDailyChart: View {
                         }
                     }
                     .frame(height: 150)
+                    .spokenChart(title, .placed(points.enumerated().map { i, p in
+                        (at: Double(i), when: spokenLabel(i), value: p.1)
+                    }), as: .number(decimals: maxValue <= 21 ? 1 : 0))
                     if let caption {
                         Text(caption).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                } else if loading {
+                    ForgeLinesLoading()
                 } else {
                     Text("Not enough days yet.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
@@ -472,6 +455,8 @@ struct ForgeDetailHeader: View {
     @Binding var scrolledPast: Bool
     /// The page's picture beside the title; nil on the score pages, whose ring is their picture.
     var picture: PagePicture? = nil
+    /// Set on a score page that can be turned to another day (`ForgeScoreDayHost`).
+    @Environment(\.forgeScoreDay) private var scoreDay
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -480,9 +465,10 @@ struct ForgeDetailHeader: View {
                     .accessibilityAddTraits(.isHeader)
                 // Which day the page is about, in sentence case under the title: tracked capitals above
                 // it read as a label from another app.
-                if let overline {
+                if let overline, overline != scoreDay?.title {
                     Text(overline).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 }
+                if let scoreDay { ForgeScoreDayBar(control: scoreDay).padding(.top, 4) }
             }
             .legibleOnPhoto()
             Spacer(minLength: 0)

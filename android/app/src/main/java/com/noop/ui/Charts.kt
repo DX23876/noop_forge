@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.analytics.StagePercentages
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -97,10 +98,10 @@ private fun seriesSummary(values: List<Double>, noun: String): String {
  * `internal` only so the order and the apportionment can be pinned by a test; nothing else calls it.
  */
 internal fun hypnogramSummary(stages: List<Pair<String, Float>>): String {
-    if (stages.isEmpty()) return "Sleep stages, no data"
+    if (stages.isEmpty()) return StudioText.t("Sleep stages, no data")
     // Weights are relative widths, not minutes, so report the share of the night in each stage.
     val total = stages.map { if (it.second.isFinite() && it.second > 0f) it.second else 0f }.sum()
-    if (total <= 0f) return "Sleep stages, no data"
+    if (total <= 0f) return StudioText.t("Sleep stages, no data")
     // TWO orders, deliberately separate, because they answer different questions.
     //
     // `spoken` is what a screen-reader user hears, and it matches the visible row stacks (#2534).
@@ -132,7 +133,7 @@ internal fun hypnogramSummary(stages: List<Pair<String, Float>>): String {
             "${shares[apportion.indexOf(key)]} percent $label"
         }
     }
-    return if (parts.isEmpty()) "Sleep stages, no data" else "Sleep stages, " + parts.joinToString(", ")
+    return if (parts.isEmpty()) StudioText.t("Sleep stages, no data") else "Sleep stages, " + parts.joinToString(", ")
 }
 
 // MARK: - Shared geometry helpers
@@ -284,7 +285,7 @@ fun Sparkline(
     // ONE collapsed semantics node (see "Accessibility summaries"): the delegate reads a single trend
     // summary instead of walking the canvas. clearAndSetSemantics drops any child nodes (there are none
     // here) and contributes exactly this contentDescription. Changes no drawing.
-    val axSummary = seriesSummary(values, "Trend")
+    val axSummary = seriesSummary(values, StudioText.t("Trend"))
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -500,7 +501,7 @@ fun LineChart(
     // ONE collapsed semantics node for the whole chart (line + fill + selection marker subtree) so the
     // accessibility delegate reads a single trend summary rather than descending into the canvas. The
     // summary uses the same finite-filtered values the line draws. Changes no drawing or interaction.
-    val axSummary = seriesSummary(cleanValues, "Trend")
+    val axSummary = seriesSummary(cleanValues, StudioText.t("Trend"))
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -838,7 +839,7 @@ fun BarChart(
 
     // ONE collapsed semantics node so the a11y delegate reads a single bar-series summary instead of
     // walking every bar. Summarises the (zeroed-non-finite) source values the bars are scaled from.
-    val axSummary = seriesSummary(cleanValues, "Bars")
+    val axSummary = seriesSummary(cleanValues, StudioText.t("Bars"))
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -1400,7 +1401,7 @@ fun TimelineChart(
 
     // ONE collapsed semantics node (summary of the VISIBLE window) so the a11y delegate reads a single
     // line instead of walking the canvas; recomputes as the zoom/pan window changes. Changes no drawing.
-    val axSummary = seriesSummary(vis.map { it.value }, "Timeline")
+    val axSummary = seriesSummary(vis.map { it.value }, StudioText.t("Timeline"))
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()

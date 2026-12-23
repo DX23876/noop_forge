@@ -740,7 +740,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** "Ask coach" on a metric: the shared coach reads the card, and the chat follows the read as it does a reply. */
-    fun askAboutCard(ctx: Context, title: String, summary: String) {
+    fun askAboutCard(ctx: Context, title: String, summary: String, questions: List<String>? = null) {
         if (_sending.value) return
         val appCtx = ctx.applicationContext
         _error.value = null
@@ -749,7 +749,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val started = withContext(Dispatchers.IO) {
                     CoreCoach.configure(appCtx, coreSettings(appCtx), com.noop.ui.forge.dismissedTrainingWorkouts(appCtx)) &&
-                        CoreCoach.card(title, summary)
+                        CoreCoach.card(title, summary, questions)
                 }
                 if (started) { delay(STREAM_POLL_MS); followReply() }
             } finally {

@@ -243,11 +243,12 @@ class WristAlertAppsTest {
         val before = manager.notificationChannels.size
         val initial = NoopWristChannels.labels(context) { it.toString() }
         assertEquals(before, manager.notificationChannels.size)
-        assertEquals(28, initial.size)
+        assertEquals(32, initial.size)
         assertTrue(StressCheckInNotifier.CHANNEL_ID in initial)
         assertTrue("noop_report_answer" in initial)
         assertTrue("noop_battery_alert" in initial)
-        assertEquals(4, initial.keys.count { it.startsWith("training_rest_") })
+        // Without sound twice, the phone's own sound twice, and each of the two tones with and without vibration.
+        assertEquals(8, initial.keys.count { it.startsWith("training_rest_") })
         manager.createNotificationChannel(NotificationChannel("extra", "Extra", NotificationManager.IMPORTANCE_LOW))
         val labels = NoopWristChannels.labels(context) { it.toString() }
         assertEquals("Extra", labels["extra"])

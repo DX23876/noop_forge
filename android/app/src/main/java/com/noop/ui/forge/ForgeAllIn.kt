@@ -57,16 +57,17 @@ internal fun MoreDest.allIn(hue: MenuHue, lab: Boolean = false, onOpen: (MoreDes
 
 /**
  * The foot of a tab's start page, as iOS's `ForgeAllInFooter`: the tab's title, then its groups as quiet cards of rows
- * whose symbols carry each entry's menu hue. Empty groups are left out.
+ * whose symbols carry each entry's menu hue. Empty groups are left out. It stands at the foot of the page, on the canvas
+ * and not on the scene, so it takes the canvas ink: scene white was all but invisible under a light Today at night.
  */
 @Composable
 internal fun ForgeAllInFooter(title: String, groups: List<AllInGroup>) {
     val colors = Forge.colors
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Text(title, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text,
+        Text(title, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = colors.text,
              modifier = Modifier.semantics { heading() })
         groups.filter { it.entries.isNotEmpty() }.forEach { group ->
-            Text(group.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.secondary,
+            Text(group.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
                  modifier = Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))) {
                 val fromLab = stringResource(R.string.f_all_in_from_lab)

@@ -29,4 +29,5 @@
     <string name="f_lab_experimental_devices_detail">Bietet Oura, Amazfit und Zepp, Mi Band und Garmin an, wenn du ein Gerät hinzufügst. Ohne Gewähr und nicht mit jedem Modell geprüft. Ein bereits hinzugefügtes Gerät funktioniert weiter, wenn das aus ist.</string>
     <string name="f_journal_experiments">Experimente und was womit zusammenging</string>
     <string name="f_journal_experiments_sub">Deine Experimente, womit jeder Eintrag zusammenging und was jede Aktivität und Koffein kosten</string>
+    <string name="f_energy_plan">Energieplan</string>
 </resources>

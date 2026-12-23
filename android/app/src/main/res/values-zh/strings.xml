@@ -92,7 +92,6 @@
     <string name="trends_avg">平均</string>
     <string name="trends_peak">峰值</string>
     <string name="trends_low">最低</string>
-    <string name="trends_days">天</string>
     <string name="trends_mean">平均</string>
     <string name="trends_min">最小</string>
     <string name="trends_max">最大</string>
@@ -741,7 +740,6 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">入睡时间</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">睡眠时长</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">昨晚的睡眠情况</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">就寝与起床时间</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">规律性</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">删除这条小睡记录</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">%1$s 入睡，%2$s 醒来</string>
@@ -764,14 +762,12 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">该时间范围内历史数据不足。请尝试切换到 3个月、6个月 或 全部 视图。</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">历史数据不足</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">每晚睡眠结余账本：%1$s 晚，净值 %2$s</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">睡眠规律性（就寝与起床时间分布）</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">睡眠负债</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">睡眠负债账本</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">睡眠负债趋势图</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">睡眠时长趋势图</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">睡眠心率图表</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">睡眠标记打卡</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">近期睡眠时间窗口</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -851,7 +847,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">7晚基线 %1$s ms，正常波动范围 %2$s 至 %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">同时将手环日志写入系统日志 (logcat)，方便通过 adb 调试。默认关闭。</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android 通过 WorkManager 运行此任务（Doze 机制可能会导致延迟）。</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">校准中 (%1$s/%2$s 晚)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">取消</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">每日自动导出</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">调试日志</string>
@@ -866,8 +861,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">这会删除 NOOP 保存的所有计划手环日志和原始捕获文件。此操作无法撤销。</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">请注意：此测试模式当前处于关闭状态，因此日志中没有包含相关抓取数据。若需... useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">基于 PPG 信号的心率亚延迟插值 (v26 间隙填充算法)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">HRV 恢复就绪度评分 (实验性功能)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV 就绪度 (实验版)：%1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV 恢复就绪度 (Plews/Altini 算法模型)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">重新校准</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">重新校准“充能”基线</string>
@@ -2430,14 +2423,6 @@
     <string name="l10n_workouts_screen_hrr_last_7_days_516">最近 7 天</string>
     <string name="l10n_workouts_screen_hrr_last_30_days_516">最近 30 天</string>
     <string name="l10n_workouts_screen_hrr_last_90_days_516">最近 90 天</string>
-    <string name="trends_training_load">训练负荷</string>
-    <string name="trends_tl_legend_ctl">CTL · 体能</string>
-    <string name="trends_tl_legend_atl">ATL · 疲劳</string>
-    <string name="trends_tl_established">42 天体能与 7 天疲劳对比</string>
-    <string name="trends_tl_building">正在建立：%1$d / %2$d 天</string>
-    <string name="trends_tl_unavailable">长期负荷与急性负荷对比</string>
-    <string name="trends_tl_needs">需要连续 %1$d 天以上的 Strain 记录才能开始。目前 %2$d 天。</string>
-    <string name="trends_tl_form">竞技状态</string>
     <plurals name="intelligence_days_count">
         <item quantity="other">%1$d 天</item>
     </plurals>
@@ -2745,7 +2730,7 @@
     <string name="forge_th_delete">删除</string>
     <string name="forge_th_copy_title">%s 副本</string>
     <string name="forge_th_recent">最近</string>
-    <string name="forge_th_logged_in_noop">已登录 NOOP</string>
+    <string name="forge_th_logged_in_noop">在 NOOP 中记录</string>
     <string name="forge_th_no_recent">您完成的锻炼将显示在此处。</string>
     <string name="forge_th_session_line">%1$d 个动作 · %2$d 组工作组</string>
     <string name="forge_th_consistency">规律性</string>
@@ -4862,7 +4847,6 @@
     <string name="forge_tn_full">睡满一整晚的就寝时间</string>
     <string name="forge_tn_in_min">%1$d 分钟后</string>
     <string name="forge_tn_in_h">%1$s 小时后</string>
-    <string name="forge_tn_alarm">闹钟 %1$s</string>
     <string name="forge_w_week_plan">本周计划</string>
     <string name="forge_w_week_plan_sub">宽 · 已完成和计划的日子</string>
     <string name="forge_wp_days">7 天中有 %1$d 天训练</string>
@@ -5369,7 +5353,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s 克 · %3$s 大卡</string>
     <string name="forge_sl_tonight">今晚</string>
     <string name="forge_sl_full_recovery">以完全恢复</string>
-    <string name="forge_sl_need_alarm">需要 %1$s 小时 · 闹钟 %2$s</string>
     <string name="forge_sl_bed_counts">就寝时间按“闹钟”中设置的 %1$s 小时计算。</string>
     <string name="forge_sl_this_night">这一晚</string>
     <string name="forge_sl_no_stages">这一晚没有睡眠阶段。</string>
@@ -5394,7 +5377,6 @@
     <string name="forge_sl_year">年</string>
     <string name="forge_sl_need">需要 %1$s 小时</string>
     <string name="forge_sl_smart_alarm">智能闹钟</string>
-    <string name="forge_sl_smart_alarm_sub">在浅睡阶段叫醒你，闹钟 %1$s</string>
     <string name="forge_sl_bedtime">就寝时间</string>
     <string name="forge_sl_wind_down">放松</string>
     <string name="forge_sl_hours">%1$s 小时</string>
@@ -7662,7 +7644,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="wt_to_go">还差 %1$s</string>
     <string name="wt_all_stops">所有站点均已达到</string>
     <string name="wt_stops_reached">已达到 %1$d / %2$d 站</string>
-    <string name="wt_goal_counted_from">自 %2$s 设定目标时的 %1$s 起算。</string>
+    <string name="wt_goal_counted_from">自 %2$s 的 %1$s 起算。</string>
     <string name="wt_forecast">预报</string>
     <string name="wt_rate_current">当前</string>
     <string name="wt_rate_overall">总体</string>
@@ -9091,6 +9073,150 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="coach_follow_model_line">使用此模型的最新版本</string>
     <string name="coach_follow_model_line_note">只会换成同一系列的较新版本，绝不会换成其他系列。关闭后将始终使用你选择的模型。</string>
     <string name="coach_new_models">新模型：%1$s</string>
+    <string name="l10n_add_device_wizard_gym_equipment">健身器材</string>
+    <string name="l10n_add_device_wizard_what_you_get">你会得到什么</string>
+    <string name="l10n_add_device_wizard_what_you_lose">你会失去什么</string>
+    <string name="l10n_add_device_wizard_ring_key_32_hex_characters">戒指密钥（32 个十六进制字符）</string>
+    <string name="l10n_apple_health_screen_nothing_imported_yet_on_an_iphone_health">尚未导入任何内容。在 iPhone 上：打开「健康」应用，点击你的头像，选择「导出所有健康数据」，然后在这里的「数据来源」中导入该 .zip 文件。</string>
+    <string name="l10n_apple_health_screen_latest_reading">最新读数</string>
+    <string name="l10n_breathe_screen_haptic_paced_breathing_find_your_pace_ca">触感节律呼吸 · 找到你的节奏 · 平静下来</string>
+    <string name="l10n_breathe_screen_coherence_estimate">一致性估计</string>
+    <string name="l10n_breathe_screen_stress_check_in">压力签到</string>
+    <string name="l10n_breathe_screen_find_your_resonance_pace">找到你的共振节奏</string>
+    <string name="l10n_breathe_screen_your_locked_pace">你锁定的节奏</string>
+    <string name="l10n_breathe_screen_rsa_response_by_pace">按节奏的 RSA 响应</string>
+    <string name="l10n_breathe_screen_settling">正在平复</string>
+    <string name="l10n_connection_help_your_strap_only_pairs_with_one_app_at_a">手环一次只能与一个应用配对。如果 WHOOP 应用已连接，NOOP 就无法连接手环。请强行停止它（仅从最近任务中划掉还不够）。</string>
+    <string name="l10n_connection_help_a_flat_or_off_wrist_strap_won_t_advertis">没电或未佩戴的手环不会广播，因此不会显示。还需要一部真实的手机：模拟器没有蓝牙。</string>
+    <string name="l10n_devices_screen_pair_and_manage_the_bands_noop_reads_fro">配对并管理 NOOP 读取数据的手环。</string>
+    <string name="l10n_devices_screen_noop_is_opening_your_on_device_data_your">NOOP 正在打开你设备上的数据。你已配对的手环稍后会出现在这里。</string>
+    <string name="l10n_devices_screen_removed">已移除</string>
+    <string name="l10n_devices_screen_how_your_straps_compare">两条腕带的对比</string>
+    <string name="l10n_fused_record_screen_import_a_whoop_export_health_connect_or">导入一份 WHOOP 导出文件、Health Connect或第二条手环，你的最佳来源记录便会在这里构建，就在这台设备上。</string>
+    <string name="l10n_health_screen_live_vitals_streamed_from_the_strap">实时生命体征，从手环串流而来。</string>
+    <string name="l10n_how_noop_works_screen_noop_picks_your_main_sleep_as_your_longe">NOOP 把你最长的真实睡眠段选为主睡眠，并且（在学会你的日常作息后）优先选最接近你平时睡觉时间的那段。当天其余的都算小睡。你随时可以编辑入睡和起床时间。</string>
+    <string name="l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you">Recovery、Strain和Sleep都在你自己的设备上根据手环数据计算。Recovery需要大约四晚睡眠来学习你的基线（即「校准中」，圆环上按 4 晚计数），并在最初一两周内持续变准。在 WHOOP 5 或 MG 上，手环存储的历史很少，所以在你连续佩戴几晚之前，该计数可能一直停在 0 / 4。这是手环的同步限制，不是故障。在有真实数字之前，NOOP 会尽量展示已有信息，而不会编造数字。</string>
+    <string name="l10n_how_noop_works_screen_when_your_strap_is_connected_noop_is_sav">手环连接时，NOOP 会实时保存数据。「上次同步」告诉你数据有多新。如果显示「未记录」，请重新连接。</string>
+    <string name="l10n_how_noop_works_screen_a_badge_shows_whether_a_number_was_score">徽章会标明某个数字是由 NOOP 在设备上计算的，还是从 Whoop 或 Apple Health 导入的。</string>
+    <string name="l10n_how_noop_works_screen_the_basics">基础信息</string>
+    <string name="l10n_how_noop_works_screen_the_one_rule">唯一的规则</string>
+    <string name="l10n_hrv_snapshot_screen_a_still_seated_snapshot_of_your_heart_ra">在静坐状态下对你心率变异性的一次快照</string>
+    <string name="l10n_hrv_snapshot_screen_how_this_is_measured">这是如何测量的</string>
+    <string name="l10n_hrv_snapshot_screen_your_reading">你的读数</string>
+    <string name="l10n_insights_screen_interrogate_what_affects_what">追问什么影响着什么。</string>
+    <string name="l10n_insights_screen_what_moves_you">什么在影响你 ›</string>
+    <string name="l10n_intelligence_screen_charge_model">Recovery 模型</string>
+    <string name="l10n_lab_book_screen_your_bloods_bp_and_body_numbers_kept_pri">你的血液检查、血压和身体数据。私密保存在这部手机上。</string>
+    <string name="l10n_live_screen_current_physiology_strap_trust_and_sessi">当前生理数据、手环状态与训练控制</string>
+    <string name="l10n_live_screen_active_band">当前手环</string>
+    <string name="l10n_live_screen_live_physiology">实时生理状态</string>
+    <string name="l10n_marker_editor_screen_back_to_the_marker_list">返回标记列表</string>
+    <string name="l10n_noop_limitations_screen_what_each_strap_can_read">每款手环能读取什么</string>
+    <string name="l10n_power_saving_screen_ease_the_load_on_your_strap_when_its_bat">在手环电量不足时减轻它的负担。</string>
+    <string name="l10n_rhythm_screen_an_experimental_picture_of_your_beat_to">对你逐拍节律的一次实验性呈现</string>
+    <string name="l10n_rhythm_screen_rhythm_needs_beat_to_beat_timing_measure">Rhythm 需要逐拍测量的心跳间隔，一次记录一次心跳。你的设备将心跳成批存储，因此无法还原它们之间的精确间隔。你的睡眠没有任何问题。</string>
+    <string name="l10n_rhythm_screen_rhythm_reads_only_during_still_resting_w">Rhythm 只在安静、静息的时段进行测量，而此设备不记录用于识别这些时段所需的静止信号。你的睡眠没有任何问题。</string>
+    <string name="l10n_rhythm_screen_rhythm_only_looks_during_quiet_still_res">「节律」只在安静、静止、休息的时段进行观察，因此它需要一个平静夜晚中足量的平稳心跳。一旦有了干净的时段，散点图及其说明就会显示在这里。</string>
+    <string name="l10n_rhythm_screen_beat_to_beat_scatter">逐拍散点图</string>
+    <string name="l10n_rhythm_screen_sd1_ms">SD1 · 毫秒</string>
+    <string name="l10n_rhythm_screen_sd2_ms">SD2 · 毫秒</string>
+    <string name="l10n_rhythm_screen_sd1_sd2_ratio">SD1:SD2 比值</string>
+    <string name="l10n_sleep_metric_cards_ui_per_night_trailing_14_days">每晚，最近 14 天</string>
+    <string name="l10n_steps_calibration_screen_current_calibration">当前校准</string>
+    <string name="l10n_steps_calibration_screen_estimated_vs_your_phone">估算值 vs 你的手机</string>
+    <string name="l10n_steps_calibration_screen_adjust_manually">手动调整</string>
+    <string name="l10n_stress_screen_advanced_hrv">高级 HRV</string>
+    <string name="l10n_stress_screen_time_in_band">各等级时长</string>
+    <string name="l10n_stress_screen_sustained_high_stress">持续高压力</string>
+    <string name="l10n_whoop_model_comparison_screen_feature_by_strap">各手环功能</string>
+    <string name="l10n_whoop_model_comparison_screen_your_strap">你的手环</string>
+    <string name="l10n_workouts_screen_every_session_threaded_together">每一次会话，串连成线。</string>
+    <string name="l10n_workouts_screen_no_workouts_yet_they_come_from_your_whoo">暂无锻炼记录。它们来自你的 WHOOP 和 Apple 健康历史。请在「数据来源」中导入以引入它们，或添加一次你在别处追踪的锻炼。</string>
+    <string name="l10n_workouts_screen_typical_effort">典型消耗</string>
+    <string name="l10n_workouts_screen_last_13_weeks_daily_burn">最近 13 周 · 每日消耗</string>
+    <string name="l10n_workouts_screen_active_calorie_heatmap_last_13_weeks">活动卡路里热力图，最近 13 周</string>
+    <string name="l10n_workouts_screen_whoop_import">Whoop 导入</string>
+    <string name="l10n_how_noop_works_screen_recovery_compares_five_signals">Recovery 将五项信号与你的平常水平比较：夜间 HRV 权重最高，其次是静息心率、睡眠、呼吸频率和皮肤温度。HRV 越高、静息心率越低，得分越高；皮肤温度明显变化会降低得分。缺少某项信号时，其余信号权重增加，因此只使用实际测得的数据。</string>
+    <string name="l10n_intelligence_screen_recovery_strain_and_sleep_scored">Recovery、Strain 和 Sleep，在这部手机上计算，并用通俗的语言说明。</string>
+    <string name="trends_report_last_90_days">最近 90 天</string>
+    <string name="trends_report_last_6_months">最近 6 个月</string>
+    <string name="trends_report_last_year">去年</string>
+    <string name="device_disconnecting">正在断开…</string>
+    <string name="hrv_not_enough_clean_beats">有效心跳不足。请坐好后重试。</string>
+    <string name="live_encrypted_stream">加密连接。可使用手环控制和历史同步。</string>
+    <string name="live_stream_no_bond">实时数据，未与 WHOOP 配对</string>
+    <string name="live_history_syncing">正在从手环加载历史</string>
+    <string name="add_device_oura_power_users_title">面向高级用户。</string>
+    <string name="add_device_oura_adopt_failed_help">最常见的原因是戒指没有在 Oura App 中完全重置，或者 Oura App 仍在运行。请再次重置戒指，强制退出 Oura，然后重试。如果仍然失败，你的戒指可能属于 NOOP 暂时无法接管的世代。你仍然可以使用文件导入。</string>
+    <string name="automations_skip_this_nap">跳过这次小睡</string>
+    <string name="automations_nap_quiet_mean_hr">安静平稳，平均心率约 %1$d 次/分。</string>
+    <string name="automations_nap_quiet">安静平稳。</string>
+    <string name="caffeine_bedtime_cutoff_a11y">咖啡因截止所依据的就寝时间</string>
+    <string name="caffeine_logged_toast">已记录咖啡因。</string>
+    <string name="caffeine_most_recent_intake_ago">最近一次摄入约在 %1$s前</string>
+    <string name="insights_rel_none_flat">无相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_none_positive">无正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_none_negative">无负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_weak_positive">弱正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_weak_negative">弱负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_moderate_positive">中等正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_moderate_negative">中等负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_strong_positive">强正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_strong_negative">强负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_very_strong_positive">很强正相关 (r = %1$s, n = %2$d)。</string>
+    <string name="insights_rel_very_strong_negative">很强负相关 (r = %1$s, n = %2$d)。</string>
+    <string name="live_session_state_signal_lost">信号丢失，指导已暂停</string>
+    <string name="live_session_state_above_band">高于今天的范围</string>
+    <string name="live_session_state_below_band">低于今天的范围</string>
+    <string name="live_session_state_in_band">在今天的范围内</string>
+    <string name="live_session_recovery_none">今天还没有 Recovery。按中间范围进行监护。</string>
+    <string name="live_session_recovery_low">今天的上限较低。Recovery 为 %1$d%%。</string>
+    <string name="live_session_recovery_mid">普通的一天。Recovery 为 %1$d%%，所以范围居中。</string>
+    <string name="live_session_recovery_high">精力充沛。Recovery 为 %1$d%%，所以今天的上限更高。</string>
+    <string name="live_session_no_buzzes">没有发送震动提示。</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">当没有校准过的百分比时，在“血氧饱和度”卡片中显示手环的夜间 SpO₂ 估算值：来自 WHOOP 5.0/MG 的 @82 候选字节，或 Oura 戒指自身的读数（每个样本先限制在 100 % 以内，否则戒指的原始读数偏高）。这是未经验证、由手环计算的数值。WHOOP 候选值在多数夜晚与参考设备十分接近，但有些夜晚走势相反；Oura 的数值目前只对照过少数几个夜晚。显示为“估算值”，不会用于 Recovery 或疾病评分。默认关闭。</string>
+    <string name="settings_stress_personal_blurb">把今天按小时的压力曲线与你自己多日的基线（你的日子通常怎么过，Oura 式）对比评分，而不是与当天自己的平静时段对比。阈值目前只按一名受试者校准，所以这是一种备选视角，不是默认方式。仅用心率；不会用于 Recovery 或疾病评分。默认关闭。</string>
+    <string name="settings_wellness_blurb">可选的设备端健康信号。每项默认关闭，仅在这部手机上用你已有的数据计算，绝不构成医疗诊断。</string>
+    <string name="settings_illness_detail">监测你的静息心率、HRV 和皮肤温度，寻找身体不适前常出现的规律，并给出温和的提醒。这是对你自己数据的观察，不是诊断。</string>
+    <string name="settings_cycle_detail">根据夜间皮肤温度的变化推断大致的月经周期阶段，仅在此设备上进行。仅供了解：不是避孕手段，不是生育力预测，也不是医疗服务。</string>
+    <string name="settings_hydration_detail">添加一个简单的饮水记录，每日目标会根据你的 Strain 调整。点按即可添加一口、一杯或一瓶，并看着进度环逐渐填满。仅在这部手机上。不会同步任何内容。</string>
+    <string name="settings_autodetect_detail">同步后，NOOP 会检查你最近的心率，找出持续偏高、像是运动的时段，并提议保存。它只会提出建议。在你点按“保存”之前不会保存任何内容，你也可以忽略任何建议。关闭后将不再出现新的建议；历史中已有的锻炼会保留。刻意保守，所以偶尔可能漏掉某次锻炼。仅在这部手机上。</string>
+    <string name="settings_keep_screen_detail">录制锻炼时保持屏幕常亮，让实时心率始终可见，手机不会变暗。仅在录制期间生效，其余时间屏幕照常休眠。开启会多耗一点电，并且解锁的屏幕会在整个锻炼期间保持可见，如果你介意，请关闭。</string>
+    <string name="settings_rhythm_detail">对逐次心跳节律的实验性呈现：庞加莱散点图，以及来自安静静息时段的简单规律性统计。不是心电图，也不是诊断；开启前你需要阅读一段简短的免责声明并表示同意。</string>
+    <string name="settings_coach_signals_detail">当可选的 AI教练 使用你自己的密钥设置后，会在其上下文中额外加入一份简短摘要，包含你在设备上最明显的规律和实验室标记。仅为摘要；不会有原始数据离开你的手机。需要先取得教练自身的数据同意。</string>
+    <string name="settings_recovery_blurb">Recovery 是 NOOP 的每日准备度评分，会随时间根据你自己的 HRV、静息心率等数据学习得出。你的历史会保留。</string>
+    <string name="settings_recovery_baseline_reset_toast">Recovery 基线已重置。NOOP 将从今晚起重新学习。你的历史会保留，需要几个晚上才能稳定下来。</string>
+    <string name="wmc_live_hr_note">两者都通过蓝牙把实时心率传给 NOOP。</string>
+    <string name="wmc_history_feature">Sleep、Recovery 和 Strain 历史</string>
+    <string name="wmc_history_note">4.0 的历史已完全解码。5/MG 的历史解码还处于实验阶段：实时心率可用，更深层的历史仍在梳理中。</string>
+    <string name="wmc_rebroadcast_feature">NOOP 转发你的心率（健身房 / Zwift / Garmin）</string>
+    <string name="wmc_rebroadcast_note">数据源 → “从此手机广播心率” 会把手机变成标准的 BLE 心率传感器，使用 NOOP 正在读取的心率，因此 4.0 也适用。这是本地蓝牙，任何数据都不会离开手机。</string>
+    <string name="wmc_own_broadcast_feature">手环自行广播心率</string>
+    <string name="wmc_own_broadcast_note">4.0 通过自己的广播命令被询问并作出应答，但无法回读它是否真的在广播，而且只在一只手环、一个固件版本上确认过。5/MG 使用固件设置 whoop_live_hr_in_adv_ind_pkt，NOOP 可以回读该设置。</string>
+    <string name="wmc_steps_note">4.0 不发送步数，所以 NOOP 根据运动估算步数，并按你的手机校准（设置 → 个人资料 → 步数估算）。5/MG 会报告一个运动计数器，NOOP 直接读取。</string>
+    <string name="wmc_rename_feature">重命名手环的蓝牙名称</string>
+    <string name="wmc_rename_note">重命名通过 4.0 的固件命令实现；5/MG 的方式不受支持。</string>
+    <string name="wmc_buzz_feature">让手环震动（闹钟、触感、时间）</string>
+    <string name="wmc_partly">部分</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="other">估算中仍有 %1$d 次摄入</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="other">%1$d 次加油提示</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="other">%1$d 次放缓提示</item>
+    </plurals>
+    <string name="goal_start_weight">起始体重</string>
+    <string name="goal_start_date">使用起始日期</string>
+    <string name="goal_start_reading">起始称重：%2$s 的 %1$s</string>
+    <string name="food_ideas_title">今天的点子</string>
+    <string name="food_ideas_body">符合今天剩余额度的自己的菜。</string>
+    <string name="food_ideas_energy">%1$s 千卡 · %2$s 克蛋白质</string>
+    <string name="food_ideas_half">半份</string>
+    <string name="food_ideas_log">记录%1$s</string>
+    <string name="forge_ts_title">训练传感器</string>
+    <string name="forge_ts_test">测试传感器</string>
     <string name="food_goals_from_plan">你的热量和宏量营养素来自饮食计划。可在营养页顶部的计划页中更改。</string>
     <string name="forge_energy_pace_from_plan">这个速度由你的饮食计划决定。可在营养页顶部的计划页中更改。</string>
     <string name="diet_end_question">结束计划？</string>

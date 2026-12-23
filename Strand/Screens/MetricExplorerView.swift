@@ -838,11 +838,14 @@ struct MetricExplorerView: View {
                 NoopCard(padding: NoopMetrics.space3) {
                     VStack(spacing: 0) {
                         ForEach(Array(groups.enumerated()), id: \.element.first?.id) { idx, group in
-                            if let metric = group.first {
+                            // Several sources can carry one measure. The row, and the page it opens, read the first
+                            // that holds anything: Apple Health led and said "Nothing measured yet" over weigh-ins
+                            // logged here.
+                            if let metric = group.first(where: { emptyByID[$0.id] == false }) ?? group.first {
                                 NavigationLink {
                                     MetricDetailView(metric: metric)
                                 } label: {
-                                    ForgeMetricRow(metric: metric, sources: group.map(\.sourceLabel),
+                                    ForgeMetricRow(metric: metric, sources: sourceLabels(group),
                                                    isEmpty: emptyByID[metric.id] ?? false)
                                 }
                                 .buttonStyle(.plain)
@@ -907,6 +910,12 @@ struct MetricExplorerView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Deep Timeline, every second of your day, zoomable")
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// The sources that hold something for a measure; all of them while that is not known, or when none does.
+    private func sourceLabels(_ group: [MetricDescriptor]) -> [String] {
+        let filled = group.filter { emptyByID[$0.id] == false }
+        return (filled.isEmpty ? group : filled).map(\.sourceLabel)
     }
 
     /// One lightweight pass to learn which metrics have no series, so rows can flag them with the
@@ -1348,6 +1357,14 @@ struct MetricDetailView: View {
         }
     }
 
+    /// The nights the week's reading compares: the strap's. Apple Health's HRV is another measure of the same nights
+    /// (SDNN at moments of the day, not RMSSD over the night), so the two are never averaged; a wearer without a strap is
+    /// compared within Apple Health's.
+    private var hrvWeekNights: [(day: String, value: Double)] {
+        let own = series.filter { !appleFilledDays.contains($0.day) }
+        return own.isEmpty ? series : own
+    }
+
     /// The personal baseline to annotate the chart with, or nil when there is not one worth drawing.
     ///
     /// HRV and resting HR only: both are levels whose absolute number means little without the reader's
@@ -1503,6 +1520,9 @@ struct MetricDetailView: View {
                     // with the range pill. Then the frosted chart / stat tiles / correlations.
                     heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    if metric.key == "hrv", metric.source == Repository.whoopSource {
+                        HRVWeekCard(nights: hrvWeekNights, today: Repository.logicalDayKey(Date()), tint: metricDomain(metric).color)
+                    }
                     // #1848: the skin-temp explorer's explanatory note (nil for every other metric and
                     // for a skin-temp screen that needs no explanation). Sits between the chart and the
                     // stats so it reads as context for the series just plotted, not as a generic banner.
@@ -2222,7 +2242,7 @@ struct MetricDetailView: View {
         }()
         // The sign is a real minus and the decimal follows the app language ("−0,2%", not "-0.2%").
         let deltaPercent: String? = cmp.pctChange.map { pct in
-            (pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) + "%"
+            UnitFormatter.percentText((pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)))
         }
         let deltaCaption = hasDelta ? String(localized: "vs prev \(effectiveRange.name)")
             : (effectiveRange == .all ? String(localized: "all history") : String(localized: "no prior \(effectiveRange.name)"))

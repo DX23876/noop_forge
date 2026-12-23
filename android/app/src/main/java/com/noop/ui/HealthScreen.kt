@@ -173,7 +173,7 @@ fun HealthScreen(
 
     LazyScreenScaffold(
         title = uiString(R.string.l10n_health_screen_health_monitor_c4abc3fc),
-        subtitle = "Live vitals, streamed from the strap.",
+        subtitle = uiString(R.string.l10n_health_screen_live_vitals_streamed_from_the_strap),
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards fills the viewport so the transparent cards reveal the sky the whole way
         // down (Today / Trends / Sleep / metric-detail parity - same two prefs, same two behaviours).
@@ -843,7 +843,7 @@ private fun VitalityHero(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline("Vitality")
+                    Overline(uiString(R.string.l10n_health_screen_vitality_be320b06))
                     // The Vitality 0–100 rides a filling LiquidVessel on the charge world, the count-up
                     // number rolled up over it (white, tabular) — the Today HeroScoreVessel idiom. Same
                     // value + fraction (vitality / 100) as the bare headline this replaced.
@@ -856,7 +856,7 @@ private fun VitalityHero(
                     Text(uiString(R.string.l10n_health_screen_out_of_100_da0953a8), style = NoopType.footnote, color = Palette.textTertiary)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Overline("Body Age")
+                    Overline(uiString(R.string.forge_mc_body_age))
                     CountUpText(
                         value = bodyAge,
                         format = { it.roundToInt().toString() },
@@ -881,7 +881,7 @@ private fun VitalityHero(
                 Text(uiString(R.string.l10n_health_screen_helping_most_best_label_edee8773, best.label), style = NoopType.footnote, color = Palette.statusPositive)
             }
             if (worst != null && worst.lnHazard > 0) {
-                Text(uiString(R.string.l10n_health_screen_holding_you_back_worst_label_863a1809, worst.label), style = NoopType.footnote, color = Palette.statusWarning)
+                Text(uiString(R.string.l10n_health_screen_holding_you_back_worst_label_863a1809, worst.label), style = NoopType.footnote, color = Palette.statusWarningForeground)
             }
             Text(
                 uiString(R.string.l10n_health_screen_a_wellness_estimate_from_your_habits_d00f36de),
@@ -1020,7 +1020,7 @@ private fun FitnessAgeHero(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Overline("Fitness Age")
+                    Overline(uiString(R.string.l10n_health_screen_fitness_age_12383b4a))
                     // The hero age rides a filling LiquidVessel on the gold Charge world, the age number
                     // rolled up over it (white, tabular) — the Today HeroScoreVessel idiom. The shown NUMBER
                     // is the same value (fitnessAge, rounded) as the bare headline this replaced.
@@ -1919,7 +1919,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     var refreshing by remember { mutableStateOf(false) }
     if (isSeriesBacked) {
         LaunchedEffect(key, refreshTick) {
-            seriesDetail = buildSeriesVitalDetail(vm, key)
+            // Several of these series are the core's own tile reads, which wait for it.
+            seriesDetail = withContext(Dispatchers.IO) { buildSeriesVitalDetail(vm, key) }
             seriesLoaded = true
         }
     }
@@ -2022,7 +2023,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 val one = detail.points.last()   // size 1: the single reading (last == the latest)
                 NoopCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Overline("Latest")
+                        Overline(uiString(R.string.explore_latest))
                         Text(
                             text = metricDurationSpelling(detail.unit, one.second)
                                 ?: uiString(R.string.l10n_health_screen_detail_format_one_second_detail_unit_6fde90d3, detail.format(one.second), detail.unit).trim(),
@@ -2393,6 +2394,9 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 }
             }
         }
+
+        // Where the week's average sits against the wearer's usual, as iOS's HRV page says it under its chart.
+        if (key == "hrv") com.noop.ui.forge.ForgeHrvWeekCard(remember(detail.readings) { detail.readings.map { it.day to it.value } }, detail.color)
 
         // Per-reading breakdown so the provenance behind the trend is visible — whether each reading came
         // from the WHOOP strap, a Health Connect / Apple Health import, or the on-device pipeline — not

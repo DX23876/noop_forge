@@ -1751,7 +1751,7 @@ struct TrainingLoadView: View {
         var text = String(localized: "How evenly the week's load fell across its days. Training science calls this monotony: the daily average divided by how much the days differ. From 2 on, almost every day carries the same load and easier days are missing. Strain is the week's total multiplied by monotony. Neither judges the week.")
         for (title, lane) in [(TrainingLane.strength.title, model.strength), (TrainingLane.cardio.title, model.cardio)] {
             if let shape = lane?.distribution {
-                let monotony = String(format: "%.1f", shape.monotony)
+                let monotony = UnitFormatter.localizedMark(String(format: "%.1f", shape.monotony))
                 let strain = String(format: "%.0f", shape.strain)
                 text += "\n\n" + String(localized: "\(title): monotony \(monotony), strain \(strain).")
             }
@@ -1788,7 +1788,7 @@ struct TrainingLoadView: View {
             parts.append(String(localized: "\(signedPercent(ramp)) against last week"))
         }
         if let shape = lane.distribution {
-            let monotony = String(format: "%.1f", shape.monotony)
+            let monotony = UnitFormatter.localizedMark(String(format: "%.1f", shape.monotony))
             let strain = String(format: "%.0f", shape.strain)
             parts.append(String(localized: "Monotony \(monotony) · Strain \(strain)"))
         }

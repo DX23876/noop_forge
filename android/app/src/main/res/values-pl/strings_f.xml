@@ -28,4 +28,5 @@
     <string name="f_lab_experimental_devices_detail">Przy dodawaniu urządzenia oferuje Oura, Amazfit i Zepp, Mi Band oraz Garmin. Działa w miarę możliwości i nie na każdym modelu sprawdzono. Już dodane urządzenie działa dalej, gdy to jest wyłączone.</string>
     <string name="f_journal_experiments">Eksperymenty i co z czym szło</string>
     <string name="f_journal_experiments_sub">Twoje eksperymenty, z czym szedł każdy wpis, koszt każdej aktywności i kofeina</string>
+    <string name="f_energy_plan">Plan energii</string>
 </resources>

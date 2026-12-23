@@ -61,11 +61,11 @@ internal fun ForgeEnergyPlanPage(onBack: () -> Unit, onDetail: () -> Unit = {}) 
     }
     fun change(block: () -> Unit) { scope.launch { withContext(Dispatchers.IO) { block() }; revision++ } }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_energy_title), onBack)
+        PageTitle(stringResource(R.string.f_energy_plan), onBack)
         val p = plan
         if (p == null || !p.available) {
-            Text(stringResource(if (loaded) R.string.forge_goals_no_data_yet else R.string.forge_goals_loading),
-                 style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (!loaded) ForgePageLoading(3)
+            else Text(stringResource(R.string.forge_goals_no_data_yet), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
         ForgeTitledCard(title = null, blurb = null) {
@@ -107,6 +107,7 @@ private fun MeasuredBasalDialog(p: CoreEnergyPlan.Plan, onDismiss: () -> Unit, o
     var day by remember { mutableStateOf(p.measuredBasalDay?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() } ?: java.time.LocalDate.now()) }
     var pickingDay by remember { mutableStateOf(false) }
     var farRate by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val kcal = text.trim().replace(',', '.').toDoubleOrNull()
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -125,8 +126,11 @@ private fun MeasuredBasalDialog(p: CoreEnergyPlan.Plan, onDismiss: () -> Unit, o
         confirmButton = {
             androidx.compose.material3.TextButton(enabled = kcal != null, onClick = {
                 val value = kcal ?: return@TextButton
-                val rate = CoreEnergyPlan.measuredRate(context, value, day.toString()) ?: return@TextButton
-                if (rate.second) onSave(rate.first) else farRate = rate.first
+                val measuredOn = day.toString()
+                scope.launch {
+                    val rate = withContext(Dispatchers.IO) { CoreEnergyPlan.measuredRate(context, value, measuredOn) } ?: return@launch
+                    if (rate.second) onSave(rate.first) else farRate = rate.first
+                }
             }) { Text(stringResource(R.string.forge_energy_rmr_save)) }
         },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_energy_rmr_cancel)) } },

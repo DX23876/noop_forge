@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import androidx.compose.foundation.lazy.LazyColumn
 import com.noop.R
 import androidx.compose.ui.res.stringResource
@@ -144,7 +145,8 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
             vm.send(context, handed)
         }
         val card = CoachHandoff.consumeCard()
-        if (card != null && configured) vm.askAboutCard(context, card.first, card.second)
+        val questions = CoachHandoff.consumeCardQuestions()
+        if (card != null && configured) vm.askAboutCard(context, card.first, card.second, questions)
         // Nothing handed over: the coach may open with what is due today, as on the iPhone.
         if (handed == null && card == null && configured) vm.runOpeningTurns(context)
     }
@@ -1635,10 +1637,16 @@ private fun MicComposerRow(
         onDispose { voiceInput.destroy(); recorder.cancel() }
     }
 
+    val dictationScope = androidx.compose.runtime.rememberCoroutineScope()
+    var dictationStart by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun startDictation() {
         dictationBase = latestInput.value
-        voiceInput.start()
         isRecording = true
+        // The coach's language comes from the core, asked off the main thread before listening starts.
+        dictationStart = dictationScope.launch {
+            val language = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreCoach.chatPrefs()?.replyLanguage }
+            voiceInput.start(language)
+        }
     }
     fun startVoiceMessage() {
         if (recorder.start()) { recordingMessage = true; recordStart = System.currentTimeMillis() }
@@ -1769,6 +1777,8 @@ private fun MicComposerRow(
                 onClick = {
                     voiceStatus = null
                     if (isRecording) {
+                        // Stopped before listening began: it must not begin afterwards.
+                        dictationStart?.cancel()
                         voiceInput.stop()
                         isRecording = false
                     } else if (!voiceInput.isPermissionGranted()) {
@@ -1817,7 +1827,7 @@ private fun MicButton(
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val desc = if (isRecording) "Stop voice input" else "Voice input"
+    val desc = if (isRecording) StudioText.t("Stop voice input") else StudioText.t("Voice input")
     val statusSuffix = statusMessage?.let { stringResource(R.string.coach_status_suffix, it) } ?: ""
     Box(
         modifier = Modifier

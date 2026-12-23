@@ -58,6 +58,7 @@ struct WorkoutsView: View {
     /// pattern (HealthView.swift:17-22, 44-46), so a tick re-renders only that small leaf.
     @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var intelligence: IntelligenceEngine
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     // Exercise-distance preference (#1913). Unset follows the original combined preference.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
@@ -260,10 +261,11 @@ struct WorkoutsView: View {
                 // Compute the per-sport groups ONCE per body evaluation, then thread them into every
                 // section — same idea as `unscopedRows` above, applied to the rest of the fan-out
                 // (rows → sportGroups → …) that used to rebuild several times per render.
-                // Current / Archived applies to what the LIST and its summaries show. `unscopedRows`
-                // itself stays unscoped so the HR-recovery trend and the auto-widen probe keep seeing the
-                // whole window.
-                let windowRows = Self.scopedRows(unscopedRows, scope: scope)
+                // Current / Archived splits the LIST only. The figures above it say "last 30 days", so they
+                // count the whole window, as on Android: cut to the ten newest they printed "10 sessions" for a
+                // month that held more (2026-12-22).
+                let windowRows = unscopedRows
+                let listRows = Self.scopedRows(unscopedRows, scope: scope)
                 let groups = sportGroups(from: windowRows)
                 let zonesSummary = WorkoutZones.summary(from: windowRows)
 
@@ -286,7 +288,7 @@ struct WorkoutsView: View {
                     zonesSection(z, totalSessions: windowRows.count)
                 }
                 recoveryTrendSection
-                sessionsSection(rows: windowRows)
+                sessionsSection(rows: listRows)
             }
         }
         // No page picture: the orange disc with its runner and badge beside the title was decoration only, and
@@ -513,15 +515,15 @@ struct WorkoutsView: View {
 
     /// After a manual save / relabel, look up whether `sport` has a solid/building ActivityCost entry
     /// (n ≥ minSessions) and, if so, show its plain-English sentence as a transient caption that
-    /// auto-clears. Copy is "usually"/"personal pattern" framed (the engine's own wording) — never a
+    /// auto-clears. Copy is "usually"/"personal pattern" framed (`ActivityCostText`) — never a
     /// law. Computes off the freshly reloaded sessions + the merged daily Charge.
     private func showPostLogNote(forSport sport: String) async {
         let costs = InsightsView.computeActivityCosts(workouts: allRows, days: repo.days)
-        guard let match = costs.first(where: { $0.sport == sport }) else {
+        guard let match = ActivityCostRead.cost(of: sport, in: costs) else {
             await MainActor.run { postLogNote = nil }
             return
         }
-        let sentence = match.sentence()
+        let sentence = ActivityCostText.card(match)
         await MainActor.run { withAnimation(.easeOut(duration: 0.2)) { postLogNote = sentence } }
         // Auto-dismiss after a few seconds (transient caption, not a permanent card).
         try? await Task.sleep(nanoseconds: 7_000_000_000)
@@ -833,8 +835,7 @@ struct WorkoutsView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The latest session start (anchors every window — windows are relative to the
-    /// most recent session, not "now", so an old log still resolves).
+    /// The latest session start.
     private var latestTs: Int? { allRows.map(\.startTs).max() }
 
     /// The active filter (#64), composed once. Sport / source / search all apply AFTER the window cut,
@@ -843,9 +844,9 @@ struct WorkoutsView: View {
         WorkoutFilter(sport: sportFilter, sourceClass: sourceFilter, search: searchText)
     }
 
-    /// Sessions inside a given range, RELATIVE TO THE LATEST session, then passed through the active
-    /// filter. `.all` = all. The window anchor (`latestTs`) is the newest of ALL loaded rows so the
-    /// window doesn't shift when a filter narrows the set.
+    /// Sessions inside a given range counted back from now, then passed through the active filter. `.all` = all.
+    /// Counted back from the newest session until 2026-12-22, which printed "8 sessions, last 7 days" nine days
+    /// after the last one. An old log still resolves: an empty window widens and says so (`effectiveRange`).
     /// Which slice of the history the list is showing.
     ///
     /// A VIEW split, never a delete. Archived rows stay in the database untouched and are one tap away,
@@ -891,8 +892,7 @@ struct WorkoutsView: View {
     private func sessions(for r: Range) -> [WorkoutRow] {
         let windowed: [WorkoutRow]
         if let days = r.days {
-            guard let last = latestTs else { return [] }
-            let cutoff = last - days * 86_400
+            let cutoff = Int(Date().timeIntervalSince1970) - days * 86_400
             windowed = allRows.filter { $0.startTs >= cutoff }
         } else {
             windowed = allRows
@@ -939,9 +939,9 @@ struct WorkoutsView: View {
 
     /// Pick the tightest range that still holds ≥2 sessions; otherwise show All.
     private func defaultRange(for source: [WorkoutRow]) -> Range {
-        guard let last = source.map(\.startTs).max() else { return .all }
+        let now = Int(Date().timeIntervalSince1970)
         for r in Range.allCases where r.days != nil {
-            let cutoff = last - (r.days ?? 0) * 86_400
+            let cutoff = now - (r.days ?? 0) * 86_400
             if source.filter({ $0.startTs >= cutoff }).count >= 2 { return r }
         }
         return .all
@@ -1002,7 +1002,7 @@ struct WorkoutsView: View {
                         // interpolates it straight to one decimal — no re-scaling in the format closure.
                         CountUpText(
                             value: displayValue,
-                            format: { String(format: "%.1f", $0) },
+                            format: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
                             font: StrandFont.rounded(46),
                             color: StrandPalette.textPrimary
                         )
@@ -1279,7 +1279,7 @@ struct WorkoutsView: View {
                 if modal.count > 0 {
                     HStack(spacing: 6) {
                         Text("Most active").foregroundStyle(StrandPalette.textSecondary)
-                        Text(verbatim: modal.sport).foregroundStyle(StrandPalette.textPrimary).fontWeight(.semibold)
+                        Text(verbatim: WorkoutSource.localizedDisplaySport(modal.sport)).foregroundStyle(StrandPalette.textPrimary).fontWeight(.semibold)
                         Text(modal.count == 1 ? String(localized: "1 session") : String(localized: "\(modal.count) sessions"))
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
@@ -1309,8 +1309,12 @@ struct WorkoutsView: View {
     // row here is where someone actually stands when that question occurs to them.
 
     private var analysisRow: some View {
-        VStack(spacing: NoopMetrics.rowSpacing) {
-            HStack(spacing: NoopMetrics.rowSpacing) {
+        // Side by side, or one under the other where the text size leaves half a width too little room.
+        let pair = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: NoopMetrics.rowSpacing))
+            : AnyLayout(HStackLayout(spacing: NoopMetrics.rowSpacing))
+        return VStack(spacing: NoopMetrics.rowSpacing) {
+            pair {
                 analysisLink(title: String(localized: "Strength"),
                              subtitle: String(localized: "sets, muscles, records"),
                              icon: "dumbbell.fill", tint: StrandPalette.strengthColor) { StrengthView() }
@@ -1318,6 +1322,8 @@ struct WorkoutsView: View {
                              subtitle: String(localized: "pace, distance, load"),
                              icon: "figure.run.circle.fill", tint: StrandPalette.cardioColor) { CardioView() }
             }
+            // The taller of the two sets the height of both.
+            .fixedSize(horizontal: false, vertical: true)
             analysisLink(title: String(localized: "Training Load"),
                          subtitle: String(localized: "strength and cardio vs your baseline"),
                          icon: "gauge.with.dots.needle.67percent", tint: StrandPalette.effortColor) { TrainingLoadView() }
@@ -1349,7 +1355,9 @@ struct WorkoutsView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text(subtitle).font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            // Wraps: "Sätze, Muskeln, Rekorde" does not fit half a width on one line.
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
@@ -1357,7 +1365,7 @@ struct WorkoutsView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
         .buttonStyle(.plain)
@@ -1609,8 +1617,7 @@ struct WorkoutsView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM yyyy"
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 

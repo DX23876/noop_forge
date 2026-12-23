@@ -61,6 +61,18 @@ enum SleepTrendMetric: String, CaseIterable, Identifiable {
         }
     }
 
+    /// How the measure is said aloud; hours are said from minutes (`spokenValue`).
+    var figure: ChartSpeech.Figure {
+        switch self {
+        case .hours, .restorative: .duration
+        case .efficiency, .consistency: .percent
+        case .restingHr, .hrv: .number(unit: unit)
+        case .breathing: .number(decimals: 1, unit: unit)
+        }
+    }
+
+    func spokenValue(_ v: Double) -> Double { figure == .duration ? v * 60 : v }
+
     func format(_ v: Double) -> String {
         switch self {
         case .hours, .restorative: ForgeTodayView.hoursMinutes(v * 60)
@@ -90,6 +102,9 @@ struct SleepTrendMetricPicker: View {
                         .frame(minHeight: 34)
                         .background(Capsule().fill(on ? metric.tint.opacity(0.18) : ForgeColor.fill))
                         .overlay(Capsule().strokeBorder(on ? metric.tint.opacity(0.55) : .clear, lineWidth: 1))
+                        // The row scrolls and so clips a tap: the 44 pt are real, and the padding below takes them back.
+                        .frame(minHeight: NoopButtonMetrics.minHitTarget)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -97,6 +112,7 @@ struct SleepTrendMetricPicker: View {
             }
         }
         .scrollIndicators(.hidden)
+        .padding(.vertical, -5)
     }
 }
 
@@ -339,27 +355,10 @@ struct SleepTrendChart: View {
                 .onEnded { _ in pinchBase = nil }
         )
         .frame(height: 190)
-        .accessibilityLabel(Text("\(metric.label) night by night"))
-        .accessibilityValue(Text(spokenSummary))
-    }
-
-    /// What the chart shows in words, for VoiceOver: the nights drawn, their lowest and highest, the latest, and the
-    /// line it is measured against.
-    private var spokenSummary: String {
-        let s = series
-        let values = s.nightly.suffix(Int(visibleDays.rounded())).map(\.value)
-        guard let last = values.last, let lo = values.min(), let hi = values.max() else {
-            return String(localized: "No nights to show yet")
-        }
-        let unit = metric.unit
-        var parts = [String(localized: "\(values.count) nights, from \(metric.format(lo)) to \(metric.format(hi)) \(unit)"),
-                     String(localized: "latest \(metric.format(last)) \(unit)")]
-        if metric == .hours {
-            parts.append(String(localized: "need \(ForgeTodayView.hoursMinutes(needHours * 60)) h"))
-        } else if let usual = s.usual {
-            parts.append(String(localized: "usually \(metric.format(usual)) \(unit)"))
-        }
-        return parts.joined(separator: ", ")
+        .spokenChart(String(localized: "\(metric.label) night by night"),
+                     .dated(s.nightly.suffix(Int(visibleDays.rounded())).map { (date: $0.date, value: metric.spokenValue($0.value)) }),
+                     as: metric.figure,
+                     reference: metric == .hours ? .need(needHours * 60) : s.usual.map { .usual(metric.spokenValue($0)) })
     }
 
     private var footer: some View {
@@ -384,6 +383,7 @@ struct SleepTrendChart: View {
                 .foregroundStyle(ForgeColor.text)
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(ForgeColor.fill))
+                .tapArea(5)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))

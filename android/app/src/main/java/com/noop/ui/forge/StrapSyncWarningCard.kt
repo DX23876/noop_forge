@@ -23,7 +23,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +80,7 @@ internal data class StrapSyncWarning(val kind: String, val cause: String, val si
  */
 @Composable
 internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> Unit) {
-    val connected = viewModel.live.collectAsState().value.connected
+    val connected = rememberLive(viewModel) { it.connected }
     var warning by remember { mutableStateOf<StrapSyncWarning?>(null) }
     LaunchedEffect(connected) {
         while (true) {
@@ -154,7 +153,7 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                 // Reconnecting does not help a locked strap; the firmware page says what does.
                 val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                 OutlinedButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) }) {
-                    Text(stringResource(R.string.strap_access_what_to_do), color = Palette.statusWarning)
+                    Text(stringResource(R.string.strap_access_what_to_do), color = Palette.statusWarningForeground)
                 }
             } else if (!outOfRange && w.cause != "pairingRefused") {
                 // An explicit Connect: one fresh handshake even while it is switched off (`WhoopBleClient.connect`).
@@ -165,7 +164,7 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                 }
             } else {
                 OutlinedButton(onClick = onOpenDevices) {
-                    Text(stringResource(R.string.strap_sync_open_devices), color = Palette.statusWarning)
+                    Text(stringResource(R.string.strap_sync_open_devices), color = Palette.statusWarningForeground)
                 }
             }
         }

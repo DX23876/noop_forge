@@ -13,7 +13,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">%1$d h %2$d min später</string>
     <string name="w2_jetlag_hm_behind">%1$d h %2$d min früher</string>
-    <string name="w2_jetlag_card_day">Tag %1$d von %2$d: %3$s als zu Hause.</string>
+    <string name="w2_jetlag_card_day">Tag %1$d von %2$d: %3$s als vorher.</string>
     <string name="w2_jetlag_card_today">Heute: Tageslicht %1$s bis %2$s, gedämpftes Licht %3$s bis %4$s, ins Bett gegen %5$s.</string>
     <string name="w2_jetlag_see_plan">Plan ansehen</string>
     <string name="w2_jetlag_not_this_trip">Nicht für diese Reise</string>
@@ -24,9 +24,9 @@
     <string name="w2_jetlag_day_of">Tag %1$d von %2$d deines Plans</string>
     <string name="w2_jetlag_starts">Beginnt %1$s, %2$d Tage</string>
     <string name="w2_jetlag_ended">Dieser Plan ist zu Ende. Deine innere Uhr sollte jetzt auf Ortszeit sein.</string>
-    <string name="w2_jetlag_pace">Deine innere Uhr verschiebt sich um etwa eine Stunde pro Tag. Dieser Plan verschiebt deinen Schlaf über %1$d Tage von der Heimatzeit zur Ortszeit.</string>
+    <string name="w2_jetlag_pace">Deine innere Uhr verschiebt sich um etwa eine Stunde pro Tag. Dieser Plan verschiebt deinen Schlaf über %1$d Tage von der bisherigen Zeit zur Ortszeit.</string>
     <string name="w2_jetlag_basis_standard">Er geht von einer Standardnacht aus, %1$s bis %2$s, weil der Strap noch nicht genug deiner Nächte gesehen hat.</string>
-    <string name="w2_jetlag_basis_nights">Er geht von deinem üblichen Schlaf zu Hause aus, %1$s bis %2$s, abgelesen aus deinen letzten %3$d Nächten.</string>
+    <string name="w2_jetlag_basis_nights">Er geht von deinem üblichen Schlaf vor der Reise aus, %1$s bis %2$s, abgelesen aus deinen letzten %3$d Nächten.</string>
     <string name="w2_jetlag_guidance">Allgemeine Hinweise aus der Forschung zur inneren Uhr über Licht und Schlafzeiten, keine Messung deiner inneren Uhr. Die Zeiten sind Ortszeit an deinem Reiseziel.</string>
     <string name="w2_jetlag_day">Tag %1$d</string>
     <string name="w2_jetlag_today">Heute</string>
@@ -34,7 +34,7 @@
     <string name="w2_jetlag_dim">Gedämpftes Licht von %1$s bis %2$s</string>
     <string name="w2_jetlag_bed">Ins Bett gegen %1$s, aufstehen gegen %2$s</string>
     <string name="w2_jetlag_coffee">Wenn du Kaffee trinkst, den letzten bis %1$s</string>
-    <string name="w2_jetlag_no_plan_needed">Weniger als eine Stunde Unterschied: Deine innere Uhr folgt innerhalb eines Tages, kein Plan nötig.</string>
+    <string name="w2_jetlag_no_plan_needed">Deine innere Uhr liegt weniger als eine Stunde daneben und folgt innerhalb eines Tages, kein Plan nötig.</string>
     <string name="w2_jetlag_plan_different">Eine andere Reise planen</string>
     <string name="w2_jetlag_decline">Für diese Reise nicht anbieten</string>
     <string name="w2_jetlag_decline_sub">Keine Karte auf Heute und keine Mitteilung</string>

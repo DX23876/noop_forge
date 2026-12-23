@@ -165,7 +165,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
                 Text(
                     uiString(R.string.l10n_smart_alarm_screen_noop_doesn_t_have_permission_to_5b67cef0),
                     style = NoopType.footnote,
-                    color = Palette.statusWarning,
+                    color = Palette.statusWarningForeground,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
@@ -395,14 +395,16 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                 RowDividerLocal()
                 if (followsPhone) {
                     // The next buzz from the one resolver the strap is armed from (`strapAlarmPlan`), and where its
-                    // time came from, said once.
-                    val plan = androidx.compose.runtime.remember(smartAlarm, followsPhone, followedEpoch) {
-                        vm.strapAlarmPlan()
+                    // time came from, said once. The core answers off the main thread; the line stays empty until then,
+                    // since "no alarm" would be a claim nobody checked yet.
+                    val plan by produceState<com.noop.core.CoreAlarm.Plan?>(null, smartAlarm, followsPhone, followedEpoch) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.strapAlarmPlan() }
                     }
-                    val fire = plan.fireEpochSec
-                    val fireLabel = fire?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
+                    val fireLabel = plan?.fireEpochSec?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
                     Text(
-                        if (fireLabel != null) {
+                        if (plan == null) {
+                            ""
+                        } else if (fireLabel != null) {
                             stringResource(R.string.phone_alarm_follow_next, fireLabel)
                         } else {
                             stringResource(R.string.phone_alarm_follow_none)
@@ -437,7 +439,7 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                 if (live.whoop5Detected && !protocolProbesOn) {
                     Text(
                         uiString(R.string.l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae),
-                        style = NoopType.footnote, color = Palette.statusWarning,
+                        style = NoopType.footnote, color = Palette.statusWarningForeground,
                     )
                 } else if (live.whoop5Detected) {
                     // 5/MG with Protocol probes ON: the rev-4 command arms the strap. One wake was

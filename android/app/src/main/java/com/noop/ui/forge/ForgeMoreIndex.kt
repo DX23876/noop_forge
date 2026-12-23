@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.ui.rememberWatchActive
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MenuBook
@@ -143,7 +144,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Goals(null, R.string.forge_goals_more_title, Icons.Rounded.TrackChanges,
           listOf("goals", "weekly goal", "monthly goal", "journey", "plan", "progress", "coach")),
     Journal(MoreCategory.Analysis, R.string.forge_more_journal, Icons.Rounded.MenuBook,
-            listOf("log", "behaviour", "experiments", "caffeine", "alcohol")),
+            listOf("log", "behaviour", "experiments", "caffeine", "alcohol", "supplement", "medication", "mood", "habit")),
     Explore(MoreCategory.Analysis, R.string.nav_explore, Icons.Rounded.GridView,
             listOf("metrics", "trends", "history", "every signal")),
     Compare(MoreCategory.Analysis, R.string.nav_compare, Icons.Rounded.CompareArrows,
@@ -159,11 +160,15 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
          listOf("weight", "body fat", "waist", "measurements", "tape", "navy", "circumference", "composition", "scale")),
     Food(MoreCategory.HealthBody, R.string.food_title, Icons.Rounded.Restaurant,
          listOf("food", "nutrition", "meal", "diary", "calories", "protein", "barcode", "essen", "ernahrung")),
-    Energy(MoreCategory.HealthBody, R.string.forge_energy_title, Icons.Rounded.LocalFireDepartment,
+    Energy(MoreCategory.HealthBody, R.string.f_energy_plan, Icons.Rounded.LocalFireDepartment,
            listOf("calories", "tdee", "maintenance", "deficit", "intake", "bmr", "planning", "kcal", "diet", "surplus")),
     // The Health Monitor's old entry (navigation round 2026-12-17): it now opens the Health tab, where the vitals live.
     Health(MoreCategory.HealthBody, R.string.nav_health, Icons.Rounded.Favorite,
            listOf("biometrics", "vitality", "skin temperature", "vitals"), searchOnly = true),
+    // Each vital on its band against the wearer's usual (iOS `ForgeRoute.vitalBands`): from Health's list and the search.
+    Vitals(MoreCategory.HealthBody, R.string.forge_hh_your_vitals, Icons.Rounded.FavoriteBorder,
+           listOf("heart and vitals", "usual range", "hrv", "resting heart rate", "blood oxygen", "skin temperature"),
+           searchOnly = true),
     AgeLess(MoreCategory.HealthBody, R.string.forge_ageless_title, Icons.Rounded.HourglassBottom,
             listOf("healthspan", "biological age", "age", "levers")),
     RhythmAge(MoreCategory.HealthBody, R.string.forge_rhythm_title, Icons.Rounded.WbTwilight,
@@ -187,7 +192,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Workouts(MoreCategory.HealthBody, R.string.forge_more_workouts, Icons.Rounded.DirectionsRun,
              listOf("training", "sessions", "exercise", "activities"), searchOnly = true),
     Strength(MoreCategory.HealthBody, R.string.forge_more_strength, Icons.Rounded.FitnessCenter,
-             listOf("lifting", "hevy", "sets", "reps", "volume", "1rm", "gym"), searchOnly = true),
+             listOf("lifting", "hevy", "sets", "reps", "volume", "1rm", "gym", "muscles", "soreness"), searchOnly = true),
     Cardio(MoreCategory.HealthBody, R.string.forge_more_cardio, Icons.Rounded.DirectionsRun,
            listOf("running", "cycling", "swimming", "pace", "distance", "endurance", "km", "speed", "rowing"),
            searchOnly = true),
@@ -293,15 +298,16 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
     SearchField(query, Modifier.focusRequester(searchFocus)) { query = it }
     if (query.isNotBlank()) {
         val q = query.trim()
-        val hits = MoreDest.entries.filter { it.shown(context) }.filter { d ->
-            (listOf(context.getString(d.titleRes)) + d.keywords).any { it.contains(q, ignoreCase = true) }
-        }
-        // Metrics first, then screens, then settings pages, as iOS's one search lists them.
-        val metrics = com.noop.ui.exploreMetricHits(q)
+        // Metrics first, then screens, then settings pages, as iOS's one search lists them; the core matches them in the
+        // reader's language.
+        val found = rememberSearchResults(q, watchActive)
+        val hits = found.screens
+        val metrics = found.metrics
         // iOS lists up to six Settings sections, each by its own name with "Settings" under it; here the page it
         // lives on is the caption, since a tap opens that page.
-        val pages = matchingSettingsEntries(q, watchActive) { context.getString(it) }.take(6)
-        if (hits.isEmpty() && pages.isEmpty() && metrics.isEmpty()) {
+        val pages = found.settings
+        if (found.isEmpty) {
+            if (!found.settled) return
             Text(stringResource(R.string.forge_more_no_results), style = Forge.type.subhead,
                  color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
             return
@@ -498,7 +504,7 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Biomarkers -> MenuHue.blue          // a lab value; heart red is the ECG's
         MoreDest.Stress -> MenuTopic.mind.hue
         MoreDest.BeatRhythm -> MenuHue.cyan          // heart red is the ECG's
-        MoreDest.Ecg, MoreDest.Health, MoreDest.Cardio -> MenuTopic.heart.hue
+        MoreDest.Ecg, MoreDest.Health, MoreDest.Vitals, MoreDest.Cardio -> MenuTopic.heart.hue
         MoreDest.Hydration -> MenuTopic.water.hue
         // Tools and the rest
         MoreDest.Live -> MenuTopic.heart.hue
@@ -562,7 +568,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             // From More a start opens the session on the Training tab, as the Today card's Start does.
             ForgeStrengthHub(onBack, onStart = { id ->
                 scope.launch {
-                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id)) }
+                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context)) }
                     onBack(); select(ForgeTab.Training)
                 }
             }, onOpenPlan = { onBack(); select(ForgeTab.Training) })
@@ -587,11 +593,15 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
     if (dest == MoreDest.Energy) {
         var detail by remember { mutableStateOf(false) }
         androidx.activity.compose.BackHandler(enabled = detail) { detail = false }
-        if (detail) ForgeEnergyDetailPage(onBack = { detail = false }) else ForgeEnergyPlanPage(onBack, onDetail = { detail = true })
+        if (detail) ForgeEnergyDetailPage(onBack = { detail = false }, fromPlan = true) else ForgeEnergyPlanPage(onBack, onDetail = { detail = true })
         return
     }
     if (dest == MoreDest.RhythmAge) {
         ForgeRhythmAgePage(onBack)
+        return
+    }
+    if (dest == MoreDest.Vitals) {
+        ForgeVitalsPage(viewModel, onBack)
         return
     }
     if (dest == MoreDest.AgeLess) {
@@ -641,7 +651,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Breathe -> BreatheScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
-            MoreDest.Health, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
+            MoreDest.Health, MoreDest.Vitals, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox -> Unit
         }
     }

@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -206,6 +207,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var showBadges by remember { mutableStateOf(false) }
     var celebrating by remember { mutableStateOf<String?>(null) }
     var keptMeals by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Meal>>(emptyList()) }
+    var ideas by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Idea>>(emptyList()) }
+    var loggingIdea by remember { mutableStateOf(false) }
     var favouriteFoods by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var favouriteMotifs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var lastGrams by remember { mutableStateOf<Map<String, Double?>>(emptyMap()) }
@@ -344,6 +347,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             sentence = if (day != today || java.time.LocalTime.now().hour >= 18)
                 CoreFood.sentence(day.toString(), goals?.proteinG, profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
             else emptyList()
+        }
+    }
+    // The wearer's own dishes that fit what today still leaves (iOS `ForgeFoodModel.ideas`).
+    LaunchedEffect(day, summary, goals) {
+        val s = summary
+        val g = goals
+        ideas = if (s == null || g == null || day != logicalDayNow()) emptyList() else withContext(Dispatchers.IO) {
+            com.noop.core.CoreFoodNotes.ideas(day.toString(), g.kcal - (s.totals["energy_kcal"] ?: 0.0),
+                                              g.proteinG?.let { it - (s.totals["protein_g"] ?: 0.0) })
         }
     }
     // A light tick when the day changes, not when the page opens.
@@ -629,11 +641,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         }
                     }
                     if (asTab) {
-                        // The Nutrition tab's root (owner, 2026-11-21) wears the tabs' header, the shown day beside the title and
-                        // the coach, search and profile at its end; adding and the food data stay one row below.
+                        // The day picker below owns the selected date, as on iOS.
                         val openSettings = LocalForgeOpenSettings.current ?: LocalForgeOpenMore.current
                         TabHeader(stringResource(R.string.food_title), onProfile = { openSettings?.invoke() },
-                                  onSearch = rememberOpenSearch(), coach = CoachPage("nutrition", day.toString()), subtitle = dayTitle(day),
+                                  onSearch = rememberOpenSearch(), coach = CoachPage("nutrition", day.toString()), showsDate = false,
                                   viewModel = viewModel)
                     } else {
                         PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
@@ -714,6 +725,26 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         }, onPickFood = { favouritePick = it }, onEditMeal = { buildingMeal = it }, onRemoveMeal = { kept ->
                             scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) }; reload() }
                         })
+                    }
+                }
+                if (ideas.isNotEmpty()) item(key = "day.ideas") {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                        FoodSectionHeader(stringResource(R.string.food_ideas_title))
+                        FoodIdeasCard(ideas) { idea ->
+                            // The page reads again after each one, so a quick second press would log it twice.
+                            if (!loggingIdea) scope.launch {
+                                loggingIdea = true
+                                val at = Instant.now().epochSecond
+                                withContext(Dispatchers.IO) {
+                                    FoodHealthConnect.wrote(context, if (idea.kind == "pot")
+                                        com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
+                                    else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
+                                }
+                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                reload()
+                                loggingIdea = false
+                            }
+                        }
                     }
                 }
                 if (day == logicalDayNow()) item(key = "day.fasting") {
@@ -1052,6 +1083,7 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
     var menu by remember { mutableStateOf(false) }
     // A whole meal of several dishes is confirmed before the undo bar (core `UndoDelete`, decision 7).
     var confirmingDelete by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val dishCount = foodDishes(meal.entries).size
     if (confirmingDelete) {
         AlertDialog(onDismissRequest = { confirmingDelete = false },
@@ -1091,7 +1123,9 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
                     }
                     DropdownMenuItem(text = { Text(stringResource(R.string.food_delete_meal)) }, onClick = {
                         menu = false
-                        if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.MEAL, dishCount)) confirmingDelete = true else onDelete()
+                        scope.launch {
+                            if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.MEAL, dishCount)) confirmingDelete = true else onDelete()
+                        }
                     })
                 }
             }
@@ -1515,9 +1549,12 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
     var text by remember { mutableStateOf(gramsText(lastGrams ?: item.servingG ?: 100.0)) }
     val grams = text.replace(',', '.').toDoubleOrNull() ?: 0.0
     // The same choices iOS offers, from the core: serving, last time, a can of a six-pack, half or the whole pack.
-    val portions = remember(item.id, lastGrams) { CoreFood.portions(item, lastGrams) }
+    // Read off the main thread: until then the amount stands alone, with the space of a row of choices under it.
+    val portions by produceState<List<CoreFood.Portion>?>(null, item.id, lastGrams) {
+        value = withContext(Dispatchers.IO) { CoreFood.portions(item, lastGrams) }
+    }
     val unit = if (item.liquid) "ml" else "g"
-    val choices = portions.map { p ->
+    val choices = portions.orEmpty().map { p ->
         val amount = "${gramsText(p.amount)} $unit"
         val label = when (p.kind) {
             "serving" -> p.label?.let { stringResource(R.string.food_portion_one, it) } ?: stringResource(R.string.food_portion_one, amount)
@@ -1538,6 +1575,7 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
             OutlinedTextField(text, { text = it },
                               label = { Text(stringResource(if (item.liquid) R.string.food_millilitres else R.string.food_grams)) },
                               singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            if (portions == null) ForgeLinesLoading(1, Modifier.padding(vertical = 7.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 chips.forEach { (label, value) ->
                     Text(label, style = Forge.type.footnote, color = Forge.colors.text,

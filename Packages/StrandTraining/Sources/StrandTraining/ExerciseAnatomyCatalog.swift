@@ -361,6 +361,44 @@ public enum TrainingMuscleProjection {
         return result
     }
 
+    /// A routine's hard sets by body region: a set counts once for every region it trains, in full where one of
+    /// the exercise's primary muscles lies and by half where only a secondary one does. This is what a wearer
+    /// counts ("how many sets did my legs get"). Adding the per-muscle figures of `routine` up per region is
+    /// not: one squat set credits the quadriceps, the glutes and the hamstrings, and the legs came out at 42
+    /// "sets" a week for a plan of 20, against a band meant for one muscle group.
+    public static func routineRegions(_ routine: TrainingRoutine,
+                                      exercises: [String: TrainingExercise]) -> [TrainingBodyRegion: Double] {
+        var result: [TrainingBodyRegion: Double] = [:]
+        for planned in routine.exercises {
+            guard let definition = exercises[planned.exerciseId],
+                  let anatomy = anatomy(for: definition) else { continue }
+            creditRegions(anatomy, sets: Double(planned.sets.filter { $0.phase == .work }.count), into: &result)
+        }
+        return result
+    }
+
+    /// The sets a logged workout completed, by body region, counted as `routineRegions` counts a plan's.
+    public static func workoutRegions(_ workout: NativeWorkout,
+                                      exercises: [String: TrainingExercise]) -> [TrainingBodyRegion: Double] {
+        var result: [TrainingBodyRegion: Double] = [:]
+        for logged in workout.exercises {
+            guard let definition = exercises[logged.exerciseId],
+                  let anatomy = anatomy(for: definition) else { continue }
+            creditRegions(anatomy, sets: Double(logged.sets.filter { $0.phase == .work && $0.isCompleted }.count),
+                          into: &result)
+        }
+        return result
+    }
+
+    private static func creditRegions(_ anatomy: ExerciseAnatomy, sets: Double,
+                                      into result: inout [TrainingBodyRegion: Double]) {
+        guard sets > 0 else { return }
+        let primary = Set(anatomy.primaryMuscleIds.map(TrainingBodyRegion.forMuscle))
+        let secondary = Set(anatomy.secondaryMuscleIds.map(TrainingBodyRegion.forMuscle)).subtracting(primary)
+        for region in primary { result[region, default: 0] += sets }
+        for region in secondary { result[region, default: 0] += sets * 0.5 }
+    }
+
     private static func credit(_ anatomy: ExerciseAnatomy, sets: Double,
                                into result: inout [String: Double]) {
         for id in anatomy.primaryMuscleIds { result[id, default: 0] += sets }

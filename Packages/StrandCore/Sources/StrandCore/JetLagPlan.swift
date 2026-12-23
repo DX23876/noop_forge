@@ -19,10 +19,31 @@ public enum JetLag {
     public static let minimumPlanMinutes = 60
     /// A planned trip and the detected move it explains may be this many days apart.
     public static let plannedSlackDays = 2
+    /// After this many days in a zone its own nights are the usual ones: as many as the usual window reads.
+    public static let settledStayDays = UsualSleepWindow.nightsConsidered
+    /// The body clock's own pace, as the plan's (`CircadianEngine.planShift`).
+    public static let bodyMinutesPerDay = 60
 
     public enum Source: String, Codable, Sendable { case detected, planned }
 
-    /// One trip: from the zone the wearer lived in to the new one, and the day it starts.
+    /// Where the body clock stood at the last move, and the nights that still say what is usual. A short stay changes
+    /// neither quickly: someone back from three days away has moved about three hours, and their usual nights are
+    /// those before they left.
+    public struct Body: Codable, Equatable, Sendable {
+        /// The UTC offset the body clock was at when the zone changed.
+        public let offsetMinutes: Int
+        /// The zone and the last moment of the nights the usual window is read from.
+        public let usualOffsetMinutes: Int
+        public let usualUntil: Int
+        /// The day of that move.
+        public let day: String
+        public init(offsetMinutes: Int, usualOffsetMinutes: Int, usualUntil: Int, day: String) {
+            self.offsetMinutes = offsetMinutes; self.usualOffsetMinutes = usualOffsetMinutes
+            self.usualUntil = usualUntil; self.day = day
+        }
+    }
+
+    /// One trip: from the zone the phone was in to the new one, and the day it starts.
     public struct Trip: Codable, Equatable, Sendable {
         public let id: String
         /// UTC offsets in minutes (east positive).
@@ -35,24 +56,34 @@ public enum JetLag {
         public let source: Source
         /// "Don't offer for this trip": Today stays quiet about it; the page still shows it.
         public var declined: Bool
+        /// Set when the trip begins during a short stay; nil when the body clock was settled where the trip starts.
+        public var body: Body?
 
         public init(id: String, homeOffsetMinutes: Int, destinationOffsetMinutes: Int, startDay: String, createdAt: Int,
-                    source: Source, declined: Bool = false) {
+                    source: Source, declined: Bool = false, body: Body? = nil) {
             self.id = id; self.homeOffsetMinutes = homeOffsetMinutes
             self.destinationOffsetMinutes = destinationOffsetMinutes; self.startDay = startDay
             self.createdAt = createdAt; self.source = source; self.declined = declined
+            self.body = body
         }
 
         /// The shortest shift in minutes, east positive, in (-720, 720].
         public var shiftMinutes: Int { JetLag.signedDelta(from: homeOffsetMinutes, to: destinationOffsetMinutes) }
+
+        /// What the body clock still has to move, east positive: less than the clocks moved after a short stay.
+        public var bodyShiftMinutes: Int {
+            JetLag.signedDelta(from: body?.offsetMinutes ?? homeOffsetMinutes, to: destinationOffsetMinutes)
+        }
     }
 
     /// What is kept between looks: the zone the phone was last seen in and the one trip.
     public struct State: Codable, Equatable, Sendable {
         public var settledOffsetMinutes: Int?
         public var trip: Trip?
-        public init(settledOffsetMinutes: Int? = nil, trip: Trip? = nil) {
-            self.settledOffsetMinutes = settledOffsetMinutes; self.trip = trip
+        /// The last move, kept apart from the trip, which the wearer can remove.
+        public var body: Body?
+        public init(settledOffsetMinutes: Int? = nil, trip: Trip? = nil, body: Body? = nil) {
+            self.settledOffsetMinutes = settledOffsetMinutes; self.trip = trip; self.body = body
         }
     }
 
@@ -62,6 +93,19 @@ public enum JetLag {
         if d > 720 { d -= 1_440 }
         if d <= -720 { d += 1_440 }
         return d
+    }
+
+    // MARK: - The body clock
+
+    /// Where the body clock stands when the wearer leaves `offsetMinutes` on `day`: moved toward it by an hour for each
+    /// day since the last move. nil once they stayed long enough to be settled there, or without an earlier move.
+    static func body(_ last: Body?, leaving offsetMinutes: Int, on day: String) -> Body? {
+        guard let last, let stay = ConversationLedger.dayGap(from: last.day, to: day), stay >= 0,
+              stay < settledStayDays else { return nil }
+        let left = signedDelta(from: last.offsetMinutes, to: offsetMinutes)
+        let moved = min(abs(left), stay * bodyMinutesPerDay) * left.signum()
+        return Body(offsetMinutes: last.offsetMinutes + moved, usualOffsetMinutes: last.usualOffsetMinutes,
+                    usualUntil: last.usualUntil, day: day)
     }
 
     // MARK: - Detection
@@ -81,23 +125,27 @@ public enum JetLag {
         guard let settled = state.settledOffsetMinutes else { return Observation(state: next, detected: nil) }
         let delta = signedDelta(from: settled, to: deviceOffsetMinutes)
         guard abs(delta) >= thresholdMinutes else { return Observation(state: next, detected: nil) }
+        let body = body(state.body, leaving: settled, on: today)
+        next.body = body ?? Body(offsetMinutes: settled, usualOffsetMinutes: settled, usualUntil: now, day: today)
         if let planned = state.trip, planned.source == .planned,
            signedDelta(from: planned.destinationOffsetMinutes, to: deviceOffsetMinutes) == 0,
            let gap = ConversationLedger.dayGap(from: planned.startDay, to: today), abs(gap) <= plannedSlackDays {
+            // From here on the nights are in the new zone: what is usual stays what it was.
+            next.trip?.body = next.body
             return Observation(state: next, detected: nil)
         }
         let trip = Trip(id: "\(today).\(settled).\(deviceOffsetMinutes)", homeOffsetMinutes: settled,
-                        destinationOffsetMinutes: deviceOffsetMinutes, startDay: today, createdAt: now, source: .detected)
+                        destinationOffsetMinutes: deviceOffsetMinutes, startDay: today, createdAt: now, source: .detected, body: body)
         next.trip = trip
         return Observation(state: next, detected: trip)
     }
 
     /// A trip the wearer enters ahead: from the zone they live in now to `destinationOffsetMinutes`, starting `startDay`.
     public static func planned(homeOffsetMinutes: Int, destinationOffsetMinutes: Int, startDay: String,
-                               now: Int) -> Trip {
+                               now: Int, body: Body? = nil) -> Trip {
         Trip(id: "planned.\(startDay).\(homeOffsetMinutes).\(destinationOffsetMinutes)",
              homeOffsetMinutes: homeOffsetMinutes, destinationOffsetMinutes: destinationOffsetMinutes,
-             startDay: startDay, createdAt: now, source: .planned)
+             startDay: startDay, createdAt: now, source: .planned, body: body)
     }
 
     // MARK: - The usual window
@@ -155,7 +203,7 @@ public enum JetLag {
     public struct Plan: Codable, Equatable, Sendable {
         public let trip: Trip
         public let direction: Direction
-        /// The shift the body clock follows, east positive.
+        /// The trip's shift, east positive, for the words. The days follow the body clock's own (`bodyShiftMinutes`).
         public let shiftMinutes: Int
         /// What it rests on.
         public let usual: UsualWindow
@@ -168,9 +216,9 @@ public enum JetLag {
     /// light goes; this places them on the destination's clock and dates. `caffeineLeadMinutes` is the caffeine
     /// model's lead before bedtime (`CaffeineDecay.cutoffLeadHours`, which this package cannot see), nil for none.
     public static func plan(trip: Trip, usual: UsualWindow, caffeineLeadMinutes: Int?) -> Plan {
-        let shift = trip.shiftMinutes
+        let shift = trip.bodyShiftMinutes
         guard abs(shift) >= minimumPlanMinutes else {
-            return Plan(trip: trip, direction: .none, shiftMinutes: shift, usual: usual, days: [])
+            return Plan(trip: trip, direction: .none, shiftMinutes: trip.shiftMinutes, usual: usual, days: [])
         }
         let engine = CircadianEngine.planShift(shiftHours: Double(shift) / 60,
                                                currentSleepHour: Double(usual.bedMinute) / 60,
@@ -190,7 +238,7 @@ public enum JetLag {
                        dimStartMinute: dimStart, dimEndMinute: dimEnd,
                        caffeineCutoffMinute: caffeineLeadMinutes.map { wrap(bed - $0) })
         }
-        return Plan(trip: trip, direction: earlier ? .earlier : .later, shiftMinutes: shift, usual: usual, days: days)
+        return Plan(trip: trip, direction: earlier ? .earlier : .later, shiftMinutes: trip.shiftMinutes, usual: usual, days: days)
     }
 
     // MARK: - Today
@@ -263,7 +311,8 @@ public struct JetLagBook: Sendable {
                          now: Int) async -> JetLag.Trip {
         var s = await state()
         let trip = JetLag.planned(homeOffsetMinutes: homeOffsetMinutes, destinationOffsetMinutes: destinationOffsetMinutes,
-                                  startDay: startDay, now: now)
+                                  startDay: startDay, now: now,
+                                  body: JetLag.body(s.body, leaving: homeOffsetMinutes, on: startDay))
         s.trip = trip
         await save(s)
         return trip
@@ -287,13 +336,15 @@ public struct JetLagBook: Sendable {
     }
 
     /// The plan for the stored trip, nil without one. The usual window is read from the nights before the trip was
-    /// detected (afterwards they are in the new zone and unsettled); for a trip entered ahead, from the nights so far.
+    /// detected (afterwards they are in the new zone and unsettled); for a trip entered ahead, from the nights so far;
+    /// after a short stay, from those before the wearer left.
     public func plan(reader: StoreReader, now: Int, caffeineLeadMinutes: Int?) async -> JetLag.Plan? {
         guard let trip = await state().trip else { return nil }
-        let cutoff = trip.source == .detected ? min(now, trip.createdAt) : now
+        let cutoff = min(now, trip.body?.usualUntil ?? (trip.source == .detected ? trip.createdAt : now))
         let nights = await EnergyModelRefresh.sleepIntervals(
             reader: reader, from: cutoff - (UsualSleepWindow.nightsConsidered + 2) * 86_400, to: cutoff)
-        let usual = JetLag.usualWindow(nights: nights, endingBy: cutoff, homeOffsetMinutes: trip.homeOffsetMinutes)
+        let usual = JetLag.usualWindow(nights: nights, endingBy: cutoff,
+                                       homeOffsetMinutes: trip.body?.usualOffsetMinutes ?? trip.homeOffsetMinutes)
         return JetLag.plan(trip: trip, usual: usual, caffeineLeadMinutes: caffeineLeadMinutes)
     }
 
@@ -310,7 +361,8 @@ public struct JetLagBook: Sendable {
     /// inside the app, and only when the ledger lets it (the dial, a pause, the sleep notices' switch). Recorded when
     /// it may.
     public func mayNotify(_ trip: JetLag.Trip, today: String, now: Int) async -> Bool {
-        guard !trip.declined,
+        // Back from a night away the clocks moved and the body did not: nothing to plan, nothing to say.
+        guard !trip.declined, abs(trip.bodyShiftMinutes) >= JetLag.minimumPlanMinutes,
               (try? await store.conversationEntry(id: JetLag.pushID(trip))) == nil,
               (try? await store.conversationEntry(id: JetLag.cardID(trip))) == nil else { return false }
         return await ConversationLedger.Book(store: store).ask(JetLag.pushCandidate(trip), today: today, now: now).speaks

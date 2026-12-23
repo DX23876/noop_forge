@@ -45,7 +45,8 @@ struct ForgeLoadCalendar: View {
             }
             .font(StrandFont.subhead).foregroundStyle(ForgeColor.secondary)
             if loading {
-                ProgressView().frame(maxWidth: .infinity, minHeight: Self.laneHeight * 2)
+                ForgeLinesLoading(lines: 3)
+                    .frame(maxWidth: .infinity, minHeight: Self.laneHeight * 2, alignment: .leading)
             } else if let week {
                 let layout = LoadCalendarLayout(week)
                 chart(week, layout)
@@ -82,11 +83,13 @@ struct ForgeLoadCalendar: View {
         .task(id: "\(repo.refreshSeq)|\(offset)") { await load() }
     }
 
+    private static let intervalFormatter = DateIntervalFormatter()
+
     private static func weekInterval(_ week: TrainingWeek) -> String? {
         guard let lastDay = week.days.last?.day,
               let start = TrainingFlagshipText.dayDate(week.start),
               let end = TrainingFlagshipText.dayDate(lastDay) else { return nil }
-        let formatter = DateIntervalFormatter()
+        let formatter = intervalFormatter
         formatter.locale = AppLanguage.activeLocale
         formatter.dateTemplate = Calendar.current.isDate(start, equalTo: end, toGranularity: .year) ? "MMMd" : "yMMMd"
         return formatter.string(from: start, to: end)

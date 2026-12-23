@@ -611,6 +611,13 @@ final class Repository: ObservableObject {
         return StoreReader(store: store, activeDeviceId: deviceId, registeredWhoopIds: registeredWhoopIds)
     }
 
+    /// The wearer's own records for the shareable report; nil without a store or a choice.
+    func appointmentReport(parts: Set<AppointmentReport.Part>, from: String, to: String) async -> AppointmentReport.Content? {
+        guard !parts.isEmpty, let store = await storeHandle() else { return nil }
+        return await AppointmentReport.read(reader: reader(store), parts: parts, from: from, to: to,
+                                            languageTag: Self.journalLanguageTag)
+    }
+
     /// Every namespace the Workouts list reads a row out of, in read order (`StoreReader`).
     nonisolated static func workoutNamespaces(rawIds: [String]) -> [String] {
         StoreReader.workoutNamespaces(rawIds: rawIds)
@@ -1139,6 +1146,12 @@ final class Repository: ObservableObject {
         try await store.upsertTrainingRoutine(routine)
     }
 
+    /// What the wearer said about their muscles after past sessions.
+    func muscleFeedback() async -> [MuscleSessionFeedback] {
+        guard let store = await ensureStore() else { return [] }
+        return (try? await store.muscleFeedback()) ?? []
+    }
+
     /// Every plan the wearer holds, the resting ones included. What they TRAIN is `nativeTrainingPlan`,
     /// which resolves the active plans alone.
     func nativeTrainingPrograms() async -> [TrainingProgram] {
@@ -1496,8 +1509,14 @@ final class Repository: ObservableObject {
         // UNION the active strap (live raw, #814) with the canonical "my-whoop" import so a re-added strap's
         // live data AND the canonical history both surface, deduped per day (active strap wins). Collapses to
         // a single id on a single-device install (byte-identical to before).
-        let imported = await unionDailyMetrics(store: store, from: fromDay, to: toDay)
-        let computed = await unionComputedDailyMetrics(store: store, from: fromDay, to: toDay)
+        //
+        // Read once, back to the start of the Charge baselines' window (AI-34: each day's baseline reads the
+        // `ChargeBaselines.windowDays` before it); the display window is the later part of the same rows.
+        let chargeFromDay = HealthspanWindow.dayKey(fromDay, plus: -ChargeBaselines.windowDays)
+        let chargeImported = await unionDailyMetrics(store: store, from: chargeFromDay, to: toDay)
+        let chargeComputed = await unionComputedDailyMetrics(store: store, from: chargeFromDay, to: toDay)
+        let imported = chargeImported.filter { $0.day >= fromDay }
+        let computed = chargeComputed.filter { $0.day >= fromDay }
         let apple = (try? await store.dailyMetrics(deviceId: Self.appleHealthSource, from: fromDay, to: toDay)) ?? []
         let activityFile = (try? await store.dailyMetrics(deviceId: Self.activityFileSource, from: fromDay, to: toDay)) ?? []
         let impSleep = await unionSleepSessions(store: store, from: lo, to: hi)
@@ -1505,18 +1524,15 @@ final class Repository: ObservableObject {
 
         // #2525: the Charge baselines' inputs, read on the main actor before detaching: today's local day
         // (the same local-calendar key the engine scores today's Charge under) and the two recalibration
-        // epochs the engine reads from the same UserDefaults keys. AI-34: each day's baseline reads the
-        // `ChargeBaselines.windowDays` before it, so the rows reach back that far before the window.
+        // epochs the engine reads from the same UserDefaults keys.
         let chargeTodayKey = AnalyticsEngine.dayString(nowTs, offsetSec: TimeZone.current.secondsFromGMT(for: now))
         let hrvEpoch = Baselines.hrvBaselineEpoch()
         let recoveryEpoch = Baselines.recoveryBaselineEpoch()
-        let chargeFromDay = HealthspanWindow.dayKey(fromDay, plus: -ChargeBaselines.windowDays)
         let restTraits = await reader(store).restTraits(from: fromDay, to: toDay)
         // The resting heart rate today's Effort is scored against, for a workout saved today (`EffortRestingHR`).
         effortRestingHRToday = await reader(store).effortRestingHR(day: Self.logicalDayKey(now))
         let chargeInputs = ChargeBaselineInputs(
-            imported: await unionDailyMetrics(store: store, from: chargeFromDay, to: toDay),
-            computed: await unionComputedDailyMetrics(store: store, from: chargeFromDay, to: toDay),
+            imported: chargeImported, computed: chargeComputed,
             todayKey: chargeTodayKey, hrvEpoch: hrvEpoch, recoveryEpoch: recoveryEpoch)
 
         // Export-verbatim sleep figures (long-format metricSeries rows from WhoopImporter).
@@ -2681,6 +2697,18 @@ final class Repository: ObservableObject {
         return DeviceFamily.isWhoop5Registry(model: d?.model, brand: d?.brand)
     }
 
+    /// Is the ACTIVE device a WHOOP of any family (4.0, 5.0/MG, or the legacy "WHOOP" label)? Gates the
+    /// deep timeline's respiration empty-state copy: no WHOOP sends a breathing stream, and every WHOOP's
+    /// estimated rate (R-R) is on the Health screen. A ring or a watch whose rows ARE a rate is never one;
+    /// a positively non-WHOOP brand is not one (#1086). No store → `false`, the generic copy.
+    /// Twin of Android's `FullDayChartScreen`.
+    func activeStrapIsWhoop() -> Bool {
+        guard let store, !OuraRespScale.isRingRateStream(deviceId: deviceId) else { return false }
+        let devices = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
+        let d = devices.first(where: { $0.id == deviceId })
+        return DeviceFamily.forRegistryDevice(model: d?.model, brand: d?.brand) != nil
+    }
+
     /// The active device's registry display name (nickname, else "Brand Model") for a screen that names
     /// the source of what it plots — the Deep Timeline's source row. `nil` when the active id has no
     /// registry row (the pre-registry seeded strap), so the caller keeps its legacy "My WHOOP" copy.
@@ -2703,6 +2731,8 @@ final class Repository: ObservableObject {
         case .spo2:
             return !(((try? await store.spo2Samples(deviceId: deviceId, from: 0, to: now, limit: 1)) ?? []).isEmpty)
         case .respiration:
+            // Only breathing-rate rows count (`OuraRespScale`): a WHOOP's stored `@80` words are not respiration.
+            guard OuraRespScale.isRingRateStream(deviceId: deviceId) else { return false }
             return !(((try? await store.respSamples(deviceId: deviceId, from: 0, to: now, limit: 1)) ?? []).isEmpty)
         default:
             return true
@@ -2711,8 +2741,9 @@ final class Repository: ObservableObject {
 
     /// Raw points for a non-HR timeline metric, mapped to display units (skin temp → °C DEVICE-FAMILY-AWARE
     /// via `skinTempCelsius`: 5/MG centidegrees (#156), WHOOP 4.0 v24 raw ADC (#938); HRV → per-RR
-    /// instantaneous from RR ms; respiration/SpO₂/motion as the stored signal). Empty when the strap
-    /// offloaded nothing for the window. `family` is the strap that wrote `source`'s rows.
+    /// instantaneous from RR ms; respiration as breaths/min from rate-measuring devices only; SpO₂/motion as
+    /// the stored signal). Empty when the strap offloaded nothing for the window. `family` is the strap that
+    /// wrote `source`'s rows.
     private func timelineRawMetric(metric: TimelineMetric, store: WhoopStore, source: String,
                                    family: DeviceFamily, from: Int, to: Int) async -> [TrendPoint] {
         switch metric {
@@ -2758,13 +2789,16 @@ final class Repository: ObservableObject {
                     .map { Self.timelinePoint($0.ts, skinTempCelsius(raw: $0.raw, family: family)) }
             }.value
         case .respiration:
-            // Two quantities share this table: a WHOOP's raw respiration ADC waveform (plotted verbatim,
-            // as before) and an Oura ring's own per-window RATE in milli-bpm (0x6A instrumentation), which
-            // is scaled back to breaths/min so the track reads as ~14–16 instead of ~14,375.
-            // `OuraRespScale` is the single place that mapping lives.
+            // Only a device that measures a breathing RATE has rows to show: an Oura ring (0x6A) or a watch
+            // read through a health platform, stored in milli-bpm and plotted as breaths/min. A WHOOP's rows
+            // are the 4.0 `@80` optical slot-control word (#2945), not breathing, so its ids are not read at
+            // all; the rows stay stored. `OuraRespScale` is the single place that rule lives.
+            guard OuraRespScale.isRingRateStream(deviceId: source) else { return [] }
             let s = (try? await store.respSamples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
             return await Task.detached(priority: .utility) {
-                s.map { Self.timelinePoint($0.ts, OuraRespScale.displayValue(raw: $0.raw, deviceId: source)) }
+                s.compactMap { row in
+                    OuraRespScale.timelineRate(raw: row.raw, deviceId: source).map { Self.timelinePoint(row.ts, $0) }
+                }
             }.value
         case .motion:
             // Gravity vector magnitude as a coarse movement signal (1 g at rest).
@@ -3378,8 +3412,11 @@ final class Repository: ObservableObject {
     private var journalIndexTask: Task<Void, Never>?
 
     /// A journal page wrote something: tonight's reminder and the coach's journal index catch up.
-    func journalWritten(day: String) {
-        JournalReminder.noteLogged(day: day)
+    ///
+    /// `answersDay` is false for a single thing logged in passing (a medication on the widget): that is no filled-in
+    /// journal, so the evening reminder still comes.
+    func journalWritten(day: String, answersDay: Bool = true) {
+        if answersDay { JournalReminder.noteLogged(day: day) }
         scheduleJournalIndexRefresh()
     }
 
@@ -3492,22 +3529,7 @@ final class Repository: ObservableObject {
     /// values in memory), so skipping it costs only the displayed-vs-stored HR distinction it exists for.
     func workoutRows(days: Int = 4000, reconcileHrCap: Int? = nil) async -> [WorkoutRow] {
         guard let store = await ensureStore() else { return [] }
-        let filtered = await rawWorkoutRows(days: days)
-        // #687: collapse the SAME activity tracked live under the strap AND imported from Health Connect /
-        // Apple Health into one richer entry , they sit under different sources so without this they show
-        // as two sessions. Dedup runs on the dismissed-filtered set, before the final newest-first sort.
-        let deduped: [WorkoutRow]
-        if TestCentre.active(.workouts), workoutsLog != nil {
-            let (kept, trace) = WorkoutSource.dedupCrossSourceTrace(filtered)
-            for line in trace { emitWorkouts(line) }
-            deduped = kept
-        } else {
-            deduped = WorkoutSource.dedupCrossSource(filtered)
-        }
-        // The heart rate NOOP filled into Apple Health rows goes on AFTER the twins are resolved (a filled
-        // value must not make an imported row the richer twin) and BEFORE the display reconcile, which then
-        // only reaches rows neither source nor fill could describe.
-        let visible = await overlayWorkoutFills(deduped.sorted { $0.startTs > $1.startTs }, store: store)
+        let visible = await visibleWorkoutRows(days: days, store: store)
         let out: [WorkoutRow]
         if let reconcileHrCap {
             out = await reconcileWorkoutHrWithTrace(visible, store: store, cap: reconcileHrCap)
@@ -3515,6 +3537,39 @@ final class Repository: ObservableObject {
             out = await reconcileWorkoutHrWithTrace(visible, store: store)
         }
         return out
+    }
+
+    /// The suggestions the wearer confirmed, with the heart rate `workoutRows(days:)` gives them. The activity
+    /// hints learn from these alone (`ActivityLikeBefore.examples`) and re-read them on every data refresh, so
+    /// the other workouts are not reconciled for them, which costs one heart-rate query each.
+    func confirmedSuggestionRows(days: Int) async -> [WorkoutRow] {
+        guard let store = await ensureStore() else { return [] }
+        let visible = await visibleWorkoutRows(days: days, store: store)
+        return await reconcileWorkoutHrWithTrace(visible, store: store, only: .confirmed)
+            .filter { WorkoutSource.classify($0.source) == .confirmed }
+    }
+
+    /// The list `workoutRows` shows, newest first, before its display-only heart-rate reconcile.
+    private func visibleWorkoutRows(days: Int, store: WhoopStore) async -> [WorkoutRow] {
+        let filtered = await rawWorkoutRows(days: days)
+        // #687: collapse the SAME activity tracked live under the strap AND imported from Health Connect /
+        // Apple Health into one richer entry , they sit under different sources so without this they show
+        // as two sessions. Dedup runs on the dismissed-filtered set, before the final newest-first sort.
+        // Off the main actor: several readers ask for this list on every data refresh.
+        let ordered: [WorkoutRow]
+        if TestCentre.active(.workouts), workoutsLog != nil {
+            let (kept, trace) = WorkoutSource.dedupCrossSourceTrace(filtered)
+            for line in trace { emitWorkouts(line) }
+            ordered = kept.sorted { $0.startTs > $1.startTs }
+        } else {
+            ordered = await Task.detached(priority: .utility) {
+                WorkoutSource.dedupCrossSource(filtered).sorted { $0.startTs > $1.startTs }
+            }.value
+        }
+        // The heart rate NOOP filled into Apple Health rows goes on AFTER the twins are resolved (a filled
+        // value must not make an imported row the richer twin) and BEFORE the display reconcile, which then
+        // only reaches rows neither source nor fill could describe.
+        return await overlayWorkoutFills(ordered, store: store)
     }
 
     /// Source-preserving workout rows for the training-session fusion layer. Natural-key duplicates and
@@ -3637,7 +3692,8 @@ final class Repository: ObservableObject {
     /// trace (the workout PK upsert would wipe it anyway), recomputed on every load so display == graph
     /// == zones == effort by construction. Kotlin twin: `WhoopRepository.fillWorkoutHrFromStrap`.
     private func reconcileWorkoutHrWithTrace(_ rows: [WorkoutRow], store: WhoopStore,
-                                             minSamples: Int = 60, cap: Int = 300) async -> [WorkoutRow] {
+                                             minSamples: Int = 60, cap: Int = 300,
+                                             only wanted: WorkoutSource? = nil) async -> [WorkoutRow] {
         // `cap == 0` means "this caller never displays Avg/Max HR" — return the stored rows untouched and
         // issue no queries at all. Used by the launch-path callers that only need duration / sport / keys
         // (see `workoutRows(days:reconcileHrCap:)`); it is the difference between 578 HR-window queries at
@@ -3672,7 +3728,9 @@ final class Repository: ObservableObject {
             guard row.endTs > row.startTs, budget > 0,
                   strapNative || row.avgHr == nil || needsStrainFill else { continue }
             budget -= 1
-            eligibleIndices.append(i)
+            // A row the caller will not read still spends the budget, so the ones it reads are exactly those
+            // the full pass would have reconciled.
+            if wanted == nil || cls == wanted { eligibleIndices.append(i) }
         }
         // Phase 2 , read each eligible window with BOUNDED concurrency (chunks of `readChunk`) and reduce it
         // OFF the main actor, then return only PLAIN Ints (index, avg, peak) from the child tasks. Keeping the
@@ -3866,6 +3924,10 @@ final class Repository: ObservableObject {
                     try await store.replaceWorkoutLaps(laps, key: WorkoutKey(deviceId: deviceId, startTs: row.startTs,
                                                                              sport: row.sport))
                 }
+                // So does what sensors measured (v130).
+                try await store.carrySessionMeasures(
+                    from: [WorkoutKey(deviceId: deviceId, startTs: old.startTs, sport: old.sport)],
+                    to: WorkoutKey(deviceId: deviceId, startTs: row.startTs, sport: row.sport))
                 _ = try await store.deleteWorkouts(deviceId: deviceId, sport: old.sport,
                                                    from: old.startTs, to: old.startTs)
                 if oldRoute != nil {
@@ -4098,6 +4160,11 @@ final class Repository: ObservableObject {
                     try await store.upsertWorkoutElevations([elevation])
                 }
             }
+            // What sensors measured in the parts becomes the merged session's (v130), before the parts go.
+            let namespaces = Self.deletableWorkoutNamespaces(rawIds: rawPhysiologyReadIds(store: store))
+            try await store.carrySessionMeasures(
+                from: rows.flatMap { r in namespaces.map { WorkoutKey(deviceId: $0, startTs: r.startTs, sport: r.sport) } },
+                to: WorkoutKey(deviceId: deviceId, startTs: merged.startTs, sport: merged.sport))
         }
         catch { return }
         scheduleEnergyRefresh(coveringStart: min(merged.startTs, rows.map(\.startTs).min() ?? merged.startTs))

@@ -14,6 +14,7 @@ struct ForgeStrengthView: View {
     @EnvironmentObject private var session: ActiveSessionController
     @StateObject private var model = StrengthModel()
     @StateObject private var hub = TrainingHubModel()
+    @StateObject private var round = StrengthRoundModel()
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     @State private var scrolledPast = false
 
@@ -25,8 +26,14 @@ struct ForgeStrengthView: View {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Strength"),
                                   scrolledPast: $scrolledPast, picture: PagePicture(symbol: "dumbbell.fill", accent: "flame.fill", tint: ForgeColor.trainingData))
                 nextUp
-                volume
-                recent
+                StrengthOffersCard(model: round)
+                if let week = round.cards?.week, !week.rows.isEmpty { StrengthWeekCard(week: week) }
+                if model.loaded {
+                    volume
+                    recent
+                } else {
+                    ForgePageLoading(cards: 2)
+                }
                 library
             }
             .padding(.horizontal, 16)
@@ -36,6 +43,7 @@ struct ForgeStrengthView: View {
         .forgeDetailBar(title: String(localized: "Strength"), showsTitle: scrolledPast)
         .task(id: repo.reloadKey(.strength, .workouts, .soreness, .body, .profile, .daily)) {
             await hub.load(repo: repo, session: session, weekStartsOn: weekStart)
+            await round.load(repo: repo)
             await model.load(repo: repo)
         }
     }
@@ -190,6 +198,16 @@ struct ForgeStrengthView: View {
                              title: String(localized: "Muscles"), subtitle: String(localized: "Balance, fatigue and strength on a body map"))
                 }
                 ForgeRowDivider()
+                NavigationLink(value: ForgeRoute.enduranceStrength) {
+                    ForgeRow(systemImage: "figure.run", tint: ForgeColor.trainingAccent, title: String(localized: "Strength for endurance"),
+                             subtitle: String(localized: "For runners and cyclists, up to the race"))
+                }
+                ForgeRowDivider()
+                NavigationLink(value: ForgeRoute.strengthChanges) {
+                    ForgeRow(systemImage: "arrow.uturn.backward", tint: ForgeColor.trainingAccent, title: String(localized: "Changes to your plan"),
+                             subtitle: String(localized: "See what changed and undo it"))
+                }
+                ForgeRowDivider()
                 NavigationLink(value: TabRoute.strength) {
                     ForgeRow(systemImage: "chart.bar.xaxis", tint: ForgeColor.trainingAccent, title: String(localized: "All strength details"),
                              subtitle: String(localized: "Sessions, records and load"))
@@ -213,8 +231,13 @@ struct ForgeMusclesView: View {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Muscles"),
                                   scrolledPast: $scrolledPast,
                                   picture: PagePicture(symbol: "figure.strengthtraining.traditional", accent: "bolt.fill", tint: ForgeColor.trainingData))
-                MuscleAnalyticsSurface(history: model.resolvedHistory, compact: false)
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+                if model.loaded {
+                    MuscleAnalyticsSurface(history: model.resolvedHistory, compact: false)
+                        .forgeCard(radius: ForgeRadius.card, padding: 16)
+                } else {
+                    // Over the empty history the map would say that no muscle has been trained.
+                    ForgePageLoading(cards: 1)
+                }
                 // The licence asks for the notice; it stays, quiet, not in the page's accent (design review 2026-11-28).
                 Link("Body geometry: MuscleMap · MIT License",
                      destination: URL(string: "https://github.com/melihcolpan/MuscleMap")!)

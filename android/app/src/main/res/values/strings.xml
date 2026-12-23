@@ -210,7 +210,6 @@
     <string name="trends_avg">Avg</string>
     <string name="trends_peak">Peak</string>
     <string name="trends_low">Low</string>
-    <string name="trends_days">Days</string>
     <string name="trends_mean">Mean</string>
     <string name="trends_min">Min</string>
     <string name="trends_max">Max</string>
@@ -908,9 +907,7 @@
     <string name="l10n_sleep_screen_asleep_b9692bbe">Asleep</string>
     <string name="l10n_sleep_screen_asleep_duration_3638413f">Asleep duration</string>
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">asleep last night</string>
-    <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Bedtime &amp; wake time</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Consistency</string>
-    <string name="l10n_sleep_screen_consistencypct_roundtoint_b23a9d40" translatable="false">%1$s%%</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Delete this nap</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Fell asleep at %1$s, woke at %2$s</string>
     <string name="l10n_sleep_screen_going_to_sleep_9c6c63fd">Going to sleep</string>
@@ -934,14 +931,12 @@
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Per-night sleep balance: %1$s nights, net %2$s</string>
     <string name="l10n_sleep_screen_percent_2281d326" translatable="false">%1$s%%</string>
     <string name="l10n_sleep_screen_score_roundtoint_a2d1cc99" translatable="false">%1$s%%</string>
-    <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Sleep consistency nightly bed and wake chart</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Sleep Debt</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Sleep-debt ledger</string>
     <string name="l10n_sleep_screen_sleep_debt_trend_chart_9e178776">Sleep debt trend chart</string>
     <string name="l10n_sleep_screen_sleep_hours_trend_chart_a6fbc46d">Sleep hours trend chart</string>
     <string name="l10n_sleep_screen_sleep_heart_rate_chart_8ec47ae1">Sleep heart rate chart</string>
     <string name="l10n_sleep_screen_sleep_marks_8e9b86f0">Sleep marks</string>
-    <string name="l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8">Sleep window over recent nights</string>
     <string name="l10n_sleep_screen_spec_format_avgv_spec_unit_46bf7fdc">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_latest_second_spec_unit_18433019">%1$s %2$s</string>
     <string name="l10n_sleep_screen_spec_format_maxv_spec_unit_65091104">%1$s %2$s</string>
@@ -1022,7 +1017,6 @@
     <string name="l10n_test_centre_screen_7_night_baseline_base_ms_normal_43d9cfa6">7-night baseline %1$s ms, normal %2$s to %3$s ms%4$s</string>
     <string name="l10n_test_centre_screen_also_write_the_strap_log_to_655b55b2">Also write the strap log to the system log (logcat) for development over adb. Off by default.</string>
     <string name="l10n_test_centre_screen_android_runs_this_via_workmanager_doze_875e499e">Android runs this via WorkManager (Doze may delay it).</string>
-    <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Calibrating (%1$s/%2$s nights)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Cancel</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Daily auto-export</string>
     <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Debug logging</string>
@@ -1037,8 +1031,6 @@
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">This deletes every scheduled strap-log and raw-capture file NOOP has saved. This can\'t be undone.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Heads up: this test mode is off, so the report has no capture for it. For a useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
     <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">HR-from-PPG sub-lag interpolation (v26 gap-fill)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">HRV readiness (experimental)</string>
-    <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV readiness (experimental): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV readiness (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Recalibrate</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Recalibrate Recovery baseline</string>
@@ -2351,14 +2343,6 @@
     <string name="scoring_guide_solid">Solid</string>
     <string name="scoring_guide_building">Building</string>
     <string name="scoring_guide_confidence_body">Each score shows its reliability. Calibrating means NOOP is learning your baseline or needs more data. Building means enough data exists for a score, but it is still limited. Solid means all inputs are present. If NOOP cannot calculate a score reliably, it shows no score instead of guessing.</string>
-    <string name="trends_training_load">Training Load</string>
-    <string name="trends_tl_legend_ctl">CTL · Fitness</string>
-    <string name="trends_tl_legend_atl">ATL · Fatigue</string>
-    <string name="trends_tl_established">42-day fitness vs 7-day fatigue</string>
-    <string name="trends_tl_building">Building — %1$d of %2$d days</string>
-    <string name="trends_tl_unavailable">Chronic vs acute load</string>
-    <string name="trends_tl_needs">Needs %1$d+ consecutive days of Strain to begin. %2$d so far.</string>
-    <string name="trends_tl_form">Form</string>
     <string name="sleep_delete_user_edited_body">Removes this sleep and recomputes the day without it. You can undo for a few seconds after.</string>
     <string name="sleep_delete_recorded_body">Removes this recorded sleep and recomputes the day without it. NOOP won\'t re-detect sleep in this window. You can undo for a few seconds after.</string>
     <string name="settings_waist_footnote_unset">Optional · VO₂max builds from ~4 nights of heart rate; a waist makes it more accurate. The Fitness Age itself doesn’t need it. Measure around your middle, at the navel.</string>
@@ -5000,7 +4984,6 @@
     <string name="forge_tn_full">Bedtime for a full night</string>
     <string name="forge_tn_in_min">In %1$d min</string>
     <string name="forge_tn_in_h">In %1$s h</string>
-    <string name="forge_tn_alarm">Alarm %1$s</string>
     <string name="forge_w_week_plan">This week\'s plan</string>
     <string name="forge_w_week_plan_sub">Wide · done and planned days</string>
     <string name="forge_wp_days">Workouts on %1$d of 7 days</string>
@@ -5519,7 +5502,6 @@
     <string name="food_off_name" translatable="false">Open Food Facts</string>
     <string name="forge_sl_tonight">Tonight</string>
     <string name="forge_sl_full_recovery">for full recovery</string>
-    <string name="forge_sl_need_alarm">Need %1$s h · alarm %2$s</string>
     <string name="forge_sl_bed_counts">Bedtime counts %1$s h, as set in Alarms.</string>
     <string name="forge_sl_this_night">This night</string>
     <string name="forge_sl_no_stages">No sleep stages for this night.</string>
@@ -5544,7 +5526,6 @@
     <string name="forge_sl_year">Year</string>
     <string name="forge_sl_need">Need %1$s h</string>
     <string name="forge_sl_smart_alarm">Smart alarm</string>
-    <string name="forge_sl_smart_alarm_sub">Wakes you in a light phase, alarm %1$s</string>
     <string name="forge_sl_bedtime">Bedtime</string>
     <string name="forge_sl_wind_down">Wind down</string>
     <string name="forge_sl_hours">%1$s h</string>
@@ -7810,7 +7791,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="wt_to_go">%1$s to go</string>
     <string name="wt_all_stops">Every stop reached</string>
     <string name="wt_stops_reached">%1$d of %2$d stops reached</string>
-    <string name="wt_goal_counted_from">From %1$s on %2$s, when the goal was set.</string>
+    <string name="wt_goal_counted_from">From %1$s on %2$s.</string>
     <string name="wt_forecast">Forecast</string>
     <string name="wt_rate_current">Current</string>
     <string name="wt_rate_overall">Overall</string>
@@ -9269,6 +9250,153 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_access_state_unlocked">Unlocked</string>
     <string name="strap_access_held_back_detail">Two offloads in a row brought no history. A strap whose clock was never set, or whose firmware holds the history back, does this. Live heart rate still works while your phone is near.</string>
     <string name="l10n_app_changelog_beyond_the_strap_309d99d9">Beyond the strap</string>
+    <string name="l10n_add_device_wizard_gym_equipment">Gym equipment</string>
+    <string name="l10n_add_device_wizard_what_you_get">What you get</string>
+    <string name="l10n_add_device_wizard_what_you_lose">What you lose</string>
+    <string name="l10n_add_device_wizard_ring_key_32_hex_characters">Ring key (32 hex characters)</string>
+    <string name="l10n_apple_health_screen_nothing_imported_yet_on_an_iphone_health">Nothing imported yet. On an iPhone: Health app, tap your photo, Export All Health Data, then import the .zip here in Data Sources.</string>
+    <string name="l10n_apple_health_screen_latest_reading">Latest reading</string>
+    <string name="l10n_breathe_screen_haptic_paced_breathing_find_your_pace_ca">Haptic-paced breathing · find your pace · calm down</string>
+    <string name="l10n_breathe_screen_coherence_estimate">Coherence estimate</string>
+    <string name="l10n_breathe_screen_stress_check_in">Stress check-in</string>
+    <string name="l10n_breathe_screen_find_your_resonance_pace">Find your resonance pace</string>
+    <string name="l10n_breathe_screen_your_locked_pace">Your locked pace</string>
+    <string name="l10n_breathe_screen_rsa_response_by_pace">RSA response by pace</string>
+    <string name="l10n_breathe_screen_settling">Settling</string>
+    <string name="l10n_connection_help_your_strap_only_pairs_with_one_app_at_a">Your strap only pairs with ONE app at a time. If the WHOOP app is connected, NOOP can\'t reach the strap. Force stop it (swiping it out of recents isn\'t enough).</string>
+    <string name="l10n_connection_help_a_flat_or_off_wrist_strap_won_t_advertis">A flat or off-wrist strap won\'t advertise, so nothing shows up. A real phone is required too: an emulator has no Bluetooth.</string>
+    <string name="l10n_devices_screen_pair_and_manage_the_bands_noop_reads_fro">Pair and manage the bands NOOP reads from.</string>
+    <string name="l10n_devices_screen_noop_is_opening_your_on_device_data_your">NOOP is opening your on-device data. Your paired bands will appear here in a moment.</string>
+    <string name="l10n_devices_screen_removed">Removed</string>
+    <string name="l10n_devices_screen_how_your_straps_compare">How your straps compare</string>
+    <string name="l10n_fused_record_screen_import_a_whoop_export_health_connect_or">Import a WHOOP export, Health Connect or a second band and your best-sourced record builds here, on this device.</string>
+    <string name="l10n_health_screen_live_vitals_streamed_from_the_strap">Live vitals, streamed from the strap.</string>
+    <string name="l10n_how_noop_works_screen_noop_picks_your_main_sleep_as_your_longe">NOOP picks your main sleep as your longest real block, and (once it has learned your usual hours) the one nearest your normal sleep time. Everything else that day is a nap. You can always edit bed and wake times.</string>
+    <string name="l10n_how_noop_works_screen_charge_effort_and_rest_are_scored_on_you">Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that\'s \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That\'s the strap\'s sync limit, not a fault. Before there\'s a number, NOOP shows what it can without faking one.</string>
+    <string name="l10n_how_noop_works_screen_when_your_strap_is_connected_noop_is_sav">When your strap is connected NOOP is saving data live. \"Last synced\" tells you how fresh it is. If it says \"Not recording\", reconnect.</string>
+    <string name="l10n_how_noop_works_screen_a_badge_shows_whether_a_number_was_score">A badge shows whether a number was scored on-device by NOOP, or imported from Whoop or Apple Health.</string>
+    <string name="l10n_how_noop_works_screen_the_basics">The basics</string>
+    <string name="l10n_how_noop_works_screen_the_one_rule">The one rule</string>
+    <string name="l10n_hrv_snapshot_screen_a_still_seated_snapshot_of_your_heart_ra">A still, seated snapshot of your heart-rate variability</string>
+    <string name="l10n_hrv_snapshot_screen_how_this_is_measured">How this is measured</string>
+    <string name="l10n_hrv_snapshot_screen_your_reading">Your reading</string>
+    <string name="l10n_insights_screen_interrogate_what_affects_what">Interrogate what affects what.</string>
+    <string name="l10n_insights_screen_what_moves_you">What moves you ›</string>
+    <string name="l10n_intelligence_screen_charge_model">Charge model</string>
+    <string name="l10n_lab_book_screen_your_bloods_bp_and_body_numbers_kept_pri">Your bloods, BP and body numbers. Kept private, on this phone.</string>
+    <string name="l10n_live_screen_current_physiology_strap_trust_and_sessi">Current physiology, strap trust, and session controls</string>
+    <string name="l10n_live_screen_active_band">Active band</string>
+    <string name="l10n_live_screen_live_physiology">Live Physiology</string>
+    <string name="l10n_marker_editor_screen_back_to_the_marker_list">Back to the marker list</string>
+    <string name="l10n_noop_limitations_screen_what_each_strap_can_read">What each strap can read</string>
+    <string name="l10n_power_saving_screen_ease_the_load_on_your_strap_when_its_bat">Ease the load on your strap when its battery is running low.</string>
+    <string name="l10n_rhythm_screen_an_experimental_picture_of_your_beat_to">An experimental picture of your beat-to-beat timing</string>
+    <string name="l10n_rhythm_screen_rhythm_needs_beat_to_beat_timing_measure">Rhythm needs beat-to-beat timing measured one beat at a time. Your device stores its heartbeats in batches, so the exact spacing between them isn\'t recoverable. Nothing is wrong with your night.</string>
+    <string name="l10n_rhythm_screen_rhythm_reads_only_during_still_resting_w">Rhythm reads only during still, resting windows, and this device doesn\'t record the stillness signal it needs to find them. Nothing is wrong with your night.</string>
+    <string name="l10n_rhythm_screen_rhythm_only_looks_during_quiet_still_res">Rhythm only looks during quiet, still, resting windows, so it needs a calm night\'s worth of steady beats. Once there\'s a clean window, the scatter and its description show here.</string>
+    <string name="l10n_rhythm_screen_beat_to_beat_scatter">Beat-to-beat scatter</string>
+    <string name="l10n_rhythm_screen_sd1_ms">SD1 · ms</string>
+    <string name="l10n_rhythm_screen_sd2_ms">SD2 · ms</string>
+    <string name="l10n_rhythm_screen_sd1_sd2_ratio">SD1:SD2 ratio</string>
+    <string name="l10n_sleep_metric_cards_ui_per_night_trailing_14_days">Per night, trailing 14 days</string>
+    <string name="l10n_steps_calibration_screen_current_calibration">Current calibration</string>
+    <string name="l10n_steps_calibration_screen_estimated_vs_your_phone">Estimated vs your phone</string>
+    <string name="l10n_steps_calibration_screen_adjust_manually">Adjust manually</string>
+    <string name="l10n_stress_screen_advanced_hrv">Advanced HRV</string>
+    <string name="l10n_stress_screen_time_in_band">Time in band</string>
+    <string name="l10n_stress_screen_sustained_high_stress">Sustained high stress</string>
+    <string name="l10n_whoop_model_comparison_screen_feature_by_strap">Feature by strap</string>
+    <string name="l10n_whoop_model_comparison_screen_your_strap">Your strap</string>
+    <string name="l10n_workouts_screen_every_session_threaded_together">Every session, threaded together.</string>
+    <string name="l10n_workouts_screen_no_workouts_yet_they_come_from_your_whoo">No workouts yet. They come from your WHOOP and Apple Health history. Import in Data Sources to bring them in, or add one you tracked elsewhere.</string>
+    <string name="l10n_workouts_screen_typical_effort">Typical effort</string>
+    <string name="l10n_workouts_screen_last_13_weeks_daily_burn">Last 13 weeks · daily burn</string>
+    <string name="l10n_workouts_screen_active_calorie_heatmap_last_13_weeks">Active-calorie heatmap, last 13 weeks</string>
+    <string name="l10n_workouts_screen_whoop_import">Whoop import</string>
+    <string name="l10n_how_noop_works_screen_recovery_compares_five_signals">Recovery compares five signals with your own usual: overnight HRV counts most, then resting heart rate, sleep, breathing rate and skin temperature. Higher HRV and a lower resting heart rate raise it, a large change in skin temperature in either direction lowers it. If a signal is missing, the others count for more, so the score only uses what was measured.</string>
+    <string name="l10n_intelligence_screen_recovery_strain_and_sleep_scored">Recovery, strain and sleep, scored on this phone and explained in plain terms.</string>
+    <string name="trends_report_last_90_days">Last 90 days</string>
+    <string name="trends_report_last_6_months">Last 6 months</string>
+    <string name="trends_report_last_year">Last year</string>
+    <string name="device_disconnecting">Disconnecting…</string>
+    <string name="hrv_not_enough_clean_beats">Not enough clean beats. Sit still and try again.</string>
+    <string name="live_encrypted_stream">Encrypted stream. Strap controls and history sync are available.</string>
+    <string name="live_stream_no_bond">Live stream, no WHOOP pairing</string>
+    <string name="live_history_syncing">Loading history from the strap</string>
+    <string name="add_device_oura_power_users_title">For power users.</string>
+    <string name="add_device_oura_adopt_failed_help">The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation NOOP cannot adopt yet. You can still use file import.</string>
+    <string name="automations_skip_this_nap">Skip this nap</string>
+    <string name="automations_nap_quiet_mean_hr">Quiet and settled, mean HR ~%1$d bpm.</string>
+    <string name="automations_nap_quiet">Quiet and settled.</string>
+    <string name="caffeine_bedtime_cutoff_a11y">Bedtime for the caffeine cutoff</string>
+    <string name="caffeine_logged_toast">Caffeine logged.</string>
+    <string name="caffeine_most_recent_intake_ago">most recent intake about %1$s ago</string>
+    <string name="insights_rel_none_flat">No relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_positive">No positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_none_negative">No negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_positive">A weak positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_weak_negative">A weak negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_positive">A moderate positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_moderate_negative">A moderate negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_positive">A strong positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_strong_negative">A strong negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_positive">A very strong positive relationship (r = %1$s, n = %2$d).</string>
+    <string name="insights_rel_very_strong_negative">A very strong negative relationship (r = %1$s, n = %2$d).</string>
+    <string name="live_session_state_signal_lost">Signal lost, coaching paused</string>
+    <string name="live_session_state_above_band">Above today\'s band</string>
+    <string name="live_session_state_below_band">Below today\'s band</string>
+    <string name="live_session_state_in_band">In today\'s band</string>
+    <string name="live_session_recovery_none">No Recovery yet today. Guarding a middle-of-the-road band.</string>
+    <string name="live_session_recovery_low">Today\'s ceiling is lower. Recovery is %1$d%%.</string>
+    <string name="live_session_recovery_mid">A middling day. Recovery is %1$d%%, so the band sits mid-range.</string>
+    <string name="live_session_recovery_high">Plenty in the tank. Recovery is %1$d%%, so today\'s ceiling is higher.</string>
+    <string name="live_session_no_buzzes">No buzzes sent.</string>
+    <string name="settings_spo2_estimate_blurb" formatted="false">Surfaces your strap\'s nightly SpO₂ estimate in the Blood Oxygen tile when no calibrated percentage is available: a WHOOP 5.0/MG\'s @82 candidate byte, or an Oura ring\'s own reading with each sample capped at 100% first (the ring\'s raw reading runs high otherwise). This is an UNVERIFIED strap-computed value. The WHOOP candidate matched a reference device closely on most nights but moved opposite on some; the Oura one has only been checked against a few nights so far. Shown as an \'estimate\' and never fed into Recovery or illness scoring. Off by default.</string>
+    <string name="settings_stress_personal_blurb">Scores today\'s hour-by-hour stress timeline against YOUR own cross-day baseline (how your days usually run, Oura-style) instead of the day\'s own calm hours. The cutoff is tuned from a single-subject reference so far, so it\'s an alternative lens, not the default. HR-only; never fed into Recovery or illness scoring. Off by default.</string>
+    <string name="settings_wellness_blurb">Optional, on-device wellness signals. Each is off by default, computed only on this phone from data you already have, and never a medical diagnosis.</string>
+    <string name="settings_illness_detail">Watches your resting heart rate, HRV and skin temperature for the pattern that often shows up before you feel unwell, and surfaces a gentle heads-up. An observation about your own numbers, not a diagnosis.</string>
+    <string name="settings_cycle_detail">Reads a coarse menstrual-cycle phase from your nightly skin-temperature shift, on this device only. Awareness only: not contraception, not a fertility predictor, not a medical service.</string>
+    <string name="settings_hydration_detail">Adds a simple fluid log with a daily goal that adjusts to your Strain. Tap to add a sip, cup or bottle and watch a progress ring fill. On this phone only. Nothing is synced.</string>
+    <string name="settings_autodetect_detail">After a sync, NOOP looks over your recent heart rate for a sustained, raised stretch that looks like exercise and offers to save it. It only ever suggests. Nothing is saved until you tap Save, and you can dismiss any suggestion. Turning this off stops future suggestions; workouts already in your history remain. Deliberately conservative, so the odd workout may be missed. On this phone only.</string>
+    <string name="settings_keep_screen_detail">Holds the screen awake while you\'re recording a workout, so your live heart rate stays visible without the phone dimming. Only applies during a recording. The screen sleeps normally the rest of the time. Leaving it on does use a bit more battery, and means your unlocked screen stays visible for the whole workout, so flip it off if that\'s a concern.</string>
+    <string name="settings_rhythm_detail">An experimental picture of your beat-to-beat timing: a Poincaré scatter and plain regularity stats from quiet resting windows. Not an ECG and not a diagnosis; you\'ll read a short disclaimer and accept before it turns on.</string>
+    <string name="settings_coach_signals_detail">When the opt-in Coach is set up with your own key, also include a short summary of your strongest on-device patterns and Lab Book markers in its context. Summary only; no raw data leaves your phone. Requires the Coach\'s own data consent first.</string>
+    <string name="settings_recovery_blurb">Recovery is NOOP\'s daily readiness score, learned from your own HRV, resting heart rate and more over time. Your history stays.</string>
+    <string name="settings_recovery_baseline_reset_toast">Recovery baseline reset. NOOP will re-learn it from tonight. Your history stays, and it takes a few nights to settle.</string>
+    <string name="wmc_live_hr_note">Both stream live HR to NOOP over Bluetooth.</string>
+    <string name="wmc_history_feature">Sleep, Recovery and Strain history</string>
+    <string name="wmc_history_note">The 4.0\'s history is fully decoded. On a 5/MG, history decoding is experimental: live HR works, deeper history is still being mapped.</string>
+    <string name="wmc_rebroadcast_feature">NOOP re-broadcasts your HR (gym / Zwift / Garmin)</string>
+    <string name="wmc_rebroadcast_note">Data Sources → “Broadcast HR from this phone” turns your PHONE into a standard BLE HR sensor using whatever HR NOOP is reading, so this works on a 4.0 too. It\'s local Bluetooth; nothing leaves your phone.</string>
+    <string name="wmc_own_broadcast_feature">Strap broadcasts its own HR</string>
+    <string name="wmc_own_broadcast_note">A 4.0 is asked over its own broadcast command and answers, but nothing can read back whether it really advertises, and it has been confirmed on one strap on one firmware. A 5/MG uses the whoop_live_hr_in_adv_ind_pkt firmware setting, which NOOP reads back.</string>
+    <string name="wmc_steps_note">A 4.0 sends no step count, so NOOP ESTIMATES steps from motion, calibrated to your phone (Settings → Profile → Steps estimate). A 5/MG reports a motion counter NOOP reads directly.</string>
+    <string name="wmc_rename_feature">Rename the strap\'s Bluetooth name</string>
+    <string name="wmc_rename_note">Renaming works over the 4.0\'s firmware command; the 5/MG path isn\'t supported.</string>
+    <string name="wmc_buzz_feature">Buzz the strap (alarms, haptics, time)</string>
+    <string name="wmc_partly">Partly</string>
+    <plurals name="caffeine_intakes_in_estimate">
+        <item quantity="one">%1$d intake still in the estimate</item>
+        <item quantity="other">%1$d intakes still in the estimate</item>
+    </plurals>
+    <plurals name="live_session_push_nudges">
+        <item quantity="one">%1$d push nudge</item>
+        <item quantity="other">%1$d push nudges</item>
+    </plurals>
+    <plurals name="live_session_ease_offs">
+        <item quantity="one">%1$d ease-off</item>
+        <item quantity="other">%1$d ease-offs</item>
+    </plurals>
+    <string name="goal_start_weight">Starting weight</string>
+    <string name="goal_start_date">Use a start date</string>
+    <string name="goal_start_reading">Starting weigh-in: %1$s on %2$s</string>
+    <string name="food_ideas_title">Ideas for today</string>
+    <string name="food_ideas_body">Your own dishes that fit what is left today.</string>
+    <string name="food_ideas_energy">%1$s kcal · %2$s g protein</string>
+    <string name="food_ideas_half">Half a portion</string>
+    <string name="food_ideas_log">Log %1$s</string>
+    <string name="forge_ts_title">Training sensors</string>
+    <string name="forge_ts_test">Test a sensor</string>
     <string name="food_goals_from_plan">Your calories and macros come from your diet plan. Change them on the plan page at the top of Nutrition.</string>
     <string name="forge_energy_pace_from_plan">Your diet plan sets this pace. Change it on the plan page at the top of Nutrition.</string>
     <string name="diet_end_question">End the plan?</string>

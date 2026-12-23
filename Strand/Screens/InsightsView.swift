@@ -608,32 +608,13 @@ struct InsightsView: View {
 
     // MARK: - Activity Cost input shaping (#439)
     //
-    // The engine is pure + unit-tested; ALL the DB→input shaping lives here in the view. Sessions
-    // become [sport: Set<localDayKey>] and the merged daily metrics become [localDayKey: Charge], then
-    // ActivityCostEngine.evaluate ranks the per-sport recovery cost. Keying both sides on the LOCAL
-    // calendar day (DailyMetric.day's calendar) keeps the engine's D+1 next-morning lookups aligned.
+    // The engine and its input shaping (`ActivityCostRead`) live in the core, so the workout page and
+    // Android read the same figures.
 
     // `internal` (not private) so the Workouts post-log note (#439) reuses the exact same input
     // shaping rather than duplicating it, one source of truth for [sport: days] / [day: Charge].
     nonisolated static func computeActivityCosts(workouts: [WorkoutRow], days: [DailyMetric]) -> [ActivityCost] {
-        // Local-day offset so the activity day key lands on the SAME calendar as DailyMetric.day
-        // (which IntelligenceEngine/WhoopImporter both bucket by local midnight, #277).
-        let tzOffset = TimeZone.current.secondsFromGMT()
-        var activityDaysBySport: [String: Set<String>] = [:]
-        for w in workouts {
-            // displaySport collapses the detector's "detected" token into one "Activity" bucket and
-            // de-camelCases WHOOP sport names; manual/imported labels pass through unchanged.
-            let sport = WorkoutSource.displaySport(w.sport)
-            guard !sport.isEmpty else { continue }
-            let day = AnalyticsEngine.dayString(w.startTs, offsetSec: tzOffset)
-            activityDaysBySport[sport, default: []].insert(day)
-        }
-        var recoveryByDay: [String: Double] = [:]
-        for d in days {
-            if let r = d.recovery { recoveryByDay[d.day] = r }
-        }
-        return ActivityCostEngine.evaluate(activityDaysBySport: activityDaysBySport,
-                                           recoveryByDay: recoveryByDay)
+        ActivityCostRead.costs(workouts: workouts, days: days)
     }
 
     // MARK: - Memoized recomputation
@@ -766,7 +747,7 @@ struct InsightsView: View {
                                   caption: snapshot.deltaCaption,
                                   tint: experimentDeltaColor(snapshot))
                 experimentMeasure("Compliance",
-                                  value: "\(Int(snapshot.compliance.rounded()))%",
+                                  value: UnitFormatter.percent(snapshot.compliance),
                                   caption: snapshot.loggedToday ? String(localized: "logged today") : String(localized: "not logged today"),
                                   tint: snapshot.loggedToday ? StrandPalette.statusPositive : StrandPalette.statusWarning)
             }
@@ -1025,7 +1006,7 @@ struct InsightsView: View {
         let absDelta = abs(delta)
         switch outcome {
         case .recovery, .sleep:
-            return "\(prefix)\(Int(absDelta.rounded()))%"
+            return prefix + UnitFormatter.percent(absDelta)
         case .hrv:
             return "\(prefix)\(Int(absDelta.rounded())) ms"
         case .rhr:
@@ -1112,7 +1093,7 @@ struct InsightsView: View {
         let costing = cost.delta >= ActivityCostEngine.barelyMovesPoints
         let lifting = cost.delta <= -ActivityCostEngine.barelyMovesPoints
         let tint = costing ? StrandPalette.statusCritical : lifting ? StrandPalette.statusPositive : StrandPalette.textSecondary
-        return ForgeEffectRow(title: cost.sport,
+        return ForgeEffectRow(title: ActivityCostText.name(cost),
                               note: String(localized: "\(cost.n) sessions · next-morning Charge"),
                               value: String(format: "%@%.0f", cost.delta >= 0 ? "−" : "+", abs(cost.delta)),
                               fraction: max(-1, min(1, -cost.delta / 20)), tint: tint) {
@@ -1146,14 +1127,14 @@ struct InsightsView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(accent)
                         .frame(width: 20)
-                    Text(cost.sport)
+                    Text(ActivityCostText.name(cost))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     ScoreStatePill(scoreState)
                 }
-                Text(cost.sentence())
+                Text(ActivityCostText.card(cost))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1333,7 +1314,7 @@ struct InsightsView: View {
     /// segmented selection).
     private func formatOutcome(_ v: Double, as outcome: Outcome) -> String {
         switch outcome {
-        case .recovery, .sleep: return "\(Int(v.rounded()))%"
+        case .recovery, .sleep: return UnitFormatter.percent(v)
         case .hrv:              return "\(Int(v.rounded())) ms"
         case .rhr:              return "\(Int(v.rounded())) bpm"
         }
@@ -1362,7 +1343,7 @@ struct InsightsView: View {
         let r = rel.corr.r
         let dir = r > 0 ? String(localized: "positive") : (r < 0 ? String(localized: "negative") : String(localized: "flat"))
         let strength = strengthWord(r)
-        return String(localized: "\(strength.capitalizedFirst) \(dir) relationship (r = \(String(format: "%.2f", r)), n = \(rel.corr.n)).")
+        return String(localized: "\(strength.capitalizedFirst) \(dir) relationship (r = \(UnitFormatter.localizedMark(String(format: "%.2f", r))), n = \(rel.corr.n)).")
     }
 }
 
@@ -1403,7 +1384,7 @@ private struct RBar: View {
         .overlay(alignment: .center) {
             if hovering {
                 ChartTooltip(
-                    value: String(format: "r = %+.2f", r),
+                    value: UnitFormatter.localizedMark(String(format: "r = %+.2f", r)),
                     label: label,
                     accent: color
                 )

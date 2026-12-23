@@ -77,7 +77,9 @@ stores those directions of it and keeps the others. Errors: `{"error": code, "st
 | Op | Arguments | Answer |
 |---|---|---|
 | `intervalsICU.settings.read` | | normalized settings |
-| `intervalsICU.settings.write` | `athleteId`, or `direction` + `enabled`/`mode` (`automatic`, `onButton`), or `field` + `on` | normalized settings to store |
+| `intervalsICU.settings.write` | `athleteId`, or `direction` + `enabled`/`mode` (`automatic`, `onButton`), or `field` + `on`, or `sendsPlannedSessions` | normalized settings to store |
+| `intervalsICU.calendar.preview` | common arguments, `populationMaxHR` | `rows` (`id`, `day`, `name`, `minutes`, `stepsMissing`), `removing`, `unchanged`, `empty`, `left` (entries still there), or `error` |
+| `intervalsICU.calendar.send` / `.clear` | common arguments, `populationMaxHR`, `planOutStatus` | `ran`, `sent`, `removed`, `planOutStatus` to store, or `error` |
 | `intervalsICU.status.read` | | `{status, inbox: [direction]}` |
 | `intervalsICU.test` | | `{ok, athleteId, name}` |
 | `intervalsICU.preview` | `days` or `count`, `pounds` | `{days: [{day, items: [{key, value}]}]}` |

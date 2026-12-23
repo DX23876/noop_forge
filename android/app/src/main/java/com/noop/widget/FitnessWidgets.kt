@@ -52,6 +52,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -158,7 +160,8 @@ abstract class FitnessGlanceWidget(private val kind: FitnessWidgets.Kind) : Glan
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val dark = WidgetTheme.isDark(context)
-        if (FitnessWidgets.stored(context) == null) runCatching { FitnessWidgets.refresh(context) }
+        // Glance runs this on the main thread, and the refresh waits for the core.
+        if (FitnessWidgets.stored(context) == null) withContext(Dispatchers.IO) { runCatching { FitnessWidgets.refresh(context) } }
         provideContent { FitnessWidgetContent(kind, FitnessWidgets.stored(context), dark) }
     }
 }

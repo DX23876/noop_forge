@@ -3,7 +3,59 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-21 (13.2.0 testing build on testing-latest, main at `3f2c898b7`; strength gaps on `feature/strength-gaps-1221`)
+Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything goes into 13.2; `main` untouched, nothing pushed)
+
+## Big round (2026-12-22, branch `feature/forge-next`)
+
+- Merged locally: the outside pull requests 155 to 164 with corrections, the calm iPhone pages, Android's main-thread
+  work, four packages of everyday features, fewer reads in the core, and the core of training stages 1, 2, 3 and 5
+  (planning engine 4, course, weather and fuelling models, strength round two, stored sensor values, trainer control,
+  export). New migrations v129 (strength) and v130 (session measures).
+- Also merged on 2026-12-23: iPhone cards that never loaded, the planner's last fixes, the strength screens, the race page
+  with setup and weather (migration v131), sensors, workout analysis, radar and smart trainer, all on both phones.
+- Merged too: triathlon, duathlon, open water and food ideas (fd1ce3d0b), their race page (7b3197652), corrections after
+  the first photos, and the jet-lag plan after a short trip (50eb5eea7). All planned training packages are in.
+- Checked at `9d4176405` (before the screens): StrandTraining 932, StrandCore 1879, NoopCoreJNI 955, WhoopStore 1180,
+  StrandAnalytics 3989, StrandImport 473, WhoopProtocol 1017 tests pass. The iPhone app builds at `968d5b1c2` (with the
+  strength screens). All 787 `Tools/` tests pass at `193c1b428`.
+- Checked on 2026-12-23: Kotlin compiles at fd1ce3d0b, the iPhone app builds at 206394d67; 30 of its pages were looked
+  at in the simulator with demo data, in German.
+- A review of the whole branch (storage, sensors, planner, pages) gave 29 findings; 28 are fixed in 230ebd84d to
+  88ef90edb. One is intended: today is scored on what can be read when a sensor value stays unreadable.
+- Checked after those fixes: StrandTraining 967 and NoopCoreJNI 981 tests pass, the touched parts of StrandCore,
+  WhoopStore and WhoopProtocol too, and Kotlin compiles.
+- Photo round of 2026-12-23 on both phones: about 30 Android and 17 iPhone pages, dark mode and turning on Android. Its
+  findings are fixed in 2d0c692e6 and the commit after it.
+- Not checked yet: the full `Tools/local-tests.sh` run on this tree, "Calm me" on a strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
+- A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
+  that way did not load.
+
+## Forge visual checkpoint (2026-12-22)
+
+- Today shows each score's existing interpretation below its ring and keeps the daily guidance closer.
+- The Today goal line uses the shared snapshot to compare the measured value with the target for period, cumulative,
+  average and measured target goals. Long-term titles have their own line so the comparison can wrap independently.
+- The iPhone simulator confirmed Today with demo scores in both appearances, and the two-line goal comparison in
+  German. It also showed the new photo in the weekly report and the diet-plan preview.
+- The weekly plan shows the schedule before the strain chart on both phones. An open session from an agreed
+  coach plan, strength schedule or Studio plan marks the next training day. An empty chart is omitted.
+  Demo captures on iPhone and Android confirmed the new order and today's session. Android omitted the empty
+  chart. The Android Today capture also confirmed the score interpretation and measured weight-goal comparison.
+- A missing night and a carried score share one date stamp on Today. The advice retains its baseline night count.
+  Android puts the state line in the rings card, as on iPhone. The shared `LifeEventsCoreTests` passed (7 tests).
+  The German Android demo capture confirmed that the ring card shows the carried date once.
+- Sleep has links from the night summary to Tonight and History on both phones. They follow the wearer's
+  section visibility and do not appear in arrange mode. The iPhone and Android demos confirmed both links in the
+  new layout. The iOS app and Android demo APK built successfully.
+- Sleep identifies an older night by its actual wake date and separates the clock range below it. The Android demo
+  showed the December 1 recording beneath the December 22 tab heading, which explains the waiting notice.
+  The duration label is explicit. Both app builds passed. The Android emulator confirmed the historical date and
+  duration label; the iPhone screenshot checked the current-night layout.
+- The iOS Health tab and vital detail, and the Android Health tab, count only personally evaluated vitals in the
+  usual-range headline. The iPhone demo showed four personal verdicts out of four and kept the population comparison
+  visible on the oxygen tile. A fresh Android demo showed three of four personal readings in range and labeled the
+  oxygen comparison as typical. Android Health shows the date of a carried vital. Both app builds passed.
+- Analysis migration required: no.
 
 ## Diet plan sets the goals (2026-12-21, branch `fix/diet-plan-goals`, from `origin/main` `f21c5b7ba`, not pushed)
 
@@ -61,8 +113,11 @@ Review of the whole strength path after `4ed2d9482` (planned Studio strength ses
   first screen. Not walked: Android on an emulator, the watch on a device.
 - Plan wizard tiles (goal and eating step) are as tall as the tallest of their row, as on Android (`PlanTileGrid`).
   One German line in the wizard's last step reworded.
-- Found in the walk-through, not fixed: the Kraftplan board put 48 hard sets a week on the legs of a four-day
-  "get stronger" plan for a beginner (solver balance, not looked into).
+- Found in the walk-through, fixed 2026-12-22 (decisions O5, O6): the Kraftplan board put 42 to 48 "sets" a week on
+  the legs of a beginner's four-day plan that holds 20. The region figure added up per-muscle credits; it now counts
+  each set once per region it trains and the bar has a band per region (legs 18 to 30). The last wizard card's
+  suggestion and note sat under the buttons; its tiles are one line now. The plan itself is unchanged; its chest gets
+  3 sets a week (one bench day, the other upper day presses overhead), which the bar now shows as under its 6 to 10.
 - Not checked: the watch on a real device, the Android screens on an emulator, whether the Today cards and widgets
   count Studio routines as planned.
 

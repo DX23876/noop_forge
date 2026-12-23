@@ -153,6 +153,8 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
                 verticalAlignment = Alignment.CenterVertically) {
                 if (routine != null && routine.muscles.values.any { it > 0 }) {
                     MiniMusclePreview(routine.muscles, height = 52.dp)
+                } else if (plan != null) {
+                    ForgePagePhoto(R.drawable.strength_plan_photo, modifier = Modifier.width(56.dp), height = 44.dp)
                 } else {
                     ForgeCategoryMark(Icons.Rounded.FitnessCenter, colors.effort, 44.dp)
                 }
@@ -207,7 +209,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
                                 onEdit: (WorkoutRow, Boolean) -> Unit, onOpen: (WorkoutRow) -> Unit) {
     val colors = Forge.colors
     val now = System.currentTimeMillis() / 1000
-    val rows = workouts.filter { it.startTs >= now - 30 * 86_400 }.sortedByDescending { it.startTs }
+    val rows = workouts.filter { it.startTs in (now - 30 * 86_400)..now }.sortedByDescending { it.startTs }
     if (rows.isEmpty()) {
         Text(stringResource(R.string.forge_tr_recent_empty), style = Forge.type.body, color = colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))

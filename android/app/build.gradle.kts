@@ -15,6 +15,10 @@ val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
 }
 val isStagingRelease = project.hasProperty("stagingRelease")
+// Photo rounds (docs/fork/AGENT_RULES.md): the start routes of a debug build (`ForgeDemoStart`) in an optimised demo
+// APK, since Android interprets a debuggable app and calls its first start "not responding" on an emulator. Never set
+// for a published build: `-PstagingRelease -Pnoop.demoRoutes -Pnoop.minify=false assembleDemoRelease`.
+val demoRoutes = project.hasProperty("noop.demoRoutes")
 val forkMinify = (project.findProperty("noop.minify") as String?)?.toBoolean() ?: true
 val requestedReleaseBuild = gradle.startParameter.taskNames.any {
     it.contains("Release", ignoreCase = true)
@@ -156,6 +160,7 @@ android {
         create("full") {
             dimension = "tier"
             buildConfigField("String", "TIER", "\"full\"")
+            buildConfigField("boolean", "DEMO_ROUTES", "BuildConfig.DEBUG")
             buildConfigField("boolean", "ENABLE_DEMO", "false")
         }
         create("demo") {
@@ -163,6 +168,7 @@ android {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
             buildConfigField("String", "TIER", "\"demo\"")
+            buildConfigField("boolean", "DEMO_ROUTES", if (demoRoutes) "true" else "BuildConfig.DEBUG")
             buildConfigField("boolean", "ENABLE_DEMO", "true")
         }
     }

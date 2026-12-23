@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
 import android.Manifest
 import android.content.pm.PackageManager
@@ -135,6 +139,10 @@ private val CycleTopic.icon: ImageVector get() = when (this) {
 internal class CycleLoaded(val starts: List<String>, val todayLog: CoreCycle.LogDay, val snap: CycleSnapshot?,
                            val pattern: CoreCycle.Pattern?)
 
+/** What [rememberCycle] keeps its answer under, so a page can ask whether that read has come back. */
+private fun cycleKey(enabled: Boolean, learning: Boolean, showFertile: Boolean): String =
+    "cycle.loaded.$enabled.$learning.$showFertile.${com.noop.ui.logicalDayNow()}"
+
 /** Reads the cycle from the shared core off the main thread and re-arms the fertile reminder. */
 @Composable
 internal fun rememberCycle(viewModel: AppViewModel, reload: Int, learning: Boolean = false, showFertile: Boolean): CycleLoaded? {
@@ -144,8 +152,7 @@ internal fun rememberCycle(viewModel: AppViewModel, reload: Int, learning: Boole
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     // Opens on what it held when the cycle was last shown in this process (`produceCachedState`) and reads again
     // behind it; switched off, it holds nothing.
-    val loaded by produceCachedState<CycleLoaded?>("cycle.loaded.$enabled.$learning.$showFertile.${com.noop.ui.logicalDayNow()}", null,
-                                                   starts, coreRevision, reload) {
+    val loaded by produceCachedState<CycleLoaded?>(cycleKey(enabled, learning, showFertile), null, starts, coreRevision, reload) {
         if (!enabled) null else withContext(Dispatchers.IO) {
             val out = runCatching { CoreCycle.read(context, showFertile, learning, dismissedTrainingWorkouts(context)) }.getOrNull()
                 ?: return@withContext null
@@ -200,7 +207,8 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
         }
         val snap = loaded?.snap
         if (snap == null) {
-            Spacer(Modifier.height(ForgeMetrics.space8))
+            if (!ForgeTabCache.isRead(cycleKey(enabled, learning, showFertile))) ForgePageLoading(cards = 3)
+            else Spacer(Modifier.height(ForgeMetrics.space8))
             return@SettingsColumn
         }
         ForgeCard(Modifier.fillMaxWidth()) {
@@ -585,13 +593,14 @@ private fun CycleTemperatureCard(snap: CycleSnapshot) {
         val lo = snap.tempFloor; val hi = snap.tempCeiling
         val maxDay = maxOf(snap.wheelDays, snap.temps.lastOrNull()?.first ?: 1)
         Row {
-            Column(Modifier.height(120.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.height(120.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 listOf(hi, (hi + lo) / 2, lo).forEach {
                     Text(String.format(Locale.getDefault(), "%+.1f", it), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
             Spacer(Modifier.width(6.dp))
-            Canvas(Modifier.weight(1f).height(120.dp).semantics { contentDescription = a11y }) {
+            Canvas(Modifier.weight(1f).height(120.dp)
+                       .spokenChart(a11y, snap.temps.map { it.second }, ChartFigure.Number(1, "°C"))) {
                 fun x(d: Int) = if (maxDay <= 1) 0f else (d - 1f) / (maxDay - 1f) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo) * size.height).toFloat()
                 listOf(hi, (hi + lo) / 2, lo).forEach { drawLine(colors.divider, Offset(0f, y(it)), Offset(size.width, y(it)), 1f) }
@@ -764,7 +773,8 @@ private fun CycleFertilePage(snap: CycleSnapshot, onBack: () -> Unit, onLog: () 
     val colors = Forge.colors
     val f = snap.fertile
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_cy_fertile_days), onBack)
+        PageTitle(stringResource(R.string.forge_cy_fertile_days), onBack,
+                  picture = PagePicture(Icons.Rounded.AutoAwesome, Icons.Rounded.Favorite, ForgeTokens.Color.systemPink.resolve()))
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.Top) {
                 Icon(Icons.Rounded.Warning, contentDescription = null, tint = colors.effort, modifier = Modifier.size(20.dp))

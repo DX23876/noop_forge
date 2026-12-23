@@ -70,7 +70,7 @@ enum TrainingGuidanceReader {
         let endTs: Int
     }
 
-    struct Snapshot: Sendable {
+    struct Snapshot: Sendable, Equatable {
         let today: String
         let advice: MorningAdviceReading
         let offers: [TrainingOffer]
@@ -132,6 +132,15 @@ enum TrainingGuidanceReader {
     static func read(reader: StoreReader, days: [DailyMetric], options: Options,
                      now: Int = Int(Date().timeIntervalSince1970), precomputed: Precomputed? = nil,
                      cache: CardioLoadCache = CardioLoadCache(), defaults: UserDefaults = .standard) async -> Snapshot {
+        await WhoopStore.sharingReads {
+            await sharedRead(reader: reader, days: days, options: options, now: now, precomputed: precomputed,
+                             cache: cache, defaults: defaults)
+        }
+    }
+
+    private static func sharedRead(reader: StoreReader, days: [DailyMetric], options: Options, now: Int,
+                                   precomputed: Precomputed?, cache: CardioLoadCache,
+                                   defaults: UserDefaults) async -> Snapshot {
         var options = options
         // Q68: a "yes" to the medication question puts the pulse aside exactly like the wearer's own switch.
         if options.safety.pulseMedication == true { options.pulseUnreliable = true }

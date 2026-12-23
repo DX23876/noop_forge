@@ -18,7 +18,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">%1$d godz. %2$d min do przodu</string>
     <string name="w2_jetlag_hm_behind">%1$d godz. %2$d min do tyłu</string>
-    <string name="w2_jetlag_card_day">Dzień %1$d z %2$d: %3$s względem domu.</string>
+    <string name="w2_jetlag_card_day">Dzień %1$d z %2$d: %3$s względem poprzedniej strefy.</string>
     <string name="w2_jetlag_card_today">Dziś: światło dzienne od %1$s do %2$s, przyćmione światło od %3$s do %4$s, sen około %5$s.</string>
     <string name="w2_jetlag_see_plan">Zobacz plan</string>
     <string name="w2_jetlag_not_this_trip">Nie na tę podróż</string>
@@ -29,9 +29,9 @@
     <string name="w2_jetlag_day_of">Dzień %1$d z %2$d Twojego planu</string>
     <string name="w2_jetlag_starts">Start %1$s, dni: %2$d</string>
     <string name="w2_jetlag_ended">Ten plan się zakończył. Twój zegar biologiczny powinien już działać według czasu lokalnego.</string>
-    <string name="w2_jetlag_pace">Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z czasu domowego na lokalny w ciągu dni: %1$d.</string>
+    <string name="w2_jetlag_pace">Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z poprzedniego czasu na lokalny w ciągu dni: %1$d.</string>
     <string name="w2_jetlag_basis_standard">Plan zaczyna od standardowej nocy, od %1$s do %2$s, bo opaska nie widziała jeszcze wystarczająco wielu Twoich nocy.</string>
-    <string name="w2_jetlag_basis_nights">Plan zaczyna od Twojego zwykłego snu w domu, od %1$s do %2$s, na podstawie ostatnich nocy: %3$d.</string>
+    <string name="w2_jetlag_basis_nights">Plan zaczyna od Twojego zwykłego snu przed podróżą, od %1$s do %2$s, na podstawie ostatnich nocy: %3$d.</string>
     <string name="w2_jetlag_guidance">Ogólne wskazówki z badań nad zegarem biologicznym, dotyczące pory światła i snu, a nie pomiar Twojego zegara. Godziny podano w czasie lokalnym w miejscu, do którego jedziesz.</string>
     <string name="w2_jetlag_day">Dzień %1$d</string>
     <string name="w2_jetlag_today">Dziś</string>
@@ -39,7 +39,7 @@
     <string name="w2_jetlag_dim">Przyćmij światło od %1$s do %2$s</string>
     <string name="w2_jetlag_bed">Sen około %1$s, pobudka około %2$s</string>
     <string name="w2_jetlag_coffee">Jeśli pijesz kawę, ostatnią wypij do %1$s</string>
-    <string name="w2_jetlag_no_plan_needed">Różnica poniżej godziny: Twój zegar biologiczny nadąży w ciągu doby, plan nie jest potrzebny.</string>
+    <string name="w2_jetlag_no_plan_needed">Twój zegar biologiczny różni się o mniej niż godzinę i nadąży w ciągu doby, plan nie jest potrzebny.</string>
     <string name="w2_jetlag_plan_different">Zaplanuj inną podróż</string>
     <string name="w2_jetlag_decline">Nie proponuj tego na tę podróż</string>
     <string name="w2_jetlag_decline_sub">Bez karty w Dziś i bez powiadomienia</string>

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.StudioText
 import com.noop.R
 import com.noop.core.CoreWorkouts
 import com.noop.data.HrBucket
@@ -160,7 +161,7 @@ import kotlin.math.roundToInt
  * manual), Apple Health / Health Connect, and the on-device DETECTED bouts under "my-whoop-noop" —
  * merged newest first, with dismissed detected bouts filtered out (#107). Each row carries a source
  * badge (Whoop / Apple / HC / Detected / Manual) and an overflow menu to edit, re-label, dismiss or
- * delete. The windowing is anchored to the LATEST session (not "now"), so an old log still resolves;
+ * delete. The windows count back from now; an old log still resolves, because an empty window widens;
  * an empty window auto-widens to the next larger range, exactly like the macOS screen.
  */
 @Composable
@@ -168,10 +169,12 @@ fun WorkoutsScreen(vm: AppViewModel) {
     // The ViewModel owns the loaded rows now (ALL sources incl. detected, dismissed-filtered) so a
     // mutation (add / edit / relabel / dismiss / delete) republishes the list and the screen updates.
     val loadedRows by vm.workouts.collectAsState()
+    val rowsRead by vm.workoutsRead.collectAsState()
     // The shared undo bar (decision 7, 2026-12-17; iOS `WorkoutsView.deleteWithUndo`): a deleted session leaves the
     // list at once and is deleted when the bar goes; several are asked about first.
     val undo = rememberForgeUndoState()
     val undoContext = androidx.compose.ui.platform.LocalContext.current
+    val deleteScope = rememberCoroutineScope()
     var hiddenKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmingBulkDelete by remember { mutableStateOf<List<WorkoutRow>>(emptyList()) }
     val allRows = if (hiddenKeys.isEmpty()) loadedRows else loadedRows.filter { sessionSelectionKey(it) !in hiddenKeys }
@@ -236,14 +239,17 @@ fun WorkoutsScreen(vm: AppViewModel) {
     // / relabelDetected reload `vm.workouts` asynchronously, so we wait for `allRows` to update before
     // computing the note (otherwise it would read the pre-save list). Cleared once consumed.
     var pendingNoteSport by remember { mutableStateOf<String?>(null) }
+    val noteContext = LocalContext.current
     LaunchedEffect(allRows, recentDays, pendingNoteSport) {
         val sport = pendingNoteSport ?: return@LaunchedEffect
         // Only a solid/building entry (n ≥ minSessions) clears the engine's gate, so this stays silent
         // until there's an honest personal pattern to show.
-        val match = computeActivityCosts(allRows, recentDays).firstOrNull { it.sport == sport }
+        val match = com.noop.ui.forge.dismissedTrainingWorkouts(noteContext).let { dismissed ->
+            com.noop.ui.forge.core(noteContext) { com.noop.core.CoreActivityCost.costs(dismissed) }
+        }.firstOrNull { it.sport == sport }
         pendingNoteSport = null
         if (match != null) {
-            postLogNote = match.sentence()
+            postLogNote = match.sentence
             kotlinx.coroutines.delay(7_000)
             postLogNote = null
         }
@@ -296,7 +302,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
     Box(Modifier.fillMaxSize()) {
     LazyScreenScaffold(
         title = uiString(R.string.l10n_workouts_screen_workouts_ccb58b22),
-        subtitle = "Every session, threaded together.",
+        subtitle = uiString(R.string.l10n_workouts_screen_every_session_threaded_together),
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // into the theme canvas behind the header + top rows (bled full-width up behind the status bar via
         // the scaffold's topBackground plumbing), and the cards float OVER it on the flat surface below. The
@@ -314,7 +320,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
 
         if (allRows.isEmpty()) {
             item {
-            EmptyWorkouts()
+            if (rowsRead) EmptyWorkouts()
             }
         } else {
             // Resolve the effective range + windowed rows + per-sport groups once. #64: the pure
@@ -376,11 +382,13 @@ fun WorkoutsScreen(vm: AppViewModel) {
                     }
                 },
                 onBulkDelete = { chosen ->
-                    if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
-                        confirmingBulkDelete = chosen
-                    } else {
-                        deleteWithUndo(chosen)
-                        selectionMode = false; selectedKeys = emptySet()
+                    deleteScope.launch {
+                        if (CoreUndoDelete.needsConfirmation(CoreUndoDelete.WORKOUT, chosen.size)) {
+                            confirmingBulkDelete = chosen
+                        } else {
+                            deleteWithUndo(chosen)
+                            selectionMode = false; selectedKeys = emptySet()
+                        }
                     }
                 },
                 onCancelSelect = { selectionMode = false; selectedKeys = emptySet() },
@@ -472,8 +480,7 @@ private fun EmptyWorkouts() {
     // empty state is just the note — no second Add button here.
     DataPendingNote(
         title = uiString(R.string.l10n_workouts_screen_no_workouts_yet_85a92042),
-        body = "No workouts yet. They come from your WHOOP and Apple Health history. " +
-            "Import in Data Sources to bring them in, or add one you tracked elsewhere.",
+        body = uiString(R.string.l10n_workouts_screen_no_workouts_yet_they_come_from_your_whoo),
     )
 }
 
@@ -560,7 +567,7 @@ private fun RangeBar(
         Text(
             caption,
             style = NoopType.footnote,
-            color = if (fellBack) Palette.statusWarning else Palette.textTertiary,
+            color = if (fellBack) Palette.statusWarningForeground else Palette.textTertiary,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -581,7 +588,7 @@ private fun sourceFilterLabel(c: WorkoutSource): String = when (c) {
     WorkoutSource.DETECTED -> "Detected"
     WorkoutSource.MANUAL -> "Manual"
     WorkoutSource.LIFTING -> "Lifting"
-    WorkoutSource.ACTIVITY_FILE -> "File"
+    WorkoutSource.ACTIVITY_FILE -> StudioText.t("File")
 }
 
 /**
@@ -804,7 +811,7 @@ private fun EffortHero(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Overline("Typical effort", color = Palette.effortColor)
+                Overline(uiString(R.string.l10n_workouts_screen_typical_effort), color = Palette.effortColor)
                 Box(modifier = Modifier.size(140.dp), contentAlignment = Alignment.Center) {
                     LiquidVessel(
                         value = fraction,
@@ -840,12 +847,12 @@ private fun EffortHero(
                     color = Palette.textPrimary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                    HeroStat("Sessions", "${rows.size}", Palette.effortColor, Modifier.weight(1f))
-                    HeroStat("Active", oneDecimal(totalTimeH) + "h", Palette.textPrimary, Modifier.weight(1f))
+                    HeroStat(StudioText.t("Sessions"), "${rows.size}", Palette.effortColor, Modifier.weight(1f))
+                    HeroStat(StudioText.t("Active"), oneDecimal(totalTimeH) + "h", Palette.textPrimary, Modifier.weight(1f))
                 }
                 Text(
                     if (modal != null) "Mostly ${WorkoutEditing.displaySport(modal.sport)} (${effectiveRange.caption})."
-                    else "Logged sessions across ${effectiveRange.caption}.",
+                    else StudioText.t("Logged sessions across %@.", effectiveRange.caption),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )
@@ -895,7 +902,7 @@ private fun CalorieHeatmapSection(recentDays: List<com.noop.data.DailyMetric>) {
     NoopCard(tint = Palette.effortColor) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(uiString(R.string.cx_active_calories), style = NoopType.title2, color = Palette.textPrimary)
-            Text("Last 13 weeks · daily burn", style = NoopType.footnote, color = Palette.textTertiary)
+            Text(uiString(R.string.l10n_workouts_screen_last_13_weeks_daily_burn), style = NoopType.footnote, color = Palette.textTertiary)
             // Quarter total + current streak (streak reuses the Settings streak plural — no new string;
             // the "Active calories" title above supplies the kcal unit for the big number).
             Row(verticalAlignment = Alignment.Bottom) {
@@ -922,7 +929,7 @@ private fun CalorieHeatmapSection(recentDays: List<com.noop.data.DailyMetric>) {
                     Modifier
                         .fillMaxWidth()
                         .height(cell * 7 + gap * 6 + topInset)
-                        .semantics { contentDescription = "Active-calorie heatmap, last 13 weeks" },
+                        .semantics { contentDescription = uiString(R.string.l10n_workouts_screen_active_calorie_heatmap_last_13_weeks) },
                 ) {
                     val gapPx = gap.toPx()
                     val cellPx = cell.toPx()
@@ -1130,8 +1137,8 @@ private fun SportCard(g: SportGroup, zones: ZoneSummary?) {
             CardDivider()
             // Identical 4-up stat strip for every card.
             Row(modifier = Modifier.fillMaxWidth()) {
-                MiniStat("Sessions", "${g.count}", Modifier.weight(1f))
-                MiniStat("Time", oneDecimal(g.totalTimeH) + "h", Modifier.weight(1f))
+                MiniStat(StudioText.t("Sessions"), "${g.count}", Modifier.weight(1f))
+                MiniStat(StudioText.t("Time"), oneDecimal(g.totalTimeH) + "h", Modifier.weight(1f))
                 MiniStat("Kcal", grouped(g.totalKcal), Modifier.weight(1f), tint = Palette.metricAmber)
                 MiniStat("Avg/sess", "${g.avgTimePerSessionMin.roundToInt()}m", Modifier.weight(1f))
             }
@@ -1161,7 +1168,7 @@ private fun ZonesSection(rows: List<WorkoutRow>) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(
             title = uiString(R.string.l10n_workouts_screen_hr_zones_293d7175),
-            overline = "Whoop import",
+            overline = uiString(R.string.l10n_workouts_screen_whoop_import),
             trailing = pluralStringResource(R.plurals.forge_wo_n_of_sessions, rows.size,
                                             z.sessionsWithZones, rows.size),
         )
@@ -1313,12 +1320,12 @@ private fun SelectPill(selectionMode: Boolean, onToggle: () -> Unit) {
             .clickable(onClick = onToggle)
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .semantics {
-                contentDescription = if (selectionMode) "Finish selecting" else "Select sessions to merge or delete"
+                contentDescription = if (selectionMode) StudioText.t("Finish selecting") else StudioText.t("Select sessions to merge or delete")
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            if (selectionMode) "Done" else "Select",
+            if (selectionMode) StudioText.t("Done") else StudioText.t("Select"),
             style = NoopType.footnote,
             color = if (selectionMode) Palette.effortColor else Palette.accent,
         )
@@ -1396,8 +1403,8 @@ private fun SessionHeaderRow(selectionMode: Boolean = false) {
         // #64: a leading spacer over the per-row selection glyph, so the columns stay aligned in select mode.
         if (selectionMode) Spacer(Modifier.width(30.dp))
         // Weights mirror SessionRow (#157: Date widened for the time range, taken from Sport).
-        ColHeader("Date", Modifier.weight(1.7f), TextAlign.Start)
-        ColHeader("Sport", Modifier.weight(1.3f), TextAlign.Start)
+        ColHeader(StudioText.t("Date"), Modifier.weight(1.7f), TextAlign.Start)
+        ColHeader(StudioText.t("Sport"), Modifier.weight(1.3f), TextAlign.Start)
         ColHeader("Dur", Modifier.weight(1f), TextAlign.End)
         ColHeader("HR", Modifier.weight(1.1f), TextAlign.End)
         ColHeader("Kcal", Modifier.weight(1f), TextAlign.End)
@@ -1545,6 +1552,14 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
     // Steps for an on-foot sport (#398): the strap's own counter over the window, computed at display time
     // so it "fills in after sync". null for non-foot sports or when no strap counter covers the window.
     var steps by remember(row.startTs) { mutableStateOf<Int?>(null) }
+    // Fork: what sensors measured (core `measures.card`), read apart because it looks at many earlier sessions.
+    var measures by remember(row.startTs) { mutableStateOf<org.json.JSONObject?>(null) }
+    val measuresContext = LocalContext.current
+    LaunchedEffect(row.startTs, row.sport) {
+        measures = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreSensors.workoutCard(measuresContext, row.startTs)
+        }
+    }
     LaunchedEffect(row.startTs, row.endTs) {
         hrCurve = vm.workoutHrBuckets(row.startTs, row.endTs, row.source, row.deviceId)
         steps = if (WorkoutSport.isOnFoot(row.sport)) vm.workoutSteps(row.startTs, row.endTs) else null
@@ -1594,17 +1609,17 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 actions?.invoke()
             }
             CardDivider()
-            DetailRow("Time", timeRangeLabel(row.startTs, row.endTs))
-            DetailRow("Duration", durationLabel(row.durationS))
+            DetailRow(StudioText.t("Time"), timeRangeLabel(row.startTs, row.endTs))
+            DetailRow(StudioText.t("Duration"), durationLabel(row.durationS))
             if (row.avgHr != null) DetailRow("Avg HR", "${row.avgHr} bpm")
             if (row.maxHr != null) DetailRow("Max HR", "${row.maxHr} bpm")
-            if (row.energyKcal != null) DetailRow("Calories", "${grouped(row.energyKcal)} kcal")
+            if (row.energyKcal != null) DetailRow(StudioText.t("Calories"), "${grouped(row.energyKcal)} kcal")
             if (row.distanceM != null) {
                 val unitSystem = UnitPrefs.distanceSystem(LocalContext.current)
-                DetailRow("Distance", UnitFormatter.distanceFromKilometers(row.distanceM / 1000.0, unitSystem))
+                DetailRow(StudioText.t("Distance"), UnitFormatter.distanceFromKilometers(row.distanceM / 1000.0, unitSystem))
             }
-            steps?.let { DetailRow("Steps", "${grouped(it.toDouble())} steps") }  // #398, on-foot sports
-            if (!row.notes.isNullOrBlank()) DetailRow("Notes", UnitFormatter.volumeNoteInUnit(row.notes, com.noop.ui.forge.strengthUnits()))
+            steps?.let { DetailRow(StudioText.t("Steps"), "${grouped(it.toDouble())} steps") }  // #398, on-foot sports
+            if (!row.notes.isNullOrBlank()) DetailRow(StudioText.t("Notes"), UnitFormatter.volumeNoteInUnit(row.notes, com.noop.ui.forge.strengthUnits()))
             // "Send to intervals.icu", its sent date or why it cannot go; nothing while not connected or uploads are off.
             com.noop.ui.forge.IntervalsICUWorkoutAction(row)
 
@@ -1619,6 +1634,8 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 CardDivider()
                 SessionEffortCard(strain = strain, effortScale = effortScale)
             }
+
+            measures?.let { com.noop.ui.forge.WorkoutMeasuresCards(it) }
 
             // HR curve over the session window (#410). A faint baseline shows under 2 points.
             if (hrCurve.size > 1) {
@@ -1635,7 +1652,7 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 }
                 CardDivider()
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Overline("Heart rate", modifier = Modifier.weight(1f))
+                    Overline(uiString(R.string.l10n_breathe_screen_heart_rate_410aa15c), modifier = Modifier.weight(1f))
                     Text(uiString(R.string.l10n_workouts_screen_hr_zones_293d7175), style = NoopType.footnote, color = Palette.textSecondary)
                     Spacer(Modifier.width(Metrics.space8))
                     Switch(checked = zoneColorsEnabled, onCheckedChange = { zoneColorsEnabled = it })
@@ -1681,7 +1698,7 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Metrics.space12)) {
                     MiniStat("Avg", row.avgHr?.let { "$it bpm" } ?: "–", Modifier.weight(1f))
-                    MiniStat("Peak", (row.maxHr ?: hi).let { "$it bpm" }, Modifier.weight(1f))
+                    MiniStat(StudioText.t("Peak"), (row.maxHr ?: hi).let { "$it bpm" }, Modifier.weight(1f))
                     MiniStat("Low", "$lo bpm", Modifier.weight(1f))
                 }
                 // #18: the Avg HR shown above can be EDITED on the manual sheet while the graph, zones and
@@ -1706,9 +1723,9 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 if (total > 0.0) {
                     CardDivider()
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Overline("HR zones", modifier = Modifier.weight(1f))
+                        Overline(uiString(R.string.l10n_workouts_screen_hr_zones_293d7175), modifier = Modifier.weight(1f))
                         Text(
-                            if (zonesFromImport) "Whoop import" else "From strap HR",
+                            if (zonesFromImport) StudioText.t("Whoop import") else StudioText.t("From strap HR"),
                             style = NoopType.footnote,
                             color = Palette.textTertiary,
                         )
@@ -1722,8 +1739,8 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                         z.forEachIndexed { i, m -> ZoneStat(i + 1, m, total, Modifier.weight(1f)) }
                     }
                     Text(
-                        if (zonesFromImport) "WHOOP's imported per-zone split for this session."
-                        else "Time in each %HRmax zone, derived from the strap's heart rate over this window (approximate).",
+                        if (zonesFromImport) StudioText.t("WHOOP's imported per-zone split for this session.")
+                        else StudioText.t("Time in each %HRmax zone, derived from the strap's heart rate over this window (approximate)."),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
                     )
@@ -1733,6 +1750,12 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
             heartRateRecovery?.let {
                 CardDivider()
                 HeartRateRecoveryCard(it)
+            }
+
+            // What this sport usually does to the next morning; nothing until the core calls it reliable.
+            com.noop.ui.forge.rememberActivityUsual(row.sport)?.let { line ->
+                CardDivider()
+                com.noop.ui.forge.ActivityUsualLine(line)
             }
 
             // The intervals of a guided workout, one line per phase, as the iPhone's training phases (core laps).
@@ -1894,7 +1917,7 @@ private fun RecoveryStat(label: String, value: Int?, modifier: Modifier = Modifi
         Text(
             value?.toString() ?: "–",
             style = NoopType.number(24f),
-            color = value?.let { if (it >= 0) Palette.statusPositive else Palette.statusWarning }
+            color = value?.let { if (it >= 0) Palette.statusPositive else Palette.statusWarningForeground }
                 ?: Palette.textTertiary,
         )
         Text(
@@ -2232,11 +2255,10 @@ private fun WorkoutRange.widening(): List<WorkoutRange> {
     return if (i < 0) listOf(WorkoutRange.All) else order.subList(i, order.size)
 }
 
-/** Sessions inside a range, RELATIVE TO THE LATEST session. `All` = everything. */
+/** Sessions inside a range counted back from now, as iOS; an empty window widens and says so. `All` = everything. */
 private fun sessions(all: List<WorkoutRow>, r: WorkoutRange): List<WorkoutRow> {
     val days = r.days ?: return all
-    val last = all.maxOfOrNull { it.startTs } ?: return emptyList()
-    val cutoff = last - days * 86_400L
+    val cutoff = System.currentTimeMillis() / 1000 - days * 86_400L
     return all.filter { it.startTs >= cutoff }
 }
 
@@ -2252,10 +2274,10 @@ private fun effectiveRange(all: List<WorkoutRow>, selected: WorkoutRange, filter
 
 /** Pick the tightest range that still holds ≥2 sessions; otherwise show All. */
 private fun defaultRange(source: List<WorkoutRow>): WorkoutRange {
-    val last = source.maxOfOrNull { it.startTs } ?: return WorkoutRange.All
+    val now = System.currentTimeMillis() / 1000
     for (r in WorkoutRange.entries) {
         val days = r.days ?: continue
-        val cutoff = last - days * 86_400L
+        val cutoff = now - days * 86_400L
         if (source.count { it.startTs >= cutoff } >= 2) return r
     }
     return WorkoutRange.All
@@ -2380,7 +2402,7 @@ private val WorkoutRow.sourceBadge: Pair<String, Color>
 // MARK: - Formatting
 
 private val dateFmt: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.US).withZone(ZoneId.systemDefault())
+    DateTimeFormatter.ofPattern(displayDatePattern("dMMMyyyy"), Locale.getDefault()).withZone(ZoneId.systemDefault())
 private val timeFmt: DateTimeFormatter =
     // Respect the device's 12-/24-hour locale (#337): "7:10 AM" or "19:10", not forced 24-hour.
     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

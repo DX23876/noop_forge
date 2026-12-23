@@ -149,7 +149,7 @@ private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolea
 internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit,
                                      withHeartRateSharing: Boolean = true) {
     val context = LocalContext.current
-    val live by viewModel.live.collectAsStateWithLifecycle()
+    val live = rememberLive(viewModel) { it.steady() }
     val advertisingNameProbe by viewModel.advertisingNameProbe.collectAsStateWithLifecycle()
     val requestScan = rememberRequestScan { viewModel.connect() }
     val colors = Forge.colors

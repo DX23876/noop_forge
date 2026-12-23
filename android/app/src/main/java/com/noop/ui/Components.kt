@@ -352,12 +352,24 @@ fun SectionHeader(
 
 // MARK: - StrandTone (ported from StrandDesign/StatePill.swift)
 
-enum class StrandTone(val color: Color) {
-    Neutral(Palette.textSecondary),
-    Accent(Palette.accent),
-    Positive(Palette.statusPositive),
-    Warning(Palette.statusWarning),
-    Critical(Palette.statusCritical),
+enum class StrandTone {
+    Neutral, Accent, Positive, Warning, Critical;
+
+    /**
+     * Read on every use. As a constructor value the colour was taken once, from the appearance the app happened to
+     * open in, and a later change between light and dark left every pill and dot in the old one.
+     */
+    val color: Color
+        get() = when (this) {
+            Neutral -> Palette.textSecondary
+            Accent -> Palette.accent
+            Positive -> Palette.statusPositive
+            Warning -> Palette.statusWarning
+            Critical -> Palette.statusCritical
+        }
+
+    /** The tone for words: the warning yellow cannot be read as text on a light ground. */
+    val textColor: Color get() = if (this == Warning) Palette.statusWarningForeground else color
 }
 
 // MARK: - ConnectionDot — tiny status dot with optional breathing pulse halo
@@ -466,7 +478,7 @@ fun StatePill(
         // A pill is a single line: ellipsize a long title (e.g. a long custom model id) instead of
         // wrapping it, so it can't eat a whole Row and squeeze a sibling control to nothing (#1074).
         Text(
-            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.color,
+            title, style = NoopType.overline.copy(letterSpacing = 0.4.sp), color = tone.textColor,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

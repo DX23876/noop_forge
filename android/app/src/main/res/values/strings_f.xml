@@ -29,4 +29,5 @@
     <string name="f_lab_experimental_devices_detail">Offers Oura, Amazfit and Zepp, Mi Band and Garmin when you add a device. Best effort and not checked on every model. A device you already added keeps working when this is off.</string>
     <string name="f_journal_experiments">Experiments and what went with what</string>
     <string name="f_journal_experiments_sub">Your experiments, what each entry went with, the cost of each activity and caffeine</string>
+    <string name="f_energy_plan">Energy plan</string>
 </resources>

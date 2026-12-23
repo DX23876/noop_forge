@@ -255,7 +255,7 @@ struct ForgeTodayView: View {
                             ForgeFirstSyncLine()
                             // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
                             if let line = snapshot.firstWeek {
-                                ForgeFirstWeekLine(text: line, onClose: snapshot.firstWeekDismissible ? {
+                                ForgeWhatIsComingLine(text: line, onClose: snapshot.firstWeekDismissible ? {
                                     FirstWeekLine.dismissRecap()
                                     withAnimation(.snappy) { snapshot.firstWeek = nil }
                                     ForgeTodayMemory.keep(snapshot, day: Repository.logicalDayKey(Date()), deviceId: repo.deviceId)
@@ -318,9 +318,7 @@ struct ForgeTodayView: View {
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .named("forge-today")).minY < 8 } action: { under in
                                 withAnimation(.easeOut(duration: 0.15)) { cardUnderClock = under }
                             }
-                            // Room between the rings and what follows, so the card reads as the page's head.
-                            // The measure is `NoopMetrics.heroGap`, which Android keeps in one piece.
-                            .padding(.bottom, NoopMetrics.heroGapUnderCard)
+                            .padding(.bottom, NoopMetrics.gap)
                             // One card for today (owner 2026-11-28): the advice and why, the week against the
                             // goal, the suggestion waiting for an answer and every hint of the day, open. It
                             // replaces the advice card and the hint card that stood here and said the same day
@@ -343,7 +341,7 @@ struct ForgeTodayView: View {
                         }
                     }
                     .padding(.horizontal, NoopMetrics.todayMargin)
-                    .padding(.top, NoopMetrics.heroGap - NoopMetrics.heroGapUnderCard)
+                    .padding(.top, NoopMetrics.gap)
                     .padding(.bottom, 16)
                     dayList
                     // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
@@ -376,6 +374,8 @@ struct ForgeTodayView: View {
             }
         }
         .background(ForgeBackground(tab: .today, showsMotif: true))
+        // Reads the strap for the warning card and the line under the rings while Today is on screen.
+        .background { ForgeStrapClockTicker() }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh(); await load() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         // `task` also starts over each time Today comes back into view, so what was just logged on another page
@@ -410,7 +410,7 @@ struct ForgeTodayView: View {
             seenBefore = seenAt
             NoopSignposts.todayAppeared()
         }
-        // The line under the rings follows the strap's clock: each tick of the warning card and each change of the
+        // The line under the rings follows the strap's clock: each tick (`ForgeStrapClockTicker`) and each change of the
         // link reads it again, so "Strap quiet" and the card never disagree (item 4).
         .onChange(of: strapClock.reading) { _, _ in Task { await refreshStateLine() } }
         .onDisappear { seenAt = Date().timeIntervalSince1970 }
@@ -595,6 +595,7 @@ struct ForgeTodayView: View {
         let decimals: Int
         let model: OrganicScoreVisualModel
         let spokenValue: String
+        let band: String?
         /// Before the first read (`LoadPhase.loading`): the ring draws its quiet track, no dash (wave 3).
         let loading: Bool
     }
@@ -608,6 +609,7 @@ struct ForgeTodayView: View {
         return RingFace(metric: metric, label: label, score: score, tint: tint, decimals: decimals,
                         model: OrganicScoreVisualModel.resolve(metric: metric, value: score, scaleMaximum: maxValue),
                         spokenValue: parts.joined(separator: ", "),
+                        band: score == nil ? nil : band,
                         loading: LoadPhase.of(read: snapshot.ringsReady, hasValue: score != nil) == .loading)
     }
 
@@ -629,6 +631,14 @@ struct ForgeTodayView: View {
                 .foregroundStyle(ForgeColor.secondaryOnPicture)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.top, 8)
+                if let band = face.band {
+                    Text(verbatim: band)
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondaryOnPicture)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, NoopMetrics.space1)
+                }
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
@@ -1047,6 +1057,7 @@ struct ForgeTodayView: View {
                             Text(title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.accent)
                                 .padding(.horizontal, 14).frame(minHeight: 36)
                                 .background(Capsule().fill(ForgeColor.fill))
+                                .tapArea(4)
                         }
                         .buttonStyle(.plain)
                     } else {
@@ -1172,9 +1183,9 @@ struct ForgeTodayView: View {
                     Label("From your memory", systemImage: "brain")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(ForgeColor.secondaryOnPicture)
+                        .frame(minHeight: 32).tapArea(6)
                 }
                 .buttonStyle(.plain)
-                .frame(minHeight: 32)
             }
             if !entry.detail.isEmpty {
                 let opened = openedNotes.contains(entry.id) || entry.detail.count <= Self.shortNoteLength
@@ -1303,9 +1314,11 @@ struct ForgeTodayView: View {
                 if asking.contains(entry.id) {
                     ProgressView().controlSize(.small)
                 } else {
-                    Button("More in the chat") { focusNote(entry); onCoach() }
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                        .buttonStyle(.plain).frame(minHeight: 36, alignment: .leading)
+                    Button { focusNote(entry); onCoach() } label: {
+                        Text("More in the chat").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                            .frame(minHeight: 36, alignment: .leading).tapArea(4)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(12)
@@ -1519,7 +1532,7 @@ struct ForgeTodayView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
@@ -2055,6 +2068,7 @@ struct ForgeTodayView: View {
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(ForgeColor.tertiary)
                         }
                         .frame(minHeight: 36)
+                        .tapArea(4)
                     }
                     .buttonStyle(.plain)
                 }
@@ -2203,7 +2217,7 @@ struct ForgeTodayView: View {
                 .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
                     Spacer(minLength: 6)
                     if let time {
                         Text(time).font(.system(.footnote).monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
@@ -2665,7 +2679,8 @@ struct ForgeTodayView: View {
                         .foregroundStyle(ForgeColor.secondary)
                         .accessibilityHidden(true)
                     Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
-                        .lineLimit(1).minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, NoopMetrics.space2)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(ForgeColor.tertiary)
@@ -2869,7 +2884,7 @@ private struct ForgeHeroChamber: ViewModifier {
 }
 
 /// The first-week line under Today's header: a quiet row with a calendar symbol, no card of its own.
-private struct ForgeFirstWeekLine: View {
+struct ForgeFirstWeekLine: View {
     let text: String
     var onClose: (() -> Void)? = nil
 

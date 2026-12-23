@@ -16,12 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.noop.ble.WhoopModel
+import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.watchActive
 import com.noop.ui.DebugExportScheduler
@@ -40,7 +40,7 @@ internal fun TestCentreSettingsPage(viewModel: AppViewModel, title: String, onBa
                                     onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
     // The same 5/MG gate the classic screen reads: the stored model, or a 5/MG seen live this session.
-    val live by viewModel.live.collectAsStateWithLifecycle()
+    val live = rememberLive(viewModel) { it.steady() }
     val selectedModelName = remember { NoopPrefs.of(context).getString("noop.selectedWhoopModel", null) }
     // A watch has no strap: the raw-data collector and the 5/MG diagnostics stay out, as on iOS.
     val watch = viewModel.watchActive()
@@ -91,6 +91,8 @@ internal fun TestCentreSettingsPage(viewModel: AppViewModel, title: String, onBa
             Column {
                 LinkRow(stringResource(R.string.l10n_test_centre_screen_test_modes_e21f1d3c),
                         stringResource(R.string.fsw3_modes_detail)) { onOpen(ForgeSettingsSub.TestCentreModes) }
+                RowDivider()
+                LinkRow(StudioText.t("Training sensors"), StudioText.t("New, please test")) { onOpen(ForgeSettingsSub.SensorTest) }
                 if (!watch) {
                     RowDivider()
                     LinkRow(stringResource(R.string.fsw3_collector),

@@ -102,12 +102,12 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
     val allWorkouts by viewModel.workouts.collectAsStateWithLifecycle()
     val recentDays by viewModel.recentDays.collectAsStateWithLifecycle()
     val scaleResting = remember(recentDays) { pulseScaleResting(recentDays) }
-    val bpm by viewModel.bpm.collectAsState()
-    val liveBpm = bpm?.takeIf { it > 0 }
     val strapId = viewModel.activeStrapId
 
+    var read by remember { mutableStateOf(false) }
     val data by produceState<DayHeartData?>(null, coreRevision, dayStart, scaleResting, strapId) {
         value = withContext(Dispatchers.IO) { runCatching { loadDayHeart(context, viewModel, strapId, dayStart, scaleResting, zone) }.getOrNull() }
+        read = true
     }
 
     var open by remember { mutableStateOf(false) }
@@ -134,14 +134,7 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
                                  style = Forge.type.caption, color = colors.textSecondary)
                         }
                     }
-                    if (liveBpm != null) {
-                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.forge_lt_now), style = Forge.type.caption, color = colors.textSecondary)
-                            Text(liveBpm.toString(), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                                 color = colors.heart)
-                            Text(stringResource(R.string.forge_unit_bpm), style = Forge.type.caption, color = colors.textSecondary)
-                        }
-                    }
+                    DayHeartNow(viewModel)
                 }
                 if (hasCurve && d != null) {
                     val ticks = remember(d.windowStart, d.now) { chartTimeTicks(d.windowStart, d.now, zone) }
@@ -164,6 +157,8 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
                         DayHeartFigure(stringResource(R.string.forge_day_peak), summary?.peakBpm,
                                        summary?.peakTs?.let { clockText(context, it) } ?: "", Modifier.weight(1f))
                     }
+                } else if (d == null && !read) {
+                    ForgeLinesLoading()
                 } else {
                     // When the curve comes, in one line under the title, as iOS (design critique 2026-11-28).
                     ForgeTileEmpty(Icons.Rounded.MonitorHeart, stringResource(R.string.forge_day_heart_empty), colors.heart)
@@ -174,6 +169,19 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
                 DayHeartStressLine(summary, onOpenStress)
             }
         }
+    }
+}
+
+/** The pulse right now beside the title. Its own composable, so each beat redraws this figure and not the chart. */
+@Composable
+private fun DayHeartNow(viewModel: AppViewModel) {
+    val colors = Forge.colors
+    val bpm by viewModel.bpm.collectAsState()
+    val now = bpm?.takeIf { it > 0 } ?: return
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.forge_lt_now), style = Forge.type.caption, color = colors.textSecondary)
+        Text(now.toString(), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.heart)
+        Text(stringResource(R.string.forge_unit_bpm), style = Forge.type.caption, color = colors.textSecondary)
     }
 }
 

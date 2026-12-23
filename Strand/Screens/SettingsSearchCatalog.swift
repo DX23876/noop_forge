@@ -206,7 +206,8 @@ struct SettingsSearchEntry: Identifiable, Sendable {
     /// never would.
     ///
     /// Plain `String`, i.e. English-only, while `title` above is translated: a non-English reader
-    /// still finds every section by its own name, and the keywords add reach on top. Localizing them
+    /// still finds every section by its own name, and the core's word table (`SearchWordTable`) takes a word typed in
+    /// any offered language to these. Localizing them
     /// would push ~120 synonym keys through the string catalog, many of which ("ECG", "CSV",
     /// "HealthKit", "noopbak") are word-for-word identical in every language — exactly what
     /// `Tools/i18n_audit.py`'s echo gate rejects. It also made matching depend on the running
@@ -428,9 +429,9 @@ enum SettingsSearchCatalog {
     /// The entries matching a raw query field, in catalog order (which is screen order — an unranked
     /// list keeps the layout the user already learned). An empty query returns everything.
     static func matching(_ query: String, watchActive: Bool = false) -> [SettingsSearchEntry] {
-        entries.filter { entry in
-            !(watchActive && strapOnlyEntries.contains(entry.id))
-                && SearchMatch.matches(query: query, in: entry.searchTerms)
+        let words = SearchMatch.query(query)
+        return entries.filter { entry in
+            !(watchActive && strapOnlyEntries.contains(entry.id)) && words.matches(entry.searchTerms)
         }
     }
 

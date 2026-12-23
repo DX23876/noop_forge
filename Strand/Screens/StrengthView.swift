@@ -165,6 +165,7 @@ struct StrengthView: View {
         #if os(iOS)
         .modifier(StatusBarContentFade())
         #endif
+        .forgeScreenBackground()
         .navigationTitle("")
         .safeAreaInset(edge: .top) { syncStatusBar }
         .toolbar {
@@ -227,7 +228,7 @@ struct StrengthView: View {
                         overviewFact(String(localized: "Duration"), durationText(value.durationSeconds))
                         overviewFact(String(localized: "Volume"), volumeText(value.volumeLoadKg))
                         overviewFact(String(localized: "RPE coverage"),
-                                     value.workingSetCount == 0 ? "—" : value.rpeCoverage.formatted(.percent.precision(.fractionLength(0))))
+                                     value.workingSetCount == 0 ? "—" : UnitFormatter.percent(value.rpeCoverage * 100))
                         overviewFact(String(localized: "Average RPE"),
                                      value.averageRPE.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—")
                         overviewFact(String(localized: "Active weeks"),
@@ -388,7 +389,7 @@ struct StrengthView: View {
     // MARK: - This week
 
     private var weekControl: some View {
-        TrainingWeekControl(overline: String(localized: "Training"), rangeText: weekRangeText,
+        TrainingWeekControl(overline: weekOffset == -1 ? String(localized: "Last week") : String(localized: "Training"), rangeText: weekRangeText,
                             canGoBack: weekOffset > minWeekOffset, canGoForward: weekOffset < 0,
                             step: { delta in stepWeek(delta) },
                             ranges: StrengthModel.HistoryRange.allCases,
@@ -896,9 +897,8 @@ struct StrengthView: View {
     private func trendChipText(_ line: StrengthTrendLine) -> String {
         guard !line.directionIsUnclear else { return String(localized: "no clear direction") }
         let slope = TrainingPreferences.displayWeight(line.slopePerWeek, unit: trainingWeightUnit)
-        return model.trendIsVolume
-            ? String(format: "%+.0f %@/wk", slope, trainingWeightUnit.symbol)
-            : String(format: "%+.1f %@/wk", slope, trainingWeightUnit.symbol)
+        let rate = UnitFormatter.localizedMark(String(format: model.trendIsVolume ? "%+.0f" : "%+.1f", slope))
+        return String(localized: "\("\(rate) \(trainingWeightUnit.symbol)") per week")
     }
 
     private func trendChipColor(_ line: StrengthTrendLine) -> Color {
@@ -1060,7 +1060,7 @@ struct StrengthView: View {
             parts.append(volume)
         }
         if let rpe = s.meanRpe {
-            parts.append(String(localized: "RPE \(String(format: "%.1f", rpe))"))
+            parts.append(String(localized: "RPE \(UnitFormatter.localizedMark(String(format: "%.1f", rpe)))"))
         }
         if let hr = matchedRow(s)?.avgHr {
             parts.append(String(localized: "\(hr) bpm avg"))

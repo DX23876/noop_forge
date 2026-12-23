@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -86,6 +89,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -108,6 +112,7 @@ import com.noop.analytics.WorkoutSport
 import com.noop.core.CoreRead
 import com.noop.core.CorePrefs
 import com.noop.core.CoreGymCoach
+import com.noop.core.CoreStrengthRound
 import com.noop.core.CoreTraining
 import com.noop.core.StudioText
 import androidx.compose.ui.semantics.contentDescription
@@ -217,6 +222,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val scope = rememberCoroutineScope()
     // Opens on what Training showed last (`ForgeTabCache`) and reads again behind it.
     var snapshot by remember { mutableStateOf(ForgeTabCache.get<CoreTraining.Snapshot>("training.snapshot")) }
+    var snapshotRead by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     // The open strength session survives a rotation, dark mode or a language change (its draft is in the core);
     // other pages hold objects that are not saved and close as before.
@@ -230,17 +236,20 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     var showAll by remember { mutableStateOf(false) }
     var addingWorkout by remember { mutableStateOf(false) }
     var configuring by remember { mutableStateOf<Sport?>(null) }
-    val activeWorkout by viewModel.activeWorkout.collectAsStateWithLifecycle()
+    // Only which sport is running: the workout itself is published with every beat, and this page is long.
+    val runningState = viewModel.activeWorkout.collectAsStateWithLifecycle()
+    val runningSport by remember { androidx.compose.runtime.derivedStateOf { runningState.value?.sport } }
     // Also after each analysis pass, so a session synced while the tab stays open reaches Recent and the year.
     val coreRevision = rememberDataKey("strength", "workouts", "soreness", "profile", "daily")
     LaunchedEffect(revision, coreRevision) {
         val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
         snapshot = ForgeTabCache.put("training.snapshot", core(context) { CoreTraining.snapshot(dismissed) })
+        snapshotRead = true
         withContext(Dispatchers.IO) { com.noop.notif.SessionRatingReminderWorker.synchronize(context) }
     }
     fun reload() { revision++ }
     fun start(routineIds: List<String>) = scope.launch {
-        core(context) { CoreTraining.startDraft(routineIds) }
+        core(context) { CoreTraining.startDraft(routineIds, TrainingStepPrefs.roundArgs(context)) }
         page = TrainingPage.Session
     }
     var pendingSport by remember { mutableStateOf<Sport?>(null) }
@@ -249,13 +258,13 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val startWithGps = rememberRequestLocation { granted ->
         val test = pendingTest
         pendingTest = null
-        if (test != null) { if (granted) { viewModel.startFitnessTest(test); showLive = true } }
-        else { pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) }; showLive = true }
+        if (test != null) { if (granted) viewModel.startFitnessTest(test) { showLive = true } }
+        else pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) { showLive = true } }
     }
     fun startCardio(sport: Sport, gps: Boolean) {
         RecentSportsPrefs.record(context, sport.name)
         QuickStartPrefs.setRoute(context, sport.name, gps)
-        if (gps) { pendingSport = sport; startWithGps() } else { viewModel.startWorkout(sport, gpsEnabled = false); showLive = true }
+        if (gps) { pendingSport = sport; startWithGps() } else viewModel.startWorkout(sport, gpsEnabled = false) { showLive = true }
     }
 
     val s = snapshot
@@ -269,8 +278,19 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     // Goals and the other pages behind More, opened over the tab as Today opens them (new design).
     val more = rememberMoreNavigator()
     val workouts by viewModel.workouts.collectAsState()
+    // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    // Each page keeps its place; only the open one is composed and read.
+    val pageScrolls = listOf(rememberScrollState(), rememberScrollState(), rememberScrollState())
+    val pageShift = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    // The sections' order and what is hidden (#96), arranged by holding one (package 9).
+    val arrange = rememberPageArrange(com.noop.core.CorePageLayout.TRAINING)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
+        Modifier.fillMaxSize()
+            // Swiping turns one page (#128), as on iOS; the picker stays the way without a gesture. Not while arranging,
+            // where a card is dragged.
+            .pageSwipe(tab, TRAINING_PAGES, enabled = ForgeDesign.preview && s != null && !(tab == 0 && arrange.arranging), pageShift) { tab = it }
+            .verticalScroll(pageScrolls[tab]).padding(padding)
             .padding(horizontal = ForgeMetrics.screenPadding).widthIn(max = ForgeMetrics.maxContentWidth),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
@@ -286,27 +306,29 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             Text(stringResource(R.string.forge_training), style = Forge.type.title1, color = Forge.sceneInk.text)
             }
         }
-        if (s == null) return@Column
-        // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
-        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
-        if (ForgeDesign.preview) {
-            TrainingPagePicker(tab) { tab = it }
-            // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09), as iOS.
-            Spacer(Modifier.height(14.dp))
+        if (s == null) {
+            if (!snapshotRead) ForgePageLoading(cards = 3)
+            return@Column
         }
+        if (ForgeDesign.preview) {
+            // The column's own gap is the room under the switch (owner 2026-12-09); a spacer here counted it twice.
+            TrainingPagePicker(tab) { tab = it }
+        }
+        // Everything under the picker, in one column so a swiped page can arrive with a small push (not indented: the
+        // whole page is inside).
+        Column(Modifier.fillMaxWidth().graphicsLayer { translationX = pageShift.floatValue },
+               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
         val showW = !ForgeDesign.preview || tab == 0
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
-        if (showW && ForgeDesign.preview && !s.hasDraft && activeWorkout == null) {
+        if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
         }
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
-        // The sections' order and what is hidden (#96), arranged by holding one (package 9).
-        val arrange = rememberPageArrange(com.noop.core.CorePageLayout.TRAINING)
         val guidance = rememberTrainingGuidance(flagshipKey)
         // iOS's `TrainingSettingsSheet` behind the header's sliders: focus, view, pulse and health.
         if (tuning) TrainingSettingsSheet(guidance?.detailMode ?: "detailed", onChanged = { flagshipKey++ }) { tuning = false }
@@ -317,7 +339,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // strength plan, walking and running, "New plan" and the coach for today.
         val todayOpenIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
         val plannedToday = s.routines.firstOrNull { it.id in todayOpenIds }
-        val hubbed = ForgeDesign.preview && !s.hasDraft && activeWorkout == null
+        val hubbed = ForgeDesign.preview && !s.hasDraft && runningSport == null
         val flagship: @Composable (Boolean, Boolean, Boolean) -> Unit = { showPlans, showBody, showSafety -> ForgeTrainingFlagship(
             guidance, onChanged = { flagshipKey++ },
             strengthToday = if (hubbed && plannedToday != null) { { plan ->
@@ -342,9 +364,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             heartRate = { viewModel.bpm.value },
             showPlans = showPlans, showBody = showBody, showSafety = showSafety) }
         if (showW && !ForgeDesign.preview) flagship(true, true, true)
-        val live = activeWorkout
+        val live = runningSport
         if (!showW) Unit else if (s.hasDraft || live != null) {
-            InProgressCard(subtitle = live?.sport?.name, onResume = {
+            InProgressCard(subtitle = live?.name, onResume = {
                 if (live != null) showLive = true else page = TrainingPage.Session
             })
         } else if (ForgeDesign.preview) {
@@ -554,6 +576,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 AllInEntry(stringResource(R.string.forge_tl_cardio), Icons.Rounded.Speed, MenuTopic.heart.hue) { page = TrainingPage.Cardio },
                 AllInEntry(stringResource(R.string.forge_w_training_load), Icons.Rounded.Speed, MenuHue.teal) { page = TrainingPage.Load },
                 AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.neutral.hue) { tuning = true }))))
+        }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 
@@ -642,7 +665,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         // Your fitness with the self tests, then what works for you, compact until opened.
                         PageTitle(com.noop.core.StudioText.t("Fitness & progress"), close)
-                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
+                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = runningSport != null,
                                                 onStartWalk = { pendingTest = "sixMinuteWalk"; close(); startWithGps() })
                         ForgeWhatWorksCard(flagshipKey)
                     }
@@ -737,7 +760,7 @@ private object QuickStartPrefs {
 internal fun Section(title: String, overline: String?, trailing: (@Composable () -> Unit)? = null,
                     content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(horizontal = ForgeMetrics.space1),
                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The new design heads a section with its title alone, as iOS's Training tab.
@@ -750,17 +773,23 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
     }
 }
 
+/** Workouts, Analysis and History. */
+private const val TRAINING_PAGES = 3
+
 /** iOS's Workouts / Analysis / History picker at the head of the Training tab. */
 @Composable
 private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
-    Row(Modifier.fillMaxWidth().background(colors.heroFill, CircleShape).padding(3.dp)) {
+    Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(3.dp).selectableGroup()) {
         names.forEachIndexed { i, res ->
             val sel = i == selected
-            Box(Modifier.weight(1f).height(36.dp)
-                    .background(if (sel) colors.surfaceTop else Color.Transparent, CircleShape)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
+            // At least as tall as drawn, so a large text size is not cut; Compose widens the touch to 48 dp.
+            Box(Modifier.weight(1f).heightIn(min = 36.dp)
+                    // A white thumb on a grey track, as iOS's segmented control: white on white said nothing.
+                    .then(if (sel) Modifier.shadow(2.dp, CircleShape)
+                              .background(if (colors.dark) colors.surfaceTop else Color.White, CircleShape) else Modifier)
+                    .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
                 Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
             }
@@ -849,11 +878,11 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
 @Composable
 private fun StartChip(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(modifier.heightIn(min = 46.dp).background(Forge.colors.surface.copy(alpha = 0.75f), CircleShape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1,
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 2,
              overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
@@ -1002,9 +1031,9 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (detail != null) {
-                    Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 1,
+                    Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 2,
                          overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -1101,7 +1130,7 @@ private fun SessionRow(session: CoreTraining.Session, onOpen: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(session.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.forge_th_session_line, session.exerciseCount, session.workingSets),
                  style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
@@ -1263,6 +1292,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var layout by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(WORKOUT_LAYOUT, "list") ?: "list") }
     var effortRequest by remember { mutableStateOf<Pair<String, CoreTraining.DraftSet>?>(null) }
     LaunchedEffect(Unit) { draft = core(context) { CoreTraining.draft() } }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { RestRules.load(context) } }
     // The page's one line of passing news: why a strap double-tap did nothing
     // (`NativeWorkoutSessionModel.strapDoubleTap`), and that a change was not saved. Tapping it clears it.
     var strapNotice by remember { mutableStateOf<String?>(null) }
@@ -1328,12 +1358,52 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         (context.applicationContext as NoopApplication).ble
             .externalLog("Training: a change did not take — no draft, or the store refused the write")
     }
-    // Ticking a set off starts its rest: the exercise's own, or the warm-up rest after a warm-up.
-    fun startRest(exercise: CoreTraining.DraftExercise, set: CoreTraining.DraftSet, restPause: Boolean = false) {
-        // A rest-pause set rests for the short pause set under Settings › Training, not the exercise's own rest.
-        val seconds = if (restPause) TrainingStepPrefs.restPauseSeconds(context)
-                      else if (set.warmup) exercise.warmupRestSeconds else exercise.restSeconds
-        rest = if (seconds > 0) RunningRest(set.id, System.currentTimeMillis() + seconds * 1000L) else null
+    // Ticking a set off starts its rest. How long is the core's rule on both phones (`NativeWorkoutEngine.restTimer`): the
+    // exercise's own, the warm-up's, the short pause after a rest-pause set, the walk inside a superset, none in a
+    // circuit on the clock. It reads the saved draft, so it is asked once the tick is stored.
+    fun startRest(exercise: String, set: String) = scope.launch {
+        val ticked = System.currentTimeMillis()
+        val pause = TrainingStepPrefs.restPauseSeconds(context)
+        val seconds = core(context) { CoreStrengthRound.restSeconds(exercise, set, pause) }
+        rest = if (seconds > 0) RunningRest(set, ticked + seconds * 1000L, ticked) else null
+    }
+    // The circuits and the timed set of the session, read once a second only while one of them runs.
+    var clock by remember { mutableStateOf<CoreStrengthRound.Clock?>(null) }
+    var strengthSheet by remember { mutableStateOf<LoggerSheet?>(null) }
+    val draftNow = draft
+    LaunchedEffect(draftNow) {
+        if (draftNow == null || (draftNow.circuits.isEmpty() && draftNow.timedSetId == null)) { clock = null; return@LaunchedEffect }
+        var left = clock?.timed?.takeIf { it.setId == draftNow.timedSetId }?.remaining
+        while (true) {
+            val read = core(context) { CoreStrengthRound.clock() }
+            clock = read
+            val now = read?.timed?.remaining
+            // The set's time is up: said once, on the phone and on the wrist, and the set stays until it is finished.
+            // With the page away the notification says it, and buzzes the wrist when it may.
+            if ((left ?: 0) > 0 && now == 0) {
+                timerEnded(context)
+                if (!RestNotification.reachesStrap(context)) strap?.confirm?.invoke()
+            }
+            left = now
+            if (draftNow.paused || (read?.timed == null && read?.circuits?.none { it.isRunning } != false)) break
+            delay(1_000)
+        }
+    }
+    // Its end as a notification too, for a phone that is locked or in another app, as the iPhone sets it. It outlives this
+    // page while the set runs, and goes when the set is finished, paused or thrown away.
+    val timedEnd = clock?.timed?.endsAtTs
+    LaunchedEffect(draftNow?.timedSetId, draftNow?.paused, timedEnd) {
+        if (draftNow == null) return@LaunchedEffect
+        if (draftNow.timedSetId == null || draftNow.paused) RestNotification.cancelTimedSet(context)
+        else if (timedEnd != null && timedEnd * 1000 > System.currentTimeMillis()) RestNotification.scheduleTimedSet(context, timedEnd * 1000)
+    }
+    /** Finishes the running timed set and starts the rest that follows it, as ticking a set does. */
+    fun finishTimedSet() {
+        val set = draft?.timedSetId ?: return
+        val exercise = draft?.exercises?.firstOrNull { e -> e.sets.any { it.id == set } }?.id ?: return
+        change { CoreTraining.finishTimedSet() }.invokeOnCompletion {
+            if (draft?.timedSetId == null) { startRest(exercise, set); askCoach(exercise, set) }
+        }
     }
 
     // A strap double-tap logs the next prepared set (`NativeWorkoutSessionModel.strapDoubleTap`); the core
@@ -1360,7 +1430,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     e.sets.firstOrNull { set -> set.done && before?.exercises?.firstOrNull { it.id == e.id }
                         ?.sets?.firstOrNull { it.id == set.id }?.done == false }
                         ?.let {
-                            startRest(e, it, restPause = step.segment == "restPause")
+                            startRest(e.id, it.id)
                             lighter = null
                             askCoach(e.id, it.id)
                         }
@@ -1473,6 +1543,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         val outcome = finished?.outcome ?: CoreTraining.Finish.NO_CORE
         val ble = (context.applicationContext as NoopApplication).ble
         if (outcome == CoreTraining.Finish.SAVED) {
+            RestNotification.cancelTimedSet(context)
             ble.externalLog("Training: workout saved — $shape")
             // Every reader of the store reads again, the goal cards included: without it the tab kept "no workouts
             // this week" and the goal at 0/4 after a saved session (emulator walk-through 2026-11-27).
@@ -1564,9 +1635,21 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             if (exercise.supersetId != null) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.forge_lg_superset_remove)) },
                                 onClick = { menu = false; change { CoreTraining.dissolveSuperset(exercise.id) } })
-                            else if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
-                                text = { Text(stringResource(R.string.forge_lg_superset_next)) },
-                                onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
+                            else {
+                                if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.forge_lg_superset_next)) },
+                                    onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
+                                if ((draft?.exercises?.size ?: 0) > 1) DropdownMenuItem(
+                                    text = { Text(StudioText.t("Superset with others")) },
+                                    onClick = { menu = false; strengthSheet = LoggerSheet.Superset(exercise.id) })
+                            }
+                            val group = exercise.supersetId
+                            if (group != null && clock?.circuits?.firstOrNull { it.group == group }?.isStarted != true) DropdownMenuItem(
+                                text = { Text(StudioText.t("As a circuit on the clock")) },
+                                onClick = { menu = false; strengthSheet = LoggerSheet.Circuit(group) })
+                            if (TrainingSetInput.Reps in columns && exercise.sets.any { !it.warmup && !it.done }) DropdownMenuItem(
+                                text = { Text(StudioText.t("Hold each repetition")) },
+                                onClick = { menu = false; strengthSheet = LoggerSheet.Hold(exercise.id) })
                             // The rest of the iPhone's exercise menu, its words from the shared catalogue.
                             DropdownMenuItem(text = { Text(StudioText.t("Add warm-up set")) },
                                              onClick = { menu = false; change { CoreTraining.addWarmup(exercise.id) } })
@@ -1596,7 +1679,12 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     ForgeLocalExerciseMedia(exercise.exerciseId, definition?.title.orEmpty())
                     exercise.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2) }
                     LoggerChips(stringResource(R.string.forge_lg_rest_chip, restText(exercise.restSeconds)),
-                                onRest = { restRequest = exercise }, onNote = { noteRequest = exercise })
+                                onRest = { restRequest = exercise }, onNote = { noteRequest = exercise },
+                                hold = exercise.sets.firstOrNull { !it.warmup && !it.done }?.let { next ->
+                                    next.holdPerRepS?.let { seconds ->
+                                        seconds to { rest = null; change { CoreTraining.startTimedSet(exercise.id, next.id) }; Unit }
+                                    }
+                                })
                     // Why today's target is what it is (`forgeGuidance` on the iPhone).
                     progressionLine(exercise.progressionReason)?.let {
                         Text(it, style = Forge.type.caption, color = Forge.colors.accent)
@@ -1629,6 +1717,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  onTechnique = { intensifier ->
                                      change { CoreTraining.technique(exercise.id, set.id, intensifier) } },
                                  onDuplicate = { change { CoreTraining.duplicateSet(exercise.id, set.id) } },
+                                 // A set held for time runs on the clock instead of being typed in afterwards.
+                                 onStartTimed = if (set.done || TrainingSetInput.Seconds !in columns
+                                                    || TrainingSetInput.Distance in columns || draft?.timedSetId != null) null
+                                                else { { rest = null; change { CoreTraining.startTimedSet(exercise.id, set.id) } } },
                                  // Offered only where there is a later open set to carry the numbers
                                  // into, so the entry never appears with nothing to do.
                                  onCopyDown = if (exercise.sets.drop(i + 1).any { !it.done && it.warmup == set.warmup }) {
@@ -1636,10 +1728,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  } else null) { updated ->
                         val saving = change { CoreTraining.setValues(exercise.id, updated) }
                         if (!set.done && updated.done) {
-                            startRest(exercise, set)
                             // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
                             lighter = null
-                            saving.invokeOnCompletion { askCoach(exercise.id, set.id) }
+                            saving.invokeOnCompletion { startRest(exercise.id, set.id); askCoach(exercise.id, set.id) }
                         }
                     }
                 }
@@ -1656,10 +1747,32 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         }
     }
 
+    @Composable
+    fun SessionCircuit(circuit: CoreStrengthRound.Circuit, session: CoreTraining.Draft) {
+        val stations = session.exercises.filter { it.supersetId == circuit.group }.map { member ->
+            val definition = definitions[member.exerciseId]
+            (definition?.title ?: member.exerciseId) to stationDetail(member, TrainingSetInput.columns(
+                definition?.mode ?: "weight_reps", definition?.unilateral == true, member.loadSemantics), massUnits)
+        }
+        val group = circuit.group
+        CircuitCard(circuit, stations, CircuitActions(
+            edit = { strengthSheet = LoggerSheet.Circuit(group) }, start = { rest = null; change { CoreTraining.startCircuit(group) } },
+            log = { change { CoreTraining.logRound(group) } }, undo = { change { CoreTraining.undoRound(group) } },
+            finish = { reps -> change { CoreTraining.finishCircuit(group, reps) } }))
+    }
+
+    /** The circuit an exercise opens, above it until that runs: with its first member, or with each in the focus view. */
+    @Composable
+    fun WaitingCircuit(exercise: CoreTraining.DraftExercise, session: CoreTraining.Draft, always: Boolean = false) {
+        val group = exercise.supersetId ?: return
+        val circuit = clock?.circuits?.firstOrNull { it.group == group && !it.isRunning } ?: return
+        if (always || session.exercises.firstOrNull { it.supersetId == group }?.id == exercise.id) SessionCircuit(circuit, session)
+    }
+
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
                    .padding(horizontal = ForgeMetrics.screenPadding).navigationBarsPadding()
-                   .padding(bottom = if (rest != null) 150.dp else ForgeMetrics.space4),
+                   .padding(bottom = if (rest != null || clock?.timed != null) 150.dp else ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(14.dp)) {
             LoggerTopBar(d?.title ?: stringResource(R.string.forge_training), onMinimize = onClose, onFinish = { requestFinish() }) { dismiss ->
                 DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_add_exercise)) },
@@ -1686,9 +1799,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     }
                 }
                 lighter?.let { card ->
-                    GymLighterCard(card, onTake = {
+                    GymLighterCard(card, onTake = { choice ->
                         lighter = null
-                        change { CoreGymCoach.answerLighterDay(true) }
+                        change { CoreGymCoach.answerLighterDay(true, choice) }
                     }, onDismiss = {
                         lighter = null
                         scope.launch { core(context) { CoreGymCoach.answerLighterDay(false) } }
@@ -1700,6 +1813,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         change { CoreGymCoach.acceptWeight(hint) }
                     }, onDismiss = { coachHint = null })
                 }
+                // A running circuit stays on top: its rounds go on after the planned sets are used up.
+                clock?.circuits?.filter { it.isRunning }?.forEach { SessionCircuit(it, d) }
                 when (layout) {
                     "focus" -> d.exercises.getOrNull(d.activeIndex)?.let { exercise ->
                         val index = d.activeIndex
@@ -1715,16 +1830,21 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                 Text(stringResource(R.string.forge_wl_next) + " ›", style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold))
                             }
                         }
+                        WaitingCircuit(exercise, d, always = true)
                         ExerciseCard(exercise, compact = false)
                     }
-                    "compact" -> d.exercises.forEach { ExerciseCard(it, compact = true) }
-                    else -> d.exercises.forEach { ExerciseCard(it, compact = false) }
+                    "compact" -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = true) }
+                    else -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = false) }
                 }
                 LoggerAddExerciseButton { picking = true }
                 LoggerNotesCard(d.note) { text -> change { CoreTraining.workoutNote(text) } }
             }
         }
-        rest?.let { r ->
+        clock?.timed?.let { timed ->
+            TimedSetDock(timed, onFinish = { finishTimedSet() },
+                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+        rest?.takeIf { clock?.timed == null }?.let { r ->
             // The ready cue (iOS `GymRestReadiness`): live readings against the set's peak and the session's level.
             LaunchedEffect(r.startedAtMs, r.pausedLeftMs, coach.mayCoach) {
                 cue = CoreGymCoach.Cue.NONE
@@ -1738,6 +1858,20 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             }
             RestDock(r, onChange = { rest = it }, cue = cue,
                      modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+    }
+    strengthSheet?.let { sheet ->
+        val open = d
+        fun title(id: String) = open?.exercises?.firstOrNull { it.id == id }?.let { definitions[it.exerciseId]?.title ?: it.exerciseId }.orEmpty()
+        if (open != null) when (sheet) {
+            is LoggerSheet.Superset -> SupersetPickerSheet(open.exercises.map { it.id to title(it.id) }, sheet.exercise,
+                onForm = { ids -> change { CoreTraining.formSuperset(ids) } }, onDismiss = { strengthSheet = null })
+            is LoggerSheet.Circuit -> CircuitSetupSheet(sheet.group, open.circuit(sheet.group),
+                onSave = { plan -> change { CoreTraining.setCircuit(plan) } },
+                onRemove = { change { CoreTraining.removeCircuit(sheet.group) } }, onDismiss = { strengthSheet = null })
+            is LoggerSheet.Hold -> HoldPickerSheet(title(sheet.exercise),
+                open.exercises.firstOrNull { it.id == sheet.exercise }?.sets?.firstOrNull { !it.warmup && !it.done }?.holdPerRepS ?: 0,
+                onPick = { seconds -> change { CoreTraining.holdPerRep(sheet.exercise, seconds) } }, onDismiss = { strengthSheet = null })
         }
     }
     restRequest?.let { exercise ->
@@ -1764,6 +1898,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             text = { Text(stringResource(R.string.forge_lg_discard_msg)) },
             confirmButton = { TextButton(onClick = {
                 confirmingDiscard = false
+                RestNotification.cancelTimedSet(context)
                 scope.launch { core(context) { CoreTraining.discard(d.id) }; onClose() }
             }) { Text(stringResource(R.string.forge_lg_discard), color = ForgeTokens.Color.systemRed.resolve()) } },
             dismissButton = { TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(R.string.forge_lg_keep)) } })
@@ -1835,6 +1970,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     }
 }
 
+/** What an exercise's menu opens to be set: the members of a superset, its circuit, or the hold. */
+private sealed interface LoggerSheet {
+    data class Superset(val exercise: String) : LoggerSheet
+    data class Circuit(val group: String) : LoggerSheet
+    data class Hold(val exercise: String) : LoggerSheet
+}
+
 /** What the strength session needs from the app for the strap double-tap: claiming the gesture, the confirming
  *  buzz and the strap log. */
 internal class StrapTapHost(val claim: ((() -> Unit)?) -> Unit, val confirm: () -> Unit, val log: (String) -> Unit)
@@ -1904,14 +2046,14 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            val words = remember { com.noop.core.CoreTrainingFlagship.texts() }
+            val words = rememberCoreWords("training") { com.noop.core.CoreTrainingFlagship.texts() }
             Box(Modifier.fillMaxWidth()) {
                 Text(com.noop.core.StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
                      modifier = Modifier.align(Alignment.Center))
                 Box(Modifier.align(Alignment.CenterEnd)) { TintButton(words?.more?.done.orEmpty(), onClick = onDismiss) }
             }
             var templatesOpen by remember { mutableStateOf(false) }
-            val templatesTitle = remember { com.noop.ui.IntervalCore.words().optString("templates") }
+            val templatesTitle = rememberCoreWords("intervals") { com.noop.ui.IntervalCore.words() }?.optString("templates").orEmpty()
             ForgeGuidanceSettings(onChanged) {
                 ForgeModeSettings(detailMode) { onChanged() }
                 // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.

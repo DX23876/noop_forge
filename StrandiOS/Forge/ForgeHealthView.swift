@@ -26,6 +26,8 @@ struct ForgeHealthView: View {
     @AppStorage(UnitPrefs.skinTempDisplayKey) private var skinTempDisplayRaw = ""
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @State private var healthspan: HealthspanWeek?
+    /// The AgeLess week has been read once: until then its card and tile load, they do not count "first nights".
+    @State private var healthspanRead = false
 
     @State private var restByDay: [String: Double] = [:]
     /// The vitals every Forge screen shows, resolved once per refresh and day (`ForgeVitalsReadout`).
@@ -69,7 +71,7 @@ struct ForgeHealthView: View {
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
                             // One colour for the page's lines (owner, 2026-12-18), not one per vital.
                             trend: r.sparkline, tint: ForgeColor.tabTint(.health),
-                            badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
+                            badge: compact || r.value == nil ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
                             loading: !vitalsCurrent)
         }
         .buttonStyle(LiquidPressStyle())
@@ -123,8 +125,11 @@ struct ForgeHealthView: View {
         .task(id: repo.days.count) { await load() }
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
         .task(id: "\(repo.reloadKey(.series, .daily, .body, .profile))|\(healthspanEnabled)") {
-            guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; return }
-            healthspan = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.exactAge, sex: sex)
+            guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; healthspanRead = true; return }
+            let week = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.exactAge, sex: sex)
+            guard !Task.isCancelled else { return }
+            healthspan = week
+            healthspanRead = true
         }
     }
 
@@ -152,7 +157,7 @@ struct ForgeHealthView: View {
             // Trends), then the read-backs.
             VStack(alignment: .leading, spacing: 14) {
                 ForgeSectionTitle(title: "Long term")
-                if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
+                if healthspanEnabled { ForgeAgeLessHero(week: healthspan, loading: !healthspanRead) }
                 weekInRings
                 // The weekly report and Daily rhythm are listed under "All in Health" below.
             }
@@ -345,6 +350,7 @@ extension ForgeHealthView {
                             Text("Done").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 36)
                                 .background(Capsule().fill(ForgeColor.accent))
+                                .tapArea(4)
                         }
                         .buttonStyle(.plain)
                     }
@@ -411,7 +417,7 @@ extension ForgeHealthView {
                                     return (String(localized: "Age \(HealthspanSection.years($0.result.chronologicalAge))"),
                                             younger ? .good : .attention)
                                 },
-                                minHeight: compact ? 96 : 132)
+                                minHeight: compact ? 96 : 132, loading: !healthspanRead)
             }
             .buttonStyle(LiquidPressStyle())
         } else if let m = t.measure {

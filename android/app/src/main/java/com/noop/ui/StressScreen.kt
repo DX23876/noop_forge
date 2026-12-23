@@ -455,7 +455,7 @@ private fun ForgeStressHeaderActions(model: StressModel?, daytime: DaytimeStress
             Row(
                 Modifier.clip(CircleShape).background(Palette.surfaceInset)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                        onAskCoach("Stress", stressCoachSummary(model, daytime))
+                        onAskCoach(StudioText.t("Stress"), stressCoachSummary(model, daytime))
                     }
                     .padding(horizontal = 11.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -503,7 +503,7 @@ private fun ForgeStressHero(model: StressModel) {
                     Text(model.band.title, style = NoopType.title2.copy(fontWeight = FontWeight.Bold), color = tint)
                     model.staleDateText?.let {
                         Text(StudioText.t("Last reading %@", it), style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
-                             color = Palette.statusWarning)
+                             color = Palette.statusWarningForeground)
                     }
                     Text(model.explanation, style = NoopType.subhead, color = Palette.textSecondary)
                 }
@@ -582,7 +582,7 @@ private fun forgeDeltaChip(delta: Double?, higherIsStress: Boolean): Pair<String
     if (abs(delta) < 0.5) return StudioText.t("usual") to Palette.textTertiary
     val up = delta > 0
     return StudioText.t("%@%lld vs usual", if (up) "+" else "−", abs(delta).roundToInt()) to
-        (if (up == higherIsStress) Palette.statusWarning else Palette.statusPositive)
+        (if (up == higherIsStress) Palette.statusWarningForeground else Palette.statusPositive)
 }
 
 @Composable
@@ -714,7 +714,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
             // An older reading names its date, so it never reads as today's (photo round 2026-12-08, iOS `staleDateText`).
             model.staleDateText?.let {
                 Text(stringResource(R.string.stress_last_reading, it),
-                     style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarning)
+                     style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarningForeground)
             }
             // One plain-English line, full width under the vessel row.
             Text(
@@ -758,7 +758,7 @@ private fun StressAdvancedCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Overline("Advanced HRV", modifier = Modifier.weight(1f))
+                Overline(uiString(R.string.l10n_stress_screen_advanced_hrv), modifier = Modifier.weight(1f))
                 Text(
                     uiString(R.string.l10n_stress_screen_on_demand_today_s_r_r_17d716e1),
                     style = NoopType.footnote,
@@ -859,13 +859,13 @@ private fun StressDaytimeSection(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Overline("Stress through the day", modifier = Modifier.weight(1f))
+                    Overline(uiString(R.string.hosted_card_stress_title), modifier = Modifier.weight(1f))
                     // The peak of what is DRAWN, not of the whole hours (#2144). A sliding window can
                     // exceed both hourly neighbours when the busy stretch straddles a boundary, so
                     // reading `day.peak` here would caption the line with a number below its visible
                     // maximum. Everything that COUNTS hours still reads `hours`; a maximum is not a
                     // count, and this one has to describe the picture it sits above.
-                    val peak = day.timeline.filter { it.level != null }.maxByOrNull { it.level!! }
+                    val peak = day.timeline.mapNotNull { slot -> slot.level?.let { slot to it } }.maxByOrNull { it.second }?.first
                     val peakLevel = peak?.level
                     if (peak != null && peakLevel != null) {
                         Text(
@@ -1419,7 +1419,7 @@ internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
 
 private fun daytimeLineDescription(hours: List<DaytimeStress.HourPoint>): String {
     val scored = hours.mapNotNull { p -> p.level?.let { p.hour to it } }
-    if (scored.isEmpty()) return "No intraday stress data yet today."
+    if (scored.isEmpty()) return StudioText.t("No intraday stress data yet today.")
     val parts = scored.map { "${it.first}:00 ${String.format(Locale.getDefault(), "%.1f", it.second)}" }
     return "Hourly stress today: " + parts.joinToString(", ")
 }
@@ -1445,7 +1445,7 @@ private fun StressTotalsBar(day: DaytimeStress.Result) {
 
     NoopCard(tint = Palette.stressColor) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Overline("Time in band")
+            Overline(uiString(R.string.l10n_stress_screen_time_in_band))
 
             TimeInBandRow(StressTotalsBand.Calm, calm, total)
             TimeInBandRow(StressTotalsBand.Moderate, moderate, total)
@@ -1468,7 +1468,7 @@ private fun TimeInBandRow(band: StressTotalsBand, hours: Int, total: Double) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = uiString(R.string.l10n_stress_screen_band_title_hours_hours_f9779fd3, band.title, hours) },
+            .semantics { contentDescription = uiString(R.string.l10n_stress_screen_band_title_hours_hours_f9779fd3, StudioText.t(band.title), hours) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -1479,7 +1479,7 @@ private fun TimeInBandRow(band: StressTotalsBand, hours: Int, total: Double) {
                 .background(if (hours > 0) band.color else Palette.surfaceInset),
         )
         Text(
-            band.title,
+            StudioText.t(band.title),
             style = NoopType.captionNumber,
             color = if (hours > 0) band.color else Palette.textTertiary,
             modifier = Modifier.width(72.dp),
@@ -1521,7 +1521,7 @@ private fun SustainedBreatheCard(day: DaytimeStress.Result, onBreathe: () -> Uni
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Overline("Sustained high stress", modifier = Modifier.weight(1f))
+                Overline(uiString(R.string.l10n_stress_screen_sustained_high_stress), modifier = Modifier.weight(1f))
                 StatePill("${day.sustainedRun}h elevated", tone = StrandTone.Warning, showsDot = true)
             }
             Text(
@@ -1636,7 +1636,7 @@ private fun MarkerTile(
         // header two lines up already says "vs 30-day baseline", so spelling "vs base" again inside
         // the chip spent width on a word the reader has just been given (#2145).
         deltaText = "${if (up) "+" else "−"}${kotlin.math.abs(delta).roundToInt()}"
-        deltaColor = if (isStressful) Palette.statusWarning else Palette.statusPositive
+        deltaColor = if (isStressful) Palette.statusWarningForeground else Palette.statusPositive
     } else {
         // "at baseline" shortens the same way: the header supplies "baseline", the chip supplies the
         // distance from it, which is none. No glyph, TrendChip showing one only for a signed value.
@@ -1871,7 +1871,7 @@ private fun StressEmpty(watch: Boolean = false) {
     DataPendingNote(
         title = uiString(R.string.l10n_stress_screen_no_stress_history_yet_ec962e3c),
         body = if (watch) uiString(R.string.watch_stress_empty)
-               else "No stress history yet. Import your WHOOP export in Data Sources to see it.",
+               else StudioText.t("No stress history yet. Import your WHOOP export in Data Sources to see it."),
     )
 }
 

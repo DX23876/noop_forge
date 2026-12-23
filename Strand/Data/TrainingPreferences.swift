@@ -235,6 +235,47 @@ enum TrainingPreferences {
         UserDefaults.standard.set(steps.encoded(), forKey: key)
     }
 
+    /// What the wearer accepted on top of their plan (`StrengthAdjustments`): easier days, lighter spells, sets.
+    static var strengthAdjustments: StrengthAdjustments {
+        StrengthAdjustments.decode(UserDefaults.standard.string(forKey: StrengthAdjustments.settingsKey))
+    }
+    static func setStrengthAdjustments(_ value: StrengthAdjustments) {
+        UserDefaults.standard.set(value.encode(), forKey: StrengthAdjustments.settingsKey)
+    }
+
+    /// The rest timer's own rules (`RestTimerRules`): the timer behaves as it always did until one is chosen.
+    static var restRules: RestTimerRules {
+        RestTimerRules.decode(UserDefaults.standard.string(forKey: RestTimerRules.settingsKey))
+    }
+
+    static func setRestRules(_ rules: RestTimerRules) {
+        UserDefaults.standard.set(rules.encode(), forKey: RestTimerRules.settingsKey)
+    }
+
+    /// The warm-up steps for every exercise without its own.
+    static var warmupSteps: [WarmupStep] {
+        WarmupSteps.decode(UserDefaults.standard.string(forKey: WarmupSteps.settingsKey))
+    }
+    static func setWarmupSteps(_ steps: [WarmupStep]) {
+        UserDefaults.standard.set(WarmupSteps.encode(steps), forKey: WarmupSteps.settingsKey)
+    }
+
+    /// The weights the wearer has, by place and kind.
+    static var ownedWeights: OwnedWeights {
+        OwnedWeights.decode(UserDefaults.standard.string(forKey: OwnedWeights.settingsKey))
+    }
+    static func setOwnedWeights(_ weights: OwnedWeights) {
+        UserDefaults.standard.set(weights.encode(), forKey: OwnedWeights.settingsKey)
+    }
+
+    /// The weights that exist where the wearer trains today, nil when they named none for this kind of equipment.
+    static func ownedLoads(for equipmentIds: [String]) -> [Double]? {
+        let profiles = EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey))
+        return OwnedWeights.decode(UserDefaults.standard.string(forKey: OwnedWeights.settingsKey))
+            .loads(equipmentIds: equipmentIds.map(TrainingDisplayNames.canonicalEquipment),
+                   place: profiles.override(on: TrainingBlockState.dayKey(Date())))
+    }
+
     static func setEquipment(_ values: Set<String>) {
         UserDefaults.standard.set(values.sorted(), forKey: equipmentKey)
     }

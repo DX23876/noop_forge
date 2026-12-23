@@ -65,7 +65,7 @@
       "tier": "core",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "tab:health", "aliases": ["tab:trends"]},
-      "android": {"status": "opens", "launch": "tab:health", "aliases": ["tab:trends"]}
+      "android": {"status": "opens", "launch": "tab:health", "aliases": ["tab:trends", "route:health"]}
     },
     {
       "id": "tab:training",
@@ -428,6 +428,51 @@
       "android": {"status": "opens", "launch": "route:sub-equipment"}
     },
     {
+      "id": "sub-trainingsensors",
+      "title": "Training sensors",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-trainingsensors"},
+      "android": {"status": "opens", "launch": "route:sub-trainingsensors"}
+    },
+    {
+      "id": "sub-sensortest",
+      "title": "Test a sensor",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-sensortest"},
+      "android": {"status": "opens", "launch": "route:sub-sensortest"}
+    },
+    {
+      "id": "sub-warmupsteps",
+      "title": "Warm-up steps",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-warmupsteps"},
+      "android": {"status": "opens", "launch": "route:sub-warmupsteps"}
+    },
+    {
+      "id": "sub-resttimer",
+      "title": "Rest timer",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-resttimer"},
+      "android": {"status": "opens", "launch": "route:sub-resttimer"}
+    },
+    {
+      "id": "sub-ownedweights",
+      "title": "Weights I have",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-ownedweights"},
+      "android": {"status": "opens", "launch": "route:sub-ownedweights"}
+    },
+    {
       "id": "sub-exercisemedia",
       "title": "Exercise media",
       "group": "settings",
@@ -717,12 +762,12 @@
     },
     {
       "id": "vitalbands",
-      "title": "Your vitals (each vital against the usual; the Health Monitor's place)",
+      "title": "Your vitals (each vital against the usual)",
       "group": "health",
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:vitalbands"},
-      "android": {"status": "opens", "launch": "route:health"}
+      "android": {"status": "opens", "launch": "route:vitalbands"}
     },
     {
       "id": "jetlag",
@@ -966,6 +1011,24 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:muscles"},
       "android": {"status": "missing", "reason": "no start route; the body map sits on Strength"}
+    },
+    {
+      "id": "strengthchanges",
+      "title": "Changes to your plan",
+      "group": "training",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:strengthchanges"},
+      "android": {"status": "opens", "launch": "route:strengthchanges"}
+    },
+    {
+      "id": "endurancestrength",
+      "title": "Strength for endurance",
+      "group": "training",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:endurancestrength"},
+      "android": {"status": "opens", "launch": "route:endurancestrength"}
     },
     {
       "id": "cardio",

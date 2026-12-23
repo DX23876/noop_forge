@@ -109,7 +109,7 @@ Step by step, Feather and Apple Health, checking a download and moving from anot
 Everything stays on your device. There is no NOOP server and no account, and nobody, the developer
 included, can see your data. The app goes online only for a short daily update check (on by default, can
 be switched off) and for what you turn on or press yourself: the AI coach, Hevy sync, food lookups,
-exercise media, and votes, wishes or problem reports on the project page. No ads, no tracking, no
+weather for races and outdoor training, exercise media, and votes, wishes or problem reports on the project page. No ads, no tracking, no
 analytics.
 Details: [Privacy and security](docs/PRIVACY_SECURITY.md).
 

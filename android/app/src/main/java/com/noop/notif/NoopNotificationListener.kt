@@ -76,8 +76,10 @@ class NoopNotificationListener : NotificationListenerService() {
         // An answered call may reuse the ringing key even on a different channel.
         if (!incoming && ringingKeys.remove(sbn.key)) alerts?.remove(key)
         discoverChannel(ctx, app, channelId, channel?.name?.toString(), n, call)
-        val ble = (application as? NoopApplication)?.ble ?: return
-        alerts = ble.wristAlerts
+        // Android binds this listener as the process starts, so it never builds the client: that waits for the core on
+        // the main thread the opening app needs. Without one no strap is linked, and nothing below could buzz.
+        val ble = (application as? NoopApplication)?.bleIfBuilt
+        ble?.let { alerts = it.wristAlerts }
         if (incoming) ringingKeys.add(sbn.key)
         // The post's facts for the core: a group summary never buzzes, a status post or one that asked to alert once
         // only when it first appears.
@@ -87,6 +89,7 @@ class NoopNotificationListener : NotificationListenerService() {
             ongoing = n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0,
             onlyAlertOnce = n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
         )
+        if (ble == null) return
         when (WristAlertPolicy.arrival(ctx, app, channelId, ble.state.value, post)) {
             "buzz" -> Unit
             "keep" -> return

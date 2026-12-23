@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Check
 import org.json.JSONArray
 
 import org.json.JSONObject
@@ -69,7 +70,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
     val workouts by viewModel.workouts.collectAsState()
     val effortFormat = rememberEffortFormat()
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    data class Planned(val label: String, val effort: Double?)
+    data class Planned(val label: String, val effort: Double?, val open: Boolean)
     data class Loaded(val week: List<CoreTraining.PlannedDay>, val routines: Map<String, String>, val plan: List<CoreCoach.PlanRow>,
                       val effort: Map<String, Double>, val studio: Map<String, List<String>>)
     val rest = stringResource(R.string.forge_wp_rest_day)
@@ -106,48 +107,23 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
     fun done(d: LocalDate): List<WorkoutRow> = workouts.filter { java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() == d }
     fun planned(d: LocalDate): List<Planned> {
         val key = d.toString()
-        val coach = l?.plan.orEmpty().filter { it.day == key && it.status in setOf("proposed", "accepted", "completed", "swapped") }
-            .map { Planned(if (it.intent == "rest") rest else it.summary, it.targetEffort) }
-        val routines = l?.week?.firstOrNull { it.day == key }?.routineIds.orEmpty().mapNotNull { l?.routines?.get(it) }.map { Planned(it, null) }
-        val studio = l?.studio?.get(key).orEmpty().map { Planned(it, null) }
+        val openStatuses = setOf("accepted", "modifiedByUser", "rescheduled", "swapped")
+        val coach = l?.plan.orEmpty().filter { it.day == key && (it.status in openStatuses || it.status == "proposed" || it.status == "completed") }
+            .map { Planned(if (it.intent == "rest") rest else it.summary, it.targetEffort, it.intent != "rest" && it.status in openStatuses) }
+        val schedule = l?.week?.firstOrNull { it.day == key }
+        val openRoutines = schedule?.openRoutineIds.orEmpty().toSet()
+        val routines = schedule?.routineIds.orEmpty().mapNotNull { id ->
+            l?.routines?.get(id)?.let { Planned(it, null, id in openRoutines) }
+        }
+        val studio = l?.studio?.get(key).orEmpty().map { Planned(it, null, true) }
         return coach + routines + studio
     }
+    val plans = days.associateWith(::planned)
+    val completed = days.associateWith(::done)
+    val next = days.firstOrNull { !it.isBefore(today) && plans[it].orEmpty().any { row -> row.open } }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_tr_week_plan), onBack)
-        // Effort per day: filled for what was done, dashed for a day still to come with a target.
-        ForgeCard(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.forge_wp_effort), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.text, modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.forge_wp_legend), style = Forge.type.caption, color = colors.textSecondary)
-            }
-            Spacer(Modifier.height(ForgeMetrics.space2))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                days.forEach { d ->
-                    val future = d.isAfter(today)
-                    val e = l?.effort?.get(d.toString())
-                    val p = planned(d).mapNotNull { it.effort }.maxOrNull()
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Canvas(Modifier.fillMaxWidth().height(96.dp)) {
-                            val r = CornerRadius(10.dp.toPx(), 10.dp.toPx())
-                            drawRoundRect(colors.inset, size = size, cornerRadius = r)
-                            if (e != null && !future && e > 0) {
-                                val h = (size.height * (e / 100).coerceAtMost(1.0)).toFloat()
-                                drawRoundRect(colors.effort, Offset(0f, size.height - h), Size(size.width, h), r)
-                            } else if (p != null) {
-                                val h = (size.height * (p / 100).coerceAtMost(1.0)).toFloat()
-                                drawRoundRect(colors.effort, Offset(1.dp.toPx(), size.height - h + 1.dp.toPx()),
-                                              Size(size.width - 2.dp.toPx(), h - 2.dp.toPx()), r,
-                                              style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
-                            }
-                        }
-                        Text(d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), style = Forge.type.caption.copy(
-                                 fontWeight = if (d == today) FontWeight.Bold else FontWeight.Normal),
-                             color = if (d == today) colors.effort else colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
-                    }
-                }
-            }
-        }
+        PageTitle(stringResource(R.string.forge_tr_week_plan), onBack,
+                  picture = PagePicture(Icons.Rounded.CalendarMonth, Icons.Rounded.Check, ForgeTokens.Color.systemBlue.resolve()))
         // Strength and running together (Q73), as iOS: heavy leg days too close before a key run, from the core.
         val hints by produceState(emptyList<String>(), coreRevision) {
             value = withContext(Dispatchers.IO) {
@@ -166,12 +142,17 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             days.forEachIndexed { i, d ->
                 if (i > 0) Box(Modifier.padding(start = 72.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                val doneRows = done(d); val plan = planned(d)
+                val doneRows = completed[d].orEmpty()
+                val items = plans[d].orEmpty()
+                val plan = if (d == next) items.sortedByDescending { it.open } else items
                 val past = d.isBefore(today)
-                val title = if (doneRows.isNotEmpty()) doneRows.joinToString(", ") { com.noop.ui.WorkoutEditing.localizedSport(it.sport) }
+                val title = if (doneRows.isNotEmpty()) doneRows.joinToString(", ") { com.noop.ui.WorkoutEditing.shownSport(it.sport) }
                             else plan.firstOrNull()?.label ?: stringResource(if (past) R.string.forge_wp_no_workout else R.string.forge_wp_nothing)
                 val effort = l?.effort?.get(d.toString())
                 val detail = when {
+                    doneRows.isNotEmpty() && d == next -> plan.firstOrNull { it.open }?.let {
+                        listOf(stringResource(R.string.forge_ltp_up_next), it.label).joinToString(" · ")
+                    }
                     doneRows.isNotEmpty() && effort != null -> stringResource(R.string.forge_wp_done_effort, effortFormat(effort))
                     plan.size > 1 -> plan.drop(1).joinToString(" · ") { it.label }
                     !past -> plan.mapNotNull { it.effort }.maxOrNull()?.let { stringResource(R.string.forge_wp_target, effortFormat(it)) }
@@ -180,6 +161,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                 val tag = when {
                     doneRows.isNotEmpty() -> stringResource(R.string.forge_wp_done) to colors.charge
                     d == today && plan.isNotEmpty() -> stringResource(R.string.forge_wp_today) to colors.effort
+                    d == next -> stringResource(R.string.forge_ltp_up_next) to colors.effort
                     else -> null
                 }
                 val dim = past && doneRows.isEmpty()
@@ -197,6 +179,45 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                     tag?.let { (t, c) ->
                         Text(t, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c,
                              modifier = Modifier.background(c.copy(alpha = 0.14f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
+                    }
+                }
+            }
+        }
+        if (days.any { (l?.effort?.get(it.toString()) ?: 0.0) > 0.0 ||
+                plans[it].orEmpty().any { row -> (row.effort ?: 0.0) > 0.0 } }) {
+            // Effort per day: filled for what was done, dashed for a day still to come with a target.
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(stringResource(R.string.forge_wp_effort), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                         color = colors.text, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.forge_wp_legend), style = Forge.type.caption, color = colors.textSecondary)
+                }
+                Spacer(Modifier.height(ForgeMetrics.space2))
+                // The seven bars are one element: the days done so far, as they were measured.
+                Row(Modifier.spokenChart(stringResource(R.string.forge_wp_effort), days.filter { !it.isAfter(today) }
+                        .mapNotNull { l?.effort?.get(it.toString()) }), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    days.forEach { d ->
+                        val future = d.isAfter(today)
+                        val e = l?.effort?.get(d.toString())
+                        val p = plans[d].orEmpty().mapNotNull { it.effort }.maxOrNull()
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Canvas(Modifier.fillMaxWidth().height(96.dp)) {
+                                val r = CornerRadius(10.dp.toPx(), 10.dp.toPx())
+                                drawRoundRect(colors.inset, size = size, cornerRadius = r)
+                                if (e != null && !future && e > 0) {
+                                    val h = (size.height * (e / 100).coerceAtMost(1.0)).toFloat()
+                                    drawRoundRect(colors.effort, Offset(0f, size.height - h), Size(size.width, h), r)
+                                } else if (p != null) {
+                                    val h = (size.height * (p / 100).coerceAtMost(1.0)).toFloat()
+                                    drawRoundRect(colors.effort, Offset(1.dp.toPx(), size.height - h + 1.dp.toPx()),
+                                                  Size(size.width - 2.dp.toPx(), h - 2.dp.toPx()), r,
+                                                  style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
+                                }
+                            }
+                            Text(d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), style = Forge.type.caption.copy(
+                                     fontWeight = if (d == today) FontWeight.Bold else FontWeight.Normal),
+                                 color = if (d == today) colors.effort else colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
+                        }
                     }
                 }
             }

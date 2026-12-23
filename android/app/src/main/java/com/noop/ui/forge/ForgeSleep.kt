@@ -10,6 +10,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +48,7 @@ import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -189,6 +193,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     // The debt card opens its own page: the running estimate over a chosen span (iOS `ForgeSleepDebtView`).
     var debtPage by remember { mutableStateOf(false) }
     var restValue by remember { mutableStateOf<Double?>(null) }
+    var restDay by remember { mutableStateOf<String?>(null) }
     var durationPage by remember { mutableStateOf<CoreRead.Metric?>(null) }
     val v5 by viewModel.v5Signals.collectAsState()
     // The Night detail tiles' model, built as the former Android Sleep screen built it (`fallbackSleepModel`
@@ -210,6 +215,17 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }.also { ForgeTabCache.put("sleep.traits", it) }
     }
     val need = traits.needHoursFor(LocalDate.now().toString()) * 60
+    // The need an import brought for a night wins for that night, as iOS's `ForgeNightNeed.needMin`.
+    val importedNeed by produceCachedState<Map<String, Double>>("sleep.importedNeed.${viewModel.activeStrapId}", emptyMap(),
+                                                                recentDays, coreRevision) {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                viewModel.repo.resolvedSeries("sleep_need_min", "my-whoop", "0000-00-00", "9999-99-99",
+                                              strapDeviceId = viewModel.activeStrapId).points.associate { it.day to it.value }
+            }.getOrDefault(emptyMap())
+        }
+    }
+    fun needOf(day: String): Double = importedNeed[day]?.takeIf { it > 0 } ?: (traits.needHoursFor(day) * 60)
     var layoutRevision by remember { mutableIntStateOf(0) }
     val sections = remember(layoutRevision) {
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))
@@ -234,8 +250,13 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     if (restPage) ForgeOverlayPage(onDismiss = { restPage = false }) {
         ForgeSceneBackdrop(ForgeBackdrop.Sky) {
             androidx.activity.compose.BackHandler { restPage = false }
-            ForgeRestPage(viewModel, restValue, onBack = { restPage = false },
-                          onHistory = { restPage = false; durationPage = CoreRead.Metric.Rest })
+            // An earlier night opens its own day; the page of the newest one describes last night.
+            val back = { restPage = false }
+            ForgeScoreDayHost(com.noop.core.CoreScoreDay.Kind.Rest, viewModel, onBack = back, day = restDay) {
+                if (restDay != null) ForgeScoreToday(com.noop.core.CoreScoreDay.Kind.Rest, viewModel, back)
+                else ForgeRestPage(viewModel, restValue, onBack = back,
+                                   onHistory = { restPage = false; durationPage = CoreRead.Metric.Rest })
+            }
         }
     }
     ForgeMetricDetail(durationPage, viewModel) { durationPage = null }
@@ -248,6 +269,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val i = if (index < 0 || index >= nights.size) nights.lastIndex else index
     val night = nights.getOrNull(i)
     val wakeDay = night?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() }
+    val now = java.time.ZonedDateTime.now(zone)
+    val isLastNight = night?.let { com.noop.ui.isLastNight(it.endTs, now) } == true
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { SleepArrival.finishWindDown() }
     }
@@ -266,9 +289,15 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }
         // The new design pages the nights in one line under the tab header, as iOS's `nightNavigator`; the shipped
         // design keeps its own titled header over the scene.
-        if (LocalForgeOpenMore.current != null) NightNavigator(night, zone,
+        if (LocalForgeOpenMore.current != null) NightNavigator(night, zone, isLastNight, now.year,
                canBack = i > 0, canForward = i in 0 until nights.lastIndex,
-               onBack = { index = i - 1 }, onForward = { index = i + 1 })
+               onBack = { index = i - 1 }, onForward = { index = i + 1 },
+               firstDay = nights.firstOrNull()?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() },
+               onPick = { day ->
+                   // The night of that morning, else the last one before it, else the first.
+                   index = nights.indexOfLast { !Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate().isAfter(day) }
+                       .coerceAtLeast(0)
+               })
         else Header(night, zone,
                canBack = i > 0, canForward = i in 0 until nights.lastIndex,
                onBack = { index = i - 1 }, onForward = { index = i + 1 })
@@ -294,10 +323,14 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             // navigator above already carries the clock span, so the asleep and woke card stays in the shipped design.
             if (LocalForgeOpenMore.current != null) {
                 // The head as iOS's `ForgeSleepHead`: time asleep, the gap to this night's need, Rest as a ring.
-                val nightNeed = wakeDay?.let { traits.needHoursFor(it.toString()) * 60 } ?: need
-                ForgeSleepHead(viewModel, night, zone, rest, nightNeed, model?.days.orEmpty(), nights.lastOrNull()?.endTs,
-                               onDuration = { durationPage = CoreRead.Metric.SleepMinutes },
-                               onRest = { restValue = rest; restPage = true })
+                val nightNeed = wakeDay?.let { needOf(it.toString()) } ?: need
+                ForgeSleepHead(viewModel, night, rest, nightNeed, model?.days.orEmpty(), nights.lastOrNull()?.endTs,
+                               isLastNight, onDuration = { durationPage = CoreRead.Metric.SleepMinutes },
+                               onRest = {
+                                   restValue = rest
+                                   restDay = if (i < nights.lastIndex) wakeDay?.toString() else null
+                                   restPage = true
+                               })
                 // The coach is the header's button; a second one under the tiles said the same (iOS, owner 2026-11-28).
             } else {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -334,7 +367,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             }
         }
         if (ForgeDesign.preview) {
-            NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
+            NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need, ::needOf,
                            changes = changes, notificationsCard = notificationsCard,
                            latest = i == nights.lastIndex,
                            onAlarms = { alarms = true },
@@ -429,6 +462,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
         // How steady the bedtime is, under the similar nights as on iOS.
         ForgeBedtimeRegularityCard()
+        ForgeFreeDaySleepCard()
         // "All in Sleep" at the foot of the tab (navigation round 2026-12-17, as iOS).
         // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
         if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
@@ -455,11 +489,20 @@ object RestWord {
 
 /** Which night, and when it ran, between the arrows that page the nights. */
 @Composable
-private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, canBack: Boolean, canForward: Boolean,
-                           onBack: () -> Unit, onForward: () -> Unit) {
+private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, isLastNight: Boolean, currentYear: Int,
+                           canBack: Boolean, canForward: Boolean,
+                           onBack: () -> Unit, onForward: () -> Unit, firstDay: LocalDate?, onPick: (LocalDate) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    if (picking && night != null && firstDay != null) {
+        ForgeDayPicker(Instant.ofEpochSecond(night.endTs).atZone(zone).toLocalDate(), onPick, firstDay) { picking = false }
+    }
     val locale = Locale.getDefault()
     val clockFormat = rememberClockFormatter()
-    // As iOS's navigator: the two weekdays the night spans, then its clock span ("Tue to Wed · 23:13 to 06:04").
+    val historicalDate = night?.takeUnless { isLastNight }?.let {
+        val wake = Instant.ofEpochSecond(it.endTs).atZone(zone)
+        val skeleton = if (wake.year == currentYear) DAY_MONTH_SKELETON else "y$DAY_MONTH_SKELETON"
+        wake.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+    }
     val weekday = DateTimeFormatter.ofPattern("EEE", locale)
     val label = night?.let {
         stringResource(R.string.forge_sleep_nav,
@@ -472,9 +515,18 @@ private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, canBack: Boolea
             Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.forge_previous_night),
                  tint = if (canBack) Forge.sceneInk.text else Forge.sceneInk.tertiary)
         }
-        Text(label, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.text,
-             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-             modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f).clickable(enabled = night != null, onClickLabel = com.noop.core.StudioText.t("Choose a day"),
+                                             role = androidx.compose.ui.semantics.Role.Button) { picking = true },
+               horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(historicalDate ?: label, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+                 color = Forge.sceneInk.text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (historicalDate != null) {
+                Text(stringResource(R.string.forge_sleep_days,
+                                    clock(night.startTs, zone, clockFormat), clock(night.endTs, zone, clockFormat)),
+                     style = Forge.type.caption, color = Forge.sceneInk.secondary,
+                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
         IconButton(onClick = onForward, enabled = canForward) {
             Icon(Icons.Rounded.ChevronRight, stringResource(R.string.forge_next_night),
                  tint = if (canForward) Forge.sceneInk.text else Forge.sceneInk.tertiary)
@@ -827,10 +879,11 @@ internal suspend fun nightSteadiness(viewModel: com.noop.ui.AppViewModel, night:
  * in detail (its curve, naps, stages and what shaped it), tonight (bedtime, sleep balance, alarm, marks) and the
  * weeks (history, body clock, the week's sleep goal). Each figure appears once.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night?,
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
-                           tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
+                           tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double, needOf: (String) -> Double,
                            changes: SleepChangeHost, notificationsCard: @Composable () -> Unit,
                            latest: Boolean = false,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
@@ -931,6 +984,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     }
     // The sections under the head in the wearer's order, arranged by holding one (package 9), as iOS's `sleepSection`.
     val arrange = rememberPageArrange(com.noop.core.CorePageLayout.SLEEP)
+    val tonightAnchor = remember { BringIntoViewRequester() }
+    val historyAnchor = remember { BringIntoViewRequester() }
     // Keep the card available for this visit without changing a hidden Tonight section.
     var temporaryCard by remember { mutableStateOf(false) }
     val requested = SleepArrival.windDown
@@ -943,17 +998,36 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     if (arrange.arranging) {
         ForgeArrangeBoard(arrange, Forge.colors.rest)
     } else {
-        ForgeArrangeHint()
         val key = wakeDay?.toString()
         val shown = arrange.shown.filter { night != null && key != null || it == "tonight" || it == "history" }
+        if (night != null && ("tonight" in shown || "history" in shown)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                if ("tonight" in shown) {
+                    SleepShortcut(R.string.forge_sl_tonight, Icons.Rounded.Bedtime) {
+                        scope.launch { tonightAnchor.bringIntoView() }
+                    }
+                }
+                if ("history" in shown) {
+                    SleepShortcut(R.string.forge_sl_history, Icons.Rounded.History) {
+                        scope.launch { historyAnchor.bringIntoView() }
+                    }
+                }
+            }
+        }
+        ForgeArrangeHint()
         if (arrange.loaded && "tonight" !in shown) {
             if (temporaryCard) notificationsCard()
             NapDetectionCard(viewModel)
         }
         shown.forEach { section ->
-            Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
+            val anchor = when (section) {
+                "tonight" -> Modifier.bringIntoViewRequester(tonightAnchor)
+                "history" -> Modifier.bringIntoViewRequester(historyAnchor)
+                else -> Modifier
+            }
+            Column(anchor.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
-                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, need)
+                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()))
                     "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
                         ForgeStageLanes(night, zone, viewModel, days)
                     }
@@ -986,7 +1060,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                                                                           null, night.startTs) {
                                 withContext(Dispatchers.IO) { runCatching { nightSteadiness(viewModel, night, key) }.getOrNull() }
                             }
-                            SleepShaped(night, tiles, traits.needHoursFor(key) * 60, days.lastOrNull { it.day == key }, steadiness)
+                            SleepShaped(night, tiles, needOf(key), days.lastOrNull { it.day == key }, steadiness)
                         }
                         SleepThisNight(days, key, hasStageMinutes(night))
                         SleepNightHeartRateCard(night.startTs, night.endTs)
@@ -1021,6 +1095,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
                         // How steady the bedtime is, under the similar nights as on iOS.
                         ForgeBedtimeRegularityCard()
+                        ForgeFreeDaySleepCard()
                         ForgeGoalsContextCard("sleep")
                     }
                 }
@@ -1038,7 +1113,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
  */
 @Composable
 internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeTs: Long?, embedded: Boolean = false) {
-    val live by viewModel.live.collectAsState()
+    val live = rememberLive(viewModel) { it.steady() }
     val syncing = rememberDebouncedSyncing(live.backfilling)
     val note by produceState<com.noop.core.CoreSleepFreshness.Note?>(null, latestWakeTs, syncing, live.analyzingHistory,
                                                                       live.lastSyncAt, live.lastSyncError, live.syncChunksThisSession) {
@@ -1080,6 +1155,18 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SleepShortcut(@androidx.annotation.StringRes title: Int, icon: androidx.compose.ui.graphics.vector.ImageVector,
+                          onClick: () -> Unit) {
+    // A quiet capsule, as iOS's shortcuts: bare words beside a card did not read as something to tap.
+    TextButton(onClick = onClick, shape = CircleShape, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+        containerColor = Forge.colors.inset)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = Forge.colors.rest)
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Text(stringResource(title), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.rest)
     }
 }
 

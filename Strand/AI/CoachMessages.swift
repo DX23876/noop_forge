@@ -107,6 +107,7 @@ enum CoachMessagePlan {
         guard let fact = due.first else { return nil }
         let formatter = DateFormatter()
         formatter.calendar = calendar
+        formatter.locale = AppLanguage.activeLocale
         formatter.setLocalizedDateFormatFromTemplate("dMMMM")
         let date = formatter.string(from: fact.mentioned)
         let evidence = [

@@ -107,7 +107,7 @@ public enum Bridge {
             await CoreExerciseProvider.shared.invalidate()
             // The session's pools keep the removed file open: from the swap on, the offload holds every ack.
             box.value = CoreBackup.restore(from: source, toDatabaseAt: path, scratch: scratch, allowOversize: allowOversize,
-                                           willReplaceDatabase: { ShadowSession.markStoreReplaced() })
+                                           didReplaceDatabase: { ShadowSession.markStoreReplaced() })
             done.signal()
         }
         BlockingWait.wait(done)

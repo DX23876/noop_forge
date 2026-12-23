@@ -248,8 +248,11 @@ internal fun LoggerExerciseHeader(title: String, muscle: String?, trailing: @Com
 }
 
 @Composable
-internal fun LoggerChips(restLabel: String, onRest: () -> Unit, onNote: () -> Unit) {
+internal fun LoggerChips(restLabel: String, onRest: () -> Unit, onNote: () -> Unit,
+                         /** The seconds held at each repetition of the next set and what starts it; null without a hold. */
+                         hold: Pair<Int, () -> Unit>? = null) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        hold?.let { (seconds, start) -> LoggerChip(StudioText.t("Hold %lld s", seconds), Icons.Rounded.PlayArrow, start) }
         LoggerChip(restLabel, Icons.Rounded.Timer, onRest)
         LoggerChip(stringResource(R.string.forge_lg_note), Icons.Rounded.EditNote, onNote)
     }
@@ -311,6 +314,8 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                           /** A drop-set (`drop_set`) or rest-pause (`rest_pause`) segment after this set. */
                           onTechnique: ((intensifier: String) -> Unit)? = null,
                           onDuplicate: (() -> Unit)? = null,
+                          /** Runs a set held for time on the clock (iOS "Start timed set"); null where there is none to run. */
+                          onStartTimed: (() -> Unit)? = null,
                           onChange: (CoreTraining.DraftSet) -> Unit) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -429,6 +434,13 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                     TrainingSetInput.Right -> right = n; TrainingSetInput.Seconds -> duration = n; TrainingSetInput.Distance -> distance = n
                 }
             }, onDone = { commit() })
+        }
+        onStartTimed?.let { start ->
+            val label = StudioText.t("Start timed set")
+            Box(Modifier.size(40.dp).clickable { focusManager.clearFocus(); start() }.semantics { contentDescription = label },
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(22.dp))
+            }
         }
         if (effortScale != "off") {
             val rated = set.effortValue?.takeIf { set.effortScale != null }
@@ -579,5 +591,11 @@ internal fun progressionLine(reason: String?): String? = when (reason) {
     "held_by_safety" -> StudioText.t("Same as last time while your health comes first")
     "light_week" -> StudioText.t("Welcome back: fewer sets this week, same weight")
     "important_date" -> StudioText.t("Easy last time and your date matters, so two steps up")
+    "training_max_week" -> StudioText.t("This week’s weights come from your training max")
+    "training_max_raised" -> StudioText.t("Strong round, so your training max went up")
+    "training_max_lowered" -> StudioText.t("Two rounds fell short, so your training max went down to rebuild")
+    "exercise_eased" -> StudioText.t("Lighter for a while, as you chose")
+    "easier_day" -> StudioText.t("An easier day, as you chose")
+    "lighter_week" -> StudioText.t("A lighter week for this muscle: fewer sets, same weight")
     else -> null
 }

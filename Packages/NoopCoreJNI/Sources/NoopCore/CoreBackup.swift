@@ -46,6 +46,9 @@ public enum CoreBackup {
             let preferences = try GoalPreferenceImage(serialized: goalImage)
             var values = hostSettings.map(BackupSettings.decode) ?? [:]
             if let goals = GoalBackupBundle.encode(from: preferences) { values[GoalBackupBundle.settingsKey] = goals }
+            for key in CorePrefs.strengthKeys {
+                if let text = UserDefaults.standard.string(forKey: key) { values[key] = text }
+            }
             let settings = values.isEmpty ? nil : BackupSettings.encode(values)
             try BackupArchive.writeVerified(
                 dbURL: snapshot, to: destURL, settingsJSON: settings,
@@ -86,10 +89,10 @@ public enum CoreBackup {
 
     /// Restores `source` over the store at `dbPath` (`BackupArchive.restore`: archive and SQLite checks, the
     /// previous store kept beside it, rollback on failure). The caller restarts the app afterwards, since the open
-    /// store still reads the file it had before. `willReplaceDatabase` runs immediately before the store file moves
+    /// store still reads the file it had before. `didReplaceDatabase` runs once the store file is replaced
     /// (`BackupArchive.restore`); the bridge latches `ShadowSession.storeReplaced` there so no offload ack follows.
     public static func restore(from source: String, toDatabaseAt dbPath: String, scratch: String,
-                               allowOversize: Bool = false, willReplaceDatabase: (() -> Void)? = nil) -> Result {
+                               allowOversize: Bool = false, didReplaceDatabase: (() -> Void)? = nil) -> Result {
         // An Android Room backup (ryanbr's app, or Forge before the core owned the store) is converted into a
         // core store first (`RoomStoreAdoption`); its two tombstone tables become the shared defaults lists.
         var adopted: RoomStoreAdoption.Report?
@@ -115,11 +118,16 @@ public enum CoreBackup {
                 }
                 try WhoopStore.keepFollowedStrap(followedStrap, inRestoredStoreAt: database.path)
             },
-            willReplaceDatabase: willReplaceDatabase,
+            didReplaceDatabase: didReplaceDatabase,
             applySettings: { settings in
                 // The host's own settings go back to the Android app, which applies them after the restart
                 // prompt (`CoreBackup.kt`); the goal bundle was already applied to the staged store.
                 try? settings.write(to: restoredSettingsURL(scratch: scratch), options: .atomic)
+                // The strength settings live in the core's own UserDefaults, so they go back there.
+                let values = BackupSettings.decode(settings)
+                for key in CorePrefs.strengthKeys {
+                    if let text = values[key] as? String { UserDefaults.standard.set(text, forKey: key) }
+                }
             })
         switch outcome {
         case .imported:

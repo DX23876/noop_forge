@@ -528,13 +528,17 @@ struct WorkoutRestDock: View {
             let remaining = WorkoutTimerCoordinator.remaining(timer, now: now)
             let total = max(1, timer.endsAtTs - timer.startedAtTs)
             if NoopVisualStyle.skin == .forge {
-                forgeDock(remaining: remaining, total: total)
+                forgeDock(clock: clock(now: now), hold: holdText(now: now), remaining: remaining, total: total)
             } else {
             VStack(spacing: NoopMetrics.space2) {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
                     VStack(alignment: .leading, spacing: 0) {
-                        caption
-                        Text(ActiveSessionMiniBar.clock(remaining))
+                        if let hold = holdText(now: now) {
+                            Text(hold).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                        } else {
+                            caption
+                        }
+                        Text(clock(now: now))
                             .font(StrandFont.number(30)).monospacedDigit()
                             .accessibilityLabel(Text(timer.kind == .timedSet ? "Time remaining" : "Rest remaining"))
                     }
@@ -568,6 +572,19 @@ struct WorkoutRestDock: View {
         }
     }
 
+    /// The time left, or past zero with a plus when the wearer lets the rest run on (`RestTimerRules`).
+    private func clock(now: Int) -> String { Self.clock(timer, now: now) }
+
+    static func clock(_ timer: WorkoutTimerState, now: Int) -> String {
+        let reading = TrainingPreferences.restRules.reading(timer, now: now)
+        return reading.over > 0 ? "+" + ActiveSessionMiniBar.clock(reading.over) : ActiveSessionMiniBar.clock(reading.remaining)
+    }
+
+    /// "Rep 3: hold 4" while repetitions are held.
+    private func holdText(now: Int) -> String? {
+        model.holdMoment(now: now).map(StrengthRoundText.hold)
+    }
+
     /// The word under the time: the timer's own, or "Ready" once the gym coach's cue says so.
     @ViewBuilder private var caption: some View {
         if let readiness {
@@ -579,15 +596,19 @@ struct WorkoutRestDock: View {
     }
 
     /// The new design's dock: one slim row, the time left first and every control of the shipped dock.
-    private func forgeDock(remaining: Int, total: Int) -> some View {
+    private func forgeDock(clock: String, hold: String?, remaining: Int, total: Int) -> some View {
         HStack(spacing: NoopMetrics.space2) {
             Button { showsRestPage = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(ActiveSessionMiniBar.clock(remaining))
+                    Text(clock)
                         .font(StrandFont.number(22)).monospacedDigit()
                         .foregroundStyle(StrandPalette.textPrimary)
                         .accessibilityLabel(Text(timer.kind == .timedSet ? "Time remaining" : "Rest remaining"))
-                    caption
+                    if let hold {
+                        Text(hold).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                    } else {
+                        caption
+                    }
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -706,7 +727,7 @@ struct ForgeRestPage: View {
         let total = max(1, timer.endsAtTs - timer.startedAtTs)
         return ScrollView {
             VStack(spacing: NoopMetrics.gap) {
-                Text(ActiveSessionMiniBar.clock(remaining))
+                Text(WorkoutRestDock.clock(timer, now: now))
                     .font(StrandFont.number(84).monospacedDigit())
                     .foregroundStyle(StrandPalette.textPrimary)
                     .padding(.top, NoopMetrics.space4)
@@ -811,14 +832,20 @@ enum ProgressionReasonText {
         case .heldBySafety: return String(localized: "Hold")
         case .lightWeek: return String(localized: "Light week")
         case .importantDate: return String(localized: "Bigger step")
+        case .trainingMaxWeek: return String(localized: "Training max")
+        case .trainingMaxRaised: return String(localized: "Increase")
+        case .trainingMaxLowered: return String(localized: "Rebuild")
+        case .exerciseEased: return String(localized: "Lighter for a while")
+        case .easierDay: return String(localized: "Easier day")
+        case .lighterWeek: return String(localized: "Lighter week")
         }
     }
 
     /// The arrow says which way the load moves: up, level or down.
     static func symbol(_ reason: ProgressionReason) -> String {
         switch reason {
-        case .repeatTarget, .heldBySafety: return "equal"
-        case .stalledDeload, .lightWeek: return "arrow.down.right"
+        case .repeatTarget, .heldBySafety, .trainingMaxWeek: return "equal"
+        case .stalledDeload, .lightWeek, .trainingMaxLowered, .exerciseEased, .easierDay, .lighterWeek: return "arrow.down.right"
         default: return "arrow.up.right"
         }
     }
@@ -838,6 +865,13 @@ enum ProgressionReasonText {
         case .heldBySafety: return String(localized: "Same as last time while your health comes first")
         case .lightWeek: return String(localized: "Welcome back: fewer sets this week, same weight")
         case .importantDate: return String(localized: "Easy last time and your date matters, so two steps up")
+        case .trainingMaxWeek: return String(localized: "This week’s weights come from your training max")
+        case .trainingMaxRaised: return String(localized: "Strong round, so your training max went up")
+        case .trainingMaxLowered:
+            return String(localized: "Two rounds fell short, so your training max went down to rebuild")
+        case .exerciseEased: return String(localized: "Lighter for a while, as you chose")
+        case .easierDay: return String(localized: "An easier day, as you chose")
+        case .lighterWeek: return String(localized: "A lighter week for this muscle: fewer sets, same weight")
         }
     }
 }

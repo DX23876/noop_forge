@@ -21,9 +21,9 @@ class PhoneCallReceiver : BroadcastReceiver() {
         // Always release a silenced call even if the user turned alerts off while it rang.
         if (!PhoneCallAlerts.priority.ringing && (state != TelephonyManager.EXTRA_STATE_RINGING ||
                 !PhoneCallAlerts.enabled(app) || !NotifPrefs.getBool(app, NotifPrefs.MASTER, false))) return
-        PhoneCallAlerts.update(app, state, app.ble.wristAlerts) {
-            app.ble.state.value
-        }
+        // Without a client nothing is connected that could buzz; only the ringing state is kept.
+        val ble = app.bleIfBuilt
+        PhoneCallAlerts.update(app, state, ble?.wristAlerts) { ble?.state?.value ?: LiveState() }
     }
 }
 
@@ -92,16 +92,16 @@ internal object PhoneCallAlerts {
         NotifPrefs.prefs(context).edit().putString(NotifPrefs.PHONE_PATTERN, pattern.encoded).apply()
     }
 
-    fun update(context: Context, state: String?, alerts: WristAlertRepeater, live: () -> LiveState) {
+    fun update(context: Context, state: String?, alerts: WristAlertRepeater?, live: () -> LiveState) {
         priority.setRingingState(state == TelephonyManager.EXTRA_STATE_RINGING)
         when (state) {
-            TelephonyManager.EXTRA_STATE_RINGING -> alerts.play(key, key.id) {
+            TelephonyManager.EXTRA_STATE_RINGING -> alerts?.play(key, key.id) {
                 val strap = live()
                 if (strap.connected && strap.bonded && enabled(context) &&
                     WristAlertPolicy.canBuzz(context, strap.worn)
                 ) pattern(context) else null
             }
-            TelephonyManager.EXTRA_STATE_OFFHOOK, TelephonyManager.EXTRA_STATE_IDLE -> alerts.remove(key)
+            TelephonyManager.EXTRA_STATE_OFFHOOK, TelephonyManager.EXTRA_STATE_IDLE -> alerts?.remove(key)
         }
     }
 }

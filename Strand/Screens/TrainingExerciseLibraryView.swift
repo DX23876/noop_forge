@@ -80,8 +80,9 @@ struct TrainingExerciseLibraryView: View {
                 }
             }
 
+            let shown = filteredExercises
             Section("All exercises") {
-                if filteredExercises.isEmpty {
+                if shown.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .font(.title2)
@@ -97,7 +98,7 @@ struct TrainingExerciseLibraryView: View {
                     .padding(.vertical, 24)
                     .listRowBackground(Color.clear)
                 } else {
-                    ForEach(filteredExercises) { row($0) }
+                    ForEach(shown) { row($0) }
                 }
             }
         }
@@ -295,29 +296,37 @@ struct TrainingExerciseLibraryView: View {
         TrainingLibraryPreparation.Info(exercise).matchesMuscle(muscleId)
     }
 
-    /// In the order of the shown names: the store sorts by the English title, which reads as no order once the names
+    /// With a search the best hit first, else in the order of the shown names: the store sorts by the English title, which reads as no order once the names
     /// are translated (`ExerciseTitles`).
     private var filteredExercises: [TrainingExercise] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matching = exercises.filter { exercise in
+        let listed = exercises.filter { exercise in
             let regionMatches = region == nil || bodyRegion(exercise) == region
             let muscleMatches = muscle.map { matchesMuscle(exercise, $0) } ?? true
             let measurementMatches = measurement == nil || exercise.mode == measurement
             let equipmentMatches = equipment == "all"
                 || (equipment == "available" && matchesAvailableEquipment(exercise))
                 || exercise.equipmentIds.map(TrainingDisplayNames.canonicalEquipment).contains(equipment)
-            let queryMatches = needle.isEmpty
-                || ExerciseNameText.matches(exercise, query: needle)
-                || (exercise.primaryMuscleId?.localizedCaseInsensitiveContains(needle) ?? false)
-                || TrainingDisplayNames.muscle(exercise.primaryMuscleId).localizedCaseInsensitiveContains(needle)
-                || exercise.equipmentIds.contains { TrainingDisplayNames.equipment($0).localizedCaseInsensitiveContains(needle) }
-                || exercise.secondaryMuscleIds.contains { $0.localizedCaseInsensitiveContains(needle) }
-                || exercise.equipmentIds.contains { $0.localizedCaseInsensitiveContains(needle) }
             let favoriteMatches = !favoritesOnly || favorites.contains(exercise.id)
-            return regionMatches && muscleMatches && measurementMatches && equipmentMatches && queryMatches
-                && favoriteMatches
+            return regionMatches && muscleMatches && measurementMatches && equipmentMatches && favoriteMatches
         }
-        return ExerciseTitles.sortedByShownTitle(matching)
+        guard !needle.isEmpty else { return ExerciseTitles.sortedByShownTitle(listed) }
+        // What the words ask for first, best hit first (abbreviations, any order, a slip of the finger), then what
+        // only matches by its muscle or equipment. A near miss gives way when something matches as typed.
+        let typed = listed.filter { matches($0, needle: needle) }
+        let ranked = ExerciseSearch.ranked(needle, in: listed, recent: Set(doneBefore.map(\.id)), limit: 200)
+        let typedIds = Set(typed.map(\.id)), rankedIds = Set(ranked.map(\.id))
+        let rest = ExerciseTitles.sortedByShownTitle(typed.filter { !rankedIds.contains($0.id) })
+        return !typed.isEmpty && rankedIds.isDisjoint(with: typedIds) ? rest + ranked : ranked + rest
+    }
+
+    private func matches(_ exercise: TrainingExercise, needle: String) -> Bool {
+        ExerciseNameText.matches(exercise, query: needle)
+            || (exercise.primaryMuscleId?.localizedCaseInsensitiveContains(needle) ?? false)
+            || TrainingDisplayNames.muscle(exercise.primaryMuscleId).localizedCaseInsensitiveContains(needle)
+            || exercise.equipmentIds.contains { TrainingDisplayNames.equipment($0).localizedCaseInsensitiveContains(needle) }
+            || exercise.secondaryMuscleIds.contains { $0.localizedCaseInsensitiveContains(needle) }
+            || exercise.equipmentIds.contains { $0.localizedCaseInsensitiveContains(needle) }
     }
 
     private var equipmentOptions: [String] {

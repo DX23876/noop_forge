@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 import StrandCore
 
 /// The plan page under Nutrition (decision 2026-11-09): what the plan is, where it is heading, this week's look,
@@ -60,6 +61,9 @@ struct DietPlanView: View {
                             .frame(maxWidth: .infinity, alignment: .leading).forgeCard(padding: 12)
                     }
                     actions(plan)
+                } else if model.plan != nil, !model.loaded {
+                    // The plan is there, its figures are still being read: never the invitation to make one.
+                    ForgePageLoading(cards: 3)
                 } else {
                     empty
                 }
@@ -212,7 +216,7 @@ struct DietPlanView: View {
                     VStack(spacing: 4) {
                         Image(FoodMealPicture.assetName(m)).resizable().scaledToFill()
                             .frame(width: 72, height: 54).clipShape(.rect(cornerRadius: 10))
-                        Text(FoodText.motif(m)).font(.caption2).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                        Text(FoodText.motif(m)).font(.caption2).foregroundStyle(ForgeColor.secondary).lineLimit(1).minimumScaleFactor(0.75)
                     }
                     .frame(width: 76)
                     .accessibilityElement(children: .combine)
@@ -247,7 +251,7 @@ struct DietPlanView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
-            DietExplainCard(image: DietArt.explain("path"), title: DietText.explainStartTitle, text: DietText.explainStart)
+            DietExplainCard(image: "dietPhoto_entry", title: DietText.explainStartTitle, text: DietText.explainStart)
             Button { editing = true } label: {
                 Text("Plan your diet").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(ForgeColor.onAccent).background(ForgeColor.accent, in: .capsule)
@@ -294,6 +298,9 @@ struct DietWeekCard: View {
                 if let hold = week.hold {
                     Text(DietText.hold(hold)).font(.body)
                 } else {
+                    GoalHeroImage(name: "dietPhoto_weekly")
+                        .frame(height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner))
                     Text(message(week)).font(.body)
                     HStack {
                         if model.planWeekApplied {
@@ -338,20 +345,27 @@ struct DietPlanLine: View {
                     .frame(width: 40, height: 40).clipShape(.circle).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.text)
-                    Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
             }
             .padding(10)
-            .background(ForgeColor.fill.opacity(0.6), in: .capsule)
-            .contentShape(.capsule)
+            // A rounded box, not a capsule: the lines wrap in a long language and at large text sizes.
+            .background(ForgeColor.fill.opacity(0.6), in: .rect(cornerRadius: 30))
+            .contentShape(.rect(cornerRadius: 30))
         }
         .buttonStyle(.plain)
     }
 
     private var title: String {
-        guard let plan = model.plan, let r = model.planResult else { return String(localized: "Plan your diet") }
+        guard let plan = model.plan else { return String(localized: "Plan your diet") }
+        // The figures are read after the page is up; until then the plan's own goal names it.
+        guard let r = model.planResult else {
+            return model.loaded ? String(localized: "Plan your diet") : DietText.goal(plan.goal)
+        }
         if r.goal == .maintain || r.goal == .recomp || plan.hideNumbers { return DietText.goal(r.goal) }
         return String(localized: "\(DietText.goal(r.goal)) · \(DietText.percent(r.pacePercent)) a week")
     }

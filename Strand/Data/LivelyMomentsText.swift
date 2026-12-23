@@ -80,7 +80,7 @@ enum LivelyMomentsText {
         guard !running.isEmpty else { return [] }
         let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
                                   uniquingKeysWith: { _, b in b })
-        let language = Locale.current.language.languageCode?.identifier ?? "en"
+        let language = JournalLanguage.tag
         let name: (String) -> String = { JournalAnswers.displayName($0, languageTag: language, settings: settings) }
         let total = PatternExperiment.durationDays
         return running.map { e in
@@ -187,7 +187,7 @@ enum LivelyMomentsText {
         let yesterday = ConversationLedger.day(today, minus: 1)
         let recent = await JournalObservations.read(reader: reader, from: ConversationLedger.day(today, minus: 30), to: today)
         guard recent.contains(where: { $0.provenance == .wearer }) else { return false }
-        let language = Locale.current.language.languageCode?.identifier ?? "en"
+        let language = JournalLanguage.tag
         let page = await JournalBook.dayPage(reader: reader, day: yesterday, today: today, languageTag: language)
         return JournalBook.morningDue(yesterday: page, today: today, shownOn: nil, hour: 8, hasHistory: true)
     }

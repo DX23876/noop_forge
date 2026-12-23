@@ -1775,7 +1775,7 @@ struct SleepView: View {
 
     private func efficiencyText(_ night: Night) -> String {
         let e = efficiencyPct(night)
-        return e.map { "\(Int($0.rounded()))%" } ?? "—"
+        return e.map { UnitFormatter.percent($0) } ?? "—"
     }
 
     /// Efficiency in percent, through the one resolver every sleep screen reads (`Night.efficiencyPct`,
