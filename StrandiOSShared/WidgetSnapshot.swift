@@ -202,9 +202,8 @@ public struct WidgetSnapshot: Codable, Equatable {
     /// A snapshot older than the watch's staleness rule (`ScoreFreshness.isStale`, about a day and a half: the app has
     /// not run) states no score at all; each widget names the age instead (`chargeAge`, `restAge`), as the watch does.
     public func forDisplay(now: Date = Date(), calendar: Calendar = .current) -> WidgetSnapshot {
-        func day(_ d: Date) -> Int { WidgetSnapshot.localDayNumber(d.addingTimeInterval(-4 * 3600), calendar: calendar) }
         let stale = scoresStale(now: now)
-        guard stale || day(updated) != day(now) else { return self }
+        guard stale || WidgetDay.key(updated, calendar: calendar) != WidgetDay.key(now, calendar: calendar) else { return self }
         var copy = self
         copy.effort = nil
         copy.effortDisplay = nil
@@ -351,7 +350,8 @@ public struct WidgetSnapshot: Codable, Equatable {
         return gregorian
     }
 
-    /// A live-only update may reuse score fields only within the same local calendar day. At rollover,
+    /// A live-only update may reuse score fields only within the same local calendar day and the same app day, which
+    /// rolls at 04:00: a strap streaming all night otherwise kept yesterday's Effort past 04:00. At rollover,
     /// the full publisher must resolve `Repository.widgetAnchor` again so yesterday's Charge/Rest cannot
     /// be carried forward indefinitely by a stream of HR updates. Calendar is injectable for deterministic
     /// tests; production uses the user's current calendar and time zone.
@@ -359,5 +359,6 @@ public struct WidgetSnapshot: Codable, Equatable {
                                             calendar: Calendar = .current) -> Bool {
         guard let previous else { return true }
         return !calendar.isDate(previous.updated, inSameDayAs: now)
+            || WidgetDay.key(previous.updated, calendar: calendar) != WidgetDay.key(now, calendar: calendar)
     }
 }

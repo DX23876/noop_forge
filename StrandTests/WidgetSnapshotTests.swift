@@ -1,4 +1,5 @@
 import XCTest
+import StrandCore
 import StrandDesign
 
 final class WidgetSnapshotTests: XCTestCase {
@@ -177,6 +178,28 @@ final class WidgetSnapshotTests: XCTestCase {
             previous: previous, now: nextDay, calendar: calendar))
         XCTAssertTrue(WidgetSnapshot.liveUpdateRequiresFullBuild(
             previous: nil, now: nextDay, calendar: calendar))
+    }
+
+    /// A strap that streams all night crosses 04:00 without a new calendar day: the first tick after it builds in full.
+    func testLiveUpdateRequiresFullBuildAfterTheAppsDayRollsAtFour() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let threeFifty = Date(timeIntervalSince1970: TimeInterval(20_000 * 86_400 + 3 * 3600 + 50 * 60))
+        let previous = renderedSnapshot(updated: threeFifty)
+        XCTAssertFalse(WidgetSnapshot.liveUpdateRequiresFullBuild(
+            previous: previous, now: threeFifty.addingTimeInterval(5 * 60), calendar: calendar))
+        XCTAssertTrue(WidgetSnapshot.liveUpdateRequiresFullBuild(
+            previous: previous, now: threeFifty.addingTimeInterval(11 * 60), calendar: calendar))
+    }
+
+    /// The widgets' day (`WidgetDay`, StrandDesign) and the app's (`LogicalDay`, StrandCore) are one rule, hour by hour
+    /// over a year, the nights the clocks change included.
+    func testTheWidgetsDayIsTheAppsDay() {
+        var now = Date(timeIntervalSince1970: 1_767_225_600)
+        for _ in 0..<(366 * 24) {
+            XCTAssertEqual(WidgetDay.key(now), LogicalDay.key(now))
+            now.addTimeInterval(3_600)
+        }
     }
 
     /// Effort belongs to one day, which rolls at 04:00; Charge and Rest are carried.

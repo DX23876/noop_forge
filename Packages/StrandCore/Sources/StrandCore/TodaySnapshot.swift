@@ -198,6 +198,16 @@ public struct TodaySnapshot: Equatable, Sendable {
         return days.last(where: { $0.day == logicalKey })
     }
 
+    /// The day Today is about at `now`, as a date to count back from: the calendar day once its night is banked
+    /// (`resolveTodayRow`), otherwise the logical day. The home-screen widgets' day series end here, so between
+    /// midnight and 04:00 the evening's Effort and steps are still today's there, as on Today.
+    public static func anchorDate(days: [DailyMetric], now: Date, calendar: Calendar = .current) -> Date {
+        let logical = LogicalDay.date(now, calendar: calendar)
+        let localKey = StoreReader.localDayKey(now)
+        let row = resolveTodayRow(days: days, logicalKey: StoreReader.localDayKey(logical), localKey: localKey)
+        return row?.day == localKey ? now : logical
+    }
+
     /// Today's row, the recovery row the off-page surfaces carry (#911) and the metric row they read Rest and
     /// Effort from.
     public static func resolveRows(days: [DailyMetric], logicalKey: String, localKey: String)

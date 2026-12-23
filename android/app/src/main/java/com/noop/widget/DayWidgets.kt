@@ -43,6 +43,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.noop.R
 import com.noop.ui.MainActivity
+import com.noop.ui.logicalDayKeyNow
 import org.json.JSONObject
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -73,6 +74,8 @@ object DayWidgets {
     suspend fun refreshEnergy(context: Context) {
         val app = context.applicationContext
         if (!placed(app, EnergyWidgetReceiver::class.java) || !com.noop.core.SwiftCore.available) return
+        // Energy is counted by the calendar day in the core (`energy.today`), unlike food: the strap's daily burn starts
+        // at midnight, and the Energy card on Today reads the same day.
         val today = LocalDate.now().toString()
         val dismissed = runCatching { com.noop.ui.forge.dismissedTrainingWorkouts(app) }.getOrDefault(emptyList())
         // The Today card's own read (`energy.today`), so the widget and the card name one figure.
@@ -87,11 +90,12 @@ object DayWidgets {
         runCatching { EnergyGlanceWidget().updateAll(app) }
     }
 
-    /** Today's eating from the Food page; only today's day is published, as the iPhone does. */
+    /** Today's eating from the Food page; only today's day is published, as the iPhone does. The day is the app's own,
+     *  which rolls at 04:00 ([logicalDayKeyNow]), as the Food page keys it. */
     suspend fun publishFood(context: Context, day: String, totals: Map<String, Double>, goal: Double?, proteinGoal: Double?,
                             carbsGoal: Double?, fatGoal: Double?) {
         val app = context.applicationContext
-        if (day != LocalDate.now().toString() || !placed(app, FoodWidgetReceiver::class.java)) return
+        if (day != logicalDayKeyNow() || !placed(app, FoodWidgetReceiver::class.java)) return
         val json = JSONObject().put("day", day).put("eaten", totals["energy_kcal"] ?: 0.0)
             .put("protein", totals["protein_g"] ?: 0.0).put("carbs", totals["carbs_g"] ?: 0.0).put("fat", totals["fat_g"] ?: 0.0)
             .apply { goal?.let { put("goal", it) }; proteinGoal?.let { put("proteinGoal", it) }
@@ -116,12 +120,15 @@ object DayWidgets {
         }.getOrNull() }
 
     internal fun food(context: Context): Food? = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        .getString(KEY_FOOD, null)?.let { raw -> runCatching {
-            val o = JSONObject(raw)
-            fun d(k: String) = if (o.has(k)) o.getDouble(k) else null
-            Food(o.getString("day"), o.getDouble("eaten"), d("goal"), o.getDouble("protein"), o.getDouble("carbs"), o.getDouble("fat"),
-                 d("proteinGoal"), d("carbsGoal"), d("fatGoal")).takeIf { it.day == LocalDate.now().toString() }
-        }.getOrNull() }
+        .getString(KEY_FOOD, null)?.let { parseFood(it) }
+
+    /** The stored eating when it is [today]'s: food logged at 23:00 is still today's at 01:00, as on the Food page. */
+    internal fun parseFood(raw: String, today: String = logicalDayKeyNow()): Food? = runCatching {
+        val o = JSONObject(raw)
+        fun d(k: String) = if (o.has(k)) o.getDouble(k) else null
+        Food(o.getString("day"), o.getDouble("eaten"), d("goal"), o.getDouble("protein"), o.getDouble("carbs"), o.getDouble("fat"),
+             d("proteinGoal"), d("carbsGoal"), d("fatGoal")).takeIf { it.day == today }
+    }.getOrNull()
 
     /** The coach brief's first sentence, as the iPhone's Forge Today widget shows it. */
     internal fun briefLine(context: Context): String? {
