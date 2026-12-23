@@ -450,6 +450,8 @@ public enum AnalysisRecipe {
     // where a kept frame or the same second's record shows them (`WhoopStore.repairWhoop4StandInBeats`, a legacy
     // repair); the rest stay beats. Every day is scored again by the standard rebuild. AI-41 is in no
     // release yet; the bump is its own (owner decision 2026-12-23) so a build that already ran AI-41 rebuilds too.
+    // AI-42 also reads a night's skin temperature on the scale its own rows show (`skinTempFamily(of:)`) instead of
+    // the registered model's, so nights from before a change between a 4.0 and a 5.0/MG get theirs back.
     public static let currentVersion = 42
 
     /// The first recipe whose migration is the full rebuild. Repairs of stored inputs (`LegacyRepair`) are owed by

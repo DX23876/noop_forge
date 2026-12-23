@@ -2559,7 +2559,11 @@ public final class DailyAnalysis {
                 // register on the right scale (5/MG banks centidegrees, a WHOOP 4.0 v24 banks a raw ADC). The
                 // registry knows each device's model; unknown/non-WHOOP owners fall back to `.whoop5` (the prior
                 // /100 behaviour), so this only changes the mapping for a device positively identified as a 4.0.
-                let skinFamily = Self.skinTempFamily(forOwner: owner, devices: regDevices)
+                // The night's own rows come first: the registry names the strap this id stands for today.
+                let skinFamily = Self.skinTempFamily(forOwner: owner, devices: regDevices, samples: skin)
+                if let line = Self.skinTempFamilyLine(day: day, owner: owner, devices: regDevices, samples: skin) {
+                    skippedDayLines.append(line)
+                }
                 // #1467: the worn-gate timestamp tolerance for this owner (0 for WHOOP, byte-identical).
                 let skinWornToleranceSec = Self.skinTempWornToleranceSec(forOwner: owner, devices: regDevices)
                 // No WHOOP 4.0 anchor scan: the 4.0 banks decidegrees at @76 and `skinTempCelsius` ignores the
@@ -4928,6 +4932,32 @@ public final class DailyAnalysis {
         // Non-WHOOP owner (nil) shares the non-4.0 temp scale, so coalesce to `.whoop5` — same conversion
         // as before; the brand-aware resolver just no longer mislabels the owner as a WHOOP (#1086).
         return DeviceFamily.forRegistryDevice(model: d?.model, brand: d?.brand) ?? .whoop5
+    }
+
+    /// The scale of one night: what its rows show (`skinTempFamily(of:)`), else the registered model. The fallback
+    /// can only cost a temperature, never invent one: on the wrong scale no row reaches the 28–42 °C worn range.
+    public nonisolated static func skinTempFamily(forOwner owner: String, devices: [PairedDevice],
+                                                  samples: [SkinTempSample]) -> DeviceFamily {
+        let registered = skinTempFamily(forOwner: owner, devices: devices)
+        if let d = devices.first(where: { $0.id == owner }),
+           DeviceFamily.forRegistryDevice(model: d.model, brand: d.brand) == nil { return registered }
+        return WhoopProtocol.skinTempFamily(of: samples) ?? registered
+    }
+
+    /// Always-on line for a night whose rows disagree with the registered model, or whose scale nothing names. nil
+    /// for every other night.
+    nonisolated static func skinTempFamilyLine(day: String, owner: String, devices: [PairedDevice],
+                                               samples: [SkinTempSample]) -> String? {
+        guard !samples.isEmpty else { return nil }
+        let registered = skinTempFamily(forOwner: owner, devices: devices)
+        if WhoopProtocol.skinTempFamily(of: samples) == nil, !devices.contains(where: { $0.id == owner }) {
+            return "skinTemp day=\(day) rows=\(samples.count): neither the rows nor the device list say which strap "
+                + "generation wrote them"
+        }
+        let used = skinTempFamily(forOwner: owner, devices: devices, samples: samples)
+        guard used != registered else { return nil }
+        return "skinTemp day=\(day) rows=\(samples.count) read as \(used), as the rows show; the device list says "
+            + "\(registered)"
     }
 
     /// #1467: the skin-temp "worn" gate's timestamp tolerance for `owner` — 0 (exact match) for a WHOOP

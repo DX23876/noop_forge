@@ -263,6 +263,27 @@ public func skinTempCelsius(raw: Int, family: DeviceFamily,
     }
 }
 
+/// Which strap generation wrote these skin-temperature rows, read from the rows themselves, or nil when they do not
+/// say. The registry names the strap an id stands for TODAY, so a night from before a change of strap was read on the
+/// wrong scale and lost its temperature.
+///
+/// The two scales never meet: a 4.0 banks `@76` decidegrees, 200–450 on a wrist, and what older builds banked from
+/// `@72` ends at 2047. A 5/MG banks centidegrees, where 200–450 would be a wrist at 2–4.5 °C and a worn one reads far
+/// above 2047; only a 5/MG fills the two auxiliary channels. More than half of the rows have to agree.
+public func skinTempFamily(of samples: [SkinTempSample]) -> DeviceFamily? {
+    var whoop5 = 0, whoop4 = 0
+    for s in samples {
+        if s.aux1Raw != nil || s.aux2Raw != nil || s.raw > 2047 {
+            whoop5 += 1
+        } else if s.raw >= Whoop4SkinTemp.wornMinRaw && s.raw <= Whoop4SkinTemp.wornMaxRaw {
+            whoop4 += 1
+        }
+    }
+    if whoop5 * 2 > samples.count { return .whoop5 }
+    if whoop4 * 2 > samples.count { return .whoop4 }
+    return nil
+}
+
 /// WHOOP 4.0 (v24) skin-temp constants (#938). Kept in lockstep with the Android `Whoop4SkinTemp`.
 public enum Whoop4SkinTemp {
     /// The `@76` decidegree value of a typical worn nocturnal wrist (33.0 °C). Kept as the default
