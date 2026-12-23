@@ -90,6 +90,24 @@ DEFAULT_CHROME = {
 }
 CHROME_KEYS = tuple(DEFAULT_CHROME)
 
+# The data palette beside Charge, Effort and Rest (optional group, every key optional). A key a theme leaves out keeps
+# what the code draws for the wearer's chart style (`StrandPalette`), so there is no default colour here: the older
+# themes carry no `palette` and draw exactly as before. Colours with a fixed meaning across themes (the food
+# macronutrients, heart-rate zones, the coloured ring style's traffic light, sleep stages, cycle phases) are not here.
+PALETTE_KEYS = (
+    "chargeLine", "effortLine", "restLine",            # the chart and tile colours of the three scores
+    "ringEffort", "ringRest",                          # the living rings of Effort and Rest
+    "chargeDepleted", "chargeLow", "chargeModerate", "chargePrimed", "chargePeak",  # Charge's ring per band
+    "metricCyan", "metricPurple", "metricAmber", "metricRose",                      # the per-measure accents
+)
+# How controls and menu symbols are drawn (optional group, every key optional; defaults are the drawing before themes).
+CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain")}
+DEFAULT_CONTROLS = {"buttons": "tinted", "icons": "tile"}
+# A section's title (optional group, every key optional): the defaults are the bold title3 in primary text.
+TEXT_STYLES = ("largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote",
+               "caption", "caption2")
+TEXT_TONES = ("primary", "secondary", "tertiary")
+DEFAULT_SECTION_LABEL = {"uppercase": False, "tracking": 0.0, "style": "title3", "role": "section", "tone": "primary"}
 # The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
 LIMITS = {
     "radius": (0.0, 32.0),
@@ -122,8 +140,8 @@ HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
 ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 
 TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
-            "scene", "chrome"}
-OPTIONAL_TOP_KEYS = {"washes", "scene", "chrome"}
+            "scene", "chrome", "palette", "controls", "sectionLabel"}
+OPTIONAL_TOP_KEYS = {"washes", "scene", "chrome", "palette", "controls", "sectionLabel"}
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
 RING_KEYS = {"trackOpacity", "cap", "thickness"}
 
@@ -170,6 +188,11 @@ def contrast_failures(theme: dict) -> list[str]:
     out = []
     for scheme in ("light", "dark"):
         fills = [(name, c[name][scheme]) for name in ("canvas", "surface", "surfaceTop", "surfaceBottom", "inset")]
+        # A card under a glass gradient is lighter at its top than its plain fill: check text on the lit top too.
+        glass = (theme.get("card") or {}).get("glass")
+        if glass:
+            lit = composite("#FFFFFF" + format(round(glass["top"] * 255), "02X"), c["surface"][scheme])
+            fills.append(("surface under glass", "#" + "".join(format(round(v * 255), "02X") for v in lit)))
         for text, floor in (("primaryText", 12.0), ("secondaryText", 4.5), ("tertiaryText", 4.5)):
             for fill_name, fill in fills:
                 r = contrast_ratio(c[text][scheme], fill)
@@ -328,9 +351,36 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         _keys(chrome, set(CHROME_KEYS), f"{tid}.chrome", optional=frozenset(CHROME_KEYS))
         chrome = {k: _pair(chrome[k], f"{tid}.chrome.{k}") for k in CHROME_KEYS if k in chrome}
 
+    palette = raw.get("palette")
+    if palette is not None:
+        _keys(palette, set(PALETTE_KEYS), f"{tid}.palette", optional=frozenset(PALETTE_KEYS))
+        palette = {k: _pair(palette[k], f"{tid}.palette.{k}") for k in PALETTE_KEYS if k in palette}
+    controls = raw.get("controls")
+    if controls is not None:
+        _keys(controls, set(CONTROL_OPTIONS), f"{tid}.controls", optional=frozenset(CONTROL_OPTIONS))
+        for k, v in controls.items():
+            if v not in CONTROL_OPTIONS[k]:
+                raise ThemeError(f"{tid}.controls.{k}: one of {CONTROL_OPTIONS[k]}")
+        controls = {**DEFAULT_CONTROLS, **controls}
+    section_label = raw.get("sectionLabel")
+    if section_label is not None:
+        _keys(section_label, set(DEFAULT_SECTION_LABEL), f"{tid}.sectionLabel",
+              optional=frozenset(DEFAULT_SECTION_LABEL))
+        sl = {**DEFAULT_SECTION_LABEL, **section_label}
+        if not isinstance(sl["uppercase"], bool):
+            raise ThemeError(f"{tid}.sectionLabel.uppercase: true or false")
+        if sl["style"] not in TEXT_STYLES:
+            raise ThemeError(f"{tid}.sectionLabel.style: one of {TEXT_STYLES}")
+        if sl["role"] not in FONT_ROLES:
+            raise ThemeError(f"{tid}.sectionLabel.role: one of {FONT_ROLES}")
+        if sl["tone"] not in TEXT_TONES:
+            raise ThemeError(f"{tid}.sectionLabel.tone: one of {TEXT_TONES}")
+        sl["tracking"] = ranged(sl["tracking"], "tracking", f"{tid}.sectionLabel.tracking")
+        section_label = sl
+
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
             "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes,
-            "scene": scene, "chrome": chrome}
+            "scene": scene, "chrome": chrome, "palette": palette, "controls": controls, "sectionLabel": section_label}
 
 
 def _sky(value, where: str) -> list:
@@ -456,6 +506,16 @@ def emit_swift(themes: list[dict]) -> str:
             groups += f",\n        scene: {scene(t['scene'], '            ')}"
         if t["chrome"] is not None:
             groups += f",\n        chrome: {chrome(t['chrome'], '            ')}"
+        if t.get("palette") is not None:
+            groups += ",\n        palette: ThemePalette(\n" + ",\n".join(
+                f"            {k}: {pair(t['palette'][k])}" for k in PALETTE_KEYS if k in t["palette"]) + ")"
+        if t.get("controls") is not None:
+            groups += (f",\n        controls: ThemeControls(buttons: .{t['controls']['buttons']}, "
+                       f"icons: .{t['controls']['icons']})")
+        if t.get("sectionLabel") is not None:
+            sl = t["sectionLabel"]
+            groups += (f",\n        sectionLabel: ThemeSectionLabel(uppercase: {'true' if sl['uppercase'] else 'false'}, "
+                       f"tracking: {num(sl['tracking'])}, style: .{sl['style']}, role: .{sl['role']}, tone: .{sl['tone']})")
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -545,6 +605,17 @@ def emit_kotlin(themes: list[dict]) -> str:
             groups += f"        scene = {scene(t['scene'], '            ', '        ')},\n"
         if t["chrome"] is not None:
             groups += f"        chrome = {chrome(t['chrome'], '            ', '        ')},\n"
+        if t.get("palette") is not None:
+            groups += ("        palette = ThemePalette(\n" + "".join(
+                f"            {k} = {pair(t['palette'][k])},\n" for k in PALETTE_KEYS if k in t["palette"]) + "        ),\n")
+        if t.get("controls") is not None:
+            groups += (f"        controls = ThemeControls(buttons = ThemeButtonFill.{CONTROL_ENUM[t['controls']['buttons']]}, "
+                       f"icons = ThemeIconStyle.{CONTROL_ENUM[t['controls']['icons']]}),\n")
+        if t.get("sectionLabel") is not None:
+            sl = t["sectionLabel"]
+            groups += (f"        sectionLabel = ThemeSectionLabel(uppercase = {'true' if sl['uppercase'] else 'false'}, "
+                       f"tracking = {num(sl['tracking'])}f, style = \"{sl['style']}\", role = \"{sl['role']}\", "
+                       f"tone = \"{sl['tone']}\"),\n")
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"
@@ -598,6 +669,7 @@ def emit_kotlin(themes: list[dict]) -> str:
 
 
 WEIGHT_ENUM = {w: re.sub(r"(?<!^)([A-Z])", r"_\1", w).upper() for w in WEIGHTS}
+CONTROL_ENUM = {v: re.sub(r"(?<!^)([A-Z])", r"_\1", v).upper() for opts in CONTROL_OPTIONS.values() for v in opts}
 
 
 def generate(themes: list[dict]) -> dict[Path, str]:

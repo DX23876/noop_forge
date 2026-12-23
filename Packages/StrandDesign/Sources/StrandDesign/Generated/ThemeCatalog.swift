@@ -278,17 +278,17 @@ public enum ThemeCatalog {
                 accent: .init(light: "#17A2E6", dark: "#17A2E6"),
                 onAccent: .init(light: "#04121A", dark: "#04121A"),
                 primaryText: .init(light: "#EDF1EF", dark: "#EDF1EF"),
-                secondaryText: .init(light: "#EDF1EFB3", dark: "#EDF1EFB3"),
-                tertiaryText: .init(light: "#EDF1EF8C", dark: "#EDF1EF8C"),
-                charge: .init(light: "#3DDC97", dark: "#3DDC97"),
+                secondaryText: .init(light: "#EDF1EFC2", dark: "#EDF1EFC2"),
+                tertiaryText: .init(light: "#EDF1EF9E", dark: "#EDF1EF9E"),
+                charge: .init(light: "#4FB3EA", dark: "#4FB3EA"),
                 effort: .init(light: "#F2B45C", dark: "#F2B45C"),
                 rest: .init(light: "#8B99D6", dark: "#8B99D6"),
-                chargeInk: .init(light: "#7FE3B4", dark: "#7FE3B4"),
+                chargeInk: .init(light: "#9BD3F2", dark: "#9BD3F2"),
                 effortInk: .init(light: "#F7CD8F", dark: "#F7CD8F"),
                 restInk: .init(light: "#B4BEE6", dark: "#B4BEE6")),
         fonts: ThemeFontSet(
                 figure: .init(family: "Outfit", weight: .light, tracking: 0),
-                title: .init(family: "Outfit", weight: .light, tracking: 0),
+                title: .init(family: "Outfit", weight: .regular, tracking: 0),
                 section: .init(family: "Outfit", weight: .regular, tracking: 0),
                 headline: .init(family: "Instrument Sans", weight: .semibold, tracking: 0),
                 body: .init(family: "Instrument Sans", weight: .regular, tracking: 0),
@@ -314,7 +314,24 @@ public enum ThemeCatalog {
         chrome: ThemeChrome(
             tileGloss: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
             ringHighlight: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
-            onAccentFixed: .init(light: "#04121A", dark: "#04121A")))
+            onAccentFixed: .init(light: "#04121A", dark: "#04121A")),
+        palette: ThemePalette(
+            chargeLine: .init(light: "#4FB3EA", dark: "#4FB3EA"),
+            effortLine: .init(light: "#F2B45C", dark: "#F2B45C"),
+            restLine: .init(light: "#8B99D6", dark: "#8B99D6"),
+            ringEffort: .init(light: "#F2B45C", dark: "#F2B45C"),
+            ringRest: .init(light: "#8B99D6", dark: "#8B99D6"),
+            chargeDepleted: .init(light: "#E07A88", dark: "#E07A88"),
+            chargeLow: .init(light: "#7C95C9", dark: "#7C95C9"),
+            chargeModerate: .init(light: "#5AA7DE", dark: "#5AA7DE"),
+            chargePrimed: .init(light: "#3FB0EC", dark: "#3FB0EC"),
+            chargePeak: .init(light: "#7DD3F7", dark: "#7DD3F7"),
+            metricCyan: .init(light: "#5CC6D4", dark: "#5CC6D4"),
+            metricPurple: .init(light: "#8B99D6", dark: "#8B99D6"),
+            metricAmber: .init(light: "#F2B45C", dark: "#F2B45C"),
+            metricRose: .init(light: "#E07A88", dark: "#E07A88")),
+        controls: ThemeControls(buttons: .filledPill, icons: .plain),
+        sectionLabel: ThemeSectionLabel(uppercase: true, tracking: 1.4, style: .caption, role: .label, tone: .tertiary))
 }
 
 /// The ranges an imported theme's numbers are clamped to.

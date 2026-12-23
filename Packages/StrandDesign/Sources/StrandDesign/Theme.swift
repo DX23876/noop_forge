@@ -442,6 +442,192 @@ extension ThemeColorPair {
     }
 }
 
+/// The data palette beside Charge, Effort and Rest: the chart and tile colours of the three scores, the living rings,
+/// Charge's ring per band and the per-measure accents. Every key is optional; one a theme leaves out keeps what
+/// `StrandPalette` draws for the wearer's chart style, so the older themes, which carry no palette, draw as before.
+/// Colours with a fixed meaning across themes (food macronutrients, heart-rate zones, the coloured ring style's
+/// traffic light, sleep stages, cycle phases) are not themed.
+public struct ThemePalette: Hashable, Codable, Sendable {
+    public let chargeLine, effortLine, restLine: ThemeColorPair?
+    public let ringEffort, ringRest: ThemeColorPair?
+    public let chargeDepleted, chargeLow, chargeModerate, chargePrimed, chargePeak: ThemeColorPair?
+    public let metricCyan, metricPurple, metricAmber, metricRose: ThemeColorPair?
+
+    public init(chargeLine: ThemeColorPair? = nil, effortLine: ThemeColorPair? = nil, restLine: ThemeColorPair? = nil,
+                ringEffort: ThemeColorPair? = nil, ringRest: ThemeColorPair? = nil,
+                chargeDepleted: ThemeColorPair? = nil, chargeLow: ThemeColorPair? = nil,
+                chargeModerate: ThemeColorPair? = nil, chargePrimed: ThemeColorPair? = nil,
+                chargePeak: ThemeColorPair? = nil, metricCyan: ThemeColorPair? = nil,
+                metricPurple: ThemeColorPair? = nil, metricAmber: ThemeColorPair? = nil,
+                metricRose: ThemeColorPair? = nil) {
+        self.chargeLine = chargeLine
+        self.effortLine = effortLine
+        self.restLine = restLine
+        self.ringEffort = ringEffort
+        self.ringRest = ringRest
+        self.chargeDepleted = chargeDepleted
+        self.chargeLow = chargeLow
+        self.chargeModerate = chargeModerate
+        self.chargePrimed = chargePrimed
+        self.chargePeak = chargePeak
+        self.metricCyan = metricCyan
+        self.metricPurple = metricPurple
+        self.metricAmber = metricAmber
+        self.metricRose = metricRose
+    }
+
+    /// The colour the active theme gives `key` in the new design; nil keeps the chart style's own colour (every
+    /// older theme, and the shipped design always).
+    public static func active(_ key: KeyPath<ThemePalette, ThemeColorPair?>) -> Color? {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?[keyPath: key] else { return nil }
+        return pair.color
+    }
+
+    /// Charge's band colour from the active theme, or nil to keep the chart style's.
+    public static func activeCharge(_ band: ChargeBand) -> Color? {
+        switch band {
+        case .depleted: return active(\.chargeDepleted)
+        case .low: return active(\.chargeLow)
+        case .moderate: return active(\.chargeModerate)
+        case .primed: return active(\.chargePrimed)
+        case .peak: return active(\.chargePeak)
+        }
+    }
+
+    /// A deeper and a brighter tone of a themed line colour, for the two-stop domain gradients.
+    public static func activeTone(_ key: KeyPath<ThemePalette, ThemeColorPair?>, deeper: Bool) -> Color? {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?[keyPath: key] else { return nil }
+        let toward = ThemeColorPair(light: deeper ? "#000000" : "#FFFFFF", dark: deeper ? "#000000" : "#FFFFFF")
+        return pair.mixed(with: toward, amount: deeper ? 0.22 : 0.28).color
+    }
+}
+
+/// How a screen's main button is filled.
+public enum ThemeButtonFill: String, Codable, Sendable, CaseIterable {
+    /// The accent washed behind accent text (the drawing before themes).
+    case tinted
+    /// A capsule filled with the accent, its text in `onAccent`.
+    case filledPill
+}
+
+/// How a menu row's symbol is drawn.
+public enum ThemeIconStyle: String, Codable, Sendable, CaseIterable {
+    /// On a coloured tile in its topic's colour (the drawing before themes).
+    case tile
+    /// A line symbol in the theme's accent, no tile; a colour that means something (a destructive red) stays.
+    case plain
+}
+
+/// How controls and menu symbols are drawn. Either key may be left out of a theme file and takes its default.
+public struct ThemeControls: Hashable, Codable, Sendable {
+    public let buttons: ThemeButtonFill
+    public let icons: ThemeIconStyle
+
+    public init(buttons: ThemeButtonFill = .tinted, icons: ThemeIconStyle = .tile) {
+        self.buttons = buttons
+        self.icons = icons
+    }
+
+    private enum CodingKeys: String, CodingKey { case buttons, icons }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(buttons: try c.decodeIfPresent(ThemeButtonFill.self, forKey: .buttons) ?? .tinted,
+                  icons: try c.decodeIfPresent(ThemeIconStyle.self, forKey: .icons) ?? .tile)
+    }
+
+    /// The drawing before themes.
+    public static let standard = ThemeControls()
+
+    /// The controls the new design draws with now: the active theme's, the standard ones in the shipped design.
+    public static var active: ThemeControls {
+        NoopVisualStyle.skin == .forge ? (ThemeStore.active.controls ?? .standard) : .standard
+    }
+}
+
+/// A text style by name, for theme data.
+public enum ThemeTextStyle: String, Codable, Sendable, CaseIterable {
+    case largeTitle, title, title2, title3, headline, body, callout, subheadline, footnote, caption, caption2
+
+    public var textStyle: Font.TextStyle {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .body: return .body
+        case .callout: return .callout
+        case .subheadline: return .subheadline
+        case .footnote: return .footnote
+        case .caption: return .caption
+        case .caption2: return .caption2
+        }
+    }
+}
+
+/// Which of the three text colours a label takes.
+public enum ThemeTextTone: String, Codable, Sendable, CaseIterable {
+    case primary, secondary, tertiary
+}
+
+extension ThemeFonts.Role: Codable {}
+
+/// A section's title over a group of cards: case, tracking, text style, font role and colour. Every key may be left out
+/// of a theme file; the defaults are the bold title3 in primary text drawn before themes.
+public struct ThemeSectionLabel: Hashable, Codable, Sendable {
+    public let uppercase: Bool
+    public let tracking: Double
+    public let style: ThemeTextStyle
+    public let role: ThemeFonts.Role
+    public let tone: ThemeTextTone
+
+    public init(uppercase: Bool = false, tracking: Double = 0, style: ThemeTextStyle = .title3,
+                role: ThemeFonts.Role = .section, tone: ThemeTextTone = .primary) {
+        self.uppercase = uppercase
+        self.tracking = tracking
+        self.style = style
+        self.role = role
+        self.tone = tone
+    }
+
+    private enum CodingKeys: String, CodingKey { case uppercase, tracking, style, role, tone }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(uppercase: try c.decodeIfPresent(Bool.self, forKey: .uppercase) ?? false,
+                  tracking: try c.decodeIfPresent(Double.self, forKey: .tracking) ?? 0,
+                  style: try c.decodeIfPresent(ThemeTextStyle.self, forKey: .style) ?? .title3,
+                  role: try c.decodeIfPresent(ThemeFonts.Role.self, forKey: .role) ?? .section,
+                  tone: try c.decodeIfPresent(ThemeTextTone.self, forKey: .tone) ?? .primary)
+    }
+
+    /// The section title drawn before themes.
+    public static let standard = ThemeSectionLabel()
+
+    public var isStandard: Bool { self == .standard }
+
+    /// The section label the new design draws with now: the active theme's, the standard one in the shipped design.
+    public static var active: ThemeSectionLabel {
+        NoopVisualStyle.skin == .forge ? (ThemeStore.active.sectionLabel ?? .standard) : .standard
+    }
+
+    /// The label's font: under the standard label exactly `ForgeFont.section` (title3 bold), else its role at its style.
+    public var font: Font {
+        isStandard ? ThemeFonts.font(.section, style: .title3, defaultWeight: .bold)
+                   : ThemeFonts.font(role, style: style.textStyle, defaultWeight: .semibold)
+    }
+
+    /// The label's colour, from the theme's text colours.
+    public var color: Color {
+        switch tone {
+        case .primary: return NoopVisualStyle.themed(\.primaryText)
+        case .secondary: return NoopVisualStyle.themed(\.secondaryText)
+        case .tertiary: return NoopVisualStyle.themed(\.tertiaryText)
+        }
+    }
+}
+
 /// One theme.
 public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let id: String
@@ -460,10 +646,20 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let scene: ThemeScene?
     /// The chrome's small colours; nil, or a key left out, takes `ThemeCatalog.defaultChrome`.
     public let chrome: ThemeChrome?
+    /// The data palette; nil, or a key left out, keeps the chart style's colour.
+    public let palette: ThemePalette?
+    /// How controls and menu symbols are drawn; nil is `ThemeControls.standard`.
+    public let controls: ThemeControls?
+    /// A section's title; nil is `ThemeSectionLabel.standard`.
+    public let sectionLabel: ThemeSectionLabel?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
                 radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
-                washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil) {
+                washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil,
+                palette: ThemePalette? = nil, controls: ThemeControls? = nil, sectionLabel: ThemeSectionLabel? = nil) {
+        self.palette = palette
+        self.controls = controls
+        self.sectionLabel = sectionLabel
         self.scene = scene
         self.chrome = chrome
         self.id = id
@@ -527,7 +723,11 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                  glass: card.glass.map { ThemeGlass(top: c($0.top, op), bottom: c($0.bottom, op)) }),
             ring: ThemeRingStyle(trackOpacity: ring.trackOpacity.map { c($0, op) }, cap: ring.cap,
                                  thickness: c(ring.thickness, ThemeLimits.ringThickness)),
-            washes: washes, scene: scene, chrome: chrome)
+            washes: washes, scene: scene, chrome: chrome, palette: palette, controls: controls,
+            sectionLabel: sectionLabel.map {
+                ThemeSectionLabel(uppercase: $0.uppercase, tracking: c($0.tracking, ThemeLimits.tracking), style: $0.style,
+                                  role: $0.role, tone: $0.tone)
+            })
     }
 }
 

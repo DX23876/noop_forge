@@ -217,6 +217,51 @@ data class ThemeChrome(
     val tabSleep: ForgeColor? = null, val tabHealth: ForgeColor? = null, val tabOther: ForgeColor? = null,
 )
 
+/**
+ * The data palette beside Charge, Effort and Rest (iOS `ThemePalette`): the scores' chart and tile colours, the living
+ * rings, Charge's ring per band and the per-measure accents. A key left null keeps the chart style's own colour, so a
+ * theme without a palette draws as before. Colours with a fixed meaning (food macronutrients, heart-rate zones, the
+ * coloured ring style, sleep stages, cycle phases) are not themed.
+ */
+@Immutable
+data class ThemePalette(
+    val chargeLine: ForgeColor? = null, val effortLine: ForgeColor? = null, val restLine: ForgeColor? = null,
+    val ringEffort: ForgeColor? = null, val ringRest: ForgeColor? = null,
+    val chargeDepleted: ForgeColor? = null, val chargeLow: ForgeColor? = null, val chargeModerate: ForgeColor? = null,
+    val chargePrimed: ForgeColor? = null, val chargePeak: ForgeColor? = null,
+    val metricCyan: ForgeColor? = null, val metricPurple: ForgeColor? = null, val metricAmber: ForgeColor? = null,
+    val metricRose: ForgeColor? = null,
+)
+
+/** How a screen's main button is filled (iOS `ThemeButtonFill`): tinted as before themes, or a filled accent capsule. */
+enum class ThemeButtonFill { TINTED, FILLED_PILL }
+
+/** How a menu row's symbol is drawn (iOS `ThemeIconStyle`): on its coloured tile, or a plain line symbol in the accent. */
+enum class ThemeIconStyle { TILE, PLAIN }
+
+/** How controls and menu symbols are drawn (iOS `ThemeControls`). */
+@Immutable
+data class ThemeControls(val buttons: ThemeButtonFill = ThemeButtonFill.TINTED, val icons: ThemeIconStyle = ThemeIconStyle.TILE) {
+    companion object {
+        /** The drawing before themes. */
+        val STANDARD = ThemeControls()
+    }
+}
+
+/**
+ * A section's title (iOS `ThemeSectionLabel`): case, tracking (sp), text style, font role and tone (`primary`,
+ * `secondary`, `tertiary`) by their schema names. The standard label is the bold title3 in primary text.
+ */
+@Immutable
+data class ThemeSectionLabel(
+    val uppercase: Boolean = false, val tracking: Float = 0f, val style: String = "title3", val role: String = "section",
+    val tone: String = "primary",
+) {
+    companion object {
+        val STANDARD = ThemeSectionLabel()
+    }
+}
+
 @Immutable
 data class Theme(
     val id: String, val name: String, val scheme: ThemeScheme,
@@ -228,6 +273,12 @@ data class Theme(
     val scene: ThemeScene? = null,
     /** The chrome's small colours; null, or a key left null, takes [ThemeCatalog.defaultChrome]. */
     val chrome: ThemeChrome? = null,
+    /** The data palette (iOS `ThemePalette`); null, or a key left null, keeps the chart style's colour. */
+    val palette: ThemePalette? = null,
+    /** How controls and menu symbols are drawn (iOS `ThemeControls`); null is [ThemeControls.STANDARD]. */
+    val controls: ThemeControls? = null,
+    /** A section's title (iOS `ThemeSectionLabel`); null is [ThemeSectionLabel.STANDARD]. */
+    val sectionLabel: ThemeSectionLabel? = null,
     /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
@@ -622,6 +673,16 @@ object ForgeMetrics {
     val featureRadius: Dp get() = themeRadii.feature.dp
     /** 28: the largest stage. */
     val xxlRadius: Dp get() = themeRadii.xxl.dp
+    // The palette and type tokens (iOS `ThemePalette`, `ThemeControls`, `ThemeSectionLabel`): the active theme's in the
+    // new design, the standard ones in the shipped design. The Android screens do not read them yet.
+    /** The theme's data palette, null when it keeps the chart style's colours. */
+    val palette: ThemePalette? get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.palette else null
+    /** Button fill and menu symbol style. */
+    val controls: ThemeControls get() =
+        (if (ForgeDesign.preview) ForgeColorProfile.current.theme.controls else null) ?: ThemeControls.STANDARD
+    /** A section's title style. */
+    val sectionLabel: ThemeSectionLabel get() =
+        (if (ForgeDesign.preview) ForgeColorProfile.current.theme.sectionLabel else null) ?: ThemeSectionLabel.STANDARD
     /**
      * A hand-drawn segmented control's track, a point under [controlRadius] (9 by default), and its thumb, inset by
      * the track's 2 dp padding (7 by default), so the two stay concentric under every theme.

@@ -24,6 +24,9 @@ keys are rejected.
 | `washes` | object, optional | The faint colour at the top of a plain page: `today`, `training`, `sleep`, `health`, `nutrition`, and `energy` (the Energy page), each a colour. Without it the washes are derived: each area's colour 14 % over the canvas (`ThemeWashes.derived`). Every bundled theme carries its own. |
 | `scene` | object, optional | The scene behind a page, every key optional (see below). |
 | `chrome` | object, optional | The chrome's small colours, every key optional (see below). |
+| `palette` | object, optional | The data palette beside Charge, Effort and Rest, every key optional (see below). |
+| `controls` | object, optional | `buttons` (`tinted` or `filledPill`) and `icons` (`tile` or `plain`), each optional (see below). |
+| `sectionLabel` | object, optional | A section's title: `uppercase`, `tracking`, `style`, `role`, `tone`, each optional (see below). |
 
 ## Scene and chrome
 
@@ -52,6 +55,30 @@ turns a gloss off. The tokens apply in the new design; the shipped design keeps 
 Lumen sets its sky and settle to its canvas, `tileGloss` and `ringHighlight` to `#FFFFFF00` and `onAccentFixed` to its
 `onAccent`.
 
+## Palette, controls and section label
+
+All three groups and every key in them are optional; a theme that leaves them out draws exactly as before. They apply
+in the new design only. Swift reads them through `ThemePalette.active`, `ThemeControls.active` and
+`ThemeSectionLabel.active`, Android through `ForgeMetrics.palette`, `controls` and `sectionLabel` (tokens only; the
+Android screens do not read them yet).
+
+| Group | Key | Default | Where |
+|---|---|---|---|
+| `palette` | `chargeLine`, `effortLine`, `restLine` | the chart style's | `StrandPalette.chargeColor`, `effortColor`, `restColor` (charts, Trends lines, tiles) and their deep and bright tones, mixed from the line colour |
+| `palette` | `ringEffort`, `ringRest` | the chart style's | the living Effort and Rest rings (`StrandPalette.organicEffort`, `organicRest`) |
+| `palette` | `chargeDepleted`, `chargeLow`, `chargeModerate`, `chargePrimed`, `chargePeak` | the chart style's | Charge's colour per band (`StrandPalette.chargeBandColor`: the living Charge ring and every tint that names a Charge) |
+| `palette` | `metricCyan`, `metricPurple`, `metricAmber`, `metricRose` | the chart style's | the per-measure accents (tiles, the header's new-items dot) |
+| `controls` | `buttons` | `tinted` | `filledPill`: a screen's main button (`NoopButtonStyle` primary, `.noopProminent`), a prominent `ForgeChip` and a system segmented control's chosen segment are filled with the accent, their text in `onAccent` |
+| `controls` | `icons` | `tile` | `plain`: a menu symbol (`MenuSymbolTile`, so Settings, You and the menus) is a line symbol in the accent without its tile; a colour that means something keeps its own |
+| `sectionLabel` | `uppercase`, `tracking` | `false`, `0` | `ForgeSectionTitle` and `strandOverline` in the new design |
+| `sectionLabel` | `style`, `role` | `title3`, `section` | the label's text style (`largeTitle` to `caption2`) and font role |
+| `sectionLabel` | `tone` | `primary` | `primary`, `secondary` or `tertiary` text |
+
+Colours with a fixed meaning across themes stay out of the palette: the food log's calories and macronutrients, the
+nutrient hues, heart-rate zones, sleep stages, cycle phases, the coloured ring style's traffic light
+(`StrandPalette.coloredRingTint`), sport colours (`AppleInspiredColors`), Training's orange, Nutrition's sand and the
+Energy page's fire.
+
 ## Colours
 
 A colour is `"#RRGGBB"` or `"#RRGGBBAA"` for both appearances, or `{"light": …, "dark": …}`. Upper or lower case;
@@ -65,7 +92,8 @@ the generator writes upper case. Kotlin receives `0xAARRGGBB`.
   Android keeps its own design-system data colours while a theme's data colours equal the iPhone's defaults.
 
 The generator refuses a theme whose text is unreadable: primary text 12:1, secondary and tertiary text 4.5:1 on
-`canvas`, `surface`, `surfaceTop`, `surfaceBottom` and `inset` in both appearances; with an accent, `onAccent` on
+`canvas`, `surface`, `surfaceTop`, `surfaceBottom`, `inset` and, for a card with glass, the surface under the glass's
+lit top, in both appearances; with an accent, `onAccent` on
 `accent` and `accent` on `surface` 4.5:1. The maths is `ChromeContrastTests`' (WCAG relative luminance, alpha
 composited over the opaque fill). A theme with a forced scheme still carries both appearances: give one hex.
 

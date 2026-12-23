@@ -16,12 +16,12 @@
     "accent": "#17A2E6",
     "onAccent": "#04121A",
     "primaryText": "#EDF1EF",
-    "secondaryText": "#EDF1EFB3",
-    "tertiaryText": "#EDF1EF8C",
-    "charge": "#3DDC97",
+    "secondaryText": "#EDF1EFC2",
+    "tertiaryText": "#EDF1EF9E",
+    "charge": "#4FB3EA",
     "effort": "#F2B45C",
     "rest": "#8B99D6",
-    "chargeInk": "#7FE3B4",
+    "chargeInk": "#9BD3F2",
     "effortInk": "#F7CD8F",
     "restInk": "#B4BEE6"
   },
@@ -33,7 +33,7 @@
     },
     "title": {
       "family": "Outfit",
-      "weight": "light",
+      "weight": "regular",
       "tracking": 0
     },
     "section": {
@@ -132,5 +132,32 @@
     "tileGloss": "#FFFFFF00",
     "ringHighlight": "#FFFFFF00",
     "onAccentFixed": "#04121A"
+  },
+  "palette": {
+    "chargeLine": "#4FB3EA",
+    "effortLine": "#F2B45C",
+    "restLine": "#8B99D6",
+    "ringEffort": "#F2B45C",
+    "ringRest": "#8B99D6",
+    "chargeDepleted": "#E07A88",
+    "chargeLow": "#7C95C9",
+    "chargeModerate": "#5AA7DE",
+    "chargePrimed": "#3FB0EC",
+    "chargePeak": "#7DD3F7",
+    "metricCyan": "#5CC6D4",
+    "metricPurple": "#8B99D6",
+    "metricAmber": "#F2B45C",
+    "metricRose": "#E07A88"
+  },
+  "controls": {
+    "buttons": "filledPill",
+    "icons": "plain"
+  },
+  "sectionLabel": {
+    "uppercase": true,
+    "tracking": 1.4,
+    "style": "caption",
+    "role": "label",
+    "tone": "tertiary"
   }
 }
