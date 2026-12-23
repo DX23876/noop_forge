@@ -62,7 +62,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZonedDateTime
 
 /** The card head the new design's wide widgets share, as iOS's `ForgeWidgetCard`: the widget's symbol in its colour,
  *  the title, an optional short figure and a chevron (`ForgeTileHeader`). */
@@ -83,17 +82,11 @@ internal fun WidgetHead(title: String, icon: androidx.compose.ui.graphics.vector
 internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, compact: TileSize? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
-    val wakeBase by viewModel.phoneAlarmTargetMinutes.collectAsState()
-    val overrides by viewModel.phoneAlarmDayOverrides.collectAsState()
     var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis() / 1000) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() / 1000 } }
     val need = remember(now) { WindDownStore.from(context).sleepNeedMinutes }
-    val zone = ZoneId.systemDefault()
-    val tomorrow = java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate().plusDays(1)
-    // Calendar.DAY_OF_WEEK, the key the per-day wake overrides use: Sunday 1 through Saturday 7.
-    val dow = tomorrow.dayOfWeek.value % 7 + 1
-    val wake: ZonedDateTime = tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
-    val bed = wake.minusMinutes(need.toLong())
+    // The Sleep tab's own reading, so both cards name the same night between midnight and 04:00.
+    val bed = rememberTomorrowWake(viewModel).minusMinutes(need.toLong())
     val clock = rememberClockFormatter()
     // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.
     val alarm = rememberAlarmStatement(viewModel)

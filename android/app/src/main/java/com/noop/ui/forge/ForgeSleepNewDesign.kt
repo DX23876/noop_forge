@@ -104,11 +104,18 @@ internal fun SleepSectionTitle(text: String) {
 internal fun rememberTomorrowWake(viewModel: AppViewModel): ZonedDateTime {
     val wakeBase by viewModel.phoneAlarmTargetMinutes.collectAsState()
     val overrides by viewModel.phoneAlarmDayOverrides.collectAsState()
-    val zone = ZoneId.systemDefault()
-    // From the logical day (04:00 rollover), as iOS's `ForgeToday.bedtime`: at 01:00 tonight's bedtime is the one just past.
-    val tomorrow = com.noop.ui.logicalDayNow(zone).plusDays(1)
+    return tomorrowWake(ZonedDateTime.now(ZoneId.systemDefault()), wakeBase, overrides)
+}
+
+/**
+ * The wake time the night ahead ends with. From the logical day (04:00 rollover), as iOS's `ForgeToday.wake`: at 01:00
+ * the night ahead is the one just begun, so it ends this morning.
+ */
+internal fun tomorrowWake(now: ZonedDateTime, wakeBase: Int, overrides: Map<Int, Int>): ZonedDateTime {
+    val tomorrow = com.noop.ui.logicalDay(now).plusDays(1)
+    // Calendar.DAY_OF_WEEK, the key the per-day wake overrides use: Sunday 1 through Saturday 7.
     val dow = tomorrow.dayOfWeek.value % 7 + 1
-    return tomorrow.atStartOfDay(zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
+    return tomorrow.atStartOfDay(now.zone).plusMinutes((overrides[dow] ?: wakeBase).toLong())
 }
 
 /** Tonight's bedtime for full recovery, as iOS's `tonightCard`: the planner's bedtime, the need and the alarm. */
