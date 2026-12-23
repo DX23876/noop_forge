@@ -940,6 +940,14 @@ public final class DailyAnalysis {
                     _ = try await repo.correctLegacyWorkoutEnergy(profile: analytics)
                 case .healthProjections:
                     while try await store.repairHealthProjectionsV1() == false { try Task.checkCancellation() }
+                case .whoop4StandInBeats:
+                    let found = try await store.repairWhoop4StandInBeats()
+                    // Only what was counted; a store without a WHOOP 4.0 history says nothing.
+                    if found.marked + found.leftAsBeats > 0 {
+                        host.diagnostic("rebuild: WHOOP 4.0 placeholder intervals left out of the beats: "
+                            + "\(found.markedFromFrames) by their raw record, \(found.markedFromRecords) by the heart rate of "
+                            + "the same second; \(found.leftAsBeats) at 333, 500 or 2400 ms stay beats", domain: nil)
+                    }
                 }
             }
         case .healthspanReset:

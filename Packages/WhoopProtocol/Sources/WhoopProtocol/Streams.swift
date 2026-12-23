@@ -756,6 +756,16 @@ public struct Streams: Equatable, Codable {
     /// arrived so the strap log can answer that from real nights before anyone pays for a migration.
     /// Transient like the counters above — not in `CodingKeys`, defaults keep golden fixtures identical.
     public var dynAccel = DynAccelDiag()
+    /// The v24 placeholders this chunk carried in place of a beat (`Whoop4RRStandIn`, DX23876/noop#134), where they
+    /// would have been stored. Never persisted and never a beat; the repair of rows stored before AI-42 reads
+    /// them from kept frames. Transient like the counters above: not in `CodingKeys`, empty for every other layout.
+    /// A struct and no list, since it is not a stream (`DecoderOracleTests` reads every list here as one).
+    public var rrStandIns = RRStandIns()
+
+    public struct RRStandIns: Equatable, Codable {
+        public var intervals: [RRInterval] = []
+        public init(intervals: [RRInterval] = []) { self.intervals = intervals }
+    }
     /// #2945 diagnostic: the WHOOP 4.0 v24 record-tail candidates of this chunk (`beat_confidence@35`,
     /// `spo2_candidate_86`, `step_counter_92`), summarised for the strap log. Transient like `dynAccel`:
     /// not in `CodingKeys`, empty for every other layout, so golden fixtures stay identical.
