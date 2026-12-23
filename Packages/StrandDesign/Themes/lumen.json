@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "lumen",
+  "name": "Lumen",
+  "order": 6,
+  "scheme": "dark",
+  "colors": {
+    "canvas": "#0A0C0B",
+    "surface": "#141817",
+    "surfaceTop": "#161A19",
+    "surfaceBottom": "#121615",
+    "inset": "#1C211F",
+    "border": "#414846",
+    "borderHighlight": "#4A5250",
+    "divider": "#414846",
+    "accent": "#17A2E6",
+    "onAccent": "#04121A",
+    "primaryText": "#EDF1EF",
+    "secondaryText": "#EDF1EFB3",
+    "tertiaryText": "#EDF1EF8C",
+    "charge": "#3DDC97",
+    "effort": "#F2B45C",
+    "rest": "#8B99D6",
+    "chargeInk": "#7FE3B4",
+    "effortInk": "#F7CD8F",
+    "restInk": "#B4BEE6"
+  },
+  "fonts": {
+    "figure": {
+      "family": "Outfit",
+      "weight": "light",
+      "tracking": 0
+    },
+    "title": {
+      "family": "Outfit",
+      "weight": "light",
+      "tracking": 0
+    },
+    "section": {
+      "family": "Outfit",
+      "weight": "regular",
+      "tracking": 0
+    },
+    "headline": {
+      "family": "Instrument Sans",
+      "weight": "semibold",
+      "tracking": 0
+    },
+    "body": {
+      "family": "Instrument Sans",
+      "weight": "regular",
+      "tracking": 0
+    },
+    "label": {
+      "family": "Instrument Sans",
+      "weight": "medium",
+      "tracking": 0
+    },
+    "caption": {
+      "family": "Instrument Sans",
+      "weight": "regular",
+      "tracking": 0
+    },
+    "editorial": {
+      "family": "Instrument Serif",
+      "weight": "regular",
+      "tracking": 0
+    }
+  },
+  "radii": {
+    "card": 22,
+    "inner": 12,
+    "control": 12,
+    "button": 16,
+    "panel": 22
+  },
+  "spacing": {
+    "gutter": 16,
+    "cardPadding": 16,
+    "cardGap": 12
+  },
+  "card": {
+    "borderWidth": 0.5,
+    "borderOpacity": 0.06,
+    "shadow": false,
+    "topHighlight": false,
+    "glass": {
+      "top": 0.075,
+      "bottom": 0.045
+    }
+  },
+  "ring": {
+    "trackOpacity": 0.06,
+    "cap": "round",
+    "thickness": 1
+  }
+}

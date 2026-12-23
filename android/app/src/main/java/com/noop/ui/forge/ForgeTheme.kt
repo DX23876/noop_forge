@@ -77,32 +77,87 @@ data class ForgeType(
 private fun ForgeColor.pick(dark: Boolean) = Color(if (dark) this.dark else this.light)
 
 /**
+ * A theme, iOS's `Theme` (StrandDesign): colours, fonts, radii, spacing, card and ring style, nothing about layout.
+ * The bundled themes are JSON in `Packages/StrandDesign/Themes/` and reach Android through the generated
+ * [ThemeCatalog] (`Tools/gen_themes.py`), so both apps read the same values.
+ */
+enum class ThemeScheme { LIGHT, DARK, SYSTEM }
+
+enum class ThemeFontWeight(val value: Int) {
+    ULTRA_LIGHT(100), THIN(200), LIGHT(300), REGULAR(400), MEDIUM(500), SEMIBOLD(600), BOLD(700), HEAVY(800), BLACK(900);
+
+    /** This weight [steps] names heavier (negative: lighter), held inside the scale. */
+    fun stepped(steps: Int): ThemeFontWeight =
+        ThemeFontWeight.entries[(ordinal + steps).coerceIn(0, ThemeFontWeight.entries.size - 1)]
+}
+
+@Immutable
+data class ThemeFontRole(val family: String, val weight: ThemeFontWeight, val tracking: Float)
+
+@Immutable
+data class ThemeFontSet(
+    val figure: ThemeFontRole, val title: ThemeFontRole, val section: ThemeFontRole, val headline: ThemeFontRole,
+    val body: ThemeFontRole, val label: ThemeFontRole, val caption: ThemeFontRole, val editorial: ThemeFontRole,
+)
+
+@Immutable
+data class ThemeColors(
+    val canvas: ForgeColor, val surface: ForgeColor, val surfaceTop: ForgeColor, val surfaceBottom: ForgeColor,
+    val inset: ForgeColor, val border: ForgeColor, val borderHighlight: ForgeColor, val divider: ForgeColor,
+    /** Null follows the wearer's accent choice, as the colourful profile always has. */
+    val accent: ForgeColor?, val onAccent: ForgeColor?,
+    val primaryText: ForgeColor, val secondaryText: ForgeColor, val tertiaryText: ForgeColor,
+    val charge: ForgeColor, val effort: ForgeColor, val rest: ForgeColor,
+    val chargeInk: ForgeColor, val effortInk: ForgeColor, val restInk: ForgeColor,
+)
+
+@Immutable
+data class ThemeRadii(val card: Float, val inner: Float, val control: Float, val button: Float, val panel: Float)
+
+@Immutable
+data class ThemeSpacing(val gutter: Float, val cardPadding: Float, val cardGap: Float)
+
+@Immutable
+data class ThemeGlass(val top: Float, val bottom: Float)
+
+@Immutable
+data class ThemeCardStyle(val borderWidth: Float, val borderOpacity: Float, val shadow: Boolean, val topHighlight: Boolean,
+                          val glass: ThemeGlass?)
+
+enum class ThemeRingCap { ROUND, BUTT }
+
+@Immutable
+data class ThemeRingStyle(val trackOpacity: Float?, val cap: ThemeRingCap, val thickness: Float)
+
+@Immutable
+data class Theme(
+    val id: String, val name: String, val scheme: ThemeScheme,
+    val colors: ThemeColors, val fonts: ThemeFontSet, val radii: ThemeRadii, val spacing: ThemeSpacing,
+    val card: ThemeCardStyle, val ring: ThemeRingStyle,
+    /**
+     * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
+     * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
+     */
+    val dataColorsAreDefault: Boolean,
+)
+
+/**
  * The new design's colour profiles, as iOS's `NoopVisualStyle.ForgeColorProfile` (2026-11-03): colourful (Apple's
- * neutral greys and white cards, the default), and the calm Stone, Slate and Sage. Same key and values as iOS.
+ * neutral greys and white cards, the default), the calm Stone, Slate and Sage, Ember (light only) and Lumen (dark
+ * only). Each is a bundled theme of the same id; same key and values as iOS.
  */
 enum class ForgeColorProfile(val raw: String) {
-    Colorful("colorful"), Stone("stone"), Slate("slate"), Sage("sage"), Ember("ember");
+    Colorful("colorful"), Stone("stone"), Slate("slate"), Sage("sage"), Ember("ember"), Lumen("lumen");
 
     internal class Chrome(val canvas: ForgeColor, val surface: ForgeColor, val surfaceTop: ForgeColor, val inset: ForgeColor,
                           val border: ForgeColor, val divider: ForgeColor, val accent: ForgeColor?,
                           val onAccent: ForgeColor? = null)
 
-    internal val chrome: Chrome get() = when (this) {
-        Colorful -> Chrome(ForgeColor(0xFFF2F2F7, 0xFF000000), ForgeColor(0xFFFFFFFF, 0xFF1C1C1E), ForgeColor(0xFFFFFFFF, 0xFF1F1F21),
-                           ForgeColor(0xFFE9E9EE, 0xFF2C2C2E), ForgeColor(0xFFAEAEB2, 0xFF636366), ForgeColor(0xFFAEAEB2, 0xFF636366), null)
-        Stone -> Chrome(ForgeColor(0xFFF4EFE8, 0xFF0A0D12), ForgeColor(0xFFFFFDFA, 0xFF161A20), ForgeColor(0xFFFFFDFA, 0xFF191E25),
-                        ForgeColor(0xFFF2ECE3, 0xFF1E232B), ForgeColor(0xFFB9AE9F, 0xFF454D59), ForgeColor(0xFFB9AE9F, 0xFF454D59),
-                        ForgeColor(0xFF9A3E1C, 0xFFE8B64A), ForgeColor(0xFFFFFFFF, 0xFF2A1D00))
-        Slate -> Chrome(ForgeColor(0xFFEEF1F5, 0xFF0B0F14), ForgeColor(0xFFFFFFFF, 0xFF161B22), ForgeColor(0xFFFFFFFF, 0xFF191F27),
-                        ForgeColor(0xFFE4E8EE, 0xFF202730), ForgeColor(0xFFA3ADBB, 0xFF4D5764), ForgeColor(0xFFA3ADBB, 0xFF4D5764),
-                        ForgeColor(0xFF3F5F85, 0xFF8FB3DC), ForgeColor(0xFFFFFFFF, 0xFF0B1B2B))
-        Sage -> Chrome(ForgeColor(0xFFEFF2EC, 0xFF0B100D), ForgeColor(0xFFFFFFFF, 0xFF151B17), ForgeColor(0xFFFFFFFF, 0xFF181F1A),
-                       ForgeColor(0xFFE4E9E0, 0xFF1F2721), ForgeColor(0xFFA0AB99, 0xFF4E5A52), ForgeColor(0xFFA0AB99, 0xFF4E5A52),
-                       ForgeColor(0xFF4A6B52, 0xFF9CC7A8), ForgeColor(0xFFFFFFFF, 0xFF0D2214))
-        // Warm beige in Light, a glowing-coal brown in Dark, amber-orange accent; as iOS's `.ember` (2026-12-05).
-        Ember -> Chrome(ForgeColor(0xFFF1E6D3, 0xFF120E0A), ForgeColor(0xFFFBF4E8, 0xFF1D1712), ForgeColor(0xFFFBF4E8, 0xFF211A14),
-                        ForgeColor(0xFFF1E4CF, 0xFF2A2119), ForgeColor(0xFFA8957C, 0xFF5A4A3A), ForgeColor(0xFFA8957C, 0xFF5A4A3A),
-                        ForgeColor(0xFFB8501A, 0xFFF0924A), ForgeColor(0xFFFFFFFF, 0xFF2A1405))
+    /** The theme behind the profile; the fallback theme if the catalogue lost it. */
+    val theme: Theme get() = ThemeCatalog.byId(raw) ?: ThemeCatalog.colorful
+
+    internal val chrome: Chrome get() = theme.colors.let { c ->
+        Chrome(c.canvas, c.surface, c.surfaceTop, c.inset, c.border, c.divider, c.accent, c.onAccent)
     }
 
     companion object {
@@ -159,13 +214,6 @@ object ForgeAccent {
     }
 }
 
-/** iOS's `ForgeHex` text: plain black and white with Apple's secondary and tertiary label alphas. */
-private object ForgeText {
-    val primary = ForgeColor(light = 0xFF000000, dark = 0xFFFFFFFF)
-    val secondary = ForgeColor(light = 0xD83C3C43, dark = 0xB8EBEBF5)
-    val tertiary = ForgeColor(light = 0xC43C3C43, dark = 0x94EBEBF5)
-}
-
 /** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
 private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
 
@@ -176,18 +224,23 @@ private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.u
 fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
                 profile: ForgeColorProfile = ForgeColorProfile.current): ForgeColors {
     val c = profile.chrome
+    val theme = profile.theme
     fun chrome(standard: ForgeColor, forge: ForgeColor) = (if (newDesign) forge else standard).pick(dark)
+    // Data colours: Android's own tokens unless the theme brings its own (`Theme.dataColorsAreDefault`).
+    val ownData = newDesign && !theme.dataColorsAreDefault
     return ForgeColors(
     dark = dark,
     canvas = chrome(Chrome.canvas, c.canvas), surface = chrome(Chrome.surface, c.surface), surfaceTop = chrome(Chrome.surfaceTop, c.surfaceTop),
     inset = chrome(Chrome.inset, c.inset), border = chrome(Chrome.border, c.border), divider = chrome(Chrome.divider, c.divider),
-    text = chrome(Chrome.primaryText, ForgeText.primary), textSecondary = chrome(Chrome.secondaryText, ForgeText.secondary),
-    textTertiary = chrome(Chrome.tertiaryText, ForgeText.tertiary),
+    text = chrome(Chrome.primaryText, theme.colors.primaryText), textSecondary = chrome(Chrome.secondaryText, theme.colors.secondaryText),
+    textTertiary = chrome(Chrome.tertiaryText, theme.colors.tertiaryText),
     onDark = P.onDarkPrimary.pick(dark), onDarkSecondary = P.onDarkSecondary.pick(dark),
     onDarkTertiary = P.onDarkTertiary.pick(dark),
     heroFill = P.heroFill.pick(dark), heroBorder = P.heroBorder.pick(dark),
     accent = (c.accent?.takeIf { newDesign } ?: (if (newDesign) ForgeAccent.pair() else ForgeTokens.Color.systemBlue)).pick(dark),
-    charge = P.chargeColor.pick(dark), effort = P.organicEffort.pick(dark), rest = P.organicRest.pick(dark),
+    charge = (if (ownData) theme.colors.charge else P.chargeColor).pick(dark),
+    effort = (if (ownData) theme.colors.effort else P.organicEffort).pick(dark),
+    rest = (if (ownData) theme.colors.rest else P.organicRest).pick(dark),
     missing = P.organicMissing.pick(dark),
     // Follows the chart style, as iOS's `StrandPalette.recoveryStops` and `chargeBandColor` do. Fixed to Signature
     // before, so a Charge of 27 was red-orange here and the default style's orange on the iPhone.
@@ -205,8 +258,8 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     trendIndigo = TrendInk.indigo.pick(dark), trendRose = TrendInk.rose.pick(dark), trendSea = TrendInk.sea.pick(dark),
     trendSky = TrendInk.sky.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
-    chargeInk = if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
-    effortInk = if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
+    chargeInk = if (ownData) theme.colors.chargeInk.pick(dark) else if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
+    effortInk = if (ownData) theme.colors.effortInk.pick(dark) else if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
     onCyclePeriod = CycleInk.onPeriod.pick(dark),
     )
 }
@@ -300,6 +353,7 @@ private fun ForgeFont.style(color: Color = Color.Unspecified) = TextStyle(
     fontFamily = if (rounded) roundedFamily else textFamily,
 )
 
+/** The type before themes, and of every theme that leaves its roles at [ThemeCatalog.defaultFonts]. */
 val forgeType = ForgeType(
     title1 = ForgeTokens.StrandFont.title1.style(), title2 = ForgeTokens.StrandFont.title2.style(),
     headline = ForgeTokens.StrandFont.headline.style(), body = ForgeTokens.StrandFont.body.style(),
@@ -312,15 +366,76 @@ val forgeType = ForgeType(
     heroNumber = ForgeTokens.StrandFont.heroNumber.style(),
 )
 
-/** Spacing and shapes in dp, from the same tokens. */
+/**
+ * The face of a theme role: the system stand-ins (Nunito for `system-rounded`, Inter for `system`, the platform
+ * serif for `system-serif`). A named family is not bundled yet (`ThemeFonts.registerBundled` on iOS, a later step),
+ * so it falls back to the face of the role's default.
+ */
+private fun themeFamily(family: String, fallback: String): FontFamily = when (family) {
+    ThemeCatalog.FAMILY_SYSTEM_ROUNDED -> roundedFamily
+    ThemeCatalog.FAMILY_SYSTEM -> textFamily
+    ThemeCatalog.FAMILY_SYSTEM_SERIF -> FontFamily.Serif
+    else -> if (fallback == family) textFamily else themeFamily(fallback, fallback)
+}
+
+/** A style in a themed role: the role's face, weight and tracking at the style's own size. */
+private fun TextStyle.inRole(role: ThemeFontRole, default: ThemeFontRole, weight: ThemeFontWeight = role.weight): TextStyle =
+    if (role == default) this
+    else copy(fontFamily = themeFamily(role.family, default.family), fontWeight = FontWeight(weight.value),
+              letterSpacing = role.tracking.sp)
+
+/** A figure's weight at [size]: the theme's from 40 sp up, one step heavier from 24, two below (as iOS). */
+private fun figureWeight(role: ThemeFontRole, size: Float): ThemeFontWeight =
+    if (size >= 40f) role.weight else if (size >= 24f) role.weight.stepped(1) else role.weight.stepped(2)
+
+/** The type of one theme, as iOS's `ForgeFont` roles resolve through `ThemeFonts`. */
+internal fun forgeTypeFor(theme: Theme): ForgeType {
+    val f = theme.fonts
+    val d = ThemeCatalog.defaultFonts
+    if (f == d) return forgeType
+    val t = forgeType
+    return ForgeType(
+        title1 = t.title1.inRole(f.title, d.title), title2 = t.title2.inRole(f.title, d.title),
+        headline = t.headline.inRole(f.headline, d.headline), body = t.body.inRole(f.body, d.body),
+        bodyNumber = t.bodyNumber.inRole(f.figure, d.figure, figureWeight(f.figure, ForgeTokens.StrandFont.bodyNumber.size)),
+        subhead = t.subhead.inRole(f.body, d.body), caption = t.caption.inRole(f.caption, d.caption),
+        captionNumber = t.captionNumber.inRole(f.figure, d.figure, figureWeight(f.figure, ForgeTokens.StrandFont.captionNumber.size)),
+        footnote = t.footnote.inRole(f.caption, d.caption), overline = t.overline.inRole(f.label, d.label),
+        heroNumber = t.heroNumber.inRole(f.figure, d.figure, figureWeight(f.figure, ForgeTokens.StrandFont.heroNumber.size)),
+    )
+}
+
+/** Built once per theme, so [Forge.type] costs a lookup. */
+private val forgeTypeCache = java.util.concurrent.ConcurrentHashMap<String, ForgeType>()
+
+/** The active theme's type in the new design, the shipped type otherwise. */
+internal fun activeForgeType(): ForgeType {
+    if (!ForgeDesign.preview) return forgeType
+    val theme = ForgeColorProfile.current.theme
+    return forgeTypeCache.getOrPut(theme.id) { forgeTypeFor(theme) }
+}
+
+/** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */
 object ForgeMetrics {
     val screenPadding = ForgeTokens.NoopMetrics.screenPadding.dp
     val cardPadding = ForgeTokens.NoopMetrics.cardPadding.dp
     // The new design (preview) uses Apple's tight grouped corners, as iOS's `ForgeRadius.card` (14): 22 and 17 read
     // as soft and bubbly beside it. The shipped Forge keeps its tokens.
-    val cardRadius: Dp get() = if (ForgeDesign.preview) NEW_DESIGN_CARD_RADIUS else ForgeTokens.NoopMetrics.cardRadius.dp
-    val groupedRadius: Dp get() = if (ForgeDesign.preview) NEW_DESIGN_CARD_RADIUS else ForgeTokens.NoopMetrics.groupedRadius.dp
-    private val NEW_DESIGN_CARD_RADIUS = 14.dp
+    val cardRadius: Dp get() = if (ForgeDesign.preview) themeRadii.card.dp else ForgeTokens.NoopMetrics.cardRadius.dp
+    val groupedRadius: Dp get() = if (ForgeDesign.preview) themeRadii.card.dp else ForgeTokens.NoopMetrics.groupedRadius.dp
+    /** A filled block inside a card (iOS `ForgeRadius.inner`). */
+    val innerRadius: Dp get() = themeRadii.inner.dp
+    /** A field, a segmented control, a menu (iOS `ForgeRadius.control`). */
+    val controlRadius: Dp get() = themeRadii.control.dp
+    /** A button that is not a capsule (iOS `ForgeRadius.button`). */
+    val buttonRadius: Dp get() = themeRadii.button.dp
+    /** A large panel or sheet (iOS `ForgeRadius.panel`). */
+    val panelRadius: Dp get() = themeRadii.panel.dp
+    /** The page's side margin, inside a card, between two cards (iOS `ForgeSpacing`). */
+    val gutter: Dp get() = ForgeColorProfile.current.theme.spacing.gutter.dp
+    val themeCardPadding: Dp get() = ForgeColorProfile.current.theme.spacing.cardPadding.dp
+    val cardGap: Dp get() = ForgeColorProfile.current.theme.spacing.cardGap.dp
+    private val themeRadii: ThemeRadii get() = ForgeColorProfile.current.theme.radii
     val heroRadius = ForgeTokens.NoopMetrics.heroRadius.dp
     val gap = ForgeTokens.NoopMetrics.gap.dp
     val sectionGap = ForgeTokens.NoopMetrics.sectionGap.dp
@@ -363,7 +478,8 @@ private val LocalForgeColors = staticCompositionLocalOf { forgeColors(dark = fal
 
 object Forge {
     val colors: ForgeColors @Composable get() = LocalForgeColors.current
-    val type: ForgeType get() = forgeType
+    /** The active theme's type (`forgeTypeFor`); the type before themes for every theme that keeps the defaults. */
+    val type: ForgeType get() = activeForgeType()
     /**
      * Secondary text on a see-through card, iOS's `secondaryOnPicture`: the card's own ink with the contrast the
      * picture behind it takes. Not [sceneInk], which is white over a night scene and all but vanished on the light
@@ -381,9 +497,15 @@ object Forge {
  * Forge Settings), the system's when that is System, as on iOS.
  */
 @Composable
-fun forgeDark(): Boolean = if (ForgeDesign.preview && ForgeColorProfile.current == ForgeColorProfile.Ember) false
-else when (AppearancePrefs.mode) {
-    // Ember is a light look only, as on iOS (`StrandiOSApp` forces the light scheme for it).
+fun forgeDark(): Boolean = when (ForgeColorProfile.current.theme.scheme.takeIf { ForgeDesign.preview }) {
+    // A theme made for one appearance forces it (Ember light, Lumen dark), as on iOS (`StrandiOSApp`).
+    ThemeScheme.LIGHT -> false
+    ThemeScheme.DARK -> true
+    else -> forgeAppearanceDark()
+}
+
+@Composable
+private fun forgeAppearanceDark(): Boolean = when (AppearancePrefs.mode) {
     AppearanceMode.LIGHT -> false
     AppearanceMode.DARK -> true
     AppearanceMode.SYSTEM -> isSystemInDarkTheme()

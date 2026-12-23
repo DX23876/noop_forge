@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "slate",
+  "name": "Slate",
+  "order": 3,
+  "scheme": "system",
+  "colors": {
+    "canvas": {
+      "light": "#EEF1F5",
+      "dark": "#0B0F14"
+    },
+    "surface": {
+      "light": "#FFFFFF",
+      "dark": "#161B22"
+    },
+    "surfaceTop": {
+      "light": "#FFFFFF",
+      "dark": "#191F27"
+    },
+    "surfaceBottom": {
+      "light": "#F9FAFC",
+      "dark": "#13181E"
+    },
+    "inset": {
+      "light": "#E4E8EE",
+      "dark": "#202730"
+    },
+    "border": {
+      "light": "#A3ADBB",
+      "dark": "#4D5764"
+    },
+    "borderHighlight": {
+      "light": "#FFFFFF",
+      "dark": "#4D5764"
+    },
+    "divider": {
+      "light": "#A3ADBB",
+      "dark": "#4D5764"
+    },
+    "accent": {
+      "light": "#3F5F85",
+      "dark": "#8FB3DC"
+    },
+    "onAccent": {
+      "light": "#FFFFFF",
+      "dark": "#0B1B2B"
+    },
+    "primaryText": {
+      "light": "#000000",
+      "dark": "#FFFFFF"
+    },
+    "secondaryText": {
+      "light": "#3C3C43D8",
+      "dark": "#EBEBF5B8"
+    },
+    "tertiaryText": {
+      "light": "#3C3C43C4",
+      "dark": "#EBEBF594"
+    },
+    "charge": {
+      "light": "#13896B",
+      "dark": "#3DDC97"
+    },
+    "effort": {
+      "light": "#D45F28",
+      "dark": "#FF8A3D"
+    },
+    "rest": {
+      "light": "#5B4DBF",
+      "dark": "#A996FF"
+    },
+    "chargeInk": {
+      "light": "#0E5C4A",
+      "dark": "#7FE3B4"
+    },
+    "effortInk": {
+      "light": "#8C3911",
+      "dark": "#FFB07A"
+    },
+    "restInk": {
+      "light": "#3F3398",
+      "dark": "#C2B5FB"
+    }
+  },
+  "fonts": {
+    "figure": {
+      "family": "system-rounded",
+      "weight": "light",
+      "tracking": 0
+    },
+    "title": {
+      "family": "system-rounded",
+      "weight": "bold",
+      "tracking": 0
+    },
+    "section": {
+      "family": "system",
+      "weight": "bold",
+      "tracking": 0
+    },
+    "headline": {
+      "family": "system",
+      "weight": "semibold",
+      "tracking": 0
+    },
+    "body": {
+      "family": "system",
+      "weight": "regular",
+      "tracking": 0
+    },
+    "label": {
+      "family": "system",
+      "weight": "semibold",
+      "tracking": 0
+    },
+    "caption": {
+      "family": "system",
+      "weight": "regular",
+      "tracking": 0
+    },
+    "editorial": {
+      "family": "system-serif",
+      "weight": "regular",
+      "tracking": 0
+    }
+  },
+  "radii": {
+    "card": 14,
+    "inner": 10,
+    "control": 10,
+    "button": 12,
+    "panel": 14
+  },
+  "spacing": {
+    "gutter": 16,
+    "cardPadding": 16,
+    "cardGap": 12
+  },
+  "card": {
+    "borderWidth": 0,
+    "borderOpacity": 0,
+    "shadow": true,
+    "topHighlight": true,
+    "glass": null
+  },
+  "ring": {
+    "trackOpacity": null,
+    "cap": "round",
+    "thickness": 1
+  }
+}

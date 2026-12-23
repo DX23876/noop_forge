@@ -23,19 +23,18 @@ enum ForgeColor {
     static let shadowTint = NoopVisualStyle.shadowTint
     static let card = NoopVisualStyle.surface
     static let raised = NoopVisualStyle.inset
-    static let text = dyn(0x000000, 0xFFFFFF)
-    /// Secondary and tertiary text carry the alphas of the shared `ForgeHex` tokens (secondary D8/B8, tertiary
-    /// C4/94), which `ChromeContrastTests` holds to 4.5:1 on every profile's canvas, card and inset, and which
-    /// Android's `ForgeText` already draws. The iPhone had Apple's label alphas (0.62 and 0.42): tertiary read about
-    /// 2.1:1 on the ember inset and 2.8:1 on the colorful canvas, under the 4.5:1 body text needs (review
-    /// 2026-12-17). `Tools/test_forge_text_contrast.py` checks these four numbers against the profiles.
-    static let secondary = dyn(0x3C3C43, 0xEBEBF5, light: 0.85, dark: 0.72)
+    /// The theme's text colours (`primaryText`, `secondaryText`, `tertiaryText` in its JSON). For the five calm and
+    /// colourful profiles they are the shared `ForgeHex` values (secondary D8/B8, tertiary C4/94), which Android's
+    /// `ForgeColors` draws too. `Tools/gen_themes.py` and `ChromeContrastTests` hold them to 4.5:1 on every theme's
+    /// canvas, card and inset; `Tools/test_forge_text_contrast.py` checks that these read the theme.
+    static let text = NoopVisualStyle.themed(\.primaryText)
+    static let secondary = NoopVisualStyle.themed(\.secondaryText)
     /// Secondary text on a see-through surface: the picture behind it takes contrast the plain tone cannot spare.
     static let secondaryOnPicture = dyn(0x000000, 0xFFFFFF, light: 0.72, dark: 0.78)
     /// Text over a photo that is dark in both appearances (the Food score's still life).
     static let onDarkPhoto = Color.white
     static let onDarkPhotoSecondary = Color.white.opacity(0.78)
-    static let tertiary = dyn(0x3C3C43, 0xEBEBF5, light: 0.77, dark: 0.58)
+    static let tertiary = NoopVisualStyle.themed(\.tertiaryText)
     /// The guided session's stage: black in both appearances, so the step and the pulse read from a distance.
     static let guidedStage = Color.black
     static let fill = dyn(0x767680, 0x767680, light: 0.13, dark: 0.26)
@@ -62,12 +61,13 @@ enum ForgeColor {
     /// Controls stay orange; data and pictures take their own matched colours, Effort and energy orange.
     static let trainingData = dyn(0x3A3A3F, 0xC7C7CC)
 
-    static let charge = dyn(0x13896B, 0x3DDC97)
-    static let effort = dyn(0xD45F28, 0xFF8A3D)
-    static let rest = dyn(0x5B4DBF, 0xA996FF)
-    static let chargeInk = dyn(0x0E5C4A, 0x7FE3B4)
-    static let effortInk = dyn(0x8C3911, 0xFFB07A)
-    static let restInk = dyn(0x3F3398, 0xC2B5FB)
+    /// Charge, Effort and Rest and their inks, from the active theme.
+    static let charge = NoopVisualStyle.themed(\.charge)
+    static let effort = NoopVisualStyle.themed(\.effort)
+    static let rest = NoopVisualStyle.themed(\.rest)
+    static let chargeInk = NoopVisualStyle.themed(\.chargeInk)
+    static let effortInk = NoopVisualStyle.themed(\.effortInk)
+    static let restInk = NoopVisualStyle.themed(\.restInk)
 
     /// Cycle phases. The luteal half reads in Rest violet; the others have their own hues so a phase is
     /// never mistaken for a score.
@@ -123,6 +123,10 @@ enum ForgeColor {
         case .sage:
             table = [.today: (0xD6E0D2, 0x1F2C25), .training: (0xDCE3CE, 0x262D1E),
                      .sleep: (0xD6DDD8, 0x20292A), .health: (0xCFE0D4, 0x1A2E25), .nutrition: (0xE2DCCF, 0x2C2820)]
+        case .lumen:
+            // Dark only: a breath of each area's hue over the near-black canvas.
+            table = [.today: (0x0F1A21, 0x0F1A21), .training: (0x1E1710, 0x1E1710),
+                     .sleep: (0x14172A, 0x14172A), .health: (0x0F1D17, 0x0F1D17), .nutrition: (0x1F1512, 0x1F1512)]
         }
         let colors = table[tab] ?? (0xE5E5EA, 0x1C1C1E)
         return dyn(colors.0, colors.1)
@@ -168,25 +172,44 @@ enum ForgeFont {
         let grown = UIFontMetrics(forTextStyle: .body).scaledValue(for: size, compatibleWith: traits)
         return min(grown, size * 1.5)
     }
+    // Every role below resolves through the active theme (`ThemeFonts`). A role the theme leaves at its default
+    // draws exactly what it drew before themes; a themed role takes the theme's family and weight, and a family
+    // that is not installed falls back to the system face.
+
     /// Titles in SF Rounded, the face of the ring figures, so the words and the numbers belong together.
-    static let largeTitle = StrandFont.title1
+    static var largeTitle: Font {
+        ThemeFonts.isDefault(.title) ? StrandFont.title1 : ThemeFonts.font(.title, style: .title, defaultWeight: .bold)
+    }
     /// A tab's title in its one-row header: small, the picture and the rings are the page.
-    static let headerTitle = Font.system(.title3, design: .rounded, weight: .bold)
-    static let section = Font.system(.title3, weight: .bold)
-    static let cardTitle = Font.system(.headline)
+    static var headerTitle: Font { ThemeFonts.font(.title, style: .title3, defaultWeight: .bold, defaultDesign: .rounded) }
+    static var section: Font { ThemeFonts.font(.section, style: .title3, defaultWeight: .bold) }
+    static var cardTitle: Font { ThemeFonts.font(.headline, style: .headline, defaultWeight: .semibold) }
     /// A value in a card: SF Rounded at medium weight, so the figure is large without shouting; its unit
     /// sits beside it in footnote grey.
     /// The large head figures (40 pt and up) are light: a big thin number reads calmer than a heavy one.
     static func figure(_ size: CGFloat) -> Font {
-        rounded(size, size >= 40 ? .light : size >= 24 ? .regular : .medium).monospacedDigit()
+        ThemeFonts.font(.figure, size: scaled(size), weight: ThemeFonts.figureWeight(size: size).fontWeight,
+                        defaultDesign: .rounded).monospacedDigit()
     }
-    static let body = Font.system(.subheadline)
+    static var body: Font { ThemeFonts.font(.body, style: .subheadline, defaultWeight: .regular) }
     /// A row's name and figures in a card (a stage, its share and length): body size at semibold.
-    static let rowLabel = Font.system(.subheadline, weight: .semibold)
+    static var rowLabel: Font { ThemeFonts.font(.label, style: .subheadline, defaultWeight: .semibold) }
     /// The clock marks under a timeline.
-    static let axis = Font.system(.caption2, weight: .medium)
-    static let caption = Font.system(.footnote)
-    static let overDate = Font.system(.footnote, weight: .semibold)
+    static var axis: Font { ThemeFonts.font(.caption, style: .caption2, defaultWeight: .medium) }
+    static var caption: Font { ThemeFonts.font(.caption, style: .footnote, defaultWeight: .regular) }
+    static var overDate: Font { ThemeFonts.font(.label, style: .footnote, defaultWeight: .semibold) }
+    /// Longer editorial text (a note, a coach line): the system serif unless the theme names a face.
+    static var editorial: Font { ThemeFonts.font(.editorial, style: .body, defaultWeight: .regular, defaultDesign: .serif) }
+}
+
+/// The three spacing tokens of the active theme; every other spacing stays a number at its call site.
+enum ForgeSpacing {
+    /// The page's side margin.
+    static var gutter: CGFloat { CGFloat(ThemeStore.active.spacing.gutter) }
+    /// Inside a card.
+    static var cardPadding: CGFloat { CGFloat(ThemeStore.active.spacing.cardPadding) }
+    /// Between two cards.
+    static var cardGap: CGFloat { CGFloat(ThemeStore.active.spacing.cardGap) }
 }
 
 // MARK: - Background
@@ -412,6 +435,7 @@ struct ForgeCardModifier: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let opacity = reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100
         let light = colorScheme == .light
+        let style = ThemeStore.active.card
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -419,6 +443,11 @@ struct ForgeCardModifier: ViewModifier {
             .background {
                 ZStack {
                     shape.fill(ForgeColor.card.opacity(opacity))
+                    // A theme's glass: a faint white from the top edge down, over the fill.
+                    if let glass = style.glass {
+                        shape.fill(LinearGradient(colors: [.white.opacity(glass.top), .white.opacity(glass.bottom)],
+                                                  startPoint: .top, endPoint: .bottom))
+                    }
                     // The wash is no longer drawn (calm-chrome round, owner 2026-12-14): a colour per card spread the
                     // colour over the frame. Callers keep passing it so a later profile can bring it back in one place.
                     if let wash, ForgeCardModifier.drawsWash {
@@ -429,13 +458,21 @@ struct ForgeCardModifier: ViewModifier {
                 // Depth: the card catches light from above, and rests on two shadows, a tight one that
                 // seats it and a wide one that lifts it.
                 .overlay {
-                    shape.strokeBorder(
-                        LinearGradient(colors: [.white.opacity(light ? 0.9 : 0.10), .white.opacity(0)],
-                                       startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
-                        lineWidth: 1)
+                    if style.topHighlight {
+                        shape.strokeBorder(
+                            LinearGradient(colors: [.white.opacity(light ? 0.9 : 0.10), .white.opacity(0)],
+                                           startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
+                            lineWidth: 1)
+                    }
                 }
-                .shadow(color: ForgeColor.shadowTint.opacity(light ? 0.10 : 0), radius: 3, x: 0, y: 1)
-                .shadow(color: ForgeColor.shadowTint.opacity(light ? 0.12 : 0), radius: 18, x: 0, y: 8)
+                // A theme's flat rim (none for the calm and colourful profiles).
+                .overlay {
+                    if style.borderWidth > 0 {
+                        shape.strokeBorder(Color.white.opacity(style.borderOpacity), lineWidth: style.borderWidth)
+                    }
+                }
+                .shadow(color: ForgeColor.shadowTint.opacity(light && style.shadow ? 0.10 : 0), radius: 3, x: 0, y: 1)
+                .shadow(color: ForgeColor.shadowTint.opacity(light && style.shadow ? 0.12 : 0), radius: 18, x: 0, y: 8)
             }
     }
 }
@@ -443,9 +480,16 @@ struct ForgeCardModifier: ViewModifier {
 /// Corner radii of the redesign: one for every card, one for a filled block inside a card. Small marks (bars,
 /// ticks) keep their own few-point rounding.
 enum ForgeRadius {
-    // Apple's grouped cards are tight: 14 and 10, where 22 and 16 read as soft and bubbly.
-    static let card: CGFloat = 14
-    static let inner: CGFloat = 10
+    // From the active theme. The calm and colourful profiles keep Apple's tight grouped cards, 14 and 10, where 22
+    // and 16 read as soft and bubbly.
+    static var card: CGFloat { CGFloat(ThemeStore.active.radii.card) }
+    static var inner: CGFloat { CGFloat(ThemeStore.active.radii.inner) }
+    /// A field, a segmented control, a menu.
+    static var control: CGFloat { CGFloat(ThemeStore.active.radii.control) }
+    /// A button that is not a capsule.
+    static var button: CGFloat { CGFloat(ThemeStore.active.radii.button) }
+    /// A large panel or sheet.
+    static var panel: CGFloat { CGFloat(ThemeStore.active.radii.panel) }
 }
 
 /// Opacities of the redesign, by role, instead of a dozen near-equal literals.
@@ -464,7 +508,7 @@ extension View {
     /// own bounds is cut off, so there the height itself has to be 44 pt.
     func tapArea(_ beyond: CGFloat) -> some View { contentShape(Rectangle().inset(by: -beyond)) }
 
-    func forgeCard(radius: CGFloat = ForgeRadius.card, padding: CGFloat = 16, wash: Color? = nil) -> some View {
+    func forgeCard(radius: CGFloat = ForgeRadius.card, padding: CGFloat = ForgeSpacing.cardPadding, wash: Color? = nil) -> some View {
         modifier(ForgeCardModifier(radius: radius, padding: padding, wash: wash))
     }
 

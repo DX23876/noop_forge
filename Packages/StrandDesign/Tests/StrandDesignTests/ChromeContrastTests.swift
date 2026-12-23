@@ -217,15 +217,15 @@ final class ChromeContrastTests: XCTestCase {
     /// The Forge chrome replaces every token above while the new design is on, so it answers to the same
     /// floors: AA for secondary and tertiary text, 12:1 for primary text, a visible border.
     func testEveryColorProfileClearsTheSameFloors() {
-        let forge = NoopVisualStyle.ForgeHex.self
         for profile in NoopVisualStyle.ForgeColorProfile.allCases {
             let hex = profile.hex
             for scheme in Scheme.allCases {
                 let fills = [("canvas", hex.canvas), ("surface", hex.surface), ("surfaceTop", hex.surfaceTop),
                              ("surfaceBottom", hex.surfaceBottom), ("inset", hex.inset)].map { ($0.0, scheme.hex($0.1)) }
                 for (fillName, fill) in fills {
-                    for (name, token, floor) in [("secondaryText", forge.secondaryText, 4.5), ("tertiaryText", forge.tertiaryText, 4.5),
-                                                 ("primaryText", forge.primaryText, 12.0)] {
+                    // Each theme brings its own text colours (Lumen's warm white), so each is checked on its own fills.
+                    for (name, token, floor) in [("secondaryText", hex.secondaryText, 4.5), ("tertiaryText", hex.tertiaryText, 4.5),
+                                                 ("primaryText", hex.primaryText, 12.0)] {
                         let r = Self.contrastRatio(scheme.hex(token), on: fill)
                         XCTAssertGreaterThanOrEqual(r, floor, "\(profile) \(scheme.rawValue)/\(name) on \(fillName)")
                     }

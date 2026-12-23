@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""Generate the theme catalogue for both apps from `Packages/StrandDesign/Themes/*.json`.
+
+One JSON file per theme is the source of truth (schema: `Packages/StrandDesign/Themes/SCHEMA.md`). This script
+validates every file, then writes:
+
+- `Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCatalog.swift` (Swift, read by `ThemeStore`)
+- `android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt` (Kotlin, read by `ForgeColorProfile`)
+
+The output is deterministic: themes sorted by `order`, then `id`; numbers printed in one fixed spelling.
+`--check` writes nothing and exits 1 when either file differs from what would be generated.
+
+Usage: python3 Tools/gen_themes.py [--check]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+THEMES_DIR = ROOT / "Packages/StrandDesign/Themes"
+SWIFT_OUT = ROOT / "Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCatalog.swift"
+KOTLIN_OUT = ROOT / "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt"
+
+SCHEMA_VERSION = 1
+FALLBACK_ID = "colorful"
+
+SCHEMES = ("light", "dark", "system")
+CHROME_COLORS = ("canvas", "surface", "surfaceTop", "surfaceBottom", "inset", "border", "borderHighlight", "divider")
+OPTIONAL_COLORS = ("accent", "onAccent")
+TEXT_COLORS = ("primaryText", "secondaryText", "tertiaryText")
+DATA_COLORS = ("charge", "effort", "rest", "chargeInk", "effortInk", "restInk")
+ALL_COLORS = CHROME_COLORS + OPTIONAL_COLORS + TEXT_COLORS + DATA_COLORS
+
+FONT_ROLES = ("figure", "title", "section", "headline", "body", "label", "caption", "editorial")
+WEIGHTS = ("ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black")
+WEIGHT_NUMBERS = {w: (i + 1) * 100 for i, w in enumerate(WEIGHTS)}
+RADII = ("card", "inner", "control", "button", "panel")
+SPACING = ("gutter", "cardPadding", "cardGap")
+RING_CAPS = ("round", "butt")
+
+# The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
+LIMITS = {
+    "radius": (0.0, 32.0),
+    "spacing": (0.0, 40.0),
+    "tracking": (-2.0, 4.0),
+    "borderWidth": (0.0, 4.0),
+    "opacity": (0.0, 1.0),
+    "ringThickness": (0.5, 2.0),
+}
+
+# What the code drew before themes existed. A role equal to its default keeps each call site's own weight.
+DEFAULT_FONTS = {
+    "figure": {"family": "system-rounded", "weight": "light", "tracking": 0},
+    "title": {"family": "system-rounded", "weight": "bold", "tracking": 0},
+    "section": {"family": "system", "weight": "bold", "tracking": 0},
+    "headline": {"family": "system", "weight": "semibold", "tracking": 0},
+    "body": {"family": "system", "weight": "regular", "tracking": 0},
+    "label": {"family": "system", "weight": "semibold", "tracking": 0},
+    "caption": {"family": "system", "weight": "regular", "tracking": 0},
+    "editorial": {"family": "system-serif", "weight": "regular", "tracking": 0},
+}
+
+# The iPhone's Charge, Effort and Rest before themes existed (`ForgeColor` in StrandiOS/Forge/ForgeTheme.swift).
+DEFAULT_DATA_COLORS = {
+    "charge": ("#13896B", "#3DDC97"), "effort": ("#D45F28", "#FF8A3D"), "rest": ("#5B4DBF", "#A996FF"),
+    "chargeInk": ("#0E5C4A", "#7FE3B4"), "effortInk": ("#8C3911", "#FFB07A"), "restInk": ("#3F3398", "#C2B5FB"),
+}
+
+HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
+ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
+
+TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring"}
+CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
+RING_KEYS = {"trackOpacity", "cap", "thickness"}
+
+
+class ThemeError(ValueError):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Colour maths: the same as ChromeContrastTests (sRGB, alpha composited over an opaque fill, WCAG ratio)
+# ---------------------------------------------------------------------------
+
+def rgba(hex_text: str) -> tuple[float, float, float, float]:
+    s = hex_text.lstrip("#")
+    v = int(s, 16)
+    if len(s) == 8:
+        return ((v >> 24) & 0xFF) / 255.0, ((v >> 16) & 0xFF) / 255.0, ((v >> 8) & 0xFF) / 255.0, (v & 0xFF) / 255.0
+    return ((v >> 16) & 0xFF) / 255.0, ((v >> 8) & 0xFF) / 255.0, (v & 0xFF) / 255.0, 1.0
+
+
+def composite(fg: str, bg: str) -> tuple[float, float, float]:
+    f = rgba(fg)
+    b = rgba(bg)
+    return tuple(f[3] * f[i] + (1 - f[3]) * b[i] for i in range(3))
+
+
+def relative_luminance(c) -> float:
+    def linear(v):
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
+
+
+def contrast_ratio(fg: str, bg: str) -> float:
+    l1 = relative_luminance(composite(fg, bg))
+    l2 = relative_luminance(rgba(bg)[:3])
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def contrast_failures(theme: dict) -> list[str]:
+    """Every text-on-fill pair under its floor: 12:1 for primary text, 4.5:1 for secondary and tertiary text,
+    4.5:1 for text on the accent and for the accent as text on a card."""
+    c = theme["colors"]
+    out = []
+    for scheme in ("light", "dark"):
+        fills = [(name, c[name][scheme]) for name in ("canvas", "surface", "surfaceTop", "surfaceBottom", "inset")]
+        for text, floor in (("primaryText", 12.0), ("secondaryText", 4.5), ("tertiaryText", 4.5)):
+            for fill_name, fill in fills:
+                r = contrast_ratio(c[text][scheme], fill)
+                if r < floor:
+                    out.append(f"{theme['id']} {scheme}/{text} on {fill_name}: {r:.2f}:1 < {floor}")
+        if c.get("accent") and c.get("onAccent"):
+            r = contrast_ratio(c["onAccent"][scheme], c["accent"][scheme])
+            if r < 4.5:
+                out.append(f"{theme['id']} {scheme}/onAccent on accent: {r:.2f}:1 < 4.5")
+            r = contrast_ratio(c["accent"][scheme], c["surface"][scheme])
+            if r < 4.5:
+                out.append(f"{theme['id']} {scheme}/accent on surface: {r:.2f}:1 < 4.5")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Validation and clamping
+# ---------------------------------------------------------------------------
+
+def _pair(value, where: str) -> dict:
+    """A colour is one hex for both appearances, or {"light": hex, "dark": hex}."""
+    if isinstance(value, str):
+        value = {"light": value, "dark": value}
+    if not isinstance(value, dict) or set(value) != {"light", "dark"}:
+        raise ThemeError(f"{where}: a colour is a hex string or {{\"light\", \"dark\"}}")
+    out = {}
+    for k in ("light", "dark"):
+        v = value[k]
+        if not isinstance(v, str) or not HEX.match(v.upper()):
+            raise ThemeError(f"{where}.{k}: {v!r} is not #RRGGBB or #RRGGBBAA")
+        out[k] = v.upper()
+    return out
+
+
+def _number(value, where: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ThemeError(f"{where}: {value!r} is not a number")
+    return float(value)
+
+
+def _keys(obj, expected: set, where: str, optional: set = frozenset()):
+    if not isinstance(obj, dict):
+        raise ThemeError(f"{where}: expected an object")
+    missing = expected - optional - set(obj)
+    extra = set(obj) - expected
+    if missing:
+        raise ThemeError(f"{where}: missing {sorted(missing)}")
+    if extra:
+        raise ThemeError(f"{where}: unknown {sorted(extra)}")
+
+
+def clamp(value: float, limit: str) -> float:
+    lo, hi = LIMITS[limit]
+    return min(max(value, lo), hi)
+
+
+def normalise(raw: dict, *, strict: bool = True) -> dict:
+    """Validate one theme document and return it in canonical form. `strict` (bundled themes) rejects a number
+    outside its range; otherwise (an import) the number is clamped into it."""
+    _keys(raw, TOP_KEYS, "theme")
+    if raw["schema"] != SCHEMA_VERSION:
+        raise ThemeError(f"schema {raw['schema']!r}: only {SCHEMA_VERSION} is known")
+    tid = raw["id"]
+    if not isinstance(tid, str) or not ID.match(tid):
+        raise ThemeError(f"id {tid!r}: lower case letters, digits and '-', 2 to 32 long")
+    name = raw["name"]
+    if not isinstance(name, str) or not name.strip() or len(name) > 40:
+        raise ThemeError(f"{tid}: name must be 1 to 40 characters")
+    order = raw["order"]
+    if isinstance(order, bool) or not isinstance(order, int):
+        raise ThemeError(f"{tid}: order must be an integer")
+    if raw["scheme"] not in SCHEMES:
+        raise ThemeError(f"{tid}: scheme must be one of {SCHEMES}")
+
+    def ranged(value, limit, where):
+        v = _number(value, where)
+        c = clamp(v, limit)
+        if strict and c != v:
+            lo, hi = LIMITS[limit]
+            raise ThemeError(f"{where}: {v} lies outside {lo} to {hi}")
+        return c
+
+    _keys(raw["colors"], set(ALL_COLORS), f"{tid}.colors")
+    colors = {}
+    for key in ALL_COLORS:
+        value = raw["colors"][key]
+        if key in OPTIONAL_COLORS and value is None:
+            colors[key] = None
+        else:
+            colors[key] = _pair(value, f"{tid}.colors.{key}")
+    if (colors["accent"] is None) != (colors["onAccent"] is None):
+        raise ThemeError(f"{tid}: accent and onAccent are both set or both null")
+
+    _keys(raw["fonts"], set(FONT_ROLES), f"{tid}.fonts")
+    fonts = {}
+    for role in FONT_ROLES:
+        r = raw["fonts"][role]
+        _keys(r, {"family", "weight", "tracking"}, f"{tid}.fonts.{role}")
+        family = r["family"]
+        if not isinstance(family, str) or not family.strip() or len(family) > 64:
+            raise ThemeError(f"{tid}.fonts.{role}.family: 1 to 64 characters")
+        if r["weight"] not in WEIGHTS:
+            raise ThemeError(f"{tid}.fonts.{role}.weight: one of {WEIGHTS}")
+        fonts[role] = {"family": family, "weight": r["weight"],
+                       "tracking": ranged(r["tracking"], "tracking", f"{tid}.fonts.{role}.tracking")}
+
+    _keys(raw["radii"], set(RADII), f"{tid}.radii")
+    radii = {k: ranged(raw["radii"][k], "radius", f"{tid}.radii.{k}") for k in RADII}
+    _keys(raw["spacing"], set(SPACING), f"{tid}.spacing")
+    spacing = {k: ranged(raw["spacing"][k], "spacing", f"{tid}.spacing.{k}") for k in SPACING}
+
+    card_raw = raw["card"]
+    _keys(card_raw, CARD_KEYS, f"{tid}.card")
+    for flag in ("shadow", "topHighlight"):
+        if not isinstance(card_raw[flag], bool):
+            raise ThemeError(f"{tid}.card.{flag}: true or false")
+    glass = card_raw["glass"]
+    if glass is not None:
+        _keys(glass, {"top", "bottom"}, f"{tid}.card.glass")
+        glass = {k: ranged(glass[k], "opacity", f"{tid}.card.glass.{k}") for k in ("top", "bottom")}
+    card = {"borderWidth": ranged(card_raw["borderWidth"], "borderWidth", f"{tid}.card.borderWidth"),
+            "borderOpacity": ranged(card_raw["borderOpacity"], "opacity", f"{tid}.card.borderOpacity"),
+            "shadow": card_raw["shadow"], "topHighlight": card_raw["topHighlight"], "glass": glass}
+
+    ring_raw = raw["ring"]
+    _keys(ring_raw, RING_KEYS, f"{tid}.ring")
+    if ring_raw["cap"] not in RING_CAPS:
+        raise ThemeError(f"{tid}.ring.cap: one of {RING_CAPS}")
+    track = ring_raw["trackOpacity"]
+    ring = {"trackOpacity": None if track is None else ranged(track, "opacity", f"{tid}.ring.trackOpacity"),
+            "cap": ring_raw["cap"],
+            "thickness": ranged(ring_raw["thickness"], "ringThickness", f"{tid}.ring.thickness")}
+
+    return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
+            "radii": radii, "spacing": spacing, "card": card, "ring": ring}
+
+
+def data_colors_are_default(theme: dict) -> bool:
+    return all((theme["colors"][k]["light"], theme["colors"][k]["dark"]) == v for k, v in DEFAULT_DATA_COLORS.items())
+
+
+def load_themes(directory: Path = THEMES_DIR) -> list[dict]:
+    themes = []
+    for path in sorted(directory.glob("*.json")):
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            theme = normalise(raw, strict=True)
+        except (ThemeError, json.JSONDecodeError) as e:
+            raise ThemeError(f"{path.name}: {e}") from e
+        if path.stem != theme["id"]:
+            raise ThemeError(f"{path.name}: the file name must be the id ({theme['id']}.json)")
+        failures = contrast_failures(theme)
+        if failures:
+            raise ThemeError(f"{path.name}: unreadable text\n  " + "\n  ".join(failures))
+        themes.append(theme)
+    ids = [t["id"] for t in themes]
+    if len(set(ids)) != len(ids):
+        raise ThemeError("two themes share an id")
+    if FALLBACK_ID not in ids:
+        raise ThemeError(f"the fallback theme {FALLBACK_ID}.json is missing")
+    themes.sort(key=lambda t: (t["order"], t["id"]))
+    return themes
+
+
+# ---------------------------------------------------------------------------
+# Emitters
+# ---------------------------------------------------------------------------
+
+def num(v: float) -> str:
+    """One fixed spelling for every number: integers without a point, others in their shortest repr."""
+    v = float(v)
+    return str(int(v)) if v.is_integer() else repr(v)
+
+
+def ident(theme_id: str) -> str:
+    parts = theme_id.split("-")
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+
+
+def kotlin_ident(theme_id: str) -> str:
+    return ident(theme_id)
+
+
+def swift_string(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False)
+
+
+def kotlin_string(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False).replace("$", "\\$")
+
+
+HEADER = "GENERATED by Tools/gen_themes.py from Packages/StrandDesign/Themes/*.json. Do not edit; run the script."
+
+
+def emit_swift(themes: list[dict]) -> str:
+    def pair(p):
+        return f'.init(light: "{p["light"]}", dark: "{p["dark"]}")'
+
+    def opt_pair(p):
+        return "nil" if p is None else pair(p)
+
+    def role(r):
+        return f'.init(family: {swift_string(r["family"])}, weight: .{r["weight"]}, tracking: {num(r["tracking"])})'
+
+    def theme(t):
+        c = t["colors"]
+        colors = ",\n".join(
+            f"                {k}: {opt_pair(c[k]) if k in OPTIONAL_COLORS else pair(c[k])}" for k in ALL_COLORS)
+        fonts = ",\n".join(f"                {r}: {role(t['fonts'][r])}" for r in FONT_ROLES)
+        radii = ", ".join(f"{k}: {num(t['radii'][k])}" for k in RADII)
+        spacing = ", ".join(f"{k}: {num(t['spacing'][k])}" for k in SPACING)
+        card = t["card"]
+        glass = "nil" if card["glass"] is None else \
+            f'.init(top: {num(card["glass"]["top"])}, bottom: {num(card["glass"]["bottom"])})'
+        ring = t["ring"]
+        track = "nil" if ring["trackOpacity"] is None else num(ring["trackOpacity"])
+        return (f"    public static let {ident(t['id'])} = Theme(\n"
+                f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
+                f"        colors: ThemeColors(\n{colors}),\n"
+                f"        fonts: ThemeFontSet(\n{fonts}),\n"
+                f"        radii: ThemeRadii({radii}),\n"
+                f"        spacing: ThemeSpacing({spacing}),\n"
+                f"        card: ThemeCardStyle(borderWidth: {num(card['borderWidth'])}, borderOpacity: {num(card['borderOpacity'])}, "
+                f"shadow: {'true' if card['shadow'] else 'false'}, topHighlight: {'true' if card['topHighlight'] else 'false'}, "
+                f"glass: {glass}),\n"
+                f"        ring: ThemeRingStyle(trackOpacity: {track}, cap: .{ring['cap']}, thickness: {num(ring['thickness'])}))\n")
+
+    defaults = ",\n".join(f"        {r}: {role(DEFAULT_FONTS[r])}" for r in FONT_ROLES)
+    limits = "\n".join(f"    public static let {k}: ClosedRange<Double> = {num(lo)}...{num(hi)}" for k, (lo, hi) in LIMITS.items())
+    out = [f"// {HEADER}\n", "\n", "import Foundation\n", "\n",
+           "/// Every bundled theme, in picker order. `ThemeStore` is the way in; this table is data only.\n",
+           "public enum ThemeCatalog {\n",
+           f"    /// The theme an unknown or missing stored id resolves to.\n",
+           f"    public static let fallbackId = {swift_string(FALLBACK_ID)}\n",
+           "    public static let all: [Theme] = [" + ", ".join(ident(t["id"]) for t in themes) + "]\n", "\n",
+           "    /// The fonts the code drew before themes existed. A role equal to its default keeps each call site's\n",
+           "    /// own weight; a changed role sets family, weight and tracking for every use of it.\n",
+           "    public static let defaultFonts = ThemeFontSet(\n", defaults, ")\n", "\n"]
+    out.extend(theme(t) + "\n" for t in themes)
+    out[-1] = out[-1].rstrip("\n") + "\n"
+    out.append("}\n\n")
+    out.append("/// The ranges an imported theme's numbers are clamped to.\n")
+    out.append("public enum ThemeLimits {\n" + limits + "\n}\n")
+    return "".join(out)
+
+
+def emit_kotlin(themes: list[dict]) -> str:
+    def argb(h: str) -> str:
+        s = h.lstrip("#")
+        a = s[6:8] if len(s) == 8 else "FF"
+        return f"0x{a}{s[:6]}"
+
+    def pair(p):
+        return f"ForgeColor({argb(p['light'])}, {argb(p['dark'])})"
+
+    def opt_pair(p):
+        return "null" if p is None else pair(p)
+
+    # Families as named constants: a string literal after `title =` or `label =` reads to the i18n audit as copy.
+    families = sorted({t["fonts"][r]["family"] for t in themes for r in FONT_ROLES} | {v["family"] for v in DEFAULT_FONTS.values()})
+
+    def family_const(family: str) -> str:
+        return "FAMILY_" + re.sub(r"[^A-Za-z0-9]+", "_", family).strip("_").upper()
+
+    def role(r):
+        return f'ThemeFontRole({family_const(r["family"])}, ThemeFontWeight.{WEIGHT_ENUM[r["weight"]]}, {num(r["tracking"])}f)'
+
+    def theme(t):
+        c = t["colors"]
+        colors = ",\n".join(
+            f"            {k} = {opt_pair(c[k]) if k in OPTIONAL_COLORS else pair(c[k])}" for k in ALL_COLORS)
+        fonts = ",\n".join(f"            {r} = {role(t['fonts'][r])}" for r in FONT_ROLES)
+        radii = ", ".join(f"{k} = {num(t['radii'][k])}f" for k in RADII)
+        spacing = ", ".join(f"{k} = {num(t['spacing'][k])}f" for k in SPACING)
+        card = t["card"]
+        glass = "null" if card["glass"] is None else \
+            f'ThemeGlass({num(card["glass"]["top"])}f, {num(card["glass"]["bottom"])}f)'
+        ring = t["ring"]
+        track = "null" if ring["trackOpacity"] is None else f"{num(ring['trackOpacity'])}f"
+        return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
+                f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
+                f"        colors = ThemeColors(\n{colors},\n        ),\n"
+                f"        fonts = ThemeFontSet(\n{fonts},\n        ),\n"
+                f"        radii = ThemeRadii({radii}),\n"
+                f"        spacing = ThemeSpacing({spacing}),\n"
+                f"        card = ThemeCardStyle(borderWidth = {num(card['borderWidth'])}f, borderOpacity = {num(card['borderOpacity'])}f, "
+                f"shadow = {'true' if card['shadow'] else 'false'}, topHighlight = {'true' if card['topHighlight'] else 'false'}, "
+                f"glass = {glass}),\n"
+                f"        ring = ThemeRingStyle(trackOpacity = {track}, cap = ThemeRingCap.{ring['cap'].upper()}, "
+                f"thickness = {num(ring['thickness'])}f),\n"
+                f"        dataColorsAreDefault = {'true' if data_colors_are_default(t) else 'false'},\n"
+                f"    )\n")
+
+    defaults = ",\n".join(f"        {r} = {role(DEFAULT_FONTS[r])}" for r in FONT_ROLES)
+    limits = "\n".join(f"    val {k}: ClosedFloatingPointRange<Float> = {num(lo)}f..{num(hi)}f" for k, (lo, hi) in LIMITS.items())
+    out = [f"// {HEADER}\n", "\n", "package com.noop.ui.forge\n", "\n",
+           "/** Every bundled theme, in picker order (iOS `ThemeCatalog`). Data only; [ForgeColorProfile] is the way in. */\n",
+           "object ThemeCatalog {\n",
+           f"    const val FALLBACK_ID = \"{FALLBACK_ID}\"\n", "\n",
+           "    /** The font families the themes name (`ThemeFonts` on iOS); the system ones stand for the platform faces. */\n",
+           *(f"    const val {family_const(f)} = {kotlin_string(f)}\n" for f in families), "\n",
+           "    /** The fonts the code drew before themes existed; a role equal to its default keeps each style's own weight. */\n",
+           "    val defaultFonts = ThemeFontSet(\n", defaults, ",\n    )\n", "\n"]
+    out.extend(theme(t) + "\n" for t in themes)
+    out.append("    val all: List<Theme> = listOf(" + ", ".join(kotlin_ident(t["id"]) for t in themes) + ")\n\n")
+    out.append("    fun byId(id: String?): Theme? = all.firstOrNull { it.id == id }\n")
+    out.append("}\n\n")
+    out.append("/** The ranges an imported theme's numbers are clamped to (iOS `ThemeLimits`). */\n")
+    out.append("object ThemeLimits {\n" + limits + "\n}\n")
+    return "".join(out)
+
+
+WEIGHT_ENUM = {w: re.sub(r"(?<!^)([A-Z])", r"_\1", w).upper() for w in WEIGHTS}
+
+
+def generate(themes: list[dict]) -> dict[Path, str]:
+    return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes)}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="fail when a generated file is out of date")
+    args = parser.parse_args(argv)
+    try:
+        themes = load_themes()
+    except ThemeError as e:
+        print(f"gen_themes: {e}", file=sys.stderr)
+        return 1
+    stale = []
+    for path, text in generate(themes).items():
+        current = path.read_text(encoding="utf-8") if path.exists() else None
+        if current == text:
+            continue
+        if args.check:
+            stale.append(path.relative_to(ROOT))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            print(f"wrote {path.relative_to(ROOT)}")
+    if stale:
+        print("gen_themes: out of date, run python3 Tools/gen_themes.py: " + ", ".join(map(str, stale)), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

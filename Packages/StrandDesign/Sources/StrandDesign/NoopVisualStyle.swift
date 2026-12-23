@@ -33,10 +33,8 @@ public enum NoopVisualStyle {
     /// back, and a test that re-typed the literals would only be checking its own copy — the same
     /// reason `StrandPalette.LaneColorTable` exists.
     enum ChromeHex {
-        struct Pair {
-            let light: String
-            let dark: String
-        }
+        /// A light and a dark hex; the same type the themes carry.
+        typealias Pair = ThemeColorPair
         static let canvas = Pair(light: "#E7EBF3", dark: "#03050A")
         static let surface = Pair(light: "#FFFFFF", dark: "#151B2A")
         static let surfaceTop = Pair(light: "#FFFFFF", dark: "#181F30")
@@ -71,56 +69,23 @@ public enum NoopVisualStyle {
         static let tertiaryText = ChromeHex.Pair(light: "#3C3C43C4", dark: "#EBEBF594")
     }
 
-    /// One colour profile's chrome and accent. A nil accent follows the wearer's accent choice.
-    struct ForgeProfileHex {
-        let canvas, surface, surfaceTop, surfaceBottom, inset, border, borderHighlight, divider: ChromeHex.Pair
-        var accent: ChromeHex.Pair?
-        var onAccent: ChromeHex.Pair?
-    }
+    /// One colour profile's colours: its theme's (`Packages/StrandDesign/Themes/<id>.json`). A nil accent follows
+    /// the wearer's accent choice.
+    typealias ForgeProfileHex = ThemeColors
 
-    /// How the new design colours the whole app. Colorful is the default; the other three are calmer.
+    /// How the new design colours the whole app. Colorful is the default; Ember forces the light appearance and
+    /// Lumen the dark one (`Theme.scheme`). Each case is a bundled theme of the same id, so its values live in
+    /// that theme's JSON and nowhere else.
     public enum ForgeColorProfile: String, CaseIterable, Identifiable, Sendable {
-        case colorful, stone, slate, sage, ember
+        case colorful, stone, slate, sage, ember, lumen
         public var id: String { rawValue }
         public static let storageKey = "noop.forgeDesign.colorProfile"
         public static func resolve(_ raw: String?) -> ForgeColorProfile { raw.flatMap(ForgeColorProfile.init) ?? .colorful }
 
-        var hex: ForgeProfileHex {
-            func pair(_ light: String, _ dark: String) -> ChromeHex.Pair { .init(light: light, dark: dark) }
-            switch self {
-            // Apple's neutral greys and pure white cards: the accent and the data carry the colour.
-            case .colorful:
-                return .init(canvas: pair("#F2F2F7", "#000000"), surface: pair("#FFFFFF", "#1C1C1E"),
-                             surfaceTop: pair("#FFFFFF", "#1F1F21"), surfaceBottom: pair("#FBFBFD", "#19191B"),
-                             inset: pair("#E9E9EE", "#2C2C2E"), border: pair("#AEAEB2", "#636366"),
-                             borderHighlight: pair("#FFFFFF", "#48484A"), divider: pair("#AEAEB2", "#636366"))
-            case .stone:
-                return .init(canvas: ForgeHex.canvas, surface: ForgeHex.surface, surfaceTop: ForgeHex.surfaceTop,
-                             surfaceBottom: ForgeHex.surfaceBottom, inset: ForgeHex.inset, border: ForgeHex.border,
-                             borderHighlight: ForgeHex.borderHighlight, divider: ForgeHex.divider,
-                             accent: pair("#9A3E1C", "#E8B64A"), onAccent: pair("#FFFFFF", "#2A1D00"))
-            case .slate:
-                return .init(canvas: pair("#EEF1F5", "#0B0F14"), surface: pair("#FFFFFF", "#161B22"),
-                             surfaceTop: pair("#FFFFFF", "#191F27"), surfaceBottom: pair("#F9FAFC", "#13181E"),
-                             inset: pair("#E4E8EE", "#202730"), border: pair("#A3ADBB", "#4D5764"),
-                             borderHighlight: pair("#FFFFFF", "#4D5764"), divider: pair("#A3ADBB", "#4D5764"),
-                             accent: pair("#3F5F85", "#8FB3DC"), onAccent: pair("#FFFFFF", "#0B1B2B"))
-            // Warm beige in Light, a glowing-coal brown in Dark, with an amber-orange accent: the forge's own
-            // colours instead of a neutral grey.
-            case .ember:
-                return .init(canvas: pair("#F1E6D3", "#120E0A"), surface: pair("#FBF4E8", "#1D1712"),
-                             surfaceTop: pair("#FBF4E8", "#211A14"), surfaceBottom: pair("#F6EDDD", "#19140F"),
-                             inset: pair("#F1E4CF", "#2A2119"), border: pair("#A8957C", "#5A4A3A"),
-                             borderHighlight: pair("#FFFFFF", "#5A4A3A"), divider: pair("#A8957C", "#5A4A3A"),
-                             accent: pair("#B8501A", "#F0924A"), onAccent: pair("#FFFFFF", "#2A1405"))
-            case .sage:
-                return .init(canvas: pair("#EFF2EC", "#0B100D"), surface: pair("#FFFFFF", "#151B17"),
-                             surfaceTop: pair("#FFFFFF", "#181F1A"), surfaceBottom: pair("#F9FBF8", "#121714"),
-                             inset: pair("#E4E9E0", "#1F2721"), border: pair("#A0AB99", "#4E5A52"),
-                             borderHighlight: pair("#FFFFFF", "#4E5A52"), divider: pair("#A0AB99", "#4E5A52"),
-                             accent: pair("#4A6B52", "#9CC7A8"), onAccent: pair("#FFFFFF", "#0D2214"))
-            }
-        }
+        /// The theme behind the profile; `ThemeStoreTests` holds every case to a bundled theme.
+        public var theme: Theme { ThemeStore.theme(id: rawValue) ?? ThemeStore.fallback }
+
+        var hex: ForgeProfileHex { theme.colors }
     }
     public static var forgeProfile: ForgeColorProfile = .colorful
 
@@ -130,7 +95,7 @@ public enum NoopVisualStyle {
     public static var skin: ChromeSkin = .standard
 
     private static func token(_ pair: ChromeHex.Pair, forge: ChromeHex.Pair,
-                              profile: KeyPath<ForgeProfileHex, ChromeHex.Pair>? = nil) -> Color {
+                              profile: KeyPath<ThemeColors, ThemeColorPair>? = nil) -> Color {
         let standard = Color(light: pair.light, dark: pair.dark)
         #if canImport(UIKit) && !os(watchOS)
         // Resolved per draw, so a token follows the switch and the profile without being rebuilt.
@@ -163,9 +128,26 @@ public enum NoopVisualStyle {
     public static let borderHighlight = token(ChromeHex.borderHighlight, forge: ForgeHex.borderHighlight, profile: \.borderHighlight)
     public static let divider = token(ChromeHex.divider, forge: ForgeHex.divider, profile: \.divider)
 
-    public static let primaryText = token(ChromeHex.primaryText, forge: ForgeHex.primaryText)
-    public static let secondaryText = token(ChromeHex.secondaryText, forge: ForgeHex.secondaryText)
-    public static let tertiaryText = token(ChromeHex.tertiaryText, forge: ForgeHex.tertiaryText)
+    public static let primaryText = token(ChromeHex.primaryText, forge: ForgeHex.primaryText, profile: \.primaryText)
+    public static let secondaryText = token(ChromeHex.secondaryText, forge: ForgeHex.secondaryText, profile: \.secondaryText)
+    public static let tertiaryText = token(ChromeHex.tertiaryText, forge: ForgeHex.tertiaryText, profile: \.tertiaryText)
+
+    /// A colour of the active theme whatever the skin, resolved per draw so a profile switch reaches it without a
+    /// rebuild. For the new design's own tokens (`ForgeColor` on the iPhone), which have no standard twin.
+    public static func themed(_ key: KeyPath<ThemeColors, ThemeColorPair>) -> Color {
+        #if canImport(UIKit) && !os(watchOS)
+        var byProfile: [ForgeColorProfile: UIColor] = [:]
+        for option in ForgeColorProfile.allCases {
+            let hex = option.hex[keyPath: key]
+            byProfile[option] = UIColor(Color(light: hex.light, dark: hex.dark))
+        }
+        let fallback = byProfile[.colorful] ?? .label
+        return Color(UIColor { trait in (byProfile[forgeProfile] ?? fallback).resolvedColor(with: trait) })
+        #else
+        let hex = forgeProfile.hex[keyPath: key]
+        return Color(light: hex.light, dark: hex.dark)
+        #endif
+    }
 
     public static let mint = Color(light: "#149A78", dark: "#69DDB8")
     public static let mintDeep = Color(light: "#0D765C", dark: "#13A982")
@@ -221,7 +203,8 @@ public struct NoopPanelSurface: View {
     ) {
         self.tint = tint
         // The new design's panels take Apple's tighter corner where a caller kept the shipped default.
-        self.cornerRadius = NoopVisualStyle.skin == .forge && cornerRadius == NoopVisualStyle.cardRadius ? 14 : cornerRadius
+        self.cornerRadius = NoopVisualStyle.skin == .forge && cornerRadius == NoopVisualStyle.cardRadius
+            ? CGFloat(ThemeStore.active.radii.card) : cornerRadius
         self.elevated = elevated
         self.surfaceOpacity = surfaceOpacity
         self.kind = kind
