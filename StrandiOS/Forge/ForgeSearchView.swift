@@ -14,12 +14,27 @@ struct ForgeSearchView: View {
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
     /// Daily rhythm is found only while its Lab switch is on and the strap can feed it (`RhythmAgeFeature.isShown`).
     @State private var dailyRhythmShown = false
+    @EnvironmentObject private var profile: ProfileStore
+    @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
+    @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
+    /// The cycle page is found where Health's list shows it (`ForgeHealthAllIn`).
+    private var cycleShown: Bool { !cycleHidden && (cycleEnabled || profile.cycleAwarenessApplies) }
 
     /// Where a screen result goes. Each case pushes the value its stack already knows.
     enum Target: Hashable {
         case forge(ForgeRoute)
         case tab(TabRoute)
         case more(MoreDestination)
+
+        /// The page an "All in" row opens; nil for an action.
+        init?(_ entry: ForgeAllInEntry.Target) {
+            switch entry {
+            case .forge(let r): self = .forge(r)
+            case .tab(let r): self = .tab(r)
+            case .more(let r): self = .more(r)
+            case .action: return nil
+            }
+        }
     }
 
     struct Screen: Identifiable {
@@ -32,7 +47,9 @@ struct ForgeSearchView: View {
     }
 
     /// Every screen the redesign reaches, by the words a person would type. Titles are the screens' own.
-    static func screens(dailyRhythm: Bool = false) -> [Screen] {
+    /// The rows below carry search words of their own. Every other page of the tabs' "All in" lists is added from those
+    /// lists, so a page that is given a home there is found here without a second entry.
+    static func screens(dailyRhythm: Bool = false, cycle: Bool = false) -> [Screen] {
         let training = String(localized: "Training"), health = String(localized: "Health"), profile = String(localized: "Profile")
         let today = String(localized: "Today"), nutrition = String(localized: "Nutrition"), lab = String(localized: "Lab")
         let strap = String(localized: "Strap")
@@ -86,7 +103,8 @@ struct ForgeSearchView: View {
             Screen(title: String(localized: "Alarms"), place: String(localized: "Sleep"), symbol: "alarm.fill", target: .more(.alarms), keywords: ["alarm", "wake", "nap"]),
             Screen(title: String(localized: "Strap"), place: profile, symbol: "sensor.tag.radiowaves.forward", target: .more(.settingsPage(.strap)),
                    keywords: ["sync now", "sync", "connection", "strap actions", "heart rate sharing"]),
-            Screen(title: String(localized: "Devices"), place: strap, symbol: "sensor.tag.radiowaves.forward", target: .more(.devices), keywords: ["strap", "pair", "battery", "bluetooth"]),
+            Screen(title: String(localized: "Devices"), place: strap, symbol: "sensor.tag.radiowaves.forward", target: .more(.devices),
+                   keywords: ["strap", "pair", "battery", "bluetooth", "strap health", "training sensors", "power meter", "smart trainer", "chest strap"]),
             Screen(title: String(localized: "Data sources"), place: profile, symbol: "square.stack.3d.up", target: .more(.dataSources), keywords: ["import", "apple health", "conflict"]),
             Screen(title: "intervals.icu", place: profile, symbol: "figure.run", target: .more(.intervalsICU),
                    keywords: ["intervals", "icu", "wellness", "upload", "training plan", "activities", "sync"]),
@@ -98,6 +116,19 @@ struct ForgeSearchView: View {
         if dailyRhythm {
             all.append(Screen(title: String(localized: "Daily rhythm"), place: lab, symbol: "sun.and.horizon",
                               target: .more(.rhythmAge), keywords: ["rhythm age", "circadian"]))
+        }
+        let lists: [(String, [ForgeAllInGroup])] = [
+            (today, ForgeAllIn.today(openInbox: {}, arrange: {})), (training, ForgeAllIn.training(openSettings: {})),
+            (nutrition, ForgeAllIn.nutrition(openSettings: {})), (String(localized: "Sleep"), ForgeAllIn.sleep(addSleep: {})),
+            (health, ForgeAllIn.health(cycle: cycle, ageless: HealthspanFeature.isEnabled, dailyRhythm: dailyRhythm)),
+        ]
+        for (place, groups) in lists {
+            for entry in groups.flatMap(\.entries) {
+                // An action belongs to its tab (arranging it, its settings sheet) and has no page to open from here.
+                guard let target = Target(entry.target), !all.contains(where: { $0.target == target || $0.title == entry.title })
+                else { continue }
+                all.append(Screen(title: entry.title, place: place, symbol: entry.symbol, target: target, keywords: entry.keywords))
+            }
         }
         return all
     }
@@ -151,7 +182,7 @@ struct ForgeSearchView: View {
         let words = SearchMatch.query(q)
         let metrics = MetricCatalog.all.filter { words.matches([$0.title, $0.category]) }.prefix(8)
         // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores.
-        let screens = Self.screens(dailyRhythm: dailyRhythmShown).filter { words.matches([$0.title] + $0.keywords) }
+        let screens = Self.screens(dailyRhythm: dailyRhythmShown, cycle: cycleShown).filter { words.matches([$0.title] + $0.keywords) }
             .filter { !(repo.activeDeviceIsAppleWatch && $0.target == .more(.rhythm)) }
         let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
         if metrics.isEmpty && screens.isEmpty && settings.isEmpty {

@@ -5,7 +5,6 @@
     <string name="f_all_in_nutrition">Подробнее о твоём питании</string>
     <string name="f_all_in_sleep">Подробнее о твоём сне</string>
     <string name="f_all_in_health">Подробнее о твоём здоровье</string>
-    <string name="f_all_in_from_lab">Из Лаборатории</string>
     <string name="f_group_heart">Сердце</string>
     <string name="f_group_body">Тело</string>
     <string name="f_group_mind">Разум</string>
@@ -29,4 +28,5 @@
     <string name="f_journal_experiments">Эксперименты и что с чем шло</string>
     <string name="f_journal_experiments_sub">Твои эксперименты, с чем шла каждая запись, цена каждой активности и кофеин</string>
     <string name="f_energy_plan">План энергии</string>
+    <string name="f_fitness_progress">Форма и прогресс</string>
 </resources>

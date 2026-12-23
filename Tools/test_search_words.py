@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "Packages/StrandCore/Sources/StrandCore/Search/SearchWordTable.swift"
-IOS = ["StrandiOS/Forge/ForgeSearchView.swift", "Strand/Screens/SettingsSearchCatalog.swift"]
+IOS = ["StrandiOS/Forge/ForgeSearchView.swift", "StrandiOS/Forge/ForgeNavigation.swift",
+       "Strand/Screens/SettingsSearchCatalog.swift"]
 ANDROID = ["android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt",
            "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsSearch.kt"]
 

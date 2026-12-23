@@ -5,7 +5,6 @@
     <string name="f_all_in_nutrition">更多关于你的饮食</string>
     <string name="f_all_in_sleep">更多关于你的睡眠</string>
     <string name="f_all_in_health">更多关于你的健康</string>
-    <string name="f_all_in_from_lab">来自实验室</string>
     <string name="f_group_heart">心脏</string>
     <string name="f_group_body">身体</string>
     <string name="f_group_mind">心理</string>
@@ -29,4 +28,5 @@
     <string name="f_journal_experiments">实验以及各项之间的关联</string>
     <string name="f_journal_experiments_sub">你的实验、每条记录的关联情况、每项活动和咖啡因的代价</string>
     <string name="f_energy_plan">能量计划</string>
+    <string name="f_fitness_progress">体能与进展</string>
 </resources>

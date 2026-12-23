@@ -229,6 +229,17 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     var page by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = SessionPageSaver) {
         mutableStateOf<TrainingPage?>(null)
     }
+    // A page of this tab chosen in the app's search (`MoreDest.trainingPage`), opened once.
+    LaunchedEffect(ForgeDesign.openTraining) {
+        val asked = ForgeDesign.openTraining ?: return@LaunchedEffect
+        ForgeDesign.openTraining = null
+        page = when (asked) {
+            "weekPlan" -> TrainingPage.WeekPlan
+            "routines" -> TrainingPage.PlanLibrary
+            "muscles" -> TrainingPage.Muscles
+            else -> TrainingPage.Fitness
+        }
+    }
     var deleting by remember { mutableStateOf<CoreTraining.Routine?>(null) }
     // A page opened from Plan and library returns there when it closes, not to the tab.
     var returnToPlan by remember { mutableStateOf(false) }
@@ -567,15 +578,19 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // phones colour it alike.
         if (ForgeDesign.preview) ForgeAllInFooter(stringResource(R.string.f_all_in_training), listOf(
             AllInGroup(stringResource(R.string.f_group_train), listOf(
-                AllInEntry(stringResource(R.string.forge_tr_goals), Icons.Rounded.TrackChanges, MenuTopic.goals.hue) { more.push(MoreRoute.Dest(MoreDest.Goals)) },
-                AllInEntry(stringResource(R.string.forge_history_title), Icons.Rounded.History, MenuHue.green) { page = TrainingPage.History },
-                AllInEntry(stringResource(R.string.forge_library_title), Icons.Rounded.Search, MenuTopic.journal.hue) { page = TrainingPage.Library })),
+                MoreDest.WeekPlan.allIn(MenuTopic.training.hue, "What is planned for each day") { page = TrainingPage.WeekPlan },
+                MoreDest.Routines.allIn(MenuHue.brown, "Plans, library and imports") { page = TrainingPage.PlanLibrary },
+                MoreDest.Goals.allIn(MenuTopic.goals.hue, "Week, month and long term") { more.push(MoreRoute.Dest(it)) })),
             AllInGroup(stringResource(R.string.f_group_understand), listOf(
-                AllInEntry(stringResource(R.string.forge_th_strength), Icons.Rounded.FitnessCenter, MenuHue.indigo) { page = TrainingPage.Strength },
-                AllInEntry(stringResource(R.string.forge_th_muscle_analytics), Icons.Rounded.FitnessCenter, MenuTopic.body.hue) { page = TrainingPage.Muscles },
-                AllInEntry(stringResource(R.string.forge_tl_cardio), Icons.Rounded.Speed, MenuTopic.heart.hue) { page = TrainingPage.Cardio },
-                AllInEntry(stringResource(R.string.forge_w_training_load), Icons.Rounded.Speed, MenuHue.teal) { page = TrainingPage.Load },
-                AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.neutral.hue) { tuning = true }))))
+                MoreDest.Workouts.allIn(MenuHue.green, "Thirteen weeks at a glance") { page = TrainingPage.Workouts },
+                MoreDest.Strength.allIn(MenuHue.indigo, "Volume, sessions and muscles") { page = TrainingPage.Strength },
+                MoreDest.Muscles.allIn(MenuTopic.body.hue, "Balance, fatigue and strength on a body map") { page = TrainingPage.Muscles },
+                MoreDest.Cardio.allIn(MenuTopic.heart.hue, "Load, pace and bests") { page = TrainingPage.Cardio },
+                MoreDest.TrainingLoad.allIn(MenuHue.teal, "Both lanes against your usual") { page = TrainingPage.Load },
+                MoreDest.Fitness.allIn(MenuHue.purple, "What your training builds") { page = TrainingPage.Fitness })),
+            AllInGroup(stringResource(R.string.nav_settings), listOf(
+                AllInEntry(stringResource(R.string.forge_th_workout_settings), Icons.Rounded.Tune, MenuTopic.device.hue,
+                           subtitle = "Sets, rest timers and weights") { tuning = true }))))
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }

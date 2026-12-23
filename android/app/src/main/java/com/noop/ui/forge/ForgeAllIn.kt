@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import com.noop.R
+import com.noop.core.StudioText
 
 /*
  * Fork (DX23876), navigation round 2026-12-17 (package F), as iOS's `ForgeNavigation.swift`: every function has one
@@ -42,18 +43,19 @@ import com.noop.R
 /**
  * One row of a tab's "All in" list: a page, an action, or a Lab feature (marked "From the Lab"). [hue] is the row's
  * menu colour, written at each entry as `MenuTopic.<topic>.hue` or, where the footer already carries that colour,
- * as an explicit `MenuHue.<hue>` override, so a script can read it (the menu-colour rule, [MenuTopic]).
+ * as an explicit `MenuHue.<hue>` override, so a script can read it (the menu-colour rule, [MenuTopic]). [subtitle] is
+ * the row's line in the iPhone's words (its catalogue key), so both lists explain a page alike.
  */
 internal class AllInEntry(val title: String, val icon: ImageVector, val hue: MenuHue, val lab: Boolean = false,
-                          val onClick: () -> Unit)
+                          val subtitle: String? = null, val onClick: () -> Unit)
 
 /** A titled group of rows in a tab's "All in" list. */
 internal class AllInGroup(val title: String, val entries: List<AllInEntry>)
 
 /** A [MoreDest] as an "All in" row, under its own name and symbol. */
 @Composable
-internal fun MoreDest.allIn(hue: MenuHue, lab: Boolean = false, onOpen: (MoreDest) -> Unit): AllInEntry =
-    AllInEntry(stringResource(titleRes), icon, hue, lab) { onOpen(this) }
+internal fun MoreDest.allIn(hue: MenuHue, subtitle: String, lab: Boolean = false, onOpen: (MoreDest) -> Unit): AllInEntry =
+    AllInEntry(stringResource(titleRes), icon, hue, lab, subtitle) { onOpen(this) }
 
 /**
  * The foot of a tab's start page, as iOS's `ForgeAllInFooter`: the tab's title, then its groups as quiet cards of rows
@@ -70,9 +72,10 @@ internal fun ForgeAllInFooter(title: String, groups: List<AllInGroup>) {
             Text(group.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
                  modifier = Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))) {
-                val fromLab = stringResource(R.string.f_all_in_from_lab)
                 group.entries.forEach { e ->
-                    HealthLinkRow(e.icon, e.hue.symbol(), e.title, if (e.lab) fromLab else null, e.onClick)
+                    HealthLinkRow(e.icon, e.hue.symbol(), e.title, e.subtitle?.let {
+                        if (e.lab) StudioText.t("From the Lab · %@", StudioText.t(it)) else StudioText.t(it)
+                    }, e.onClick)
                 }
             }
         }

@@ -78,6 +78,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -193,7 +200,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
              listOf("training", "sessions", "exercise", "activities"), searchOnly = true),
     Strength(MoreCategory.HealthBody, R.string.forge_more_strength, Icons.Rounded.FitnessCenter,
              listOf("lifting", "hevy", "sets", "reps", "volume", "1rm", "gym", "muscles", "soreness"), searchOnly = true),
-    Cardio(MoreCategory.HealthBody, R.string.forge_more_cardio, Icons.Rounded.DirectionsRun,
+    Cardio(MoreCategory.HealthBody, R.string.forge_report_endurance, Icons.Rounded.DirectionsRun,
            listOf("running", "cycling", "swimming", "pace", "distance", "endurance", "km", "speed", "rowing"),
            searchOnly = true),
     // The drink log (iOS `TabRoute.hydration`): the water tile and the Log sheet's Drink open it.
@@ -205,7 +212,42 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     // The inbox behind Today's bell (package F, iOS's search entry "Messages" on Today): found by the search too.
     Inbox(null, R.string.f_messages, Icons.Rounded.Notifications,
           listOf("inbox", "messages", "letters", "coach letter", "updates", "notifications", "news"), searchOnly = true),
+    // Every other page of the tabs' "All in" lists, so that what has a home there is found by the search too
+    // (`Tools/test_all_in_lists.py`). They belong to no category of More.
+    Charge(null, R.string.forge_charge, Icons.Rounded.Favorite, listOf("recovery", "charge", "readiness"), searchOnly = true),
+    WeekPlan(MoreCategory.HealthBody, R.string.forge_w_week_plan, Icons.Rounded.CalendarMonth,
+             listOf("plan", "schedule", "week"), searchOnly = true),
+    Routines(MoreCategory.HealthBody, R.string.forge_so_routines, Icons.Rounded.FitnessCenter,
+             listOf("routine", "exercise library", "import", "hevy"), searchOnly = true),
+    Muscles(MoreCategory.HealthBody, R.string.forge_so_muscles, Icons.Rounded.Accessibility,
+            listOf("body map", "fatigue", "balance", "soreness"), searchOnly = true),
+    Fitness(MoreCategory.HealthBody, R.string.f_fitness_progress, Icons.Rounded.ShowChart,
+            listOf("fitness test", "walk test", "vo2max", "progress"), searchOnly = true),
+    EnergyDay(MoreCategory.HealthBody, R.string.forge_ed_title, Icons.Rounded.LocalFireDepartment,
+              listOf("calories", "kcal", "food", "eaten", "burned"), searchOnly = true),
+    HeartDay(MoreCategory.HealthBody, R.string.f_heart_rate_day, Icons.Rounded.MonitorHeart,
+             listOf("day chart", "timeline", "heart rate"), searchOnly = true),
+    Cycle(MoreCategory.HealthBody, R.string.f_cycle, Icons.Rounded.CalendarMonth,
+          listOf("cycle awareness", "period"), searchOnly = true),
+    Mood(MoreCategory.HealthBody, R.string.forge_m_mood, Icons.Rounded.Mood, listOf("mood", "feeling"), searchOnly = true),
+    Trends(MoreCategory.HealthBody, R.string.nav_trends, Icons.Rounded.ShowChart,
+           listOf("months", "history", "recap"), searchOnly = true),
+    WeeklyReport(MoreCategory.HealthBody, R.string.forge_hv_weekly, Icons.Rounded.CalendarMonth,
+                 listOf("weekly report", "week in review", "recap", "summary"), searchOnly = true),
+    JetLag(MoreCategory.HealthBody, R.string.w2_jetlag_all_in, Icons.Rounded.Flight,
+           listOf("jet lag", "time zone", "travel", "trip", "flight"), searchOnly = true),
+    Devices(null, R.string.nav_devices, Icons.Rounded.SettingsInputAntenna,
+            listOf("strap", "pair", "battery", "bluetooth", "strap health", "training sensors", "power meter", "smart trainer",
+                   "chest strap"), searchOnly = true),
 }
+
+/** The page of the Training tab a destination stands for: the tab holds these pages, so the search moves there. */
+internal val MoreDest.trainingPage: String?
+    get() = when (this) {
+        MoreDest.WeekPlan -> "weekPlan"; MoreDest.Routines -> "routines"
+        MoreDest.Muscles -> "muscles"; MoreDest.Fitness -> "fitness"
+        else -> null
+    }
 
 /** Each category page's rows in iOS order (`MoreCatalog.groups`); Goals is listed in Analysis as well as at the root. */
 internal val MORE_GROUPS: Map<MoreCategory, List<MoreDest>> = mapOf(
@@ -228,6 +270,7 @@ internal fun MoreDest.shown(context: android.content.Context): Boolean =
         // "Enable AI Coach" off hides the coach, as on iOS; Settings → AI Coach keeps the switch to bring it back.
         MoreDest.Coach -> com.noop.ui.BottomBarStyleStore.coachEnabled
         MoreDest.Hydration -> com.noop.ui.NoopPrefs.hydrationTracking(context)
+        MoreDest.Cycle -> com.noop.ui.NoopPrefs.cycleTracking(context)
         // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores (as on iOS).
         MoreDest.BeatRhythm -> !com.noop.core.CoreHealthPlatform.isActive(
             (context.applicationContext as? com.noop.NoopApplication)?.activeDeviceId)
@@ -495,24 +538,28 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Compare -> MenuHue.blue             // neutral gray is Explore's
         MoreDest.Fused -> MenuTopic.water.hue
         // Health and body
-        MoreDest.Training, MoreDest.Workouts, MoreDest.Strength, MoreDest.TrainingLoad -> MenuTopic.training.hue
-        MoreDest.Body, MoreDest.Weight -> MenuTopic.body.hue
-        MoreDest.Food -> MenuTopic.food.hue
+        MoreDest.Training, MoreDest.Workouts, MoreDest.Strength, MoreDest.TrainingLoad, MoreDest.WeekPlan,
+        MoreDest.Routines, MoreDest.Fitness -> MenuTopic.training.hue
+        MoreDest.Body, MoreDest.Weight, MoreDest.Muscles, MoreDest.Cycle -> MenuTopic.body.hue
+        MoreDest.Food, MoreDest.EnergyDay -> MenuTopic.food.hue
         MoreDest.Energy -> MenuHue.yellow            // food green is Food's
         MoreDest.AgeLess -> MenuTopic.coach.hue
         MoreDest.RhythmAge -> MenuTopic.sleep.hue
         MoreDest.Biomarkers -> MenuHue.blue          // a lab value; heart red is the ECG's
-        MoreDest.Stress -> MenuTopic.mind.hue
+        MoreDest.Stress, MoreDest.Mood -> MenuTopic.mind.hue
         MoreDest.BeatRhythm -> MenuHue.cyan          // heart red is the ECG's
-        MoreDest.Ecg, MoreDest.Health, MoreDest.Vitals, MoreDest.Cardio -> MenuTopic.heart.hue
+        MoreDest.Ecg, MoreDest.Health, MoreDest.Vitals, MoreDest.Cardio, MoreDest.Charge,
+        MoreDest.HeartDay -> MenuTopic.heart.hue
         MoreDest.Hydration -> MenuTopic.water.hue
         // Tools and the rest
         MoreDest.Live -> MenuTopic.heart.hue
         MoreDest.Breathe -> MenuTopic.mind.hue
         MoreDest.Settings -> MenuTopic.neutral.hue   // device blue is the device row's at the top of More
-        MoreDest.Alarms -> MenuTopic.sleep.hue
+        MoreDest.Alarms, MoreDest.JetLag -> MenuTopic.sleep.hue
+        MoreDest.WeeklyReport -> MenuTopic.journal.hue
+        MoreDest.Devices -> MenuTopic.device.hue
         MoreDest.Coach -> MenuTopic.coach.hue
-        MoreDest.Inbox -> MenuTopic.neutral.hue
+        MoreDest.Inbox, MoreDest.Trends -> MenuTopic.neutral.hue
     }
 
 @Composable
@@ -546,6 +593,44 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         val select = LocalForgeTabSelect.current
         androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Today); ForgeHelpRequest.target = "updates" }
         return
+    }
+    // Connected devices open from Today, as a help topic's "Show me" does.
+    if (dest == MoreDest.Devices) {
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); ForgeHelpRequest.target = "devices" }
+        return
+    }
+    // Recovery's page is Today's hero's, which opens it for a widget's tap too.
+    if (dest == MoreDest.Charge) {
+        val select = LocalForgeTabSelect.current
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            onBack(); select(ForgeTab.Today); com.noop.widget.ScoreNavigation.open.value = "charge"
+        }
+        return
+    }
+    dest.trainingPage?.let { page ->
+        val select = LocalForgeTabSelect.current
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); ForgeDesign.openTraining = page; select(ForgeTab.Training) }
+        return
+    }
+    when (dest) {
+        MoreDest.Trends -> {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), ForgeWidth.of(maxWidth), viewModel, onBack = onBack)
+            }
+            return
+        }
+        MoreDest.WeeklyReport -> {
+            val select = LocalForgeTabSelect.current
+            ForgeWeeklyReportPage(viewModel, onBack, onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
+                com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
+            } else null)
+            return
+        }
+        MoreDest.JetLag -> { ForgeJetLagPage(onBack = onBack); return }
+        MoreDest.Cycle -> { ForgeCyclePage(viewModel, onBack = onBack, startLogging = false); return }
+        MoreDest.HeartDay -> { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = onBack); return }
+        MoreDest.EnergyDay -> { ForgeEnergyDetailPage(onBack); return }
+        else -> Unit
     }
     if (dest == MoreDest.Health) {
         val select = LocalForgeTabSelect.current
@@ -634,6 +719,11 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Scoring -> IntelligenceScreen(viewModel)
             MoreDest.Journal -> InsightsScreen(viewModel, onOpenInsightsHub = { onOpen(MoreDest.Insights) })
             MoreDest.Explore -> TrendsExploreScreen(viewModel)
+            MoreDest.Mood -> {
+                // The metric's own page inside All metrics, as Health's mood tile opens it.
+                remember { com.noop.ui.ExploreLaunch.pendingKey = "mood" }
+                TrendsExploreScreen(viewModel)
+            }
             MoreDest.Compare -> CompareScreen(viewModel)
             MoreDest.Fused -> FusedRecordRoute(viewModel)
             MoreDest.Biomarkers -> LabBookScreen(viewModel)
@@ -652,7 +742,9 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Health, MoreDest.Vitals, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
-            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox -> Unit
+            MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox,
+            MoreDest.Charge, MoreDest.WeekPlan, MoreDest.Routines, MoreDest.Muscles, MoreDest.Fitness, MoreDest.EnergyDay,
+            MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.Devices -> Unit
         }
     }
 }

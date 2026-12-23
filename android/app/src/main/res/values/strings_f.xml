@@ -6,7 +6,6 @@
     <string name="f_all_in_nutrition">More about your nutrition</string>
     <string name="f_all_in_sleep">More about your sleep</string>
     <string name="f_all_in_health">More about your health</string>
-    <string name="f_all_in_from_lab">From the Lab</string>
     <string name="f_group_heart">Heart</string>
     <string name="f_group_body">Body</string>
     <string name="f_group_mind">Mind</string>
@@ -30,4 +29,5 @@
     <string name="f_journal_experiments">Experiments and what went with what</string>
     <string name="f_journal_experiments_sub">Your experiments, what each entry went with, the cost of each activity and caffeine</string>
     <string name="f_energy_plan">Energy plan</string>
+    <string name="f_fitness_progress">Fitness and progress</string>
 </resources>

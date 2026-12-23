@@ -49,6 +49,10 @@ fun ForgeRoot(viewModel: AppViewModel) {
     // "jetLag" and "reports", which stand on no list of More.
     val tapped = rememberMoreNavigator()
     var tappedPage by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    // A tab asked for by a page drawn over the shell (search, a tapped page, "You", the coach). The shell hands its own
+    // switch only to the tabs inside it, so up here `LocalForgeTabSelect` did nothing: a routine started from the search
+    // began and left the reader on the search.
+    var askedTab by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<ForgeTab?>(null) }
     val coachScope = androidx.compose.runtime.rememberCoroutineScope()
     val openCoach: ((CoachPage?) -> Unit)? =
         if (ForgeDesign.preview && com.noop.ui.BottomBarStyleStore.coachEnabled) { page ->
@@ -68,6 +72,13 @@ fun ForgeRoot(viewModel: AppViewModel) {
             // The tabs lie under the More page while it is open.
             LocalForgeCovered provides (LocalForgeCovered.current || (moreOpen && ForgeDesign.preview))) {
         ForgeShell { tab, padding, width ->
+            val asked = askedTab
+            val switchTab = LocalForgeTabSelect.current
+            androidx.compose.runtime.LaunchedEffect(asked) {
+                if (asked == null) return@LaunchedEffect
+                switchTab(asked)
+                askedTab = null
+            }
             // A weight widget's tap: Today pushes the weight page, so the shell moves there first.
             val openWeight by com.noop.widget.WeightNavigation.open.collectAsState()
             val selectTab = LocalForgeTabSelect.current
@@ -180,6 +191,15 @@ fun ForgeRoot(viewModel: AppViewModel) {
             }
         }
         }
+        // Everything from here on lies over the shell: a tab asked for there closes what covers the tabs and moves there.
+        androidx.compose.runtime.CompositionLocalProvider(LocalForgeTabSelect provides { t ->
+            moreOpen = false
+            settingsOpen = false
+            coachOpen = false
+            tappedPage = null
+            while (tapped.stack.isNotEmpty()) tapped.pop()
+            askedTab = t
+        }) {
         // Debug builds only: the start route a screenshot comparison asks for (`ForgeDemoStart`).
         ForgeDemoStart.Host(viewModel, onOpenSettings = { settingsOpen = true })
         androidx.compose.animation.AnimatedVisibility(moreOpen && ForgeDesign.preview,
@@ -210,6 +230,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
         FoodBlockShareHost()
         // Yesterday's journal page on the first opening of the morning, as iOS's shell does.
         ForgeMorningJournalHost(paused = coachOpen, onOpenCoach = { coachOpen = true })
+        }
     }
 }
 

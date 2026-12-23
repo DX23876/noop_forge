@@ -467,9 +467,10 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         // Every row's hue is its iOS twin's in `ForgeAllIn` (ForgeNavigation.swift), so both phones colour it alike.
         if (LocalForgeOpenMore.current != null) ForgeAllInFooter(stringResource(R.string.f_all_in_sleep), listOf(
             AllInGroup(stringResource(R.string.f_group_night), listOf(
-                AllInEntry(stringResource(R.string.nav_alarms), Icons.Rounded.Alarm, MenuTopic.sleep.hue) { alarms = true },
-                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add, MenuHue.purple) { SleepArrival.requestAdd() },
-                AllInEntry(stringResource(R.string.w2_jetlag_all_in), Icons.Rounded.Flight, MenuHue.teal) { jetLag = true }))))
+                MoreDest.Alarms.allIn(MenuTopic.sleep.hue, "Wake alarm and wind-down") { alarms = true },
+                AllInEntry(stringResource(R.string.f_add_sleep), Icons.Rounded.Add, MenuHue.purple,
+                           subtitle = "A night or a nap the strap missed") { SleepArrival.requestAdd() },
+                MoreDest.JetLag.allIn(MenuHue.teal, "Light and sleep times for a trip") { jetLag = true }))))
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }

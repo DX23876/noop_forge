@@ -69,6 +69,9 @@ struct ForgeAllInEntry: Identifiable {
     var lab = false
     /// A free hue in place of the topic's, where another row of the same list already shows that colour.
     var hue: AppleInspiredColorRole? = nil
+    /// English search words for the app's search, which takes every page of these lists (`ForgeSearchView.screens`).
+    /// Only on rows the search does not already carry with words of its own.
+    var keywords: [String] = []
     var id: String { title }
 }
 
@@ -144,7 +147,7 @@ enum ForgeAllIn {
     static func today(openInbox: @escaping () -> Void, arrange: @escaping () -> Void) -> [ForgeAllInGroup] {
         [ForgeAllInGroup(title: nil, entries: [
             ForgeAllInEntry(title: String(localized: "Charge"), subtitle: String(localized: "Why it is where it is"),
-                            symbol: "bolt.heart", target: .forge(.charge), topic: .heart),
+                            symbol: "bolt.heart", target: .forge(.charge), topic: .heart, keywords: ["recovery", "charge", "readiness"]),
             ForgeAllInEntry(title: String(localized: "Momentum"), subtitle: String(localized: "What is next"),
                             symbol: "bolt.horizontal", target: .more(.momentum), topic: .goals),
             ForgeAllInEntry(title: String(localized: "Messages"), subtitle: String(localized: "Letters from the coach and app messages"),
@@ -159,7 +162,8 @@ enum ForgeAllIn {
             ForgeAllInEntry(title: String(localized: "This week's plan"), subtitle: String(localized: "What is planned for each day"),
                             symbol: "calendar", target: .forge(.weekPlan), topic: .training),
             ForgeAllInEntry(title: String(localized: "Routines and exercises"), subtitle: String(localized: "Plans, library and imports"),
-                            symbol: "list.bullet.rectangle", target: .more(.training), topic: .training, hue: .brown),
+                            symbol: "list.bullet.rectangle", target: .more(.training), topic: .training, hue: .brown,
+                            keywords: ["routine", "exercise library", "import", "hevy"]),
             ForgeAllInEntry(title: String(localized: "Goals"), subtitle: String(localized: "Week, month and long term"),
                             symbol: "flag", target: .tab(.goals), topic: .goals),
          ]),
@@ -175,7 +179,8 @@ enum ForgeAllIn {
             ForgeAllInEntry(title: String(localized: "Training load"), subtitle: String(localized: "Both lanes against your usual"),
                             symbol: "chart.bar", target: .tab(.trainingLoad), topic: .training, hue: .teal),
             ForgeAllInEntry(title: String(localized: "Fitness and progress"), subtitle: String(localized: "What your training builds"),
-                            symbol: "chart.line.uptrend.xyaxis", target: .forge(.fitnessProgress), topic: .training, hue: .purple),
+                            symbol: "chart.line.uptrend.xyaxis", target: .forge(.fitnessProgress), topic: .training, hue: .purple,
+                            keywords: ["fitness test", "walk test", "vo2max", "progress"]),
          ]),
          ForgeAllInGroup(title: String(localized: "Settings"), entries: [
             ForgeAllInEntry(title: TrainingFlagshipText.trainingSettings, subtitle: String(localized: "Sets, rest timers and weights"),
@@ -204,7 +209,8 @@ enum ForgeAllIn {
                             symbol: "plus", target: .action(addSleep), topic: .sleep, hue: .purple),
             ForgeAllInEntry(title: String(localized: "Plan a time zone change"),
                             subtitle: String(localized: "Light and sleep times for a trip"),
-                            symbol: "airplane", target: .forge(.jetLag), topic: .sleep, hue: .teal),
+                            symbol: "airplane", target: .forge(.jetLag), topic: .sleep, hue: .teal,
+                            keywords: ["jet lag", "time zone", "travel", "trip", "flight"]),
         ])]
     }
 
@@ -236,13 +242,15 @@ enum ForgeAllIn {
         ]
         if cycle {
             body.append(ForgeAllInEntry(title: String(localized: "Cycle"), subtitle: String(localized: "Phase, period and your nights"),
-                                        symbol: "drop.circle", target: .forge(.cycle), topic: .body, hue: .brown))
+                                        symbol: "drop.circle", target: .forge(.cycle), topic: .body, hue: .brown,
+                                        keywords: ["cycle awareness", "period"]))
         }
         let mind = [
             ForgeAllInEntry(title: String(localized: "Stress"), subtitle: String(localized: "Through the day"),
                             symbol: "bolt.heart", target: .tab(.stress), topic: .mind),
             ForgeAllInEntry(title: String(localized: "Mood"), subtitle: String(localized: "How your days felt"),
-                            symbol: "face.smiling", target: .tab(.metricSourced(key: "mood", source: "noop-mood")), topic: .mind, hue: .green),
+                            symbol: "face.smiling", target: .tab(.metricSourced(key: "mood", source: "noop-mood")), topic: .mind, hue: .green,
+                            keywords: ["mood", "feeling"]),
             ForgeAllInEntry(title: String(localized: "Breathe"), subtitle: String(localized: "Guided breathing"),
                             symbol: "wind", target: .more(.breathe), topic: .mind, hue: .indigo),
         ]
@@ -250,7 +258,8 @@ enum ForgeAllIn {
             ForgeAllInEntry(title: String(localized: "Trends"), subtitle: String(localized: "Charge, Effort and Rest over months"),
                             symbol: "chart.line.uptrend.xyaxis", target: .tab(.trends), topic: .neutral),
             ForgeAllInEntry(title: String(localized: "Weekly report"), subtitle: String(localized: "Your week read back"),
-                            symbol: "calendar", target: .forge(.weeklyReport), topic: .journal),
+                            symbol: "calendar", target: .forge(.weeklyReport), topic: .journal,
+                            keywords: ["weekly report", "week in review", "recap", "summary"]),
         ]
         if ageless {
             long.insert(ForgeAllInEntry(title: "AgeLess", subtitle: String(localized: "Your health age and fitness age"),

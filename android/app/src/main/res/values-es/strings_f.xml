@@ -5,7 +5,6 @@
     <string name="f_all_in_nutrition">Más sobre tu alimentación</string>
     <string name="f_all_in_sleep">Más sobre tu sueño</string>
     <string name="f_all_in_health">Más sobre tu salud</string>
-    <string name="f_all_in_from_lab">Del Laboratorio</string>
     <string name="f_group_heart">Corazón</string>
     <string name="f_group_body">Cuerpo</string>
     <string name="f_group_mind">Mente</string>
@@ -29,4 +28,5 @@
     <string name="f_journal_experiments">Experimentos y qué fue de la mano de qué</string>
     <string name="f_journal_experiments_sub">Tus experimentos, con qué fue cada entrada, el coste de cada actividad y la cafeína</string>
     <string name="f_energy_plan">Plan de energía</string>
+    <string name="f_fitness_progress">Forma física y progreso</string>
 </resources>
