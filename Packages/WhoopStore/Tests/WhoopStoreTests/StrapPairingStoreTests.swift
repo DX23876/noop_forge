@@ -291,6 +291,37 @@ final class StrapPairingStoreTests: XCTestCase {
         XCTAssertEqual(live.count, 200, "the store itself keeps them")
     }
 
+    /// Android's and Linux's SQLite does not clear reused pages by itself, so bytes of one table could sit in pages of
+    /// another, where emptying the first never reaches them. Turning the setting off here makes Apple's behave alike.
+    func testACopyCarriesNoStrayBytesOfOneTableInAnother() throws {
+        let dir = try scratch()
+        let mark = Data("older-record-mark".utf8)
+        let rows = 400
+        let queue = try DatabaseQueue(path: dir.appendingPathComponent("source.sqlite").path)
+        try queue.writeWithoutTransaction { db in
+            try db.execute(sql: "PRAGMA secure_delete = OFF")
+            try db.execute(sql: "CREATE TABLE held (id INTEGER PRIMARY KEY, bucket INTEGER, frames BLOB)")
+            try db.execute(sql: "CREATE UNIQUE INDEX held_bucket ON held(bucket)")
+            for i in 0..<rows {
+                try db.execute(sql: "INSERT INTO held (bucket, frames) VALUES (?, ?)", arguments: [i * 900, mark])
+            }
+        }
+        let copy = dir.appendingPathComponent("copy.sqlite")
+        try LiveDatabaseCopy.copy(from: queue, toPath: copy.path)
+        let bytes = try Data(contentsOf: copy)
+        var found = 0, from = bytes.startIndex
+        while let hit = bytes.range(of: mark, in: from..<bytes.endIndex) { found += 1; from = hit.upperBound }
+        XCTAssertEqual(found, rows, "each value once, and nothing left over from building the pages")
+    }
+
+    func testTheStoreClearsReusedPagesOnEveryPlatform() async throws {
+        let store = try await WhoopStore(path: scratch().appendingPathComponent("live.sqlite").path)
+        let reader = try await store.dbWriter.read { try Int.fetchOne($0, sql: "PRAGMA secure_delete") }
+        let writer = try await store.dbWriter.writeWithoutTransaction { try Int.fetchOne($0, sql: "PRAGMA secure_delete") }
+        XCTAssertEqual(reader, 2)
+        XCTAssertEqual(writer, 2)
+    }
+
     func testARestoreCarriesThemIntoAStoreFromBeforeTheTables() async throws {
         let dir = try scratch()
         let live = dir.appendingPathComponent("live.sqlite").path, old = dir.appendingPathComponent("old.sqlite").path

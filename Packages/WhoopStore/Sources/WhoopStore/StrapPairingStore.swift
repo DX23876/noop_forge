@@ -474,6 +474,7 @@ public enum StrapPairingBackup {
         let queue = try DatabaseQueue(path: restoredPath)
         defer { try? queue.close() }
         return try queue.writeWithoutTransaction { db in
+            try ReusedPages.clear(db)
             try db.execute(sql: "ATTACH DATABASE ? AS live", arguments: [livePath])
             defer { try? db.execute(sql: "DETACH DATABASE live") }
             let liveHas = try Int.fetchOne(db, sql: """

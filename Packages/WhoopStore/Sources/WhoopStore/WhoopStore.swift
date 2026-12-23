@@ -154,6 +154,7 @@ public actor WhoopStore {
             try db.execute(sql: "PRAGMA cache_size = -16000")     // ~16 MB page cache
             try db.execute(sql: "PRAGMA mmap_size = 268435456")   // 256 MB memory-mapped I/O
             try db.execute(sql: "PRAGMA temp_store = MEMORY")
+            try ReusedPages.clear(db)
         }
         config.busyMode = .timeout(5)
         // Five simultaneous SQLite scans were faster on small stores, but on a multi-GB phone database
