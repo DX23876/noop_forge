@@ -141,65 +141,67 @@ extension WhoopStore {
     }
 
     public func trainingRoutines(programId: UUID? = nil) async throws -> [TrainingRoutine] {
-        try syncRead { db in
-            let heads: [Row]
-            if let programId {
-                heads = try Row.fetchAll(db, sql: """
-                    SELECT * FROM trainingRoutineNative WHERE programId = ? ORDER BY updatedAtTs DESC
-                    """, arguments: [programId.uuidString])
-            } else {
-                heads = try Row.fetchAll(db, sql:
-                    "SELECT * FROM trainingRoutineNative ORDER BY updatedAtTs DESC")
-            }
-            let exerciseRows = try Row.fetchAll(db, sql: "SELECT * FROM trainingRoutineExercise ORDER BY routineId, idx")
-            let setRows = try Row.fetchAll(db, sql: "SELECT * FROM trainingRoutineSetPlan ORDER BY routineExerciseId, idx")
-            var sets: [String: [RoutineSetPlan]] = [:]
-            for row in setRows {
-                let owner: String = row["routineExerciseId"]
-                guard let id = UUID(uuidString: row["id"]) else { continue }
-                let intensifierConfigRaw: String? = row["intensifierConfigJSON"]
-                sets[owner, default: []].append(RoutineSetPlan(
-                    id: id, phase: TrainingSetPhase(rawValue: row["phase"]) ?? .work,
-                    intensifier: TrainingSetIntensifier(rawValue: row["intensifier"]) ?? .none,
-                    targetWeightKg: row["targetWeightKg"], repsMin: row["repsMin"],
-                    repsMax: row["repsMax"], targetDurationS: row["targetDurationS"],
-                    targetDistanceM: row["targetDistanceM"],
-                    intensifierConfiguration: try intensifierConfigRaw.map {
-                        try Self.decode(SetIntensifierConfiguration.self, $0)
-                    }, tempo: row["tempo"], targetRIR: row["targetRIR"], holdPerRepS: row["holdPerRepS"]))
-            }
-            var exercises: [String: [RoutineExercise]] = [:]
-            for row in exerciseRows {
-                let owner: String = row["routineId"]
-                let rawId: String = row["id"]
-                guard let id = UUID(uuidString: rawId) else { continue }
-                let progressionRaw: String? = row["progressionJSON"]
-                let loadSemanticsRaw: String? = row["loadSemanticsJSON"]
-                let warmupRaw: String? = row["warmupStepsJSON"]
-                exercises[owner, default: []].append(RoutineExercise(
-                    id: id, exerciseId: row["exerciseId"], sets: sets[rawId] ?? [],
-                    restSeconds: row["restSeconds"],
-                    warmupRestSeconds: row["warmupRestSeconds"],
-                    supersetId: (row["supersetId"] as String?).flatMap(UUID.init(uuidString:)),
-                    progression: try progressionRaw.map { try Self.decode(ProgressionConfiguration.self, $0) },
-                    barWeightKg: row["barWeightKg"],
-                    loadSemantics: try loadSemanticsRaw.map {
-                        try Self.decode(ExerciseLoadSemantics.self, $0)
-                    }, note: row["note"], warmupSteps: try warmupRaw.map { try Self.decode([WarmupStep].self, $0) }))
-            }
-            return try heads.compactMap { row in
-                let rawId: String = row["id"]
-                guard let id = UUID(uuidString: rawId) else { return nil }
-                let circuitsRaw: String? = row["circuitsJSON"]
-                return TrainingRoutine(id: id, title: row["title"], notes: row["notes"],
-                    exercises: exercises[rawId] ?? [],
-                    defaultProgression: try Self.decode(ProgressionConfiguration.self,
-                                                        row["defaultProgressionJSON"]),
-                    excludeFromProgression: row["excludeFromProgression"],
-                    programId: (row["programId"] as String?).flatMap(UUID.init(uuidString:)),
-                    circuits: try circuitsRaw.map { try Self.decode([CircuitPlan].self, $0) },
-                    createdAt: row["createdAtTs"], updatedAt: row["updatedAtTs"])
-            }
+        try syncRead { db in try Self.trainingRoutines(programId: programId, in: db) }
+    }
+
+    static func trainingRoutines(programId: UUID? = nil, in db: Database) throws -> [TrainingRoutine] {
+        let heads: [Row]
+        if let programId {
+            heads = try Row.fetchAll(db, sql: """
+                SELECT * FROM trainingRoutineNative WHERE programId = ? ORDER BY updatedAtTs DESC
+                """, arguments: [programId.uuidString])
+        } else {
+            heads = try Row.fetchAll(db, sql:
+                "SELECT * FROM trainingRoutineNative ORDER BY updatedAtTs DESC")
+        }
+        let exerciseRows = try Row.fetchAll(db, sql: "SELECT * FROM trainingRoutineExercise ORDER BY routineId, idx")
+        let setRows = try Row.fetchAll(db, sql: "SELECT * FROM trainingRoutineSetPlan ORDER BY routineExerciseId, idx")
+        var sets: [String: [RoutineSetPlan]] = [:]
+        for row in setRows {
+            let owner: String = row["routineExerciseId"]
+            guard let id = UUID(uuidString: row["id"]) else { continue }
+            let intensifierConfigRaw: String? = row["intensifierConfigJSON"]
+            sets[owner, default: []].append(RoutineSetPlan(
+                id: id, phase: TrainingSetPhase(rawValue: row["phase"]) ?? .work,
+                intensifier: TrainingSetIntensifier(rawValue: row["intensifier"]) ?? .none,
+                targetWeightKg: row["targetWeightKg"], repsMin: row["repsMin"],
+                repsMax: row["repsMax"], targetDurationS: row["targetDurationS"],
+                targetDistanceM: row["targetDistanceM"],
+                intensifierConfiguration: try intensifierConfigRaw.map {
+                    try Self.decode(SetIntensifierConfiguration.self, $0)
+                }, tempo: row["tempo"], targetRIR: row["targetRIR"], holdPerRepS: row["holdPerRepS"]))
+        }
+        var exercises: [String: [RoutineExercise]] = [:]
+        for row in exerciseRows {
+            let owner: String = row["routineId"]
+            let rawId: String = row["id"]
+            guard let id = UUID(uuidString: rawId) else { continue }
+            let progressionRaw: String? = row["progressionJSON"]
+            let loadSemanticsRaw: String? = row["loadSemanticsJSON"]
+            let warmupRaw: String? = row["warmupStepsJSON"]
+            exercises[owner, default: []].append(RoutineExercise(
+                id: id, exerciseId: row["exerciseId"], sets: sets[rawId] ?? [],
+                restSeconds: row["restSeconds"],
+                warmupRestSeconds: row["warmupRestSeconds"],
+                supersetId: (row["supersetId"] as String?).flatMap(UUID.init(uuidString:)),
+                progression: try progressionRaw.map { try Self.decode(ProgressionConfiguration.self, $0) },
+                barWeightKg: row["barWeightKg"],
+                loadSemantics: try loadSemanticsRaw.map {
+                    try Self.decode(ExerciseLoadSemantics.self, $0)
+                }, note: row["note"], warmupSteps: try warmupRaw.map { try Self.decode([WarmupStep].self, $0) }))
+        }
+        return try heads.compactMap { row in
+            let rawId: String = row["id"]
+            guard let id = UUID(uuidString: rawId) else { return nil }
+            let circuitsRaw: String? = row["circuitsJSON"]
+            return TrainingRoutine(id: id, title: row["title"], notes: row["notes"],
+                exercises: exercises[rawId] ?? [],
+                defaultProgression: try Self.decode(ProgressionConfiguration.self,
+                                                    row["defaultProgressionJSON"]),
+                excludeFromProgression: row["excludeFromProgression"],
+                programId: (row["programId"] as String?).flatMap(UUID.init(uuidString:)),
+                circuits: try circuitsRaw.map { try Self.decode([CircuitPlan].self, $0) },
+                createdAt: row["createdAtTs"], updatedAt: row["updatedAtTs"])
         }
     }
 

@@ -206,6 +206,16 @@ final class RaceWorkTests: XCTestCase {
 
     // MARK: Shoes and sweat
 
+    /// A pair keeps every kilometre: the runs are read back to its first day, however long ago that was.
+    func testAnOldPairReadsAllItsRuns() {
+        let day = 86_400, now = 2_000 * day
+        let old = RaceShoe(id: "a", name: "Road", addedAt: 500 * day, everydaySince: 600 * day)
+        XCTAssertGreaterThan(RaceLibrary.runDays([old], uses: [:], now: now), 1_500)
+        XCTAssertGreaterThan(RaceLibrary.runDays([old], uses: [100 * day: "a"], now: now), 1_900, "a run named for it counts too")
+        XCTAssertEqual(RaceLibrary.runDays([RaceShoe(id: "b", name: "New", addedAt: now)], uses: [:], now: now), 730)
+        XCTAssertEqual(RaceLibrary.runDays([], uses: [:], now: now), 730)
+    }
+
     func testShoesCountTheirOwnRunsAndAChangeOfPairRewritesNothing() async throws {
         let store = try await WhoopStore.inMemory()
         let a = RaceShoe(id: "a", name: " Road ", startM: 100_000, addedAt: 1_000, everydaySince: 1_000)

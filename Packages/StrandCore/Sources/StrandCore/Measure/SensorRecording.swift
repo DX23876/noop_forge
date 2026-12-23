@@ -92,26 +92,34 @@ public final class SensorRecording: @unchecked Sendable {
 
     public func live(at now: Double) -> SensorRecorder.Live { lock.withLock { recorder.live(at: now) } }
 
-    /// The workout was thrown away.
-    public func discard() {
-        lock.withLock { close(delete: true); recorder = SensorRecorder(); startTs = nil }
+    /// The workout was thrown away. With `end` only a recording that began before it goes: another workout may run by now.
+    public func discard(startedBefore end: Int = .max) {
+        lock.withLock { if (startTs ?? 0) < end { drop() } }
     }
+
+    private func drop() { close(delete: true); recorder = SensorRecorder(); startTs = nil }
 
     /// The workout was saved under `key`: stores what the sensors measured with it. Returns the kinds stored, empty when
     /// no sensor said anything. The file goes only after the values are safe.
     @discardableResult
     public func finish(for key: WorkoutKey, endTs: Int, store: WhoopStore) async throws -> [MeasuredKind] {
-        let (readings, waited): ([MeasuredKind: [MeasuredSample]], Bool) = lock.withLock {
-            if let u = unsaved, u.startTs == key.startTs { return (u.readings, true) }
+        let readings: [MeasuredKind: [MeasuredSample]] = lock.withLock {
+            if let u = unsaved, u.startTs == key.startTs { return u.readings }
+            // A guided session starts its recording a moment before or after its own start, so not the start decides but
+            // whether the recording began before this workout ended. One that began later belongs to the next workout.
+            guard recorder.isRecording, let began = startTs, began < endTs else { return [:] }
             flush()
-            return (recorder.isRecording ? recorder.readings() : [:], false)
+            return recorder.readings()
         }
         var kinds: [MeasuredKind] = []
         if !readings.isEmpty {
             kinds = try await SessionMeasures.save(readings, source: .bluetooth, for: key, endTs: endTs, store: store)
         }
-        // Another workout has the recorder by now: only the older one's values go.
-        if waited { lock.withLock { unsaved = nil } } else { discard() }
+        // Only this workout's values go: another one may have the recorder by now, also one begun during the save.
+        lock.withLock {
+            if unsaved?.startTs == key.startTs { unsaved = nil }
+            if let began = startTs, began < endTs { drop() }
+        }
         return kinds
     }
 

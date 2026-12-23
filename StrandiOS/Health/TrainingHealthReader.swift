@@ -19,6 +19,8 @@ enum TrainingHealthReader {
     private static let askedKey = "health.training.asked"
     private static let store = HKHealthStore()
     private static var running = false
+    /// Switched on again while a pass was running: that pass starts over and does not write its old list back.
+    private static var startOver = false
 
     /// Twelve weeks and a bit: as far as the learned thresholds and the radar look.
     static let reachDays = 120
@@ -58,6 +60,7 @@ enum TrainingHealthReader {
         do { try await store.requestAuthorization(toShare: [], read: types) } catch { return false }
         UserDefaults.standard.set(true, forKey: enabledKey)
         UserDefaults.standard.removeObject(forKey: askedKey)
+        startOver = running
         await run(repo: repo)
         return true
     }
@@ -69,20 +72,29 @@ enum TrainingHealthReader {
         guard isOn, !running, let db = await repo.storeHandle() else { return }
         running = true
         defer { running = false }
+        repeat {
+            startOver = false
+            await pass(db)
+        } while startOver && isOn
+    }
+
+    private static func pass(_ db: WhoopStore) async {
         let now = Int(Date().timeIntervalSince1970)
         var asked = UserDefaults.standard.stringArray(forKey: askedKey) ?? []
         let known = Set(asked)
-        let waiting = await SessionMeasures.withoutSource(.appleHealth, store: db, from: now - reachDays * 86_400, to: now)
+        let waiting = await SessionMeasures.forHealthStore(store: db, from: now - reachDays * 86_400, to: now)
             .filter { !known.contains(name($0.key)) }
         for session in waiting.prefix(perPass) {
             do {
                 let stored = try await read(session.key, endTs: session.row.endTs, into: db)
+                if startOver { return }
                 if stored || now - session.row.endTs > settleSeconds { asked.append(name(session.key)) }
             } catch {
                 // Locked phone or no answer: asked again next time, not remembered as empty.
                 break
             }
         }
+        if startOver { return }
         UserDefaults.standard.set(Array(asked.suffix(1_000)), forKey: askedKey)
     }
 

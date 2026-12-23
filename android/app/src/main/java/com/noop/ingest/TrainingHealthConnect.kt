@@ -43,6 +43,8 @@ object TrainingHealthConnect {
     /** With the history permission: without it Health Connect hands out only the last 30 days. */
     val REQUEST: Set<String> = TYPES.map { HealthPermission.getReadPermission(it) }.toSet() + HealthConnectImporter.HISTORY_PERMISSION
     private val running = Mutex()
+    /** Counts how often it was switched on: a pass from before does not write its old list back. */
+    private val switchedOn = java.util.concurrent.atomic.AtomicInteger()
 
     enum class Outcome { READ, NO_ACCESS, FAILED }
 
@@ -51,12 +53,24 @@ object TrainingHealthConnect {
 
     fun setOn(context: Context, on: Boolean) {
         // Switched on again, every workout is asked anew: the wearer may have allowed more this time.
+        if (on) switchedOn.incrementAndGet()
         NoopPrefs.of(context).edit().putBoolean(PREF_ON, on).apply { if (on) remove(PREF_ASKED) }.apply()
     }
 
     /** The workouts nobody asked about yet, newest first; the rest follows with the next import. Off the main thread. */
     suspend fun run(context: Context): Outcome {
         if (!isOn(context) || !isAvailable(context) || !running.tryLock()) return Outcome.READ
+        val outcome: Outcome
+        val turn = switchedOn.get()
+        try {
+            outcome = pass(context, turn)
+        } finally {
+            running.unlock()
+        }
+        return if (switchedOn.get() != turn) run(context) else outcome
+    }
+
+    private suspend fun pass(context: Context, turn: Int): Outcome {
         try {
             val client = HealthConnectImporter.client(context)
             val granted = client.permissionController.getGrantedPermissions()
@@ -71,6 +85,7 @@ object TrainingHealthConnect {
                 .filter { name(it) !in asked }
             var outcome = Outcome.READ
             for (session in waiting.take(PER_PASS)) {
+                if (switchedOn.get() != turn) return outcome
                 val stored = try {
                     read(context, client, types, session)
                 } catch (e: CancellationException) {
@@ -83,15 +98,13 @@ object TrainingHealthConnect {
                 }
                 if (stored || now - session.optLong("endTs") > SETTLE_SECONDS) asked += name(session)
             }
-            prefs.edit().putString(PREF_ASKED, asked.toList().takeLast(1_000).joinToString("\n")).apply()
+            if (switchedOn.get() == turn) prefs.edit().putString(PREF_ASKED, asked.toList().takeLast(1_000).joinToString("\n")).apply()
             return outcome
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             android.util.Log.w("TrainingHealth", "Health Connect did not answer: ${e.javaClass.simpleName}")
             return Outcome.FAILED
-        } finally {
-            running.unlock()
         }
     }
 

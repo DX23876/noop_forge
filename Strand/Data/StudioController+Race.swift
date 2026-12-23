@@ -50,7 +50,9 @@ extension StudioController {
 
     /// Runs with a distance since the oldest pair was added; every pair counts from its own day on.
     func shoeRuns(repo: any StudioRepository) async -> [ShoeRun] {
-        ShoeRun.from(await repo.studioWorkoutRows(days: 730))
+        guard let store = await repo.studioStore() else { return [] }
+        let days = RaceLibrary.runDays(await RaceLibrary.shoes(store), uses: await RaceLibrary.shoeUses(store), now: nowTs)
+        return ShoeRun.from(await repo.studioWorkoutRows(days: days))
     }
 
     func loadRaceTimes(_ plan: StudioPlan, repo: any StudioRepository) async {

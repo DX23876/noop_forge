@@ -279,7 +279,7 @@ final class StudioController: ObservableObject {
                 _ = try? await SensorRecording.shared.finish(for: key, endTs: row.endTs, store: store)
             }
             // Whatever happened, the next session starts with an empty recording.
-            SensorRecording.shared.discard()
+            SensorRecording.shared.discard(startedBefore: row.endTs)
         }
         // Effort goes to the one session-RPE store, keyed by the workout's start like any rating of a manual workout.
         if let effort = finish.effort {

@@ -46,10 +46,9 @@ enum CoreMeasures {
                 for: key, endTs: number("endTs").map { Int($0) } ?? key.startTs, store: store) else { return ok(false) }
             return CoreTrainerExport.object(["ok": true, "kinds": kinds.map(\.rawValue)])
         case "measures.waitingForHealth":
-            // The endurance sessions of `[from, to]` the phone's health store has not been asked about: `[{deviceId,
-            // startTs, sport, endTs, family}]`, newest first.
-            let list = await SessionMeasures.withoutSource(.healthConnect, store: store, from: Int(number("from") ?? 0),
-                                                           to: Int(number("to") ?? 0))
+            // The endurance sessions of `[from, to]` the phone's health store can be asked about: `[{deviceId, startTs,
+            // sport, endTs, family}]`, newest first. The caller leaves out those it asked about before.
+            let list = await SessionMeasures.forHealthStore(store: store, from: Int(number("from") ?? 0), to: Int(number("to") ?? 0))
             return CoreTrainerExport.object(["sessions": list.map { s -> [String: Any] in
                 ["deviceId": s.key.deviceId, "startTs": s.key.startTs, "sport": s.key.sport, "endTs": s.row.endTs,
                  "family": SessionMeasures.family(sport: s.key.sport).rawValue]
