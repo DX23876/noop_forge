@@ -298,7 +298,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                     Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(trainingAccent, CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                 scope.launch {
-                                    withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id)) }
+                                    withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id), TrainingStepPrefs.roundArgs(context)) }
                                     onOpenTraining()
                                 }
                             }.padding(horizontal = 16.dp),

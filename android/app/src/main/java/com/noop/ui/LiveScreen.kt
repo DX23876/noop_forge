@@ -99,12 +99,28 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // "Manage devices" opens the Devices manager over Live, as iOS presents it in a sheet. Every host passed
     // nothing, so the row did nothing (DX23876/noop#126); a host may still route it elsewhere.
     var devicesOpen by remember { mutableStateOf(false) }
+    // The training sensors and their test lie behind the Devices page, and "back" returns one page at a time.
+    var devicesPage by remember { mutableStateOf(com.noop.ui.forge.ForgeSettingsSub.Devices) }
     if (devicesOpen) {
+        val back = {
+            when (devicesPage) {
+                com.noop.ui.forge.ForgeSettingsSub.SensorTest -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.TrainingSensors
+                com.noop.ui.forge.ForgeSettingsSub.TrainingSensors -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.Devices
+                else -> devicesOpen = false
+            }
+        }
         com.noop.ui.forge.ForgeOverlayPage(onDismiss = { devicesOpen = false }) {
             com.noop.ui.forge.ForgeSceneBackdrop(com.noop.ui.forge.ForgeBackdrop.Sky) {
-                androidx.activity.compose.BackHandler { devicesOpen = false }
-                com.noop.ui.forge.DevicesSettingsPage(viewModel, onBack = { devicesOpen = false },
-                                                      title = stringResource(R.string.nav_devices))
+                androidx.activity.compose.BackHandler { back() }
+                when (devicesPage) {
+                    com.noop.ui.forge.ForgeSettingsSub.TrainingSensors -> com.noop.ui.forge.TrainingSensorsPage(
+                        stringResource(devicesPage.titleRes), onBack = back,
+                        onTest = { devicesPage = com.noop.ui.forge.ForgeSettingsSub.SensorTest })
+                    com.noop.ui.forge.ForgeSettingsSub.SensorTest -> com.noop.ui.forge.SensorTestPage(
+                        stringResource(devicesPage.titleRes), onBack = back)
+                    else -> com.noop.ui.forge.DevicesSettingsPage(viewModel, onBack = back, title = stringResource(R.string.nav_devices),
+                        onTrainingSensors = { devicesPage = com.noop.ui.forge.ForgeSettingsSub.TrainingSensors })
+                }
             }
         }
     }
