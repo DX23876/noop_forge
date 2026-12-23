@@ -129,7 +129,8 @@ struct LabBookView: View {
             case .success(let urls):
                 if let url = urls.first { importMarkersCsv(url: url) }
             case .failure(let error):
-                NSLog("Import: markers CSV picker failed - \(error.localizedDescription)")
+                lastNotice = said(ImportFailure(error))
+                lastNoticeFailed = true
             }
         }
         .fileImporter(isPresented: $showingReportImporter,
@@ -139,7 +140,7 @@ struct LabBookView: View {
             case .success(let urls):
                 if let url = urls.first { prepareLabReport(url: url) }
             case .failure(let error):
-                reportSummary = String(localized: "Couldn't choose that PDF: \(error.localizedDescription)")
+                reportSummary = said(ImportFailure(error))
                 reportFailed = true
             }
         }
@@ -469,9 +470,9 @@ struct LabBookView: View {
                 showingReportReview = true
                 reportSummary = String(localized: "Found \(result.candidates.count) readings to review. Nothing has been saved yet.")
             } catch {
-                reportSummary = String(localized: "Couldn't read that PDF locally: \(error.localizedDescription)")
+                // The two readers name their own causes; anything else is the file's.
+                reportSummary = (error as? LocalizedError)?.errorDescription ?? said(ImportFailure(error))
                 reportFailed = true
-                logImport("Lab Book PDF review failed")
             }
             reportImporting = false
         }
@@ -508,6 +509,12 @@ struct LabBookView: View {
         }
     }
 
+    /// The words for a failed import, with its technical text put in the log.
+    private func said(_ failure: ImportFailure) -> String {
+        logImport("Lab Book failed: \(failure.problem.rawValue) (\(failure.technical))")
+        return ImportProblemText.message(failure.problem, .markers)
+    }
+
     /// Parse a markers CSV (LabMarkerCsvImport) and upsert the readings into the Lab Book
     /// under this device id with the `lab-csv` provenance tag; the daily `lab-book`
     /// projection rides the store's upsert, then a refresh lets Compare/Explore/Coach see
@@ -529,20 +536,20 @@ struct LabBookView: View {
                                      : LabMarkerCsvImport.parse(data: data)
                 let sourceId = isWhoop ? WhoopBiomarkerExportParser.sourceId : LabMarkerCsvImport.sourceId
                 guard !result.fileTooLarge else {
-                    lastNotice = String(localized: "That file is too large for a markers CSV import.")
+                    lastNotice = ImportProblemText.message(.tooLarge, .markers)
                     lastNoticeFailed = true
                     csvImporting = false
                     return
                 }
                 guard result.importedReadings > 0 else {
-                    lastNotice = String(localized: "No usable rows found. Check the file has date, marker and value columns.")
+                    lastNotice = ImportProblemText.message(.nothingUsable, .markers)
                     lastNoticeFailed = true
                     logImport("Lab Book CSV: no usable rows (\(result.skippedRows) skipped)")
                     csvImporting = false
                     return
                 }
                 guard let store = await repo.storeHandle() else {
-                    lastNotice = String(localized: "Couldn't open the local store.")
+                    lastNotice = said(ImportFailure(problem: .storeUnavailable, technical: "store not open"))
                     lastNoticeFailed = true
                     csvImporting = false
                     return
@@ -589,9 +596,8 @@ struct LabBookView: View {
                 lastNoticeFailed = false
                 logImport("Lab Book CSV: \(result.importedReadings) readings, \(result.distinctMarkers) markers, \(result.skippedRows) rejected")
             } catch {
-                lastNotice = String(localized: "Import failed: \(error.localizedDescription)")
+                lastNotice = said(ImportFailure(error))
                 lastNoticeFailed = true
-                logImport("Lab Book CSV failed: \(error.localizedDescription)")
             }
             csvImporting = false
         }

@@ -1203,7 +1203,15 @@ private struct ImportStep: View {
     }
 
     private func handleImportResult(_ result: Result<[URL], Error>, for target: ImportTarget) {
-        guard case .success(let urls) = result, let url = urls.first else { return }
+        let url: URL
+        switch result {
+        case .success(let urls):
+            guard let first = urls.first else { return }
+            url = first
+        case .failure(let error):
+            model.failImport(target == .whoop ? .whoop : .appleHealth, error: error)
+            return
+        }
         switch target {
         case .whoop:
             model.importWhoop(url: url)

@@ -29,6 +29,7 @@ import com.noop.analytics.RouteMath
 import com.noop.data.AppleDaily
 import com.noop.data.AppleStepHour
 import com.noop.data.DailyMetric
+import com.noop.core.ImportFailures
 import com.noop.data.ImportSummary
 import com.noop.data.MetricSeriesRow
 import com.noop.data.SleepSession
@@ -97,6 +98,9 @@ object HealthConnectImporter {
      * drift into disagreeing.
      */
     private const val NOTHING_FOUND = "No Health Connect data found to import."
+
+    /** The core's words for an import without a named cause; what happened goes to the log. */
+    private fun failedText() = ImportFailures.text(ImportFailures.Problem.UNKNOWN, ImportFailures.Source.APPLE_HEALTH)
 
     /**
      * Opt-in profile weight sync, in one place because two callers need it: the whole-window [import] at
@@ -473,7 +477,7 @@ object HealthConnectImporter {
         val today = LocalDate.now(zone)
         val depthMonths = months ?: NoopPrefs.importMonths(context)
         val blocks = ImportBlocks.monthly(start = today.minusMonths(depthMonths), end = today, zone = zone)
-        if (blocks.isEmpty()) return ImportSummary.failure(SOURCE, "The import window is empty.")
+        if (blocks.isEmpty()) return ImportSummary.failure(SOURCE, failedText(), "empty window")
 
         // Read ONCE for the whole import: it is a store read over every strap source and cannot change
         // between two blocks of one run. Passed down so no block reads it again.
@@ -537,8 +541,8 @@ object HealthConnectImporter {
             // brought no rows usually found plenty and had already imported all of it, and telling the
             // wearer nothing was found would be a different and untrue claim. This is the sentence the
             // whole-window import has always ended on.
-            message = if (total == 0) "Nothing new to import from Health Connect."
-            else "Imported $total rows from Health Connect.",
+            message = if (total == 0) context.getString(com.noop.R.string.forge_refresh_hc_nothing)
+            else "$SOURCE: " + com.noop.core.StudioText.t("Entries imported: %lld", total),
         )
     }
 
@@ -564,7 +568,8 @@ object HealthConnectImporter {
         isFirstBlock: Boolean,
     ): ImportSummary {
         if (sdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
-            return ImportSummary.failure(SOURCE, "Health Connect is not available on this device.")
+            return ImportSummary.failure(
+                SOURCE, context.getString(com.noop.R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d), "not available")
         }
 
         // Fork (DX23876), 2026-11-15: from here on the import is doing work that can take minutes, so it
@@ -598,7 +603,7 @@ object HealthConnectImporter {
         val granted = try {
             client.permissionController.getGrantedPermissions()
         } catch (e: Exception) {
-            return ImportSummary.failure(SOURCE, "Could not read Health Connect permissions: ${e.message}")
+            return ImportSummary.failure(SOURCE, failedText(), "could not read permissions: ${e.message}")
         }
         // #645 follow-up: a user who predates the category selector has nothing stored — recover their
         // real scope from the grants before deciding what to read, or the first import after the update
@@ -613,8 +618,7 @@ object HealthConnectImporter {
         // granted. The user choosing exactly what NOOP can see is the intended behaviour.
         if (!anySelectedGranted(effectiveTypes, granted)) {
             return ImportSummary.failure(
-                SOURCE,
-                "No selected Health Connect data types are granted. Allow at least one selected type, then import.",
+                SOURCE, context.getString(com.noop.R.string.cx_hc_not_granted), "nothing selected is granted",
             )
         }
 
@@ -1028,7 +1032,7 @@ object HealthConnectImporter {
                 hydrationMl[day] = (hydrationMl[day] ?: 0.0) + r.volume.inMilliliters
             }
         } catch (e: Exception) {
-            return ImportSummary.failure(SOURCE, "Health Connect read failed: ${e.message}")
+            return ImportSummary.failure(SOURCE, failedText(), "read failed: ${e.message}")
         }
 
         // Zero-fill the whole hydration window and write it, BEFORE the "nothing found" bail below:
@@ -1236,7 +1240,7 @@ object HealthConnectImporter {
             }
         } catch (e: Exception) {
             ImportProgress.problem(context, kindKey = null, reason = e.message ?: e::class.java.simpleName)
-            return ImportSummary.failure(SOURCE, "Saving Health Connect data failed: ${e.message}")
+            return ImportFailures.of(SOURCE, ImportFailures.Source.APPLE_HEALTH, ImportFailures.problem(e), "saving failed: ${e.message}")
         }
 
         // Opt-in profile weight sync. Hooked here rather than at the callers so every entry point

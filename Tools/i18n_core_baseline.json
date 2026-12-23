@@ -299,12 +299,7 @@
     ],
     "Packages/StrandImport/Sources/StrandImport/WearableExportImporter.swift": [
       "CSV, and import that instead.",
-      "No readable JSON/CSV in \\(…)",
-      "Not an Oura, Fitbit or Garmin data export",
       "That file is Oura's raw heart-rate log, which has no daily sleep or recovery values to "
-    ],
-    "Packages/StrandImport/Sources/StrandImport/XiaomiBandImporter.swift": [
-      "No Mi Fitness health rows found in \\(…)"
     ],
     "Packages/StrandTraining/Sources/StrandTraining/ExerciseAnatomyCatalog.swift": [
       "Barbell Bench Press",

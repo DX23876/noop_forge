@@ -2669,6 +2669,1478 @@
         }
       }
     },
+    "Entries imported: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entries imported: %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importierte Einträge: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros importados: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrées importées : %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registos importados: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaimportowane wpisy: %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voci importate: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано записей: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入条目：%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已匯入項目：%lld"
+          }
+        }
+      }
+    },
+    "NOOP can't open this file any more. Choose it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP can't open this file any more. Choose it again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kann diese Datei nicht mehr öffnen. Wähle sie noch einmal aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ya no puede abrir este archivo. Elígelo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne peut plus ouvrir ce fichier. Choisis-le à nouveau."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP já não consegue abrir este ficheiro. Escolhe-o de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie może już otworzyć tego pliku. Wybierz go ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non riesce più ad aprire questo file. Sceglilo di nuovo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP больше не может открыть этот файл. Выбери его ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法再打开此文件。请重新选择。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法再開啟此檔案。請重新選擇。"
+          }
+        }
+      }
+    },
+    "This file is incomplete. Download it again, wait until it has finished, then import it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is incomplete. Download it again, wait until it has finished, then import it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist unvollständig. Lade sie noch einmal herunter, warte bis sie fertig ist und importiere sie dann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo está incompleto. Descárgalo de nuevo, espera a que termine y luego impórtalo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est incomplet. Télécharge-le à nouveau, attends la fin, puis importe-le."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ficheiro está incompleto. Descarrega-o de novo, espera que termine e depois importa-o."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik jest niekompletny. Pobierz go ponownie, poczekaj do końca, a potem zaimportuj."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file è incompleto. Scaricalo di nuovo, aspetta che finisca e poi importalo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл неполный. Скачай его ещё раз, дождись окончания и затем импортируй."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件不完整。请重新下载，等待完成后再导入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案不完整。請重新下載，等待完成後再匯入。"
+          }
+        }
+      }
+    },
+    "This file is locked with a password. Make a copy without a password, then import that." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is locked with a password. Make a copy without a password, then import that."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist mit einem Passwort geschützt. Erstelle eine Kopie ohne Passwort und importiere diese."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo está protegido con contraseña. Haz una copia sin contraseña e importa esa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est protégé par un mot de passe. Fais une copie sans mot de passe, puis importe-la."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ficheiro está protegido por palavra-passe. Faz uma cópia sem palavra-passe e importa essa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik jest chroniony hasłem. Zrób kopię bez hasła i zaimportuj ją."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file è protetto da una password. Crea una copia senza password e importa quella."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл защищён паролем. Сделай копию без пароля и импортируй её."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件受密码保护。请制作一份无密码的副本，然后导入该副本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案受密碼保護。請製作一份無密碼的副本，然後匯入該副本。"
+          }
+        }
+      }
+    },
+    "This file is damaged and can't be read. Export it again, then import the new file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is damaged and can't be read. Export it again, then import the new file."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist beschädigt und lässt sich nicht lesen. Exportiere sie noch einmal und importiere die neue Datei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo está dañado y no se puede leer. Expórtalo de nuevo e importa el archivo nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est endommagé et illisible. Refais l'export, puis importe le nouveau fichier."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ficheiro está danificado e não pode ser lido. Exporta-o de novo e importa o ficheiro novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik jest uszkodzony i nie da się go odczytać. Wyeksportuj go ponownie i zaimportuj nowy plik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file è danneggiato e non si può leggere. Esportalo di nuovo e importa il nuovo file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл повреждён и не читается. Сделай экспорт ещё раз и импортируй новый файл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件已损坏，无法读取。请重新导出，然后导入新文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案已損壞，無法讀取。請重新匯出，然後匯入新檔案。"
+          }
+        }
+      }
+    },
+    "This file is too large to import. Check that it is the right one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is too large to import. Check that it is the right one."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist zu groß zum Importieren. Prüfe, ob es die richtige ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo es demasiado grande para importarlo. Comprueba que sea el correcto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est trop volumineux pour être importé. Vérifie que c'est le bon."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ficheiro é demasiado grande para importar. Confirma que é o correto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik jest za duży, żeby go zaimportować. Sprawdź, czy to właściwy plik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file è troppo grande da importare. Controlla che sia quello giusto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл слишком большой для импорта. Проверь, тот ли это файл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件太大，无法导入。请检查是否选对了文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案太大，無法匯入。請檢查是否選對了檔案。"
+          }
+        }
+      }
+    },
+    "There isn't enough free space for this import. Free some space, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn't enough free space for this import. Free some space, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diesen Import ist nicht genug Speicherplatz frei. Schaffe etwas Platz und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay espacio libre suficiente para esta importación. Libera espacio e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'y a pas assez d'espace libre pour cet import. Libère de l'espace, puis réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há espaço livre suficiente para esta importação. Liberta espaço e tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało wolnego miejsca na ten import. Zwolnij trochę miejsca i spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è abbastanza spazio libero per questa importazione. Libera spazio e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого импорта не хватает свободного места. Освободи место и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用空间不足，无法完成此次导入。请释放一些空间后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用空間不足，無法完成此次匯入。請釋放一些空間後重試。"
+          }
+        }
+      }
+    },
+    "This file holds only Oura's single heart rate readings. Import the whole Oura export, or its file with one line per day." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file holds only Oura's single heart rate readings. Import the whole Oura export, or its file with one line per day."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei enthält nur die einzelnen Pulswerte von Oura. Importiere den ganzen Oura-Export oder die Datei mit einer Zeile pro Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo solo contiene las lecturas sueltas de pulso de Oura. Importa la exportación completa de Oura o su archivo con una línea por día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne contient que les mesures isolées de fréquence cardiaque d'Oura. Importe l'export Oura complet, ou son fichier avec une ligne par jour."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ficheiro só tem as leituras isoladas de pulsação da Oura. Importa a exportação completa da Oura ou o ficheiro com uma linha por dia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik zawiera tylko pojedyncze odczyty tętna z Oura. Zaimportuj cały eksport Oura albo plik z jednym wierszem na dzień."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file contiene solo le singole misure del battito di Oura. Importa l'intera esportazione di Oura o il suo file con una riga al giorno."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле только отдельные замеры пульса Oura. Импортируй весь экспорт Oura или файл с одной строкой на день."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件只包含 Oura 的单次心率读数。请导入完整的 Oura 导出，或其中每天一行的文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案只包含 Oura 的單次心率讀數。請匯入完整的 Oura 匯出檔，或其中每天一行的檔案。"
+          }
+        }
+      }
+    },
+    "NOOP can't open its data right now. Close NOOP, open it again and repeat the import." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP can't open its data right now. Close NOOP, open it again and repeat the import."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kann seine Daten gerade nicht öffnen. Schließe NOOP, öffne es wieder und starte den Import noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no puede abrir sus datos ahora mismo. Cierra NOOP, ábrelo de nuevo y repite la importación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne peut pas ouvrir ses données pour le moment. Ferme NOOP, rouvre-le et relance l'import."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não consegue abrir os seus dados neste momento. Fecha o NOOP, abre-o de novo e repete a importação."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie może teraz otworzyć swoich danych. Zamknij NOOP, otwórz ponownie i powtórz import."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non riesce ad aprire i suoi dati in questo momento. Chiudi NOOP, riaprilo e ripeti l'importazione."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP сейчас не может открыть свои данные. Закрой NOOP, открой снова и повтори импорт."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前无法打开自己的数据。请关闭 NOOP，重新打开后再次导入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前無法開啟自己的資料。請關閉 NOOP，重新開啟後再次匯入。"
+          }
+        }
+      }
+    },
+    "The import didn't work. Try again. If it keeps failing, report the problem in Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The import didn't work. Try again. If it keeps failing, report the problem in Settings."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import hat nicht geklappt. Versuche es noch einmal. Wenn es weiter nicht geht, melde das Problem in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La importación no ha funcionado. Inténtalo de nuevo. Si sigue fallando, informa del problema en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'import n'a pas fonctionné. Réessaie. Si l'échec persiste, signale le problème dans les Réglages."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A importação não funcionou. Tenta de novo. Se continuar a falhar, comunica o problema nas Definições."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import się nie udał. Spróbuj ponownie. Jeśli nadal nie działa, zgłoś problem w Ustawieniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'importazione non è riuscita. Riprova. Se continua a non funzionare, segnala il problema nelle Impostazioni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт не удался. Попробуй ещё раз. Если не получится снова, сообщи о проблеме в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入未成功。请重试。如果仍然失败，请在设置中报告问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入未成功。請重試。如果仍然失敗，請在設定中回報問題。"
+          }
+        }
+      }
+    },
+    "This isn't a WHOOP export. Choose the .zip you got from app.whoop.com under Data Management." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't a WHOOP export. Choose the .zip you got from app.whoop.com under Data Management."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein WHOOP-Export. Wähle die .zip-Datei, die du auf app.whoop.com unter Data Management bekommen hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una exportación de WHOOP. Elige el .zip que obtuviste en app.whoop.com, en Data Management."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas un export WHOOP. Choisis le .zip obtenu sur app.whoop.com, sous Data Management."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é uma exportação da WHOOP. Escolhe o .zip que obtiveste em app.whoop.com, em Data Management."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest eksport WHOOP. Wybierz plik .zip pobrany z app.whoop.com w sekcji Data Management."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa non è un'esportazione WHOOP. Scegli il file .zip ottenuto su app.whoop.com in Data Management."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не экспорт WHOOP. Выбери файл .zip, полученный на app.whoop.com в разделе Data Management."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 WHOOP 导出文件。请选择从 app.whoop.com 的 Data Management 获取的 .zip 文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 WHOOP 匯出檔。請選擇從 app.whoop.com 的 Data Management 取得的 .zip 檔案。"
+          }
+        }
+      }
+    },
+    "This isn't an Apple Health export. In the Health app tap your picture, then Export All Health Data, and choose that file here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't an Apple Health export. In the Health app tap your picture, then Export All Health Data, and choose that file here."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Apple-Health-Export. Tippe in der Health-App auf dein Bild, dann auf „Alle Gesundheitsdaten exportieren“ und wähle hier diese Datei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una exportación de Apple Health. En la app Salud toca tu foto, luego Exportar todos los datos de salud, y elige aquí ese archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas un export Apple Santé. Dans l'app Santé, touche ta photo, puis Exporter toutes les données de santé, et choisis ce fichier ici."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é uma exportação do Apple Health. Na app Saúde toca na tua foto, depois em Exportar todos os dados de saúde, e escolhe aqui esse ficheiro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest eksport Apple Health. W aplikacji Zdrowie dotknij swojego zdjęcia, potem Eksportuj wszystkie dane zdrowotne i wybierz tutaj ten plik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa non è un'esportazione di Apple Salute. Nell'app Salute tocca la tua foto, poi Esporta tutti i dati sanitari, e scegli qui quel file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не экспорт Apple Health. В приложении «Здоровье» нажми на своё фото, затем «Экспортировать медданные» и выбери здесь этот файл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Apple 健康导出文件。请在“健康”App 中轻点你的头像，再选择“导出所有健康数据”，然后在这里选择该文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Apple 健康匯出檔。請在「健康」App 中點一下你的大頭照，再選擇「輸出所有健康資料」，然後在這裡選擇該檔案。"
+          }
+        }
+      }
+    },
+    "This isn't a Mi Fitness export. Compress the whole Mi Fitness folder and choose that .zip." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't a Mi Fitness export. Compress the whole Mi Fitness folder and choose that .zip."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Mi-Fitness-Export. Komprimiere den ganzen Mi-Fitness-Ordner und wähle diese .zip-Datei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una exportación de Mi Fitness. Comprime toda la carpeta de Mi Fitness y elige ese .zip."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas un export Mi Fitness. Compresse tout le dossier Mi Fitness et choisis ce .zip."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é uma exportação do Mi Fitness. Comprime a pasta inteira do Mi Fitness e escolhe esse .zip."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest eksport Mi Fitness. Skompresuj cały folder Mi Fitness i wybierz ten plik .zip."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa non è un'esportazione di Mi Fitness. Comprimi l'intera cartella Mi Fitness e scegli quel file .zip."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не экспорт Mi Fitness. Сожми всю папку Mi Fitness и выбери этот файл .zip."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是小米运动健康的导出文件。请压缩整个 Mi Fitness 文件夹，然后选择该 .zip 文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Mi Fitness 匯出檔。請壓縮整個 Mi Fitness 資料夾，然後選擇該 .zip 檔案。"
+          }
+        }
+      }
+    },
+    "This isn't an Oura, Fitbit or Garmin export. Choose the file as you downloaded it there." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't an Oura, Fitbit or Garmin export. Choose the file as you downloaded it there."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Export von Oura, Fitbit oder Garmin. Wähle die Datei so, wie du sie dort heruntergeladen hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una exportación de Oura, Fitbit o Garmin. Elige el archivo tal como lo descargaste allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas un export Oura, Fitbit ou Garmin. Choisis le fichier tel que tu l'y as téléchargé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é uma exportação da Oura, Fitbit ou Garmin. Escolhe o ficheiro tal como o descarregaste lá."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest eksport z Oura, Fitbit ani Garmin. Wybierz plik w takiej postaci, w jakiej go stamtąd pobrano."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa non è un'esportazione di Oura, Fitbit o Garmin. Scegli il file così come l'hai scaricato da lì."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не экспорт Oura, Fitbit или Garmin. Выбери файл в том виде, в котором он был скачан."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Oura、Fitbit 或 Garmin 的导出文件。请选择从那里下载的原始文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Oura、Fitbit 或 Garmin 的匯出檔。請選擇從那裡下載的原始檔案。"
+          }
+        }
+      }
+    },
+    "The Shortcut sent nothing NOOP can read. Run the Shortcut again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Shortcut sent nothing NOOP can read. Run the Shortcut again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kurzbefehl hat nichts geschickt, das NOOP lesen kann. Führe den Kurzbefehl noch einmal aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El atajo no ha enviado nada que NOOP pueda leer. Ejecuta el atajo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le raccourci n'a rien envoyé que NOOP puisse lire. Relance le raccourci."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O atalho não enviou nada que o NOOP consiga ler. Executa o atalho de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót nie wysłał niczego, co NOOP może odczytać. Uruchom skrót ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il comando rapido non ha inviato nulla che NOOP possa leggere. Esegui di nuovo il comando rapido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая команда не передала ничего, что NOOP может прочитать. Запусти команду ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷指令没有发送 NOOP 可读取的内容。请重新运行快捷指令。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捷徑沒有傳送 NOOP 可讀取的內容。請重新執行捷徑。"
+          }
+        }
+      }
+    },
+    "This export holds nothing NOOP can use. Make a new export that covers the days you want." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This export holds nothing NOOP can use. Make a new export that covers the days you want."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Export enthält nichts, was NOOP nutzen kann. Erstelle einen neuen Export mit den Tagen, die du möchtest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta exportación no contiene nada que NOOP pueda usar. Haz una nueva que incluya los días que quieres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet export ne contient rien que NOOP puisse utiliser. Fais un nouvel export couvrant les jours voulus."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta exportação não tem nada que o NOOP possa usar. Faz uma nova que inclua os dias que queres."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten eksport nie zawiera niczego, z czego NOOP może skorzystać. Zrób nowy eksport obejmujący wybrane dni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa esportazione non contiene nulla che NOOP possa usare. Creane una nuova con i giorni che vuoi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом экспорте нет ничего, что NOOP может использовать. Сделай новый экспорт за нужные дни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此导出不包含 NOOP 可用的数据。请重新导出并包含你需要的日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此匯出檔不包含 NOOP 可用的資料。請重新匯出並包含你需要的日期。"
+          }
+        }
+      }
+    },
+    "This image couldn't be opened on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image couldn't be opened on this device."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Bild konnte auf diesem Gerät nicht geöffnet werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido abrir esta imagen en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette image n'a pas pu être ouverte sur cet appareil."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir esta imagem neste dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się otworzyć tego obrazu na tym urządzeniu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire questa immagine su questo dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть это изображение на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上打开该图片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法在此裝置上開啟該圖片。"
+          }
+        }
+      }
+    },
+    "This image is too large to read locally." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image is too large to read locally."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Bild ist zu groß, um es auf dem Gerät zu lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta imagen es demasiado grande para leerla en el dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette image est trop grande pour être lue sur l'appareil."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta imagem é demasiado grande para ser lida no dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten obraz jest za duży, żeby odczytać go na urządzeniu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa immagine è troppo grande per essere letta sul dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изображение слишком большое, чтобы прочитать его на устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该图片太大，无法在设备上读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該圖片太大，無法在裝置上讀取。"
+          }
+        }
+      }
+    },
+    "No readable text was found in this image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No readable text was found in this image."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Bild wurde kein lesbarer Text gefunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado texto legible en esta imagen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun texte lisible n'a été trouvé dans cette image."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi encontrado texto legível nesta imagem."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym obrazie nie znaleziono czytelnego tekstu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questa immagine non è stato trovato testo leggibile."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом изображении не найдено читаемого текста."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在该图片中未找到可读文字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在該圖片中找不到可讀文字。"
+          }
+        }
+      }
+    },
+    "This PDF couldn't be opened on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This PDF couldn't be opened on this device."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses PDF konnte auf diesem Gerät nicht geöffnet werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido abrir este PDF en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce PDF n'a pas pu être ouvert sur cet appareil."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir este PDF neste dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się otworzyć tego pliku PDF na tym urządzeniu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire questo PDF su questo dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть этот PDF на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上打开该 PDF。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法在此裝置上開啟該 PDF。"
+          }
+        }
+      }
+    },
+    "This PDF has too many pages to review locally." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This PDF has too many pages to review locally."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses PDF hat zu viele Seiten, um es auf dem Gerät durchzugehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF tiene demasiadas páginas para revisarlo en el dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce PDF a trop de pages pour être examiné sur l'appareil."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF tem demasiadas páginas para ser revisto no dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik PDF ma za dużo stron, żeby przejrzeć go na urządzeniu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo PDF ha troppe pagine per essere esaminato sul dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом PDF слишком много страниц для просмотра на устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 PDF 页数过多，无法在设备上查看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該 PDF 頁數過多，無法在裝置上檢視。"
+          }
+        }
+      }
+    },
+    "This PDF has no selectable text. Add the readings manually for now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This PDF has no selectable text. Add the readings manually for now."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses PDF enthält keinen auswählbaren Text. Trage die Werte vorerst von Hand ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF no tiene texto seleccionable. Añade los valores a mano por ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce PDF ne contient pas de texte sélectionnable. Ajoute les valeurs à la main pour l'instant."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF não tem texto selecionável. Por agora, adiciona os valores à mão."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik PDF nie zawiera tekstu do zaznaczenia. Na razie dodaj wartości ręcznie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo PDF non contiene testo selezionabile. Per ora aggiungi i valori a mano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом PDF нет выделяемого текста. Пока добавь значения вручную."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 PDF 没有可选择的文字。请先手动添加数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該 PDF 沒有可選取的文字。請先手動加入數值。"
+          }
+        }
+      }
+    },
+    "The data could not be removed. Try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data could not be removed. Try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Daten konnten nicht entfernt werden. Versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido eliminar los datos. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données n'ont pas pu être supprimées. Réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível remover os dados. Tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć danych. Spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile rimuovere i dati. Riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить данные. Попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除数据。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法移除資料。請重試。"
+          }
+        }
+      }
+    },
     "Falls by about %lld beats in the first minute, the middle of the last %lld sessions." : {
       "localizations" : {
         "en" : {

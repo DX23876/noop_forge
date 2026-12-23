@@ -4006,24 +4006,23 @@ final class AppModel: ObservableObject {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 guard let store = await repo.storeHandle() else {
-                    finishImport(.whoop, summary: "Couldn't open the local store.", failed: true)
+                    failImport(.whoop, ImportFailure(problem: .storeUnavailable, technical: "store not open"))
                     return
                 }
                 let local = try await Self.materializeForImport(url)
                 defer { local.cleanup() }
                 emitImportFileMeta(kind: .whoopExport, url: local.url)
-                let summary = try await WhoopImporter.importExport(url: local.url, into: store,
-                                                                   deviceId: deviceId, trace: importTraceSink())
+                // Named here, while the staged copy still exists: `cleanup` runs before the outer catch.
+                let summary: ImportSummary
+                do {
+                    summary = try await WhoopImporter.importExport(url: local.url, into: store,
+                                                               deviceId: deviceId, trace: importTraceSink())
+                } catch { throw ImportFailure(error, file: local.url) }
                 try? await store.checkpointWAL()   // reclaim the WAL a bulk import grew (#590)
                 await repo.refresh()
-                let span: String
-                if let a = summary.earliest, let b = summary.latest {
-                    let f = DateFormatter(); f.dateFormat = "MMM yyyy"
-                    span = " · \(f.string(from: a))-\(f.string(from: b))"
-                } else { span = "" }
-                finishImport(.whoop, summary: "Imported \(summary.recordCount) records\(span)")
+                finishImport(.whoop, summary: ImportProblemText.done(summary))
             } catch {
-                finishImport(.whoop, summary: "Import failed: \(error)", failed: true)
+                failImport(.whoop, ImportFailure(error))
             }
         }
     }
@@ -4037,26 +4036,22 @@ final class AppModel: ObservableObject {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 guard let store = await repo.storeHandle() else {
-                    finishImport(.xiaomi, summary: "Couldn't open the local store.", failed: true)
+                    failImport(.xiaomi, ImportFailure(problem: .storeUnavailable, technical: "store not open"))
                     return
                 }
                 let local = try await Self.materializeForImport(url)
                 defer { local.cleanup() }
                 emitImportFileMeta(kind: .xiaomiBand, url: local.url)
-                let summary = try await XiaomiImporter.importExport(url: local.url, into: store,
-                                                                    trace: importTraceSink())
+                // Named here, while the staged copy still exists: `cleanup` runs before the outer catch.
+                let summary: ImportSummary
+                do {
+                    summary = try await XiaomiImporter.importExport(url: local.url, into: store, trace: importTraceSink())
+                } catch { throw ImportFailure(error, file: local.url) }
                 try? await store.checkpointWAL()   // reclaim the WAL a bulk import grew (#590)
                 await repo.refresh()
-                let span: String
-                if let a = summary.earliest, let b = summary.latest {
-                    let f = DateFormatter(); f.dateFormat = "MMM yyyy"
-                    span = " · \(f.string(from: a))-\(f.string(from: b))"
-                } else { span = "" }
-                let days = summary.countsByCategory["days"] ?? 0
-                let sleeps = summary.countsByCategory["sleepSessions"] ?? 0
-                finishImport(.xiaomi, summary: "Imported \(days) days · \(sleeps) sleeps\(span)")
+                finishImport(.xiaomi, summary: ImportProblemText.done(summary))
             } catch {
-                finishImport(.xiaomi, summary: "Import failed: \(error)", failed: true)
+                failImport(.xiaomi, ImportFailure(error))
             }
         }
     }
@@ -4071,14 +4066,18 @@ final class AppModel: ObservableObject {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 guard let store = await repo.storeHandle() else {
-                    finishImport(.appleHealth, summary: "Couldn't open the local store.", failed: true)
+                    failImport(.appleHealth, ImportFailure(problem: .storeUnavailable, technical: "store not open"))
                     return
                 }
                 let local = try await Self.materializeForImport(url)
                 defer { local.cleanup() }
                 emitImportFileMeta(kind: .appleHealth, url: local.url)
-                let summary = try await AppleHealthImport.importExport(url: local.url, into: store,
-                                                                       deviceId: appleDeviceId, trace: importTraceSink())
+                // Named here, while the staged copy still exists: `cleanup` runs before the outer catch.
+                let summary: ImportSummary
+                do {
+                    summary = try await AppleHealthImport.importExport(url: local.url, into: store,
+                                                                   deviceId: appleDeviceId, trace: importTraceSink())
+                } catch { throw ImportFailure(error, file: local.url) }
                 try? await store.checkpointWAL()   // reclaim the WAL a bulk import grew (#590)
                 await repo.refresh()
                 // #833/v7.7.2: an Apple Health import may write ONLY body-composition series (weight/body_fat/
@@ -4088,9 +4087,9 @@ final class AppModel: ObservableObject {
                 // the next visit re-reads the freshly imported data. (refresh() alone is insufficient here.)
                 repo.appleHealthCache = nil
                 repo.appleHealthLoadedSeq = -1
-                finishImport(.appleHealth, summary: "Imported \(summary.recordCount) records")
+                finishImport(.appleHealth, summary: ImportProblemText.done(summary))
             } catch {
-                finishImport(.appleHealth, summary: "Import failed: \(error)", failed: true)
+                failImport(.appleHealth, ImportFailure(error))
             }
         }
     }
@@ -4179,7 +4178,7 @@ final class AppModel: ObservableObject {
             pendingShortcutHealthImport = pending
         case .failure(let outcome):
             beginImport(.appleHealth)
-            Task { await finishShortcutHealthImport(outcome) }
+            Task { await finishShortcutHealthImport(outcome, linkRead: false) }
         }
     }
 
@@ -4193,15 +4192,15 @@ final class AppModel: ObservableObject {
         beginImport(.appleHealth)
         Task {
             guard let store = await repo.storeHandle() else {
-                finishImport(.appleHealth, summary: "Couldn't open the local store.", failed: true)
+                failImport(.appleHealth, ImportFailure(problem: .storeUnavailable, technical: "store not open"))
                 return
             }
             let outcome = await ShortcutHealthImport.ingest(prepared: pending, into: store)
-            await finishShortcutHealthImport(outcome)
+            await finishShortcutHealthImport(outcome, linkRead: true)
         }
     }
 
-    private func finishShortcutHealthImport(_ outcome: ShortcutHealthImport.Outcome) async {
+    private func finishShortcutHealthImport(_ outcome: ShortcutHealthImport.Outcome, linkRead: Bool) async {
         switch outcome {
         case .imported(let days, let workouts):
             await repo.refresh()
@@ -4211,12 +4210,13 @@ final class AppModel: ObservableObject {
             // next visit re-reads. (Same reasoning as the file-import path above.)
             repo.appleHealthCache = nil
             repo.appleHealthLoadedSeq = -1
-            let w = workouts > 0 ? " · \(workouts) workouts" : ""
-            finishImport(.appleHealth, summary: "Imported \(days) days\(w)")
+            finishImport(.appleHealth, summary: String(localized: "Entries imported: \(days + workouts)"))
         case .nothingToImport:
-            finishImport(.appleHealth, summary: "Nothing new to import.")
+            finishImport(.appleHealth, summary: String(localized: "Nothing new"))
         case .rejected(let reason):
-            finishImport(.appleHealth, summary: reason, failed: true)
+            // The link itself is judged before anything is stored; past that, the cause is not the Shortcut.
+            failImport(.appleHealth, ImportFailure(problem: linkRead ? .unknown : .wrongFile, technical: reason),
+                       as: .healthShortcut)
         }
     }
 
@@ -4237,6 +4237,23 @@ final class AppModel: ObservableObject {
     }
 
     /// Stores the completed import summary (and typed failure flag) on the matching source card.
+    /// A picker that could not hand the file over.
+    func failImport(_ kind: DataSourceImportKind, error: Error) { failImport(kind, ImportFailure(error)) }
+
+    /// Ends a failed import: plain words on the screen, the technical text in the log (no path, no file name).
+    func failImport(_ kind: DataSourceImportKind, _ failure: ImportFailure,
+                    as source: ImportProblemText.Source? = nil) {
+        let named: ImportProblemText.Source
+        switch kind {
+        case .whoop: named = .whoop
+        case .appleHealth: named = .appleHealth
+        case .xiaomi: named = .xiaomi
+        }
+        live.append(log: "[\(Self.logTimeFormatter.string(from: Date()))] Import \(named.rawValue) failed: "
+            + "\(failure.problem.rawValue) (\(failure.technical))")
+        finishImport(kind, summary: ImportProblemText.message(failure.problem, source ?? named), failed: true)
+    }
+
     private func finishImport(_ source: DataSourceImportKind, summary: String, failed: Bool = false) {
         switch source {
         case .whoop:
