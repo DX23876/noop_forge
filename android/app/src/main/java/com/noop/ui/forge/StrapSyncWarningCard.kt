@@ -60,6 +60,15 @@ internal object StrapClock {
 
 /** The core's `StrapSyncWarning` as the `strap.syncHealth` op sends it. */
 internal data class StrapSyncWarning(val kind: String, val cause: String, val sinceSec: Long?, val urgent: Boolean) {
+    /** The Bluetooth state the warning stands for, or null when it is about the strap. */
+    val radio: com.noop.ble.StrapRadio?
+        get() = when (cause) {
+            "bluetoothOff" -> com.noop.ble.StrapRadio.OFF
+            "bluetoothNotAllowed" -> com.noop.ble.StrapRadio.NOT_ALLOWED
+            "bluetoothUnsupported" -> com.noop.ble.StrapRadio.UNSUPPORTED
+            else -> null
+        }
+
     companion object {
         fun parse(json: String?): StrapSyncWarning? {
             if (json == null || json == "null") return null
@@ -81,8 +90,10 @@ internal data class StrapSyncWarning(val kind: String, val cause: String, val si
 @Composable
 internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> Unit) {
     val connected = rememberLive(viewModel) { it.connected }
+    // Bluetooth switched on or off, or allowed: read again at once, so the card goes with its cause.
+    val radio = com.noop.ui.rememberStrapRadio()
     var warning by remember { mutableStateOf<StrapSyncWarning?>(null) }
-    LaunchedEffect(connected) {
+    LaunchedEffect(connected, radio) {
         while (true) {
             // One tick of the strap clock: the card and the line under the rings read the strap at this moment.
             val nowSec = StrapClock.tick()
@@ -105,8 +116,13 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                     DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_SHOW_TIME)
         }
         val outOfRange = w.kind == "outOfRange"
+        // The card names the cause the core judged, not the state of this moment: one reading behind title and button.
+        val noBluetooth = w.radio
+        val bluetoothWords = noBluetooth?.let { remember(it) { com.noop.ui.StrapRadioWords.of(it) } }
+        val fixBluetooth = com.noop.ui.rememberStrapRadioFix(noBluetooth ?: com.noop.ble.StrapRadio.UNKNOWN)
         val lines = buildList {
             when {
+                noBluetooth != null -> bluetoothWords?.let { add(it.detail) }
                 outOfRange -> add(since?.let { stringResource(R.string.strap_sync_last_contact, it) }
                     ?: stringResource(R.string.strap_sync_bring_close))
                 w.cause == "pairingRefused" -> add(stringResource(R.string.strap_sync_pairing_refused))
@@ -120,7 +136,7 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                     add(stringResource(R.string.strap_sync_retry_hint))
                 }
             }
-            if (w.urgent && !outOfRange) add(stringResource(R.string.strap_sync_urgent))
+            if (w.urgent && !outOfRange && noBluetooth != com.noop.ble.StrapRadio.UNSUPPORTED) add(stringResource(R.string.strap_sync_urgent))
         }
         Column(
             modifier = Modifier
@@ -136,11 +152,11 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                         .background(Palette.statusWarning.copy(alpha = StrandAlpha.warningFill)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(if (outOfRange) Icons.Filled.Bluetooth else Icons.Filled.Warning, contentDescription = null,
+                    Icon(if (outOfRange || noBluetooth != null) Icons.Filled.Bluetooth else Icons.Filled.Warning, contentDescription = null,
                         tint = Palette.statusWarning)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(when {
+                    Text(bluetoothWords?.title ?: stringResource(when {
                         outOfRange -> R.string.strap_sync_title_out_of_range
                         w.cause == "locked" -> R.string.strap_access_locked_title
                         else -> R.string.strap_sync_title_no_history
@@ -149,7 +165,11 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                     Text(lines.joinToString(" "), style = NoopType.subhead, color = Palette.textSecondary)
                 }
             }
-            if (w.cause == "locked") {
+            if (noBluetooth != null) {
+                bluetoothWords?.button?.let { label ->
+                    OutlinedButton(onClick = fixBluetooth) { Text(label, color = Palette.statusWarningForeground) }
+                }
+            } else if (w.cause == "locked") {
                 // Reconnecting does not help a locked strap; the firmware page says what does.
                 val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                 OutlinedButton(onClick = { uriHandler.openUri(STRAP_ACCESS_HELP_URL) }) {

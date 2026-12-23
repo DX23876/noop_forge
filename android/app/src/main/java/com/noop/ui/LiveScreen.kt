@@ -157,6 +157,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // REQUESTS it (rather than silently doing nothing), then connects once allowed. Shared with
     // Settings → Re-scan via rememberRequestScan so no entry point can forget the gate (issue #1).
     val requestConnect = rememberRequestScan { viewModel.connect() }
+    val radio = rememberStrapRadio()
 
     // Keep the realtime HR stream on while this screen is visible (ref-counted in the ViewModel, so
     // navigating to Health Monitor — which also wants it — doesn't stop it). Refresh battery on bond.
@@ -299,7 +300,12 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             }
         }
 
-        // Why it's in this state and what to try (permission, strap busy, not found…).
+        // Bluetooth off, not allowed or missing, from the system itself: it goes away once that has changed.
+        if (activeIsWhoop && !live.connected && radio.isProblem) {
+            item { StrapRadioNotice(radio) }
+        }
+
+        // Why it's in this state and what to try (strap busy, not found…).
         live.statusNote?.let { note ->
             item {
             Text(

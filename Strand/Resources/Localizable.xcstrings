@@ -813,6 +813,1862 @@
         }
       }
     },
+    "Your strap refuses to pair. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap refuses to pair. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap lässt sich nicht koppeln. Schließe die WHOOP-App, entferne den Strap in den Bluetooth-Einstellungen deines Telefons und tippe auf ihn, bis er blau blinkt. Verbinde ihn dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera no se deja emparejar. Cierra la app de WHOOP, quita la pulsera de los ajustes de Bluetooth del teléfono, tócala hasta que parpadee en azul y conéctala de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet refuse l'appairage. Ferme l'app WHOOP, supprime le bracelet des réglages Bluetooth du téléphone, tapote-le jusqu'à ce qu'il clignote en bleu, puis reconnecte-le."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira recusa o emparelhamento. Fecha a app WHOOP, remove a pulseira das definições de Bluetooth do telemóvel, toca nela até piscar a azul e depois liga-a de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska odmawia parowania. Zamknij aplikację WHOOP, usuń opaskę w ustawieniach Bluetooth telefonu, stukaj w nią, aż zamiga na niebiesko, a potem połącz ją ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia rifiuta l'abbinamento. Chiudi l'app WHOOP, rimuovi la fascia dalle impostazioni Bluetooth del telefono, toccala finché lampeggia in blu, poi collegala di nuovo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет отказывается сопрягаться. Закрой приложение WHOOP, удали браслет в настройках Bluetooth телефона, постучи по нему, пока он не замигает синим, затем подключи его снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环拒绝配对。请关闭 WHOOP 应用，在手机的蓝牙设置中移除手环，轻点手环直到它闪蓝灯，然后重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環拒絕配對。請關閉 WHOOP App，在手機的藍牙設定中移除手環，輕點手環直到它閃藍燈，然後重新連接。"
+          }
+        }
+      }
+    },
+    "Bluetooth is off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth is off"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth ist aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth está apagado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Bluetooth est désactivé"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Bluetooth está desligado"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth jest wyłączony"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Bluetooth è spento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth выключен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝牙已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍牙已關閉"
+          }
+        }
+      }
+    },
+    "Bluetooth is on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth is on"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth ist an"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth está encendido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Bluetooth est activé"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Bluetooth está ligado"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth jest włączony"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Bluetooth è acceso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth включён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝牙已打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍牙已開啟"
+          }
+        }
+      }
+    },
+    "Turn on Bluetooth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Bluetooth"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth einschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encender Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer le Bluetooth"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar o Bluetooth"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz Bluetooth"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accendi il Bluetooth"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить Bluetooth"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开蓝牙"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟藍牙"
+          }
+        }
+      }
+    },
+    "NOOP may not use Bluetooth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP may not use Bluetooth"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP darf Bluetooth nicht nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no puede usar Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'a pas le droit d'utiliser le Bluetooth"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não pode usar o Bluetooth"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie może używać Bluetooth"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non può usare il Bluetooth"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не может использовать Bluetooth"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无权使用蓝牙"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無權使用藍牙"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozwolone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允許"
+          }
+        }
+      }
+    },
+    "This device has no Bluetooth for your strap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no Bluetooth for your strap"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät hat kein Bluetooth für deinen Strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no tiene Bluetooth para tu pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil n'a pas de Bluetooth pour ton bracelet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não tem Bluetooth para a tua pulseira"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie nie ma Bluetooth dla Twojej opaski"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo non ha il Bluetooth per la tua fascia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве нет Bluetooth для браслета"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备没有可用于手环的蓝牙"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置沒有可用於手環的藍牙"
+          }
+        }
+      }
+    },
+    "NOOP needs a phone or Mac with Bluetooth near your strap. You can still import data here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP needs a phone or Mac with Bluetooth near your strap. You can still import data here."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP braucht ein Telefon oder einen Mac mit Bluetooth in der Nähe deines Straps. Daten importieren kannst du hier trotzdem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP necesita un teléfono o un Mac con Bluetooth cerca de tu pulsera. Aquí puedes importar datos igualmente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP a besoin d'un téléphone ou d'un Mac avec Bluetooth près de ton bracelet. Tu peux quand même importer des données ici."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP precisa de um telemóvel ou Mac com Bluetooth perto da tua pulseira. Mesmo assim podes importar dados aqui."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP potrzebuje telefonu lub Maca z Bluetooth w pobliżu opaski. Dane możesz tu mimo to importować."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ha bisogno di un telefono o di un Mac con Bluetooth vicino alla tua fascia. Qui puoi comunque importare dati."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP нужен телефон или Mac с Bluetooth рядом с браслетом. Импортировать данные здесь всё равно можно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 需要手环附近有一部带蓝牙的手机或 Mac。你仍可以在这里导入数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 需要手環附近有一部具備藍牙的手機或 Mac。你仍可以在這裡匯入資料。"
+          }
+        }
+      }
+    },
+    "NOOP reaches your strap over Bluetooth. Turn it on in Control Center or in Settings under Bluetooth." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP reaches your strap over Bluetooth. Turn it on in Control Center or in Settings under Bluetooth."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP erreicht deinen Strap über Bluetooth. Schalte es im Kontrollzentrum oder in den Einstellungen unter Bluetooth ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP llega a tu pulsera por Bluetooth. Enciéndelo en el Centro de control o en Ajustes, en Bluetooth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP joint ton bracelet par Bluetooth. Active-le dans le centre de contrôle ou dans Réglages, sous Bluetooth."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP chega à tua pulseira por Bluetooth. Liga-o na Central de Controlo ou nas Definições, em Bluetooth."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP łączy się z opaską przez Bluetooth. Włącz go w Centrum sterowania lub w Ustawieniach w sekcji Bluetooth."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP raggiunge la tua fascia via Bluetooth. Accendilo dal Centro di Controllo o in Impostazioni, alla voce Bluetooth."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP связывается с браслетом по Bluetooth. Включи его в Пункте управления или в Настройках в разделе Bluetooth."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 通过蓝牙连接手环。请在控制中心或“设置”的“蓝牙”中打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 透過藍牙連接手環。請在控制中心或「設定」的「藍牙」中開啟。"
+          }
+        }
+      }
+    },
+    "NOOP reaches your strap over Bluetooth. Turn it on in System Settings under Bluetooth." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP reaches your strap over Bluetooth. Turn it on in System Settings under Bluetooth."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP erreicht deinen Strap über Bluetooth. Schalte es in den Systemeinstellungen unter Bluetooth ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP llega a tu pulsera por Bluetooth. Enciéndelo en Ajustes del Sistema, en Bluetooth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP joint ton bracelet par Bluetooth. Active-le dans Réglages Système, sous Bluetooth."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP chega à tua pulseira por Bluetooth. Liga-o nas Definições do Sistema, em Bluetooth."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP łączy się z opaską przez Bluetooth. Włącz go w Ustawieniach systemowych w sekcji Bluetooth."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP raggiunge la tua fascia via Bluetooth. Accendilo in Impostazioni di Sistema, alla voce Bluetooth."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP связывается с браслетом по Bluetooth. Включи его в Системных настройках в разделе Bluetooth."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 通过蓝牙连接手环。请在“系统设置”的“蓝牙”中打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 透過藍牙連接手環。請在「系統設定」的「藍牙」中開啟。"
+          }
+        }
+      }
+    },
+    "NOOP reaches your strap over Bluetooth. Turn it on to connect." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP reaches your strap over Bluetooth. Turn it on to connect."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP erreicht deinen Strap über Bluetooth. Schalte es ein, um ihn zu verbinden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP llega a tu pulsera por Bluetooth. Enciéndelo para conectarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP joint ton bracelet par Bluetooth. Active-le pour le connecter."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP chega à tua pulseira por Bluetooth. Liga-o para a conectar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP łączy się z opaską przez Bluetooth. Włącz go, aby ją połączyć."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP raggiunge la tua fascia via Bluetooth. Accendilo per collegarla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP связывается с браслетом по Bluetooth. Включи его, чтобы подключиться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 通过蓝牙连接手环。请打开蓝牙以连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 透過藍牙連接手環。請開啟藍牙以連接。"
+          }
+        }
+      }
+    },
+    "NOOP can't find your strap without it. Allow Bluetooth for NOOP in Settings. If it is already on there, switch it off and on again, then quit and reopen NOOP." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP can't find your strap without it. Allow Bluetooth for NOOP in Settings. If it is already on there, switch it off and on again, then quit and reopen NOOP."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Bluetooth findet NOOP deinen Strap nicht. Erlaube NOOP in den Einstellungen Bluetooth. Ist es dort schon an, schalte es aus und wieder ein, beende NOOP und öffne es neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin él, NOOP no puede encontrar tu pulsera. Permite Bluetooth para NOOP en Ajustes. Si ya está activado, desactívalo y actívalo de nuevo, cierra NOOP y vuelve a abrirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, NOOP ne trouve pas ton bracelet. Autorise le Bluetooth pour NOOP dans Réglages. S'il est déjà activé, désactive-le puis réactive-le, quitte NOOP et rouvre-la."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem ele, o NOOP não encontra a tua pulseira. Permite o Bluetooth ao NOOP nas Definições. Se já estiver ligado, desliga-o e volta a ligá-lo, depois fecha e reabre o NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez tego NOOP nie znajdzie opaski. Zezwól NOOP na Bluetooth w Ustawieniach. Jeśli jest już włączone, wyłącz je i włącz ponownie, a potem zamknij i otwórz NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza, NOOP non trova la tua fascia. Consenti il Bluetooth a NOOP in Impostazioni. Se è già attivo, disattivalo e riattivalo, poi chiudi e riapri NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без него NOOP не найдёт браслет. Разреши Bluetooth для NOOP в Настройках. Если он там уже включён, выключи и включи его снова, затем закрой и открой NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有蓝牙权限，NOOP 找不到你的手环。请在“设置”中允许 NOOP 使用蓝牙。如果已经打开，请关闭后再打开，然后退出并重新打开 NOOP。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有藍牙權限，NOOP 找不到你的手環。請在「設定」中允許 NOOP 使用藍牙。如果已經開啟，請關閉後再開啟，然後結束並重新打開 NOOP。"
+          }
+        }
+      }
+    },
+    "NOOP can't find your strap without it. Allow NOOP in System Settings under Privacy & Security, Bluetooth. If it is already on there, switch it off and on again, then quit and reopen NOOP." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP can't find your strap without it. Allow NOOP in System Settings under Privacy & Security, Bluetooth. If it is already on there, switch it off and on again, then quit and reopen NOOP."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Bluetooth findet NOOP deinen Strap nicht. Erlaube NOOP in den Systemeinstellungen unter Datenschutz & Sicherheit, Bluetooth. Ist es dort schon an, schalte es aus und wieder ein, beende NOOP und öffne es neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin él, NOOP no puede encontrar tu pulsera. Permite NOOP en Ajustes del Sistema, en Privacidad y seguridad, Bluetooth. Si ya está activado, desactívalo y actívalo de nuevo, cierra NOOP y vuelve a abrirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, NOOP ne trouve pas ton bracelet. Autorise NOOP dans Réglages Système, sous Confidentialité et sécurité, Bluetooth. S'il est déjà activé, désactive-le puis réactive-le, quitte NOOP et rouvre-la."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem ele, o NOOP não encontra a tua pulseira. Permite o NOOP nas Definições do Sistema, em Privacidade e segurança, Bluetooth. Se já estiver ligado, desliga-o e volta a ligá-lo, depois fecha e reabre o NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez tego NOOP nie znajdzie opaski. Zezwól NOOP w Ustawieniach systemowych w sekcji Prywatność i ochrona, Bluetooth. Jeśli jest już włączone, wyłącz je i włącz ponownie, a potem zamknij i otwórz NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza, NOOP non trova la tua fascia. Consenti NOOP in Impostazioni di Sistema, alla voce Privacy e sicurezza, Bluetooth. Se è già attivo, disattivalo e riattivalo, poi chiudi e riapri NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без него NOOP не найдёт браслет. Разреши NOOP в Системных настройках в разделе «Конфиденциальность и безопасность», Bluetooth. Если он там уже включён, выключи и включи его снова, затем закрой и открой NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有蓝牙权限，NOOP 找不到你的手环。请在“系统设置”的“隐私与安全性”“蓝牙”中允许 NOOP。如果已经打开，请关闭后再打开，然后退出并重新打开 NOOP。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有藍牙權限，NOOP 找不到你的手環。請在「系統設定」的「隱私權與安全性」「藍牙」中允許 NOOP。如果已經開啟，請關閉後再開啟，然後結束並重新打開 NOOP。"
+          }
+        }
+      }
+    },
+    "NOOP can't find your strap without it. Allow NOOP to find devices nearby." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP can't find your strap without it. Allow NOOP to find devices nearby."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Bluetooth findet NOOP deinen Strap nicht. Erlaube NOOP, Geräte in der Nähe zu finden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin él, NOOP no puede encontrar tu pulsera. Permite que NOOP encuentre dispositivos cercanos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, NOOP ne trouve pas ton bracelet. Autorise NOOP à trouver les appareils à proximité."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem ele, o NOOP não encontra a tua pulseira. Permite que o NOOP encontre dispositivos próximos."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez tego NOOP nie znajdzie opaski. Zezwól NOOP na wyszukiwanie urządzeń w pobliżu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza, NOOP non trova la tua fascia. Consenti a NOOP di trovare i dispositivi nelle vicinanze."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без него NOOP не найдёт браслет. Разреши NOOP находить устройства поблизости."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有蓝牙权限，NOOP 找不到你的手环。请允许 NOOP 查找附近的设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有藍牙權限，NOOP 找不到你的手環。請允許 NOOP 尋找附近的裝置。"
+          }
+        }
+      }
+    },
+    "This Android version lets NOOP find Bluetooth devices only when location is allowed. Allow location for NOOP." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Android version lets NOOP find Bluetooth devices only when location is allowed. Allow location for NOOP."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Android-Version lässt NOOP Bluetooth-Geräte nur finden, wenn der Standort erlaubt ist. Erlaube NOOP den Standort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de Android solo deja que NOOP encuentre dispositivos Bluetooth si la ubicación está permitida. Permite la ubicación para NOOP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version d'Android ne laisse NOOP trouver des appareils Bluetooth que si la localisation est autorisée. Autorise la localisation pour NOOP."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão do Android só deixa o NOOP encontrar dispositivos Bluetooth se a localização for permitida. Permite a localização ao NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja Androida pozwala NOOP znajdować urządzenia Bluetooth tylko wtedy, gdy lokalizacja jest dozwolona. Zezwól NOOP na lokalizację."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione di Android permette a NOOP di trovare dispositivi Bluetooth solo se la posizione è consentita. Consenti la posizione a NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия Android позволяет NOOP находить устройства Bluetooth, только если разрешена геолокация. Разреши её для NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 版本仅在允许位置权限时才让 NOOP 查找蓝牙设备。请允许 NOOP 使用位置信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Android 版本僅在允許位置權限時才讓 NOOP 尋找藍牙裝置。請允許 NOOP 使用位置資訊。"
+          }
+        }
+      }
+    },
+    "NOOP sees your strap, but it doesn't answer. Put it on its charger for a minute or two, then take it off. Switch Bluetooth off and on. If that doesn't help, restart your phone. The strap keeps its data meanwhile." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP sees your strap, but it doesn't answer. Put it on its charger for a minute or two, then take it off. Switch Bluetooth off and on. If that doesn't help, restart your phone. The strap keeps its data meanwhile."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP sieht deinen Strap, aber er antwortet nicht. Lege ihn ein bis zwei Minuten auf das Ladegerät und nimm ihn wieder ab. Schalte Bluetooth aus und wieder ein. Hilft das nicht, starte dein Telefon neu. Der Strap behält seine Daten solange."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ve tu pulsera, pero no responde. Ponla en el cargador uno o dos minutos y quítala. Apaga y enciende Bluetooth. Si no ayuda, reinicia el teléfono. Mientras tanto, la pulsera conserva sus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP voit ton bracelet, mais il ne répond pas. Pose-le sur son chargeur une à deux minutes, puis retire-le. Désactive puis réactive le Bluetooth. Si cela n'aide pas, redémarre ton téléphone. Le bracelet garde ses données entre-temps."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP vê a tua pulseira, mas ela não responde. Põe-na no carregador um ou dois minutos e depois tira-a. Desliga e liga o Bluetooth. Se não ajudar, reinicia o telemóvel. Entretanto, a pulseira guarda os seus dados."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP widzi opaskę, ale ona nie odpowiada. Podłącz ją do ładowarki na minutę lub dwie, a potem zdejmij. Wyłącz i włącz Bluetooth. Jeśli to nie pomoże, uruchom telefon ponownie. Opaska zachowuje w tym czasie swoje dane."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP vede la tua fascia, ma non risponde. Mettila sul caricatore per uno o due minuti, poi toglila. Spegni e riaccendi il Bluetooth. Se non basta, riavvia il telefono. Nel frattempo la fascia conserva i suoi dati."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP видит браслет, но он не отвечает. Поставь его на зарядку на минуту или две, затем сними. Выключи и включи Bluetooth. Если не поможет, перезагрузи телефон. Браслет тем временем хранит свои данные."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 能看到你的手环，但它没有回应。请将它放到充电器上一两分钟后取下，再关闭并打开蓝牙。如果没有用，请重启手机。在此期间手环会保留数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 能看到你的手環，但它沒有回應。請將它放到充電器上一兩分鐘後取下，再關閉並開啟藍牙。如果沒有用，請重新啟動手機。在此期間手環會保留資料。"
+          }
+        }
+      }
+    },
+    "The search for your strap could not start. Switch Bluetooth off and on, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search for your strap could not start. Switch Bluetooth off and on, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche nach deinem Strap konnte nicht starten. Schalte Bluetooth aus und wieder ein und versuche es dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar la búsqueda de tu pulsera. Apaga y enciende Bluetooth y prueba otra vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche de ton bracelet n'a pas pu démarrer. Désactive puis réactive le Bluetooth et réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A procura da tua pulseira não conseguiu começar. Desliga e liga o Bluetooth e tenta outra vez."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się rozpocząć wyszukiwania opaski. Wyłącz i włącz Bluetooth, a potem spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricerca della tua fascia non è partita. Spegni e riaccendi il Bluetooth, poi riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось начать поиск браслета. Выключи и включи Bluetooth, затем попробуй снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开始搜索你的手环。请关闭并打开蓝牙，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開始搜尋你的手環。請關閉並開啟藍牙，然後重試。"
+          }
+        }
+      }
+    },
+    "More than one WHOOP is nearby." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than one WHOOP is nearby."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr als ein WHOOP ist in der Nähe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay más de un WHOOP cerca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a plusieurs WHOOP à proximité."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há mais do que um WHOOP por perto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W pobliżu jest więcej niż jeden WHOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'è più di un WHOOP nelle vicinanze."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рядом больше одного WHOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近有多个 WHOOP。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近有多個 WHOOP。"
+          }
+        }
+      }
+    },
+    "Found %@, connecting…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %@, connecting…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gefunden, wird verbunden …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ encontrado, conectando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ trouvé, connexion…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ encontrado, a ligar…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znaleziono %@, łączenie…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trovato %@, connessione in corso…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдено: %@, подключение…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已找到 %@，正在连接…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已找到 %@，正在連接…"
+          }
+        }
+      }
+    },
+    "No strap found. Check that it is charged and on your wrist. No other app may be connected to it. Then search again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No strap found. Check that it is charged and on your wrist. No other app may be connected to it. Then search again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Strap gefunden. Prüfe, ob er geladen ist und am Handgelenk sitzt. Keine andere App darf mit ihm verbunden sein. Suche dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró ninguna pulsera. Comprueba que esté cargada y en tu muñeca. Ninguna otra app puede estar conectada a ella. Luego busca de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun bracelet trouvé. Vérifie qu'il est chargé et à ton poignet. Aucune autre app ne doit y être connectée. Puis relance la recherche."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma pulseira encontrada. Verifica se está carregada e no pulso. Nenhuma outra app pode estar ligada a ela. Depois procura de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono opaski. Sprawdź, czy jest naładowana i na nadgarstku. Żadna inna aplikacja nie może być z nią połączona. Potem wyszukaj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna fascia trovata. Controlla che sia carica e al polso. Nessun'altra app deve essere collegata. Poi cerca di nuovo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет не найден. Проверь, что он заряжен и надет на руку. К нему не должно быть подключено другое приложение. Затем повтори поиск."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到手环。请确认它已充电并戴在手腕上，且没有其他应用连接它，然后重新搜索。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到手環。請確認它已充電並戴在手腕上，且沒有其他 App 連接它，然後重新搜尋。"
+          }
+        }
+      }
+    },
+    "Bluetooth isn't ready yet. Try again in a moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth isn't ready yet. Try again in a moment."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth ist noch nicht bereit. Versuche es gleich noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth aún no está listo. Prueba de nuevo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Bluetooth n'est pas encore prêt. Réessaie dans un instant."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Bluetooth ainda não está pronto. Tenta de novo daqui a pouco."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth nie jest jeszcze gotowy. Spróbuj za chwilę."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Bluetooth non è ancora pronto. Riprova tra un momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth ещё не готов. Попробуй через мгновение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝牙尚未就绪。请稍后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍牙尚未就緒。請稍後重試。"
+          }
+        }
+      }
+    },
+    "Connecting to your %@…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to your %@…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird verbunden …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando con tu %@…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à ton %@…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligar ao teu %@…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączenie z %@…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connessione al tuo %@…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение к %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接你的 %@…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在連接你的 %@…"
+          }
+        }
+      }
+    },
+    "Searching for your %@…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching for your %@…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach deinem %@ …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando tu %@…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de ton %@…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À procura do teu %@…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukanie %@…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca del tuo %@…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在搜索你的 %@…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在搜尋你的 %@…"
+          }
+        }
+      }
+    },
+    "%@ can't be used with NOOP yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can't be used with NOOP yet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ funktioniert mit NOOP noch nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ todavía no se puede usar con NOOP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne peut pas encore être utilisé avec NOOP."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ainda não pode ser usado com o NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie działa jeszcze z NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non può ancora essere usato con NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ пока нельзя использовать с NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 目前还不能与 NOOP 一起使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 目前還不能與 NOOP 一起使用。"
+          }
+        }
+      }
+    },
+    "Your WHOOP 5.0/MG is connected." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your WHOOP 5.0/MG is connected."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein WHOOP 5.0/MG ist verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu WHOOP 5.0/MG está conectado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton WHOOP 5.0/MG est connecté."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu WHOOP 5.0/MG está ligado."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój WHOOP 5.0/MG jest połączony."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo WHOOP 5.0/MG è collegato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0/MG подключён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 WHOOP 5.0/MG 已连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 WHOOP 5.0/MG 已連接。"
+          }
+        }
+      }
+    },
+    "Open its app page to stop it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open its app page to stop it"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Seite öffnen, um sie zu beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir su página de app para detenerla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la page de l'app pour l'arrêter"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir a página da app para a parar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz stronę aplikacji, aby ją zatrzymać"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri la pagina dell'app per arrestarla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть страницу приложения, чтобы остановить его"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开其应用页面以停止它"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟其 App 頁面以停止它"
+          }
+        }
+      }
+    },
+    "The WHOOP app isn't installed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The WHOOP app isn't installed"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die WHOOP-App ist nicht installiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app de WHOOP no está instalada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app WHOOP n'est pas installée"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app WHOOP não está instalada"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja WHOOP nie jest zainstalowana"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app WHOOP non è installata"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение WHOOP не установлено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装 WHOOP 应用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安裝 WHOOP App"
+          }
+        }
+      }
+    },
+    "NOOP needs this to find your strap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP needs this to find your strap."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP braucht das, um deinen Strap zu finden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lo necesita para encontrar tu pulsera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP en a besoin pour trouver ton bracelet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP precisa disto para encontrar a tua pulseira."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP potrzebuje tego, aby znaleźć opaskę."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne ha bisogno per trovare la tua fascia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это нужно NOOP, чтобы найти браслет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 需要此权限才能找到你的手环。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 需要此權限才能找到你的手環。"
+          }
+        }
+      }
+    },
     "Falls by about %lld beats in the first minute, the middle of the last %lld sessions." : {
       "localizations" : {
         "en" : {

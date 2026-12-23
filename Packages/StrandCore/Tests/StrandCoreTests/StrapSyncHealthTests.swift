@@ -14,10 +14,10 @@ final class StrapSyncHealthTests: XCTestCase {
     private func ago(hours: Double) -> Date { now.addingTimeInterval(-hours * 3_600) }
 
     private func facts(connected: Bool = true, connectedFor hours: Double? = 5, handshakeOff: Bool = false,
-                       pairingRefused: Bool = false) -> StrapLinkFacts {
+                       pairingRefused: Bool = false, radio: StrapRadioState = .ready) -> StrapLinkFacts {
         StrapLinkFacts(hasStrap: true, connected: connected,
                        connectedSince: hours.map { ago(hours: $0) },
-                       handshakeOff: handshakeOff, pairingRefused: pairingRefused)
+                       handshakeOff: handshakeOff, pairingRefused: pairingRefused, radio: radio)
     }
 
     // MARK: - The handshake is tried again
@@ -157,5 +157,46 @@ final class StrapSyncHealthTests: XCTestCase {
             XCTAssertEqual(reading.warning?.kind, device == "my-whoop" ? .outOfRange : nil, device)
             XCTAssertEqual(reading.lastContactTs, device == "my-whoop" ? yesterday : nil, device)
         }
+    }
+
+    // MARK: - No Bluetooth
+
+    /// Bluetooth switched off is named at once, not after six hours as "out of reach".
+    func testBluetoothOffIsNamedAtOnceAndNotAsOutOfReach() {
+        for age in [0.1, 7.0] {
+            let warning = StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, radio: .off),
+                                                  lastHistoryAt: ago(hours: age), lastSeenAt: nil, now: now)
+            XCTAssertEqual(warning, StrapSyncWarning(kind: .noBluetooth, cause: .bluetoothOff,
+                                                     since: ago(hours: age), urgent: false))
+            XCTAssertEqual(warning?.radio, .off)
+        }
+    }
+
+    func testEveryNamedCauseHasItsOwnWarningAndTheRestClaimsNothing() {
+        let causes = StrapRadioState.allCases.map {
+            StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, radio: $0), lastHistoryAt: ago(hours: 1),
+                                    lastSeenAt: nil, now: now)?.radio
+        }
+        XCTAssertEqual(causes, StrapRadioState.allCases.map { $0.isProblem ? $0 : nil })
+        XCTAssertEqual(StrapRadioState.allCases.filter(\.isProblem), [.off, .notAllowed, .unsupported])
+    }
+
+    /// The radio explains a refused pairing or a switched-off handshake, never the other way round.
+    func testNoBluetoothComesBeforeWhatWasKnownAboutTheStrap() {
+        let warning = StrapSyncHealth.warning(
+            facts(connected: false, connectedFor: nil, handshakeOff: true, pairingRefused: true, radio: .notAllowed),
+            lastHistoryAt: ago(hours: 30), lastSeenAt: nil, now: now)
+        XCTAssertEqual(warning?.cause, .bluetoothNotAllowed)
+        XCTAssertEqual(warning?.urgent, true)
+    }
+
+    func testAHeldLinkProvesTheRadioAndTheWarningGoesWithTheCause() {
+        XCTAssertNil(StrapSyncHealth.warning(facts(connected: true, radio: .off), lastHistoryAt: ago(hours: 1),
+                                             lastSeenAt: ago(hours: 0), now: now))
+        XCTAssertNil(StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, radio: .ready),
+                                             lastHistoryAt: ago(hours: 1), lastSeenAt: nil, now: now))
+        XCTAssertNil(StrapSyncHealth.warning(
+            StrapLinkFacts(hasStrap: false, connected: false, connectedSince: nil, handshakeOff: false,
+                           pairingRefused: false, radio: .off), lastHistoryAt: nil, lastSeenAt: nil, now: now))
     }
 }

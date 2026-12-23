@@ -20,8 +20,8 @@ struct StrapSyncWarningCard: View {
                 NoopCard(padding: 14, tint: StrandPalette.statusWarning, kind: .state) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: warning.kind == .outOfRange ? "antenna.radiowaves.left.and.right.slash"
-                                                                           : "exclamationmark.triangle.fill")
+                            Image(systemName: warning.kind == .noHistory ? "exclamationmark.triangle.fill"
+                                                                          : "antenna.radiowaves.left.and.right.slash")
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(StrandPalette.statusWarningForeground)
                                 .frame(width: 30, height: 30)
@@ -50,7 +50,9 @@ struct StrapSyncWarningCard: View {
 
     @ViewBuilder
     private func action(_ warning: StrapSyncWarning) -> some View {
-        if warning.cause == .locked {
+        if let radio = warning.radio {
+            StrapRadioButton(radio: radio).tint(StrandPalette.statusWarning)
+        } else if warning.cause == .locked {
             // Reconnecting does not help a locked strap; the firmware page says what does.
             Link(destination: StrapHistoryAccess.helpURL) {
                 Label(String(localized: "What you can do"), systemImage: "arrow.up.right.square")
@@ -79,9 +81,10 @@ struct StrapSyncWarningCard: View {
 
     static func title(_ warning: StrapSyncWarning) -> String {
         if warning.cause == .locked { return String(localized: "Your strap is locked") }
+        if let words = warning.radio.flatMap({ StrapRadioText.words($0) }) { return words.title }
         switch warning.kind {
         case .noHistory: return String(localized: "Your strap only sends live heart rate")
-        case .outOfRange: return String(localized: "Your strap is out of reach")
+        case .outOfRange, .noBluetooth: return String(localized: "Your strap is out of reach")
         }
     }
 
@@ -92,6 +95,8 @@ struct StrapSyncWarningCard: View {
         }
         var lines: [String] = []
         switch (warning.kind, warning.cause) {
+        case (.noBluetooth, _):
+            lines.append(warning.radio.flatMap { StrapRadioText.words($0) }?.detail ?? "")
         case (.outOfRange, _):
             lines.append(since.map { String(localized: "Last contact \($0). Bring your phone close to the strap and keep NOOP open for a moment.") }
                 ?? String(localized: "Bring your phone close to the strap and keep NOOP open for a moment."))
@@ -105,14 +110,14 @@ struct StrapSyncWarningCard: View {
                 ?? String(localized: "Sleep, steps and recovery need its history, and none has arrived yet."))
             lines.append(String(localized: "Reconnecting tries the handshake again."))
         }
-        if warning.urgent, warning.kind == .noHistory {
+        if warning.urgent, warning.kind != .outOfRange, warning.radio != .unsupported {
             lines.append(String(localized: "The strap keeps its data for a while, but not forever: reconnect soon."))
         }
         return lines.joined(separator: " ")
     }
 }
 
-/// Keeps `ForgeStrapClock` going while Today is on screen: every minute and whenever the link changes. A leaf of its
+/// Keeps `ForgeStrapClock` going while Today is on screen: every minute and whenever the link or Bluetooth changes. A leaf of its
 /// own, so the live stream does not re-render Today. It goes in Today's background and not on the warning card: the card
 /// draws nothing until there is a reading, and SwiftUI never runs a task on nothing, so from 2026-12-09 to 2026-12-22
 /// the warning could not appear.
@@ -121,11 +126,17 @@ struct ForgeStrapClockTicker: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var live: LiveState
 
+    /// What a new reading is due for at once.
+    private struct LinkState: Equatable {
+        let connected: Bool
+        let radio: StrapRadioState
+    }
+
     var body: some View {
         Color.clear
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .task(id: live.connected) {
+            .task(id: LinkState(connected: live.connected, radio: live.strapRadio)) {
                 while !Task.isCancelled {
                     await ForgeStrapClock.shared.tick(repo: repo, facts: model.ble.strapLinkFacts)
                     try? await Task.sleep(for: .seconds(60))

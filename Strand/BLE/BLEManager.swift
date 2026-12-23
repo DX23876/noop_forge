@@ -1976,7 +1976,8 @@ public final class BLEManager: NSObject, ObservableObject {
         return StrapLinkFacts(hasStrap: id != nil, connected: state.connected, connectedSince: state.connectedAt,
                               handshakeOff: HelloSuppressionStore.suppressed(id),
                               pairingRefused: autoReconnectPausedForBondLoop,
-                              historyAccess: StrapHistoryAccess.current(state, isWhoop5: selectedModel.deviceFamily == .whoop5))
+                              historyAccess: StrapHistoryAccess.current(state, isWhoop5: selectedModel.deviceFamily == .whoop5),
+                              radio: state.strapRadio)
     }
     private static var lastConnectedPeripheralUUID: UUID? {
         UserDefaults.standard.string(forKey: lastConnectedPeripheralKey).flatMap(UUID.init(uuidString:))
@@ -6700,15 +6701,28 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
     /// path and the #391 settle-deadline escalation can never drift apart.
     private func showBluetoothRegrantBanner() {
         // #295: an unsigned/ad-hoc build's code identity changes on every release, so a Bluetooth
-        // toggle that already reads "on" from a PRIOR build's grant may not carry over — the
-        // message needs to tell the user to re-toggle it, not just check that it's on.
-        #if os(macOS)
-        state.lastSyncError = "NOOP isn't allowed to use Bluetooth. Open System Settings → Privacy & Security → Bluetooth — if NOOP is already listed there, toggle it off and back on (a new NOOP build needs a fresh grant), then quit and reopen NOOP."
-        #else
-        state.lastSyncError = "NOOP isn't allowed to use Bluetooth. Open iPhone Settings → NOOP → Bluetooth — if it's already on, toggle it off and back on, then quit and reopen NOOP."
-        #endif
+        // toggle that already reads "on" from a PRIOR build's grant may not carry over: the
+        // message (`StrapRadioText`) tells the user to re-toggle it, not just check that it's on.
+        showRadioState(.notAllowed)
         log("Bluetooth permission not granted (unauthorized) — cannot scan or connect")
+    }
+
+    /// Says a named Bluetooth cause where the link is shown: the typed state for setup and Today, its words in the
+    /// sync line of the Live page and the menu bar. It ends with the next `.poweredOn`.
+    private func showRadioState(_ radio: StrapRadioState) {
+        state.strapRadio = radio
+        state.lastSyncError = StrapRadioText.words(radio)?.line
         radioStateErrorShown = true
+    }
+
+    /// Takes a named cause back in both places at once, when the system has moved on from it. A genuine sync error is
+    /// left untouched.
+    private func endRadioState(_ next: StrapRadioState) {
+        state.strapRadio = next
+        if radioStateErrorShown {
+            state.lastSyncError = nil
+            radioStateErrorShown = false
+        }
     }
 
     /// #391 escalation: the transient-looking `.unauthorized` gets `unauthorizedSettleSeconds` to
@@ -6764,6 +6778,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         unauthorizedSettleWork = nil
         guard central.state == .poweredOn else {
             endLinkForRadioState(central.state, peripheralUUID: peripheral?.identifier.uuidString)
+            // A cause named before is not what the system says now; the switch below names the new one, if any.
+            endRadioState(.unknown)
             // #280: a non-poweredOn radio state used to be a SILENT return — the strap log showed only
             // "Central state: 3" and the UI just read "not connected", so a user whose Mac had denied NOOP
             // Bluetooth (.unauthorized == raw 3) had nothing explaining why no strap was ever found. This is
@@ -6796,13 +6812,11 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             case .poweredOff:
                 // The link is gone with the radio; a reading in flight must stop waiting for replies.
                 ecgReadingLinkLost()
-                state.lastSyncError = "Bluetooth is off. Turn it on to connect to your strap."
+                showRadioState(.off)
                 log("Bluetooth is off — cannot scan or connect")
-                radioStateErrorShown = true
             case .unsupported:
-                state.lastSyncError = "This device can't use Bluetooth Low Energy."
+                showRadioState(.unsupported)
                 log("Bluetooth LE unsupported on this device")
-                radioStateErrorShown = true
             default:
                 break
             }
@@ -6810,10 +6824,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         }
         // #280: radio is back — clear a stale radio-state banner (only one WE set), so a "Bluetooth is off"
         // message doesn't outlive the radio coming on. A genuine sync error is left untouched.
-        if radioStateErrorShown {
-            state.lastSyncError = nil
-            radioStateErrorShown = false
-        }
+        endRadioState(.ready)
         // Bootstrap the async store once on first poweredOn (idempotent if already set).
         Task { @MainActor in await bootstrapStore() }
         if let p = restoredPeripheral {
@@ -7890,7 +7901,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                     // counting silently; recordRefusal() below stays false (latched), so no epitaph spam.
                     log("WHOOP 5/MG: bond still refused during a paused-state probe (streak \(bondRefusalStreak)) - the give-up stays latched")
                 } else if bondRefusalStreak >= 2 {
-                    state.pairingHint = "NOOP can see your strap but it's refusing to pair - it's likely still bonded to the official WHOOP app, or your phone is holding an old pairing. To fix it: (1) fully close the WHOOP app, (2) on a 5.0/MG, tap the band repeatedly until the LEDs flash blue (pairing mode), (3) if your strap is listed under iPhone Settings → Bluetooth, tap it and choose Forget This Device, then reconnect in NOOP."
+                    state.pairingHint = String(localized: "Your strap refuses to pair. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect again.")
                     log("WHOOP 5/MG: bond refused \(bondRefusalStreak)× with no successful bond — the strap is refusing the encrypted link (WHOOP app holds it, or a stale iOS pairing). Surfacing pairing-mode + forget-device guidance (#78).")
                 } else {
                     log("WHOOP 5/MG: bond write refused (insufficient) — retrying once; will surface pairing-mode guidance if it persists (#78).")

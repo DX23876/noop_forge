@@ -144,6 +144,8 @@ fun ForgePairing(viewModel: AppViewModel, onClose: () -> Unit, onOtherDevice: ()
                         }
                     }
                 }
+                val radio = com.noop.ui.rememberStrapRadio()
+                com.noop.ui.StrapRadioNotice(radio)
                 val found by viewModel.discoveredWhoops.collectAsStateWithLifecycle()
                 ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().padding(ForgeMetrics.cardPadding), verticalAlignment = Alignment.CenterVertically) {

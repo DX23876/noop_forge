@@ -781,6 +781,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
     // if missing, then connects). Onboarding connects without promoting the foreground service —
     // OnboardingScreen promotes it on completion. See AppViewModel.connect(promoteService).
     val requestConnect = rememberRequestScan { viewModel.connect(promoteService = false) }
+    val radio = rememberStrapRadio()
     var autoConnectStarted by rememberSaveable { mutableStateOf(false) }
 
     val bleGranted = blePerms.all {
@@ -800,6 +801,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
         title = uiString(R.string.l10n_onboarding_screen_find_your_strap_fe460461),
         subtitle = when {
             live.bonded -> uiString(R.string.onboarding_connect_bonded_subtitle)
+            radio.isProblem && radio != com.noop.ble.StrapRadio.NOT_ALLOWED -> null
             bleGranted -> uiString(R.string.onboarding_connect_searching_subtitle)
             else -> uiString(R.string.onboarding_connect_permission_subtitle)
         },
@@ -819,12 +821,15 @@ private fun ConnectStep(viewModel: AppViewModel) {
                 live.encryptedBond -> Triple(uiString(R.string.onboarding_state_bonded_streaming), StrandTone.Positive, true)
                 live.bonded -> Triple(uiString(R.string.onboarding_state_live_hr_unpaired), StrandTone.Warning, true)
                 live.connected -> Triple(uiString(R.string.onboarding_state_connected_pairing), StrandTone.Warning, true)
+                radio.isProblem -> Triple(com.noop.core.StudioText.t("Not connected"), StrandTone.Warning, false)
                 live.scanning -> Triple(uiString(R.string.onboarding_state_searching), StrandTone.Accent, true)
                 else -> Triple(uiString(R.string.onboarding_state_ready_scan), StrandTone.Neutral, false)
             }
             StatePill(label, tone = tone, pulsing = pulsing, showsDot = true)
 
-            live.statusNote?.let {
+            // Bluetooth itself in the way: the system named it, so nothing here speaks of a search.
+            if (!live.connected && radio.isProblem) StrapRadioNotice(radio)
+            else live.statusNote?.let {
                 Text(
                     it,
                     style = NoopType.footnote,
@@ -863,6 +868,8 @@ private fun ConnectStep(viewModel: AppViewModel) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                             Button(
                                 onClick = { requestConnect() },
+                                // With Bluetooth off or missing there is nothing to search; the card above helps.
+                                enabled = radio != com.noop.ble.StrapRadio.OFF && radio != com.noop.ble.StrapRadio.UNSUPPORTED,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Palette.accent,
                                     contentColor = Palette.surfaceBase,
