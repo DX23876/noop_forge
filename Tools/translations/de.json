@@ -6873,7 +6873,7 @@
   "Your heart rate is most of the way back down.": "Dein Puls ist schon fast wieder unten.",
   "Rule of thumb from your heart rate in this session": "Faustregel aus deinem Puls in dieser Einheit",
   "Heart rate after training": "Puls nach dem Training",
-  "Pulse after training: falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "Puls nach dem Training: fällt in der ersten Minute um etwa %lld Schläge, im Mittel der letzten %lld Einheiten.",
+  "Falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "Fällt in der ersten Minute um etwa %lld Schläge, im Mittel der letzten %lld Einheiten.",
   "The %lld sessions before: about %lld beats.": "Die %lld Einheiten davor: etwa %lld Schläge.",
   "Only sessions that ended hard enough, with the pulse recorded right after, count. Forge reads no fitness verdict from this.": "Es zählen nur Einheiten, die hart genug endeten und bei denen der Puls direkt danach aufgezeichnet wurde. Forge liest daraus kein Urteil über deine Fitness.",
   "Learned": "Gelernt",

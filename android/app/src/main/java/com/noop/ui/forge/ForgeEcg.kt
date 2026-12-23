@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import androidx.compose.ui.window.Dialog
@@ -535,7 +534,7 @@ internal fun EcgPrintout(samples: List<Int?>, beats: List<Double>) {
                 val lo = row * perRow
                 if (lo >= samples.size) break
                 trace(samples.subList(lo, minOf(samples.size, lo + perRow)), 0f, row * rowH + rowH / 2, ppm, ink)
-                drawText(measurer, "${row * seconds} s", Offset(4.dp.toPx(), row * rowH + 2.dp.toPx()), label)
+                chartLabel(measurer, "${row * seconds} s", Offset(4.dp.toPx(), row * rowH + 2.dp.toPx()), label)
             }
             beats.forEach { beat ->
                 val row = (beat / perRow).toInt()
@@ -580,11 +579,11 @@ private fun IntervalChart(a: CoreEcg.Analysis) {
         fun y(ms: Double) = top + ((a.intervalHighMs - ms) / span * height).toFloat()
         listOf(lo, lo + span / 2, a.intervalHighMs).forEach { ms ->
             drawLine(grid, Offset(left, y(ms)), Offset(left + width, y(ms)))
-            drawText(measurer, "${ms.roundToInt()} ms", Offset(0f, y(ms) - 8.dp.toPx()), label)
+            chartLabel(measurer, "${ms.roundToInt()} ms", Offset(0f, y(ms) - 8.dp.toPx()), label)
         }
         var s = 0
         while (s <= end) {
-            drawText(measurer, "$s s", Offset(x(s.toDouble()) - 6.dp.toPx(), size.height - 18.dp.toPx()), label)
+            chartLabel(measurer, "$s s", Offset(x(s.toDouble()) - 6.dp.toPx(), size.height - 18.dp.toPx()), label)
             s += 10
         }
         a.intervals.forEach { drawCircle(if (it.irregular) orange else accent, 3.dp.toPx(), Offset(x(it.seconds), y(it.ms))) }
@@ -626,7 +625,7 @@ private fun AverageBeat(a: CoreEcg.Analysis, other: List<Double>? = null, firstI
             val x = ((a.templateRIndex + ms / 1000 * 100) * pxPerSample).toFloat()
             drawLine(accent, Offset(x, 18.dp.toPx()), Offset(x, size.height), strokeWidth = 1.dp.toPx(),
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-            drawText(measurer, name, Offset(x - 4.dp.toPx(), 2.dp.toPx()), label)
+            chartLabel(measurer, name, Offset(x - 4.dp.toPx(), 2.dp.toPx()), label)
         }
     }
 }

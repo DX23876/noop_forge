@@ -18,9 +18,9 @@
     </plurals>
     <string name="forge_lv_hrr_title">Frequência cardíaca após o treino</string>
     <plurals name="forge_lv_hrr_recent">
-        <item quantity="one">Pulsação após o treino: desce cerca de %1$d batimentos no primeiro minuto, com base em %2$d sessão.</item>
-        <item quantity="many">Pulsação após o treino: desce cerca de %1$d batimentos no primeiro minuto, o valor central das últimas %2$d sessões.</item>
-        <item quantity="other">Pulsação após o treino: desce cerca de %1$d batimentos no primeiro minuto, o valor central das últimas %2$d sessões.</item>
+        <item quantity="one">Desce cerca de %1$d batimentos no primeiro minuto, com base em %2$d sessão.</item>
+        <item quantity="many">Desce cerca de %1$d batimentos no primeiro minuto, o valor central das últimas %2$d sessões.</item>
+        <item quantity="other">Desce cerca de %1$d batimentos no primeiro minuto, o valor central das últimas %2$d sessões.</item>
     </plurals>
     <plurals name="forge_lv_hrr_earlier">
         <item quantity="one">A %1$d sessão anterior: cerca de %2$d batimentos.</item>

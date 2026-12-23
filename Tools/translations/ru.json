@@ -6871,7 +6871,7 @@
   "Your heart rate is most of the way back down.": "Ваш пульс почти вернулся к норме.",
   "Rule of thumb from your heart rate in this session": "Практическое правило по вашему пульсу в этой тренировке",
   "Heart rate after training": "Пульс после тренировки",
-  "Pulse after training: falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "Пульс после тренировки: падает примерно на %lld ударов за первую минуту, середина по последним тренировкам: %lld.",
+  "Falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "Падает примерно на %lld ударов за первую минуту, середина по последним тренировкам: %lld.",
   "The %lld sessions before: about %lld beats.": "Тренировки до этого (%lld): около %lld ударов.",
   "Only sessions that ended hard enough, with the pulse recorded right after, count. Forge reads no fitness verdict from this.": "Учитываются только тренировки, закончившиеся достаточно напряжённо, с пульсом, записанным сразу после. Forge не делает из этого вывода о вашей форме.",
   "Learned": "Узнано",

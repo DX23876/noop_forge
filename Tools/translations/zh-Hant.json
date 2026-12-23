@@ -7049,7 +7049,7 @@
   "Your heart rate is most of the way back down.": "你的心率已基本降回來了。",
   "Rule of thumb from your heart rate in this session": "根據你這次訓練心率得出的經驗法則",
   "Heart rate after training": "訓練後心率",
-  "Pulse after training: falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "訓練後脈搏：第一分鐘下降約 %lld 次，這是最近 %lld 次訓練的中間值。",
+  "Falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "第一分鐘下降約 %lld 次，這是最近 %lld 次訓練的中間值。",
   "The %lld sessions before: about %lld beats.": "之前的 %lld 次訓練：約 %lld 次。",
   "Only sessions that ended hard enough, with the pulse recorded right after, count. Forge reads no fitness verdict from this.": "只有結束時足夠吃力、且緊接著記錄了脈搏的訓練才會計入。Forge 不會據此對你的體能下結論。",
   "Learned": "已了解",

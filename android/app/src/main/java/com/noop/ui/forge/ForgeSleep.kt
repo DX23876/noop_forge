@@ -215,6 +215,17 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }.also { ForgeTabCache.put("sleep.traits", it) }
     }
     val need = traits.needHoursFor(LocalDate.now().toString()) * 60
+    // The need an import brought for a night wins for that night, as iOS's `ForgeNightNeed.needMin`.
+    val importedNeed by produceCachedState<Map<String, Double>>("sleep.importedNeed.${viewModel.activeStrapId}", emptyMap(),
+                                                                recentDays, coreRevision) {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                viewModel.repo.resolvedSeries("sleep_need_min", "my-whoop", "0000-00-00", "9999-99-99",
+                                              strapDeviceId = viewModel.activeStrapId).points.associate { it.day to it.value }
+            }.getOrDefault(emptyMap())
+        }
+    }
+    fun needOf(day: String): Double = importedNeed[day]?.takeIf { it > 0 } ?: (traits.needHoursFor(day) * 60)
     var layoutRevision by remember { mutableIntStateOf(0) }
     val sections = remember(layoutRevision) {
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))
@@ -312,7 +323,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             // navigator above already carries the clock span, so the asleep and woke card stays in the shipped design.
             if (LocalForgeOpenMore.current != null) {
                 // The head as iOS's `ForgeSleepHead`: time asleep, the gap to this night's need, Rest as a ring.
-                val nightNeed = wakeDay?.let { traits.needHoursFor(it.toString()) * 60 } ?: need
+                val nightNeed = wakeDay?.let { needOf(it.toString()) } ?: need
                 ForgeSleepHead(viewModel, night, rest, nightNeed, model?.days.orEmpty(), nights.lastOrNull()?.endTs,
                                isLastNight, onDuration = { durationPage = CoreRead.Metric.SleepMinutes },
                                onRest = {
@@ -1016,7 +1027,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
             }
             Column(anchor.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
-                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, need)
+                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()))
                     "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
                         ForgeStageLanes(night, zone, viewModel, days)
                     }
@@ -1049,7 +1060,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                                                                           null, night.startTs) {
                                 withContext(Dispatchers.IO) { runCatching { nightSteadiness(viewModel, night, key) }.getOrNull() }
                             }
-                            SleepShaped(night, tiles, traits.needHoursFor(key) * 60, days.lastOrNull { it.day == key }, steadiness)
+                            SleepShaped(night, tiles, needOf(key), days.lastOrNull { it.day == key }, steadiness)
                         }
                         SleepThisNight(days, key, hasStageMinutes(night))
                         SleepNightHeartRateCard(night.startTs, night.endTs)

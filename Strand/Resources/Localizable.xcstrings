@@ -813,6 +813,70 @@
         }
       }
     },
+    "Falls by about %lld beats in the first minute, the middle of the last %lld sessions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls by about %lld beats in the first minute, the middle of the last %lld sessions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällt in der ersten Minute um etwa %lld Schläge, im Mittel der letzten %lld Einheiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja unos %lld latidos en el primer minuto, el valor central de las últimas %lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisse d'environ %lld battements dans la première minute, valeur médiane des %lld dernières séances."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desce cerca de %lld batimentos no primeiro minuto, o valor central das últimas %lld sessões."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spada o około %lld uderzeń w pierwszej minucie, środek z ostatnich sesji: %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scende di circa %lld battiti nel primo minuto, il valore centrale delle ultime %lld sessioni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Падает примерно на %lld ударов за первую минуту, середина по последним тренировкам: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一分钟下降约 %lld 次，这是最近 %lld 次训练的中间值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一分鐘下降約 %lld 次，這是最近 %lld 次訓練的中間值。"
+          }
+        }
+      }
+    },
     "Fartlek run" : {
       "localizations" : {
         "de" : {
@@ -885439,70 +885503,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在把手環裡儲存的歷史資料匯入 NOOP。"
-          }
-        }
-      }
-    },
-    "Pulse after training: falls by about %lld beats in the first minute, the middle of the last %lld sessions." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse after training: falls by about %lld beats in the first minute, the middle of the last %lld sessions."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puls nach dem Training: fällt in der ersten Minute um etwa %lld Schläge, im Mittel der letzten %lld Einheiten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulso tras el entrenamiento: baja unos %lld latidos en el primer minuto, el valor central de las últimas %lld sesiones."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pouls après l'entraînement : baisse d'environ %lld battements dans la première minute, valeur médiane des %lld dernières séances."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulsação após o treino: desce cerca de %lld batimentos no primeiro minuto, o valor central das últimas %lld sessões."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tętno po treningu: spada o około %lld uderzeń w pierwszej minucie, środek z ostatnich sesji: %lld."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Battito dopo l'allenamento: scende di circa %lld battiti nel primo minuto, il valore centrale delle ultime %lld sessioni."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пульс после тренировки: падает примерно на %lld ударов за первую минуту, середина по последним тренировкам: %lld."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "训练后脉搏：第一分钟下降约 %lld 次，这是最近 %lld 次训练的中间值。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訓練後脈搏：第一分鐘下降約 %lld 次，這是最近 %lld 次訓練的中間值。"
           }
         }
       }

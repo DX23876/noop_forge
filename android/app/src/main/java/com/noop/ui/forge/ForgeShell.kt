@@ -133,19 +133,17 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
     ForgeSceneBackdrop(if (ForgeDesign.preview && tab == ForgeTab.Sleep) ForgeBackdrop.Canvas else tab.backdrop) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val width = ForgeWidth.of(maxWidth)
-            if (width == ForgeWidth.Compact) {
-                Box(Modifier.fillMaxSize()) {
-                    Content(tab, width, PaddingValues(bottom = ForgeMetrics.tabBarClearance + 16.dp), screen)
-                    ForgeTabBar(tab, onSelect = choose,
-                                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                                    .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp))
-                }
-            } else {
-                Row(Modifier.fillMaxSize()) {
-                    ForgeRail(tab, onSelect = choose)
-                    Box(Modifier.weight(1f).fillMaxHeight()) {
-                        Content(tab, width, PaddingValues(bottom = ForgeMetrics.space4), screen)
-                    }
+            val compact = width == ForgeWidth.Compact
+            // One place for the content in both layouts: with a branch for each, turning a phone to the rail built the
+            // tab anew and closed every form and guided session open in it.
+            Row(Modifier.fillMaxSize()) {
+                if (!compact) ForgeRail(tab, onSelect = choose)
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    Content(tab, width, PaddingValues(bottom = if (compact) ForgeMetrics.tabBarClearance + 16.dp
+                                                               else ForgeMetrics.space4), screen)
+                    if (compact) ForgeTabBar(tab, onSelect = choose,
+                                             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                                                 .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp))
                 }
             }
         }

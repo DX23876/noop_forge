@@ -88,6 +88,7 @@ import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.PlanSymbolTile
+import com.noop.ui.forge.chartLabel
 import com.noop.ui.forge.forgeSwitchColors
 import com.noop.ui.forge.resolve
 import org.json.JSONArray
@@ -759,7 +760,7 @@ fun StudioForecastChart(chart: JSONObject, modifier: Modifier = Modifier, height
             val mx = x(month.toEpochDay())
             drawLine(colors.divider.copy(alpha = 0.25f), Offset(mx, plotTop), Offset(mx, plotTop + plotHeight), 1f)
             val name = month.month.getDisplayName(DateTextStyle.SHORT, Locale.getDefault())
-            drawText(measurer, name, Offset(mx + 2.dp.toPx(), plotTop + plotHeight + 2.dp.toPx()), labelStyle)
+            chartLabel(measurer, name, Offset(mx + 2.dp.toPx(), plotTop + plotHeight + 2.dp.toPx()), labelStyle)
             month = month.plusMonths(1)
         }
         // Recovery valleys, two days either side.

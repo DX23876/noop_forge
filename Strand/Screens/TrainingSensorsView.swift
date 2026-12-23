@@ -78,7 +78,7 @@ struct TrainingSensorsView: View {
                 HStack(spacing: 10) {
                     if hub.searching { ProgressView().controlSize(.small) }
                     Text(hub.searching ? String(localized: "Stop searching") : String(localized: "Search"))
-                        .foregroundStyle(StrandPalette.textPrimary)
+                        .foregroundStyle(StrandPalette.accent)
                     Spacer(minLength: 0)
                 }
                 .frame(minHeight: 44).contentShape(Rectangle())

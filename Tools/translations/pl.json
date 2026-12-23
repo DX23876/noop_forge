@@ -8108,7 +8108,7 @@
   "Your heart rate is most of the way back down.": "Twoje tętno prawie wróciło do normy.",
   "Rule of thumb from your heart rate in this session": "Praktyczna wskazówka z Twojego tętna w tej sesji",
   "Heart rate after training": "Tętno po treningu",
-  "Pulse after training: falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "Tętno po treningu: spada o około %lld uderzeń w pierwszej minucie, środek z ostatnich sesji: %lld.",
+  "Falls by about %lld beats in the first minute, the middle of the last %lld sessions.": "Spada o około %lld uderzeń w pierwszej minucie, środek z ostatnich sesji: %lld.",
   "The %lld sessions before: about %lld beats.": "Sesje wcześniej (%lld): około %lld uderzeń.",
   "Only sessions that ended hard enough, with the pulse recorded right after, count. Forge reads no fitness verdict from this.": "Liczą się tylko sesje zakończone wystarczająco intensywnie, z tętnem zapisanym zaraz potem. Forge nie wyciąga z tego żadnego wniosku o kondycji.",
   "Learned": "Poznane",

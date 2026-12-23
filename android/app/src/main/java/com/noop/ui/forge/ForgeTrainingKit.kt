@@ -61,7 +61,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -589,6 +591,18 @@ fun VO2maxSparkline(values: List<Double>, color: Color) {
                  style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         focusDot(Offset(x(values.lastIndex), y(values.last())), color, rim)
     }
+}
+
+/** Where a chart label of [width] starts so that it stays inside a canvas of [canvas]: moved left at the right edge. */
+fun chartLabelStart(wanted: Float, width: Float, canvas: Float): Float = minOf(wanted, canvas - width).coerceAtLeast(0f)
+
+/**
+ * One line of text on a chart, kept inside it. `drawText(TextMeasurer, …)` gives the text the room right of its
+ * start and throws when that is negative, so a month beginning at the chart's end closed the app.
+ */
+fun DrawScope.chartLabel(measurer: TextMeasurer, text: String, at: Offset, style: TextStyle) {
+    val laid = measurer.measure(text, style, softWrap = false)
+    drawText(laid, topLeft = Offset(chartLabelStart(at.x, laid.size.width.toFloat(), size.width), at.y))
 }
 
 /** The focused point on a line: the colour with a rim and a soft halo (`FocusDot`). */

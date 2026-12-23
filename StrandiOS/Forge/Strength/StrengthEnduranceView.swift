@@ -50,26 +50,31 @@ struct StrengthEnduranceView: View {
                 ForEach([EnduranceStrength.Sport.running, .cycling], id: \.self) { Text(StrengthRoundText.sport($0)).tag($0) }
             }
             .pickerStyle(.segmented)
-            HStack {
-                Text("When").font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                Spacer()
+            choice("When") {
                 Picker("When", selection: Binding(get: { ask.phase ?? page?.ownPhase ?? .base }, set: { ask.phase = $0 })) {
                     ForEach(EnduranceStrength.Phase.allCases, id: \.self) { Text(StrengthRoundText.phase($0)).tag($0) }
                 }
-                .pickerStyle(.menu)
             }
-            HStack {
-                Text("Where").font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                Spacer()
+            choice("Where") {
                 Picker("Where", selection: $ask.gear) {
                     ForEach(EnduranceStrength.Gear.allCases, id: \.self) { Text(StrengthRoundText.gear($0)).tag($0) }
                 }
-                .pickerStyle(.menu)
             }
             Toggle("With a short session to loosen up", isOn: $ask.mobility)
                 .font(ForgeFont.body)
         }
         .forgeCard()
+    }
+
+    /// One menu beside its name, under it when the chosen value is too long: a menu wraps its value but keeps the
+    /// height of one line, so a long phase ran over the row below.
+    private func choice(_ title: LocalizedStringKey, @ViewBuilder menu: () -> some View) -> some View {
+        let name = Text(title).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+        let value = menu().pickerStyle(.menu).labelsHidden()
+        return ViewThatFits(in: .horizontal) {
+            HStack { name; Spacer(minLength: 12); value.fixedSize() }
+            VStack(alignment: .leading, spacing: 4) { name; value }
+        }
     }
 
     private func prescription(_ page: StrengthEndurancePage) -> some View {

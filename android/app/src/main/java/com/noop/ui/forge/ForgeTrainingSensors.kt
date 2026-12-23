@@ -138,7 +138,7 @@ internal fun SearchRow(searching: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (searching) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Forge.colors.textSecondary)
-        Text(if (searching) StudioText.t("Stop searching") else StudioText.t("Search"), style = Forge.type.body, color = Forge.colors.text)
+        Text(if (searching) StudioText.t("Stop searching") else StudioText.t("Search"), style = Forge.type.body, color = Forge.colors.accent)
     }
 }
 

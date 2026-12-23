@@ -34,7 +34,7 @@ struct ForgeWorkoutHeartRecovery: View {
         let top = max(1, bars.max() ?? 1)
         return VStack(alignment: .leading, spacing: 10) {
             Text("Heart rate after training").font(.system(.headline)).foregroundStyle(ForgeColor.text)
-            Text("Pulse after training: falls by about \(recent) beats in the first minute, the middle of the last \(s.recentCount) sessions.")
+            Text("Falls by about \(recent) beats in the first minute, the middle of the last \(s.recentCount) sessions.")
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             if let earlier = s.earlierDrop {
