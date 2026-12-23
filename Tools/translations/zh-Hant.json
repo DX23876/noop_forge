@@ -7590,5 +7590,8 @@
   "End and keep the plan's goal": "結束並保留計畫的目標",
   "Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.": "將計畫的熱量和巨量營養素保留為你自己的目標，或回到計畫之前的目標。已記錄的飲食會保留。",
   "The plan's goal could not be kept": "無法保留計畫的目標",
-  "Your plan is still running. Try again in a moment.": "你的計畫仍在進行。請稍後再試。"
+  "Your plan is still running. Try again in a moment.": "你的計畫仍在進行。請稍後再試。",
+  "%@ longer than usual": "比平常多 %@",
+  "%@ shorter than usual": "比平常少 %@",
+  "Wide · seven nights against your usual": "寬 · 七晚與平常對比"
 }

@@ -17,55 +17,56 @@ final class LivelyMomentsTests: XCTestCase {
 
     func testMorningNeedsAFreshNightOfToday() {
         let night = LivelyMoments.Night(end: at(12, 7), asleepMinutes: 420)
-        XCTAssertNotNil(LivelyMoments.morning(latest: night, previousAsleep: [], answer: nil, yesterdayAnswer: nil,
+        XCTAssertNotNil(LivelyMoments.morning(latest: night, usualAsleep: nil, answer: nil, yesterdayAnswer: nil,
                                               now: at(12, 8), calendar: calendar))
         // Yesterday's night is not "last night" any more, even within the hours.
         XCTAssertNil(LivelyMoments.morning(latest: LivelyMoments.Night(end: at(11, 23), asleepMinutes: 420),
-                                           previousAsleep: [], answer: nil, yesterdayAnswer: nil,
+                                           usualAsleep: nil, answer: nil, yesterdayAnswer: nil,
                                            now: at(12, 1), calendar: calendar))
         // Too long ago.
         XCTAssertNil(LivelyMoments.morning(latest: LivelyMoments.Night(end: at(12, 5), asleepMinutes: 420),
-                                           previousAsleep: [], answer: nil, yesterdayAnswer: nil,
+                                           usualAsleep: nil, answer: nil, yesterdayAnswer: nil,
                                            now: at(12, 20), calendar: calendar))
         // A night that has not ended yet, or one without sleep.
         XCTAssertNil(LivelyMoments.morning(latest: LivelyMoments.Night(end: at(12, 9), asleepMinutes: 420),
-                                           previousAsleep: [], answer: nil, yesterdayAnswer: nil,
+                                           usualAsleep: nil, answer: nil, yesterdayAnswer: nil,
                                            now: at(12, 8), calendar: calendar))
         XCTAssertNil(LivelyMoments.morning(latest: LivelyMoments.Night(end: at(12, 7), asleepMinutes: 0),
-                                           previousAsleep: [], answer: nil, yesterdayAnswer: nil,
+                                           usualAsleep: nil, answer: nil, yesterdayAnswer: nil,
                                            now: at(12, 8), calendar: calendar))
-        XCTAssertNil(LivelyMoments.morning(latest: nil, previousAsleep: [], answer: nil, yesterdayAnswer: nil,
+        XCTAssertNil(LivelyMoments.morning(latest: nil, usualAsleep: nil, answer: nil, yesterdayAnswer: nil,
                                            now: at(12, 8), calendar: calendar))
     }
 
     func testMorningComparesWithTheUsualNightOnlyWhenItIsKnownAndDifferent() {
         let night = LivelyMoments.Night(end: at(12, 7), asleepMinutes: 480)
-        let usual = Array(repeating: 420.0, count: 10)
-        let m = LivelyMoments.morning(latest: night, previousAsleep: usual, answer: nil, yesterdayAnswer: nil,
+        let usual = 420.0
+        let m = LivelyMoments.morning(latest: night, usualAsleep: usual, answer: nil, yesterdayAnswer: nil,
                                       now: at(12, 8), calendar: calendar)
         XCTAssertEqual(m?.usualDelta, 60)
         // The night belongs to the evening it began, where the journal keeps the felt scale (review 2026-12-12).
         XCTAssertEqual(m?.day, "2026-12-11")
         XCTAssertEqual(m?.asleepMinutes, 480)
-        // Six nights are too few to know the usual.
-        XCTAssertNil(LivelyMoments.morning(latest: night, previousAsleep: Array(usual.prefix(6)), answer: nil,
+        // Too few nights to know the usual: nothing is compared.
+        XCTAssertNil(LivelyMoments.morning(latest: night, usualAsleep: nil, answer: nil,
                                            yesterdayAnswer: nil, now: at(12, 8), calendar: calendar)?.usualDelta)
         // Within twenty minutes is no difference worth saying.
         let close = LivelyMoments.Night(end: at(12, 7), asleepMinutes: 435)
-        XCTAssertNil(LivelyMoments.morning(latest: close, previousAsleep: usual, answer: nil, yesterdayAnswer: nil,
+        XCTAssertNil(LivelyMoments.morning(latest: close, usualAsleep: usual, answer: nil, yesterdayAnswer: nil,
                                            now: at(12, 8), calendar: calendar)?.usualDelta)
         // Shorter nights read as negative.
         let short = LivelyMoments.Night(end: at(12, 7), asleepMinutes: 360)
-        XCTAssertEqual(LivelyMoments.morning(latest: short, previousAsleep: usual, answer: nil, yesterdayAnswer: nil,
+        XCTAssertEqual(LivelyMoments.morning(latest: short, usualAsleep: usual, answer: nil, yesterdayAnswer: nil,
                                              now: at(12, 8), calendar: calendar)?.usualDelta, -60)
-        // The median, so one wild night does not move the usual.
-        XCTAssertEqual(LivelyMoments.morning(latest: night, previousAsleep: usual + [60], answer: nil,
-                                             yesterdayAnswer: nil, now: at(12, 8), calendar: calendar)?.usualDelta, 60)
+        // Counted in the whole minutes the sentence prints.
+        XCTAssertEqual(LivelyMoments.morning(latest: .init(end: at(12, 7), asleepMinutes: 479.6), usualAsleep: 420.4,
+                                             answer: nil, yesterdayAnswer: nil, now: at(12, 8),
+                                             calendar: calendar)?.usualDelta, 60)
     }
 
     func testMorningCarriesTheAnswerAndYesterdaysThread() {
         let night = LivelyMoments.Night(end: at(12, 7), asleepMinutes: 420)
-        let m = LivelyMoments.morning(latest: night, previousAsleep: [], answer: 3, yesterdayAnswer: 1,
+        let m = LivelyMoments.morning(latest: night, usualAsleep: nil, answer: 3, yesterdayAnswer: 1,
                                       now: at(12, 8), calendar: calendar)
         XCTAssertEqual(m?.answer, 3)
         XCTAssertEqual(m?.yesterdayAnswer, 1)

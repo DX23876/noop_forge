@@ -7414,5 +7414,8 @@
   "End and keep the plan's goal": "Beenden und Ziel des Plans behalten",
   "Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.": "Behalte die Kalorien und Makros des Plans als dein eigenes Ziel oder kehre zu den Zielen von vor dem Plan zurück. Dein geloggtes Essen bleibt.",
   "The plan's goal could not be kept": "Das Ziel des Plans konnte nicht übernommen werden",
-  "Your plan is still running. Try again in a moment.": "Dein Plan läuft weiter. Versuch es gleich noch einmal."
+  "Your plan is still running. Try again in a moment.": "Dein Plan läuft weiter. Versuch es gleich noch einmal.",
+  "%@ longer than usual": "%@ länger als üblich",
+  "%@ shorter than usual": "%@ kürzer als üblich",
+  "Wide · seven nights against your usual": "Breit · sieben Nächte gegenüber deinem Üblichen"
 }

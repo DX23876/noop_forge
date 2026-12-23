@@ -61,6 +61,8 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
         case nutrition
         /// Today's heart rate since midnight, with last night's sleep band and the day's workouts.
         case dayHeart
+        /// Seven nights as bars against the usual (owner, 2026-12-23).
+        case sleepWeek
     }
 
     var id = UUID()
@@ -293,6 +295,7 @@ final class ForgeTodayWidgetStore: ObservableObject {
             .init(kind: .dietGoal),
             .init(kind: .momentum),
             .init(kind: .lastNight),
+            .init(kind: .sleepWeek),
             .init(kind: .weekPlan),
             .init(kind: .goals),
             .init(kind: .measure, key: "weight", source: "apple-health"),
@@ -648,6 +651,7 @@ struct ForgeTodayWidgetView: View {
         case .whatWorks: ForgeWhatWorksWidget()
         case .strap: ForgeStrapWidget(detailed: widget.size == .medium)
         case .dayHeart: ForgeDayHeartWidget()
+        case .sleepWeek: ForgeSleepWeekWidget()
         }
     }
 }
@@ -669,6 +673,25 @@ struct ForgeTodayTile: View {
     var numbersOnly = false
     /// The tile's first read has not finished (W2-7): without a value it draws placeholders, not "No data yet".
     var loading = false
+    /// Where the value lies in the wearer's own usual range, drawn at the foot in the trend line's place.
+    var usualBand: UsualMark? = nil
+
+    /// A value on its usual range, placed on the 0 to 100 track `ForgeUsualBandTrack` draws.
+    struct UsualMark {
+        let position: Double
+        let band: ClosedRange<Double>
+        let usual: Double?
+        let inside: Bool
+
+        init(value: Double, in range: VitalReadout.UsualBand) {
+            let placed = ForgeToday.place(value, low: range.low, high: range.high)
+            position = placed.position
+            band = placed.band
+            usual = range.usualPosition(onTrack: placed.band)
+            inside = range.isInside
+        }
+    }
+
     @AppStorage(KeyMetricPrefs.columnsKey) private var columnsRaw = 0
     /// nil until the wearer sets Card transparency: until then close to solid, so figures stay clean.
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent: Int?
@@ -680,6 +703,7 @@ struct ForgeTodayTile: View {
         let dense = KeyMetricPrefs.columns(columnsRaw) > 2 && !dynamicTypeSize.isAccessibilitySize
         // Loading is not empty (`LoadPhase`): "No data yet" only once the read finished with nothing.
         let phase = LoadPhase.of(read: !loading, hasValue: value != nil)
+        let band = value == nil || numbersOnly ? nil : usualBand
         // Sentence case: small tracked capitals over a picture were the hardest words on the page to read.
         // An empty tile says so in a quiet line instead of a lone dash in the large figure's place.
         TodayMetricTile(label: Text(verbatim: label),
@@ -695,7 +719,7 @@ struct ForgeTodayTile: View {
                         tint: tint,
                         delta: value == nil ? nil : delta,
                         deltaColor: deltaColor ?? StrandPalette.textTertiary,
-                        sparkline: numbersOnly ? nil : trend,
+                        sparkline: numbersOnly || band != nil ? nil : trend,
                         // One colour for every line on the page (owner, 2026-12-18); the symbol keeps the measure's.
                         sparkColor: ForgeColor.tabTint(.today),
                         sparklineHeight: numbersOnly ? nil : (dense ? 18 : 24),
@@ -704,6 +728,13 @@ struct ForgeTodayTile: View {
                         tintsSurface: false,
                         largeFigure: numbersOnly,
                         placeholder: phase == .loading)
+            // On the clear space the tile keeps for its line, so a tile with a range is as tall as its neighbours.
+            .overlay(alignment: .bottom) {
+                if let band {
+                    ForgeUsualBandTrack(position: band.position, band: band.band, usual: band.usual, inside: band.inside)
+                        .padding(.horizontal, dense ? 12 : 14).padding(.bottom, dense ? 10 : 12)
+                }
+            }
     }
 }
 
@@ -971,96 +1002,6 @@ struct ForgeCardTile: View {
             NavigationLink(value: tabRoute) { tile }.buttonStyle(LiquidPressStyle())
         } else {
             tile
-        }
-    }
-}
-
-/// The last main night: hours asleep, its stages, bedtime to wake. Opens the Rest page.
-struct ForgeLastNightWidget: View {
-    @EnvironmentObject private var repo: Repository
-    /// The last night this card or Today's timeline read in this run (the same resolver, `ForgeRecentSleep`), so a
-    /// card built again draws at once; read again behind it.
-    @State private var night: ForgeRecentSleep.Night? = ForgeLastNightWidget.knownNight()
-    /// The nights have been read once: until then the card is loading, not "No night yet" (W2-7).
-    @State private var loaded = ForgeLastNightWidget.knownNight() != nil
-
-    private var asleep: Int? { night.map { Int($0.asleepMinutes) } }
-
-    /// Small: the hours. Over two columns: bedtime to wake beside them.
-    var compact: TileSize? = nil
-
-    var body: some View {
-        if let compact {
-            ForgeCardTile(symbol: "moon.fill", label: String(localized: "Last night"),
-                          value: asleep.map { "\($0 / 60):\(String(format: "%02d", $0 % 60))" }, unit: "h",
-                          caption: compact == .medium ? night.map { "\(Self.time($0.start)) – \(Self.time($0.end))" } : nil,
-                          tint: ForgeColor.rest, route: ForgeRoute.rest(nil), loading: !loaded)
-                .task(id: repo.reloadKey(.sleep, .daily)) { await load() }
-        } else {
-            full
-        }
-    }
-
-    @ViewBuilder private var full: some View {
-        ForgeWidgetCard(title: String(localized: "Last night"), symbol: "moon.fill", tint: ForgeColor.rest,
-                        route: ForgeRoute.rest(nil)) {
-            if let night, let asleep {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    // The figures large, their units small beside them, as Apple writes a duration.
-                    Text(verbatim: "\(asleep / 60)").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                    Text("h").font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                    Text(verbatim: String(asleep % 60)).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                        .padding(.leading, 4)
-                    Text("min").font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                    Spacer(minLength: 8)
-                    Text(verbatim: "\(Self.time(night.start)) – \(Self.time(night.end))")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                }
-                ForgeStageStrip(deep: night.deep, rem: night.rem, light: night.light, awake: night.awake)
-                HStack(spacing: 16) {
-                    stage(String(localized: "Deep"), night.deep, StrandPalette.sleepStageColor(.deep))
-                    stage(String(localized: "Light"), night.light, StrandPalette.sleepStageColor(.light))
-                    stage(String(localized: "REM"), night.rem, StrandPalette.sleepStageColor(.rem))
-                    Spacer(minLength: 0)
-                }
-            } else if !loaded {
-                // Still reading: the figure's and the stage strip's places, never "No night yet" (W2-7).
-                VStack(alignment: .leading, spacing: 10) {
-                    LoadingBar(width: 96, height: 24)
-                    LoadingBar(width: 200, height: 10)
-                }
-                .accessibilityElement()
-                .accessibilityLabel(Text("loading"))
-            } else {
-                ForgeTileEmpty(symbol: "bed.double.fill", text: String(localized: "No night yet."), tint: ForgeColor.rest)
-            }
-        }
-        .task(id: repo.reloadKey(.sleep, .daily)) { await load() }
-    }
-
-    private func load() async {
-        let latest = await ForgeRecentSleep.load(repo: repo, days: 3).nights.max { $0.end < $1.end }
-        guard !Task.isCancelled else { return }
-        night = latest
-        loaded = true
-        ForgeLastValues.keep(latest, ForgeLastValues.dayKey("lastNight"))
-    }
-
-    /// Today's latest night as this card last read it, else as Today's last full read holds it.
-    private static func knownNight() -> ForgeRecentSleep.Night? {
-        if let kept: ForgeRecentSleep.Night = ForgeLastValues.value(ForgeLastValues.dayKey("lastNight")) { return kept }
-        return ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.nights.values.max { $0.end < $1.end }
-    }
-
-    private static func time(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
-    }
-
-    private func stage(_ name: String, _ minutes: Double, _ color: Color) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(verbatim: "\(name) \(ForgeTodayView.hoursMinutes(minutes))")
-                .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
         }
     }
 }
@@ -1433,6 +1374,14 @@ struct ForgeMeasureWidget: View {
         return (r, snapshot.recency(vitalKey), snapshot.todayKey)
     }
 
+    /// Where this night vital lies in the wearer's own range. Nil on the typical adult range: a tile has no room to
+    /// say that a range is not theirs yet, so it keeps the trend until enough nights are in.
+    private var ownBand: VitalReadout.UsualBand? {
+        guard let vitalKey, let band = vitals.snapshot?.bands[vitalKey], band.result.basis == .personal,
+              vitalReading?.recency.showsValue == true else { return nil }
+        return band
+    }
+
     /// "from 28 Nov" under a night total (time asleep) whose newest night is not last night, by the same recency
     /// rule and the same date words as the vitals.
     private var olderNightLine: String? {
@@ -1625,7 +1574,9 @@ struct ForgeMeasureWidget: View {
                            tint: Self.tint(key),
                            trend: values.count > 1 ? Array(values.suffix(30)) : nil,
                            numbersOnly: numbersOnly,
-                           loading: loading)
+                           loading: loading,
+                           usualBand: detailed ? ownBand.flatMap { band in
+                               vitalReading?.reading.value.map { .init(value: $0, in: band) } } : nil)
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityHint(key == "stress"
@@ -1655,6 +1606,11 @@ struct ForgeMeasureWidget: View {
             // A blank vital says when it last had a reading, or the tile's own "no data" line when it never did.
             guard v.recency.showsValue, v.reading.value != nil else { return vitalLine }
             guard detailed else { return vitalLine }
+            // The range is what the track under the words draws, so the words name it and nothing else.
+            if let band = ownBand {
+                let range = "\(v.reading.format(band.low))–\(v.reading.format(band.high)) \(v.reading.unit)"
+                return Self.joined([vitalLine, String(localized: "usually \(range)")])
+            }
             let facts = Self.factsLine(key: key, points: dayPoints, unit: leadUnit(m),
                                        calendarAge: profile.age > 0 ? Double(profile.age) : nil, target: target)
                 ?? Self.summaryLine(key: key, values: values, unit: leadUnit(m))
@@ -2035,6 +1991,11 @@ struct ForgeWeekBars: View {
         }
     }
 
+    /// The weekday in full, for a chart read aloud.
+    static func weekdayName(_ day: String) -> String {
+        WeightSeries.date(forDay: day)?.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale)) ?? day
+    }
+
     static func weekdayLetter(_ day: String) -> String {
         guard let date = WeightSeries.date(forDay: day) else { return "" }
         return String(date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)).prefix(2))
@@ -2379,6 +2340,8 @@ struct ForgeWidgetGallery: View {
                     }
                     row(symbol: "moon.fill", title: String(localized: "Last night"),
                         subtitle: String(localized: "Wide · hours asleep and bedtime")) { store.add(.init(kind: .lastNight)) }
+                    row(symbol: "bed.double.fill", title: String(localized: "Sleep duration"),
+                        subtitle: String(localized: "Wide · seven nights against your usual")) { store.add(.init(kind: .sleepWeek)) }
                     row(symbol: "calendar", title: String(localized: "This week's plan"),
                         subtitle: String(localized: "Wide · done and planned days")) { store.add(.init(kind: .weekPlan)) }
                     row(symbol: "mountain.2.fill", title: String(localized: "Way to your goal"),

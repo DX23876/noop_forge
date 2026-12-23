@@ -7412,5 +7412,8 @@
   "End and keep the plan's goal": "Завершить и оставить цель плана",
   "Keep the plan's calories and macros as your own goal, or go back to the goals you had before the plan. Your logged food stays.": "Оставь калории и БЖУ из плана как свою цель или вернись к целям, которые были до плана. Записанная еда останется.",
   "The plan's goal could not be kept": "Не удалось сохранить цель плана",
-  "Your plan is still running. Try again in a moment.": "План продолжается. Попробуй ещё раз чуть позже."
+  "Your plan is still running. Try again in a moment.": "План продолжается. Попробуй ещё раз чуть позже.",
+  "%@ longer than usual": "на %@ дольше обычного",
+  "%@ shorter than usual": "на %@ короче обычного",
+  "Wide · seven nights against your usual": "Широкий · семь ночей против обычного"
 }

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Scale
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.rounded.KingBed
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -147,7 +148,9 @@ internal data class TodayWidget(
         /** The day's eating against its goal, with the macros (owner, 2026-11-18). */
         Nutrition("nutrition"),
         /** Today's heart rate since midnight, with last night's sleep and the day's workouts (iOS `dayHeart`, #58). */
-        DayHeart("dayHeart");
+        DayHeart("dayHeart"),
+        /** Seven nights as bars against the usual (iOS `sleepWeek`, owner 2026-12-23). */
+        SleepWeek("sleepWeek");
         companion object { fun of(raw: String?) = entries.firstOrNull { it.raw == raw } }
     }
 
@@ -534,6 +537,17 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     val date = model?.date ?: com.noop.ui.logicalDayNow()
     // The latest night as the Sleep tab shows it, read only while a sleep tile is placed (iOS `withLatestNight`).
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    // The day rows the Sleep page reads its usual from, and the night vitals of the Health tab: the sleep cards and the
+    // usual-range scale state the same usual as the pages they open.
+    val dayRows by viewModel.recentDays.collectAsState()
+    val spo2ByDay by viewModel.spo2CandidateByDay.collectAsState()
+    val hrvOverCount by viewModel.hrvOverCountByDay.collectAsState()
+    val vitalPlaced = widgets.any { it.size == TodayWidget.Size.Medium && vitalKeyOf(it.key) != null }
+    val vitals = remember(dayRows, spo2ByDay, hrvOverCount, vitalPlaced) {
+        if (!vitalPlaced) emptyList() else com.noop.ui.latestVitals(
+            dayRows, com.noop.ui.UnitPrefs.temperature(context), spo2ByDay, com.noop.ui.NoopPrefs.spo2CandidateDisplay(context),
+            hrvOverCountByDay = hrvOverCount, skinTempPreferred = com.noop.ui.UnitPrefs.skinTempPreferred(context))
+    }
     // The sleep tile's 30 nights, as iOS draws its trend.
     // Every read below opens on what it held when Today was last shown (`produceCachedState`), so a return to the tab
     // draws the tiles at once and reads again behind them.
@@ -726,7 +740,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                onFigure = { update(widgets.map { if (it.id == w.id) it.copy(numbersOnly = !(it.numbersOnly ?: false)) else it }) }) {
                         when (w.kind) {
                             TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles, sleepMinutes, sleepTrend,
-                                                                     factSeries, date.toString(), noData,
+                                                                     factSeries, date.toString(), noData, dayRows, vitals,
                                                                      dense = columns > 2, Modifier.fillMaxSize(),
                                                                      detailed = w.size == TodayWidget.Size.Medium,
                                                                      wide = w.size == TodayWidget.Size.Wide,
@@ -742,7 +756,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                             TodayWidget.Kind.Momentum -> ForgeTodayMomentum(viewModel)
                             TodayWidget.Kind.LastWorkout -> TodayWorkoutsForge(viewModel, w.compactSize) { onOpenDest(MoreDest.Workouts) }
                             TodayWidget.Kind.Cycle -> TodayCycleForge(viewModel)
-                            TodayWidget.Kind.LastNight -> TodayLastNightForge(onOpenSleep, w.compactSize)
+                            TodayWidget.Kind.LastNight -> TodayLastNightForge(dayRows, onOpenSleep, w.compactSize)
+                            TodayWidget.Kind.SleepWeek -> TodaySleepWeekForge(dayRows, onOpenSleep)
                             TodayWidget.Kind.Tonight -> TodayTonightForge(viewModel, onOpenAlarms, w.compactSize)
                             TodayWidget.Kind.WeekPlan -> TodayWeekPlanForge(viewModel, onOpenTraining)
                             TodayWidget.Kind.Breathe -> TodayBreatheTile(onOpenBreathe, dense = columns > 2, modifier = Modifier.fillMaxSize())
@@ -871,6 +886,7 @@ private fun skinLead(history: CoreTile.History?): KeyTile? {
 @Composable
 private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?, sleepTrend: List<Double>,
                         factSeries: Map<String, CoreTile.History>, today: String, noData: String,
+                        dayRows: List<com.noop.data.DailyMetric>, vitals: List<com.noop.ui.Vital>,
                         dense: Boolean, modifier: Modifier, detailed: Boolean = false, wide: Boolean = false,
                         onOpenSleep: () -> Unit = {}, onOpenMeasure: (String, String) -> Unit = { _, _ -> },
                         onOpen: (CoreRead.Metric) -> Unit) {
@@ -883,7 +899,7 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
     // second way of drawing the same thing.
     if (wide) {
         when (key) {
-            TodayWidget.SLEEP_KEY -> TodayLastNightForge(onOpenSleep)
+            TodayWidget.SLEEP_KEY -> TodayLastNightForge(dayRows, onOpenSleep)
             "stress" -> StressDayWideCard(openSelf)
             // Width, not size: the row-wide form is as tall as what it holds. With `fillMaxSize` a measure
             // with nothing stored stretched into a tall empty card, which reads as broken rather than empty.
@@ -930,11 +946,45 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
             p.events.firstOrNull()?.let { "${it.name}: ${it.expected ?: "—"} ${p.unit}" } ?: p.rateLine
         }
     } else null
+    // Over two columns a night vital shows where it lies in the wearer's own range instead of its line, as iOS's tile.
+    val mark = if (detailed) rememberUsualMark(vitals.firstOrNull { it.key == vitalKeyOf(key) }, t.value) else null
     ForgeTodayTile(metric.icon, metric.tileTint(), metric.tileLabel(), t.value, t.unit.orEmpty(),
-                   if (detailed) (weightLine ?: facts ?: change?.summary?.let { summaryLine(it, t.unit.orEmpty()) }) else null, noData, dense,
+                   if (detailed) (mark?.second ?: weightLine ?: facts ?: change?.summary?.let { summaryLine(it, t.unit.orEmpty()) }) else null, noData, dense,
                    // Weight opens its own page (trend, forecast, dates, reports), as on iOS.
                    modifier.then(base.opens?.let { m -> Modifier.clickable { onOpen(m) } } ?: openSelf),
-                   delta = change?.text, deltaTone = change?.tone, trend = spark?.takeLast(30))
+                   delta = change?.text, deltaTone = change?.tone, trend = spark?.takeLast(30),
+                   below = mark?.takeUnless { LocalNumbersOnly.current }?.let { (band, _) ->
+                       { Box(Modifier.fillMaxWidth().height(if (dense) 22.dp else 28.dp), contentAlignment = Alignment.BottomCenter) {
+                           UsualBandTrack(band, usesAccent = false)
+                       } }
+                   })
+}
+
+/** The Health tab's key of a night vital a tile shows, null for every other measure (iOS `ForgeVitalsReadout.readingKey`). */
+private fun vitalKeyOf(key: String?): String? = when (KeyMetric.fromRaw(key)) {
+    KeyMetric.HRV -> "hrv"
+    KeyMetric.RESTING_HR -> "rhr"
+    KeyMetric.RESPIRATORY -> "resp"
+    KeyMetric.BLOOD_OXYGEN -> "spo2"
+    KeyMetric.SKIN_TEMP -> "skin"
+    else -> null
+}
+
+/**
+ * The vital's place in the wearer's own range and the words for it ("usually 75–89 ms"). Null on the typical adult range,
+ * where the tile keeps its trend, and when the Health tab shows another figure than the tile: a scale under a number
+ * must be that number's.
+ */
+@Composable
+private fun rememberUsualMark(vital: com.noop.ui.Vital?, shown: String?): Pair<com.noop.core.CoreForgeDisplay.UsualBand, String>? {
+    val band by androidx.compose.runtime.produceState<com.noop.core.CoreForgeDisplay.UsualBand?>(null, vital) {
+        value = vital?.let { v -> withContext(Dispatchers.IO) { resolveVitalBand(v) } }
+    }
+    val v = vital ?: return null
+    val value = v.value ?: return null
+    val b = band?.takeIf { it.personal } ?: return null
+    if (v.format(value) != shown) return null
+    return b to com.noop.core.StudioText.t("usually %@", "${v.format(b.low)}–${v.format(b.high)} ${v.unit}")
 }
 
 /**
@@ -1569,6 +1619,8 @@ private fun WidgetGallery(cycleOn: Boolean, onAdd: (TodayWidget) -> Unit, onClos
                 if (ageless) Entry(Icons.Rounded.HourglassBottom, agelessTitle, stringResource(R.string.forge_al_small_sub), w(TodayWidget.Kind.AgeLess)) else null,
                 if (ageless) Entry(Icons.Rounded.HourglassBottom, agelessTitle, stringResource(R.string.forge_al_wide_sub), w(TodayWidget.Kind.AgeLess, wide = true)) else null,
                 Entry(Icons.Rounded.Bedtime, stringResource(R.string.forge_g_last_night), stringResource(R.string.forge_g_last_night_sub), w(TodayWidget.Kind.LastNight)),
+                Entry(Icons.Rounded.KingBed, com.noop.core.StudioText.t("Sleep duration"),
+                      com.noop.core.StudioText.t("Wide · seven nights against your usual"), w(TodayWidget.Kind.SleepWeek)),
                 Entry(Icons.Rounded.CalendarMonth, stringResource(R.string.forge_g_week_plan), stringResource(R.string.forge_g_week_plan_sub), w(TodayWidget.Kind.WeekPlan)),
                 Entry(Icons.Rounded.Terrain, stringResource(R.string.forge_dg_title), stringResource(R.string.forge_dg_sub), w(TodayWidget.Kind.DietGoal)),
                 if (coach) Entry(Icons.Rounded.ChatBubble, stringResource(R.string.forge_g_coach_note), stringResource(R.string.forge_g_coach_note_sub), w(TodayWidget.Kind.CoachNote)) else null,

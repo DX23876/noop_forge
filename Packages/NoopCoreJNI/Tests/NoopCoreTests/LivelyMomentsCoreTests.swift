@@ -13,8 +13,8 @@ final class LivelyMomentsCoreTests: XCTestCase {
         let calendar = Calendar.current
         let end = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_765_526_400)).addingTimeInterval(8 * 3_600)
         let night = LivelyMoments.Night(end: end, asleepMinutes: 432)
-        let usual = delta.map { Array(repeating: 432.0 - Double($0), count: 10) } ?? []
-        return LivelyMoments.morning(latest: night, previousAsleep: usual, answer: answer, yesterdayAnswer: yesterday,
+        let usual = delta.map { 432.0 - Double($0) }
+        return LivelyMoments.morning(latest: night, usualAsleep: usual, answer: answer, yesterdayAnswer: yesterday,
                                      now: night.end.addingTimeInterval(3_600), calendar: calendar)!
     }
 
