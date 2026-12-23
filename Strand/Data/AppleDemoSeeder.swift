@@ -760,6 +760,7 @@ enum AppleDemoSeeder {
 
         let routines = [push, pull, legs]
         for routine in routines { try await store.upsertTrainingRoutine(routine) }
+        try await DemoDataset.seedTrainingChanges(store: store, today: Date())
         // A plain three-day week, plus the rest days that make a plan readable.
         try await store.replaceTrainingSchedule([
             .tuesday: [push.id], .thursday: [pull.id], .saturday: [legs.id],

@@ -172,8 +172,10 @@ struct TrainingChangeRow: Encodable, Equatable, Identifiable {
     let at: Int
     let title: String
     let line: String
+    let isUndone: Bool
 
     init(_ change: TrainingChange) {
+        isUndone = change.undoneAt != nil
         id = change.id.uuidString
         at = change.at
         switch change.source {
@@ -558,11 +560,22 @@ enum StrengthRoundText {
         }
     }
 
+    /// What a routine is called in the library, where nothing around it says which sport it belongs to.
     static func enduranceTitles(_ sport: EnduranceStrength.Sport) -> [String] {
-        (1...2).map { Self.sport(sport) + " \($0)" }
+        (1...2).map { number in
+            switch sport {
+            case .running: return String(localized: "Strength for running \(number)")
+            case .cycling: return String(localized: "Strength for cycling \(number)")
+            case .triathlon: return String(localized: "Strength for triathlon \(number)")
+            }
+        }
     }
     static func mobilityTitle(_ sport: EnduranceStrength.Sport) -> String {
-        Self.sport(sport) + ": " + String(localized: "loosen up")
+        switch sport {
+        case .running: return String(localized: "Loosen up after running")
+        case .cycling: return String(localized: "Loosen up after cycling")
+        case .triathlon: return String(localized: "Loosen up after training")
+        }
     }
 
     /// What the page rests on, behind its info symbol.

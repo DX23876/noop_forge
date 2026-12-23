@@ -99,7 +99,9 @@ final class StrengthRoundStoreTests: XCTestCase {
         title = try await store.trainingRoutines()[0].title
         XCTAssertEqual(title, "A")
         undone = try await store.undoTrainingChange(id: change.id, now: 9)
-        XCTAssertFalse(undone, "it is gone from the list")
+        XCTAssertFalse(undone, "it was taken back already")
+        let listed = try await store.trainingChanges()
+        XCTAssertEqual(listed.map(\.undoneAt), [9], "it stays in the list and says so")
     }
 
     func testAnEditSinceStopsTheUndo() async throws {

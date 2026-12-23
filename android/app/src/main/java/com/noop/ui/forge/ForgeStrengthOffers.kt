@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -131,10 +132,16 @@ private fun DayOffer(day: CoreStrengthRound.Day, state: StrengthRoundState) {
 private fun Offer(item: CoreStrengthRound.Item, take: () -> Unit, keep: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         StrengthWords(item.title, item.line)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val takeIt = StudioText.t("Take it")
-            StrengthButton(takeIt, Modifier.weight(1f), description = "$takeIt, ${item.title}", onClick = take)
-            StrengthButton(StudioText.t("Keep my plan"), Modifier.weight(1f), tinted = false, onClick = keep)
+        val takeIt = StudioText.t("Take it")
+        val said = "$takeIt, ${item.title}"
+        // "Keep my plan" keeps its words on one line and "Take it" fills the rest; with large text one stands under
+        // the other.
+        if (LocalDensity.current.fontScale > 1.3f) {
+            StrengthButton(takeIt, Modifier.fillMaxWidth(), description = said, onClick = take)
+            StrengthButton(StudioText.t("Keep my plan"), Modifier.fillMaxWidth(), tinted = false, onClick = keep)
+        } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StrengthButton(takeIt, Modifier.weight(1f), description = said, onClick = take)
+            StrengthButton(StudioText.t("Keep my plan"), tinted = false, onClick = keep)
         }
     }
 }

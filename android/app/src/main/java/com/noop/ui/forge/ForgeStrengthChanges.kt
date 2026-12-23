@@ -83,6 +83,7 @@ private fun StrengthChangeRow(row: CoreStrengthRound.ChangeRow, refused: Boolean
             if (refused) Text(StudioText.t("Edited since, so it stays as it is."), color = Forge.colors.text,
                               style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold))
         }
-        StrengthRowAction(StudioText.t("Undo"), description = StudioText.t("Undo") + ", " + row.title, onClick = onUndo)
+        if (row.isUndone) Text(StudioText.t("Taken back"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        else StrengthRowAction(StudioText.t("Undo"), description = StudioText.t("Undo") + ", " + row.title, onClick = onUndo)
     }
 }

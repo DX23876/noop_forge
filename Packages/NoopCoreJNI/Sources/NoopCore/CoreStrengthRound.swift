@@ -238,6 +238,8 @@ enum CoreStrengthRound {
         let holdText: String?
         /// The set a running timed set belongs to, nil without one.
         let timedSetId: String?
+        /// When that set's time is up, nil without one or while it is paused: what a notification is set to.
+        let timedEndsAtTs: Int?
         let rules: RestTimerRules
     }
 
@@ -259,9 +261,11 @@ enum CoreStrengthRound {
            let holdS = set.holdPerRepS, let reps = ProgressionReference.reps(of: set) {
             hold = RepetitionHold(reps: reps, holdS: holdS).moment(elapsed: NativeWorkoutEngine.timedSeconds(timer, now: now))
         }
+        let timed = draft.timer.flatMap { $0.kind == .timedSet ? $0 : nil }
         return Clock(circuits: circuits, timerRemaining: reading?.remaining, timerOver: reading?.over, hold: hold,
                      holdText: hold.map(StrengthRoundText.hold),
-                     timedSetId: draft.timer.flatMap { $0.kind == .timedSet ? $0.setId?.uuidString : nil }, rules: rules)
+                     timedSetId: timed?.setId?.uuidString,
+                     timedEndsAtTs: timed.flatMap { $0.pausedRemainingSeconds == nil ? $0.endsAtTs : nil }, rules: rules)
     }
 
     private static func history(_ store: WhoopStore, _ reader: StoreReader, _ args: [String: Any]) async -> ResolvedStrengthHistory {

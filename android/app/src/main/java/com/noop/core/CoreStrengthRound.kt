@@ -112,10 +112,11 @@ object CoreStrengthRound {
 
     // MARK: Changes
 
-    data class ChangeRow(val id: String, val at: Long, val title: String, val line: String)
+    data class ChangeRow(val id: String, val at: Long, val title: String, val line: String, val isUndone: Boolean = false)
 
     fun changes(): List<ChangeRow>? = list("changeRows")?.objects()?.map {
-        ChangeRow(it.getString("id"), it.getLong("at"), it.getString("title"), it.getString("line"))
+        ChangeRow(it.getString("id"), it.getLong("at"), it.getString("title"), it.getString("line"),
+                  it.optBoolean("isUndone"))
     }
 
     fun undo(changeId: String) = ok("undoChange", JSONObject().put("id", changeId))
@@ -219,7 +220,9 @@ object CoreStrengthRound {
         val kind: String get() = plan.optString("kind")
     }
     /** A timed set that runs: the seconds left, or past its end, and the held repetition in words. */
-    data class TimedSet(val setId: String, val remaining: Int?, val over: Int?, val hold: String?)
+    data class TimedSet(val setId: String, val remaining: Int?, val over: Int?, val hold: String?,
+                        /** Epoch seconds when its time is up, null while it is paused. */
+                        val endsAtTs: Long? = null)
     data class Clock(val circuits: List<Circuit>, val timed: TimedSet?)
 
     fun clock(): Clock? = obj("clock", JSONObject().put("now", System.currentTimeMillis() / 1000))?.let(::parseClock)
@@ -235,7 +238,8 @@ object CoreStrengthRound {
                                       m.optBoolean("isResting"), m.int("stretchRemaining"), m.optBoolean("isOver"))
                     })
         },
-        o.text("timedSetId")?.let { TimedSet(it, o.int("timerRemaining"), o.int("timerOver"), o.text("holdText")) })
+        o.text("timedSetId")?.let { TimedSet(it, o.int("timerRemaining"), o.int("timerOver"), o.text("holdText"),
+                                                 o.optLong("timedEndsAtTs").takeIf { t -> t > 0 }) })
 
     // MARK: Parsing
 

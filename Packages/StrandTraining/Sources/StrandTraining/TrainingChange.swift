@@ -19,18 +19,21 @@ public struct TrainingChange: Identifiable, Codable, Equatable, Sendable {
     public var planId: String?
     public var planBefore: String?
     public var planAfter: String?
+    /// When it was taken back. It stays in the list then, so that the wearer sees what became of it.
+    public var undoneAt: Int?
 
     public init(id: UUID = UUID(), at: Int, source: Source, routinesBefore: [TrainingRoutine] = [],
                 routinesAfter: [TrainingRoutine] = [], planId: String? = nil, planBefore: String? = nil,
-                planAfter: String? = nil) {
+                planAfter: String? = nil, undoneAt: Int? = nil) {
         self.id = id; self.at = at; self.source = source
         self.routinesBefore = routinesBefore; self.routinesAfter = routinesAfter
         self.planId = planId; self.planBefore = planBefore; self.planAfter = planAfter
+        self.undoneAt = undoneAt
     }
 
     public enum Undo: Equatable, Sendable {
         case restore(routines: [TrainingRoutine], delete: [UUID], plan: PlanRestore?)
-        /// Something was edited, deleted or started since.
+        /// Something was edited, deleted or started since, or the change was taken back already.
         case changedSince
     }
 
@@ -42,6 +45,7 @@ public struct TrainingChange: Identifiable, Codable, Equatable, Sendable {
     /// What taking the change back does to the present routines and the present plan row. `planIsDraft` false means the
     /// wearer has started the plan, which is a decision of its own.
     public func undo(routines: [TrainingRoutine], plan: String?, planIsDraft: Bool, now: Int) -> Undo {
+        guard undoneAt == nil else { return .changedSince }
         let present = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for after in routinesAfter {
             guard let current = present[after.id], Self.same(current, after) else { return .changedSince }

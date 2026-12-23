@@ -118,6 +118,8 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertTrue(ok(undone))
         routines = try await store.trainingRoutines()
         XCTAssertEqual(routines.first?.exercises.map(\.exerciseId), [kept.exerciseId])
+        let rows = try await call("changeRows", [:], store, reader) as? [[String: Any]]
+        XCTAssertEqual(rows?.map { $0["isUndone"] as? Bool }, [true])
     }
 
     func testACircuitRunsThroughTheDraftChanges() async throws {
@@ -167,8 +169,11 @@ final class CoreStrengthRoundTests: XCTestCase {
         let clock = try await call("clock", [:], store, reader) as? [String: Any]
         XCTAssertEqual(clock?["timedSetId"] as? String, set.id.uuidString)
         XCTAssertNotNil(clock?["holdText"])
+        XCTAssertGreaterThan(clock?["timedEndsAtTs"] as? Int ?? 0, Int(Date().timeIntervalSince1970), "what the notification is set to")
         let paused = await CoreTraining.changeDraft(store: store, args: ["change": "togglePause"])
         XCTAssertNotNil(paused?.timer?.pausedRemainingSeconds, "the workout's pause holds the timed set too")
+        let still = try await call("clock", [:], store, reader) as? [String: Any]
+        XCTAssertNil(still?["timedEndsAtTs"], "a paused set has no end to announce")
         _ = await CoreTraining.changeDraft(store: store, args: ["change": "togglePause"])
         let step = await CoreTraining.strapStep(store: store)
         XCTAssertEqual(step.outcome, "completed")

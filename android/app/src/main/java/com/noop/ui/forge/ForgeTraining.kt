@@ -1377,11 +1377,23 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             clock = read
             val now = read?.timed?.remaining
             // The set's time is up: said once, on the phone and on the wrist, and the set stays until it is finished.
-            if ((left ?: 0) > 0 && now == 0) { timerEnded(context); strap?.confirm?.invoke() }
+            // With the page away the notification says it, and buzzes the wrist when it may.
+            if ((left ?: 0) > 0 && now == 0) {
+                timerEnded(context)
+                if (!RestNotification.reachesStrap(context)) strap?.confirm?.invoke()
+            }
             left = now
             if (draftNow.paused || (read?.timed == null && read?.circuits?.none { it.isRunning } != false)) break
             delay(1_000)
         }
+    }
+    // Its end as a notification too, for a phone that is locked or in another app, as the iPhone sets it. It outlives this
+    // page while the set runs, and goes when the set is finished, paused or thrown away.
+    val timedEnd = clock?.timed?.endsAtTs
+    LaunchedEffect(draftNow?.timedSetId, draftNow?.paused, timedEnd) {
+        if (draftNow == null) return@LaunchedEffect
+        if (draftNow.timedSetId == null || draftNow.paused) RestNotification.cancelTimedSet(context)
+        else if (timedEnd != null && timedEnd * 1000 > System.currentTimeMillis()) RestNotification.scheduleTimedSet(context, timedEnd * 1000)
     }
     /** Finishes the running timed set and starts the rest that follows it, as ticking a set does. */
     fun finishTimedSet() {
@@ -1529,6 +1541,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         val outcome = finished?.outcome ?: CoreTraining.Finish.NO_CORE
         val ble = (context.applicationContext as NoopApplication).ble
         if (outcome == CoreTraining.Finish.SAVED) {
+            RestNotification.cancelTimedSet(context)
             ble.externalLog("Training: workout saved — $shape")
             // Every reader of the store reads again, the goal cards included: without it the tab kept "no workouts
             // this week" and the goal at 0/4 after a saved session (emulator walk-through 2026-11-27).
@@ -1883,6 +1896,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             text = { Text(stringResource(R.string.forge_lg_discard_msg)) },
             confirmButton = { TextButton(onClick = {
                 confirmingDiscard = false
+                RestNotification.cancelTimedSet(context)
                 scope.launch { core(context) { CoreTraining.discard(d.id) }; onClose() }
             }) { Text(stringResource(R.string.forge_lg_discard), color = ForgeTokens.Color.systemRed.resolve()) } },
             dismissButton = { TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(R.string.forge_lg_keep)) } })

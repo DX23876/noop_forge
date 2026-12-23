@@ -92,6 +92,35 @@ class RestTimerTest {
         RestNotification.cancel(context)
     }
 
+    /** A timed set shares the rest's alarm: said by the page while it is seen, and withdrawn without touching a rest. */
+    @Test fun aTimedSetIsSilentOnThePageAndItsCancelLeavesARestAlone() {
+        val end = System.currentTimeMillis() + 60_000L
+        val id = RestNotification.activeChannel(context)
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        NotifPrefs.setChannelEnabled(context, context.packageName, id, true)
+        val played = mutableListOf<String>()
+        fun fire(time: Long) = RestNotification.deliver(context, time) { played.add(it) }
+        RestNotification.loggerOnScreen = true
+        try {
+            RestNotification.scheduleTimedSet(context, end)
+            fire(end)
+            assertTrue(played.isEmpty())
+            RestNotification.schedule(context, end + 1_000, end + 1_000)
+            RestNotification.cancelTimedSet(context)
+            fire(end + 1_000)
+            assertEquals(listOf(id), played)
+            RestNotification.scheduleTimedSet(context, end + 2_000)
+            RestNotification.cancelTimedSet(context)
+            RestNotification.loggerOnScreen = false
+            fire(end + 2_000)
+            assertEquals(listOf(id), played)
+            assertTrue(manager.activeNotifications.isEmpty())
+        } finally {
+            RestNotification.loggerOnScreen = false
+            RestNotification.cancel(context)
+        }
+    }
+
     @Test fun eachSoundAndVibrationCombinationHasItsOwnChannel() {
         val ids = listOf(true, false).flatMap { s -> listOf(true, false).map { h -> RestNotification.channelId(s, h) } }
         assertEquals(4, ids.toSet().size)

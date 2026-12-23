@@ -67,19 +67,38 @@ struct StrengthOffersCard: View {
         VStack(alignment: .leading, spacing: 10) {
             if !isFirst { ForgeRowDivider(inset: 0).padding(.vertical, 6) }
             words(title, line)
-            HStack(spacing: 10) {
-                Button(action: take) {
-                    Text("Take it").font(.system(.callout, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 32)
+            // "Keep my plan" keeps its words on one line and "Take it" fills the rest; with large text one stands
+            // under the other.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    takeButton(title, take)
+                    keepButton(keep)
                 }
-                .tint(ForgeColor.trainingAccent)
-                .accessibilityLabel(Text(title))
-                .accessibilityHint(Text("Take it"))
-                Button(action: keep) {
-                    Text("Keep my plan").font(.system(.callout)).frame(maxWidth: .infinity, minHeight: 32)
+                VStack(spacing: 10) {
+                    takeButton(title, take)
+                    keepButton(keep, fills: true)
                 }
             }
             .buttonStyle(.bordered)
         }
+    }
+
+    private func takeButton(_ title: String, _ take: @escaping () -> Void) -> some View {
+        Button(action: take) {
+            Text("Take it").font(.system(.callout, weight: .semibold)).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+        }
+        .tint(ForgeColor.trainingAccent)
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(Text("Take it"))
+    }
+
+    /// Neutral grey: the one colour to press is the offer's.
+    private func keepButton(_ keep: @escaping () -> Void, fills: Bool = false) -> some View {
+        Button(action: keep) {
+            Text("Keep my plan").font(.system(.callout)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
+        }
+        .tint(ForgeColor.secondary)
     }
 
     private func words(_ title: String, _ line: String) -> some View {
