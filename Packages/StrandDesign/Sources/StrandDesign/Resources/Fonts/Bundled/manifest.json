@@ -1,0 +1,2067 @@
+{
+ "sourceCommit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+ "scriptsSource": "computed from each font's cmap with fontTools (latin A-Za-z; latin-ext Polish/Latin Ext-A sample; cyrillic U+0410-044F; greek U+0391-03C9; vietnamese sample)",
+ "tabularFiguresSource": "tnum GSUB feature present (fontTools); false = no tnum feature",
+ "families": [
+  {
+   "family": "Inter",
+   "directory": "Inter",
+   "files": [
+    "Inter[opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Inter[opsz,wght].ttf",
+     "sizeBytes": 876576,
+     "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 876576,
+   "sourceDir": "ofl/inter"
+  },
+  {
+   "family": "DM Sans",
+   "directory": "DMSans",
+   "files": [
+    "DMSans[opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "DMSans[opsz,wght].ttf",
+     "sizeBytes": 240164,
+     "sha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 1000,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 240164,
+   "sourceDir": "ofl/dmsans"
+  },
+  {
+   "family": "Manrope",
+   "directory": "Manrope",
+   "files": [
+    "Manrope[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Manrope[wght].ttf",
+     "sizeBytes": 164700,
+     "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 164700,
+   "sourceDir": "ofl/manrope"
+  },
+  {
+   "family": "Plus Jakarta Sans",
+   "directory": "PlusJakartaSans",
+   "files": [
+    "PlusJakartaSans[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "PlusJakartaSans[wght].ttf",
+     "sizeBytes": 176288,
+     "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 176288,
+   "sourceDir": "ofl/plusjakartasans"
+  },
+  {
+   "family": "Outfit",
+   "directory": "Outfit",
+   "files": [
+    "Outfit[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Outfit[wght].ttf",
+     "sizeBytes": 110884,
+     "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 110884,
+   "sourceDir": "ofl/outfit"
+  },
+  {
+   "family": "Instrument Sans",
+   "directory": "InstrumentSans",
+   "files": [
+    "InstrumentSans[wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "InstrumentSans[wdth,wght].ttf",
+     "sizeBytes": 194336,
+     "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 194336,
+   "sourceDir": "ofl/instrumentsans"
+  },
+  {
+   "family": "Figtree",
+   "directory": "Figtree",
+   "files": [
+    "Figtree[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Figtree[wght].ttf",
+     "sizeBytes": 62712,
+     "sha256": "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 62712,
+   "sourceDir": "ofl/figtree"
+  },
+  {
+   "family": "Work Sans",
+   "directory": "WorkSans",
+   "files": [
+    "WorkSans[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "WorkSans[wght].ttf",
+     "sizeBytes": 361072,
+     "sha256": "f50f61f2ba738e239442d40bf1069adb195c224b6a5a73a581fc2f3ed62a9f63"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 361072,
+   "sourceDir": "ofl/worksans"
+  },
+  {
+   "family": "Public Sans",
+   "directory": "PublicSans",
+   "files": [
+    "PublicSans[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "PublicSans[wght].ttf",
+     "sizeBytes": 103316,
+     "sha256": "d75a7dc1a27eb9e336d5b33f55489d2ecb5621bf694d5c43b2415bce2ca830a8"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 103316,
+   "sourceDir": "ofl/publicsans"
+  },
+  {
+   "family": "Hanken Grotesk",
+   "directory": "HankenGrotesk",
+   "files": [
+    "HankenGrotesk[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "HankenGrotesk[wght].ttf",
+     "sizeBytes": 132892,
+     "sha256": "813b3f8fa0965405669a89b38e51bbefd95eef6b8e20d1cb2d8c10cce062662f"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 132892,
+   "sourceDir": "ofl/hankengrotesk"
+  },
+  {
+   "family": "Albert Sans",
+   "directory": "AlbertSans",
+   "files": [
+    "AlbertSans[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "AlbertSans[wght].ttf",
+     "sizeBytes": 129000,
+     "sha256": "8fe5d4cf5822d7096d4d17ad781c90f97c745ac13a22be619db74966fba45fda"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 129000,
+   "sourceDir": "ofl/albertsans"
+  },
+  {
+   "family": "Onest",
+   "directory": "Onest",
+   "files": [
+    "Onest[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Onest[wght].ttf",
+     "sizeBytes": 193056,
+     "sha256": "966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 193056,
+   "sourceDir": "ofl/onest"
+  },
+  {
+   "family": "Rethink Sans",
+   "directory": "RethinkSans",
+   "files": [
+    "RethinkSans[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "RethinkSans[wght].ttf",
+     "sizeBytes": 120588,
+     "sha256": "c700224149f9248587ccb1e1482bb01c1c779076c8c593720838877ad9643347"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 120588,
+   "sourceDir": "ofl/rethinksans"
+  },
+  {
+   "family": "Karla",
+   "directory": "Karla",
+   "files": [
+    "Karla[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Karla[wght].ttf",
+     "sizeBytes": 94016,
+     "sha256": "ed3ca4cd9bdd899c543927c30bf5ff50706b24b3f2b7328e64b25f7d2a9d23dc"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 94016,
+   "sourceDir": "ofl/karla"
+  },
+  {
+   "family": "Space Grotesk",
+   "directory": "SpaceGrotesk",
+   "files": [
+    "SpaceGrotesk[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "SpaceGrotesk[wght].ttf",
+     "sizeBytes": 136676,
+     "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 136676,
+   "sourceDir": "ofl/spacegrotesk"
+  },
+  {
+   "family": "Bricolage Grotesque",
+   "directory": "BricolageGrotesque",
+   "files": [
+    "BricolageGrotesque[opsz,wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "BricolageGrotesque[opsz,wdth,wght].ttf",
+     "sizeBytes": 408496,
+     "sha256": "413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 408496,
+   "sourceDir": "ofl/bricolagegrotesque"
+  },
+  {
+   "family": "Epilogue",
+   "directory": "Epilogue",
+   "files": [
+    "Epilogue[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Epilogue[wght].ttf",
+     "sizeBytes": 202996,
+     "sha256": "012f651b45f47c10c7714cb7e3f2f7d9ccb7f235a2cc72c6b273ddc735705c67"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 202996,
+   "sourceDir": "ofl/epilogue"
+  },
+  {
+   "family": "Urbanist",
+   "directory": "Urbanist",
+   "files": [
+    "Urbanist[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Urbanist[wght].ttf",
+     "sizeBytes": 84840,
+     "sha256": "748362d51eb276840e9f0023cd2d98299bf709a95fb3a5ae4ffcb624c638ebb9"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin"
+   ],
+   "hasGermanPolishGlyphs": false,
+   "tabularFigures": false,
+   "sizeBytes": 84840,
+   "sourceDir": "ofl/urbanist"
+  },
+  {
+   "family": "Red Hat Display",
+   "directory": "RedHatDisplay",
+   "files": [
+    "RedHatDisplay[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "RedHatDisplay[wght].ttf",
+     "sizeBytes": 98360,
+     "sha256": "46c9d4c4a2415e7e72020b318f5cda2bcbc9018d78b1a67e480a76d8d6e4b379"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 98360,
+   "sourceDir": "ofl/redhatdisplay"
+  },
+  {
+   "family": "Wix Madefor Display",
+   "directory": "WixMadeforDisplay",
+   "files": [
+    "WixMadeforDisplay[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "WixMadeforDisplay[wght].ttf",
+     "sizeBytes": 159752,
+     "sha256": "5cab84cd1f7231a866e59ee34245c9ca95cf23984d6b7d79132b3ffac2ef821f"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 159752,
+   "sourceDir": "ofl/wixmadefordisplay"
+  },
+  {
+   "family": "Afacad",
+   "directory": "Afacad",
+   "files": [
+    "Afacad[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Afacad[wght].ttf",
+     "sizeBytes": 117456,
+     "sha256": "89513fc375cafeecca81110f6a3ef5882d7ac2d871a365b6c93bbfa6039b8230"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 117456,
+   "sourceDir": "ofl/afacad"
+  },
+  {
+   "family": "Kumbh Sans",
+   "directory": "KumbhSans",
+   "files": [
+    "KumbhSans[YOPQ,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "KumbhSans[YOPQ,wght].ttf",
+     "sizeBytes": 118796,
+     "sha256": "f29b8814e682a1524c1b6cad866700c844c287c2df1f6d362dcaec4cc75dadf9"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 118796,
+   "sourceDir": "ofl/kumbhsans"
+  },
+  {
+   "family": "Geologica",
+   "directory": "Geologica",
+   "files": [
+    "Geologica[CRSV,SHRP,slnt,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Geologica[CRSV,SHRP,slnt,wght].ttf",
+     "sizeBytes": 348640,
+     "sha256": "9124d9e88ac6c11d761f35241713a51d68e2c4ebedce0edaca834717a00959ec"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 348640,
+   "sourceDir": "ofl/geologica"
+  },
+  {
+   "family": "Lexend",
+   "directory": "Lexend",
+   "files": [
+    "Lexend[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Lexend[wght].ttf",
+     "sizeBytes": 175756,
+     "sha256": "3add53e641fbc81da64da4bb254285e2831b52b029527bc0714e2b9610832ee6"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 175756,
+   "sourceDir": "ofl/lexend"
+  },
+  {
+   "family": "Gabarito",
+   "directory": "Gabarito",
+   "files": [
+    "Gabarito[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Gabarito[wght].ttf",
+     "sizeBytes": 158144,
+     "sha256": "8650e2bd7747f7d74619fd7aecbcb0309e6f37b7964024f3fb15ae4833b67ca5"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 158144,
+   "sourceDir": "ofl/gabarito"
+  },
+  {
+   "family": "Nunito",
+   "directory": "Nunito",
+   "files": [
+    "Nunito[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Nunito[wght].ttf",
+     "sizeBytes": 276932,
+     "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 1000,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 276932,
+   "sourceDir": "ofl/nunito"
+  },
+  {
+   "family": "Quicksand",
+   "directory": "Quicksand",
+   "files": [
+    "Quicksand[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Quicksand[wght].ttf",
+     "sizeBytes": 124824,
+     "sha256": "39c9b64223561f56aaff6062a6f04063c4fc86809ad6768722c06614d977e1cc"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 124824,
+   "sourceDir": "ofl/quicksand"
+  },
+  {
+   "family": "Comfortaa",
+   "directory": "Comfortaa",
+   "files": [
+    "Comfortaa[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Comfortaa[wght].ttf",
+     "sizeBytes": 201756,
+     "sha256": "0fc3f45dc48b614db9c39181502544b37217ecbf8bee2fb35886992bc96c5bd3"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 201756,
+   "sourceDir": "ofl/comfortaa"
+  },
+  {
+   "family": "Varela Round",
+   "directory": "VarelaRound",
+   "files": [
+    "VarelaRound-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "VarelaRound-Regular.ttf",
+     "sizeBytes": 132748,
+     "sha256": "e1e47eb66dbc2ddc106661338e712d9176c9e83c669a82fde155324823d03aa2"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 132748,
+   "sourceDir": "ofl/varelaround"
+  },
+  {
+   "family": "Fredoka",
+   "directory": "Fredoka",
+   "files": [
+    "Fredoka[wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Fredoka[wdth,wght].ttf",
+     "sizeBytes": 159184,
+     "sha256": "2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 700,
+   "scripts": [
+    "latin"
+   ],
+   "hasGermanPolishGlyphs": false,
+   "tabularFigures": false,
+   "sizeBytes": 159184,
+   "sourceDir": "ofl/fredoka"
+  },
+  {
+   "family": "Mulish",
+   "directory": "Mulish",
+   "files": [
+    "Mulish[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Mulish[wght].ttf",
+     "sizeBytes": 211988,
+     "sha256": "00f1105796291a2fdda117a0fc7f25d8e68f8010cdbb34a411f60b3bd57717ac"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 1000,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 211988,
+   "sourceDir": "ofl/mulish"
+  },
+  {
+   "family": "Maven Pro",
+   "directory": "MavenPro",
+   "files": [
+    "MavenPro[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "MavenPro[wght].ttf",
+     "sizeBytes": 87944,
+     "sha256": "bc994ed80baaec6ea61d7cb631f49466a1deb29d4363138021a96931f9faae9a"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 87944,
+   "sourceDir": "ofl/mavenpro"
+  },
+  {
+   "family": "Readex Pro",
+   "directory": "ReadexPro",
+   "files": [
+    "ReadexPro[HEXP,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "ReadexPro[HEXP,wght].ttf",
+     "sizeBytes": 278544,
+     "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 160,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 278544,
+   "sourceDir": "ofl/readexpro"
+  },
+  {
+   "family": "Source Sans 3",
+   "directory": "SourceSans3",
+   "files": [
+    "SourceSans3[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "SourceSans3[wght].ttf",
+     "sizeBytes": 646340,
+     "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 646340,
+   "sourceDir": "ofl/sourcesans3"
+  },
+  {
+   "family": "Open Sans",
+   "directory": "OpenSans",
+   "files": [
+    "OpenSans[wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "OpenSans[wdth,wght].ttf",
+     "sizeBytes": 532636,
+     "sha256": "36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 532636,
+   "sourceDir": "ofl/opensans"
+  },
+  {
+   "family": "Nunito Sans",
+   "directory": "NunitoSans",
+   "files": [
+    "NunitoSans[YTLC,opsz,wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "NunitoSans[YTLC,opsz,wdth,wght].ttf",
+     "sizeBytes": 571240,
+     "sha256": "f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 1000,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 571240,
+   "sourceDir": "ofl/nunitosans"
+  },
+  {
+   "family": "Overpass",
+   "directory": "Overpass",
+   "files": [
+    "Overpass[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Overpass[wght].ttf",
+     "sizeBytes": 318700,
+     "sha256": "970717df17a7f9911dee45f60695d05bfa9d745fa0a11fc5c348371fa21f0073"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 318700,
+   "sourceDir": "ofl/overpass"
+  },
+  {
+   "family": "Asap",
+   "directory": "Asap",
+   "files": [
+    "Asap[wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Asap[wdth,wght].ttf",
+     "sizeBytes": 376764,
+     "sha256": "7bf29bcab72f7d00de600e964a3fc206620050d8448ddd976822378d0fe18028"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 376764,
+   "sourceDir": "ofl/asap"
+  },
+  {
+   "family": "IBM Plex Sans",
+   "directory": "IBMPlexSans",
+   "files": [
+    "IBMPlexSans[wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "IBMPlexSans[wdth,wght].ttf",
+     "sizeBytes": 537244,
+     "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 537244,
+   "sourceDir": "ofl/ibmplexsans"
+  },
+  {
+   "family": "Instrument Serif",
+   "directory": "InstrumentSerif",
+   "files": [
+    "InstrumentSerif-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "InstrumentSerif-Regular.ttf",
+     "sizeBytes": 70012,
+     "sha256": "498efd461f6ddfcb7a111bf9a565709d2085d48201d501ead960d93e84ffbb88"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 70012,
+   "sourceDir": "ofl/instrumentserif"
+  },
+  {
+   "family": "Fraunces",
+   "directory": "Fraunces",
+   "files": [
+    "Fraunces[SOFT,WONK,opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Fraunces[SOFT,WONK,opsz,wght].ttf",
+     "sizeBytes": 360440,
+     "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 360440,
+   "sourceDir": "ofl/fraunces"
+  },
+  {
+   "family": "Lora",
+   "directory": "Lora",
+   "files": [
+    "Lora[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Lora[wght].ttf",
+     "sizeBytes": 212196,
+     "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 212196,
+   "sourceDir": "ofl/lora"
+  },
+  {
+   "family": "Newsreader",
+   "directory": "Newsreader",
+   "files": [
+    "Newsreader[opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Newsreader[opsz,wght].ttf",
+     "sizeBytes": 451664,
+     "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 451664,
+   "sourceDir": "ofl/newsreader"
+  },
+  {
+   "family": "Crimson Pro",
+   "directory": "CrimsonPro",
+   "files": [
+    "CrimsonPro[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "CrimsonPro[wght].ttf",
+     "sizeBytes": 246324,
+     "sha256": "16aa9fb7300a93637da51fac03a071b2ff08b6bbf65f99c794c25f040b58af6a"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 246324,
+   "sourceDir": "ofl/crimsonpro"
+  },
+  {
+   "family": "Petrona",
+   "directory": "Petrona",
+   "files": [
+    "Petrona[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Petrona[wght].ttf",
+     "sizeBytes": 218572,
+     "sha256": "0ede77fbf726541cf93ece7b721a7b069f004cb413ab205f74963560015ab075"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 218572,
+   "sourceDir": "ofl/petrona"
+  },
+  {
+   "family": "Gelasio",
+   "directory": "Gelasio",
+   "files": [
+    "Gelasio[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Gelasio[wght].ttf",
+     "sizeBytes": 168556,
+     "sha256": "4daecea457258c9ebeb8bc99ed3fd24353618bfad3ea4b93fa0b5d0468fc04e4"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 168556,
+   "sourceDir": "ofl/gelasio"
+  },
+  {
+   "family": "Libre Baskerville",
+   "directory": "LibreBaskerville",
+   "files": [
+    "LibreBaskerville[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "LibreBaskerville[wght].ttf",
+     "sizeBytes": 171900,
+     "sha256": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 171900,
+   "sourceDir": "ofl/librebaskerville"
+  },
+  {
+   "family": "Bitter",
+   "directory": "Bitter",
+   "files": [
+    "Bitter[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Bitter[wght].ttf",
+     "sizeBytes": 328636,
+     "sha256": "ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 328636,
+   "sourceDir": "ofl/bitter"
+  },
+  {
+   "family": "Literata",
+   "directory": "Literata",
+   "files": [
+    "Literata[opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Literata[opsz,wght].ttf",
+     "sizeBytes": 955132,
+     "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 955132,
+   "sourceDir": "ofl/literata"
+  },
+  {
+   "family": "Source Serif 4",
+   "directory": "SourceSerif4",
+   "files": [
+    "SourceSerif4[opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "SourceSerif4[opsz,wght].ttf",
+     "sizeBytes": 1209508,
+     "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 1209508,
+   "sourceDir": "ofl/sourceserif4"
+  },
+  {
+   "family": "Playfair Display",
+   "directory": "PlayfairDisplay",
+   "files": [
+    "PlayfairDisplay[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "PlayfairDisplay[wght].ttf",
+     "sizeBytes": 300724,
+     "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 300724,
+   "sourceDir": "ofl/playfairdisplay"
+  },
+  {
+   "family": "Bodoni Moda",
+   "directory": "BodoniModa",
+   "files": [
+    "BodoniModa[opsz,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "BodoniModa[opsz,wght].ttf",
+     "sizeBytes": 162104,
+     "sha256": "550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 162104,
+   "sourceDir": "ofl/bodonimoda"
+  },
+  {
+   "family": "DM Serif Display",
+   "directory": "DMSerifDisplay",
+   "files": [
+    "DMSerifDisplay-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "DMSerifDisplay-Regular.ttf",
+     "sizeBytes": 76580,
+     "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 76580,
+   "sourceDir": "ofl/dmserifdisplay"
+  },
+  {
+   "family": "Young Serif",
+   "directory": "YoungSerif",
+   "files": [
+    "YoungSerif-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "YoungSerif-Regular.ttf",
+     "sizeBytes": 106608,
+     "sha256": "42bb2602364b28569fdce5eeb6ab3d81cf8090ba81b211f1229ed69f33155523"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 106608,
+   "sourceDir": "ofl/youngserif"
+  },
+  {
+   "family": "Gloock",
+   "directory": "Gloock",
+   "files": [
+    "Gloock-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Gloock-Regular.ttf",
+     "sizeBytes": 98096,
+     "sha256": "c3a67e0212f7da01764796ae721cb9bab3e122d142354f97cf9c63fb763e6d77"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 98096,
+   "sourceDir": "ofl/gloock"
+  },
+  {
+   "family": "Bebas Neue",
+   "directory": "BebasNeue",
+   "files": [
+    "BebasNeue-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "BebasNeue-Regular.ttf",
+     "sizeBytes": 61400,
+     "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 61400,
+   "sourceDir": "ofl/bebasneue"
+  },
+  {
+   "family": "Oswald",
+   "directory": "Oswald",
+   "files": [
+    "Oswald[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Oswald[wght].ttf",
+     "sizeBytes": 172088,
+     "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 172088,
+   "sourceDir": "ofl/oswald"
+  },
+  {
+   "family": "Antonio",
+   "directory": "Antonio",
+   "files": [
+    "Antonio[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Antonio[wght].ttf",
+     "sizeBytes": 74104,
+     "sha256": "9e95a2258ecdf3e45c72c5bbea1c4cd350e8f7bebc87c9dba53b29b1890b8903"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 74104,
+   "sourceDir": "ofl/antonio"
+  },
+  {
+   "family": "Archivo Narrow",
+   "directory": "ArchivoNarrow",
+   "files": [
+    "ArchivoNarrow[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "ArchivoNarrow[wght].ttf",
+     "sizeBytes": 93304,
+     "sha256": "adbe027f625c8393ae0f6e174e32e233dda485bc3eda5153ce428275394ef97f"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 93304,
+   "sourceDir": "ofl/archivonarrow"
+  },
+  {
+   "family": "Big Shoulders Display",
+   "directory": "BigShouldersDisplay",
+   "files": [
+    "BigShouldersDisplay[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "BigShouldersDisplay[wght].ttf",
+     "sizeBytes": 219532,
+     "sha256": "60e208dc276a1c35fc5b62e94f9fb959c40c11783a9eb7548175c14b1fbeb720"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 219532,
+   "sourceDir": "ofl/bigshouldersdisplay"
+  },
+  {
+   "family": "Alumni Sans",
+   "directory": "AlumniSans",
+   "files": [
+    "AlumniSans[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "AlumniSans[wght].ttf",
+     "sizeBytes": 135884,
+     "sha256": "9255d5201c7aba5bf1bde1e8521f0fee691f0588b83f40db228a5f9bbaacfbc4"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 135884,
+   "sourceDir": "ofl/alumnisans"
+  },
+  {
+   "family": "Staatliches",
+   "directory": "Staatliches",
+   "files": [
+    "Staatliches-Regular.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Staatliches-Regular.ttf",
+     "sizeBytes": 63316,
+     "sha256": "8395212aa4c6c3534bd39a745d956305ff080c3f3ed73ba61e4fbaae951e55cc"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 400,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 63316,
+   "sourceDir": "ofl/staatliches"
+  },
+  {
+   "family": "Roboto Condensed",
+   "directory": "RobotoCondensed",
+   "files": [
+    "RobotoCondensed[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "RobotoCondensed[wght].ttf",
+     "sizeBytes": 371616,
+     "sha256": "dace262afcee68a5276f200d8026c57221735c0118ab5fda8c2c0d3dc409a8d0"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 371616,
+   "sourceDir": "ofl/robotocondensed"
+  },
+  {
+   "family": "Teko",
+   "directory": "Teko",
+   "files": [
+    "Teko[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Teko[wght].ttf",
+     "sizeBytes": 292108,
+     "sha256": "d1321889f262bbbff632e7976349853399cd097b6f382d4b19790c915c13c1ae"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 300,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 292108,
+   "sourceDir": "ofl/teko"
+  },
+  {
+   "family": "JetBrains Mono",
+   "directory": "JetBrainsMono",
+   "files": [
+    "JetBrainsMono[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "JetBrainsMono[wght].ttf",
+     "sizeBytes": 187208,
+     "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 187208,
+   "sourceDir": "ofl/jetbrainsmono"
+  },
+  {
+   "family": "DM Mono",
+   "directory": "DMMono",
+   "files": [
+    "DMMono-Regular.ttf",
+    "DMMono-Medium.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "DMMono-Regular.ttf",
+     "sizeBytes": 49744,
+     "sha256": "55b4c98f123daebb3ed27947ba47b2af00554fc6284d639a540bcef5e6258ad2"
+    },
+    {
+     "name": "DMMono-Medium.ttf",
+     "sizeBytes": 50360,
+     "sha256": "fd327daf461db87b44a87def475d251bf03b997f7c07d9680592d75dbbfaad0b"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 500,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 100104,
+   "sourceDir": "ofl/dmmono"
+  },
+  {
+   "family": "IBM Plex Mono",
+   "directory": "IBMPlexMono",
+   "files": [
+    "IBMPlexMono-Regular.ttf",
+    "IBMPlexMono-Medium.ttf",
+    "IBMPlexMono-Bold.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "IBMPlexMono-Regular.ttf",
+     "sizeBytes": 135580,
+     "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    {
+     "name": "IBMPlexMono-Medium.ttf",
+     "sizeBytes": 136704,
+     "sha256": "a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755"
+    },
+    {
+     "name": "IBMPlexMono-Bold.ttf",
+     "sizeBytes": 137784,
+     "sha256": "ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 410068,
+   "sourceDir": "ofl/ibmplexmono"
+  },
+  {
+   "family": "Space Mono",
+   "directory": "SpaceMono",
+   "files": [
+    "SpaceMono-Regular.ttf",
+    "SpaceMono-Bold.ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "SpaceMono-Regular.ttf",
+     "sizeBytes": 99356,
+     "sha256": "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18"
+    },
+    {
+     "name": "SpaceMono-Bold.ttf",
+     "sizeBytes": 98232,
+     "sha256": "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": false,
+   "weightMin": 400,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 197588,
+   "sourceDir": "ofl/spacemono"
+  },
+  {
+   "family": "Roboto Mono",
+   "directory": "RobotoMono",
+   "files": [
+    "RobotoMono[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "RobotoMono[wght].ttf",
+     "sizeBytes": 183700,
+     "sha256": "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 700,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "greek",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 183700,
+   "sourceDir": "ofl/robotomono"
+  },
+  {
+   "family": "Martian Mono",
+   "directory": "MartianMono",
+   "files": [
+    "MartianMono[wdth,wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "MartianMono[wdth,wght].ttf",
+     "sizeBytes": 148460,
+     "sha256": "c3467843ec1c2574b05fbcfd7147c7bfbcf63ddca8fc2bcb9d117f1bfb1b22e7"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": false,
+   "sizeBytes": 148460,
+   "sourceDir": "ofl/martianmono"
+  },
+  {
+   "family": "Azeret Mono",
+   "directory": "AzeretMono",
+   "files": [
+    "AzeretMono[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "AzeretMono[wght].ttf",
+     "sizeBytes": 106092,
+     "sha256": "f13962c26c1baa864aff7768364001f9bca6e506f41b9a3037c0d6a31e2ca736"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 106092,
+   "sourceDir": "ofl/azeretmono"
+  },
+  {
+   "family": "Syne",
+   "directory": "Syne",
+   "files": [
+    "Syne[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Syne[wght].ttf",
+     "sizeBytes": 146980,
+     "sha256": "ce5ac77142a65cab2248a1a2ebb740b1d4d9c20b52488877d3ff664d1356104a"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 400,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "greek"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 146980,
+   "sourceDir": "ofl/syne"
+  },
+  {
+   "family": "Unbounded",
+   "directory": "Unbounded",
+   "files": [
+    "Unbounded[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Unbounded[wght].ttf",
+     "sizeBytes": 778272,
+     "sha256": "323b511be380c8d474ef030686b71aedde501f8d9cd46da558b7c40454372c3f"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 200,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 778272,
+   "sourceDir": "ofl/unbounded"
+  },
+  {
+   "family": "Exo 2",
+   "directory": "Exo2",
+   "files": [
+    "Exo2[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Exo2[wght].ttf",
+     "sizeBytes": 303940,
+     "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 900,
+   "scripts": [
+    "latin",
+    "latin-ext",
+    "cyrillic",
+    "vietnamese"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 303940,
+   "sourceDir": "ofl/exo2"
+  },
+  {
+   "family": "Sora",
+   "directory": "Sora",
+   "files": [
+    "Sora[wght].ttf"
+   ],
+   "fileDetails": [
+    {
+     "name": "Sora[wght].ttf",
+     "sizeBytes": 111400,
+     "sha256": "84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c"
+    }
+   ],
+   "license": "OFL-1.1",
+   "variable": true,
+   "weightMin": 100,
+   "weightMax": 800,
+   "scripts": [
+    "latin",
+    "latin-ext"
+   ],
+   "hasGermanPolishGlyphs": true,
+   "tabularFigures": true,
+   "sizeBytes": 111400,
+   "sourceDir": "ofl/sora"
+  }
+ ]
+}
