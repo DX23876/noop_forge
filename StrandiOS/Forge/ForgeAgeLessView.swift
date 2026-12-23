@@ -81,7 +81,7 @@ struct ForgeAgeLessView: View {
         let n = HealthspanEngine.narrative(result: week.result, pace: week.pace, levers: week.levers)
         return VStack(alignment: .leading, spacing: 8) {
             Text("\(HealthspanSection.years(age)) instead of \(HealthspanSection.years(actual)) years")
-                .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
             Text(HealthspanDetailView.title(n.kind)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
             Text(HealthspanDetailView.body(n)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -161,7 +161,7 @@ struct ForgeAgeLessView: View {
     /// The other question next to the age: how fit the body is, which is a measure and not an age.
     private func fitnessQuestion(_ vo2: Double) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("A different question").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            Text("A different question").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(vo2.formatted(.number.precision(.fractionLength(0)))).font(ForgeFont.rounded(34, .bold))
                     .foregroundStyle(ForgeColor.text)
@@ -224,7 +224,7 @@ struct ForgeAgeLessView: View {
             if let first = snapshot.weeks.first, snapshot.weeks.count > 1 {
                 let change = snapshot.weeks[shown].result.healthspanAge - first.result.healthspanAge
                 Text("\(HealthspanSection.signedYears(change)) since \(Self.weekLabel(first.day))")
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.overDate)
                     .foregroundStyle(change <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
                     .padding(.horizontal, 10).frame(minHeight: 28)
                     .background(Capsule().fill((change <= 0 ? ForgeColor.charge : ForgeColor.effort).opacity(ForgeOpacity.wash)))
@@ -290,7 +290,7 @@ struct ForgeAgeLine: View {
                 if namesGap {
                     Text(younger ? String(localized: "\(HealthspanSection.years(actual - age)) years younger")
                                  : String(localized: "\(HealthspanSection.years(age - actual)) years older"))
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(ForgeFont.overDate)
                         .foregroundStyle(younger ? ForgeColor.chargeInk : ForgeColor.effortInk)
                         .fixedSize()
                         .position(x: min(max((x(actual) + x(age)) / 2, 60), w - 60), y: 6)
@@ -377,7 +377,7 @@ struct ForgeAgeLessLevers: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("What would move it").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            Text("What would move it").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                 .padding(.bottom, 6)
             ForEach(Array(week.levers.enumerated()), id: \.element.component) { i, lever in
                 if i > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.vertical, 8) }

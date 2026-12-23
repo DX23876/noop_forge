@@ -150,8 +150,8 @@ struct ForgeCycleView: View {
                     HStack(spacing: 8) {
                         Circle().fill(ForgeColor.cycleFertile).frame(width: 9, height: 9)
                         // One text so a long language wraps instead of cutting the status off.
-                        (Text(line.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                         + Text(line.detail.map { " · " + $0 } ?? "").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary))
+                        (Text(line.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                         + Text(line.detail.map { " · " + $0 } ?? "").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary))
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "info.circle").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
@@ -290,7 +290,7 @@ struct ForgeCycleView: View {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(tint)
                     .frame(width: 40, height: 40).background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
-                Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.6)
             }
             .frame(maxWidth: .infinity, minHeight: 88)
@@ -303,7 +303,7 @@ struct ForgeCycleView: View {
     private func temperatureCard(_ snap: ForgeCycleSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Your nights this cycle").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text("Your nights this cycle").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 Text("skin temperature against your usual").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .multilineTextAlignment(.trailing)
@@ -426,14 +426,14 @@ struct ForgeCycleDial: View {
                 Canvas { ctx, size in draw(ctx, size) }
                     .accessibilityHidden(true)
                 VStack(spacing: 2) {
-                    Text("Cycle day").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text("Cycle day").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                     Text(centreNumber).font(ForgeFont.rounded(54, .bold)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     if let phase = snap.phase {
-                        Text(phase.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(phase.color)
+                        Text(phase.title).font(ForgeFont.rowLabel).foregroundStyle(phase.color)
                     } else {
                         Text(snap.engineConfidence == .learning ? String(localized: "Learning your pattern") : String(localized: "No clear pattern yet"))
-                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                             .multilineTextAlignment(.center)
                     }
                     if let next = snap.nextLine {
@@ -548,7 +548,7 @@ struct ForgeCycleTopicCard: View {
             HStack(spacing: 10) {
                 Image(systemName: topic.symbol).font(.system(.body, weight: .semibold)).foregroundStyle(phase.color)
                     .frame(width: 40, height: 40).background(Circle().fill(phase.color.opacity(ForgeOpacity.wash)))
-                Text(topic.title).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text(topic.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             }
             if let push {
                 Text(push.headline).font(.system(.callout, weight: .semibold)).foregroundStyle(push.tone)
@@ -595,7 +595,7 @@ struct ForgeCycleTopicView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 10) {
                     Text("\(phase.title) · \(cycleDay)")
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(.white)
+                        .font(ForgeFont.overDate).foregroundStyle(.white)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Capsule().fill(phase.color))
                     Image(systemName: topic.symbol).font(.system(size: 36, weight: .semibold)).foregroundStyle(phase.color)
@@ -713,7 +713,7 @@ struct ForgeCycleCalendar: View {
         } ?? [])
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Calendar").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text("Calendar").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Spacer()
                 if let a = days.first, let b = days.last {
                     Text("\(a.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))) – \(b.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))")
@@ -833,7 +833,7 @@ struct ForgeCycleLogSheet: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder _ chips: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+            Text(title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             ForgeFlowLayout(spacing: 8) { chips() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

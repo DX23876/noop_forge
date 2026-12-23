@@ -116,13 +116,13 @@ struct ForgeJetLagCard: View {
                             .foregroundStyle(ForgeColor.text)
                     }
                     Text("Day \(card.day.index) of \(card.totalDays): \(JetLagText.shift(card.plan.shiftMinutes)) compared with before.")
-                        .font(.system(.subheadline)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(JetLagText.todayLine(card.day)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    Text(JetLagText.todayLine(card.day)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         NavigationLink(value: ForgeRoute.jetLag) {
-                            Text("See the plan").font(.system(.subheadline, weight: .semibold))
+                            Text("See the plan").font(ForgeFont.rowLabel)
                                 .frame(minHeight: NoopButtonMetrics.minHitTarget)
                                 .contentShape(Rectangle())
                         }
@@ -131,7 +131,7 @@ struct ForgeJetLagCard: View {
                         .simultaneousGesture(TapGesture().onEnded { opened(card.plan.trip) })
                         Spacer(minLength: 8)
                         Button { decline() } label: {
-                            Text("Not for this trip").font(.system(.subheadline))
+                            Text("Not for this trip").font(ForgeFont.body)
                                 .frame(minHeight: NoopButtonMetrics.minHitTarget)
                                 .contentShape(Rectangle())
                         }
@@ -279,7 +279,7 @@ struct ForgeJetLagView: View {
                     Text("This plan has ended. Your body clock should be on local time by now.")
                 }
             }
-            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.restInk)
+            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.restInk)
             .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 4)
@@ -301,7 +301,7 @@ struct ForgeJetLagView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Day \(d.index)").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                Text(JetLagText.dayLabel(d.day)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                Text(JetLagText.dayLabel(d.day)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 Spacer(minLength: 8)
                 if d.day == today {
                     ForgeBadge(text: String(localized: "Today"), tone: .neutral)
@@ -397,7 +397,7 @@ struct ForgeJetLagEntrySheet: View {
                                 Text("Time difference").font(.system(.callout)).foregroundStyle(ForgeColor.text)
                                 Text(difference == 0 ? String(localized: "Same time as here")
                                      : String(localized: "\(JetLagText.shift(difference)) of here"))
-                                    .font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             }
                         }
                         .padding(.horizontal, 16).padding(.vertical, 10)

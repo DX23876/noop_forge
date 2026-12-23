@@ -62,7 +62,7 @@ struct RaceCardView: View {
     private func choice(_ c: RaceChoiceItem) -> some View {
         Button { if !c.selected { onChoice(c.id) } } label: {
             VStack(spacing: 2) {
-                Text(c.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(c.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 if !c.detail.isEmpty { Text(c.detail).font(ForgeFont.axis).monospacedDigit().foregroundStyle(ForgeColor.secondary) }
             }
             .multilineTextAlignment(.center)
@@ -87,7 +87,7 @@ struct RaceCardView: View {
             if card.lines.count > card.shown {
                 Button { withAnimation(.easeOut(duration: 0.2)) { showsAll.toggle() } } label: {
                     Text(showsAll ? String(localized: "Show less") : String(localized: "Show all \(card.lines.count)"))
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                        .font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -98,7 +98,7 @@ struct RaceCardView: View {
     @ViewBuilder private func button(_ action: RaceAction) -> some View {
         Button { onAction(action) } label: {
             Text(action.title)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(action.prominent ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44)

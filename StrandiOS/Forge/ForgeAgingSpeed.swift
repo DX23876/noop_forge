@@ -18,10 +18,10 @@ struct ForgeAgingSpeed: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
-                Text("Aging speed").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                Text("Aging speed").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                 Spacer()
                 Text(HealthspanSection.paceState(pace).localizedCapitalized)
-                    .font(.system(.footnote, weight: .semibold)).foregroundStyle(ink)
+                    .font(ForgeFont.overDate).foregroundStyle(ink)
                     .padding(.horizontal, 10).frame(minHeight: 28)
                     .background(Capsule().fill(tint.opacity(ForgeOpacity.wash)))
             }

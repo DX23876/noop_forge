@@ -24,13 +24,13 @@ struct DietProteinSheet: View {
                         Text("Your plan: \(Int(goalG.rounded())) g a day").font(.title3.weight(.semibold)).foregroundStyle(ForgeColor.text)
                         if let meanG {
                             Text("Last week on average \(Int(meanG.rounded())) g, about \(Int(max(0, goalG - meanG).rounded())) g short.")
-                                .font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             // A portion from the list brings about 30 g.
                             let portions = DietProteinSources.portionsToClose(goalG: goalG, meanG: meanG)
                             if portions > 0 {
                                 Text(portions == 1 ? String(localized: "One more portion from this list a day closes it.")
                                                    : String(localized: "About \(portions) more portions from this list a day close it."))
-                                    .font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             }
                         }
                     }
@@ -40,14 +40,14 @@ struct DietProteinSheet: View {
                         ForEach(Array(groups.enumerated()), id: \.offset) { i, g in
                             HStack(spacing: 12) {
                                 Image(FoodMealPicture.assetName(g.0)).resizable().scaledToFill()
-                                    .frame(width: 56, height: 44).clipShape(.rect(cornerRadius: 10))
+                                    .frame(width: 56, height: 44).clipShape(.rect(cornerRadius: ForgeRadius.inner))
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(FoodText.motif(g.0)).font(.headline).foregroundStyle(ForgeColor.text)
-                                    Text(portion(g.0)).font(.footnote).foregroundStyle(ForgeColor.secondary)
+                                    Text(FoodText.motif(g.0)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+                                    Text(portion(g.0)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                                 }
                                 Spacer(minLength: 8)
-                                Text("\(g.1) g").font(.headline).monospacedDigit().foregroundStyle(ForgeColor.text)
+                                Text("\(g.1) g").font(ForgeFont.cardTitle).monospacedDigit().foregroundStyle(ForgeColor.text)
                             }
                             .padding(.vertical, 10)
                             .accessibilityElement(children: .combine)
@@ -56,7 +56,7 @@ struct DietProteinSheet: View {
                     }
                     .forgeCard(padding: 14)
                     Text("Protein per everyday portion, rounded from common food tables.")
-                        .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
                 .padding(16)
             }

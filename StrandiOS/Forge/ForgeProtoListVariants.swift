@@ -125,7 +125,7 @@ struct ProtoTodayWhoopLike: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(card, in: RoundedRectangle(cornerRadius: ForgeRadius.button, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -152,7 +152,7 @@ struct ProtoTodayWhoopLike: View {
             if input.sleeps.isEmpty && input.workouts.isEmpty {
                 Text("Nothing yet today").font(.system(size: 15)).foregroundStyle(grey)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(16)
-                    .background(card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(card, in: RoundedRectangle(cornerRadius: ForgeRadius.button, style: .continuous))
             }
         }
     }
@@ -170,7 +170,7 @@ struct ProtoTodayWhoopLike: View {
             }
         }
         .padding(12)
-        .background(card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(card, in: RoundedRectangle(cornerRadius: ForgeRadius.button, style: .continuous))
     }
 
     private static func hm(_ minutes: Double) -> String {
@@ -201,7 +201,7 @@ struct ProtoTodayWhoopLike: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(card, in: RoundedRectangle(cornerRadius: ForgeRadius.button, style: .continuous))
         }
     }
 

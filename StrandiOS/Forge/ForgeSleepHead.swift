@@ -106,7 +106,7 @@ struct ForgeSleepHead: View {
                     .symbolEffect(.pulse, options: .repeating, isActive: working)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(words.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(words.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     if let message = words.message {
                         Text(message).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -134,7 +134,7 @@ struct ForgeSleepHead: View {
                 if let gap {
                     // A chip under the duration: the night's verdict against its need, read before anything else.
                     Text(ForgeNightNeed.sentence(gap))
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.restInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 12).padding(.vertical, 6)

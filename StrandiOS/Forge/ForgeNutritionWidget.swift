@@ -81,7 +81,7 @@ struct ForgeNutritionWidget: View {
                 if let r = reading, let lead {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text(verbatim: lead.value).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                        Text(verbatim: ["kcal", lead.words].joined(separator: " ")).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        Text(verbatim: ["kcal", lead.words].joined(separator: " ")).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .accessibilityElement(children: .combine)
@@ -126,7 +126,7 @@ struct ForgeNutritionWidget: View {
             Divider().overlay(ForgeColor.hairline)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Protein").font(.system(.subheadline)).foregroundStyle(ForgeColor.text)
+                    Text("Protein").font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                     Spacer(minLength: 8)
                     Text(verbatim: Self.grams(protein, r.proteinGoal))
                         .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.text)

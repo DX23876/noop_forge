@@ -191,7 +191,7 @@ struct StudioStrengthEditor: View {
                 StudioStrengthEdit.setRest(exercise: index, seconds: value, in: &session)
             }), in: StudioStrengthEdit.restRange, step: StudioStrengthEdit.restStep) {
                 Text(String(localized: "Rest \(StudioStepText.length(.seconds(exercise.restSeconds)))"))
-                    .font(.system(.footnote)).monospacedDigit()
+                    .font(ForgeFont.caption).monospacedDigit()
             }
             .fixedSize()
         }
@@ -258,7 +258,7 @@ struct StudioSetRow: View {
                     .frame(width: 20)
                     .monospacedDigit()
                 Text(StudioSetText.kind(set.kind))
-                    .font(.system(.footnote))
+                    .font(ForgeFont.caption)
                     .foregroundStyle(ForgeColor.secondary)
                 Spacer()
                 Text(StudioSetText.reps(set))
@@ -266,7 +266,7 @@ struct StudioSetRow: View {
                     .monospacedDigit()
                 if let rir = set.rir {
                     Text(StudioSetText.reserve(rir, detailed: detailed))
-                        .font(.system(.footnote))
+                        .font(ForgeFont.caption)
                         .foregroundStyle(ForgeColor.secondary)
                 }
             }

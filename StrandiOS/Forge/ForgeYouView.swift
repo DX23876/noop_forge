@@ -266,7 +266,7 @@ struct ForgeYouFeatureTile: View {
             art(size: 76)
             Spacer(minLength: 0)
             Text(item.title)
-                .font(.system(.headline, weight: .semibold))
+                .font(ForgeFont.cardTitle)
                 .foregroundStyle(ForgeColor.text)
                 .lineLimit(1).minimumScaleFactor(0.8)
             Text(item.subtitle)

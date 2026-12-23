@@ -55,11 +55,11 @@ struct StrengthChangesView: View {
                     .accessibilityElement(children: .combine)
                     Spacer(minLength: 8)
                     if row.isUndone {
-                        Text("Taken back").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        Text("Taken back").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .frame(minHeight: 44)
                     } else {
                         Button("Undo") { undo(row) }
-                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.trainingAccent)
                             .frame(minWidth: 44, minHeight: 44)
                     }
                 }

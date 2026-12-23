@@ -178,7 +178,7 @@ struct ForgeNextSessionWidget: View {
                 HStack(spacing: 12) {
                     TrendsChangeSummary.categoryMark("dumbbell.fill", tint: ForgeColor.trainingData, size: 40)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: next.routine.title).font(.system(.headline)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                        Text(verbatim: next.routine.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text).lineLimit(1)
                         Text("\(next.routine.exercises.count) exercises").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
                     Spacer(minLength: 8)

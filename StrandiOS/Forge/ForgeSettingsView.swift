@@ -44,7 +44,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                                      ? String(localized: "Your profile") : profile.name)
                                     .font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
                                 Text(SettingsPage.profile.subtitle)
-                                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                                     .lineLimit(2)
                             }
                             Spacer(minLength: 8)
@@ -202,7 +202,7 @@ struct ForgeHubRowLabel: View {
                         .foregroundStyle(ForgeColor.text)
                         .multilineTextAlignment(.leading)
                     subtitle
-                        .font(.system(.subheadline))
+                        .font(ForgeFont.body)
                         .foregroundStyle(ForgeColor.secondary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
@@ -240,7 +240,7 @@ private struct ForgeStrapRow: View {
             SettingsTile(icon: SettingsPage.strap.menuIcon)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Strap").font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
-                Text(StrapBatteryCopy.summary(status)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                Text(StrapBatteryCopy.summary(status)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")

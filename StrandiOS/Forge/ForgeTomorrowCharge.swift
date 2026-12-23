@@ -37,7 +37,7 @@ struct ForgeTomorrowChargeCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Tomorrow morning").font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     Text("\(name) likely \(e.low) to \(e.high)")
-                        .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)

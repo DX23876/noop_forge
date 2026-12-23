@@ -100,11 +100,11 @@ struct ForgeSleepDebtView: View {
                             .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
                         Text("h").font(.system(.title3, weight: .medium)).foregroundStyle(ForgeColor.secondary)
                     }
-                    Text("of sleep debt right now").font(.system(.subheadline, weight: .semibold))
+                    Text("of sleep debt right now").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.restInk)
                 } else {
                     Text("No sleep debt").font(ForgeFont.rounded(30, .semibold)).foregroundStyle(ForgeColor.text)
-                    Text("Your recent nights have covered your need.").font(.system(.subheadline, weight: .semibold))
+                    Text("Your recent nights have covered your need.").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.restInk)
                 }
             } else {
@@ -233,7 +233,7 @@ struct ForgeSleepDebtView: View {
     private func figureRow(title: String, value: String?, words: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Text(words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

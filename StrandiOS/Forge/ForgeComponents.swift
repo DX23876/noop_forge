@@ -150,7 +150,7 @@ struct ForgeBadge: View {
                 .background(Capsule().fill(quiet ? Color.clear : fill))
             label(color).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, quiet ? 0 : 8).padding(.vertical, quiet ? 0 : 4)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(quiet ? Color.clear : fill))
+                .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(quiet ? Color.clear : fill))
         }
     }
 
@@ -279,7 +279,7 @@ struct ForgeDirection: View {
                         : ("circle", String(localized: "neutral"), ForgeColor.secondary)
         HStack(spacing: 4) {
             Image(systemName: icon).font(.system(.footnote, weight: .semibold))
-            Text(word).font(.system(.footnote, weight: .semibold))
+            Text(word).font(ForgeFont.overDate)
         }
         .foregroundStyle(color)
         .fixedSize()
@@ -374,10 +374,12 @@ struct ForgeMiniRings: View {
     }
 
     private func ring(_ value: Double?, _ color: Color, inset: CGFloat, line: CGFloat) -> some View {
-        ZStack {
-            Circle().stroke(color.opacity(0.2), lineWidth: line)
+        // The theme's ring style; the standard one (the five older profiles) draws as before.
+        let style = ThemeRingStyle.active
+        return ZStack {
+            Circle().stroke(style.track(color.opacity(0.2)), lineWidth: style.lineWidth(line))
             Circle().trim(from: 0, to: max(0, min(1, (value ?? 0) / 100)))
-                .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .stroke(color, style: style.stroke(line))
                 .rotationEffect(.degrees(-90))
         }
         .padding(inset)

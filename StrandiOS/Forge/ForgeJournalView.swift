@@ -152,7 +152,7 @@ struct ForgeJournalView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
             }
             .frame(width: 44, height: 44)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ForgeColor.fill))
+            .background(RoundedRectangle(cornerRadius: ForgeRadius.button, style: .continuous).fill(ForgeColor.fill))
             VStack(alignment: .leading, spacing: 2) {
                 Text(whatWorks.isEmpty ? String(localized: "What went together") : String(localized: "What works"))
                     .font(StrandFont.body.weight(.semibold))

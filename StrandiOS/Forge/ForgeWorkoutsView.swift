@@ -78,7 +78,7 @@ struct ForgeWorkoutsView: View {
                 ForgeWorkoutHeartRecovery()
                 ForEach(weeks, id: \.start) { week in
                     Text(Self.weekTitle(week.start, calendar: calendar))
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                         .padding(.horizontal, 4).padding(.top, 4)
                     ForgeGroup {
                         ForEach(Array(week.rows.enumerated()), id: \.offset) { index, row in
@@ -183,7 +183,7 @@ struct ForgeWorkoutsView: View {
         let top = max(load.values.max() ?? 1, 1)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Last 13 weeks").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text("Last 13 weeks").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer()
                 Text("active energy per day").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }

@@ -308,7 +308,7 @@ struct ForgeTrainingView: View {
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(ForgeColor.onTrainingAccent.opacity(0.18)))
                         .accessibilityHidden(true)
-                    Text(TrainingFlagshipText.startTraining).font(.system(.title3, weight: .bold))
+                    Text(TrainingFlagshipText.startTraining).font(ForgeFont.section)
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").font(.system(.subheadline, weight: .bold))
                         .opacity(0.7).accessibilityHidden(true)
@@ -381,7 +381,7 @@ struct ForgeTrainingView: View {
             Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
             Spacer()
             NavigationLink(value: route) {
-                Text(link).font(.system(.subheadline)).foregroundStyle(ForgeColor.trainingAccent)
+                Text(link).font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
             }
         }
         .padding(.horizontal, 4).padding(.top, 12)
@@ -451,7 +451,7 @@ struct ForgeTrainingView: View {
                 Text("Last 30 days").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                 Spacer()
                 NavigationLink(value: ForgeRoute.workouts) {
-                    Text("All").font(.system(.subheadline)).foregroundStyle(ForgeColor.trainingAccent)
+                    Text("All").font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
                 }
             }
             .padding(.horizontal, 4).padding(.top, 12)
@@ -601,7 +601,7 @@ struct ForgeTrainingView: View {
                     .accessibilityHidden(true)
                 Spacer(minLength: 12)
                 Text(title)
-                    .font(.system(.headline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                     .lineLimit(2).minimumScaleFactor(0.85)
                 Text(caption)
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

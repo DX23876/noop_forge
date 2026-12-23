@@ -77,7 +77,7 @@ struct StudioWeekBoard: View {
                         .accessibilityHidden(true)
                     Text(tomorrow.map { String(localized: "Recovery. Tomorrow: \(StudioSessionText.title($0)).") }
                          ?? String(localized: "Rest day"))
-                        .font(.system(.subheadline))
+                        .font(ForgeFont.body)
                         .foregroundStyle(ForgeColor.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

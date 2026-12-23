@@ -217,7 +217,7 @@ struct StudioGuidedSessionView: View {
                 }
                 if let tip = StudioStepText.tip(step.cueKey) {
                     Text(tip)
-                        .font(.system(.subheadline))
+                        .font(ForgeFont.body)
                         .foregroundStyle(.white.opacity(0.8))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -226,7 +226,7 @@ struct StudioGuidedSessionView: View {
                 pulse(step)
                 if let next = player.next, next.startCue != .done {
                     Text(String(localized: "Next: \(StudioGuidedText.title(next))"))
-                        .font(.system(.footnote))
+                        .font(ForgeFont.caption)
                         .foregroundStyle(.white.opacity(0.6))
                         .padding(.top, 6)
                 }
@@ -258,10 +258,10 @@ struct StudioGuidedSessionView: View {
     private func paceNow(_ line: StudioPacingLine) -> some View {
         VStack(spacing: 2) {
             Text(verbatim: "\(line.value) · \(line.advice)")
-                .font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
+                .font(ForgeFont.headerTitle).monospacedDigit()
                 .foregroundStyle(.white)
             if let standing = line.standing {
-                Text(verbatim: standing).font(.system(.footnote)).foregroundStyle(.white.opacity(0.7))
+                Text(verbatim: standing).font(ForgeFont.caption).foregroundStyle(.white.opacity(0.7))
             }
         }
         .multilineTextAlignment(.center)

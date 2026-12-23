@@ -133,14 +133,14 @@ struct ForgeWeeklyReportView: View {
                 let split = ForgeTimeline.splitNote(note.text)
                 Label("Coach · weekly report", systemImage: "bubble.left.fill")
                     .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                Text(split.headline).font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
+                Text(split.headline).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 if !split.body.isEmpty {
                     Text(ForgeTodayView.markdown(split.body)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("Your week").font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
+                Text("Your week").font(ForgeFont.section).foregroundStyle(ForgeColor.text)
             }
             OrganicScoreHeroClock(dataReady: true) { frame in
                 HStack(alignment: .top, spacing: 4) {
@@ -193,7 +193,7 @@ struct ForgeWeeklyReportView: View {
                              tint: value == nil ? StrandPalette.organicMissing : tint, score: value, decimals: decimals,
                              frame: frame, diameter: 84, hitDiameter: 108)
                 .frame(width: 108, height: 96)
-            Text(name).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ink)
+            Text(name).font(ForgeFont.rowLabel).foregroundStyle(ink)
             if let value, let previous {
                 let delta = value - previous
                 HStack(spacing: 2) {
@@ -273,11 +273,11 @@ struct ForgeWeeklyReportView: View {
             Label(label, systemImage: icon).font(.system(.footnote, weight: .semibold)).foregroundStyle(tint)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value).font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
-                if let unit { Text(unit).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary) }
+                if let unit { Text(unit).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary) }
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             if let detail {
-                Text(detail).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

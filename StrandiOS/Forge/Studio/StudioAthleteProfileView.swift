@@ -223,7 +223,7 @@ struct StudioAthleteProfileView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
-                Text(value).font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
+                Text(value).font(ForgeFont.headerTitle).monospacedDigit()
                     .foregroundStyle(ForgeColor.text)
             }
             if let note { Text(note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }

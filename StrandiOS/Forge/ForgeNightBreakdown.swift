@@ -73,7 +73,7 @@ struct ForgeNightBreakdown: View {
     private func stageRow(_ r: StageRow, top: Double) -> some View {
         let spoken = r.typical.map { String(localized: "\(Self.duration(r.minutes)), typical \(Self.duration($0))") } ?? Self.duration(r.minutes)
         return HStack(spacing: 10) {
-            Text(r.name).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(r.name).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 .frame(width: 64, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -177,7 +177,7 @@ struct ForgeNightBreakdown: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(label).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     if let usual { Text(usual).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
                 }
                 Spacer(minLength: 8)
