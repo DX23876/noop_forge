@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +65,8 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
     LaunchedEffect(Unit) {
         if (!opened) { kotlinx.coroutines.delay(350); opened = true }
     }
-    Box(Modifier.fillMaxSize().background(Palette.surfaceBase), contentAlignment = Alignment.Center) {
+    // The ground is the page's own (`NoopPageSurface`).
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AnimatedVisibility(!opened, enter = fadeIn(), exit = fadeOut()) {
             Box(
                 Modifier.size(260.dp, 170.dp).clip(RoundedCornerShape(Metrics.cardRadius)).background(Palette.surfaceRaised)
@@ -86,7 +88,16 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                 letter.year?.let { year ->
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         // It opens on its own picture. Decorative only.
-                        com.noop.ui.forge.ForgePagePhoto(R.drawable.year_letter_hero)
+                        // The page runs over several screens, so it also closes at its top (iOS `photoClose`).
+                        Box(contentAlignment = Alignment.TopEnd) {
+                            com.noop.ui.forge.ForgePagePhoto(R.drawable.year_letter_hero)
+                            androidx.compose.material3.IconButton(onClick = onClose, modifier = Modifier.padding(6.dp)) {
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.letter_close),
+                                     tint = Palette.textPrimary,
+                                     modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape)
+                                         .background(Palette.surfaceRaised.copy(alpha = 0.85f)).padding(7.dp).size(18.dp))
+                            }
+                        }
                         YearLetterBody(year, letter.from, letter.date, identity)
                         LetterMisfitRow(letter)
                         LetterButtons(onTalk, onClose)

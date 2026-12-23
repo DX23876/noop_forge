@@ -36,6 +36,7 @@ struct CoachLetterView: View {
                             GoalHeroImage(name: "yearLetterHero")
                                 .frame(height: 200)
                                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                                .overlay(alignment: .topTrailing) { photoClose }
                         }
                         #endif
                         if let year = content.year { yearLetter(year) } else { paper }
@@ -156,6 +157,24 @@ struct CoachLetterView: View {
         guard let repo = JournalReminder.repository, let store = await repo.storeHandle() else { return }
         await CoachLetterFeedback.setDoesNotFit(on, messageId: message.id, kind: message.kind, store: store)
     }
+
+    #if os(iOS)
+    /// The year letter runs over several screens, so it also closes at its top, not only below the last card.
+    private var photoClose: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .frame(width: 32, height: 32)
+                .background(.regularMaterial, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(6)
+        .accessibilityLabel("Close")
+    }
+    #endif
 
     private var closingButtons: some View {
         HStack(spacing: 10) {

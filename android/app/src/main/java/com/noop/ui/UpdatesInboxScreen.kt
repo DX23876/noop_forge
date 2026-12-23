@@ -870,10 +870,7 @@ fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: (() -> Unit)?, onD
     val (shown, identity) = loaded ?: return
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
+    NoopPageSurface(onDismissRequest = onDismiss) {
         // No "Talk about it" where the page that opened the letter cannot lead to the coach (null [onTalk]).
         CoachLetterPage(shown, identity, onTalk = if (!canChat || onTalk == null) null else ({
             scope.launch {

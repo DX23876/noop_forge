@@ -148,7 +148,9 @@ private fun YearBars(chart: CoreMessages.YearChart, tint: Color) {
                         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
                             bar.share?.let {
                                 Box(Modifier.widthIn(max = 24.dp).fillMaxWidth().fillMaxHeight(it.coerceIn(0.025f, 1f))
-                                    .clip(RoundedCornerShape(4.dp)).background(tint.copy(alpha = if (bar.highest) 1f else 0.5f)))
+                                    .clip(RoundedCornerShape(4.dp))
+                                    // Opaque underneath, so the scale's middle line stays behind the bars.
+                                    .background(Palette.surfaceRaised).background(tint.copy(alpha = if (bar.highest) 1f else 0.5f)))
                             }
                         }
                     }

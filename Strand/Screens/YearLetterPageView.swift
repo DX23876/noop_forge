@@ -198,6 +198,8 @@ private struct YearLetterBars: View {
                         ForEach(Array(chart.bars.enumerated()), id: \.offset) { _, bar in
                             RoundedRectangle(cornerRadius: 4, style: .continuous)
                                 .fill(tint.opacity(bar.highest ? 1 : 0.5))
+                                // Opaque underneath, so the scale's middle line stays behind the bars.
+                                .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                                 .frame(maxWidth: 24)
                                 .frame(height: bar.share.map { max(3, Self.height * $0) } ?? 0)
                                 .frame(maxWidth: .infinity)
