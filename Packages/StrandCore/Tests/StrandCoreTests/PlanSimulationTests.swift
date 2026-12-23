@@ -122,6 +122,30 @@ final class PlanSimulationTests: XCTestCase {
         XCTAssertGreaterThan(form[raceDay]!, 0)
     }
 
+    /// The race page's sentence about race day, over the same record: three runs a week for twelve weeks, the race on
+    /// the tenth day. A 36-minute taper starts fresh, a hard week starts tired, and a record without training says nothing.
+    func testRaceDayFormReadsATaperAsFreshAndAHardWeekAsTired() {
+        let raceDay = StudioDay.add(start, 9)
+        let steady = (1...84).map { back -> PlanSimulation.DailyLoad in
+            let load: Double
+            switch (84 - back) % 7 { case 1: load = 90; case 3: load = 55; case 6: load = 95; default: load = 0 }
+            return PlanSimulation.DailyLoad(day: StudioDay.add(start, -back), load: load)
+        }
+        func read(_ sessions: [StudioSession], _ history: [PlanSimulation.DailyLoad]) -> RaceDayForm? {
+            let p = plan([StudioPhase(kind: .taper, weeks: 2, template: sessions)])
+            return RaceDayForm.read(PlanSimulation.run(plan: p, profile: profile(), history: history, from: start),
+                                    raceDay: raceDay, today: start)
+        }
+        let taper = [run(.tuesday, 20, .easy), run(.saturday, 16, .easy)]
+        let hard = everyDay.map { run($0, 90, .tempo) }
+        XCTAssertTrue([.fresh, .veryFresh].contains(read(taper, steady)?.freshness))
+        XCTAssertEqual(read(hard, steady)?.freshness, .tired)
+        // The same taper after five weeks of recorded rest is no tired start, and without any training no statement.
+        let rested = steady.map { d in d.day < StudioDay.add(start, -35) ? d : PlanSimulation.DailyLoad(day: d.day, load: 0) }
+        XCTAssertNotEqual(read(taper, rested)?.freshness, .tired)
+        XCTAssertNil(read(taper, steady.map { PlanSimulation.DailyLoad(day: $0.day, load: 0) }))
+    }
+
     func testValleysAreLocalLowsBelowTheUsualRange() {
         let history = (1...60).map { PlanSimulation.DailyLoad(day: StudioDay.add(start, -$0), load: $0 % 2 == 0 ? 40 : 70) }
         let hard = StudioPhase(kind: .build, weeks: 1, template: everyDay.map { run($0, 90, .threshold) })

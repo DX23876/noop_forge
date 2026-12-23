@@ -34,7 +34,8 @@ struct RaceSetupView: View {
                 else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
             }
             .background(ForgeColor.canvas.ignoresSafeArea())
-            .navigationTitle(StudioGoalText.title(goal)).navigationBarTitleDisplayMode(.inline)
+            // One short word: the goal's own title is cut off between Cancel and Save in most languages.
+            .navigationTitle(String(localized: "Race")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

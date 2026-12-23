@@ -72,6 +72,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -178,7 +179,7 @@ internal fun <T> BuilderMenuRow(label: String, options: List<Pair<T, String>>, s
                     .semantics { contentDescription = label },
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(options.firstOrNull { it.first == selected }?.second ?: "", style = Forge.type.body,
-                     color = builderAccent())
+                     color = builderAccent(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(studioSymbol("chevron.down"), null, tint = builderAccent(), modifier = Modifier.size(16.dp))
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

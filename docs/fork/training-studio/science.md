@@ -1049,7 +1049,9 @@ Everything about the personal model, the halved downhill gain and k beyond the h
   result, not on the page). ai-running-coach uses 1.30.
 
 **(d) Use.** Pace per section, finishing time, "if it were today" (`EnduranceRace.ifToday`: the same without the race
-day's weather). `RaceDayForm` reads freshness from the existing forecast (topic 8) against the wearer's usual range.
+day's weather). `RaceDayForm` reads freshness from the existing forecast (topic 8) against the wearer's usual range. The two weeks
+before the race are judged and not compared with; tired also takes more fatigue than fitness, fresh the opposite; with
+fewer than one training day a week on record nothing is said (assumptions, 2026-12-23).
 
 **(e) Must not claim** that training still to come will make the runner faster by a number, or that form predicts the
 result.

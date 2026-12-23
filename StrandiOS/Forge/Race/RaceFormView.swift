@@ -77,14 +77,29 @@ private struct RaceFormRow: View {
 
     private var choice: some View {
         HStack {
-            label
+            label.frame(minWidth: 88, alignment: .leading)
             Spacer(minLength: 8)
-            Picker(field.title, selection: Binding { field.options.first(where: \.on)?.id ?? "" } set: { apply(field.id, $0) }) {
-                ForEach(field.options) { Text($0.title).tag($0.id) }
+            // A menu of its own: a menu picker breaks a longer value over two lines although the row has the space.
+            Menu {
+                Picker(field.title, selection: Binding { chosen?.id ?? "" } set: { apply(field.id, $0) }) {
+                    ForEach(field.options) { Text($0.title).tag($0.id) }
+                }
+                .pickerStyle(.inline).labelsHidden()
+            } label: {
+                HStack(spacing: 4) {
+                    Text(chosen?.title ?? "").font(ForgeFont.body).lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down").font(ForgeFont.caption)
+                }
+                .foregroundStyle(ForgeColor.trainingAccent)
+                .frame(minHeight: 44).contentShape(Rectangle())
             }
-            .pickerStyle(.menu).labelsHidden().tint(ForgeColor.trainingAccent)
+            .layoutPriority(1)
+            .accessibilityLabel(Text(field.title))
+            .accessibilityValue(Text(chosen?.title ?? ""))
         }
     }
+
+    private var chosen: RaceFormField.Option? { field.options.first(where: \.on) }
 
     private var options: some View {
         VStack(alignment: .leading, spacing: 8) {

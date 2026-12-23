@@ -926145,7 +926145,7 @@
         }
       }
     },
-    "days to go" : {
+    "Days to go" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -926156,37 +926156,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "días por delante"
+            "value" : "Días por delante"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "jours restants"
+            "value" : "Jours restants"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "giorni alla gara"
+            "value" : "Giorni alla gara"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dni do startu"
+            "value" : "Dni do startu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dias até lá"
+            "value" : "Dias até lá"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "дней до старта"
+            "value" : "Дней до старта"
           }
         },
         "zh-Hans" : {
@@ -926199,64 +926199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "天後比賽"
-          }
-        }
-      }
-    },
-    "uphill" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bergauf"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de subida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de montée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "di salita"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pod górę"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a subir"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "набор высоты"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "爬升"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "爬升"
           }
         }
       }

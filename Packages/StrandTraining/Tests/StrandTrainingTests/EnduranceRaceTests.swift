@@ -281,5 +281,18 @@ final class EnduranceRaceTests: XCTestCase {
         XCTAssertNil(RaceDayForm.read(forecast(0), raceDay: "2027-05-01", today: "2027-04-20"))
         var few = forecast(0); few.past.removeLast(10)
         XCTAssertNil(read(few))
+        // Rested for weeks (fitness above fatigue every day): the lowest of those days is still no tired start.
+        var rested = forecast(8)
+        for i in rested.past.indices { rested.past[i].form += 20 }
+        XCTAssertEqual(read(rested)?.freshness, .usual)
+        // Two training days in twenty are no usual to compare a race day with.
+        var idle = forecast(-9)
+        for i in idle.past.indices where i % 10 != 0 { idle.past[i].load = 0 }
+        XCTAssertNil(read(idle))
+        // The two weeks before the race are judged, never compared with.
+        var crammed = forecast(-9)
+        crammed.days.insert(contentsOf: (20..<29).map {
+            StudioForecast.Day(day: StudioDay.add("2027-04-01", $0), load: 200, fitness: 60, fatigue: 90, form: -30) }, at: 0)
+        XCTAssertEqual(read(crammed)?.freshness, .tired)
     }
 }
