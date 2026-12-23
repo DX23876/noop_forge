@@ -331,9 +331,9 @@ object ThemeCatalog {
             caption = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.REGULAR, 0f),
             editorial = ThemeFontRole(FAMILY_INSTRUMENT_SERIF, ThemeFontWeight.REGULAR, 0f),
         ),
-        radii = ThemeRadii(card = 22f, inner = 12f, control = 12f, button = 16f, panel = 22f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
-        card = ThemeCardStyle(borderWidth = 0.5f, borderOpacity = 0.06f, shadow = false, topHighlight = false, glass = ThemeGlass(0.075f, 0.045f)),
+        radii = ThemeRadii(card = 22f, inner = 12f, control = 12f, button = 16f, panel = 22f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 24f, xl = 22f, feature = 22f, xxl = 24f),
+        spacing = ThemeSpacing(gutter = 20f, cardPadding = 16f, cardGap = 12f),
+        card = ThemeCardStyle(borderWidth = 0.75f, borderOpacity = 0.08f, shadow = false, topHighlight = false, glass = ThemeGlass(0.025f, 0f)),
         ring = ThemeRingStyle(trackOpacity = 0.06f, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
             today = ForgeColor(0xFF0F1A21, 0xFF0F1A21),
@@ -351,6 +351,7 @@ object ThemeCatalog {
             settle = ForgeColor(0xFF0A0C0B, 0xFF0A0C0B),
         ),
         chrome = ThemeChrome(
+            tabBarBorder = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
             tileGloss = ForgeColor(0x00FFFFFFL, 0x00FFFFFFL),
             ringHighlight = ForgeColor(0x00FFFFFFL, 0x00FFFFFFL),
             onAccentFixed = ForgeColor(0xFF04121A, 0xFF04121A),
@@ -373,6 +374,8 @@ object ThemeCatalog {
         ),
         controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN),
         sectionLabel = ThemeSectionLabel(uppercase = true, tracking = 1.4f, style = "caption", role = "label", tone = "tertiary"),
+        pageGlow = ThemePageGlow(color = ForgeColor(0xFF0F6E96, 0xFF0F6E96), height = 0.55f, opacity = 0.42f, tabs = ThemePageGlowTabs(sleep = ForgeColor(0xFF2F4AA8, 0xFF2F4AA8))),
+        tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.08f, selectedPill = ThemeTabPill.ACCENT, contentFade = 56f),
         dataColorsAreDefault = false,
     )
 
@@ -389,4 +392,6 @@ object ThemeLimits {
     val borderWidth: ClosedFloatingPointRange<Float> = 0f..4f
     val opacity: ClosedFloatingPointRange<Float> = 0f..1f
     val ringThickness: ClosedFloatingPointRange<Float> = 0.5f..2f
+    val glowHeight: ClosedFloatingPointRange<Float> = 0.1f..1f
+    val contentFade: ClosedFloatingPointRange<Float> = 0f..160f
 }

@@ -652,11 +652,18 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let controls: ThemeControls?
     /// A section's title; nil is `ThemeSectionLabel.standard`.
     public let sectionLabel: ThemeSectionLabel?
+    /// A tinted wash at the top of a page; nil draws none (`ThemeShell.swift`).
+    public let pageGlow: ThemePageGlow?
+    /// The tab bar's look; nil is `ThemeTabBar.standard` (`ThemeShell.swift`).
+    public let tabBar: ThemeTabBar?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
                 radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
                 washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil,
-                palette: ThemePalette? = nil, controls: ThemeControls? = nil, sectionLabel: ThemeSectionLabel? = nil) {
+                palette: ThemePalette? = nil, controls: ThemeControls? = nil, sectionLabel: ThemeSectionLabel? = nil,
+                pageGlow: ThemePageGlow? = nil, tabBar: ThemeTabBar? = nil) {
+        self.pageGlow = pageGlow
+        self.tabBar = tabBar
         self.palette = palette
         self.controls = controls
         self.sectionLabel = sectionLabel
@@ -727,7 +734,8 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
             sectionLabel: sectionLabel.map {
                 ThemeSectionLabel(uppercase: $0.uppercase, tracking: c($0.tracking, ThemeLimits.tracking), style: $0.style,
                                   role: $0.role, tone: $0.tone)
-            })
+            },
+            pageGlow: pageGlow?.clamped(), tabBar: tabBar?.clamped())
     }
 }
 

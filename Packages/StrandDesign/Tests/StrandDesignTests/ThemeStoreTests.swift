@@ -75,7 +75,8 @@ final class ThemeStoreTests: XCTestCase {
         XCTAssertEqual(t.colors.accent?.dark, "#17A2E6")
         XCTAssertEqual(t.radii.card, 22)
         XCTAssertFalse(t.card.shadow)
-        XCTAssertEqual(t.card.glass, ThemeGlass(top: 0.075, bottom: 0.045))
+        // A hint of glass: over the flat canvas a stronger white lifted every card to a light grey.
+        XCTAssertEqual(t.card.glass, ThemeGlass(top: 0.025, bottom: 0))
         XCTAssertEqual(t.fonts.figure.family, "Outfit")
         XCTAssertFalse(ThemeFonts.isDefault(.figure, theme: t))
         XCTAssertTrue(ThemeFonts.isDefault(.figure, theme: Profile.colorful.theme))

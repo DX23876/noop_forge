@@ -24,6 +24,8 @@ keys are rejected.
 | `washes` | object, optional | The faint colour at the top of a plain page: `today`, `training`, `sleep`, `health`, `nutrition`, and `energy` (the Energy page), each a colour. Without it the washes are derived: each area's colour 14 % over the canvas (`ThemeWashes.derived`). Every bundled theme carries its own. |
 | `scene` | object, optional | The scene behind a page, every key optional (see below). |
 | `chrome` | object, optional | The chrome's small colours, every key optional (see below). |
+| `pageGlow` | object, optional | A tinted wash at the top of a page (see Page glow and tab bar). |
+| `tabBar` | object, optional | The tab bar's fill, hairline, chosen pill and the fade above it, every key optional. |
 | `palette` | object, optional | The data palette beside Charge, Effort and Rest, every key optional (see below). |
 | `controls` | object, optional | `buttons` (`tinted` or `filledPill`) and `icons` (`tile` or `plain`), each optional (see below). |
 | `sectionLabel` | object, optional | A section's title: `uppercase`, `tracking`, `style`, `role`, `tone`, each optional (see below). |
@@ -78,6 +80,28 @@ Colours with a fixed meaning across themes stay out of the palette: the food log
 nutrient hues, heart-rate zones, sleep stages, cycle phases, the coloured ring style's traffic light
 (`StrandPalette.coloredRingTint`), sport colours (`AppleInspiredColors`), Training's orange, Nutrition's sand and the
 Energy page's fire.
+
+## Page glow and tab bar
+
+Both groups are optional and change the look only, never the layout or the bar's shape. A theme without them draws
+exactly as before themes (no glow, the platform's own bar, no fade). Swift: `ThemePageGlow`, `ThemeTabBar` and
+`Theme.resolvedTabBar` (`ThemeShell.swift`); Android: the same classes and `ForgeMetrics.pageGlow`, `tabBar`,
+`tabBarContentFade` (tokens only, the Android screens do not draw them yet).
+
+| Group | Key | Default | Meaning |
+|---|---|---|---|
+| `pageGlow` | `color` | required | the glow's colour; drawn from the top edge by `ForgeBackground` on iOS, under no photo |
+| `pageGlow` | `height` | required | the share of the screen's height it reaches, 0.1 to 1 |
+| `pageGlow` | `opacity` | required | the colour's strength at the top edge, 0 to 1 |
+| `pageGlow` | `tabs` | none | optional per-tab colours (`today`, `training`, `sleep`, `health`, `nutrition`) over `color` |
+| `tabBar` | `fillOpacity` | null | null keeps the platform's bar; else the bar's fill, the canvas at this opacity |
+| `tabBar` | `strokeOpacity` | null | null keeps the platform's hairline; else `chrome.tabBarBorder` at this opacity |
+| `tabBar` | `selectedPill` | `plain` | `plain` (the platform's) or `accent` (the chosen tab on an accent pill; on the iPhone's platform bar a faint accent pill under the accent symbol) |
+| `tabBar` | `contentFade` | 0 | points above the bar over which a tab's page fades into its canvas, 0 to 160; 0 draws no fade |
+
+Lumen also turns its card's glass down to a hint (`card.glass` 0.025 to 0): over its flat canvas the earlier 7.5 % to
+4.5 % white lifted every card to a light grey. A card whose theme has a rim and no shadow (Lumen) draws Today's rings
+card as every other card (surface, glass, rim) instead of the dark chamber.
 
 ## Colours
 

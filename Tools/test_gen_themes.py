@@ -57,8 +57,32 @@ class ThemeFilesTest(unittest.TestCase):
         # The ladder reproduces the numbers the screens drew before themes (docs/fork/design/THEME_TOKEN_MAP.md).
         self.assertEqual(g.RADIUS_LADDER, {"xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22,
                                            "feature": 24, "xxl": 28})
+        # Lumen sets its own large corners close to its 22 point card; every other bundled theme keeps the ladder.
         for tid, t in self.by_id.items():
+            if tid == "lumen":
+                continue
             self.assertEqual({k: t["radii"][k] for k in g.RADIUS_LADDER}, g.RADIUS_LADDER, tid)
+        lumen = self.by_id["lumen"]["radii"]
+        self.assertEqual([lumen[k] for k in ("sheet", "xl", "feature", "xxl")], [24, 22, 22, 24])
+
+    def test_the_shell_groups_are_lumens_alone(self):
+        # Page glow and tab bar: absent from the older themes, so they draw as before themes.
+        for tid, t in self.by_id.items():
+            if tid == "lumen":
+                self.assertIsNotNone(t["pageGlow"])
+                self.assertEqual(t["tabBar"]["selectedPill"], "accent")
+            else:
+                self.assertIsNone(t["pageGlow"], tid)
+                self.assertIsNone(t["tabBar"], tid)
+
+    def test_a_partial_tab_bar_takes_the_defaults(self):
+        raw = json.loads((g.THEMES_DIR / "lumen.json").read_text(encoding="utf-8"))
+        raw["tabBar"] = {"contentFade": 40}
+        t = g.normalise(raw)
+        self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "contentFade": 40})
+        raw["tabBar"] = {"selectedPill": "neon"}
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw)
 
     def test_the_ladder_defaults_match_swift_and_kotlin(self):
         swift = (g.ROOT / "Packages/StrandDesign/Sources/StrandDesign/Theme.swift").read_text(encoding="utf-8")

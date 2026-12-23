@@ -108,6 +108,18 @@ TEXT_STYLES = ("largeTitle", "title", "title2", "title3", "headline", "body", "c
                "caption", "caption2")
 TEXT_TONES = ("primary", "secondary", "tertiary")
 DEFAULT_SECTION_LABEL = {"uppercase": False, "tracking": 0.0, "style": "title3", "role": "section", "tone": "primary"}
+# A soft tinted wash at the top of a page (optional group): `color`, `height` (the share of the screen it reaches),
+# `opacity` (the colour's strength at the top edge) and `tabs` (optional per-tab colours over `color`). Without the
+# group a page draws no glow, as before themes.
+GLOW_TABS = ("today", "training", "sleep", "health", "nutrition")
+GLOW_KEYS = {"color", "height", "opacity", "tabs"}
+# The tab bar's look (optional group, every key optional): the bar's fill and hairline opacity (null keeps the
+# platform's own bar), the chosen tab's pill (`plain`, the platform's, or `accent`, a filled accent pill with
+# onAccent ink) and `contentFade`, how far above the bar a page fades into its canvas (0: no fade). The defaults
+# are the bar as it was drawn before themes.
+TAB_PILLS = ("plain", "accent")
+DEFAULT_TAB_BAR = {"fillOpacity": None, "strokeOpacity": None, "selectedPill": "plain", "contentFade": 0.0}
+
 # The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
 LIMITS = {
     "radius": (0.0, 32.0),
@@ -116,6 +128,8 @@ LIMITS = {
     "borderWidth": (0.0, 4.0),
     "opacity": (0.0, 1.0),
     "ringThickness": (0.5, 2.0),
+    "glowHeight": (0.1, 1.0),
+    "contentFade": (0.0, 160.0),
 }
 
 # What the code drew before themes existed. A role equal to its default keeps each call site's own weight.
@@ -140,8 +154,8 @@ HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
 ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 
 TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
-            "scene", "chrome", "palette", "controls", "sectionLabel"}
-OPTIONAL_TOP_KEYS = {"washes", "scene", "chrome", "palette", "controls", "sectionLabel"}
+            "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar"}
+OPTIONAL_TOP_KEYS = {"washes", "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar"}
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
 RING_KEYS = {"trackOpacity", "cap", "thickness"}
 
@@ -378,9 +392,31 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         sl["tracking"] = ranged(sl["tracking"], "tracking", f"{tid}.sectionLabel.tracking")
         section_label = sl
 
+    page_glow = raw.get("pageGlow")
+    if page_glow is not None:
+        _keys(page_glow, GLOW_KEYS, f"{tid}.pageGlow", optional=frozenset({"tabs"}))
+        tabs = page_glow.get("tabs") or {}
+        _keys(tabs, set(GLOW_TABS), f"{tid}.pageGlow.tabs", optional=frozenset(GLOW_TABS))
+        page_glow = {"color": _pair(page_glow["color"], f"{tid}.pageGlow.color"),
+                     "height": ranged(page_glow["height"], "glowHeight", f"{tid}.pageGlow.height"),
+                     "opacity": ranged(page_glow["opacity"], "opacity", f"{tid}.pageGlow.opacity"),
+                     "tabs": {k: _pair(tabs[k], f"{tid}.pageGlow.tabs.{k}") for k in GLOW_TABS if k in tabs}}
+    tab_bar = raw.get("tabBar")
+    if tab_bar is not None:
+        _keys(tab_bar, set(DEFAULT_TAB_BAR), f"{tid}.tabBar", optional=frozenset(DEFAULT_TAB_BAR))
+        tb = {**DEFAULT_TAB_BAR, **tab_bar}
+        for k in ("fillOpacity", "strokeOpacity"):
+            if tb[k] is not None:
+                tb[k] = ranged(tb[k], "opacity", f"{tid}.tabBar.{k}")
+        if tb["selectedPill"] not in TAB_PILLS:
+            raise ThemeError(f"{tid}.tabBar.selectedPill: one of {TAB_PILLS}")
+        tb["contentFade"] = ranged(tb["contentFade"], "contentFade", f"{tid}.tabBar.contentFade")
+        tab_bar = tb
+
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
             "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes,
-            "scene": scene, "chrome": chrome, "palette": palette, "controls": controls, "sectionLabel": section_label}
+            "scene": scene, "chrome": chrome, "palette": palette, "controls": controls, "sectionLabel": section_label,
+            "pageGlow": page_glow, "tabBar": tab_bar}
 
 
 def _sky(value, where: str) -> list:
@@ -516,6 +552,19 @@ def emit_swift(themes: list[dict]) -> str:
             sl = t["sectionLabel"]
             groups += (f",\n        sectionLabel: ThemeSectionLabel(uppercase: {'true' if sl['uppercase'] else 'false'}, "
                        f"tracking: {num(sl['tracking'])}, style: .{sl['style']}, role: .{sl['role']}, tone: .{sl['tone']})")
+        if t.get("pageGlow") is not None:
+            g = t["pageGlow"]
+            tabs = ", ".join(f"{k}: {pair(g['tabs'][k])}" for k in GLOW_TABS if k in g["tabs"])
+            groups += (f",\n        pageGlow: ThemePageGlow(color: {pair(g['color'])}, height: {num(g['height'])}, "
+                       f"opacity: {num(g['opacity'])}, tabs: ThemePageGlowTabs({tabs}))")
+        if t.get("tabBar") is not None:
+            tb = t["tabBar"]
+
+            def opt(v):
+                return "nil" if v is None else num(v)
+            groups += (f",\n        tabBar: ThemeTabBar(fillOpacity: {opt(tb['fillOpacity'])}, "
+                       f"strokeOpacity: {opt(tb['strokeOpacity'])}, selectedPill: .{tb['selectedPill']}, "
+                       f"contentFade: {num(tb['contentFade'])})")
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -616,6 +665,20 @@ def emit_kotlin(themes: list[dict]) -> str:
             groups += (f"        sectionLabel = ThemeSectionLabel(uppercase = {'true' if sl['uppercase'] else 'false'}, "
                        f"tracking = {num(sl['tracking'])}f, style = \"{sl['style']}\", role = \"{sl['role']}\", "
                        f"tone = \"{sl['tone']}\"),\n")
+        if t.get("pageGlow") is not None:
+            g = t["pageGlow"]
+            tabs = ", ".join(f"{k} = {pair(g['tabs'][k])}" for k in GLOW_TABS if k in g["tabs"])
+            groups += (f"        pageGlow = ThemePageGlow(color = {pair(g['color'])}, height = {num(g['height'])}f, "
+                       f"opacity = {num(g['opacity'])}f, tabs = ThemePageGlowTabs({tabs})),\n")
+        if t.get("tabBar") is not None:
+            tb = t["tabBar"]
+
+            def kopt(v):
+                return "null" if v is None else f"{num(v)}f"
+            groups += (f"        tabBar = ThemeTabBar(fillOpacity = {kopt(tb['fillOpacity'])}, "
+                       f"strokeOpacity = {kopt(tb['strokeOpacity'])}, "
+                       f"selectedPill = ThemeTabPill.{tb['selectedPill'].upper()}, "
+                       f"contentFade = {num(tb['contentFade'])}f),\n")
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"

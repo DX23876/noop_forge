@@ -8,12 +8,16 @@ final class ThemeTokenLadderTests: XCTestCase {
     private typealias Profile = NoopVisualStyle.ForgeColorProfile
 
     func testEveryBundledThemeKeepsTheLadderDefaults() {
-        for theme in ThemeStore.all {
+        // Lumen sets its own large corners (sheet, feature and hero card close to its 22 point card); every other
+        // bundled theme draws the numbers the screens drew before themes.
+        for theme in ThemeStore.all where theme.id != Profile.lumen.rawValue {
             let r = theme.radii
             let ladder = ["xs": r.xs, "s": r.s, "m": r.m, "l": r.l, "tile": r.tile, "sheet": r.sheet, "xl": r.xl,
                           "feature": r.feature, "xxl": r.xxl]
             XCTAssertEqual(ladder, ThemeRadii.ladderDefaults, theme.id)
         }
+        let lumen = Profile.lumen.theme.radii
+        XCTAssertEqual([lumen.sheet, lumen.xl, lumen.feature, lumen.xxl], [24, 22, 22, 24])
     }
 
     func testTheLadderDefaultsAreTheInitialiserDefaults() {

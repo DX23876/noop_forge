@@ -78,24 +78,24 @@
     "m": 8,
     "l": 16,
     "tile": 18,
-    "sheet": 20,
+    "sheet": 24,
     "xl": 22,
-    "feature": 24,
-    "xxl": 28
+    "feature": 22,
+    "xxl": 24
   },
   "spacing": {
-    "gutter": 16,
+    "gutter": 20,
     "cardPadding": 16,
     "cardGap": 12
   },
   "card": {
-    "borderWidth": 0.5,
-    "borderOpacity": 0.06,
+    "borderWidth": 0.75,
+    "borderOpacity": 0.08,
     "shadow": false,
     "topHighlight": false,
     "glass": {
-      "top": 0.075,
-      "bottom": 0.045
+      "top": 0.025,
+      "bottom": 0
     }
   },
   "ring": {
@@ -129,6 +129,7 @@
     "settle": "#0A0C0B"
   },
   "chrome": {
+    "tabBarBorder": "#FFFFFF",
     "tileGloss": "#FFFFFF00",
     "ringHighlight": "#FFFFFF00",
     "onAccentFixed": "#04121A"
@@ -159,5 +160,19 @@
     "style": "caption",
     "role": "label",
     "tone": "tertiary"
+  },
+  "pageGlow": {
+    "color": "#0F6E96",
+    "height": 0.55,
+    "opacity": 0.42,
+    "tabs": {
+      "sleep": "#2F4AA8"
+    }
+  },
+  "tabBar": {
+    "fillOpacity": 0.94,
+    "strokeOpacity": 0.08,
+    "selectedPill": "accent",
+    "contentFade": 56
   }
 }

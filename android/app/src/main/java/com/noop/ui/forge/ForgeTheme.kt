@@ -217,6 +217,40 @@ data class ThemeChrome(
     val tabSleep: ForgeColor? = null, val tabHealth: ForgeColor? = null, val tabOther: ForgeColor? = null,
 )
 
+/** Per-tab colours of the page glow (iOS `ThemePageGlowTabs`); a tab left null takes the glow's own colour. */
+@Immutable
+data class ThemePageGlowTabs(
+    val today: ForgeColor? = null, val training: ForgeColor? = null, val sleep: ForgeColor? = null,
+    val health: ForgeColor? = null, val nutrition: ForgeColor? = null,
+)
+
+/**
+ * A soft tinted wash from the top edge of a page (iOS `ThemePageGlow`): [color] at [opacity] there, gone at [height]
+ * (a share of the screen's height).
+ */
+@Immutable
+data class ThemePageGlow(
+    val color: ForgeColor, val height: Float, val opacity: Float, val tabs: ThemePageGlowTabs = ThemePageGlowTabs(),
+)
+
+/** How the chosen tab is marked: the platform's own way, or a filled accent pill with onAccent ink. */
+enum class ThemeTabPill { PLAIN, ACCENT }
+
+/**
+ * The tab bar's look (iOS `ThemeTabBar`). A null opacity keeps the bar's own fill or hairline; [contentFade] is how far
+ * above the bar a page fades into its canvas, in dp, 0 for none.
+ */
+@Immutable
+data class ThemeTabBar(
+    val fillOpacity: Float? = null, val strokeOpacity: Float? = null, val selectedPill: ThemeTabPill = ThemeTabPill.PLAIN,
+    val contentFade: Float = 0f,
+) {
+    companion object {
+        /** The bar as it was drawn before themes. */
+        val STANDARD = ThemeTabBar()
+    }
+}
+
 /**
  * The data palette beside Charge, Effort and Rest (iOS `ThemePalette`): the scores' chart and tile colours, the living
  * rings, Charge's ring per band and the per-measure accents. A key left null keeps the chart style's own colour, so a
@@ -273,6 +307,10 @@ data class Theme(
     val scene: ThemeScene? = null,
     /** The chrome's small colours; null, or a key left null, takes [ThemeCatalog.defaultChrome]. */
     val chrome: ThemeChrome? = null,
+    /** A tinted wash at the top of a page (iOS `ThemePageGlow`); null draws none. */
+    val pageGlow: ThemePageGlow? = null,
+    /** The tab bar's look (iOS `ThemeTabBar`); null is [ThemeTabBar.STANDARD]. */
+    val tabBar: ThemeTabBar? = null,
     /** The data palette (iOS `ThemePalette`); null, or a key left null, keeps the chart style's colour. */
     val palette: ThemePalette? = null,
     /** How controls and menu symbols are drawn (iOS `ThemeControls`); null is [ThemeControls.STANDARD]. */
@@ -673,6 +711,15 @@ object ForgeMetrics {
     val featureRadius: Dp get() = themeRadii.feature.dp
     /** 28: the largest stage. */
     val xxlRadius: Dp get() = themeRadii.xxl.dp
+    // The shell tokens (iOS `Theme.pageGlow`, `resolvedTabBar`): the active theme's in the new design, none in the
+    // shipped one. The Android screens do not draw them yet; a theme without them draws as before.
+    /** The tinted wash at the top of a page, null for none. */
+    val pageGlow: ThemePageGlow? get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.pageGlow else null
+    /** The tab bar's fill, hairline and chosen-tab pill. */
+    val tabBar: ThemeTabBar get() =
+        (if (ForgeDesign.preview) ForgeColorProfile.current.theme.tabBar else null) ?: ThemeTabBar.STANDARD
+    /** How far above the tab bar a page fades into its canvas; 0 for no fade. */
+    val tabBarContentFade: Dp get() = tabBar.contentFade.dp
     // The palette and type tokens (iOS `ThemePalette`, `ThemeControls`, `ThemeSectionLabel`): the active theme's in the
     // new design, the standard ones in the shipped design. The Android screens do not read them yet.
     /** The theme's data palette, null when it keeps the chart style's colours. */

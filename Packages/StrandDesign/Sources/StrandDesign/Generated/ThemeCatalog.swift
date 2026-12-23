@@ -295,9 +295,9 @@ public enum ThemeCatalog {
                 label: .init(family: "Instrument Sans", weight: .medium, tracking: 0),
                 caption: .init(family: "Instrument Sans", weight: .regular, tracking: 0),
                 editorial: .init(family: "Instrument Serif", weight: .regular, tracking: 0)),
-        radii: ThemeRadii(card: 22, inner: 12, control: 12, button: 16, panel: 22, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
-        spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
-        card: ThemeCardStyle(borderWidth: 0.5, borderOpacity: 0.06, shadow: false, topHighlight: false, glass: .init(top: 0.075, bottom: 0.045)),
+        radii: ThemeRadii(card: 22, inner: 12, control: 12, button: 16, panel: 22, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 24, xl: 22, feature: 22, xxl: 24),
+        spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12),
+        card: ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.08, shadow: false, topHighlight: false, glass: .init(top: 0.025, bottom: 0)),
         ring: ThemeRingStyle(trackOpacity: 0.06, cap: .round, thickness: 1),
         washes: ThemeWashes(
             today: .init(light: "#0F1A21", dark: "#0F1A21"),
@@ -312,6 +312,7 @@ public enum ThemeCatalog {
                 ThemeSkyKeyframe(hour: 24, top: .init(light: "#0A0C0B", dark: "#0A0C0B"), middle: .init(light: "#0A0C0B", dark: "#0A0C0B"), horizon: .init(light: "#0A0C0B", dark: "#0A0C0B"))],
             settle: .init(light: "#0A0C0B", dark: "#0A0C0B")),
         chrome: ThemeChrome(
+            tabBarBorder: .init(light: "#FFFFFF", dark: "#FFFFFF"),
             tileGloss: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
             ringHighlight: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
             onAccentFixed: .init(light: "#04121A", dark: "#04121A")),
@@ -331,7 +332,9 @@ public enum ThemeCatalog {
             metricAmber: .init(light: "#F2B45C", dark: "#F2B45C"),
             metricRose: .init(light: "#E07A88", dark: "#E07A88")),
         controls: ThemeControls(buttons: .filledPill, icons: .plain),
-        sectionLabel: ThemeSectionLabel(uppercase: true, tracking: 1.4, style: .caption, role: .label, tone: .tertiary))
+        sectionLabel: ThemeSectionLabel(uppercase: true, tracking: 1.4, style: .caption, role: .label, tone: .tertiary),
+        pageGlow: ThemePageGlow(color: .init(light: "#0F6E96", dark: "#0F6E96"), height: 0.55, opacity: 0.42, tabs: ThemePageGlowTabs(sleep: .init(light: "#2F4AA8", dark: "#2F4AA8"))),
+        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, selectedPill: .accent, contentFade: 56))
 }
 
 /// The ranges an imported theme's numbers are clamped to.
@@ -342,4 +345,6 @@ public enum ThemeLimits {
     public static let borderWidth: ClosedRange<Double> = 0...4
     public static let opacity: ClosedRange<Double> = 0...1
     public static let ringThickness: ClosedRange<Double> = 0.5...2
+    public static let glowHeight: ClosedRange<Double> = 0.1...1
+    public static let contentFade: ClosedRange<Double> = 0...160
 }
