@@ -4845,7 +4845,6 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Сегодня ничего примечательного.</string>
     <string name="forge_mw_all_seen">На сегодня всё просмотрено. Страница Momentum их хранит.</string>
-    <string name="forge_wp_of7">%1$d из 7</string>
     <string name="forge_nx_none">На ближайшие дни тренировок не запланировано.</string>
     <string name="forge_ch_wait">Пока мало дней. Через две недели здесь появится, что изменилось.</string>
     <string name="forge_health_what_works">Что работает</string>
@@ -5702,9 +5701,6 @@
     <string name="forge_wp_today">сегодня</string>
     <string name="forge_wp_no_effort">Strain пока нет</string>
     <string name="forge_st_off_wrist">Не на запястье</string>
-    <string name="forge_ch_consistency">Постоянство сна</string>
-    <string name="forge_ch_stress">Дневной стресс</string>
-    <string name="forge_ch_weight">Вес</string>
     <string name="forge_vt_swap">Заменить: %1$s</string>
     <string name="forge_vt_vitals">Жизненно важные органы</string>
     <string name="forge_vt_measures">Показатели</string>

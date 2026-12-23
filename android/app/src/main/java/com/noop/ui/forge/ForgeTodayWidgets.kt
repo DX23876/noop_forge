@@ -412,7 +412,7 @@ internal object TodayWidgets {
     )
 
     internal fun seedDemoIfRequested(context: Context, intent: android.content.Intent?) {
-        if (!com.noop.BuildConfig.DEBUG || intent?.getBooleanExtra(DEMO_EXTRA, false) != true) return
+        if (!com.noop.BuildConfig.DEMO_ROUTES || intent?.getBooleanExtra(DEMO_EXTRA, false) != true) return
         context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit()
             .putBoolean(SEEDED_KEY, true).putString(KEY, encode(demoSet)).apply()
     }
@@ -1777,7 +1777,8 @@ private fun WaterTile(viewModel: AppViewModel, dense: Boolean, modifier: Modifie
 private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, detailed: Boolean = false) {
     val context = LocalContext.current
     // The same kept week as the row-wide card, so either opens on what the other last read.
-    val week by produceCachedState<com.noop.core.CoreAgeLess.Week?>("today.w.ageless", null) {
+    val revision = rememberDataKey("series", "daily", "body", "profile")
+    val week by produceCachedState<com.noop.core.CoreAgeLess.Week?>("today.w.ageless", null, revision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.latest(context) }.getOrNull()
         }
@@ -1785,7 +1786,8 @@ private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, 
     val years = { v: Double -> String.format(java.util.Locale.getDefault(), "%.1f", v) }
     val tint = week?.let { if (it.age <= it.actualAge) Forge.colors.charge else Forge.colors.effort } ?: Forge.colors.accent
     ForgeTodayTile(Icons.Rounded.HourglassBottom, tint, stringResource(R.string.forge_ageless_title), week?.let { years(it.age) },
-                   stringResource(R.string.forge_w_years), week?.let { stringResource(R.string.forge_w_age_n, years(it.actualAge)) }, "",
+                   stringResource(R.string.forge_w_years), week?.let { stringResource(R.string.forge_w_age_n, years(it.actualAge)) },
+                   if (ForgeTabCache.isRead("today.w.ageless")) stringResource(R.string.forge_no_data) else "",
                    dense, modifier.clickable(onClick = onOpen),
                    delta = if (detailed) week?.let { agelessGap(it.age - it.actualAge) } else null,
                    deltaTone = week?.let { if (it.age <= it.actualAge) "good" else "large" })

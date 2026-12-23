@@ -179,8 +179,7 @@ internal fun TodayWeekPlanForge(viewModel: AppViewModel, onOpen: () -> Unit) {
     val a11y = stringResource(R.string.forge_wp_a11y, done.size)
     val locale = java.util.Locale.getDefault()
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        WidgetHead(stringResource(R.string.forge_w_week_plan), Icons.Rounded.CalendarMonth, colors.effort,
-                   trailing = stringResource(R.string.forge_wp_of7, done.size))
+        WidgetHead(stringResource(R.string.forge_w_week_plan), Icons.Rounded.CalendarMonth, colors.effort)
         Box(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = a11y }) {
             ForgeWeekStrip(days.map { day ->
                 ForgeWeekDay(day.toString(), day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),

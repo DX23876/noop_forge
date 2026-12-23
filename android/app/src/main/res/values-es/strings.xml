@@ -4900,7 +4900,6 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Hoy nada destaca.</string>
     <string name="forge_mw_all_seen">Todo visto por hoy. La página Momentum los guarda.</string>
-    <string name="forge_wp_of7">%1$d de 7</string>
     <string name="forge_nx_none">No hay ninguna rutina planificada para los próximos días.</string>
     <string name="forge_ch_wait">Aún no hay suficientes días. Tras dos semanas, aquí aparece lo que ha cambiado.</string>
     <string name="forge_health_what_works">Qué funciona</string>
@@ -5697,9 +5696,6 @@
     <string name="forge_wp_today">hoy</string>
     <string name="forge_wp_no_effort">Aún sin Strain</string>
     <string name="forge_st_off_wrist">Fuera de la muñeca</string>
-    <string name="forge_ch_consistency">Consistencia del sueño</string>
-    <string name="forge_ch_stress">Estrés del día</string>
-    <string name="forge_ch_weight">Peso</string>
     <string name="forge_vt_swap">Cambiar %1$s</string>
     <string name="forge_vt_vitals">Constantes vitales</string>
     <string name="forge_vt_measures">Medidas</string>

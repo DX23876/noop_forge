@@ -4957,7 +4957,6 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Nothing stands out today.</string>
     <string name="forge_mw_all_seen">All seen for today. The Momentum page keeps them.</string>
-    <string name="forge_wp_of7">%1$d of 7</string>
     <string name="forge_nx_none">No routine planned for the coming days.</string>
     <string name="forge_ch_wait">Not enough days yet. After two weeks this shows what moved.</string>
     <string name="forge_health_what_works">What works</string>
@@ -5764,9 +5763,6 @@
     <string name="forge_wp_today">today</string>
     <string name="forge_wp_no_effort">No Strain yet</string>
     <string name="forge_st_off_wrist">Off the wrist</string>
-    <string name="forge_ch_consistency">Sleep Consistency</string>
-    <string name="forge_ch_stress">Day Stress</string>
-    <string name="forge_ch_weight">Weight</string>
     <string name="forge_vt_swap">Swap %1$s</string>
     <string name="forge_vt_vitals">Vitals</string>
     <string name="forge_vt_measures">Measures</string>

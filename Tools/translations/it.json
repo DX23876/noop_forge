@@ -5437,7 +5437,6 @@
   "%lld open": "%lld da vedere",
   "No routine planned for the coming days.": "Nessuna routine pianificata per i prossimi giorni.",
   "Not enough days yet. After two weeks this shows what moved.": "Non ci sono ancora abbastanza giorni. Dopo due settimane qui compare ciò che è cambiato.",
-  "%lld of 7": "%lld su 7",
   "%@ %@ higher %@ for each %@ more": "%1$@ più alta di %2$@ %3$@ per ogni %4$@ in più",
   "%@ %@ higher %@ on days with it": "%1$@ più alta di %2$@ %3$@ nei giorni con",
   "%@ %@ higher %@ when it was late": "%1$@ più alta di %2$@ %3$@ quando era tardi",

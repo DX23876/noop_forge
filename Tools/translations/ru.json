@@ -5320,7 +5320,6 @@
   "%lld open": "%lld к просмотру",
   "No routine planned for the coming days.": "На ближайшие дни тренировок не запланировано.",
   "Not enough days yet. After two weeks this shows what moved.": "Пока мало дней. Через две недели здесь появится, что изменилось.",
-  "%lld of 7": "%lld из 7",
   "%@ %@ higher %@ for each %@ more": "%1$@ выше на %2$@ %3$@ за каждые %4$@ больше",
   "%@ %@ higher %@ on days with it": "%1$@ выше на %2$@ %3$@ в дни с этим",
   "%@ %@ higher %@ when it was late": "%1$@ выше на %2$@ %3$@, когда это было поздно",

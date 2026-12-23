@@ -4820,7 +4820,6 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">今天没有突出的事项。</string>
     <string name="forge_mw_all_seen">今天的都看过了。Momentum 页面会保留它们。</string>
-    <string name="forge_wp_of7">%1$d/7</string>
     <string name="forge_nx_none">未来几天没有安排训练。</string>
     <string name="forge_ch_wait">天数还不够。两周后这里会显示变化。</string>
     <string name="forge_health_what_works">什么有效</string>
@@ -5615,9 +5614,6 @@
     <string name="forge_wp_today">今天</string>
     <string name="forge_wp_no_effort">尚无 Strain</string>
     <string name="forge_st_off_wrist">未佩戴在手腕上</string>
-    <string name="forge_ch_consistency">睡眠规律性</string>
-    <string name="forge_ch_stress">日间压力</string>
-    <string name="forge_ch_weight">体重</string>
     <string name="forge_vt_swap">替换%1$s</string>
     <string name="forge_vt_vitals">生命体征</string>
     <string name="forge_vt_measures">指标</string>

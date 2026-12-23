@@ -1130,7 +1130,7 @@ struct ForgeWeekPlanWidget: View {
         let done = keys.filter { doneDays?.contains($0) == true }.count
         let todayKey = Repository.localDayKey(Date())
         ForgeWidgetCard(title: String(localized: "This week's plan"), symbol: "calendar", tint: ForgeColor.effort,
-                        trailing: doneDays == nil ? nil : String(localized: "\(done) of 7"), route: ForgeRoute.weekPlan) {
+                        route: ForgeRoute.weekPlan) {
             VStack(alignment: .leading, spacing: 8) {
                 ForgeWeekStrip(days: zip(days, keys).map { day, key in
                     let planned = routineDays.contains(key) || plan.proposals(forDay: key).contains { $0.status.isCommitment }

@@ -6552,7 +6552,6 @@
   "%lld open": "%lld do przejrzenia",
   "No routine planned for the coming days.": "Na najbliższe dni nie zaplanowano żadnej rutyny.",
   "Not enough days yet. After two weeks this shows what moved.": "Za mało dni. Po dwóch tygodniach pojawi się tu, co się zmieniło.",
-  "%lld of 7": "%lld z 7",
   "%@ %@ higher %@ for each %@ more": "%1$@ wyżej o %2$@ %3$@ na każdą %4$@ więcej",
   "%@ %@ higher %@ on days with it": "%1$@ wyżej o %2$@ %3$@ w dni z tym",
   "%@ %@ higher %@ when it was late": "%1$@ wyżej o %2$@ %3$@, gdy było późno",

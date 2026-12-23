@@ -5444,7 +5444,6 @@
   "%lld open": "%lld 条待看",
   "No routine planned for the coming days.": "未来几天没有安排训练。",
   "Not enough days yet. After two weeks this shows what moved.": "天数还不够。两周后这里会显示变化。",
-  "%lld of 7": "%lld/7",
   "%@ %@ higher %@ for each %@ more": "每多 %4$@，%3$@的%1$@高 %2$@",
   "%@ %@ higher %@ on days with it": "有它的日子里，%3$@的%1$@高 %2$@",
   "%@ %@ higher %@ when it was late": "较晚时，%3$@的%1$@高 %2$@",
