@@ -56,6 +56,10 @@ enum CoreStrap {
                   let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)),
                   let words = StrapRadioText.words(radio, host: host) else { return "null" }
             return CoreRead.json(words)
+        case "strap.syncProblem":
+            // The iPhone's words for a sync that brought nothing (`SyncProblemText`); null for an unknown case.
+            guard let problem = SyncProblemText.problem(args, now: Int(now.timeIntervalSince1970)) else { return "null" }
+            return CoreRead.json(["text": SyncProblemText.message(problem)])
         case "strap.historyAccess":
             // `StrapHistoryAccess`: one resolver for the pairing step, the Devices card and Today.
             return StrapHistoryAccess.assess(isWhoop5: args["isWhoop5"] as? Bool ?? false,

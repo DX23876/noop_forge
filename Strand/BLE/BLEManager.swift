@@ -3084,11 +3084,10 @@ public final class BLEManager: NSObject, ObservableObject {
         // #324/#928: a strap whose newest banked record is dated in the FUTURE (RTC relatched ahead) is
         // future-dated regardless of HOW this offload ended — a deep future-dated backlog TIMES OUT as
         // readily as it completes (the reporter's #324 session ended on timeout, not HISTORY_COMPLETE).
-        // Compute the banner once so BOTH outcomes name the real cause instead of "strap went quiet".
+        // Decided once so BOTH outcomes name the real cause instead of "strap went quiet".
         let wallNowForBanner = Int(Date().timeIntervalSince1970)
-        let futureClockBanner = BLEManager.futureDatedStrapBanner(
-            strapNewestTs: strapNewestTs, wallNowUnix: wallNowForBanner)
-        if futureClockBanner != nil {
+        let clockAhead = BackfillContinuation.isFutureDatedNewest(strapNewestTs, wallNowUnix: wallNowForBanner)
+        if clockAhead {
             let aheadH = ((strapNewestTs ?? 0) - wallNowForBanner) / 3600
             log("Backfill: the strap's newest banked record is \(aheadH)h AHEAD of the wall clock (#324/#928) - clock set in the future; showing the future-clock banner and importing nothing from this range.")
         }
@@ -3169,9 +3168,11 @@ public final class BLEManager: NSObject, ObservableObject {
                 if let k = whoStalled { du.set(Date().timeIntervalSince1970, forKey: k) }
             }
             if unarchived > 0 {
-                state.lastSyncError = "Synced, but \(archived + unarchived) record(s) couldn't be decoded (unrecognised strap firmware layout), and the on-device archive is full - the \(unarchived) newest weren't preserved. Please share a strap log so the layout can be mapped."
+                log("Backfill: \(archived + unarchived) record(s) could not be decoded (unrecognised firmware layout) and the on-device archive is full; the \(unarchived) newest were not preserved.")
+                state.lastSyncError = SyncProblemText.message(.unreadable(lost: true))
             } else if archived > 0 {
-                state.lastSyncError = "Synced, but \(archived) record(s) couldn't be decoded (unrecognised strap firmware layout). The raw bytes were saved on this Mac - please share a strap log so the layout can be mapped."
+                log("Backfill: \(archived) record(s) could not be decoded (unrecognised firmware layout); their raw bytes are archived on this device.")
+                state.lastSyncError = SyncProblemText.message(.unreadable(lost: false))
             } else if bankedNothing {
                 // #77 / #214 family: the offload COMPLETED but the strap handed over no sensor records
                 // at all — either console/diagnostic output across many chunks, OR a near-empty
@@ -3211,17 +3212,15 @@ public final class BLEManager: NSObject, ObservableObject {
                 // not the clock — and telling the user to charge it sends them away from the real cause.
                 // The two states are distinguished by `backfiller.sawNoFlashCursor`.
                 state.lastSyncError = sustainedEmpty
-                    ? (staleNewest.map { Backfiller.staleRecordBanner(newestUnix: $0, wallNowUnix: wallNowUnix) }
-                        ?? (backfiller?.sawNoFlashCursor == true
-                            ? Backfiller.noFlashCursorBanner
-                            : Backfiller.noSensorRecordsBanner))
+                    ? SyncProblemText.message(SyncProblemText.emptySync(
+                        newestUnix: staleNewest, now: wallNowUnix, noFlashCursor: backfiller?.sawNoFlashCursor == true))
                     : nil
-            } else if let futureBanner = futureClockBanner {
+            } else if clockAhead {
                 // #324/#928: the strap banked records but its newest is dated implausibly in the FUTURE
                 // (RTC relatched ahead). #773 drops the future-dated samples so nothing is misfiled, but
                 // the "banked something" path above would otherwise report a clean sync and leave the
                 // user with no data and no reason. Name the real cause + the strap-side remedy.
-                state.lastSyncError = futureBanner
+                state.lastSyncError = SyncProblemText.message(.clockAhead)
             } else {
                 state.lastSyncError = nil
             }
@@ -3286,8 +3285,9 @@ public final class BLEManager: NSObject, ObservableObject {
                 // sync that worked had failed, which is worse than saying nothing: it trains them to
                 // distrust the one banner that matters when a sync really does stall. `bankedThisOffload`
                 // was already computed above for the 5/MG path and simply never consulted here.
-                state.lastSyncError = BLEManager.timeoutSyncError(futureClockBanner: futureClockBanner,
-                                                                  bankedThisOffload: bankedThisOffload)
+                state.lastSyncError = BLEManager.timeoutSyncProblem(clockAhead: clockAhead,
+                                                                    bankedThisOffload: bankedThisOffload)
+                    .map(SyncProblemText.message)
             }
         }
         checkStrapLiveness()         // safety-net: strap ahead of us AND our frontier frozen ⇒ stuck?
@@ -3528,13 +3528,10 @@ public final class BLEManager: NSObject, ObservableObject {
     /// a failure, and teaches the user to ignore the banner that matters when a sync really does stall.
     ///
     /// A future-dated clock still wins: it names a cause and a remedy, and #324/#928 showed that strap
-    /// times out precisely BECAUSE of the bad clock. Twin of the Kotlin `timeoutSyncError`.
-    nonisolated static func timeoutSyncError(futureClockBanner: String?,
-                                             bankedThisOffload: Bool) -> String? {
-        if let futureClockBanner { return futureClockBanner }
-        return bankedThisOffload
-            ? nil
-            : "Sync interrupted - the strap went quiet. It will retry on the next sync."
+    /// times out precisely BECAUSE of the bad clock. Twin of the Kotlin `timeoutSyncProblem`.
+    nonisolated static func timeoutSyncProblem(clockAhead: Bool, bankedThisOffload: Bool) -> SyncProblemText.Problem? {
+        if clockAhead { return .clockAhead }
+        return bankedThisOffload ? nil : .strapQuiet
     }
 
     /// Pure classification of a COMPLETED (HISTORY_COMPLETE) offload, extracted from exitBackfilling so
@@ -3553,23 +3550,6 @@ public final class BLEManager: NSObject, ObservableObject {
         let bankedSensorRecords = decodedChunks > 0 || archivedFrames > 0 || unarchivedFrames > 0
         let bankedNothing = !bankedSensorRecords && (consoleChunks >= 3 || rowsPersisted == 0)
         return (bankedSensorRecords, bankedNothing)
-    }
-
-    /// #324/#928: the post-sync banner for a strap whose clock is set in the FUTURE. Unlike the
-    /// "clock lost / not banking" case (`bankedNothing`), this strap DOES bank records every pass — but
-    /// its RTC relatched to a future base, so every banked timestamp reads ahead of the wall clock and
-    /// NOOP won't import them (importing would misfile the night days or years ahead). The existing
-    /// clock-lost banner is gated on empty syncs and never fires here, so this failure mode was silent
-    /// (#324). Returns the user-facing string when the strap-reported newest record is future-dated
-    /// beyond the 48 h skew allowance (`BackfillContinuation.isFutureDatedNewest`), else nil. Pure and
-    /// deterministic — one detection is decisive (nothing legitimate banks 48 h ahead), so no streak
-    /// gate is needed. Mirrors Android `futureDatedStrapBanner`.
-    nonisolated static func futureDatedStrapBanner(strapNewestTs: Int?, wallNowUnix: Int) -> String? {
-        guard BackfillContinuation.isFutureDatedNewest(strapNewestTs, wallNowUnix: wallNowUnix) else { return nil }
-        return "Synced, but your strap's clock is set in the future - its banked history is dated ahead of "
-            + "today, so NOOP can't trust those timestamps and didn't import them (importing them would "
-            + "misfile your data days or years ahead). Fully charge the strap to 100% and power-cycle it so "
-            + "its clock re-syncs, then reconnect."
     }
 
     /// Start (or restart) the periodic backfill timer. Each tick re-runs the type-47 historical

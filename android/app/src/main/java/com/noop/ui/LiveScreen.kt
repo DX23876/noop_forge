@@ -370,7 +370,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                 )
             }
         } else {
-            val syncError = live.lastSyncError
+            val syncError = remember(live.lastSyncError) { live.lastSyncError?.text() }
             if (syncError != null) {
                 Text(
                     syncError,
@@ -1351,7 +1351,8 @@ private fun SignalTrustRail(
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
 ) {
-    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct)
+    val syncProblem = remember(live.lastSyncError) { live.lastSyncError?.text() }
+    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct, syncProblem)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title = uiString(R.string.l10n_live_screen_signal_trust_4a91fe00), overline = stringResource(R.string.forge_lv_trust_overline))
         // Two tiles per row (a LazyVerticalGrid can't live inside the scrolling ScreenScaffold —
@@ -1381,6 +1382,7 @@ private fun signalTiles(
     activeConnection: Boolean,
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
+    syncProblem: String?,
 ): List<SignalTile> = listOf(
     SignalTile(
         StudioText.t("Heart rate"),
@@ -1414,7 +1416,7 @@ private fun signalTiles(
         StudioText.t("History sync"),
         if (live.backfilling) "${live.syncChunksThisSession} chunks" else lastSyncLabel(live),
         when {
-            live.lastSyncError != null -> live.lastSyncError
+            syncProblem != null -> syncProblem
             live.backfilling -> uiString(R.string.live_history_syncing)
             live.lastSyncAt == null -> StudioText.t("No completed offload yet")
             else -> StudioText.t("Last offload completed")

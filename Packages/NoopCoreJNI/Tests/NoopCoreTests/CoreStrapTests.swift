@@ -66,4 +66,38 @@ private enum StrapSyncWarningFixture {
         StrapSyncWarning(kind: .noHistory, cause: .handshakeOff,
                          since: Date(timeIntervalSince1970: 1_799_838_000), urgent: true)
     }
+
+    // MARK: - A sync that brought nothing (`SyncProblemText`)
+
+    func testEverySyncProblemHasItsOwnWords() {
+        let all: [SyncProblemText.Problem] = [.strapQuiet, .clockAhead, .silentFor(days: 24), .clockLost, .noMeasurements,
+                                              .unreadable(lost: false), .unreadable(lost: true)]
+        XCTAssertEqual(Set(all.map(SyncProblemText.message)).count, all.count)
+        // Charging helps a stopped clock, so only those cases advise it (#1754), and nobody is sent to another app.
+        XCTAssertTrue(SyncProblemText.message(.clockLost).contains("100%"))
+        XCTAssertFalse(SyncProblemText.message(.noMeasurements).contains("100%"))
+        XCTAssertFalse(all.map(SyncProblemText.message).contains { $0.contains("WHOOP") })
+    }
+
+    func testAnEmptySyncNamesTheAgeOfTheNewestEntryFirst() {
+        let now = 1_787_820_941
+        XCTAssertEqual(SyncProblemText.emptySync(newestUnix: 1_785_692_420, now: now, noFlashCursor: true), .silentFor(days: 24))
+        XCTAssertEqual(SyncProblemText.emptySync(newestUnix: nil, now: now, noFlashCursor: true), .clockLost)
+        XCTAssertEqual(SyncProblemText.emptySync(newestUnix: nil, now: now, noFlashCursor: false), .noMeasurements)
+    }
+
+    func testAndroidReadsTheSameSyncWords() async {
+        let cases: [(String, SyncProblemText.Problem)] = [
+            (#"{"problem":"strapQuiet"}"#, .strapQuiet), (#"{"problem":"clockAhead"}"#, .clockAhead),
+            (#"{"problem":"empty","nowSec":1787820941,"newestSec":1785692420,"noFlashCursor":true}"#, .silentFor(days: 24)),
+            (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":true}"#, .clockLost),
+            (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":false}"#, .noMeasurements),
+        ]
+        for (args, problem) in cases {
+            let answer = await CoreCall.run("strap.syncProblem", args)
+            XCTAssertEqual(answer, CoreRead.json(["text": SyncProblemText.message(problem)]), args)
+        }
+        let unknown = await CoreCall.run("strap.syncProblem", #"{"problem":"other"}"#)
+        XCTAssertEqual(unknown, "null")
+    }
 }

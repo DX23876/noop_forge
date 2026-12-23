@@ -7596,5 +7596,12 @@
   "The restored data turned out to be damaged and was removed. Try an earlier backup.": "恢复的数据已损坏，并已被移除。请尝试更早的备份。",
   "The backup could not be restored. Close NOOP, open it again and try once more.": "无法恢复此备份。请关闭 NOOP，重新打开后再试一次。",
   "There isn't enough free space. A backup needs about as much room as your data. Free some space, then try again.": "可用空间不足。备份所需空间与你的数据大致相同。请释放一些空间后重试。",
-  "NOOP can't open its data right now. Close NOOP, open it again and try once more.": "NOOP 目前无法打开自己的数据。请关闭 NOOP，重新打开后再试一次。"
+  "NOOP can't open its data right now. Close NOOP, open it again and try once more.": "NOOP 目前无法打开自己的数据。请关闭 NOOP，重新打开后再试一次。",
+  "The last sync stopped early because the strap went quiet. NOOP tries again on its own.": "上次同步提前中断，因为手环没有再响应。NOOP 会自动重试。",
+  "Your strap's clock is set to a day in the future, so NOOP did not take over its stored data. Charge the strap to 100%, restart it under Devices, then connect it again.": "你的手环时钟设在未来的某一天，因此 NOOP 没有采用它存储的数据。请将手环充电至 100%，在“设备”中重新启动，然后重新连接。",
+  "The strap handed over no stored data. Its newest entry is about %lld days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices.": "手环没有交出存储的数据。它最新的记录约为 %lld 天前。如果你此后一直佩戴，说明它已停止保存。请充满电并重新连接。如果无效，请在“设备”中重新启动它。",
+  "The strap had no stored data to hand over. Usually that means its clock has lost the time. Charge it to 100%, then connect it again.": "手环没有可交出的存储数据。这通常表示它的时钟丢失了时间。请充电至 100%，然后重新连接。",
+  "The strap handed over no measured data. If this keeps happening, report the problem in Settings.": "手环没有交出测量数据。如果一直如此，请在设置中报告问题。",
+  "The strap sent entries NOOP can't read yet, and there was no room to keep all of them. Please report the problem in Settings.": "手环发送了 NOOP 目前无法读取的记录，且没有足够空间全部保留。请在设置中报告问题。",
+  "The strap sent entries NOOP can't read yet. They are kept on this device. Please report the problem in Settings.": "手环发送了 NOOP 目前无法读取的记录。它们保留在此设备上。请在设置中报告问题。"
 }

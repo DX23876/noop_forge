@@ -573,38 +573,6 @@ public final class Backfiller {
         return "Backfill: this sync banked nothing and the strap's newest stored record is about \(ageDays) day(s) old. If you have worn it since then, it has stopped saving history to its flash. NOOP already re-sends the clock on every connect, so charging alone may not be enough: charge to 100% and reconnect, then use Restart strap in Devices, and if that does not help forget and re-pair. If the official WHOOP app is also missing these days, the strap is the cause and not NOOP."
     }
 
-
-    /// #1683: the same honesty as `staleRecordLine`, for the message the user actually READS.
-    ///
-    /// The standing banner says "fully charge it to 100%, then reconnect, and it should start banking
-    /// again". It omits the one fact that makes the situation legible - how long the strap has been
-    /// silent - and it PROMISES a recovery that has already failed every session for weeks, because NOOP
-    /// re-sends SET_CLOCK on every connect and the charge advice has therefore been retried all along. A
-    /// banner that keeps promising something that keeps not happening teaches people to distrust the app
-    /// rather than their strap.
-    ///
-    /// Byte-identical to the Android twin. Not localized, matching the sibling `lastSyncError` copy on
-    /// both platforms; localizing that surface is its own change. No em-dash (project rule).
-    public nonisolated static func staleRecordBanner(newestUnix: Int, wallNowUnix: Int) -> String {
-        let ageDays = max(0, wallNowUnix - newestUnix) / 86_400
-        return "Synced, but your strap handed over no stored history, and its newest saved record is about \(ageDays) day(s) old. If you have been wearing it since then, it has stopped saving to flash. Charge it to 100% and reconnect; NOOP already re-sets its clock every connect, so if that does not help, try Restart strap in Devices, then forget and re-pair. If the official WHOOP app is missing these days too, the strap is the cause and not NOOP."
-    }
-
-    /// #1754: the banner for an empty offload whose flash cursor is VALID and ADVANCING — the strap is
-    /// writing pages but banking no sensor records, so the clock/charge advice does not apply. The
-    /// cause points at the sensor front-end or power state, not the RTC. Byte-identical to the Android
-    /// twin (`Backfiller.noSensorRecordsBanner`). Not localized, matching the sibling `lastSyncError`
-    /// copy on both platforms; localizing that surface is its own change. No em-dash (project rule).
-    public nonisolated static let noSensorRecordsBanner =
-        "Synced, but your strap handed over no sensor records - only its diagnostic output. The strap's flash cursor is valid and advancing, so this is not a clock problem; it points at the sensor front-end or power state. If this persists across reconnects, please share a strap log so the cause can be identified."
-
-    /// #1754: the banner for an empty offload whose flash cursor is the 0xFFFFFFFF sentinel — the strap
-    /// has no banked history at all, the clock/charge advice IS correct. Kept as a constant so the two
-    /// banners stay side by side and the caller's branch reads as a choice between two named states.
-    /// Byte-identical to the Android twin (`Backfiller.noFlashCursorBanner`).
-    public nonisolated static let noFlashCursorBanner =
-        "Synced, but your strap had no stored history to hand over - only its diagnostic output. This usually means its clock has lost sync, so it isn't saving data to flash. Fully charge it to 100%, then reconnect, and it should start banking again."
-
     /// Commit one HISTORY_END chunk: (persist decoded → enqueueRaw when present) → setCursor → ackTrim.
     /// Early-returns on any throw to preserve the safe-trim invariant.
     ///

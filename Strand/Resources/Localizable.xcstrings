@@ -5101,6 +5101,454 @@
         }
       }
     },
+    "The last sync stopped early because the strap went quiet. NOOP tries again on its own." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last sync stopped early because the strap went quiet. NOOP tries again on its own."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzte Synchronisierung brach ab, weil der Strap nicht mehr geantwortet hat. NOOP versucht es von selbst noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última sincronización se detuvo antes de tiempo porque la pulsera dejó de responder. NOOP lo intenta de nuevo por su cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dernière synchronisation s'est arrêtée trop tôt parce que le bracelet ne répondait plus. NOOP réessaie tout seul."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última sincronização parou cedo demais porque a pulseira deixou de responder. O NOOP tenta de novo sozinho."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnia synchronizacja przerwała się, bo opaska przestała odpowiadać. NOOP sam spróbuje ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ultima sincronizzazione si è fermata prima del tempo perché la fascia ha smesso di rispondere. NOOP riprova da solo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя синхронизация прервалась, потому что браслет перестал отвечать. NOOP сам попробует ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步提前中断，因为手环没有再响应。NOOP 会自动重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步提前中斷，因為手環沒有再回應。NOOP 會自動重試。"
+          }
+        }
+      }
+    },
+    "Your strap's clock is set to a day in the future, so NOOP did not take over its stored data. Charge the strap to 100%, restart it under Devices, then connect it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap's clock is set to a day in the future, so NOOP did not take over its stored data. Charge the strap to 100%, restart it under Devices, then connect it again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Uhr deines Straps steht auf einem Tag in der Zukunft, deshalb hat NOOP seine gespeicherten Daten nicht übernommen. Lade den Strap auf 100%, starte ihn unter Geräte neu und verbinde ihn wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de tu pulsera marca un día del futuro, así que NOOP no ha tomado sus datos guardados. Carga la pulsera al 100%, reiníciala en Dispositivos y conéctala de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'horloge de ton bracelet indique un jour futur, donc NOOP n'a pas repris ses données enregistrées. Charge le bracelet à 100%, redémarre-le sous Appareils, puis reconnecte-le."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio da tua pulseira marca um dia no futuro, por isso o NOOP não aproveitou os dados guardados. Carrega a pulseira até 100%, reinicia-a em Dispositivos e liga-a de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegar twojej opaski wskazuje dzień z przyszłości, więc NOOP nie przejął jej zapisanych danych. Naładuj opaskę do 100%, uruchom ją ponownie w sekcji Urządzenia i połącz jeszcze raz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'orologio della tua fascia segna un giorno futuro, quindi NOOP non ha preso i dati salvati. Carica la fascia al 100%, riavviala in Dispositivi e ricollegala."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы твоего браслета показывают день из будущего, поэтому NOOP не взял сохранённые данные. Заряди браслет до 100%, перезапусти его в разделе «Устройства» и подключи снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环时钟设在未来的某一天，因此 NOOP 没有采用它存储的数据。请将手环充电至 100%，在“设备”中重新启动，然后重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環時鐘設在未來的某一天，因此 NOOP 沒有採用它儲存的資料。請將手環充電至 100%，在「裝置」中重新啟動，然後重新連線。"
+          }
+        }
+      }
+    },
+    "The strap handed over no stored data. Its newest entry is about %lld days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap handed over no stored data. Its newest entry is about %lld days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hat keine gespeicherten Daten übergeben. Sein neuester Eintrag ist etwa %lld Tage alt. Falls du ihn seitdem getragen hast, speichert er nicht mehr. Lade ihn ganz auf und verbinde ihn wieder. Hilft das nicht, starte ihn unter Geräte neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera no ha entregado datos guardados. Su registro más reciente tiene unos %lld días. Si la has llevado desde entonces, ha dejado de guardar. Cárgala del todo y conéctala de nuevo. Si no ayuda, reiníciala en Dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n'a transmis aucune donnée enregistrée. Sa dernière entrée date d'environ %lld jours. Si tu l'as porté depuis, il n'enregistre plus. Charge-le complètement et reconnecte-le. Si cela n'aide pas, redémarre-le sous Appareils."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não entregou dados guardados. O registo mais recente tem cerca de %lld dias. Se a usaste desde então, deixou de guardar. Carrega-a por completo e liga-a de novo. Se não ajudar, reinicia-a em Dispositivos."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska nie przekazała zapisanych danych. Jej najnowszy wpis ma około %lld dni. Jeśli od tego czasu była noszona, przestała zapisywać. Naładuj ją do pełna i połącz ponownie. Jeśli to nie pomoże, uruchom ją ponownie w sekcji Urządzenia."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non ha consegnato dati salvati. La sua voce più recente ha circa %lld giorni. Se l'hai indossata da allora, ha smesso di salvare. Caricala del tutto e ricollegala. Se non basta, riavviala in Dispositivi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет не передал сохранённых данных. Его последней записи примерно %lld дн. Если с тех пор ты его носишь, он перестал сохранять. Заряди его полностью и подключи снова. Если не поможет, перезапусти его в разделе «Устройства»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环没有交出存储的数据。它最新的记录约为 %lld 天前。如果你此后一直佩戴，说明它已停止保存。请充满电并重新连接。如果无效，请在“设备”中重新启动它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環沒有交出儲存的資料。它最新的紀錄約為 %lld 天前。如果你此後一直佩戴，表示它已停止儲存。請充滿電並重新連線。如果無效，請在「裝置」中重新啟動它。"
+          }
+        }
+      }
+    },
+    "The strap had no stored data to hand over. Usually that means its clock has lost the time. Charge it to 100%, then connect it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap had no stored data to hand over. Usually that means its clock has lost the time. Charge it to 100%, then connect it again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hatte keine gespeicherten Daten. Meist heißt das, dass seine Uhr die Zeit verloren hat. Lade ihn auf 100% und verbinde ihn wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera no tenía datos guardados que entregar. Normalmente significa que su reloj ha perdido la hora. Cárgala al 100% y conéctala de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n'avait aucune donnée enregistrée à transmettre. En général, son horloge a perdu l'heure. Charge-le à 100%, puis reconnecte-le."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não tinha dados guardados para entregar. Normalmente significa que o relógio dela perdeu a hora. Carrega-a até 100% e liga-a de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska nie miała zapisanych danych do przekazania. Zwykle znaczy to, że jej zegar zgubił czas. Naładuj ją do 100% i połącz ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non aveva dati salvati da consegnare. Di solito significa che il suo orologio ha perso l'ora. Caricala al 100% e ricollegala."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У браслета не было сохранённых данных. Обычно это значит, что его часы сбились. Заряди его до 100% и подключи снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环没有可交出的存储数据。这通常表示它的时钟丢失了时间。请充电至 100%，然后重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環沒有可交出的儲存資料。這通常表示它的時鐘遺失了時間。請充電至 100%，然後重新連線。"
+          }
+        }
+      }
+    },
+    "The strap handed over no measured data. If this keeps happening, report the problem in Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap handed over no measured data. If this keeps happening, report the problem in Settings."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hat keine Messdaten übergeben. Passiert das öfter, melde das Problem in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera no ha entregado datos medidos. Si sigue pasando, informa del problema en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n'a transmis aucune mesure. Si cela se répète, signale le problème dans les réglages."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não entregou dados medidos. Se continuar a acontecer, comunica o problema nas definições."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska nie przekazała żadnych pomiarów. Jeśli to się powtarza, zgłoś problem w ustawieniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non ha consegnato dati misurati. Se continua a succedere, segnala il problema nelle impostazioni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет не передал данных измерений. Если это повторяется, сообщи о проблеме в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环没有交出测量数据。如果一直如此，请在设置中报告问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環沒有交出測量資料。如果一直如此，請在設定中回報問題。"
+          }
+        }
+      }
+    },
+    "The strap sent entries NOOP can't read yet, and there was no room to keep all of them. Please report the problem in Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap sent entries NOOP can't read yet, and there was no room to keep all of them. Please report the problem in Settings."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hat Einträge geschickt, die NOOP noch nicht lesen kann. Für alle davon war kein Platz mehr. Bitte melde das Problem in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera ha enviado registros que NOOP aún no puede leer y no había sitio para guardarlos todos. Informa del problema en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a envoyé des entrées que NOOP ne sait pas encore lire et il n'y avait pas la place de toutes les garder. Signale le problème dans les réglages."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira enviou registos que o NOOP ainda não consegue ler e não havia espaço para guardar todos. Comunica o problema nas definições."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska wysłała wpisy, których NOOP jeszcze nie potrafi odczytać, i zabrakło miejsca, żeby zachować wszystkie. Zgłoś problem w ustawieniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha inviato voci che NOOP non sa ancora leggere e non c'era spazio per conservarle tutte. Segnala il problema nelle impostazioni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет прислал записи, которые NOOP пока не умеет читать, и для всех не хватило места. Сообщи о проблеме в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环发送了 NOOP 目前无法读取的记录，且没有足够空间全部保留。请在设置中报告问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環傳送了 NOOP 目前無法讀取的紀錄，且沒有足夠空間全部保留。請在設定中回報問題。"
+          }
+        }
+      }
+    },
+    "The strap sent entries NOOP can't read yet. They are kept on this device. Please report the problem in Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap sent entries NOOP can't read yet. They are kept on this device. Please report the problem in Settings."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hat Einträge geschickt, die NOOP noch nicht lesen kann. Sie bleiben auf diesem Gerät gespeichert. Bitte melde das Problem in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera ha enviado registros que NOOP aún no puede leer. Se conservan en este dispositivo. Informa del problema en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a envoyé des entrées que NOOP ne sait pas encore lire. Elles sont conservées sur cet appareil. Signale le problème dans les réglages."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira enviou registos que o NOOP ainda não consegue ler. Ficam guardados neste dispositivo. Comunica o problema nas definições."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska wysłała wpisy, których NOOP jeszcze nie potrafi odczytać. Zostają na tym urządzeniu. Zgłoś problem w ustawieniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha inviato voci che NOOP non sa ancora leggere. Restano su questo dispositivo. Segnala il problema nelle impostazioni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет прислал записи, которые NOOP пока не умеет читать. Они хранятся на этом устройстве. Сообщи о проблеме в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环发送了 NOOP 目前无法读取的记录。它们保留在此设备上。请在设置中报告问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環傳送了 NOOP 目前無法讀取的紀錄。它們保留在此裝置上。請在設定中回報問題。"
+          }
+        }
+      }
+    },
     "Falls by about %lld beats in the first minute, the middle of the last %lld sessions." : {
       "localizations" : {
         "en" : {
