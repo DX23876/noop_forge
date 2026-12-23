@@ -218,8 +218,7 @@ struct RoadmapCard: View {
     /// `yyyy-MM-dd` from the file, rendered in the reader's locale. Nil when the file has no date or
     /// one this app cannot read, because a half-parsed date is worse than none.
     static func sinceText(_ raw: String?) -> String? {
-        guard let raw, let date = RoadmapDates.day(raw) else { return nil }
-        return date.formatted(date: .abbreviated, time: .omitted)
+        RoadmapDates.text(raw)
     }
 }
 
@@ -326,8 +325,7 @@ struct RoadmapIssueRow: View {
 
     private var detail: String {
         var parts: [String] = ["#\(issue.number)", status]
-        if let day = RoadmapDates.day(issue.opened ?? issue.closed)?
-            .formatted(date: .abbreviated, time: .omitted) {
+        if let day = RoadmapDates.text(issue.opened ?? issue.closed) {
             parts.append(day)
         }
         if let version = issue.fixedIn {
@@ -357,8 +355,12 @@ enum RoadmapDates {
         return formatter
     }()
 
-    static func day(_ raw: String?) -> Date? {
+    /// UTC, the zone `parser` reads the day in: midnight UTC is still the day before in every zone west of it.
+    static let style = Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: TimeZone(identifier: "UTC") ?? .gmt)
+
+    /// The day in the reader's locale, or nil when the file has none or one this app cannot read.
+    static func text(_ raw: String?) -> String? {
         guard let raw, !raw.isEmpty else { return nil }
-        return parser.date(from: raw)
+        return parser.date(from: raw)?.formatted(style)
     }
 }
