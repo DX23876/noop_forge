@@ -7545,5 +7545,10 @@
   "Alarm": "Réveil",
   "Set an alarm": "Régler un réveil",
   "for %@ h of sleep": "pour %@ h de sommeil",
-  "Wide · what you burned today and its parts": "Large · ce que tu as brûlé aujourd’hui et ses parts"
+  "Wide · what you burned today and its parts": "Large · ce que tu as brûlé aujourd’hui et ses parts",
+  "It stays in Hevy. NOOP removes its sets too and will not import it again.": "Elle reste dans Hevy. NOOP retire aussi ses séries et ne l’importera plus.",
+  "Your file is not changed. NOOP removes its sets too and will not import this session again.": "Votre fichier n’est pas modifié. NOOP retire aussi ses séries et n’importera plus cette séance.",
+  "Your file is not changed. NOOP will not import this session again.": "Votre fichier n’est pas modifié. NOOP n’importera plus cette séance.",
+  "Switch on the strap alarm": "Activer l’alarme du bracelet",
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Votre bracelet ne vibrera pas encore. Sur un WHOOP 5.0 ou MG, l’alarme du bracelet est encore en test, il faut donc l’activer une fois. Gardez une deuxième alarme pour ce que vous ne pouvez pas manquer."
 }

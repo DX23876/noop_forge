@@ -77,7 +77,14 @@ public enum WorkoutSource: Equatable, Sendable {
     /// rows cannot be removed.
     public static func removableImport(_ source: String) -> String? {
         if isAppleHealth(source) { return appleHealthSource }
-        return source.lowercased() == healthConnectSource ? healthConnectSource : nil
+        switch source.lowercased() {
+        case healthConnectSource: return healthConnectSource
+        case hevySource: return hevySource
+        case "lifting": return "lifting"
+        // An activity fetched from intervals.icu is stored in the activity-file namespace.
+        case "activity-file", intervalsICUSource: return "activity-file"
+        default: return nil
+        }
     }
 
     /// The session's own recorded active energy when the active device is the watch that recorded it: an Apple

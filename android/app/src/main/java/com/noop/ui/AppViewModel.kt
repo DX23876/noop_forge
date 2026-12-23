@@ -28,7 +28,6 @@ import com.noop.analytics.RouteMath
 import com.noop.analytics.SleepMark
 import com.noop.analytics.SleepMarkType
 import com.noop.analytics.Sport
-import com.noop.analytics.Calories
 import com.noop.analytics.StrainScorer
 import com.noop.analytics.UserProfile
 import com.noop.analytics.WorkoutSport
@@ -1110,7 +1109,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshActiveDeviceName()
         // #577 — surface the strap's smart-alarm wake as a local notification too (iOS AppModel.postSmartAlarm
         // twin), so a pocketed phone doesn't miss the wrist buzz. Self-gates on the wrist-alerts master.
-        ble.onSmartAlarmFired = { com.noop.notif.SmartAlarmNotifier.onFired(appContext) }
+        // The strap holds one moment and it has just passed, so the next day's goes out now, as on the iPhone. Without
+        // it a strap that stayed connected all day had nothing set for the next morning.
+        ble.onSmartAlarmFired = {
+            com.noop.notif.SmartAlarmNotifier.onFired(appContext)
+            reconcileStrapAlarm()
+        }
         // A dropped alarm write (busy GATT stack) reconciles again, bounded per link in the client.
         ble.onAlarmWriteDropped = { reconcileStrapAlarm() }
         // "Use the phone's alarm": a phone alarm set, moved or deleted (the system broadcast, read by
@@ -1218,8 +1222,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // FUTURE instant (today's wake, or tomorrow's if already passed), so the daily tick can only move
         // the armed time equal-or-later (and harmlessly re-asserts a disarm when neither feature is on).
         viewModelScope.launch {
+            // `delay` does not count the time a phone sleeps, so a 24-hour one could end days later. The calendar
+            // day is looked at every hour instead.
+            var day = java.time.LocalDate.now()
             while (isActive) {
-                delay(STRAP_ALARM_REARM_INTERVAL_MS) // daily
+                delay(STRAP_ALARM_DAY_CHECK_MS)
+                val today = java.time.LocalDate.now()
+                if (today == day) continue
+                day = today
                 reconcileStrapAlarm()  // #5/#59/#536: one reconcile covers both strap-alarm features
             }
         }
@@ -2619,6 +2629,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         reconcileStrapAlarm()
     }
 
+    /** The wearer's yes to the 5.0/MG strap alarm, given beside the alarm itself; it is sent to the strap at once. */
+    fun allowWhoop5StrapAlarm() {
+        com.noop.ble.PuffinExperiment.from(appContext).isEnabled = true
+        reconcileStrapAlarm()
+    }
+
     fun setSmartAlarmMinutes(minutes: Int) {
         _smartAlarmMinutes.value = minutes.coerceIn(0, 24 * 60 - 1)
         NoopPrefs.setSmartAlarmMinutes(appContext, _smartAlarmMinutes.value)
@@ -3263,8 +3279,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
          * follow-up.
          */
         const val ANALYZE_INTERVAL_MS = 30 * 60 * 1_000L
-        /** Daily re-arm cadence for the single-instant strap firmware alarm (secondary buzz cue). */
-        const val STRAP_ALARM_REARM_INTERVAL_MS = 24 * 60 * 60 * 1_000L
+        /** How often the strap alarm's daily re-arm looks whether a new day has begun. */
+        const val STRAP_ALARM_DAY_CHECK_MS = 60 * 60 * 1_000L
         /** SharedPreferences key for the persisted double-tap action (stored as the enum NAME). */
         const val DOUBLE_TAP_ACTION_KEY = "noop.doubleTapAction"
     }

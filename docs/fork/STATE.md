@@ -26,6 +26,18 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   WhoopStore and WhoopProtocol too, and Kotlin compiles.
 - Photo round of 2026-12-23 on both phones: about 30 Android and 17 iPhone pages, dark mode and turning on Android. Its
   findings are fixed in 2d0c692e6 and the commit after it.
+- 2026-12-23, late: the diet-plan fix below, the Today redesign (sleep, vitals, energy, food, tonight, goals, training load,
+  habits, latest workout, cycle, coach note), tapped notifications with a page of their own, two summaries on the iPhone,
+  home-screen widgets with Tonight, plain words for Bluetooth, import, backup and sync problems, and small disagreements
+  between the phones are merged on `fix/diet-plan-goals`, to go back into `feature/forge-next`. A second review of the
+  whole branch gave eight findings, all fixed.
+- Two reports from Discord on 2026-12-23: imported lifting sessions can be deleted (`hevy` and `lifting` in
+  `removableImportSources`, both lanes at once), and Android sets the strap alarm again when it has rung (the callback
+  only posted a notification). The 5.0/MG alarm opt-in now sits on the Alarms page. Neither alarm change was tried on a
+  strap, and the reporter's strap and phone are not known yet.
+- Owner decisions open: whether WHOOP 4.0 placeholder intervals (#134) are dropped in 13.2 as AI-42 (testers already have
+  AI-41), whether the two iPhone summaries start switched off, and whether Today's Cycle card keeps its log buttons on
+  Android only.
 - Not checked yet: the full `Tools/local-tests.sh` run on this tree, "Calm me" on a strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
 - A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
   that way did not load.
@@ -57,7 +69,7 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   oxygen comparison as typical. Android Health shows the date of a carried vital. Both app builds passed.
 - Analysis migration required: no.
 
-## Diet plan sets the goals (2026-12-21, branch `fix/diet-plan-goals`, from `origin/main` `f21c5b7ba`, not pushed)
+## Diet plan sets the goals (2026-12-21, merged with the big round, not pushed)
 
 Tester report: on Android the fixed calorie goal and the macro split stayed editable under a diet plan, where they
 change nothing. One core rule (`FoodGoalAuthority` in StrandCore) now decides; both platforms ask it.

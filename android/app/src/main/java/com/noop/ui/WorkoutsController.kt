@@ -1070,8 +1070,8 @@ internal class WorkoutsController(
     }
 
     /**
-     * Remove an imported Apple Health or Health Connect session from NOOP only (DX23876/noop#73): the core marks its
-     * start so no later import brings it back. The session stays in the health store, so unlike [deleteWorkout] this
+     * Remove an imported session from NOOP only (DX23876/noop#73): the core marks its start so no later import brings
+     * it back. The session stays in the health store, the Hevy account or its file, so unlike [deleteWorkout] this
      * never calls [HealthConnectWriter.deleteExercise].
      */
     fun removeImportedWorkout(row: WorkoutRow, onRemoved: () -> Unit = {}) {

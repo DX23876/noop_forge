@@ -888,7 +888,6 @@
     <string name="l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f">Напоминание о подготовке ко сну</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Длина окна</string>
     <string name="l10n_smart_alarm_screen_windowminutes_min_bd89fd82">%1$s мин</string>
-    <string name="l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae">Для будильника на браслете WHOOP 5/MG включите Пробы протокола (Тестовый центр → Диагностика протокола 5/MG). Время пробуждения сохранено, но будильник на браслете ещё не активирован. Оставьте резервный будильник.</string>
     <string name="l10n_steps_calibration_screen_calibrate_your_steps_38b4e814">Откалибруйте шаги</string>
     <string name="l10n_steps_calibration_screen_close_bbfa773e">Закрыть</string>
     <string name="l10n_steps_calibration_screen_day_987b9ced">День</string>

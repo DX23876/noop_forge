@@ -7544,5 +7544,10 @@
   "Alarm": "Alarma",
   "Set an alarm": "Pon una alarma",
   "for %@ h of sleep": "para %@ h de sueño",
-  "Wide · what you burned today and its parts": "Ancho · lo que quemaste hoy y sus partes"
+  "Wide · what you burned today and its parts": "Ancho · lo que quemaste hoy y sus partes",
+  "It stays in Hevy. NOOP removes its sets too and will not import it again.": "Se queda en Hevy. NOOP quita también sus series y no volverá a importarlo.",
+  "Your file is not changed. NOOP removes its sets too and will not import this session again.": "El archivo no cambia. NOOP quita también sus series y no volverá a importar esta sesión.",
+  "Your file is not changed. NOOP will not import this session again.": "El archivo no cambia. NOOP no volverá a importar esta sesión.",
+  "Switch on the strap alarm": "Activar la alarma de la pulsera",
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Tu pulsera aún no vibrará. En un WHOOP 5.0 o MG la alarma de la pulsera sigue en pruebas, así que hay que activarla una vez. Pon una segunda alarma para lo que no puedas perderte."
 }

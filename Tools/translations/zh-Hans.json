@@ -7645,5 +7645,10 @@
   "Alarm": "闹钟",
   "Set an alarm": "设置闹钟",
   "for %@ h of sleep": "可睡 %@ 小时",
-  "Wide · what you burned today and its parts": "宽 · 今日消耗及其构成"
+  "Wide · what you burned today and its parts": "宽 · 今日消耗及其构成",
+  "It stays in Hevy. NOOP removes its sets too and will not import it again.": "它会保留在 Hevy 中。NOOP 也会移除其中的组，并且不会再导入。",
+  "Your file is not changed. NOOP removes its sets too and will not import this session again.": "你的文件不会改变。NOOP 也会移除其中的组，并且不会再导入这次训练。",
+  "Your file is not changed. NOOP will not import this session again.": "你的文件不会改变。NOOP 不会再导入这次训练。",
+  "Switch on the strap alarm": "开启手环闹钟",
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "你的手环暂时不会振动。在 WHOOP 5.0 或 MG 上，手环闹钟仍在测试中，需要手动开启一次。重要的事情请再设一个闹钟。"
 }

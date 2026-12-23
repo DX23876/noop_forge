@@ -979,7 +979,6 @@
     <string name="l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f">Wind-down nudge</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Window length</string>
     <string name="l10n_smart_alarm_screen_windowminutes_min_bd89fd82">%1$s min</string>
-    <string name="l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae">WHOOP 5/MG strap alarms require Protocol probes (Test Centre → 5/MG protocol diagnostics). Your wake time is saved, but the strap is not armed yet. Keep a backup alarm.</string>
     <string name="l10n_steps_calibration_screen_calibrate_your_steps_38b4e814">Calibrate your steps</string>
     <string name="l10n_steps_calibration_screen_close_bbfa773e">Close</string>
     <string name="l10n_steps_calibration_screen_day_987b9ced">Day</string>

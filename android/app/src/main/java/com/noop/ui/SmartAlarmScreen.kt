@@ -361,7 +361,7 @@ private fun StrapAlarmCard(vm: AppViewModel) {
     androidx.compose.runtime.LaunchedEffect(followsPhone) { if (followsPhone) vm.refreshFollowedPhoneAlarm() }
     // The firmware alarm is EXPERIMENTAL on a WHOOP 5/MG: it only arms when Experimental probes are on,
     // otherwise enabling it silently arms nothing (#111), so the UI says so instead of promising a wake.
-    val protocolProbesOn = PuffinExperiment.from(context).isEnabled
+    var whoop5AlarmAllowed by remember { mutableStateOf(PuffinExperiment.from(context).isEnabled) }
 
     NoopCard(padding = 20.dp, tint = if (smartAlarm) Palette.accent else null) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -436,10 +436,17 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                 )
                 }
                 RowDividerLocal()
-                if (live.whoop5Detected && !protocolProbesOn) {
+                if (live.whoop5Detected && !whoop5AlarmAllowed) {
+                    // The opt-in stood in the Test Centre under a developer's name, so wearers set a time and slept
+                    // through it. The consent is the same one, asked for where the alarm is set (iOS `SmartAlarmView`).
                     Text(
-                        uiString(R.string.l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae),
+                        StudioText.t("Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss."),
                         style = NoopType.footnote, color = Palette.statusWarningForeground,
+                    )
+                    NoopButton(
+                        text = StudioText.t("Switch on the strap alarm"),
+                        fullWidth = true,
+                        onClick = { whoop5AlarmAllowed = true; vm.allowWhoop5StrapAlarm() },
                     )
                 } else if (live.whoop5Detected) {
                     // 5/MG with Protocol probes ON: the rev-4 command arms the strap. One wake was

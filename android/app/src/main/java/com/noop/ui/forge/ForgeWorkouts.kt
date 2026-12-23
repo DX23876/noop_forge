@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import com.noop.core.StudioText
 import com.noop.core.CoreWorkouts
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -382,7 +383,7 @@ internal fun ForgeWorkoutMoreButton(onClick: () -> Unit) {
 
 /**
  * A workout's choices, the classic list's: a detected bout is re-labelled, edited or dismissed, a manual one edited or
- * deleted, imported history copied, or removed when it came from Health Connect or Apple Health. Shared by the Workouts page and the Training tab's recent list.
+ * deleted, imported history copied, edited or removed (`CoreWorkouts.canRemove`). Shared by the Workouts page and the Training tab's recent list.
  */
 @Composable
 internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded: Boolean, onDismiss: () -> Unit,
@@ -411,7 +412,13 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                                      if (onDelete != null) onDelete(row) else { viewModel.deleteWorkout(row); onRemoved() }
                                  })
             }
-            else -> if (CoreWorkouts.canRemove(row.source)) {
+            else -> if (CoreWorkouts.isStrengthImport(row.source)) {
+                // Deleting takes its sets along; editing would lose them, so a copy stands in for it.
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46)) },
+                                 onClick = { onDismiss(); onEdit(WorkoutEditing.asManualCopy(row), true) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
+                                 onClick = { onDismiss(); confirmRemoval = true })
+            } else if (CoreWorkouts.canRemove(row.source)) {
                 // Edited in place: [ForgeWorkoutEditDialog] saves the correction and removes this import, so the
                 // list never holds the session twice. onEdit gets the ORIGINAL here, with copy = true.
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_edit_b454359e)) },
@@ -419,7 +426,7 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
                                  onClick = { onDismiss(); confirmRemoval = true })
             } else {
-                // An import NOOP cannot remove (a WHOOP export, Hevy, Oura) stays read-only: only a copy.
+                // An import NOOP cannot remove (a WHOOP export, Oura) stays read-only: only a copy.
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46)) },
                                  onClick = { onDismiss(); onEdit(WorkoutEditing.asManualCopy(row), true) })
             }
@@ -429,7 +436,7 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
         AlertDialog(
             onDismissRequest = { confirmRemoval = false },
             title = { Text(stringResource(R.string.forge_workout_remove_import)) },
-            text = { Text(stringResource(removeImportMessage(row.source))) },
+            text = { Text(removeImportMessage(row.source)) },
             confirmButton = {
                 TextButton(onClick = { confirmRemoval = false; viewModel.removeImportedWorkout(row, onRemoved) }) {
                     Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = ForgeTokens.Color.systemRed.resolve())
@@ -445,11 +452,16 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
     }
 }
 
-/** What removing an import keeps, by where it came from: Health Connect, Apple Health or an imported file. */
-internal fun removeImportMessage(source: String): Int = when {
-    CoreWorkouts.isHealthConnect(source) -> R.string.forge_workout_remove_import_hc
-    CoreWorkouts.isActivityFile(source) -> R.string.forge_workout_remove_import_file
-    else -> R.string.forge_workout_remove_import_apple
+/** What removing an import keeps, by where it came from: a health store, a Hevy account or an imported file. */
+@Composable
+internal fun removeImportMessage(source: String): String = when {
+    CoreWorkouts.isHealthConnect(source) -> stringResource(R.string.forge_workout_remove_import_hc)
+    CoreWorkouts.isHevyAccount(source) ->
+        StudioText.t("It stays in Hevy. NOOP removes its sets too and will not import it again.")
+    CoreWorkouts.isStrengthImport(source) ->
+        StudioText.t("Your file is not changed. NOOP removes its sets too and will not import this session again.")
+    CoreWorkouts.isActivityFile(source) -> stringResource(R.string.forge_workout_remove_import_file)
+    else -> stringResource(R.string.forge_workout_remove_import_apple)
 }
 
 /**

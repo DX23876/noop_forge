@@ -8750,5 +8750,10 @@
   "Alarm": "Budzik",
   "Set an alarm": "Ustaw budzik",
   "for %@ h of sleep": "na %@ h snu",
-  "Wide · what you burned today and its parts": "Szeroki · ile dziś spalono i z czego się to składa"
+  "Wide · what you burned today and its parts": "Szeroki · ile dziś spalono i z czego się to składa",
+  "It stays in Hevy. NOOP removes its sets too and will not import it again.": "Zostaje w Hevy. NOOP usunie też serie i nie zaimportuje go ponownie.",
+  "Your file is not changed. NOOP removes its sets too and will not import this session again.": "Plik się nie zmienia. NOOP usunie też serie i nie zaimportuje ponownie tej sesji.",
+  "Your file is not changed. NOOP will not import this session again.": "Plik się nie zmienia. NOOP nie zaimportuje ponownie tej sesji.",
+  "Switch on the strap alarm": "Włącz alarm na opasce",
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Twoja opaska jeszcze nie zawibruje. W WHOOP 5.0 i MG alarm na opasce jest wciąż testowany, dlatego trzeba go raz włączyć. Ustaw drugi budzik, jeśli czegoś nie możesz przegapić."
 }

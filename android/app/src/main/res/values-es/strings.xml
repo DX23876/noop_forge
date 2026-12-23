@@ -689,7 +689,6 @@
     <string name="l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f">Recordatorio de relajación</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Longitud de ventana</string>
     <string name="l10n_smart_alarm_screen_windowminutes_min_bd89fd82">%1$s min</string>
-    <string name="l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae">Las alarmas de la pulsera WHOOP 5/MG requieren Sondas de protocolo (Centro de pruebas → Diagnóstico del protocolo 5/MG). La hora de despertar está guardada, pero la pulsera aún no está armada. Mantén una alarma de respaldo.</string>
     <string name="l10n_steps_calibration_screen_calibrate_your_steps_38b4e814">Calibra tus pasos</string>
     <string name="l10n_steps_calibration_screen_close_bbfa773e">Cerrar</string>
     <string name="l10n_steps_calibration_screen_day_987b9ced">Día</string>

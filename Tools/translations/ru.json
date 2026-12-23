@@ -7521,5 +7521,10 @@
   "Alarm": "Будильник",
   "Set an alarm": "Поставить будильник",
   "for %@ h of sleep": "на %@ ч сна",
-  "Wide · what you burned today and its parts": "Широкий · сколько сожжено сегодня и из чего это сложилось"
+  "Wide · what you burned today and its parts": "Широкий · сколько сожжено сегодня и из чего это сложилось",
+  "It stays in Hevy. NOOP removes its sets too and will not import it again.": "Она останется в Hevy. NOOP удалит и подходы и больше не будет её импортировать.",
+  "Your file is not changed. NOOP removes its sets too and will not import this session again.": "Файл не изменится. NOOP удалит и подходы и больше не будет импортировать эту тренировку.",
+  "Your file is not changed. NOOP will not import this session again.": "Файл не изменится. NOOP больше не будет импортировать эту тренировку.",
+  "Switch on the strap alarm": "Включить будильник на браслете",
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Браслет пока не завибрирует. На WHOOP 5.0 и MG будильник на браслете ещё тестируется, поэтому его нужно один раз включить. Поставьте второй будильник, если что-то нельзя пропустить."
 }

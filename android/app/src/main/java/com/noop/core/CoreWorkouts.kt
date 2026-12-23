@@ -27,6 +27,12 @@ object CoreWorkouts {
     /** The sources a row can be removed from; the core refuses every other one. */
     fun canRemove(source: String): Boolean = namespace(source) != null
 
+    /** A lifting session from a Hevy account or a Hevy or Liftosaur file. It has sets behind it, which an edited copy
+     *  would not carry, so it is deleted or copied but never edited in place. */
+    fun isStrengthImport(source: String): Boolean = isHevyAccount(source) || namespace(source) == LIFTING
+
+    fun isHevyAccount(source: String): Boolean = namespace(source) == HEVY
+
     fun isHealthConnect(source: String): Boolean = namespace(source) == HEALTH_CONNECT
 
     /** An imported GPX, TCX or FIT file (`ActivityFileImporter`), which is not kept in a health store. */
@@ -45,6 +51,8 @@ object CoreWorkouts {
 
     private const val HEALTH_CONNECT = "health-connect"
     private const val ACTIVITY_FILE = "activity-file"
+    private const val HEVY = "hevy"
+    private const val LIFTING = "lifting"
 
     /**
      * Mirrors `WhoopStore.removableImportSources`: the core refuses any namespace outside it. An activity fetched
@@ -55,6 +63,8 @@ object CoreWorkouts {
         "apple-health", "apple_health" -> "apple-health"
         HEALTH_CONNECT -> HEALTH_CONNECT
         ACTIVITY_FILE, INTERVALS -> ACTIVITY_FILE
+        HEVY -> HEVY
+        LIFTING -> LIFTING
         else -> null
     }
 

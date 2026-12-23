@@ -813,6 +813,238 @@
         }
       }
     },
+    "It stays in Hevy. NOOP removes its sets too and will not import it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es bleibt in Hevy. NOOP entfernt auch die Sätze und importiert es nicht noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda en Hevy. NOOP quita también sus series y no volverá a importarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle reste dans Hevy. NOOP retire aussi ses séries et ne l’importera plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta in Hevy. NOOP rimuove anche le serie e non lo importerà più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaje w Hevy. NOOP usunie też serie i nie zaimportuje go ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica no Hevy. O NOOP remove também as séries e não voltará a importá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она останется в Hevy. NOOP удалит и подходы и больше не будет её импортировать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它会保留在 Hevy 中。NOOP 也会移除其中的组，并且不会再导入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會保留在 Hevy 中。NOOP 也會移除其中的組，並且不會再匯入。"
+          }
+        }
+      }
+    },
+    "Switch on the strap alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker einschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar la alarma de la pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer l’alarme du bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva la sveglia della fascia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz alarm na opasce"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar o alarme da pulseira"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить будильник на браслете"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启手环闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟手環鬧鐘"
+          }
+        }
+      }
+    },
+    "Your file is not changed. NOOP removes its sets too and will not import this session again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Datei bleibt unverändert. NOOP entfernt auch die Sätze und importiert dieses Training nicht noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no cambia. NOOP quita también sus series y no volverá a importar esta sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre fichier n’est pas modifié. NOOP retire aussi ses séries et n’importera plus cette séance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file non viene modificato. NOOP rimuove anche le serie e non importerà più questa sessione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik się nie zmienia. NOOP usunie też serie i nie zaimportuje ponownie tej sesji."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro não é alterado. O NOOP remove também as séries e não voltará a importar esta sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не изменится. NOOP удалит и подходы и больше не будет импортировать эту тренировку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的文件不会改变。NOOP 也会移除其中的组，并且不会再导入这次训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的檔案不會改變。NOOP 也會移除其中的組，並且不會再匯入這次訓練。"
+          }
+        }
+      }
+    },
+    "Your file is not changed. NOOP will not import this session again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Datei bleibt unverändert. NOOP importiert dieses Training nicht noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no cambia. NOOP no volverá a importar esta sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre fichier n’est pas modifié. NOOP n’importera plus cette séance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file non viene modificato. NOOP non importerà più questa sessione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik się nie zmienia. NOOP nie zaimportuje ponownie tej sesji."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro não é alterado. O NOOP não voltará a importar esta sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не изменится. NOOP больше не будет импортировать эту тренировку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的文件不会改变。NOOP 不会再导入这次训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的檔案不會改變。NOOP 不會再匯入這次訓練。"
+          }
+        }
+      }
+    },
     "Your strap refuses to pair. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect again." : {
       "localizations" : {
         "en" : {
@@ -2409,6 +2641,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 目前還不能與 NOOP 一起使用。"
+          }
+        }
+      }
+    },
+    "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap vibriert noch nicht. Beim WHOOP 5.0 und MG wird der Strap-Wecker noch getestet, deshalb musst du ihn einmal einschalten. Stell dir einen zweiten Wecker, wenn du etwas nicht verpassen darfst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera aún no vibrará. En un WHOOP 5.0 o MG la alarma de la pulsera sigue en pruebas, así que hay que activarla una vez. Pon una segunda alarma para lo que no puedas perderte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bracelet ne vibrera pas encore. Sur un WHOOP 5.0 ou MG, l’alarme du bracelet est encore en test, il faut donc l’activer une fois. Gardez une deuxième alarme pour ce que vous ne pouvez pas manquer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia non vibrerà ancora. Su un WHOOP 5.0 o MG la sveglia della fascia è ancora in prova, quindi va attivata una volta. Tieni una seconda sveglia per ciò che non puoi perdere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska jeszcze nie zawibruje. W WHOOP 5.0 i MG alarm na opasce jest wciąż testowany, dlatego trzeba go raz włączyć. Ustaw drugi budzik, jeśli czegoś nie możesz przegapić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira ainda não vai vibrar. Num WHOOP 5.0 ou MG o alarme da pulseira ainda está em teste, por isso tem de ser ligado uma vez. Mantém um segundo alarme para o que não podes perder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет пока не завибрирует. На WHOOP 5.0 и MG будильник на браслете ещё тестируется, поэтому его нужно один раз включить. Поставьте второй будильник, если что-то нельзя пропустить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环暂时不会振动。在 WHOOP 5.0 或 MG 上，手环闹钟仍在测试中，需要手动开启一次。重要的事情请再设一个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環暫時不會震動。在 WHOOP 5.0 或 MG 上，手環鬧鐘仍在測試中，需要手動開啟一次。重要的事情請再設一個鬧鐘。"
           }
         }
       }
@@ -591046,64 +591336,6 @@
         }
       },
       "shouldTranslate" : false
-    },
-    "WHOOP 5/MG strap alarms require Protocol probes (Test Centre → 5/MG protocol diagnostics). Your wake time is saved, but the strap is not armed yet. Keep a backup alarm." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 5/MG-Strapalarme benötigen Protokolltests (Testzentrum → 5/MG-Protokolldiagnose). Deine Weckzeit ist gespeichert, aber der Strap ist noch nicht scharfgestellt. Behalte einen Ersatzwecker."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las alarmas de la pulsera WHOOP 5/MG requieren Sondas de protocolo (Centro de pruebas → Diagnóstico del protocolo 5/MG). La hora de despertar está guardada, pero la pulsera aún no está armada. Mantén una alarma de respaldo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les alarmes du bracelet WHOOP 5/MG nécessitent Sondes de protocole (Centre de test → Diagnostics du protocole 5/MG). L’heure de réveil est enregistrée, mais le bracelet ne porte pas encore une alarme active. Gardez une alarme de secours."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le sveglie sulla fascia WHOOP 5/MG richiedono Sonde di protocollo (Centro test → Diagnostica protocollo 5/MG). L’ora di sveglia è salvata, ma la fascia non è ancora armata. Tieni una sveglia di riserva."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarm na opasce WHOOP 5/MG wymaga włączenia Testów protokołu (Centrum Testowe → Diagnostyka protokołu 5/MG). Godzina pobudki została zapisana, ale alarm na opasce nie jest jeszcze uzbrojony. Zachowaj alarm zapasowy."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os alarmes da pulseira WHOOP 5/MG requerem Sondas de protocolo (Centro de testes → Diagnóstico do protocolo 5/MG). A hora de despertar está guardada, mas a pulseira ainda não está armada. Mantém um alarme de reserva."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для будильника на браслете WHOOP 5/MG включите Пробы протокола (Тестовый центр → Диагностика протокола 5/MG). Время пробуждения сохранено, но будильник на браслете ещё не активирован. Оставьте резервный будильник."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 5/MG 手环闹钟需要开启“协议探测”（测试中心 → 5/MG 协议诊断）。唤醒时间已保存，但手环闹钟尚未启用。请保留备用闹钟。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 5/MG 手環鬧鐘需要開啟「協定探測」（測試中心 → 5/MG 協定診斷）。喚醒時間已儲存，但手環鬧鐘尚未啟用。請保留備用鬧鐘。"
-          }
-        }
-      }
     },
     "WHOOP Blue" : {
       "extractionState" : "stale",

@@ -7523,5 +7523,10 @@
   "Alarm": "Wecker",
   "Set an alarm": "Wecker stellen",
   "for %@ h of sleep": "für %@ h Schlaf",
-  "Wide · what you burned today and its parts": "Breit · was du heute verbraucht hast und woraus es besteht"
+  "Wide · what you burned today and its parts": "Breit · was du heute verbraucht hast und woraus es besteht",
+  "It stays in Hevy. NOOP removes its sets too and will not import it again.": "Es bleibt in Hevy. NOOP entfernt auch die Sätze und importiert es nicht noch einmal.",
+  "Your file is not changed. NOOP removes its sets too and will not import this session again.": "Deine Datei bleibt unverändert. NOOP entfernt auch die Sätze und importiert dieses Training nicht noch einmal.",
+  "Your file is not changed. NOOP will not import this session again.": "Deine Datei bleibt unverändert. NOOP importiert dieses Training nicht noch einmal.",
+  "Switch on the strap alarm": "Strap-Wecker einschalten",
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Dein Strap vibriert noch nicht. Beim WHOOP 5.0 und MG wird der Strap-Wecker noch getestet, deshalb musst du ihn einmal einschalten. Stell dir einen zweiten Wecker, wenn du etwas nicht verpassen darfst."
 }

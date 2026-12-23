@@ -72,12 +72,12 @@ public struct StoreReader: Sendable {
 
     /// The subset of [workoutNamespaces] a DELETE may touch: the strap namespaces only.
     ///
-    /// Imported history is read-only here (an Apple Health or Health Connect session is removed by its own path,
-    /// `WhoopStore.removeImportedWorkout`), and that is enforced everywhere else: the row menu offers only
-    /// "Duplicate as manual…" for an imported row, `bulkDeleteWorkouts` skips those classes outright, and
+    /// Imported history is read-only here (an imported session the wearer deletes goes by its own path,
+    /// `WhoopStore.removeImportedWorkout`, which also keeps it from coming back), and that is enforced everywhere else:
+    /// the row menu never edits an imported row, `bulkDeleteWorkouts` skips those classes outright, and
     /// `mergeWorkouts` refuses them with "never rewrite imported history". A delete that swept the import
     /// namespaces would reach underneath all three guards and destroy a wearer's imported Apple Health,
-    /// Hevy/Liftosaur or FIT/GPX/TCX row, which nothing in the UI ever offers to remove.
+    /// Hevy/Liftosaur or FIT/GPX/TCX row, which the next import would then bring back.
     ///
     /// That a cross-source twin is COLLAPSED into one row at display time does not license deleting the
     /// imported half of the pair: the dedup is a presentation decision, and the surviving import is
