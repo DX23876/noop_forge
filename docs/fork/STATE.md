@@ -17,6 +17,10 @@ Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main`
   by the search. With a followed plan they show it or its race (until a month after its day, `StudioController.shownRace`);
   without one they say what they are for and open the chooser or the builder with a race. No jump button on Today or Health
   (owner's decision).
+- The year letter is a page (`YearLetterPage`, shared core): key figures, a bar per month for sleep, Charge and training, the
+  biggest change, the goals; the inbox shows one line. `YearReview` keeps the months' figures; the sentences are the coach's.
+- Pull requests 166 to 170 (@magnetarQ) and the re-submitted head of 155 are merged here, not pushed. 153 stays open: it moves
+  two settings pages on Android only and conflicts.
 - Android's backup copy could hold remains of records set aside from before pairing; pages built in reused memory are now
   cleared (defc99cfc). Core Linux is red on 0377b8258 for this and stays so until the next push.
 
