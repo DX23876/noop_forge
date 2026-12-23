@@ -81,6 +81,7 @@ struct StrapSyncWarningCard: View {
 
     static func title(_ warning: StrapSyncWarning) -> String {
         if warning.cause == .locked { return String(localized: "Your strap is locked") }
+        if warning.cause == .clockWrong { return SyncProblemText.clockWrongTitle }
         if let words = warning.radio.flatMap({ StrapRadioText.words($0) }) { return words.title }
         switch warning.kind {
         case .noHistory: return String(localized: "Your strap only sends live heart rate")
@@ -103,6 +104,8 @@ struct StrapSyncWarningCard: View {
         case (.noHistory, .locked):
             lines.append(StrapHistoryAccess.locked.detail ?? "")
             lines.append(String(localized: "Strap Lab (straplab.org) can unlock it."))
+        case (.noHistory, .clockWrong):
+            lines.append(SyncProblemText.clockWrongDetail)
         case (.noHistory, .pairingRefused):
             lines.append(String(localized: "It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect it in Devices."))
         case (.noHistory, _):

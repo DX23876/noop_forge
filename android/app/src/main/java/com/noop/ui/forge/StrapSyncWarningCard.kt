@@ -59,7 +59,9 @@ internal object StrapClock {
 }
 
 /** The core's `StrapSyncWarning` as the `strap.syncHealth` op sends it. */
-internal data class StrapSyncWarning(val kind: String, val cause: String, val sinceSec: Long?, val urgent: Boolean) {
+internal data class StrapSyncWarning(val kind: String, val cause: String, val sinceSec: Long?, val urgent: Boolean,
+                                     /** The core's own words, for a cause that has none here. */
+                                     val title: String? = null, val detail: String? = null) {
     /** The Bluetooth state the warning stands for, or null when it is about the strap. */
     val radio: com.noop.ble.StrapRadio?
         get() = when (cause) {
@@ -76,7 +78,8 @@ internal data class StrapSyncWarning(val kind: String, val cause: String, val si
                 val o = JSONObject(json)
                 StrapSyncWarning(o.getString("kind"), o.getString("cause"),
                     if (o.has("sinceSec") && !o.isNull("sinceSec")) o.getLong("sinceSec") else null,
-                    o.optBoolean("urgent"))
+                    o.optBoolean("urgent"),
+                    if (o.has("title")) o.getString("title") else null, if (o.has("detail")) o.getString("detail") else null)
             }.getOrNull()
         }
     }
@@ -123,6 +126,7 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
         val lines = buildList {
             when {
                 noBluetooth != null -> bluetoothWords?.let { add(it.detail) }
+                w.detail != null -> add(w.detail)
                 outOfRange -> add(since?.let { stringResource(R.string.strap_sync_last_contact, it) }
                     ?: stringResource(R.string.strap_sync_bring_close))
                 w.cause == "pairingRefused" -> add(stringResource(R.string.strap_sync_pairing_refused))
@@ -156,7 +160,7 @@ internal fun StrapSyncWarningCard(viewModel: AppViewModel, onOpenDevices: () -> 
                         tint = Palette.statusWarning)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(bluetoothWords?.title ?: stringResource(when {
+                    Text(bluetoothWords?.title ?: w.title ?: stringResource(when {
                         outOfRange -> R.string.strap_sync_title_out_of_range
                         w.cause == "locked" -> R.string.strap_access_locked_title
                         else -> R.string.strap_sync_title_no_history

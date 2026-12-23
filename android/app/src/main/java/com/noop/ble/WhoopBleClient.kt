@@ -3335,6 +3335,7 @@ class WhoopBleClient(
             .put("historyAccess", historyAccess())
             .put("radio", StrapRadio.read(context).wire)
         connectedSinceSec?.let { facts.put("connectedSinceSec", it) }
+        runCatching { NoopPrefs.strapClockVerdictFor(context, address) }.getOrNull()?.let { facts.put("clock", it) }
         return facts.toString()
     }
 
@@ -4948,10 +4949,203 @@ class WhoopBleClient(
             log("→ ${cmd.name} payload=${puffinPayload.toHex()} (puffin$cmdNote)")
             return
         }
+        if (clockHolds && cmd != CommandNumber.RUN_HAPTICS_PATTERN && cmd != CommandNumber.STOP_HAPTICS) {
+            synchronized(clockHeld) {
+                if (clockHolds) {
+                    // The exchange sets and reads the clock itself; a set held back would arrive with an old time in it.
+                    if (cmd != CommandNumber.SET_CLOCK && cmd != CommandNumber.GET_CLOCK) {
+                        clockHeld.add(HeldCommand(cmd, payload, withResponse))
+                    }
+                    return
+                }
+            }
+        }
+        sendWhoop4(cmd, payload, withResponse)
+    }
+
+    /** Frames and queues one 4.0 command; the sequence number it went out under. */
+    private fun sendWhoop4(cmd: CommandNumber, payload: ByteArray, withResponse: Boolean): Int {
         val s = seq.incrementAndGet() and 0xFF
         val frame = Framing.buildCommand(cmd, payload, s)
         enqueueWrite(PendingWrite(frame, withResponse, cmd))
         log("→ ${cmd.name} payload=${payload.toHex()}")
+        return s
+    }
+
+    // ====================================================================================
+    // MARK: The strap's clock (WHOOP 4.0; the core's `StrapClockExchange` through `strap.clock`)
+    // ====================================================================================
+
+    private class HeldCommand(val cmd: CommandNumber, val payload: ByteArray, val withResponse: Boolean)
+
+    /** The exchange as the core returned it last; null before the handshake and on a 5.0/MG. Handler thread only. */
+    private var clockExchange: String? = null
+    /** The clock is being set and read back, one command at a time: every other command waits in [clockHeld], so that
+     *  nothing crowds the clock commands. Set on the GATT thread, cleared when the exchange ends and with the link. */
+    @Volatile private var clockHolds = false
+    private val clockHeld = ArrayList<HeldCommand>()
+    /** Which of the exchange's writes went out under which sequence number. */
+    private val clockWriteNumbers = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+    private val clockTickRunnable = Runnable { clockStep("tick", rearm = true) }
+    /** When the tick is due, unix seconds; null while the exchange awaits nothing. */
+    @Volatile private var clockWakeAt: Double? = null
+    /** What runs once the exchange has ended: the connect sync, or an offload that came due while it ran. */
+    private var clockFollowUp: Runnable? = null
+    private var clockFollowUpQueued: Runnable? = null
+    /** The strap's time against the phone's as the exchange last read it on this link. */
+    private var clockCorrelation: ClockRef? = null
+    private var clockStanding = "unknown"
+    /** When the last offload ended, so that its tail of old events is not taken for the strap's present time. */
+    @Volatile private var clockOffloadEndedAtMs = 0L
+
+    /** Starts the exchange of a new link. The hold is up when this returns; the first command goes out on [handler]. */
+    private fun startClockExchange(followUp: Runnable) {
+        synchronized(clockHeld) { clockHolds = true }
+        handler.post {
+            if (!clockHolds) return@post   // the link went down in between
+            clockFollowUp = followUp
+            val leadIn = org.json.JSONArray()
+                .put(CommandNumber.GET_HELLO_HARVARD.rawValue).put(CommandNumber.REPORT_VERSION_INFO.rawValue)
+            val last = runCatching { NoopPrefs.strapClockVerdictFor(context, lastDeviceAddress) }.getOrNull()
+            clockStep("begin", org.json.JSONObject().put("leadIn", leadIn).putOpt("last", last))
+            if (clockExchange == null) {
+                // Without the core nothing can judge a reply: send what the handshake always sent.
+                log("Clock: the shared core is not available; setting the clock without reading it back")
+                sendWhoop4(CommandNumber.GET_HELLO_HARVARD, byteArrayOf(0), false)
+                sendWhoop4(CommandNumber.REPORT_VERSION_INFO, byteArrayOf(0), false)
+                sendWhoop4(CommandNumber.SET_CLOCK, setClockPayload(), false)
+                sendWhoop4(CommandNumber.SET_CLOCK, setClockPayloadLegacy(), false)
+                sendWhoop4(CommandNumber.GET_CLOCK, byteArrayOf(), false)
+                sendWhoop4(CommandNumber.GET_CLOCK, byteArrayOf(0), false)
+                endClockHold()
+            }
+        }
+    }
+
+    /** One step of the exchange: asks the core, writes what it lists, keeps what it returns. Handler thread only. */
+    private fun clockStep(event: String, args: org.json.JSONObject = org.json.JSONObject(), rearm: Boolean = false): String? {
+        val before = clockExchange
+        if (before == null && event != "begin") return null
+        args.put("event", event).put("now", System.currentTimeMillis() / 1000.0)
+        before?.let { args.put("exchange", it) }
+        val answer = runCatching { com.noop.core.SwiftCore.takeIf { it.available }?.call("strap.clock", args.toString()) }
+            .getOrNull()?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }?.takeUnless { it.has("error") }
+        if (answer == null) {
+            // Never leave the link held on an answer that does not come.
+            if (before != null && clockHolds) endClockHold()
+            return null
+        }
+        clockExchange = answer.getString("exchange")
+        clockStanding = answer.getString("standing")
+        val verdict = answer.getString("verdict")
+        if (verdict != clockVerdictStored) {
+            clockVerdictStored = verdict
+            runCatching { NoopPrefs.setStrapClockVerdictFor(context, lastDeviceAddress, verdict) }
+        }
+        val output = answer.getJSONObject("output")
+        output.getJSONArray("log").let { lines -> for (i in 0 until lines.length()) log(lines.getString(i)) }
+        output.optJSONObject("correlation")?.let {
+            clockCorrelation = ClockRef(device = it.getInt("device"), wall = it.getInt("wall"))
+        }
+        val writes = output.getJSONArray("writes")
+        for (i in 0 until writes.length()) {
+            val write = writes.getJSONObject(i)
+            val cmd = CommandNumber.entries.firstOrNull { it.rawValue == write.getInt("command") } ?: continue
+            val bytes = write.getJSONArray("payload")
+            val payload = ByteArray(bytes.length()) { bytes.getInt(it).toByte() }
+            clockWriteNumbers[sendWhoop4(cmd, payload, write.getBoolean("confirmed"))] = write.getInt("number")
+        }
+        val wakeAt = if (answer.has("wakeAt")) answer.getDouble("wakeAt") else null
+        if (rearm || wakeAt != clockWakeAt) {
+            clockWakeAt = wakeAt
+            handler.removeCallbacks(clockTickRunnable)
+            wakeAt?.let {
+                handler.postDelayed(clockTickRunnable, ((it - System.currentTimeMillis() / 1000.0) * 1000).toLong().coerceAtLeast(20L))
+            }
+        }
+        if (output.getBoolean("ended")) endClockHold()
+        return if (answer.has("gate")) answer.getString("gate") else null
+    }
+
+    private var clockVerdictStored: String? = null
+
+    /** The exchange has ended: what was held goes out in its order, then the offload that waited for it. */
+    private fun endClockHold() {
+        handler.removeCallbacks(clockTickRunnable)
+        clockWakeAt = null
+        // Inside the lock, so a command sent meanwhile from another thread cannot overtake the held ones.
+        synchronized(clockHeld) {
+            clockHeld.forEach { sendWhoop4(it.cmd, it.payload, it.withResponse) }
+            clockHeld.clear()
+            clockHolds = false
+        }
+        clockFollowUp?.let {
+            clockFollowUp = null
+            clockFollowUpQueued?.let(handler::removeCallbacks)
+            clockFollowUpQueued = it
+            handler.postDelayed(it, INITIAL_BACKFILL_DELAY_MS)
+        }
+    }
+
+    /** Whether an offload may start now. When the clock is not known to be right, another exchange runs first and starts
+     *  the offload when it ends; after a few on one link the offload goes ahead without. Handler thread only. */
+    private fun clockAllowsOffload(): Boolean {
+        val offload = Runnable {
+            val s = _state.value
+            if (canRequestSync(s.connected, s.bonded, backfilling)) beginBackfill()
+        }
+        if (clockHolds) {
+            if (clockFollowUp == null) clockFollowUp = offload
+            return false
+        }
+        if (clockStep("due") != "checkFirst") return true
+        log("Clock: not known to be right — checking it again before the offload")
+        synchronized(clockHeld) { clockHolds = true }
+        clockFollowUp = offload
+        clockStep("begin")
+        return false
+    }
+
+    /** Hands one 4.0 frame to the exchange: a reply to one of its commands, or an event, which the strap dates with its
+     *  own clock. [replayed] marks an offload's frames, whose events are old ones. */
+    private fun noteClock(frame: ByteArray, parsed: com.noop.protocol.ParsedFrame, replayed: Boolean) {
+        if (connectedFamily != DeviceFamily.WHOOP4 || !parsed.ok || frame.size <= 6) return
+        when (parsed.typeName) {
+            "COMMAND_RESPONSE" -> {
+                val command = frame[6].toInt() and 0xFF
+                val clock = (parsed.parsed["clock"] as? Number)?.toLong()?.and(0xFFFFFFFFL)
+                // A reply to anything else matters only while the exchange waits for one.
+                if (!clockHolds && clock == null) return
+                val echoed = (parsed.parsed["resp_seq"] as? Number)?.toInt()
+                handler.post {
+                    clockStep("reply", org.json.JSONObject().put("command", command)
+                        .putOpt("number", echoed?.let { clockWriteNumbers[it] }).putOpt("clock", clock))
+                }
+            }
+            "EVENT" -> {
+                if (replayed) return
+                val time = (parsed.parsed["event_timestamp"] as? Number)?.toLong()?.and(0xFFFFFFFFL) ?: return
+                handler.post {
+                    if (backfilling || System.currentTimeMillis() - clockOffloadEndedAtMs < 10_000L) return@post
+                    clockStep("live", org.json.JSONObject().put("time", time))
+                }
+            }
+        }
+    }
+
+    private fun resetClockExchange() {
+        handler.removeCallbacks(clockTickRunnable)
+        clockFollowUpQueued?.let(handler::removeCallbacks)
+        clockFollowUpQueued = null
+        clockFollowUp = null
+        clockWakeAt = null
+        clockExchange = null
+        clockVerdictStored = null
+        clockCorrelation = null
+        clockStanding = "unknown"
+        clockOffloadEndedAtMs = 0L
+        clockWriteNumbers.clear()
+        synchronized(clockHeld) { clockHeld.clear(); clockHolds = false }
     }
 
     /**
@@ -8332,6 +8526,8 @@ class WhoopBleClient(
                     startKeepAlive()
                 }
             } else if (!didBond && connectedFamily == DeviceFamily.WHOOP4) {
+                // Before `bonded` is published: the alarm re-arm follows it at once and must not run into the clock.
+                if (!connectHandshakeDone) synchronized(clockHeld) { clockHolds = true }
                 didBond = true
                 cancelBondWatchdog()          // secure handshake completed — stand the watchdog down (#50)
                 noteGenuineBond(g.device.address)   // #52: this strap bonds fine; clears any pin-refusal streak
@@ -8656,6 +8852,7 @@ class WhoopBleClient(
                     // frames reach the handler at all, not assume it matches. That assumption is exactly
                     // how the console mirror shipped dead on iOS: decoded, keyed correctly, never called.
                     handleFrame(frame, parsed, replayedOffload = offloadFrame)
+                    noteClock(frame, parsed, replayed = offloadFrame)
 
                     // Capture the strap's newest stored record from a GET_DATA_RANGE reply, feeding
                     // the liveness watchdog. The response command byte is family-dependent: @6 on
@@ -8789,7 +8986,10 @@ class WhoopBleClient(
                     // exposure there is a diagnostic asserting something the strap never said: a real
                     // violation of "a diagnostic may only assert what it can attribute", but a reading,
                     // not a data path. Hardening them is a scope decision, not this change's.
-                    if (frame.size > cmdOff && (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_DATA_RANGE.rawValue) {
+                    // The type gate because event 34 shares the opcode's number: the log of DX23876/noop#165 shows such
+                    // an event taken for the strap's stored range. Only on a 4.0, where that was seen.
+                    if ((connectedFamily != DeviceFamily.WHOOP4 || parsed.typeName == "COMMAND_RESPONSE") &&
+                        frame.size > cmdOff && (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_DATA_RANGE.rawValue) {
                         // #451: dump raw GET_DATA_RANGE response bytes unconditionally (even if decode returns
                         // null) so a stale/wrong-epoch "newest" can be told apart from a frame-alignment bug in
                         // dataRangeNewestUnix straight from a normal strap-log export. Mirrors the Swift line.
@@ -8851,6 +9051,9 @@ class WhoopBleClient(
                             // Capture the wall clock of THIS reading so the backfiller correlation pairs
                             // the strap's device time with the wall time of the same instant (see field doc).
                             strapNewestTsWall = System.currentTimeMillis() / 1000L
+                            if (connectedFamily == DeviceFamily.WHOOP4) {
+                                handler.post { clockStep("newest", org.json.JSONObject().put("time", it)) }
+                            }
                             // #34: persist the strap's newest banked record so the debug export can flag a reset clock.
                             // Keyed by the address that sent THIS reply as well as the legacy global, because
                             // the global cannot say which strap it came from: on a two-strap install it made the
@@ -9800,7 +10003,7 @@ class WhoopBleClient(
     /**
      * WHOOP-faithful connect lifecycle, run EXACTLY ONCE per connection after the bond ACK.
      * Port of the post-bond block in `BLEManager.didWriteValueFor`:
-     *   hello → set RTC → stop the type-43 realtime flood → refresh data range.
+     *   hello → set RTC and read it back → stop the type-43 realtime flood → refresh data range.
      *
      * The heavy historical-offload / keep-alive / backfill timers from the Swift app are owned by
      * the data layer in the full Android port; this BLE client establishes the link and the live
@@ -9808,32 +10011,21 @@ class WhoopBleClient(
      * eats BLE airtime, exactly as the Swift app does on connect.
      */
     private fun runConnectHandshake() {
-        send(CommandNumber.GET_HELLO_HARVARD)
-        // One-shot firmware-version read for the Devices card. These are documented READ commands, not
-        // firmware-load opcodes. Pick the family-appropriate one; a strap silently ignores the command
-        // meant for the other generation. The response decodes to fw_harvard (4.0) / fw_version (5/MG)
-        // in Framing.
-        when (connectedFamily) {
-            DeviceFamily.WHOOP4 -> send(CommandNumber.REPORT_VERSION_INFO)
-            // A 5/MG never reaches this 4.0 handshake: its revision-3 hello goes out from its own handshake tail.
-            DeviceFamily.WHOOP5 -> Unit
-        }
-        sendSetClockBothForms()
-        // GET_CLOCK's payload length is firmware-specific, exactly like SET_CLOCK's: newer firmware
-        // answers the EMPTY form and ignores [0x00], while fw 41.17.x answers [0x00] and ignores the
-        // empty form (#120). Send both — the strap answers whichever its firmware accepts.
-        send(CommandNumber.GET_CLOCK, byteArrayOf())               // empty form (newer firmware)
-        send(CommandNumber.GET_CLOCK, byteArrayOf(0))              // [0x00] form (fw 41.17.x, #120)
+        // The exchange sends hello and version itself (the version read is for the Devices card; its reply decodes
+        // to fw_harvard in Framing), then sets the clock and reads it back, each command after the reply to the one
+        // before. Sent in one burst, a strap that had lost its time could drop the clock commands and then stored
+        // nothing (DX23876/noop#165). Everything below is held by `send` until the exchange has ended. A 5/MG never
+        // reaches this 4.0 handshake: its clock is set from its own handshake tail.
+        //
+        // Historical offload: the type-47 store is the PRIMARY metric source. Kick it once on connect, 1.5 s after
+        // the exchange (so GET_DATA_RANGE round-trips first, on a settled link — like the paced Mac prototype),
+        // then re-offload every BACKFILL_INTERVAL_MS.
+        startClockExchange(followUp = Runnable { requestSync(BackfillTrigger.CONNECT) })
         send(CommandNumber.SEND_R10_R11_REALTIME, byteArrayOf(0))  // stop the type-43 realtime flood
         send(CommandNumber.GET_DATA_RANGE)                          // refresh stored range
-        log("Connect handshake sent (hello/set-clock/get-clock/stop-raw/get-range)")
+        log("Connect handshake: setting and reading the strap's clock first; stop-raw and get-range follow")
 
-        // Historical offload: the type-47 store is the PRIMARY metric source. Kick it once on connect
-        // (deferred so SET_CLOCK/GET_DATA_RANGE round-trip first, on a settled link — like the paced
-        // Mac prototype), then re-offload every BACKFILL_INTERVAL_MS. Port of the didWriteValueFor
-        // tail: asyncAfter(1.5s) { requestSync(.connect) } + startBackfillTimer().
         backfillStarted = true
-        handler.postDelayed({ requestSync(BackfillTrigger.CONNECT) }, INITIAL_BACKFILL_DELAY_MS)
         startBackfillTimer()
         startKeepAlive()
         // WHOOP 4's broadcast mode is link/runtime state, so restore an opted-in mode after reconnect.
@@ -11928,7 +12120,14 @@ class WhoopBleClient(
         // #1598: WHOOP 4.0 ONLY — see [derivesClockCorrelation]. Seeding this on a 5/MG turned "how long
         // the strap went unrecorded" into a bogus clock offset and misdated its history.
         if (derivesClockCorrelation(connectedFamily)) {
-            strapNewestTs?.let { newest ->
+            if (!clockAllowsOffload()) return
+            // The time the strap itself gave comes first, as on the iPhone. The newest record only stands in for it:
+            // on a strap that lay in a drawer it is months old although the clock was just set.
+            clockCorrelation?.let { ref ->
+                backfiller.clockRef = ref
+                com.noop.core.CoreShadow.clock(ref.device.toLong(), ref.wall.toLong())
+                log("Clock: backfiller correlation from the strap's own time (device=${ref.device} wall=${ref.wall}, offset ${ref.wall - ref.device}s)")
+            } ?: strapNewestTs?.let { newest ->
                 // Pair the strap's newest-record device time with the wall clock CAPTURED WHEN IT WAS READ,
                 // not `now`. WHOOP4 doesn't re-fetch the Data Range at each offload, so `now` inflated the
                 // offset by all the elapsed wall time since the last fetch (observed 46s → ~3700s over 30 min).
@@ -12214,6 +12413,7 @@ class WhoopBleClient(
     private fun exitBackfilling(reason: String) {
         if (!backfilling) return
         backfilling = false
+        clockOffloadEndedAtMs = System.currentTimeMillis()
         refreshConnectionPriority()   // #477: offload done — drop back to idle priority. No-op unless enabled.
         // #533: offload done — hand the PHY back to 1M too, so the 2M preference is BOUNDED to the burst
         // exactly like the priority escalation above. A PHY PERSISTS once negotiated, so without this a link
@@ -12410,7 +12610,7 @@ class WhoopBleClient(
                         // advancing flash cursor that banks no sensor records has a different problem
                         // - the sensor front-end or power, not the clock - and telling the user to
                         // charge it sends them away from the real cause.
-                        SyncProblem.Empty(staleNewestSeen, nowSec, backfiller.sawNoFlashCursor)
+                        SyncProblem.Empty(staleNewestSeen, nowSec, backfiller.sawNoFlashCursor, clockStanding)
                     bankedNothing -> null   // banked nothing but not yet sustained - stay silent (matches Swift)
                     // #324/#928: the strap banked records but its newest is dated implausibly in the future
                     // (RTC relatched ahead). #773 drops the samples so nothing is misfiled, but this path
@@ -13335,6 +13535,7 @@ class WhoopBleClient(
         familyEstablished = false   // the next link re-establishes it at service discovery
         loggedFirmwareGate = null
         clientHelloWriteAtMs = 0L
+        resetClockExchange()
         seq.set(0)
         writeQueue.clear()
         cccdQueue.clear()

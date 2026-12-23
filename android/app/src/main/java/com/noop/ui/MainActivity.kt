@@ -1759,6 +1759,16 @@ object NoopPrefs {
         of(context).edit().putLong(key, epochSec).apply()
     }
 
+    /** What is known about this strap's own clock, as the core keeps it (`StrapClockVerdict.stored`), keyed by BLE
+     *  address. Null when it was never checked, which is always so for a 5.0/MG. */
+    fun strapClockVerdictFor(context: Context, peripheralId: String?): String? =
+        peripheralId?.takeIf { it.isNotBlank() }?.let { of(context).getString("strapClock.verdict.$it", null) }
+
+    fun setStrapClockVerdictFor(context: Context, peripheralId: String?, verdict: String) {
+        if (peripheralId.isNullOrBlank()) return
+        of(context).edit().putString("strapClock.verdict.$peripheralId", verdict).apply()
+    }
+
     /** Last-known strap firmware string, persisted on connect so the debug export can name it OFFLINE
      *  (LiveState.strapFirmware is cleared on disconnect and gone in the scheduled/background export). */
     const val KEY_LAST_FIRMWARE = "noop.lastFirmware"

@@ -49,6 +49,7 @@ internal class CoreSharedReads(private val revision: () -> Long) {
         )
 
         /** Whether [op] only reads. Anything not named here counts as a change. */
-        private fun reads(op: String): Boolean = op.startsWith("read.") || op.startsWith("l10n.") || op == "sql.query"
+        private fun reads(op: String): Boolean = op.startsWith("read.") || op.startsWith("l10n.") || op == "sql.query" ||
+            op == "strap.clock"   // a pure step: its state travels in the arguments
     }
 }

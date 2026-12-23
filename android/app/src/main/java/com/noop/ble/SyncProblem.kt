@@ -14,8 +14,10 @@ sealed interface SyncProblem {
     /** The strap's newest entry is dated ahead of today. */
     data object ClockAhead : SyncProblem
 
-    /** The sync finished with nothing, again and again; [newestSec] only when the strap's newest entry is old. */
-    data class Empty(val newestSec: Long?, val nowSec: Long, val noFlashCursor: Boolean) : SyncProblem
+    /** The sync finished with nothing, again and again; [newestSec] only when the strap's newest entry is
+     *  old, [clock] what is known about the strap's own clock ("good", "wrong" or "unknown"). */
+    data class Empty(val newestSec: Long?, val nowSec: Long, val noFlashCursor: Boolean, val clock: String = "unknown") :
+        SyncProblem
 
     /** The words for the page, null while the core is not loaded. */
     fun text(): String? {
@@ -28,6 +30,7 @@ sealed interface SyncProblem {
         StrapQuiet -> JSONObject().put("problem", "strapQuiet")
         ClockAhead -> JSONObject().put("problem", "clockAhead")
         is Empty -> JSONObject().put("problem", "empty").put("nowSec", nowSec).put("noFlashCursor", noFlashCursor)
+            .put("clock", clock)
             .also { json -> newestSec?.let { json.put("newestSec", it) } }
     }
 }
