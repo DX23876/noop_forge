@@ -13,11 +13,14 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   export). New migrations v129 (strength) and v130 (session measures).
 - Also merged on 2026-12-23: iPhone cards that never loaded, the planner's last fixes, the strength screens, the race page
   with setup and weather (migration v131), sensors, workout analysis, radar and smart trainer, all on both phones.
-- In work: swimming and triathlon (`feature/fn-multisport`).
+- Merged too: triathlon, duathlon, open water and food ideas (fd1ce3d0b). In work: their race page
+  (`feature/fn-multisport`), corrections after the first photos (`feature/fn-race-screens`, `feature/fn-strength-screens`).
 - Checked at `9d4176405` (before the screens): StrandTraining 932, StrandCore 1879, NoopCoreJNI 955, WhoopStore 1180,
   StrandAnalytics 3989, StrandImport 473, WhoopProtocol 1017 tests pass. The iPhone app builds at `968d5b1c2` (with the
   strength screens). All 787 `Tools/` tests pass at `193c1b428`.
-- Not checked yet: Kotlin since the screens, the iPhone build with race and sensors, StrandTests, any screen by eye, any
+- Checked on 2026-12-23: Kotlin compiles at fd1ce3d0b, the iPhone app builds at 206394d67; 30 of its pages were looked
+  at in the simulator with demo data, in German.
+- Not checked yet: the iPhone build with triathlon, StrandTests, the full suites since the screens, Android by eye, any
   real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
 - A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
   that way did not load.
